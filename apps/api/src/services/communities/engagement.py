@@ -1005,6 +1005,13 @@ async def _insignia_items(user_id: int, db_session: AsyncSession) -> List[dict]:
     return await avisos(user_id, db_session)
 
 
+async def _nivel_items(user_id: int, org_ids: List[int], db_session: AsyncSession) -> List[dict]:
+    """«Has llegado al nivel 2» (29/11/2026): solo a quien ve los puntos."""
+    from src.services.puntos.puntos import avisos_de_nivel
+
+    return await avisos_de_nivel(user_id, org_ids, db_session)
+
+
 async def _lectura_items(org_ids: List[int], db_session: AsyncSession) -> List[dict]:
     """La lectura de la semana (Recursos), la semana en que sale (12/11/2026)."""
     from src.services.lecturas.lecturas import avisos
@@ -1059,6 +1066,7 @@ async def list_notifications(
         _tareas_items(user_id, org_ids, db_session),
         _lectura_items(org_ids, db_session),
         _insignia_items(user_id, db_session),
+        _nivel_items(user_id, org_ids, db_session),
         _procesos_items(user_id, org_ids, db_session),
     ):
         try:

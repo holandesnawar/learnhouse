@@ -1,4 +1,5 @@
 'use client'
+import NivelEnFoto from '@components/Pages/Puntos/NivelEnFoto'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
@@ -148,7 +149,9 @@ function RespuestasDelChat({
           const nombre = [a.first_name, a.last_name].filter(Boolean).join(' ').trim() || a.username || 'Alguien'
           return (
             <li key={r.discussion_uuid} className="flex gap-3">
-              <AvatarPersona nombre={nombre} size={32} src={getAvatarUrl(r.author as any)} />
+              <NivelEnFoto userId={a.id} size={32}>
+                <AvatarPersona nombre={nombre} size={32} src={getAvatarUrl(r.author as any)} />
+              </NivelEnFoto>
               <div className="min-w-0 flex-1">
                 <p className="text-[13.5px]">
                   <span className="font-semibold text-[#0B1033]">{nombre}</span>{' '}

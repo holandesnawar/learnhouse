@@ -121,7 +121,7 @@ export default function PuntosPanel() {
       ) : null}
 
       <Tira>
-        <Cifra rotulo={`Puntos de ${datos.mes_nombre.split(' ')[0]}`} valor={datos.personas.reduce((s, p) => s + p.puntos_mes, 0)} nota="entre todos" />
+        <Cifra rotulo={`Puntos de ${(datos.puntos_mes_nombre || datos.mes_nombre).split(' ')[0]}`} valor={datos.personas.reduce((s, p) => s + p.puntos_mes, 0)} nota="entre todos" />
         <Cifra rotulo="Con papeleta" valor={conPapeletas.length} sufijo={`de ${datos.personas.length}`} />
         <Cifra rotulo="Papeletas" valor={totalPapeletas} />
         <Cifra rotulo="Sorteo" valor={diaLargo(datos.sorteo_el)} pequena />
@@ -219,7 +219,7 @@ export default function PuntosPanel() {
               <tr className="text-left text-[12px] text-[#8A93A3]">
                 <th className="py-2 pr-3 font-normal">Persona</th>
                 <th className="py-2 pr-3 text-right font-normal">Este mes</th>
-                <th className="py-2 pr-3 text-right font-normal">Papeletas</th>
+                <th className="py-2 pr-3 text-right font-normal">Papeletas ({datos.mes_nombre.split(" ")[0]})</th>
                 <th className="py-2 pr-3 text-right font-normal">Desde el inicio</th>
                 <th className="py-2 font-normal">Nivel</th>
               </tr>

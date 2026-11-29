@@ -50,7 +50,16 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 ZONA = ZoneInfo("Europe/Amsterdam")
 CLAVE = "puntos"
 POR_PAPELETA = 10
-PREMIO_DE_SERIE = "Una sesión 1 a 1 de 30 minutos con un profe"
+PREMIO_DE_SERIE = "Una sesión 1 a 1 de 1 hora con un profe"
+#: Los premios de serie de antes: si están guardados tal cual, sale el nuevo.
+PREMIOS_ANTERIORES = {"Una sesión 1 a 1 de 30 minutos con un profe"}
+#: El primer sorteo es el de diciembre de 2026 (29/11/2026, usuario: «sorteo
+#: de diciembre mejor»): hasta entonces, el sorteo que se enseña es ese y sus
+#: papeletas cuentan desde el 1 de diciembre.
+PRIMER_SORTEO = "2026-12"
+#: En la clasificación del mes solo salen los primeros: los demás ven SU puesto
+#: y cuánto les falta para subir, no una lista larga en la que están abajo.
+TOP_MES = 10
 
 PUNTOS = {"clase": 1, "modulo": 20, "directo": 5, "tarea": 5, "lectura": 3}
 COMO_SE_GANAN = [
@@ -207,6 +216,48 @@ def elegir_ganador(papeletas: dict[int, int], azar: Optional[Any] = None) -> Opt
     return None
 
 
+def _premio(valor: Any) -> str:
+    texto = str(valor or "").strip()[:160]
+    return PREMIO_DE_SERIE if not texto or texto in PREMIOS_ANTERIORES else texto
+
+
+def mes_del_sorteo(ahora: Optional[datetime] = None) -> str:
+    """El mes cuyo sorteo se enseña: el actual, pero nunca antes del primero."""
+    return max(mes_actual(ahora), PRIMER_SORTEO)
+
+
+def primer_dia(mes: str) -> str:
+    return f"{mes}-01"
+
+
+def para_subir(tabla: list[tuple[int, int, int]], user_id: int) -> Optional[dict]:
+    """Cuánto le falta para pasar al de arriba. Pura, con test.
+
+    `tabla` = `clasificar(...)`. None si no está o ya va primero."""
+    mia = next((t for t in tabla if t[1] == user_id), None)
+    if mia is None or mia[0] == 1:
+        return None
+    arriba = [t for t in tabla if t[2] > mia[2]]
+    if not arriba:
+        return None
+    pos, _uid, pts = arriba[-1]
+    return {"puesto": pos, "faltan": pts - mia[2] + 1}
+
+
+def nivel_alcanzado(eventos: list[dict]) -> list[dict]:
+    """Cuándo llegó a cada nivel (del 2 en adelante), por orden. Pura, con test."""
+    total = 0
+    out: list[dict] = []
+    siguiente = 1
+    for e in sorted(eventos, key=lambda e: e.get("cuando") or ""):
+        total += int(e.get("puntos") or 0)
+        while siguiente < len(NIVELES) and total >= NIVELES[siguiente][0]:
+            _d, nombre, sig = NIVELES[siguiente]
+            out.append({"numero": siguiente + 1, "nombre": nombre, "significa": sig, "cuando": e.get("cuando") or ""})
+            siguiente += 1
+    return out
+
+
 def leer_ajuste(cfg: Any) -> dict:
     d = cfg.get(CLAVE) if isinstance(cfg, dict) else None
     d = d if isinstance(d, dict) else {}
@@ -221,7 +272,7 @@ def leer_ajuste(cfg: Any) -> dict:
     return {
         "para": "alumnos" if d.get("para") == "alumnos" else "pruebas",
         "pruebas": pruebas,
-        "premio": str(d.get("premio") or PREMIO_DE_SERIE)[:160],
+        "premio": _premio(d.get("premio")),
     }
 
 
@@ -386,8 +437,12 @@ async def mios(user_id: int, org_id: int, db: AsyncSession, ahora: Optional[date
     if not await lo_ve(user_id, org_id, db):
         return {"ve": False}
     mes = mes_actual(ahora)
+    msort = mes_del_sorteo(ahora)
     a = await ajuste(org_id, db)
     ev = (await eventos_de([user_id], org_id, db)).get(user_id, [])
+    r_sorteo = resumen(ev, msort)
+    hoy = (ahora or datetime.now(timezone.utc)).astimezone(ZONA).date().isoformat()
+    niveles_ok = nivel_alcanzado(ev)
     return {
         "ve": True,
         "pruebas": a["para"] != "alumnos",
@@ -397,7 +452,43 @@ async def mios(user_id: int, org_id: int, db: AsyncSession, ahora: Optional[date
         "niveles": niveles(),
         "mes_nombre": nombre_del_mes(mes),
         **resumen(ev, mes, ultimo_dia_del_mes(mes), semana_actual(ahora)),
+        # El sorteo que se enseña (desde diciembre de 2026) y sus papeletas.
+        "sorteo": {
+            "mes": msort,
+            "mes_nombre": nombre_del_mes(msort),
+            "el": ultimo_dia_del_mes(msort),
+            "empieza": primer_dia(msort) if primer_dia(msort) > hoy else "",
+            "puntos": r_sorteo["puntos_mes"],
+            "papeletas": r_sorteo["papeletas"],
+            "para_la_siguiente": r_sorteo["para_la_siguiente"],
+        },
+        "ultimo_nivel": niveles_ok[-1] if niveles_ok else None,
     }
+
+
+async def avisos_de_nivel(user_id: int, org_ids: list[int], db: AsyncSession, ahora: Optional[datetime] = None) -> list[dict]:
+    """Para la campana: «Has llegado al nivel 2 · Op weg», 14 días. Solo a
+    quien ve los puntos."""
+    hora = ahora or datetime.now(timezone.utc)
+    out: list[dict] = []
+    for org_id in org_ids:
+        if not await lo_ve(user_id, org_id, db):
+            continue
+        ev = (await eventos_de([user_id], org_id, db)).get(user_id, [])
+        for n in nivel_alcanzado(ev):
+            d = _fecha(n["cuando"])
+            if d is None or (hora - d).days > 14:
+                continue
+            out.append({
+                "id": f"nivel:{n['numero']}",
+                "kind": "nivel",
+                "title": f"Has llegado al nivel {n['numero']}: {n['nombre']}",
+                "excerpt": f"{n['nombre']} significa «{n['significa']}». Mira tus logros.",
+                "url": "/logros",
+                "date": d.isoformat(),
+            })
+        break
+    return out
 
 
 # ── El ranking ───────────────────────────────────────────────────────────────
@@ -480,22 +571,44 @@ def _fila(pos: int, uid: int, pts: int, datos: dict, yo: int) -> dict:
 
 
 async def ranking(user_id: int, org_id: int, db: AsyncSession, ahora: Optional[datetime] = None) -> dict:
-    """Los mejores de la semana, del mes y de siempre, y dónde va quien
-    pregunta. Solo a quien ve los puntos (en pruebas, administradores y la
-    lista); a los demás, `{"ve": False}`."""
+    """La clasificación del MES (se empieza de cero cada mes, también la de
+    la semana) y dónde va quien pregunta, con cuánto le falta para subir un
+    puesto. Solo a quien ve los puntos; a los demás, `{"ve": False}`."""
     if not await lo_ve(user_id, org_id, db):
         return {"ve": False}
     datos = await _tablas(org_id, db, ahora)
-    out: dict[str, Any] = {"ve": True, "participantes": len(datos["gente"])}
+    hora = ahora or datetime.now(timezone.utc)
+    out: dict[str, Any] = {
+        "ve": True,
+        "participantes": len(datos["gente"]),
+        "mes_nombre": nombre_del_mes(mes_actual(hora)),
+        "reinicia": primer_dia(_mes_siguiente(mes_actual(hora))),
+    }
     for k, tabla in datos["tablas"].items():
-        top = [_fila(pos, uid, pts, datos, user_id) for pos, uid, pts in tabla[:TOP]]
+        limite = TOP_MES if k == "mes" else TOP
+        top = [_fila(pos, uid, pts, datos, user_id) for pos, uid, pts in tabla[:limite]]
         mia = next((t for t in tabla if t[1] == user_id), None)
         out[k] = {
             "top": top,
             "con_puntos": len(tabla),
             "yo": _fila(*mia, datos, user_id) if mia else None,
+            "subir": para_subir(tabla, user_id),
         }
     return out
+
+
+async def niveles_de(user_id: int, org_id: int, db: AsyncSession) -> dict:
+    """El nivel de cada participante (para el número sobre la foto en la
+    comunidad). Solo a quien ve los puntos."""
+    if not await lo_ve(user_id, org_id, db):
+        return {"ve": False, "niveles": {}}
+    datos = await _tablas(org_id, db)
+    return {"ve": True, "niveles": {str(uid): nivel_de(t)["numero"] for uid, t in datos["totales"].items()}}
+
+
+def _mes_siguiente(mes: str) -> str:
+    a, m = (int(x) for x in mes.split("-"))
+    return f"{a + (m // 12)}-{m % 12 + 1:02d}"
 
 
 # ── El panel ─────────────────────────────────────────────────────────────────
@@ -524,6 +637,7 @@ async def panel(org_id: int, db: AsyncSession, ahora: Optional[datetime] = None)
     from src.services.resenas.resenas import alumnos_de
 
     mes = mes_actual(ahora)
+    msort = mes_del_sorteo(ahora)
     a = await ajuste(org_id, db)
     alumnos = {x["user_id"]: x for x in await alumnos_de(org_id, db)}
     extra = await _personas(org_id, [u for u in a["pruebas"] if u not in alumnos], db)
@@ -532,6 +646,7 @@ async def panel(org_id: int, db: AsyncSession, ahora: Optional[datetime] = None)
     filas = []
     for uid, p in todos.items():
         r = resumen(eventos.get(uid, []), mes)
+        rs = resumen(eventos.get(uid, []), msort)
         filas.append({
             "user_id": uid,
             "nombre": p.get("nombre") or "",
@@ -540,14 +655,15 @@ async def panel(org_id: int, db: AsyncSession, ahora: Optional[datetime] = None)
             "alumno": uid in alumnos,
             "puntos_mes": r["puntos_mes"],
             "puntos_total": r["puntos_total"],
-            "papeletas": r["papeletas"],
+            "papeletas": rs["papeletas"],
             "nivel": r["nivel"]["nombre"],
         })
     filas.sort(key=lambda f: (-f["puntos_mes"], -f["puntos_total"], f["nombre"].lower()))
     return {
-        "mes": mes,
-        "mes_nombre": nombre_del_mes(mes),
-        "sorteo_el": ultimo_dia_del_mes(mes),
+        "mes": msort,
+        "mes_nombre": nombre_del_mes(msort),
+        "puntos_mes_nombre": nombre_del_mes(mes),
+        "sorteo_el": ultimo_dia_del_mes(msort),
         "ajuste": {**a, "pruebas_personas": [_corto(todos[u]) for u in a["pruebas"] if u in todos]},
         "personas": filas,
         "sorteos": await sorteos(org_id, db),

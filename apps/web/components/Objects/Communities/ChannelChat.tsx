@@ -1,4 +1,5 @@
 'use client'
+import NivelEnFoto from '@components/Pages/Puntos/NivelEnFoto'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useCajaQueCrece } from '@/lib/nawar/cajaQueCrece'
 import { useTranslation } from 'react-i18next'
@@ -903,6 +904,7 @@ export function ChannelChat({
                         no parezca vacío de fotos cuando solo escribes tú. */}
                     <div className="w-9 shrink-0 flex justify-center items-start">
                       {!grouped ? (
+                        <NivelEnFoto userId={m.author?.id} size={36}>
                         <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-gray-100 [&_img]:w-full [&_img]:h-full [&_img]:object-cover">
                           <UserAvatar
                             width={36}
@@ -913,6 +915,7 @@ export function ChannelChat({
                             userId={m.author?.id?.toString()}
                           />
                         </div>
+                        </NivelEnFoto>
                       ) : (
                         <span className="mt-1.5 text-[10px] text-gray-400 tabular-nums opacity-0 group-hover/msg:opacity-100 transition-opacity">
                           {clockTime(m.creation_date)}

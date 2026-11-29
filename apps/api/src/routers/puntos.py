@@ -60,6 +60,14 @@ async def api_ranking(
     return await P.ranking(current_user.id, org_id, db_session)
 
 
+@router.get("/org/{org_id}/niveles", summary="El nivel de cada uno, para el número sobre la foto (si los veo).")
+async def api_niveles(
+    request: Request, org_id: int, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)
+):
+    _con_sesion(current_user)
+    return await P.niveles_de(current_user.id, org_id, db_session)
+
+
 @router.get("/org/{org_id}/panel", summary="Los puntos de todos, el ajuste y los sorteos (administradores).")
 async def api_panel(
     request: Request, org_id: int, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)
@@ -93,7 +101,7 @@ async def api_sorteo(
     request: Request, org_id: int, datos: HacerSorteo, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)
 ):
     await _solo_admin(current_user, org_id, db_session)
-    mes = (datos.mes or "").strip() or P.mes_actual()
+    mes = (datos.mes or "").strip() or P.mes_del_sorteo()
     try:
         return await P.hacer_sorteo(org_id, mes, _nombre(current_user), db_session)
     except ValueError as e:

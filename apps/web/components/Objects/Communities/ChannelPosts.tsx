@@ -1,5 +1,6 @@
 'use client'
 
+import NivelEnFoto from '@components/Pages/Puntos/NivelEnFoto'
 import React, { useEffect, useMemo, useState } from 'react'
 import { useCajaQueCrece } from '@/lib/nawar/cajaQueCrece'
 import { createPortal } from 'react-dom'
@@ -384,15 +385,17 @@ export default function ChannelPosts({
                 ) : null}
                 <div className="p-4 sm:p-5">
                   <div className="flex items-center gap-2.5 mb-2.5">
-                    <AvatarPersona
-                      nombre={authorName(d)}
-                      size={36}
-                      src={
-                        (d.author as any)?.avatar_image
-                          ? getUserAvatarMediaDirectory((d.author as any).user_uuid, (d.author as any).avatar_image)
-                          : null
-                      }
-                    />
+                    <NivelEnFoto userId={(d.author as any)?.id} size={36}>
+                      <AvatarPersona
+                        nombre={authorName(d)}
+                        size={36}
+                        src={
+                          (d.author as any)?.avatar_image
+                            ? getUserAvatarMediaDirectory((d.author as any).user_uuid, (d.author as any).avatar_image)
+                            : null
+                        }
+                      />
+                    </NivelEnFoto>
                     <div className="min-w-0 flex-1">
                       <p className="text-[14px] font-semibold text-[#0B1033] truncate">{authorName(d)}</p>
                       <p className="text-[12px] text-[#8A91AD]">{haceCuanto(d.creation_date)}</p>

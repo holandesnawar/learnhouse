@@ -1,4 +1,5 @@
 'use client'
+import NivelEnFoto from '@components/Pages/Puntos/NivelEnFoto'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
@@ -147,7 +148,9 @@ export function CommentCard({ comment, canManage = false, onDeleted, onUpdated }
         <div className="flex items-start gap-3">
           {/* Avatar */}
           <div className="flex-shrink-0">
-            <AvatarPersona nombre={authorName || ''} src={getAvatarUrl(comment.author)} size={32} />
+            <NivelEnFoto userId={(comment.author as any)?.id} size={32}>
+              <AvatarPersona nombre={authorName || ''} src={getAvatarUrl(comment.author)} size={32} />
+            </NivelEnFoto>
           </div>
 
           {/* Content */}
