@@ -44,7 +44,7 @@ MODULOS = [
 def test_una_insignia_por_modulo_superado_con_la_regla_del_80():
     d = lambda dia: datetime(2026, 11, dia, 12, 0)  # noqa: E731
     hechas = {10: d(1), 11: d(2), 12: d(3), 13: d(9), 20: d(10)}
-    ins = insignias_de(MODULOS, hechas)
+    ins = insignias_de(MODULOS, hechas, minimo=0)
     # La introducción no da insignia.
     assert [i["numero"] for i in ins] == [1, 2, 5]
     m1, m2, m5 = ins
@@ -57,7 +57,7 @@ def test_una_insignia_por_modulo_superado_con_la_regla_del_80():
 
 
 def test_nueva_es_la_de_hace_poco_que_no_ha_quitado():
-    ins = insignias_de(MODULOS, {10: datetime(2026, 11, 1), 11: datetime(2026, 11, 1), 12: datetime(2026, 11, 1), 13: datetime(2026, 11, 9)})
+    ins = insignias_de(MODULOS, {10: datetime(2026, 11, 1), 11: datetime(2026, 11, 1), 12: datetime(2026, 11, 1), 13: datetime(2026, 11, 9)}, minimo=0)
     ahora = datetime(2026, 11, 13, 9, 0)
     assert [i["id"] for i in nuevas(ins, set(), ahora)] == ["insignia:m1"]
     assert nuevas(ins, {"insignia:m1"}, ahora) == []
@@ -68,3 +68,11 @@ def test_nueva_es_la_de_hace_poco_que_no_ha_quitado():
 def test_nombre_corto():
     assert nombre_corto("MODULE 1 - Over jou") == "Over jou"
     assert nombre_corto("Examen final") == "Examen final"
+
+
+def test_un_modulo_con_pocas_clases_esta_en_preparacion():
+    # 29/11/2026: el 5 salía «0 de 2». Con menos de 10 clases, en preparación,
+    # y su insignia no se puede conseguir aunque haga las dos.
+    ins = insignias_de(MODULOS, {20: datetime(2026, 11, 1), 21: datetime(2026, 11, 2)})
+    m2 = [i for i in ins if i["numero"] == 2][0]
+    assert m2["preparando"] is True and m2["conseguida"] is False

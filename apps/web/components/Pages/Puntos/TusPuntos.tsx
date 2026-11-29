@@ -14,7 +14,8 @@ import { diaLargo, misPuntos, type MisPuntos } from '@services/puntos/puntos'
  * - `SeccionPuntos`: en Mi progreso, el nivel, los puntos del mes, las
  *   papeletas del sorteo, cómo se ganan y lo que ya ha sumado.
  */
-export function usePuntos() {
+/** `undefined` mientras carga; `{ve:false}` si no lo ve. */
+export function usePuntosEstado() {
   const session = useLHSession() as any
   const org = useOrg() as any
   const token = session?.data?.tokens?.access_token
@@ -22,6 +23,11 @@ export function usePuntos() {
     const r = await misPuntos(org.id, token)
     return r.ok ? (r.datos as MisPuntos) : ({ ve: false } as MisPuntos)
   })
+  return data
+}
+
+export function usePuntos() {
+  const data = usePuntosEstado()
   return data && data.ve ? data : null
 }
 
@@ -48,7 +54,7 @@ export function TarjetaPuntos({ orgslug }: { orgslug?: string }) {
   const p = usePuntos()
   if (!p) return null
   return (
-    <a href="/ejercicios/progreso#puntos" className="block rounded-2xl border border-[#E4E8F2] bg-white p-4 hover:border-[#C9D3EA]">
+    <a href="/logros" className="block rounded-2xl border border-[#E4E8F2] bg-white p-4 hover:border-[#C9D3EA]">
       <div className="flex items-baseline justify-between">
         <p className="text-[14.5px] font-semibold text-[#0B1033]">Tus puntos de {p.mes_nombre.split(' ')[0]}</p>
         {p.pruebas ? <span className="text-[11.5px] text-[#9CA3AF]">en pruebas</span> : null}
@@ -66,74 +72,37 @@ export function TarjetaPuntos({ orgslug }: { orgslug?: string }) {
   )
 }
 
-function cuando(iso: string): string {
-  const d = new Date(iso)
-  if (isNaN(d.getTime())) return ''
-  return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'Europe/Amsterdam' })
-}
-
+/** En Mi progreso (29/11/2026): ya no el bloque entero, una línea que lleva a
+ * «Logros», donde está todo (ranking, sorteo, niveles). */
 export function SeccionPuntos() {
   const p = usePuntos()
   if (!p) return null
+  const n = p.nivel
+  const pct = n.hasta ? Math.min(100, Math.round(((p.puntos_total - n.desde) / (n.hasta - n.desde)) * 100)) : 100
   return (
-    <section id="puntos" className="scroll-mt-20">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[18px] font-semibold text-gray-900" style={POPPINS}>
-          Tus puntos
-        </h2>
-        {p.pruebas ? <span className="text-[12px] text-[#9CA3AF]">en pruebas: solo lo ves tú</span> : null}
-      </div>
-      <div className="mt-3 grid grid-cols-3 divide-x divide-[#E6E8EE] rounded-2xl border border-[#E4E8F2] bg-white">
-        <div className="p-4">
-          <p className="text-[12.5px] text-[#6B7280]">Este mes</p>
-          <p className="text-[24px] font-semibold text-[#0B1033]">{p.puntos_mes}</p>
-        </div>
-        <div className="p-4">
-          <p className="text-[12.5px] text-[#6B7280]">Papeletas</p>
-          <p className="text-[24px] font-semibold text-[#0B1033]">{p.papeletas}</p>
-        </div>
-        <div className="p-4">
-          <p className="text-[12.5px] text-[#6B7280]">Desde el inicio</p>
-          <p className="text-[24px] font-semibold text-[#0B1033]">{p.puntos_total}</p>
-        </div>
-      </div>
-      <div className="mt-4 rounded-2xl border border-[#E4E8F2] bg-white p-4">
-        <BarraNivel p={p} />
-        <p className="mt-3 text-[13.5px] leading-relaxed text-[#4B5563]">
-          Cada {p.por_papeleta} puntos del mes son una papeleta. El {diaLargo(p.sorteo_el)} sorteamos entre todas: <strong className="font-semibold text-[#0B1033]">{p.premio}</strong>. Te faltan {p.para_la_siguiente} puntos para la siguiente.
-        </p>
-      </div>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-[#E4E8F2] bg-white p-4">
-          <p className="text-[14px] font-semibold text-[#0B1033]">Cómo se ganan</p>
-          <ul className="mt-2 space-y-1.5">
-            {p.como.map((c) => (
-              <li key={c.tipo} className="flex items-baseline justify-between gap-3 text-[13.5px] text-[#374151]">
-                <span>{c.texto}</span>
-                <span className="shrink-0 font-semibold text-[#0b2da0]">+{c.puntos}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="rounded-2xl border border-[#E4E8F2] bg-white p-4">
-          <p className="text-[14px] font-semibold text-[#0B1033]">Este mes</p>
-          {p.historial.length ? (
-            <ul className="mt-2 max-h-64 space-y-1.5 overflow-y-auto pr-1">
-              {p.historial.map((e, i) => (
-                <li key={i} className="flex items-baseline justify-between gap-3 text-[13.5px] text-[#374151]">
-                  <span className="min-w-0 truncate">
-                    <span className="text-[#9CA3AF]">{cuando(e.cuando)} · </span>
-                    {e.texto}
-                  </span>
-                  <span className="shrink-0 font-semibold text-[#0E8A4F]">+{e.puntos}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 text-[13.5px] text-[#6B7280]">Aún nada este mes. Una clase de la formación ya suma.</p>
-          )}
-        </div>
-      </div>
-    </section>
+    <a
+      id="puntos"
+      href="/logros"
+      className="group flex scroll-mt-20 items-center gap-4 rounded-2xl border border-[#E4E8F2] bg-white p-4 hover:border-[#C9D3EA] sm:p-5"
+    >
+      <span
+        className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[18px] font-bold text-white"
+        style={{ background: '#0b2da0', boxShadow: '0 0 0 4px #E3EBFA', ...POPPINS }}
+      >
+        {n.numero}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold text-[#0B1033]">
+          Nivel {n.numero} · {n.nombre} <span className="font-normal text-[#8A91AD]">· {p.puntos_total} puntos</span>
+        </span>
+        <span className="mt-1.5 block h-1.5 max-w-[320px] overflow-hidden rounded-full bg-[#EEF2FA]">
+          <span className="block h-full rounded-full bg-[#0b2da0]" style={{ width: `${pct}%` }} />
+        </span>
+        <span className="mt-1.5 block text-[13px] text-[#5B6382]">
+          {n.siguiente ? `${n.faltan} para ${n.siguiente}` : 'El nivel más alto'} · {p.papeletas === 1 ? '1 papeleta' : `${p.papeletas} papeletas`} para el sorteo
+        </span>
+      </span>
+      <span className="shrink-0 text-[13.5px] font-semibold text-[#0b2da0] group-hover:underline">Ver tus logros →</span>
+    </a>
   )
 }

@@ -12,6 +12,8 @@ export interface Insignia {
   total: number
   necesarias: number
   conseguida: boolean
+  /** Módulo que aún se está grabando (menos de 10 clases): «En preparación». */
+  preparando?: boolean
   /** ISO con Z: cuándo llegó al 80 % del módulo. */
   cuando: string | null
 }

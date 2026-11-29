@@ -12,8 +12,22 @@ from src.services.puntos import puntos as P
 def test_niveles():
     assert P.nivel_de(0)["nombre"] == "Beginner"
     n = P.nivel_de(60)
-    assert n["nombre"] == "Op weg" and n["siguiente"] == "Doorzetter" and n["faltan"] == 90
-    assert P.nivel_de(900)["siguiente"] is None
+    assert n["nombre"] == "Op weg" and n["siguiente"] == "Doorzetter" and n["faltan"] == 40
+    assert n["numero"] == 2 and n["significa"] == "en camino"
+    assert P.nivel_de(900)["siguiente"] is None and P.nivel_de(900)["numero"] == len(P.NIVELES)
+
+
+def test_ranking_puro():
+    # Empates con la misma posición; quien tiene 0 no sale.
+    assert P.clasificar({1: 10, 2: 30, 3: 10, 4: 0, 5: 5}) == [(1, 2, 30), (2, 1, 10), (2, 3, 10), (4, 5, 5)]
+    assert P.nombre_corto_persona("María García López") == "María G."
+    assert P.nombre_corto_persona("Ana") == "Ana"
+    # La semana empieza el lunes en hora de Países Bajos.
+    assert P.semana_de("2026-11-29T22:30:00Z") == "2026-11-23"  # domingo 23:30 en NL
+    assert P.semana_de("2026-11-29T23:30:00Z") == "2026-11-30"  # ya es lunes en NL
+    r = P.resumen([{"puntos": 5, "cuando": "2026-11-30T10:00:00Z"}, {"puntos": 3, "cuando": "2026-11-20T10:00:00Z"}],
+                  "2026-11", semana="2026-11-30")
+    assert r["puntos_semana"] == 5 and r["puntos_mes"] == 8
 
 
 def test_resumen_del_mes_y_papeletas():
@@ -59,6 +73,7 @@ def test_en_pruebas_un_alumno_no_lo_ve():
             assert await P.lo_ve(7, 1, None)  # la cuenta de pruebas
             assert not await P.lo_ve(10, 1, None)  # un alumno cualquiera
             assert await P.mios(10, 1, None) == {"ve": False}
+            assert await P.ranking(10, 1, None) == {"ve": False}
 
     asyncio.run(prueba())
 

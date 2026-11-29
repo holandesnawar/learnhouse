@@ -33,6 +33,11 @@ from src.services.courses import avance_modulos as AM
 
 DIAS_NUEVA = 14
 
+#: Un módulo con menos clases que esto todavía se está grabando (29/11/2026:
+#: el 5 salía «0 de 2», como si no tuviera nada). Sale «En preparación» y su
+#: insignia (y sus 20 puntos) no se puede conseguir hasta que esté.
+MINIMO_CLASES = 10
+
 
 def nombre_corto(nombre: str) -> str:
     """«MODULE 1 - Over jou» → «Over jou»."""
@@ -40,14 +45,15 @@ def nombre_corto(nombre: str) -> str:
     return (partes[1] if len(partes) == 2 else nombre or "").strip()
 
 
-def insignias_de(modulos: list[dict], hechas: dict[int, datetime]) -> list[dict]:
+def insignias_de(modulos: list[dict], hechas: dict[int, datetime], minimo: int = MINIMO_CLASES) -> list[dict]:
     """Una por módulo con número, en su orden. Pura, con test."""
     out: list[dict] = []
     for m in modulos:
         if m.get("numero") is None:
             continue
         clases = list(m.get("clases") or [])
-        cuando = AM.terminado_el(clases, hechas)
+        preparando = len(clases) < minimo
+        cuando = None if preparando else AM.terminado_el(clases, hechas)
         out.append(
             {
                 "id": f"insignia:{m['uuid']}",
@@ -57,6 +63,7 @@ def insignias_de(modulos: list[dict], hechas: dict[int, datetime]) -> list[dict]
                 "total": len(clases),
                 "necesarias": AM.necesarias(len(clases)),
                 "conseguida": cuando is not None,
+                "preparando": preparando,
                 "cuando": AM.para_el_navegador(cuando),
             }
         )

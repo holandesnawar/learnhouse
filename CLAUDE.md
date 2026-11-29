@@ -9074,6 +9074,40 @@ Todo en `services/puntos/puntos.py` (cabecera: leerla), rutas
 - Sin hacer (propuesto): el nivel junto al nombre en la comunidad, el «+5» al
   ganar puntos, la racha semanal y los avisos al estilo Duolingo.
 
+### «Logros»: la página del ranking, al estilo Circle (29/11/2026, tarde)
+Usuario: «está bastante soso… no es como el de circle.so… igual es mejor otra
+sección… crear una sección para los mejores». (circle.so no se alcanza desde
+este entorno: se montó con lo que se sabe de su ranking.)
+- **`/logros`** (`Pages/Puntos/Logros.tsx`, `LogrosPage.tsx`), en la barra
+  bajo «Formación» («Logros», trofeo) SOLO si `/puntos/mios` dice `ve`.
+  Arriba, tu nivel con la foto rodeada por el avance y el número del nivel
+  sobre la foto (`ConNivel`), la barra hasta el siguiente y «esta semana /
+  puesto del mes / papeletas». **«Los mejores»**: Esta semana · Este mes ·
+  Desde el inicio, podio de los tres primeros y lista hasta el 20, con tu fila
+  abajo si no estás. Al lado: el sorteo (premio, cuándo, tus papeletas), cómo
+  se ganan y la escalera de niveles. Debajo, lo sumado este mes y las
+  insignias. Quien no lo ve: «Esta página aún no está abierta».
+- **Siete niveles** con su significado (`NIVELES`): Beginner 0 · Op weg 40 ·
+  Doorzetter 100 · Kanjer 180 · Topper 280 · Ster 400 · Meester 550.
+- Servidor: `GET /puntos/org/{id}/ranking` (`ranking`, `{ve:false}` a quien no
+  lo ve). Entran los alumnos de verdad y, en pruebas, también las cuentas de
+  la lista. Nombres como «María G.» (`nombre_corto_persona`), empates con la
+  misma posición (`clasificar`), semana de lunes a domingo en hora NL
+  (`semana_de`). Se calcula para todos a la vez y se guarda 3 min por escuela.
+- Mi progreso ya no lleva el bloque de puntos: una línea con el nivel y «Ver
+  tus logros». La tarjeta del Inicio lleva a `/logros`.
+
+### Módulos en preparación y los closers con la formación de un alumno nuevo (29/11/2026)
+- **Un módulo con menos de 10 clases sale «En preparación»** en las insignias
+  (`MINIMO_CLASES` en `insignias.py`): el 5 salía «0 de 2». Su insignia y sus
+  20 puntos no se pueden conseguir hasta que tenga sus clases.
+- **El closer ve la formación como un alumno que entra hoy**: introducción,
+  módulos 1 y 2, y el 3 con el candado y su motivo (`estado_avance` en
+  `avance_modulos.py`: rol closer → entrada = ahora, sin lo que haya hecho ni
+  aperturas guardadas). Antes seguía las fechas fijas de la primera
+  convocatoria y veía del 1 al 5, con el 5 medio vacío. Profes y
+  administradores, como siempre.
+
 ## Testimonios: `/testimonio` (29/11/2026)
 `/resena` pasa a `/testimonio` (la vieja redirige; enlaces de WhatsApp y
 campana con la nueva). Fuera «Si puedes, en los próximos N días» (página y

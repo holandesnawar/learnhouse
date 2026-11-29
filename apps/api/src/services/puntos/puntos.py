@@ -61,13 +61,18 @@ COMO_SE_GANAN = [
     {"tipo": "lectura", "puntos": 3, "texto": "Cada lectura de la semana con sus ejercicios"},
 ]
 
-#: Niveles por puntos de siempre (en neerlandés, como el resto del currículo).
+#: Niveles por puntos de siempre (en neerlandés, como el resto del currículo,
+#: con lo que significa). 29/11/2026: siete, para que se suba a menudo al
+#: principio (Circle sube de nivel con poco y luego cuesta más). La formación
+#: entera, hecha y con sus clases en directo, da unos 500-600 puntos.
 NIVELES = [
-    (0, "Beginner"),
-    (50, "Op weg"),
-    (150, "Doorzetter"),
-    (300, "Kanjer"),
-    (500, "Ster"),
+    (0, "Beginner", "empiezas"),
+    (40, "Op weg", "en camino"),
+    (100, "Doorzetter", "constante"),
+    (180, "Kanjer", "crack"),
+    (280, "Topper", "de los mejores"),
+    (400, "Ster", "estrella"),
+    (550, "Meester", "maestro"),
 ]
 
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
@@ -79,20 +84,58 @@ MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto
 
 def nivel_de(total: int) -> dict:
     """El nivel por los puntos de siempre y cuánto falta para el siguiente."""
-    actual = NIVELES[0]
-    siguiente = None
-    for i, (desde, nombre) in enumerate(NIVELES):
+    i_actual = 0
+    for i, (desde, _n, _s) in enumerate(NIVELES):
         if total >= desde:
-            actual = (desde, nombre)
-            siguiente = NIVELES[i + 1] if i + 1 < len(NIVELES) else None
+            i_actual = i
+    desde, nombre, significa = NIVELES[i_actual]
+    siguiente = NIVELES[i_actual + 1] if i_actual + 1 < len(NIVELES) else None
     return {
-        "nombre": actual[1],
-        "numero": [n for _, n in NIVELES].index(actual[1]) + 1,
+        "nombre": nombre,
+        "significa": significa,
+        "numero": i_actual + 1,
         "siguiente": siguiente[1] if siguiente else None,
         "faltan": (siguiente[0] - total) if siguiente else 0,
-        "desde": actual[0],
+        "desde": desde,
         "hasta": siguiente[0] if siguiente else None,
     }
+
+
+def niveles() -> list[dict]:
+    return [{"numero": i + 1, "desde": d, "nombre": n, "significa": sig} for i, (d, n, sig) in enumerate(NIVELES)]
+
+
+def semana_de(cuando: str) -> str:
+    """El lunes (hora de Países Bajos) de la semana de una fecha guardada."""
+    d = _fecha(cuando)
+    if not d:
+        return ""
+    dia = d.astimezone(ZONA).date()
+    return (dia - timedelta(days=dia.weekday())).isoformat()
+
+
+def semana_actual(ahora: Optional[datetime] = None) -> str:
+    dia = (ahora or datetime.now(timezone.utc)).astimezone(ZONA).date()
+    return (dia - timedelta(days=dia.weekday())).isoformat()
+
+
+def nombre_corto_persona(nombre: str) -> str:
+    """«María García López» → «María G.»: en el ranking, sin apellidos."""
+    partes = [p for p in str(nombre or "").split() if p]
+    if not partes:
+        return "Alumno"
+    return partes[0] if len(partes) == 1 else f"{partes[0]} {partes[1][0].upper()}."
+
+
+def clasificar(puntos: dict[int, int]) -> list[tuple[int, int, int]]:
+    """[(posición, user_id, puntos)] de mayor a menor, sin quien tiene 0.
+    Empates con la misma posición (1, 2, 2, 4). Pura, con test."""
+    filas = sorted(((uid, p) for uid, p in puntos.items() if p > 0), key=lambda x: (-x[1], x[0]))
+    out: list[tuple[int, int, int]] = []
+    for i, (uid, p) in enumerate(filas):
+        pos = out[-1][0] if out and out[-1][2] == p else i + 1
+        out.append((pos, uid, p))
+    return out
 
 
 def mes_de(cuando: str) -> str:
@@ -114,14 +157,16 @@ def _fecha(valor: Any) -> Optional[datetime]:
     return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
 
 
-def resumen(eventos: list[dict], mes: str, ultimo_dia: str = "") -> dict:
+def resumen(eventos: list[dict], mes: str, ultimo_dia: str = "", semana: str = "") -> dict:
     """Los puntos de una persona: del mes, de siempre, papeletas, nivel y su
     historial (lo más nuevo arriba)."""
     total = sum(int(e.get("puntos") or 0) for e in eventos)
     del_mes = [e for e in eventos if mes_de(e.get("cuando") or "") == mes]
     pts_mes = sum(int(e.get("puntos") or 0) for e in del_mes)
+    pts_semana = sum(int(e.get("puntos") or 0) for e in eventos if semana and semana_de(e.get("cuando") or "") == semana)
     return {
         "mes": mes,
+        "puntos_semana": pts_semana,
         "puntos_mes": pts_mes,
         "puntos_total": total,
         "papeletas": pts_mes // POR_PAPELETA,
@@ -349,10 +394,108 @@ async def mios(user_id: int, org_id: int, db: AsyncSession, ahora: Optional[date
         "premio": a["premio"],
         "como": COMO_SE_GANAN,
         "por_papeleta": POR_PAPELETA,
-        "niveles": [{"desde": d, "nombre": n} for d, n in NIVELES],
+        "niveles": niveles(),
         "mes_nombre": nombre_del_mes(mes),
-        **resumen(ev, mes, ultimo_dia_del_mes(mes)),
+        **resumen(ev, mes, ultimo_dia_del_mes(mes), semana_actual(ahora)),
     }
+
+
+# ── El ranking ───────────────────────────────────────────────────────────────
+
+#: Leer los puntos de todos pide varias consultas por alumno: se guarda un
+#: rato por escuela (el ranking no tiene que ser al segundo).
+_CACHE_RANKING: dict[int, tuple[datetime, dict]] = {}
+SEGUNDOS_CACHE = 180
+TOP = 20
+
+
+async def _participantes(org_id: int, a: dict, db: AsyncSession) -> dict[int, dict]:
+    """Quién entra en el ranking: los alumnos de verdad y, en pruebas, también
+    las cuentas de la lista (para que se vean en él)."""
+    from src.services.resenas.resenas import alumnos_de
+
+    ids = [x["user_id"] for x in await alumnos_de(org_id, db)]
+    ids += [u for u in a["pruebas"] if u not in ids]
+    return await _fichas(ids, db)
+
+
+async def _fichas(ids: list[int], db: AsyncSession) -> dict[int, dict]:
+    from src.db.users import User
+
+    if not ids:
+        return {}
+    filas = (await db.execute(select(User).where(User.id.in_(ids)))).scalars().all()  # type: ignore[attr-defined]
+    return {
+        int(u.id): {
+            "nombre": nombre_corto_persona(" ".join(x for x in [u.first_name, u.last_name] if x).strip() or u.username or ""),
+            "user_uuid": u.user_uuid or "",
+            "avatar": u.avatar_image or "",
+        }
+        for u in filas
+    }
+
+
+async def _tablas(org_id: int, db: AsyncSession, ahora: Optional[datetime] = None) -> dict:
+    hora = ahora or datetime.now(timezone.utc)
+    guardado = _CACHE_RANKING.get(org_id)
+    if ahora is None and guardado and (hora - guardado[0]).total_seconds() < SEGUNDOS_CACHE:
+        return guardado[1]
+    a = await ajuste(org_id, db)
+    gente = await _participantes(org_id, a, db)
+    eventos = await eventos_de(list(gente), org_id, db)
+    mes, semana = mes_actual(hora), semana_actual(hora)
+    por = {"semana": {}, "mes": {}, "siempre": {}}
+    totales: dict[int, int] = {}
+    for uid in gente:
+        r = resumen(eventos.get(uid, []), mes, semana=semana)
+        por["semana"][uid] = r["puntos_semana"]
+        por["mes"][uid] = r["puntos_mes"]
+        por["siempre"][uid] = r["puntos_total"]
+        totales[uid] = r["puntos_total"]
+    datos = {
+        "gente": gente,
+        "totales": totales,
+        "tablas": {k: clasificar(v) for k, v in por.items()},
+        "hecho": hora.isoformat(),
+    }
+    if ahora is None:
+        _CACHE_RANKING[org_id] = (hora, datos)
+    return datos
+
+
+def _fila(pos: int, uid: int, pts: int, datos: dict, yo: int) -> dict:
+    p = datos["gente"].get(uid) or {}
+    n = nivel_de(datos["totales"].get(uid, 0))
+    return {
+        "posicion": pos,
+        "user_id": uid,
+        "nombre": p.get("nombre") or "Alumno",
+        "user_uuid": p.get("user_uuid") or "",
+        "avatar": p.get("avatar") or "",
+        "puntos": pts,
+        "nivel": n["numero"],
+        "nivel_nombre": n["nombre"],
+        "yo": uid == yo,
+    }
+
+
+async def ranking(user_id: int, org_id: int, db: AsyncSession, ahora: Optional[datetime] = None) -> dict:
+    """Los mejores de la semana, del mes y de siempre, y dónde va quien
+    pregunta. Solo a quien ve los puntos (en pruebas, administradores y la
+    lista); a los demás, `{"ve": False}`."""
+    if not await lo_ve(user_id, org_id, db):
+        return {"ve": False}
+    datos = await _tablas(org_id, db, ahora)
+    out: dict[str, Any] = {"ve": True, "participantes": len(datos["gente"])}
+    for k, tabla in datos["tablas"].items():
+        top = [_fila(pos, uid, pts, datos, user_id) for pos, uid, pts in tabla[:TOP]]
+        mia = next((t for t in tabla if t[1] == user_id), None)
+        out[k] = {
+            "top": top,
+            "con_puntos": len(tabla),
+            "yo": _fila(*mia, datos, user_id) if mia else None,
+        }
+    return out
 
 
 # ── El panel ─────────────────────────────────────────────────────────────────

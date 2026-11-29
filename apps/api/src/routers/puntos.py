@@ -52,6 +52,14 @@ async def api_mios(
     return await P.mios(current_user.id, org_id, db_session)
 
 
+@router.get("/org/{org_id}/ranking", summary="Los mejores de la semana, del mes y de siempre (si los veo).")
+async def api_ranking(
+    request: Request, org_id: int, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)
+):
+    _con_sesion(current_user)
+    return await P.ranking(current_user.id, org_id, db_session)
+
+
 @router.get("/org/{org_id}/panel", summary="Los puntos de todos, el ajuste y los sorteos (administradores).")
 async def api_panel(
     request: Request, org_id: int, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)
