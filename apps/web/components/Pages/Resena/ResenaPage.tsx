@@ -27,7 +27,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'
 import { getMiResena, mandarEscrita, mandarResena, miFoto, miVideo, type MiResena, type Resena } from '@services/resenas/resenas'
-import { avisoDuracion, extensionDe, minutos, peso, textoPlazo } from '@/lib/nawar/resenas'
+import { avisoDuracion, extensionDe, minutos, peso } from '@/lib/nawar/resenas'
 import GrabadorVideo, { type VideoGrabado } from './GrabadorVideo'
 
 const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
@@ -219,7 +219,7 @@ function FormularioEscrita({ datos, token, onHecho, onCancelar }: { datos: MiRes
             <p className="text-[15.5px] font-semibold leading-snug text-[#0a1656]">
               <span className="mr-1.5 tabular-nums text-[#0b2da0]">{i + 1}.</span>
               {p.pregunta}
-              {p.obligatoria ? null : <span className="ml-1.5 text-[12.5px] font-normal text-[#8A93A3]">(si quieres)</span>}
+              {p.obligatoria ? null : <span className="ml-1.5 text-[12.5px] font-normal text-[#8A93A3]">(opcional)</span>}
             </p>
             {p.ayuda ? <p className="mt-0.5 text-[13.5px] text-[#5A6480]">{p.ayuda}</p> : null}
             <CampoTexto valor={respuestas[p.id] || ''} onCambio={(v) => setRespuestas((r) => ({ ...r, [p.id]: v }))} filas={p.id === 'frase' ? 1 : 3} />
@@ -291,7 +291,7 @@ function FormularioEscrita({ datos, token, onHecho, onCancelar }: { datos: MiRes
         {!listo ? (
           <p className="w-full text-[13px] text-[#6B7280]">
             {faltan.length
-              ? `Faltan ${faltan.length === 1 ? 'una pregunta' : `${faltan.length} preguntas`} sin «(si quieres)».`
+              ? `Te ${faltan.length === 1 ? 'falta una pregunta obligatoria' : `faltan ${faltan.length} preguntas obligatorias`}: las que no dicen «opcional».`
               : !firma.trim()
                 ? 'Falta tu nombre.'
                 : 'Marca el permiso y al menos un sitio para poder enviarla.'}{' '}
@@ -671,7 +671,6 @@ export default function ResenaPage() {
   }
 
   const formulario = r.estado === 'invitada' || repetir
-  const plazo = textoPlazo(r.plazo?.quedan)
 
   return (
     <GeneralWrapperStyled>
@@ -683,7 +682,7 @@ export default function ResenaPage() {
           <div className="mt-3 space-y-2 text-[15px] leading-relaxed text-[#374151]">
             {r.mensaje ? <p className="whitespace-pre-line">{r.mensaje}</p> : null}
             <p>
-              {modo === 'video' ? 'Un vídeo en vertical de 60 a 90 segundos. ' : ''}{plazo}
+              {modo === 'video' ? 'Un vídeo en vertical de 60 a 90 segundos.' : ''}
             </p>
             <p>
               Cuenta lo que piensas de verdad, lo bueno y lo que mejorarías.

@@ -1,6 +1,7 @@
 'use client'
 
 import { TusInsignias } from '@components/Pages/Insignias/Insignias'
+import { SeccionPuntos } from '@components/Pages/Puntos/TusPuntos'
 import { useMemo, useState, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Check, ChevronDown, RotateCcw } from 'lucide-react'
@@ -197,6 +198,9 @@ export default function MiProgreso({ orgslug }: { orgslug: string }) {
 
           {/* Una insignia por módulo superado (13/11/2026). */}
           <TusInsignias />
+
+          {/* Puntos y sorteo del mes (29/11/2026, en pruebas). */}
+          <SeccionPuntos />
 
           {/* Te conviene repasar */}
           {repasar.length ? (

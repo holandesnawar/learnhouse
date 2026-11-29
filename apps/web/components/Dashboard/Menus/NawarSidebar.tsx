@@ -150,7 +150,7 @@ const ALUMNOS: Item = {
   href: '/dash/estadisticas?tab=progreso',
   label: 'Alumnos',
   icon: I(ChartLineUp),
-  tambien: ['seguimiento', 'camino', 'resenas', 'tandas'].map((t) => `/dash/estadisticas?tab=${t}`),
+  tambien: ['seguimiento', 'camino', 'puntos', 'resenas', 'tandas'].map((t) => `/dash/estadisticas?tab=${t}`),
   claves: 'progreso recordatorio sin entrar seguimiento tareas corregir check-in camino 16 semanas reseñas video testimonio grupos tandas beta programa nuevo quien ve que',
 }
 const CLASES: Item = {
