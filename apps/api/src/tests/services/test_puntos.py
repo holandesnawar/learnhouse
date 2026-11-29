@@ -109,3 +109,22 @@ def test_el_sorteo_de_prueba_solo_entre_las_cuentas_de_la_lista():
         assert r == {"ganador_id": 7, "pruebas": True}
 
     asyncio.run(prueba())
+
+
+def test_para_subir_y_niveles_alcanzados():
+    tabla = P.clasificar({1: 30, 2: 20, 3: 20, 4: 5})
+    assert P.para_subir(tabla, 1) is None  # ya va primero
+    assert P.para_subir(tabla, 4) == {"puesto": 2, "faltan": 16}
+    assert P.para_subir(tabla, 3) == {"puesto": 1, "faltan": 11}
+    assert P.para_subir(tabla, 99) is None
+    ev = [{"puntos": 20, "cuando": "2026-12-01T10:00:00Z"}, {"puntos": 25, "cuando": "2026-12-02T10:00:00Z"},
+          {"puntos": 60, "cuando": "2026-12-05T10:00:00Z"}]
+    n = P.nivel_alcanzado(ev)
+    assert [x["numero"] for x in n] == [2, 3] and n[0]["cuando"].startswith("2026-12-02")
+
+
+def test_el_primer_sorteo_es_el_de_diciembre_y_el_premio_nuevo():
+    assert P.mes_del_sorteo(datetime(2026, 11, 29, 12, tzinfo=timezone.utc)) == "2026-12"
+    assert P.mes_del_sorteo(datetime(2027, 1, 3, 12, tzinfo=timezone.utc)) == "2027-01"
+    assert P.leer_ajuste({"puntos": {"premio": "Una sesión 1 a 1 de 30 minutos con un profe"}})["premio"] == P.PREMIO_DE_SERIE
+    assert P.leer_ajuste({"puntos": {"premio": "Un libro"}})["premio"] == "Un libro"

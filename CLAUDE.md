@@ -9097,9 +9097,42 @@ este entorno: se montó con lo que se sabe de su ranking.)
 - Mi progreso ya no lleva el bloque de puntos: una línea con el nivel y «Ver
   tus logros». La tarjeta del Inicio lleva a `/logros`.
 
+### «Logros», segunda vuelta: para animar, no para desanimar (29/11/2026, noche)
+Usuario: «quita "los mejores", desanima a otros… el banner la parte derecha no
+me convence… esta semana / este mes / inicio, ¿para qué?… sorteo de
+diciembre, sesión 1 a 1 de 1 hora… el podio lo veo simple… el borde de
+"niveles" queda feo… "Bloqueado" en vez de "En preparación"… mejora la
+sección de mis puntos del inicio, más alegre».
+- **Solo la clasificación DEL MES** («Clasificación de noviembre: solo cuenta
+  lo de este mes; el 1 de diciembre empezamos todos de cero»). Sin pestañas.
+  Salen los **10 primeros** (`TOP_MES`) con podio rehecho (escalones con
+  degradado, corona, foto con aro); los demás ven arriba **su puesto y
+  cuántos puntos les faltan para subir uno** (`para_subir`, pura con test) y
+  «Sumar puntos», que baja a «Cómo sumar puntos» (cada forma lleva a su sitio).
+- **Arriba**: la foto con el anillo de avance bien centrado (SVG), el nivel,
+  «+N esta semana» y, a la derecha, «Tu próximo nivel» con su barra (fuera las
+  tres cajas). Aviso verde «¡Nivel nuevo!» 14 días.
+- **El sorteo es el de DICIEMBRE**: `PRIMER_SORTEO = "2026-12"`,
+  `mes_del_sorteo` (nunca antes de diciembre); sus papeletas cuentan desde el
+  1 de diciembre (en noviembre dice «Empieza el 1 de diciembre»). Premio de
+  serie «Una sesión 1 a 1 de 1 hora con un profe» (el de 30 min guardado tal
+  cual se cambia solo). Papeletas dibujadas y «No hace falta ir primero para
+  ganar». El panel sortea ese mes.
+- **El número del nivel sobre la foto en la comunidad** (tablones,
+  publicaciones, comentarios y chat; `Pages/Puntos/NivelEnFoto.tsx`,
+  `GET /puntos/org/{id}/niveles`): solo lo ve quien ve los puntos.
+- **Campana «Has llegado al nivel N»** (kind `nivel`, `avisos_de_nivel`,
+  `nivel_alcanzado` puro con test), 14 días, solo a quien ve los puntos.
+- **La tarjeta del Inicio, más alegre**: azul de la marca, nivel, «+N», barra,
+  puesto del mes con «a X puntos de subir» y el sorteo.
+- **Inicio: la columna derecha se desplaza sola** con el ratón encima
+  (`aside` con `max-h` y `overflow-y-auto`); fuera de ella, la página.
+- Insignias de módulos con menos de 10 clases: «Bloqueado».
+
 ### Módulos en preparación y los closers con la formación de un alumno nuevo (29/11/2026)
 - **Un módulo con menos de 10 clases sale «En preparación»** en las insignias
-  (`MINIMO_CLASES` en `insignias.py`): el 5 salía «0 de 2». Su insignia y sus
+  (`MINIMO_CLASES` en `insignias.py`; en pantalla, «Bloqueado» desde la noche
+  del 29/11): el 5 salía «0 de 2». Su insignia y sus
   20 puntos no se pueden conseguir hasta que tenga sus clases.
 - **El closer ve la formación como un alumno que entra hoy**: introducción,
   módulos 1 y 2, y el 3 con el candado y su motivo (`estado_avance` en

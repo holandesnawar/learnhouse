@@ -17,7 +17,6 @@ export type MisPuntos =
       niveles: NivelDeLaLista[]
       mes: string
       mes_nombre: string
-      puntos_semana: number
       puntos_mes: number
       puntos_total: number
       papeletas: number
@@ -25,11 +24,15 @@ export type MisPuntos =
       nivel: Nivel
       historial: Evento[]
       sorteo_el: string
+      puntos_semana: number
+      sorteo: { mes: string; mes_nombre: string; el: string; empieza: string; puntos: number; papeletas: number; para_la_siguiente: number }
+      ultimo_nivel: { numero: number; nombre: string; significa: string; cuando: string } | null
     }
 
 export type Persona = { user_id: number; nombre: string; email: string; pruebas?: boolean; alumno?: boolean; puntos_mes: number; puntos_total: number; papeletas: number; nivel: string }
 export type Sorteo = { id: number; mes: string; mes_nombre: string; ganador: string; ganador_id: number; papeletas: number; participantes: number; premio: string; hecho_at: string; por: string; pruebas: boolean }
 export type PanelPuntos = {
+  puntos_mes_nombre?: string
   mes: string
   mes_nombre: string
   sorteo_el: string
@@ -68,12 +71,14 @@ export type FilaRanking = {
   nivel_nombre: string
   yo: boolean
 }
-export type TablaRanking = { top: FilaRanking[]; con_puntos: number; yo: FilaRanking | null }
+export type TablaRanking = { top: FilaRanking[]; con_puntos: number; yo: FilaRanking | null; subir: { puesto: number; faltan: number } | null }
 export type Ranking =
   | { ve: false }
-  | { ve: true; participantes: number; semana: TablaRanking; mes: TablaRanking; siempre: TablaRanking }
+  | { ve: true; participantes: number; mes_nombre: string; reinicia: string; semana: TablaRanking; mes: TablaRanking; siempre: TablaRanking }
 
 export const rankingPuntos = (org: number, t: string) => pedir<Ranking>(`puntos/org/${org}/ranking`, 'GET', null, t)
+export const nivelesPuntos = (org: number, t: string) =>
+  pedir<{ ve: boolean; niveles: Record<string, number> }>(`puntos/org/${org}/niveles`, 'GET', null, t)
 export const misPuntos = (org: number, t: string) => pedir<MisPuntos>(`puntos/org/${org}/mios`, 'GET', null, t)
 export const panelPuntos = (org: number, t: string) => pedir<PanelPuntos>(`puntos/org/${org}/panel`, 'GET', null, t)
 export const buscarCuentas = (org: number, q: string, t: string) =>

@@ -48,6 +48,8 @@ const KIND_STYLE: Record<string, { icon: any; color: string }> = {
   clase: { icon: Megaphone, color: 'text-[#0b2da0]' },
   // La insignia de un módulo superado (13/11/2026).
   insignia: { icon: Award, color: 'text-[#0b2da0]' },
+  // Nivel nuevo de los puntos (29/11/2026, en pruebas).
+  nivel: { icon: Award, color: 'text-[#0b2da0]' },
   // La lectura de la semana, en Recursos (12/11/2026).
   lectura: { icon: BookOpenText, color: 'text-[#0b2da0]' },
   tarea: { icon: Mic, color: 'text-emerald-500' },

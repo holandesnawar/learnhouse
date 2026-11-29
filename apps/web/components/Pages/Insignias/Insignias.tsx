@@ -95,7 +95,7 @@ export function TusInsignias() {
             <li key={i.id} className="flex flex-col items-center text-center shrink-0 w-[76px]" title={i.nombre}>
               <Sello i={i} />
               <span className={`mt-2 text-[12px] font-semibold leading-tight ${i.conseguida ? 'text-[#0B1033]' : 'text-[#8A91AD]'}`}>Módulo {i.numero}</span>
-              <span className="text-[11.5px] text-[#8A91AD] leading-tight">{i.conseguida ? dia(i.cuando) : i.preparando || !i.total ? 'En preparación' : `${i.hechas} de ${i.necesarias}`}</span>
+              <span className="text-[11.5px] text-[#8A91AD] leading-tight">{i.conseguida ? dia(i.cuando) : i.preparando || !i.total ? 'Bloqueado' : `${i.hechas} de ${i.necesarias}`}</span>
             </li>
           ))}
         </ul>
@@ -110,7 +110,7 @@ export function TusInsignias() {
             ) : null}
           </p>
         ) : (
-          <p className="mt-3 text-[13.5px] text-[#3B4262]">Las tienes todas.</p>
+          <p className="mt-3 text-[13.5px] text-[#3B4262]">{lista.some((i) => !i.conseguida) ? 'Tienes todas las de los módulos abiertos.' : 'Las tienes todas.'}</p>
         )}
       </div>
     </section>
