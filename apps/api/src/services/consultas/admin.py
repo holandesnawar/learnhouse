@@ -212,6 +212,18 @@ async def answer_consulta(consulta_id: str, respuesta: str, respondido_por: str)
     fila = _recortar(filas[0])
     logger.info("Consulta %s respondida desde el panel por %s", clean_id, respondido_por)
     await en_hilo(_avisar_a_la_alumna, fila)
+    # Aviso en el móvil (29/11/2026; solo si la alumna lo tiene activado).
+    try:
+        from src.services.avisos_movil.avisos_movil import avisar_por_correo_sin_esperar
+
+        titulo_consulta = (fila.get("title") or "").strip()
+        avisar_por_correo_sin_esperar(
+            (fila.get("author_email") or "").strip(), "consulta", "Ya tienes respuesta a tu consulta",
+            f"«{titulo_consulta[:120]}»" if titulo_consulta else "El equipo ha respondido tu consulta.",
+            "/account/consultas", f"consulta:{clean_id}",
+        )
+    except Exception:  # noqa: BLE001
+        pass
     return fila
 
 

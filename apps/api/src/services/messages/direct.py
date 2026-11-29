@@ -683,6 +683,27 @@ async def post_message(
     if notify and staff:
         await _notify_student_by_email(thread, db_session)
 
+    # Aviso en el móvil al alumno (29/11/2026; solo si lo tiene activado).
+    # Varios mensajes seguidos del mismo hilo, uno cada media hora.
+    if staff and thread.student_id and thread.student_id != user_id:
+        try:
+            from src.services.avisos_movil.avisos_movil import avisar_usuario_sin_esperar
+
+            quien = _display_name(await _user(user_id, db_session)).split(" ")[0] or "El equipo"
+            if text:
+                vista = text if len(text) <= 120 else text[:117].rstrip() + "…"
+            elif audio_file:
+                vista = "Te ha mandado una nota de voz."
+            else:
+                vista = "Te ha mandado un archivo."
+            tramo = int(datetime.now(timezone.utc).timestamp() // 1800)
+            avisar_usuario_sin_esperar(
+                thread.student_id, "mensaje", f"{quien} te ha escrito", vista, "/mensajes",
+                f"mensaje:{thread.id}:{tramo}",
+            )
+        except Exception:  # noqa: BLE001
+            pass
+
     org = await _org(org_id, db_session)
     author = await _user(user_id, db_session)
     return DirectMessageRead(

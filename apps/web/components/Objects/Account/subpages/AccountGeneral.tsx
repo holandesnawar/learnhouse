@@ -1,4 +1,5 @@
 'use client';
+import AvisosEnCuenta from '@components/Objects/AvisosMovil/AvisosEnCuenta'
 import { updateProfile } from '@services/settings/profile'
 import { getUser } from '@services/users/users'
 import React, { useEffect, useState, useCallback } from 'react'
@@ -596,6 +597,7 @@ function AccountGeneral() {
   }
 
   return (
+    <>
     <div className="bg-white rounded-xl nice-shadow">
       <Formik<FormValues>
         enableReinitialize
@@ -644,6 +646,8 @@ function AccountGeneral() {
         )}
       </Formik>
     </div>
+    <AvisosEnCuenta />
+    </>
   );
 }
 

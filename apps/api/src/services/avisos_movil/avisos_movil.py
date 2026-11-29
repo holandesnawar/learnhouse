@@ -306,11 +306,411 @@ def _primera_vez(clave: str) -> bool:
         return True
 
 
+# ══════════════════════════════════════════════════════════════════════════════
+# DESDE EL 29/11/2026 (tarde): AVISOS A CADA PERSONA, CON REGLAS
+# ══════════════════════════════════════════════════════════════════════════════
+# Usuario: «empieza con eso, pero solo para mí de nuevo, así sigo testeando».
+#
+# QUIÉN PUEDE ACTIVARLOS: org_config `avisos_movil.para` = "admins" (de serie)
+# o "todos". Con "admins", solo los administradores ven el botón y pueden
+# suscribirse; los avisos de alumnos se calculan igual, pero como ningún alumno
+# tiene un móvil suscrito, no le llega nada a nadie. Abrirlo a todos = poner
+# "todos" en esa clave (y nada más).
+#
+# LAS REGLAS (para no «petar» a nadie):
+# - Cada persona apaga los tipos que no quiera (Mi cuenta, `AvisoMovilPref`).
+# - Cada aviso, una sola vez (`AvisoMovilEnviado.clave`, en la base de datos).
+# - De 21:00 a 8:00 (Países Bajos) no sale nada: se guarda y sale a las 8
+#   (`AvisoMovilCola`); el de una clase que ya habrá pasado, se tira.
+# - Como mucho 2 avisos al día que no sean personales (clase, grabación).
+#   Los personales (su tarea corregida, la respuesta a su consulta, un mensaje
+#   del equipo) no cuentan para el tope: son lo que la persona está esperando.
+# - Los de ventas del administrador (llamada, matrícula, pago) no tienen ni
+#   horario ni tope: él pidió enterarse al momento.
+# - Todo lo de los alumnos sigue además en la campana: el móvil es una copia.
+#
+# QUÉ SE AVISA A LOS ALUMNOS
+# - `correccion`: su tarea corregida (`tareas.corregir`).
+# - `consulta`: la respuesta a su consulta (`consultas.admin.answer_consulta`).
+# - `mensaje`: un mensaje del equipo en Mensajes (`messages.direct.post_message`;
+#   varios seguidos del mismo hilo cuentan como uno cada 30 minutos).
+# - `clase`: su clase en directo empieza en 1 hora (la vuelta de cada 5 min,
+#   `recordar_clases`, con la hora del recuadro de la clase).
+# - `grabacion`: ya está la grabación, SOLO a quien no vino (al publicarla en
+#   Grabaciones o pegar su enlace, `grabacion_publicada`).
+
+from zoneinfo import ZoneInfo  # noqa: E402
+
+ZONA = ZoneInfo("Europe/Amsterdam")
+CLAVE_AJUSTE = "avisos_movil"
+HORA_EMPIEZA = 8
+HORA_ACABA = 21
+TOPE_DIA = 2
+MINUTOS_ANTES_CLASE = 60
+
+#: Cada tipo: a quién es (`alumno` / `admin`), si es personal (no cuenta para el
+#: tope; de noche espera a la mañana igual que los demás) y el ejemplo del botón
+#: «probar».
+TIPOS: dict[str, dict] = {
+    "correccion": {
+        "para": "alumno", "personal": True, "nombre": "Tu tarea corregida",
+        "descripcion": "Cuando el profe te corrige una tarea.",
+        "ejemplo": ("Tu tarea está corregida", "Paul te ha corregido «Mijn huis». Tiene una nota de voz para ti.", "/clases"),
+    },
+    "consulta": {
+        "para": "alumno", "personal": True, "nombre": "Respuesta a tu consulta",
+        "descripcion": "Cuando el equipo responde una consulta tuya.",
+        "ejemplo": ("Ya tienes respuesta a tu consulta", "«¿Cuándo se usa het y cuándo de?»", "/account/consultas"),
+    },
+    "mensaje": {
+        "para": "alumno", "personal": True, "nombre": "Mensajes del equipo",
+        "descripcion": "Cuando alguien del equipo te escribe en Mensajes.",
+        "ejemplo": ("Rida te ha escrito", "Hola Ana, ¿qué tal la semana? Te dejo…", "/mensajes"),
+    },
+    "clase": {
+        "para": "alumno", "personal": False, "nombre": "Tu clase empieza en 1 hora",
+        "descripcion": "Una hora antes de cada clase en directo de tu grupo.",
+        "ejemplo": ("Tu clase empieza en 1 hora", "Conversatieles · hoy 19:00 · «Mijn huis»", "/clases"),
+    },
+    "grabacion": {
+        "para": "alumno", "personal": False, "nombre": "La grabación, si no pudiste venir",
+        "descripcion": "Cuando se sube la grabación de una clase a la que no fuiste.",
+        "ejemplo": ("Ya está la grabación de tu clase", "Conversatieles · «Mijn huis». Por si no pudiste venir.", "/clases"),
+    },
+    "llamada": {
+        "para": "admin", "personal": True, "nombre": "Llamada reservada",
+        "descripcion": "Cada llamada que se reserva en Calendly o en la web.",
+        "ejemplo": ("📞 Llamada reservada", "Ana López · jue 4 dic, 18:00 · la lleva Belén", "/dash/estadisticas?tab=llamadas"),
+    },
+    "matricula": {
+        "para": "admin", "personal": True, "nombre": "Matrícula nueva",
+        "descripcion": "Cada persona nueva que pide plaza.",
+        "ejemplo": ("🆕 Matrícula nueva", "Ana López · proceso de admisión", "/dash/estadisticas?tab=matriculas"),
+    },
+    "pago": {
+        "para": "admin", "personal": True, "nombre": "Pago recibido",
+        "descripcion": "Cada pago de la formación.",
+        "ejemplo": ("💶 Pago recibido", "Ana López ha pagado la formación", "/dash/estadisticas?tab=clientes"),
+    },
+}
+
+
+# ── Lo puro (con test) ───────────────────────────────────────────────────────
+
+
+def es_de_noche(ahora: datetime) -> bool:
+    h = ahora.astimezone(ZONA).hour
+    return h >= HORA_ACABA or h < HORA_EMPIEZA
+
+
+def proxima_manana(ahora: datetime) -> datetime:
+    """Las 8:00 (Países Bajos) que vienen: hoy si aún no han llegado, si no mañana."""
+    local = ahora.astimezone(ZONA)
+    ocho = local.replace(hour=HORA_EMPIEZA, minute=0, second=0, microsecond=0)
+    if local >= ocho:
+        from datetime import timedelta
+
+        ocho = (local + timedelta(days=1)).replace(hour=HORA_EMPIEZA, minute=0, second=0, microsecond=0)
+    return ocho.astimezone(timezone.utc)
+
+
+def inicio_del_dia(ahora: datetime) -> datetime:
+    return ahora.astimezone(ZONA).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
+
+
+def cabe(tipo: str, enviados_hoy: int) -> bool:
+    """¿Cabe otro aviso hoy? Los personales, siempre."""
+    if (TIPOS.get(tipo) or {}).get("personal"):
+        return True
+    return enviados_hoy < TOPE_DIA
+
+
+def empieza_la_clase(fecha: str, hora: str) -> Optional[datetime]:
+    """El momento en que empieza una clase (fecha AAAA-MM-DD + «19:00»), o None."""
+    try:
+        h, m = (int(x) for x in str(hora or "").split(":")[:2])
+        d = datetime.strptime(str(fecha or "")[:10], "%Y-%m-%d")
+        return d.replace(hour=h, minute=m, tzinfo=ZONA).astimezone(timezone.utc)
+    except (ValueError, TypeError):
+        return None
+
+
+def toca_aviso_de_clase(empieza: datetime, ahora: datetime) -> bool:
+    """Desde 1 hora antes hasta 10 minutos antes de empezar."""
+    from datetime import timedelta
+
+    falta = empieza - ahora
+    return timedelta(minutes=10) <= falta <= timedelta(minutes=MINUTOS_ANTES_CLASE)
+
+
+def leer_apagados(texto: str) -> set[str]:
+    try:
+        v = json.loads(texto or "[]")
+    except (ValueError, TypeError):
+        return set()
+    return {str(x) for x in v if str(x) in TIPOS} if isinstance(v, list) else set()
+
+
+def tipos_para(es_admin: bool) -> list[dict]:
+    """Los tipos que se enseñan a esa persona en Mi cuenta. El administrador ve
+    también los de alumnos (para probarlos)."""
+    return [
+        {"id": k, "nombre": v["nombre"], "descripcion": v["descripcion"], "para": v["para"]}
+        for k, v in TIPOS.items()
+        if v["para"] == "alumno" or es_admin
+    ]
+
+
+def ejemplo(tipo: str) -> dict:
+    t = TIPOS.get(tipo)
+    if not t:
+        return {"titulo": "Holandés Nawar", "texto": "Los avisos funcionan en este móvil ✅", "url": "/", "etiqueta": "prueba"}
+    titulo, texto, url = t["ejemplo"]
+    return {"titulo": titulo, "texto": texto + " (ejemplo)", "url": url, "etiqueta": f"prueba-{tipo}"}
+
+
+# ── Quién puede y qué quiere ─────────────────────────────────────────────────
+
+
+async def _config_org(org_id: int, db_session: AsyncSession) -> dict:
+    from src.db.organization_config import OrganizationConfig
+
+    fila = (
+        await db_session.execute(select(OrganizationConfig).where(OrganizationConfig.org_id == org_id))
+    ).scalars().first()
+    cfg = getattr(fila, "config", None) if fila else None
+    return cfg if isinstance(cfg, dict) else {}
+
+
+async def para_quien(org_id: int, db_session: AsyncSession) -> str:
+    try:
+        v = (await _config_org(org_id, db_session)).get(CLAVE_AJUSTE) or {}
+        return "todos" if isinstance(v, dict) and v.get("para") == "todos" else "admins"
+    except Exception:  # noqa: BLE001
+        return "admins"
+
+
+async def es_admin(user_id: int, org_id: int, db_session: AsyncSession) -> bool:
+    from src.services.orgs.acceso import rol_en_la_escuela
+    from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS
+    from src.security.rbac.rbac import is_user_superadmin
+
+    if await is_user_superadmin(user_id, db_session):
+        return True
+    return (await rol_en_la_escuela(user_id, org_id, db_session)) in ADMIN_OR_MAINTAINER_ROLE_IDS
+
+
+async def puede_activar(user_id: int, org_id: int, db_session: AsyncSession) -> bool:
+    if await es_admin(user_id, org_id, db_session):
+        return True
+    return await para_quien(org_id, db_session) == "todos"
+
+
+async def ids_admins(org_id: int, db_session: AsyncSession, entre: Optional[set] = None) -> set[int]:
+    """De `entre` (o de todos los que tienen móvil), los administradores."""
+    if entre is None:
+        entre = {int(u) for u in (await db_session.execute(select(AvisoMovil.user_id))).scalars().all()}
+    salida = set()
+    for uid in entre:
+        try:
+            if await es_admin(uid, org_id, db_session):
+                salida.add(uid)
+        except Exception:  # noqa: BLE001
+            continue
+    return salida
+
+
+async def apagados_de(user_id: int, db_session: AsyncSession) -> set[str]:
+    from src.db.avisos_movil import AvisoMovilPref
+
+    fila = (await db_session.execute(select(AvisoMovilPref).where(AvisoMovilPref.user_id == user_id))).scalars().first()
+    return leer_apagados(fila.apagados) if fila else set()
+
+
+async def guardar_apagados(user_id: int, apagados: list, db_session: AsyncSession) -> list[str]:
+    from src.db.avisos_movil import AvisoMovilPref
+
+    limpios = sorted(leer_apagados(json.dumps([str(x) for x in (apagados or [])])))
+    fila = (await db_session.execute(select(AvisoMovilPref).where(AvisoMovilPref.user_id == user_id))).scalars().first()
+    if fila is None:
+        fila = AvisoMovilPref(user_id=user_id)
+    fila.apagados = json.dumps(limpios)
+    fila.updated_at = _ahora()
+    db_session.add(fila)
+    await db_session.commit()
+    return limpios
+
+
+async def _org_id(db_session: AsyncSession) -> int:
+    from src.db.organizations import Organization
+
+    org = (await db_session.execute(select(Organization).order_by(Organization.id).limit(1))).scalars().first()  # type: ignore[arg-type]
+    return int(org.id) if org and org.id else 0
+
+
+# ── Avisar a una persona ─────────────────────────────────────────────────────
+
+
+async def _ya_avisado(user_id: int, clave: str, db_session: AsyncSession) -> bool:
+    from src.db.avisos_movil import AvisoMovilEnviado
+
+    return (
+        await db_session.execute(
+            select(AvisoMovilEnviado.id).where(AvisoMovilEnviado.user_id == user_id, AvisoMovilEnviado.clave == clave).limit(1)
+        )
+    ).first() is not None
+
+
+async def _enviados_hoy(user_id: int, ahora: datetime, db_session: AsyncSession) -> int:
+    """Los avisos NO personales que ya le han llegado hoy."""
+    from src.db.avisos_movil import AvisoMovilEnviado
+
+    no_personales = [k for k, v in TIPOS.items() if not v["personal"]]
+    filas = (
+        await db_session.execute(
+            select(AvisoMovilEnviado.id).where(
+                AvisoMovilEnviado.user_id == user_id,
+                AvisoMovilEnviado.tipo.in_(no_personales),  # type: ignore[attr-defined]
+                AvisoMovilEnviado.at >= inicio_del_dia(ahora).isoformat(),
+            )
+        )
+    ).all()
+    return len(filas)
+
+
+async def _a_sus_moviles(user_id: int, tipo: str, aviso: dict, db_session: AsyncSession, ahora: datetime) -> dict:
+    """Manda ya (si cabe en el tope). Apunta lo que se ha enviado."""
+    from src.db.avisos_movil import AvisoMovilEnviado
+
+    filas = list((await db_session.execute(select(AvisoMovil).where(AvisoMovil.user_id == user_id))).scalars().all())
+    if not filas:
+        return {"enviados": 0, "motivo": "sin-movil"}
+    if not cabe(tipo, await _enviados_hoy(user_id, ahora, db_session)):
+        return {"enviados": 0, "motivo": "tope"}
+    r = await mandar(filas, aviso, db_session)
+    if r.get("enviados"):
+        db_session.add(AvisoMovilEnviado(user_id=user_id, clave="hecho:" + str(aviso.get("etiqueta") or ""), tipo=tipo, at=ahora.isoformat()))
+        await db_session.commit()
+    return r
+
+
+async def avisar_usuario(
+    user_id: int,
+    tipo: str,
+    titulo: str,
+    texto: str,
+    url: str,
+    clave: str,
+    db_session: AsyncSession,
+    ahora: Optional[datetime] = None,
+    caduca: Optional[datetime] = None,
+) -> dict:
+    """Un aviso a una persona, con todas las reglas. `clave` única por cosa
+    («correccion:123»): la misma clave no se avisa dos veces."""
+    from src.db.avisos_movil import AvisoMovilCola, AvisoMovilEnviado
+
+    if apagado() or tipo not in TIPOS or not user_id:
+        return {"enviados": 0, "motivo": "apagado"}
+    ahora = ahora or datetime.now(timezone.utc)
+    tiene = (await db_session.execute(select(AvisoMovil.id).where(AvisoMovil.user_id == user_id).limit(1))).first()
+    if tiene is None:
+        return {"enviados": 0, "motivo": "sin-movil"}
+    if tipo in await apagados_de(user_id, db_session):
+        return {"enviados": 0, "motivo": "lo-apago"}
+    clave = (clave or "")[:200]
+    if clave:
+        if await _ya_avisado(user_id, clave, db_session):
+            return {"enviados": 0, "motivo": "ya"}
+        db_session.add(AvisoMovilEnviado(user_id=user_id, clave=clave, tipo="", at=ahora.isoformat()))
+        await db_session.commit()
+    aviso = {"titulo": titulo, "texto": texto, "url": url, "etiqueta": (clave or tipo)[:80]}
+    if TIPOS[tipo]["para"] == "alumno" and es_de_noche(ahora):
+        cuando = proxima_manana(ahora)
+        if caduca is not None and caduca <= cuando:
+            return {"enviados": 0, "motivo": "caduca-de-noche"}
+        db_session.add(
+            AvisoMovilCola(
+                user_id=user_id, tipo=tipo, aviso=json.dumps(aviso, ensure_ascii=False),
+                enviar_desde=cuando.isoformat(), caduca=caduca.isoformat() if caduca else "", created_at=ahora.isoformat(),
+            )
+        )
+        await db_session.commit()
+        return {"enviados": 0, "motivo": "a-la-manana"}
+    return await _a_sus_moviles(user_id, tipo, aviso, db_session, ahora)
+
+
+def avisar_usuario_sin_esperar(user_id: int, tipo: str, titulo: str, texto: str, url: str, clave: str) -> None:
+    """Lo mismo en segundo plano, con su propia conexión. Nunca lanza."""
+    if apagado():
+        return
+
+    async def _hacer() -> None:
+        try:
+            from src.core.events.database import _async_session_factory
+
+            async with _async_session_factory() as db_session:
+                await avisar_usuario(user_id, tipo, titulo, texto, url, clave, db_session)
+        except Exception as e:  # noqa: BLE001
+            logger.warning("Avisos en el móvil (%s): %s", tipo, e)
+
+    _en_segundo_plano(_hacer())
+
+
+def avisar_por_correo_sin_esperar(email: str, tipo: str, titulo: str, texto: str, url: str, clave: str) -> None:
+    """Igual, buscando a la persona por su correo (las consultas viven fuera)."""
+    if apagado() or not email:
+        return
+
+    async def _hacer() -> None:
+        try:
+            from src.core.events.database import _async_session_factory
+            from src.db.users import User
+
+            async with _async_session_factory() as db_session:
+                uid = (
+                    await db_session.execute(select(User.id).where(User.email == email.strip().lower()))
+                ).scalars().first()
+                if uid is None:
+                    uid = (await db_session.execute(select(User.id).where(User.email == email.strip()))).scalars().first()
+                if uid:
+                    await avisar_usuario(int(uid), tipo, titulo, texto, url, clave, db_session)
+        except Exception as e:  # noqa: BLE001
+            logger.warning("Avisos en el móvil (%s): %s", tipo, e)
+
+    _en_segundo_plano(_hacer())
+
+
+def _en_segundo_plano(corrutina) -> None:
+    try:
+        tarea = asyncio.get_running_loop().create_task(corrutina)
+        _tareas.add(tarea)
+        tarea.add_done_callback(_tareas.discard)
+    except RuntimeError:
+        corrutina.close()  # sin bucle (un hilo): no se avisa
+
+
+# ── Los avisos de ventas, al administrador ───────────────────────────────────
+
+
+def _tipo_de_clave(clave: str) -> str:
+    pref = (clave or "").split(":", 1)[0]
+    return pref if pref in ("llamada", "matricula", "pago") else ""
+
+
 async def avisar_admins(aviso: dict, db_session: AsyncSession, clave: str = "") -> dict:
-    """A todos los móviles activados (solo los administradores pueden activarlo)."""
+    """A los móviles de los administradores (solo a ellos: desde que los
+    alumnos también podrán activarlos, ya no vale «todos los móviles»)."""
     if apagado() or not _primera_vez(clave):
         return {"enviados": 0}
     filas = list((await db_session.execute(select(AvisoMovil))).scalars().all())
+    if not filas:
+        return {"enviados": 0}
+    org_id = await _org_id(db_session)
+    admins = await ids_admins(org_id, db_session, {f.user_id for f in filas})
+    tipo = _tipo_de_clave(clave)
+    if tipo:
+        admins = {u for u in admins if tipo not in await apagados_de(u, db_session)}
+    filas = [f for f in filas if f.user_id in admins]
     if not filas:
         return {"enviados": 0}
     return await mandar(filas, aviso, db_session)
@@ -333,9 +733,148 @@ def avisar_admins_sin_esperar(titulo: str, texto: str, url: str = "/dash", clave
         except Exception as e:  # noqa: BLE001 - un aviso nunca tira nada
             logger.warning("Avisos en el móvil: %s", e)
 
-    try:
-        tarea = asyncio.get_running_loop().create_task(_hacer())
-        _tareas.add(tarea)
-        tarea.add_done_callback(_tareas.discard)
-    except RuntimeError:
-        pass  # sin bucle (un hilo): no se avisa
+    _en_segundo_plano(_hacer())
+
+
+# ── La vuelta de cada 5 minutos ──────────────────────────────────────────────
+
+
+async def enviar_cola(db_session: AsyncSession, ahora: Optional[datetime] = None) -> int:
+    """Lo que esperaba a la mañana y ya puede salir."""
+    from src.db.avisos_movil import AvisoMovilCola
+
+    ahora = ahora or datetime.now(timezone.utc)
+    if es_de_noche(ahora):
+        return 0
+    filas = list(
+        (
+            await db_session.execute(
+                select(AvisoMovilCola).where(AvisoMovilCola.enviar_desde <= ahora.isoformat()).order_by(AvisoMovilCola.id).limit(200)  # type: ignore[arg-type]
+            )
+        ).scalars().all()
+    )
+    enviados = 0
+    for f in filas:
+        await db_session.delete(f)
+        await db_session.commit()
+        if f.caduca and f.caduca <= ahora.isoformat():
+            continue
+        try:
+            aviso = json.loads(f.aviso or "{}")
+        except ValueError:
+            continue
+        r = await _a_sus_moviles(f.user_id, f.tipo, aviso, db_session, ahora)
+        enviados += int(r.get("enviados") or 0)
+    return enviados
+
+
+async def recordar_clases(org_id: int, db_session: AsyncSession, ahora: Optional[datetime] = None) -> int:
+    """«Tu clase empieza en 1 hora» a los alumnos con móvil de cada clase de hoy."""
+    ahora = ahora or datetime.now(timezone.utc)
+    con_movil = {int(u) for u in (await db_session.execute(select(AvisoMovil.user_id))).scalars().all()}
+    if not con_movil:
+        return 0
+    from src.services.notifications.resumen_semanal import _clases_de_la_semana, lunes_de
+
+    hoy = ahora.astimezone(ZONA).date()
+    clases, _tareas_pend = await _clases_de_la_semana(org_id, lunes_de(hoy), hoy.isoformat(), db_session)
+    hechos = 0
+    for uid, lista in clases.items():
+        if uid not in con_movil:
+            continue
+        for c in lista:
+            if c.get("fecha") != hoy.isoformat():
+                continue
+            empieza = empieza_la_clase(c["fecha"], c.get("hora") or "")
+            if empieza is None or not toca_aviso_de_clase(empieza, ahora):
+                continue
+            palabra = c.get("palabra") or "clase"
+            tema = f" · «{c['tema']}»" if c.get("tema") else ""
+            url = str(c.get("url") or "")
+            url = "/sala/" + url.rsplit("/course/", 1)[-1] if "/course/" in url else "/clases"
+            titulo = "Tu sesión empieza en 1 hora" if palabra == "sesión" else "Tu clase empieza en 1 hora"
+            r = await avisar_usuario(
+                uid, "clase", titulo, f"{c.get('curso', '')} · hoy {c.get('hora')}{tema}", url,
+                f"clase:{c['fecha']}:{url}", db_session, ahora=ahora, caduca=empieza,
+            )
+            hechos += int(r.get("enviados") or 0)
+    return hechos
+
+
+async def grabacion_publicada(semana_id: int, db_session: AsyncSession) -> int:
+    """«Ya está la grabación», solo a quien NO vino a esa clase (si no se sabe
+    quién vino, a todos los de la clase)."""
+    from src.db.tareas import TareaSemana
+    from src.services.tareas import tareas as T
+
+    s = await db_session.get(TareaSemana, semana_id)
+    if s is None:
+        return 0
+    con_movil = {int(u) for u in (await db_session.execute(select(AvisoMovil.user_id))).scalars().all()}
+    if not con_movil:
+        return 0
+    lista = await T.lista_de_clase(s.org_id, s, db_session)
+    curso = await T.curso_de(s.course_uuid, db_session)
+    nombre = getattr(curso, "name", "") or "Tu clase"
+    tema = f" · «{s.tema.strip()}»" if (s.tema or "").strip() else ""
+    hechos = 0
+    for a in lista.get("alumnos") or []:
+        uid = int(a.get("user_id") or 0)
+        if uid not in con_movil or a.get("va_a_otra"):
+            continue
+        fue = a.get("fue")
+        if fue is None:
+            fue = a.get("en_sala")
+        if fue:
+            continue
+        r = await avisar_usuario(
+            uid, "grabacion", "Ya está la grabación de tu clase", f"{nombre}{tema}. Por si no pudiste venir.",
+            f"/grabacion/{T.uuid_curso(s.course_uuid)}/semana-{s.id}", f"grabacion:{s.id}", db_session,
+        )
+        hechos += int(r.get("enviados") or 0)
+    return hechos
+
+
+def grabacion_publicada_sin_esperar(semana_id: int) -> None:
+    if apagado():
+        return
+
+    async def _hacer() -> None:
+        try:
+            from src.core.events.database import _async_session_factory
+
+            async with _async_session_factory() as db_session:
+                await grabacion_publicada(semana_id, db_session)
+        except Exception as e:  # noqa: BLE001
+            logger.warning("Avisos en el móvil (grabación): %s", e)
+
+    _en_segundo_plano(_hacer())
+
+
+async def vuelta(db_session: AsyncSession, ahora: Optional[datetime] = None) -> dict:
+    """Cada 5 minutos (`core/events/events.py`): la cola de la mañana, los
+    avisos de clase y limpiar las marcas de más de 40 días."""
+    from datetime import timedelta
+
+    from src.db.avisos_movil import AvisoMovilEnviado
+
+    ahora = ahora or datetime.now(timezone.utc)
+    salida = {"cola": 0, "clases": 0}
+    if apagado():
+        return salida
+    salida["cola"] = await enviar_cola(db_session, ahora)
+    org_id = await _org_id(db_session)
+    if org_id:
+        salida["clases"] = await recordar_clases(org_id, db_session, ahora)
+    viejas = list(
+        (
+            await db_session.execute(
+                select(AvisoMovilEnviado).where(AvisoMovilEnviado.at < (ahora - timedelta(days=40)).isoformat()).limit(500)
+            )
+        ).scalars().all()
+    )
+    for v in viejas:
+        await db_session.delete(v)
+    if viejas:
+        await db_session.commit()
+    return salida

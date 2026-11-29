@@ -91,3 +91,124 @@ async def test_un_movil_muerto_se_borra_y_uno_vivo_queda():
 def test_apagado_con_la_variable(monkeypatch):
     monkeypatch.setenv("LEARNHOUSE_AVISOS_MOVIL", "off")
     assert AM.apagado()
+
+
+# ── Desde el 29/11/2026 (tarde): avisos a cada persona, con reglas ──────────
+from datetime import datetime, timezone  # noqa: E402
+
+from sqlalchemy.ext.asyncio import create_async_engine  # noqa: E402
+from sqlmodel import SQLModel, select  # noqa: E402
+from sqlmodel.ext.asyncio.session import AsyncSession  # noqa: E402
+
+from src.db.avisos_movil import AvisoMovil, AvisoMovilCola, AvisoMovilEnviado, AvisoMovilPref  # noqa: E402
+
+
+def _utc(dia: str, hora: str) -> datetime:
+    """Una hora de Países Bajos (invierno, UTC+1) pasada a UTC."""
+    h, m = (int(x) for x in hora.split(":"))
+    return datetime.fromisoformat(f"{dia}T{h:02d}:{m:02d}:00").replace(tzinfo=AM.ZONA).astimezone(timezone.utc)
+
+
+def test_la_noche_va_de_las_21_a_las_8():
+    assert AM.es_de_noche(_utc("2026-12-01", "21:00"))
+    assert AM.es_de_noche(_utc("2026-12-01", "07:59"))
+    assert not AM.es_de_noche(_utc("2026-12-01", "08:00"))
+    assert not AM.es_de_noche(_utc("2026-12-01", "20:59"))
+
+
+def test_lo_de_la_noche_sale_a_las_8():
+    assert AM.proxima_manana(_utc("2026-12-01", "23:30")) == _utc("2026-12-02", "08:00")
+    assert AM.proxima_manana(_utc("2026-12-02", "02:00")) == _utc("2026-12-02", "08:00")
+
+
+def test_el_tope_solo_cuenta_lo_no_personal():
+    assert AM.cabe("clase", 1) and not AM.cabe("clase", 2)
+    assert AM.cabe("correccion", 10)
+
+
+def test_el_aviso_de_clase_sale_entre_1_hora_y_10_minutos_antes():
+    empieza = AM.empieza_la_clase("2026-12-01", "19:00")
+    assert empieza == _utc("2026-12-01", "19:00")
+    assert AM.toca_aviso_de_clase(empieza, _utc("2026-12-01", "18:00"))
+    assert AM.toca_aviso_de_clase(empieza, _utc("2026-12-01", "18:45"))
+    assert not AM.toca_aviso_de_clase(empieza, _utc("2026-12-01", "17:55"))
+    assert not AM.toca_aviso_de_clase(empieza, _utc("2026-12-01", "18:55"))
+    assert AM.empieza_la_clase("2026-12-01", "") is None
+
+
+def test_el_alumno_no_ve_los_tipos_de_ventas():
+    alumno = {t["id"] for t in AM.tipos_para(False)}
+    admin = {t["id"] for t in AM.tipos_para(True)}
+    assert alumno == {"correccion", "consulta", "mensaje", "clase", "grabacion"}
+    assert {"llamada", "matricula", "pago"} <= admin
+    assert AM.leer_apagados('["clase","inventado"]') == {"clase"}
+
+
+def _con_base(fn):
+    async def prueba():
+        engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+        tablas = [t.__table__ for t in (AvisoMovil, AvisoMovilCola, AvisoMovilEnviado, AvisoMovilPref)]
+        async with engine.begin() as conn:
+            await conn.run_sync(lambda c: SQLModel.metadata.create_all(c, tables=tablas))
+        async with AsyncSession(engine) as db:
+            db.add(AvisoMovil(user_id=5, endpoint="https://push.example/a", p256dh="x", auth="y"))
+            await db.commit()
+            enviados = []
+
+            async def falso_mandar(filas, aviso, db_session):
+                enviados.append(aviso)
+                return {"enviados": len(filas)}
+
+            with patch.object(AM, "mandar", falso_mandar):
+                await fn(db, enviados)
+        await engine.dispose()
+
+    import asyncio
+
+    asyncio.run(prueba())
+
+
+def test_un_aviso_una_sola_vez_y_solo_a_quien_tiene_movil():
+    async def f(db, enviados):
+        dia = _utc("2026-12-01", "12:00")
+        r = await AM.avisar_usuario(5, "correccion", "T", "x", "/tarea/1", "correccion:1", db, ahora=dia)
+        assert r["enviados"] == 1
+        r = await AM.avisar_usuario(5, "correccion", "T", "x", "/tarea/1", "correccion:1", db, ahora=dia)
+        assert r["motivo"] == "ya"
+        r = await AM.avisar_usuario(9, "correccion", "T", "x", "/tarea/1", "correccion:2", db, ahora=dia)
+        assert r["motivo"] == "sin-movil"
+        assert len(enviados) == 1
+
+    _con_base(f)
+
+
+def test_de_noche_espera_a_la_manana_y_la_clase_caducada_se_tira():
+    async def f(db, enviados):
+        noche = _utc("2026-12-01", "23:00")
+        r = await AM.avisar_usuario(5, "grabacion", "T", "x", "/g", "grabacion:1", db, ahora=noche)
+        assert r["motivo"] == "a-la-manana" and not enviados
+        r = await AM.avisar_usuario(
+            5, "clase", "T", "x", "/s", "clase:1", db, ahora=noche, caduca=_utc("2026-12-01", "23:30")
+        )
+        assert r["motivo"] == "caduca-de-noche"
+        assert await AM.enviar_cola(db, _utc("2026-12-02", "07:00")) == 0
+        assert await AM.enviar_cola(db, _utc("2026-12-02", "08:05")) == 1
+        assert enviados[0]["url"] == "/g"
+        assert (await db.execute(select(AvisoMovilCola))).first() is None
+
+    _con_base(f)
+
+
+def test_tope_de_2_al_dia_y_tipos_apagados():
+    async def f(db, enviados):
+        dia = _utc("2026-12-01", "12:00")
+        for n in range(3):
+            await AM.avisar_usuario(5, "clase", "T", "x", "/s", f"clase:{n}", db, ahora=dia)
+        assert len(enviados) == 2
+        await AM.avisar_usuario(5, "correccion", "T", "x", "/t", "correccion:9", db, ahora=dia)
+        assert len(enviados) == 3
+        await AM.guardar_apagados(5, ["mensaje"], db)
+        r = await AM.avisar_usuario(5, "mensaje", "T", "x", "/m", "mensaje:1", db, ahora=dia)
+        assert r["motivo"] == "lo-apago" and len(enviados) == 3
+
+    _con_base(f)
