@@ -7,7 +7,7 @@ from src.routers import health
 from src.routers import instance
 from src.routers import plans
 from src.routers import usergroups
-from src.routers import dev, trail, users, auth, orgs, roles, search, superadmin, exercise_attempts, student_progress, payments, notifications, community_engagement, messages, stats, consultas, automations, backup, contactos, recursos, webs, panel, vision, salas, tareas, ebook, correos, equipo, estudio, reto, pizarra, resenas, grabaciones, estado, lecturas, produccion, fallos, asistente_ventas
+from src.routers import dev, trail, users, auth, orgs, roles, search, superadmin, exercise_attempts, student_progress, payments, notifications, community_engagement, messages, stats, consultas, automations, backup, contactos, recursos, webs, panel, vision, salas, tareas, ebook, correos, equipo, estudio, reto, pizarra, resenas, grabaciones, estado, lecturas, produccion, fallos, asistente_ventas, avisos_movil
 from src.routers import notifications as notifications_router_module
 from src.routers import stream
 from src.routers import api_tokens
@@ -431,6 +431,14 @@ v1_router.include_router(
     grabaciones.router,
     prefix="/grabaciones",
     tags=["grabaciones"],
+)
+
+# Avisos en el móvil (29/11/2026, en pruebas: solo administradores). Ver
+# `src/services/avisos_movil/avisos_movil.py`.
+v1_router.include_router(
+    avisos_movil.router,
+    prefix="/avisos-movil",
+    tags=["avisos-movil"],
 )
 
 # Asistente de ventas (26/11/2026): solo lectura de Matrículas y las fichas,

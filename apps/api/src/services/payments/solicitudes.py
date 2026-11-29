@@ -78,7 +78,31 @@ async def crear_solicitud(
     db_session.add(fila)
     await db_session.commit()
     await db_session.refresh(fila)
+    if reciente is None:
+        # Aviso en el móvil del administrador (29/11/2026, en pruebas).
+        try:
+            from src.services.avisos_movil.avisos_movil import avisar_admins_sin_esperar
+
+            nombre = " ".join(x for x in (fila.first_name, fila.last_name) if x).strip() or email
+            por = _POR_DONDE.get((fila.source or "").strip(), "")
+            avisar_admins_sin_esperar(
+                "🆕 Matrícula nueva",
+                f"{nombre}{' · ' + por if por else ''}",
+                "/dash/estadisticas?tab=matriculas",
+                clave=f"matricula:{email}",
+            )
+        except Exception:  # noqa: BLE001
+            pass
     return fila
+
+
+#: Por dónde llegó, para el aviso del móvil.
+_POR_DONDE = {
+    "admision": "proceso de admisión",
+    "llamada": "pidió una llamada",
+    "web": "formulario de la web",
+    "ads": "anuncio",
+}
 
 
 #: Cómo se llama en cristiano cada página por la que pudo pasar.

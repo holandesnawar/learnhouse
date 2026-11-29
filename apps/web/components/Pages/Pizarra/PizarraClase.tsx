@@ -2274,9 +2274,17 @@ function BarraElegido({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [medida, setMedida] = useState({ w: 0, h: 0 })
+  // Se mide su ancho NATURAL (`width: max-content`): antes el ancho dependía de
+  // dónde se ponía (cerca del borde derecho se partía en dos filas), al medirlo
+  // cambiaba el sitio, al cambiar el sitio cambiaba el ancho… y React paraba la
+  // pizarra con «Maximum update depth exceeded» (28/11/2026: «no me deja mover
+  // un texto en algunas partes de la pantalla»). Medio píxel no cuenta.
   React.useLayoutEffect(() => {
     const el = ref.current
-    if (el && (el.offsetWidth !== medida.w || el.offsetHeight !== medida.h)) setMedida({ w: el.offsetWidth, h: el.offsetHeight })
+    if (!el) return
+    const w = el.offsetWidth
+    const h = el.offsetHeight
+    if (Math.abs(w - medida.w) > 1 || Math.abs(h - medida.h) > 1) setMedida({ w, h })
   })
   if (!caja) return null
   const colores = trazo.t === 'rotulador' ? [...COLORES_ROTULADOR] : [...COLORES, BLANCO]
@@ -2295,7 +2303,7 @@ function BarraElegido({
       onClick={parar}
       onDoubleClick={parar}
       className="absolute z-[3] flex flex-wrap items-center gap-0.5 rounded-xl border border-[#E3E7EF] bg-white p-1 text-[#0B1033]"
-      style={{ left, top, maxWidth: Math.max(160, W - 8), boxShadow: '0 1px 2px rgba(16,24,64,0.05), 0 10px 28px -12px rgba(16,24,64,0.25)', visibility: medida.w ? 'visible' : 'hidden' }}
+      style={{ left, top, width: 'max-content', maxWidth: Math.max(160, W - 8), boxShadow: '0 1px 2px rgba(16,24,64,0.05), 0 10px 28px -12px rgba(16,24,64,0.25)', visibility: medida.w ? 'visible' : 'hidden' }}
     >
       {colores.map((c) => (
         <Color key={c} c={c} elegido={trazo.color === c} onClick={() => onColor(c)} chico />

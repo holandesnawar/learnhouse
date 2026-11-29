@@ -44,6 +44,7 @@ import {
 } from '@services/panel/panel'
 import FichaCliente from '@components/Dashboard/Pages/Panel/Ficha'
 import CabeceraPagina from '@components/Dashboard/Pages/Panel/Cabecera'
+import AvisosMovil from '@components/Dashboard/Pages/Panel/AvisosMovil'
 import { FilaTarea, MedidorSemana, TareaForm, useEquipo } from '@components/Dashboard/Pages/Panel/Tareas'
 import {
   BarraEmbudo,
@@ -339,6 +340,8 @@ function InicioAdmin({
           />
         </Tira>
       )}
+
+      <AvisosMovil />
 
       <div className="mt-10 grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-10 lg:gap-14">
         <Seccion titulo="Hoy">

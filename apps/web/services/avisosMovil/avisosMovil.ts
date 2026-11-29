@@ -1,0 +1,63 @@
+'use client'
+import { getAPIUrl } from '@services/config/config'
+
+/**
+ * Avisos en el móvil (29/11/2026, en pruebas: solo administradores). El
+ * servidor, en apps/api/src/services/avisos_movil/avisos_movil.py; lo que
+ * recibe el móvil, en public/sw-avisos.js.
+ */
+
+export type EstadoAvisos = { clave: string; apagado: boolean; moviles: { id: number; dispositivo: string; endpoint: string; ultimo_ok: string }[] }
+
+async function pedir<T>(ruta: string, metodo: string, cuerpo: unknown, t: string): Promise<{ ok: boolean; datos?: T; error?: string }> {
+  try {
+    const res = await fetch(`${getAPIUrl()}${ruta}`, {
+      method: metodo,
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
+      body: cuerpo == null ? undefined : JSON.stringify(cuerpo),
+    })
+    const datos = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      const d = (datos as any)?.detail
+      return { ok: false, error: typeof d === 'string' && d ? d : 'No se ha podido hacer' }
+    }
+    return { ok: true, datos: datos as T }
+  } catch {
+    return { ok: false, error: 'No se ha podido conectar' }
+  }
+}
+
+export const estadoAvisos = (org: number, t: string) => pedir<EstadoAvisos>(`avisos-movil/org/${org}`, 'GET', null, t)
+export const guardarSuscripcion = (org: number, s: { endpoint: string; p256dh: string; auth: string; dispositivo: string }, t: string) =>
+  pedir<{ ok: boolean }>(`avisos-movil/org/${org}/suscribir`, 'POST', s, t)
+export const quitarSuscripcion = (org: number, endpoint: string, t: string) => pedir<{ quitados: number }>(`avisos-movil/org/${org}/quitar`, 'POST', { endpoint }, t)
+export const avisoDePrueba = (org: number, endpoint: string, t: string) =>
+  pedir<{ enviados: number; fallidos: number; motivos: string[] }>(`avisos-movil/org/${org}/prueba?endpoint=${encodeURIComponent(endpoint)}`, 'POST', null, t)
+
+/** La clave del servidor, como la quiere `pushManager.subscribe`. */
+export function claveComoBytes(b64: string): Uint8Array {
+  const relleno = '='.repeat((4 - (b64.length % 4)) % 4)
+  const crudo = atob((b64 + relleno).replace(/-/g, '+').replace(/_/g, '/'))
+  return Uint8Array.from(crudo, (c) => c.charCodeAt(0))
+}
+
+/** Por qué este navegador no puede recibir avisos, o '' si puede. */
+export function motivoSinAvisos(): string {
+  if (typeof window === 'undefined') return 'cargando'
+  const ua = navigator.userAgent || ''
+  const iphone = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const instalada = window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone === true
+  if (iphone && !instalada) return 'iphone-sin-instalar'
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'no-soporta'
+  return ''
+}
+
+export function nombreDelDispositivo(): string {
+  const ua = navigator.userAgent || ''
+  if (/iPhone/.test(ua)) return 'iPhone'
+  if (/iPad/.test(ua)) return 'iPad'
+  if (/Android/.test(ua)) return 'Android'
+  if (/Mac/.test(ua)) return 'Mac'
+  if (/Windows/.test(ua)) return 'Windows'
+  return 'Navegador'
+}

@@ -8957,3 +8957,40 @@ carpeta «Llamadas de Zoom». Para la escuela, una puerta de SOLO LECTURA:
   repositorio.
 - ⚠️ En Drive solo están las llamadas de Zoom (Diego): las de Google Meet
   (Belén) no se guardan.
+
+## Avisos en el móvil, sin app ni correo (29/11/2026, EN PRUEBAS: solo administradores)
+Usuario: «¿se pueden meter los avisos en el móvil sin que sea por correo y sin
+meter app?… móntalo solo para mí, para ver cuándo se reserva una llamada,
+cuándo hay una matrícula nueva… yo la tengo ya en la pantalla de inicio».
+- **Web Push estándar.** Panel → Inicio → «Avisos en este móvil» → «Activar
+  avisos» (`Panel/AvisosMovil.tsx`, en `NawarHome` del administrador): pide el
+  permiso, registra `public/sw-avisos.js` y guarda la suscripción; al momento
+  manda uno de prueba. «Mandar uno de prueba» y «Quitar» (quita la
+  suscripción y el service worker de ese móvil).
+- iPhone: solo con la escuela abierta desde el icono de la pantalla de inicio
+  (iOS 16.4+); si no, la línea lo dice. Android y ordenador, desde el navegador.
+- ⚠️ **El service worker (`sw-avisos.js`) SOLO tiene `push` y
+  `notificationclick`: NI `fetch` NI caché**, a propósito (la ficha avisaba de
+  que uno que cachea deja la escuela pegada en una versión vieja). No añadirle
+  nunca un `fetch`. Probado su código con un `self` falso en Node.
+- Servidor: `services/avisos_movil/avisos_movil.py` (cabecera: leerla),
+  `routers/avisos_movil.py` (`/api/v1/avisos-movil/org/{id}`, `…/suscribir`,
+  `…/quitar`, `…/prueba`, solo administradores), tabla nueva `aviso_movil`.
+  Cifrado RFC 8291 (`aes128gcm`) y firma VAPID (ES256) hechos a mano con
+  `cryptography` + `pyjwt` (sin pywebpush); el test lo descifra y, si está
+  instalada, con la librería de referencia `http_ece` (comprobado así).
+- La clave VAPID se crea sola en `content/privado/avisos/vapid.pem` (volumen,
+  entra en la copia; `LEARNHOUSE_VAPID_PRIVATE_KEY` manda si está). Cambiarla
+  obliga a volver a pulsar «Activar avisos».
+- **Qué avisa**, en segundo plano y una vez al día por cosa (Redis):
+  📞 llamada reservada (aviso de Calendly en `correo_reserva.py`; la de la web
+  en `contactos.py` solo si Calendly no avisa), 🆕 matrícula nueva (solicitud
+  nueva en `solicitudes.crear_solicitud`) y 💶 pago de la formación
+  (`payments._provision_after_payment`). Va a TODOS los móviles activados;
+  solo un administrador puede activarlo. Un móvil que el servicio da por
+  muerto (404/410) se borra solo.
+- `LEARNHOUSE_AVISOS_MOVIL=off` lo apaga todo. Test `test_avisos_movil.py`.
+- Sin probar en un móvil de verdad (desde aquí no hay): el Chromium de este
+  entorno no tiene servicio de avisos («Registration failed»).
+- Siguiente paso si va bien: avisos al closer («lead nuevo», «llamada
+  agendada») y luego a los alumnos (clase que empieza, corrección lista).
