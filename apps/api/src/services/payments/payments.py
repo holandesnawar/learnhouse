@@ -1836,6 +1836,19 @@ async def _provision_after_payment(
     except Exception:
         logger.exception("Systeme tag update failed for %s", email)
 
+    # Aviso en el móvil del administrador (29/11/2026, en pruebas).
+    try:
+        from src.services.avisos_movil.avisos_movil import avisar_admins_sin_esperar
+
+        avisar_admins_sin_esperar(
+            "💶 Pago recibido",
+            f"{(name or '').strip() or email} ha pagado la formación",
+            "/dash/estadisticas?tab=clientes",
+            clave=f"pago:{email}",
+        )
+    except Exception:  # noqa: BLE001
+        pass
+
     return {"detail": "ok", "created": created, "atendida_ahora": True, **who}
 
 

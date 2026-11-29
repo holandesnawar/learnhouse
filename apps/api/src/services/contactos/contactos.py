@@ -254,6 +254,17 @@ async def registrar_evento(data: ContactEventCreate, db_session: AsyncSession) -
             # turnos (y no lo manda si ya tiene closer). La web no lo sabe.
             if calendly_avisa():
                 return fila
+            try:
+                from src.services.avisos_movil.avisos_movil import avisar_admins_sin_esperar
+
+                avisar_admins_sin_esperar(
+                    "📞 Llamada reservada",
+                    " ".join(x for x in (fila.first_name, fila.last_name) if x).strip() or fila.email,
+                    "/dash/estadisticas?tab=llamadas",
+                    clave=f"llamada:{fila.email}",
+                )
+            except Exception:  # noqa: BLE001
+                pass
             await avisar_llamada_nueva(
                 {
                     "nombre": " ".join(x for x in (fila.first_name, fila.last_name) if x).strip(),

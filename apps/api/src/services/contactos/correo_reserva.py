@@ -683,6 +683,21 @@ async def _avisar_reparto(reserva: dict, db_session: AsyncSession) -> None:
             "enlace": reserva.get("enlace") or "",
         }
         informe: dict = {}
+        # Aviso en el móvil del administrador (29/11/2026, en pruebas).
+        try:
+            from src.services.avisos_movil.avisos_movil import avisar_admins_sin_esperar
+
+            quien = datos["nombre"] or datos["email"]
+            nombre_closer = (str((closer or {}).get("nombre") or "").split(" ") or [""])[0]
+            lleva = f" · la lleva {nombre_closer}" if nombre_closer else ""
+            avisar_admins_sin_esperar(
+                "📞 Llamada reservada",
+                f"{quien} · {datos['cuando']}{lleva}".strip(" ·"),
+                "/dash/estadisticas?tab=llamadas",
+                clave=f"llamada:{datos['email']}:{reserva.get('inicio', '')}",
+            )
+        except Exception:  # noqa: BLE001
+            pass
         if closer:
             await avisar_llamada_con_closer(datos, closer, db_session, informe)
         else:

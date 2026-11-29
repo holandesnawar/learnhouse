@@ -1,0 +1,103 @@
+"""
+Avisos en el móvil (29/11/2026, EN PRUEBAS: solo administradores). Todo lo
+que importa está en `services/avisos_movil/avisos_movil.py`.
+"""
+
+import logging
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel
+from sqlmodel import select
+from sqlmodel.ext.asyncio.session import AsyncSession
+
+from src.core.events.database import get_db_session
+from src.db.avisos_movil import AvisoMovil
+from src.db.users import AnonymousUser, PublicUser
+from src.security.auth import get_current_user
+from src.services.avisos_movil import avisos_movil as AM
+
+router = APIRouter()
+logger = logging.getLogger(__name__)
+
+
+async def _solo_admin(user, org_id: int, db_session: AsyncSession) -> None:
+    if isinstance(user, AnonymousUser) or not getattr(user, "id", None):
+        raise HTTPException(status_code=401, detail="Tienes que entrar en la escuela")
+    from src.routers.contactos import _es_admin
+
+    if not await _es_admin(user, org_id, db_session):
+        raise HTTPException(status_code=403, detail="De momento, los avisos en el móvil son solo para administradores")
+
+
+class Suscripcion(BaseModel):
+    endpoint: str
+    p256dh: str
+    auth: str
+    dispositivo: str = ""
+
+
+class Quitar(BaseModel):
+    endpoint: str
+
+
+@router.get("/org/{org_id}", summary="La clave para suscribirse y los móviles de quien pregunta.")
+async def api_estado(
+    request: Request,
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _solo_admin(current_user, org_id, db_session)
+    return {"clave": AM.clave_publica(), "apagado": AM.apagado(), "moviles": await AM.mios(current_user.id, db_session)}
+
+
+@router.post("/org/{org_id}/suscribir", summary="Este móvil quiere recibir avisos.")
+async def api_suscribir(
+    request: Request,
+    org_id: int,
+    datos: Suscripcion,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _solo_admin(current_user, org_id, db_session)
+    try:
+        fila = await AM.suscribir(current_user.id, datos.endpoint, datos.p256dh, datos.auth, datos.dispositivo, db_session)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return {"ok": True, "id": fila.id}
+
+
+@router.post("/org/{org_id}/quitar", summary="Este móvil ya no quiere avisos.")
+async def api_quitar(
+    request: Request,
+    org_id: int,
+    datos: Quitar,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _solo_admin(current_user, org_id, db_session)
+    return {"quitados": await AM.quitar(current_user.id, datos.endpoint, db_session)}
+
+
+@router.post("/org/{org_id}/prueba", summary="Manda un aviso de prueba a los móviles de quien pregunta.")
+async def api_prueba(
+    request: Request,
+    org_id: int,
+    endpoint: Optional[str] = None,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _solo_admin(current_user, org_id, db_session)
+    consulta = select(AvisoMovil).where(AvisoMovil.user_id == current_user.id)
+    if endpoint:
+        consulta = consulta.where(AvisoMovil.endpoint == endpoint)
+    filas = list((await db_session.execute(consulta)).scalars().all())
+    if not filas:
+        raise HTTPException(status_code=404, detail="Este móvil aún no tiene los avisos activados")
+    r = await AM.mandar(
+        filas,
+        {"titulo": "Holandés Nawar", "texto": "Los avisos funcionan en este móvil ✅", "url": "/dash", "etiqueta": "prueba"},
+        db_session,
+    )
+    return r
