@@ -37,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: 'Crear cuenta' + ` — ${org?.name || 'Nawar'}`,
-    ...(favicon && { icons: { icon: favicon } }),
+    ...(favicon && { icons: { icon: favicon, apple: '/nawar-apple-touch-icon.png' } }),
     robots: { index: false, follow: false },
   }
 }

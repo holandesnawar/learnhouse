@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: 'Iniciar Sesión' + ` — ${org?.name || 'Nawar'}`,
-    ...(favicon && { icons: { icon: favicon } }),
+    ...(favicon && { icons: { icon: favicon, apple: '/nawar-apple-touch-icon.png' } }),
     robots: { index: false, follow: false },
   }
 }

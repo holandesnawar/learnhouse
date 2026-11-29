@@ -22,13 +22,13 @@ export async function generateMetadata({
     const faviconImage = org?.config?.config?.customization?.general?.favicon_image || org?.config?.config?.general?.favicon_image
     if (faviconImage) {
       return {
-        icons: { icon: getOrgFaviconMediaDirectory(org.org_uuid, faviconImage) },
+        icons: { icon: getOrgFaviconMediaDirectory(org.org_uuid, faviconImage), apple: '/nawar-apple-touch-icon.png' },
       }
     }
     // Fall back to the org logo so there's always a branded favicon.
     if (org?.logo_image) {
       return {
-        icons: { icon: getOrgLogoMediaDirectory(org.org_uuid, org.logo_image) },
+        icons: { icon: getOrgLogoMediaDirectory(org.org_uuid, org.logo_image), apple: '/nawar-apple-touch-icon.png' },
       }
     }
   } catch {}
