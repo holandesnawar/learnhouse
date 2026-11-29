@@ -1397,6 +1397,19 @@ async def corregir(
     db_session.add(e)
     await db_session.commit()
     await db_session.refresh(e)
+    # Aviso en el móvil (29/11/2026; solo si el alumno lo tiene activado).
+    try:
+        from src.services.avisos_movil.avisos_movil import avisar_usuario_sin_esperar
+
+        quien = ((autor or "").strip().split(" ") or [""])[0] or "El profe"
+        tema = f"«{(t.tema or '').strip()}»" if (t.tema or "").strip() else "tu tarea"
+        voz = " Tiene una nota de voz para ti." if ruta else ""
+        avisar_usuario_sin_esperar(
+            e.user_id, "correccion", "Tu tarea está corregida", f"{quien} te ha corregido {tema}.{voz}",
+            f"/tarea/{t.id}", f"correccion:{e.id}:{e.corregida_at}",
+        )
+    except Exception:  # noqa: BLE001
+        pass
     return {"ok": True, "entrega": _entrega_dict(e)}
 
 

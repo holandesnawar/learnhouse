@@ -21,12 +21,16 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 
-async def _solo_admin(user, org_id: int, db_session: AsyncSession) -> None:
+def _con_sesion(user) -> None:
     if isinstance(user, AnonymousUser) or not getattr(user, "id", None):
         raise HTTPException(status_code=401, detail="Tienes que entrar en la escuela")
-    from src.routers.contactos import _es_admin
 
-    if not await _es_admin(user, org_id, db_session):
+
+async def _solo_admin(user, org_id: int, db_session: AsyncSession) -> None:
+    """Quien puede activarlos: los administradores y, cuando se abra
+    (org_config `avisos_movil.para = "todos"`), todo el mundo."""
+    _con_sesion(user)
+    if not await AM.puede_activar(user.id, org_id, db_session):
         raise HTTPException(status_code=403, detail="De momento, los avisos en el móvil son solo para administradores")
 
 
@@ -41,6 +45,10 @@ class Quitar(BaseModel):
     endpoint: str
 
 
+class Preferencias(BaseModel):
+    apagados: list[str] = []
+
+
 @router.get("/org/{org_id}", summary="La clave para suscribirse y los móviles de quien pregunta.")
 async def api_estado(
     request: Request,
@@ -48,8 +56,33 @@ async def api_estado(
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ):
+    _con_sesion(current_user)
+    # Quien aún no puede activarlos recibe solo eso (la pantalla no enseña nada).
+    if not await AM.puede_activar(current_user.id, org_id, db_session):
+        return {"puede": False}
+    admin = await AM.es_admin(current_user.id, org_id, db_session)
+    return {
+        "puede": True,
+        "admin": admin,
+        "para": await AM.para_quien(org_id, db_session),
+        "clave": AM.clave_publica(),
+        "apagado": AM.apagado(),
+        "moviles": await AM.mios(current_user.id, db_session),
+        "tipos": AM.tipos_para(admin),
+        "apagados": sorted(await AM.apagados_de(current_user.id, db_session)),
+    }
+
+
+@router.put("/org/{org_id}/preferencias", summary="Los tipos de aviso que esta persona NO quiere.")
+async def api_preferencias(
+    request: Request,
+    org_id: int,
+    datos: Preferencias,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
     await _solo_admin(current_user, org_id, db_session)
-    return {"clave": AM.clave_publica(), "apagado": AM.apagado(), "moviles": await AM.mios(current_user.id, db_session)}
+    return {"apagados": await AM.guardar_apagados(current_user.id, datos.apagados, db_session)}
 
 
 @router.post("/org/{org_id}/suscribir", summary="Este móvil quiere recibir avisos.")
@@ -85,6 +118,7 @@ async def api_prueba(
     request: Request,
     org_id: int,
     endpoint: Optional[str] = None,
+    tipo: Optional[str] = None,
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ):
@@ -95,9 +129,10 @@ async def api_prueba(
     filas = list((await db_session.execute(consulta)).scalars().all())
     if not filas:
         raise HTTPException(status_code=404, detail="Este móvil aún no tiene los avisos activados")
-    r = await AM.mandar(
-        filas,
-        {"titulo": "Holandés Nawar", "texto": "Los avisos funcionan en este móvil ✅", "url": "/dash", "etiqueta": "prueba"},
-        db_session,
-    )
-    return r
+    # Con `tipo`, el aviso de ejemplo de ese tipo (para ver cómo le llegará a
+    # un alumno); sin él, el de «los avisos funcionan». La prueba salta las
+    # reglas (horario y tope): es para mirar.
+    aviso = AM.ejemplo(tipo or "")
+    if not tipo:
+        aviso["url"] = "/dash" if await AM.es_admin(current_user.id, org_id, db_session) else "/"
+    return await AM.mandar(filas, aviso, db_session)

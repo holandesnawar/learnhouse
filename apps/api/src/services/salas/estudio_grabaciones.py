@@ -701,6 +701,14 @@ async def publicar(s: TareaSemana, course: Course, datos: dict, autor: str, db_s
 
     if bunny.configurado():
         bunny.en_segundo_plano(_copiar_a_bunny(course.course_uuid, [p["id"] for p in partes if not p["id"].startswith(_DEMO)]))
+    # Aviso en el móvil a quien no vino (29/11/2026; solo la primera vez que
+    # se publica la grabación de esta semana: la clave es por semana).
+    try:
+        from src.services.avisos_movil.avisos_movil import grabacion_publicada_sin_esperar
+
+        grabacion_publicada_sin_esperar(s.id)
+    except Exception:  # noqa: BLE001
+        pass
     return para_la_semana(nuevo, equipo=True) or {}
 
 
@@ -730,10 +738,17 @@ async def poner_enlace(s: TareaSemana, datos: dict, autor: str, db_session: Asyn
     s.updated_at = _ahora()
     db_session.add(s)
     await db_session.commit()
-    from src.services.salas import bunny
+    # (29/11/2026) Aquí se llamaba a Bunny con `course` y `partes`, que en
+    # esta función no existen: el enlace se guardaba y la pantalla recibía un
+    # error. Un enlace pegado no tiene nada de Daily que copiar.
+    # Aviso en el móvil a quien no vino (29/11/2026; solo la primera vez que
+    # se publica la grabación de esta semana: la clave es por semana).
+    try:
+        from src.services.avisos_movil.avisos_movil import grabacion_publicada_sin_esperar
 
-    if bunny.configurado():
-        bunny.en_segundo_plano(_copiar_a_bunny(course.course_uuid, [p["id"] for p in partes if not p["id"].startswith(_DEMO)]))
+        grabacion_publicada_sin_esperar(s.id)
+    except Exception:  # noqa: BLE001
+        pass
     return para_la_semana(nuevo, equipo=True) or {}
 
 

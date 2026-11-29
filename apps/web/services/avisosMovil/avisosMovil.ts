@@ -7,7 +7,17 @@ import { getAPIUrl } from '@services/config/config'
  * recibe el móvil, en public/sw-avisos.js.
  */
 
-export type EstadoAvisos = { clave: string; apagado: boolean; moviles: { id: number; dispositivo: string; endpoint: string; ultimo_ok: string }[] }
+export type TipoAviso = { id: string; nombre: string; descripcion: string; para: 'alumno' | 'admin' }
+export type EstadoAvisos = {
+  puede: boolean
+  admin?: boolean
+  para?: 'admins' | 'todos'
+  clave: string
+  apagado: boolean
+  moviles: { id: number; dispositivo: string; endpoint: string; ultimo_ok: string }[]
+  tipos?: TipoAviso[]
+  apagados?: string[]
+}
 
 async function pedir<T>(ruta: string, metodo: string, cuerpo: unknown, t: string): Promise<{ ok: boolean; datos?: T; error?: string }> {
   try {
@@ -31,8 +41,15 @@ export const estadoAvisos = (org: number, t: string) => pedir<EstadoAvisos>(`avi
 export const guardarSuscripcion = (org: number, s: { endpoint: string; p256dh: string; auth: string; dispositivo: string }, t: string) =>
   pedir<{ ok: boolean }>(`avisos-movil/org/${org}/suscribir`, 'POST', s, t)
 export const quitarSuscripcion = (org: number, endpoint: string, t: string) => pedir<{ quitados: number }>(`avisos-movil/org/${org}/quitar`, 'POST', { endpoint }, t)
-export const avisoDePrueba = (org: number, endpoint: string, t: string) =>
-  pedir<{ enviados: number; fallidos: number; motivos: string[] }>(`avisos-movil/org/${org}/prueba?endpoint=${encodeURIComponent(endpoint)}`, 'POST', null, t)
+export const avisoDePrueba = (org: number, endpoint: string, t: string, tipo = '') =>
+  pedir<{ enviados: number; fallidos: number; motivos: string[] }>(
+    `avisos-movil/org/${org}/prueba?endpoint=${encodeURIComponent(endpoint)}${tipo ? `&tipo=${encodeURIComponent(tipo)}` : ''}`,
+    'POST',
+    null,
+    t
+  )
+export const guardarPreferencias = (org: number, apagados: string[], t: string) =>
+  pedir<{ apagados: string[] }>(`avisos-movil/org/${org}/preferencias`, 'PUT', { apagados }, t)
 
 /** La clave del servidor, como la quiere `pushManager.subscribe`. */
 export function claveComoBytes(b64: string): Uint8Array {

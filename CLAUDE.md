@@ -8993,4 +8993,49 @@ cuándo hay una matrícula nueva… yo la tengo ya en la pantalla de inicio».
 - Sin probar en un móvil de verdad (desde aquí no hay): el Chromium de este
   entorno no tiene servicio de avisos («Registration failed»).
 - Siguiente paso si va bien: avisos al closer («lead nuevo», «llamada
+
+### Avisos a cada persona, con reglas (29/11/2026, tarde; EN PRUEBAS: solo administradores)
+Usuario: «empieza con eso, pero solo para mí de nuevo, así sigo testeando».
+Todo en `services/avisos_movil/avisos_movil.py` (bloque «DESDE EL 29/11/2026»:
+leerlo). Tablas nuevas `aviso_movil_pref`, `aviso_movil_enviado` y
+`aviso_movil_cola`.
+- **Quién puede activarlos**: org_config `avisos_movil.para` = "admins" (de
+  serie) o "todos". Con "admins" nadie más ve el botón ni puede suscribirse
+  (403). **Abrirlo a los alumnos = poner "todos"**.
+- **Avisos a alumnos** (salen ya, pero solo llegan a quien tenga móvil
+  suscrito):
+  - `correccion`: tarea corregida (`tareas.corregir`).
+  - `consulta`: consulta respondida (`consultas.admin.answer_consulta`, por el
+    correo).
+  - `mensaje`: mensaje del equipo en Mensajes (`messages.direct.post_message`;
+    uno cada 30 min por hilo).
+  - `clase`: «Tu clase empieza en 1 hora», de 60 a 10 min antes, con la hora
+    del recuadro (`recordar_clases`, con las clases de `resumen_semanal`).
+  - `grabacion`: la grabación, solo a quien NO vino (`grabacion_publicada`, al
+    publicar o pegar el enlace; si no se sabe quién vino, a todos).
+- **Reglas**:
+  - Cada aviso, una vez (`aviso_movil_enviado.clave`, en la base de datos y no
+    en Redis).
+  - De 21:00 a 8:00 (NL) se guarda y sale a las 8; uno de clase que ya habrá
+    pasado, se tira.
+  - Como mucho 2 al día no personales (clase y grabación).
+  - Cada uno apaga tipos en Mi cuenta.
+  - Los de ventas del administrador (llamada, matrícula, pago) no tienen
+    horario ni tope y ahora van SOLO a móviles de administradores (antes, a
+    todos los móviles).
+- **La vuelta de cada 5 minutos** (`vuelta`, desde `core/events/events.py`):
+  la cola de la mañana, los avisos de clase y limpiar las marcas de más de 40
+  días.
+- **Pantallas** (`components/Objects/AvisosMovil/`):
+  - `TarjetaAvisos`: arriba del Inicio del alumno y, mientras está en pruebas,
+    del Inicio del equipo. Solo en el móvil y desde la 2.ª visita (al
+    administrador, siempre). «Ahora no» la esconde 14 días. En el iPhone sin
+    instalar enseña «Ver cómo añadirla».
+  - `AvisosEnCuenta`: Mi cuenta → General. Activar o quitar, un interruptor por
+    tipo y, al administrador, «Mandarme un ejemplo» de cada uno (`/prueba?tipo=`).
+  - La línea del panel usa el mismo `useAvisosMovil`.
+- **De paso**: `poner_enlace` (Pegar enlace de una grabación) llamaba a Bunny
+  con `course` y `partes`, que no existían en esa función: guardaba el enlace y
+  la pantalla recibía un error. Quitado.
+- Tests en `test_avisos_movil.py`.
   agendada») y luego a los alumnos (clase que empieza, corrección lista).

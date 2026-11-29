@@ -13,6 +13,26 @@ logger = logging.getLogger(__name__)
 
 _cleanup_task = None
 _bunny_task = None
+_avisos_task = None
+
+
+async def _avisos_en_el_movil_cada_5_min():
+    """Avisos en el móvil (29/11/2026): lo que esperaba a la mañana y los
+    «tu clase empieza en 1 hora». Ver `vuelta` en
+    services/avisos_movil/avisos_movil.py. Nunca tira la escuela."""
+    await asyncio.sleep(90)
+    while True:
+        try:
+            from src.core.events.database import _async_session_factory
+            from src.services.avisos_movil.avisos_movil import vuelta
+
+            async with _async_session_factory() as db_session:
+                resultado = await vuelta(db_session)
+            if resultado.get("cola") or resultado.get("clases"):
+                logger.info("Avisos en el móvil: %s", resultado)
+        except Exception as e:  # noqa: BLE001
+            logger.warning("Avisos en el móvil (vuelta): %s", e)
+        await asyncio.sleep(300)
 
 
 async def _grabaciones_a_bunny_cada_15_min():
@@ -99,6 +119,8 @@ def startup_app(app: FastAPI) -> Callable:
         _cleanup_task = asyncio.create_task(_periodic_migration_cleanup())
         global _bunny_task
         _bunny_task = asyncio.create_task(_grabaciones_a_bunny_cada_15_min())
+        global _avisos_task
+        _avisos_task = asyncio.create_task(_avisos_en_el_movil_cada_5_min())
 
         # Start Enterprise Edition Startup tasks if available
         run_ee_startup(app)
@@ -110,6 +132,8 @@ def shutdown_app(app: FastAPI) -> Callable:
     async def close_app() -> None:
         if _bunny_task:
             _bunny_task.cancel()
+        if _avisos_task:
+            _avisos_task.cancel()
         if _cleanup_task:
             _cleanup_task.cancel()
             try:
