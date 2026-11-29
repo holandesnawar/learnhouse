@@ -213,7 +213,7 @@ function Invitar({
           </div>
           <div>
             <label className={ETIQUETA}>El regalo de agradecimiento</label>
-            <input value={regalo} onChange={(e) => setRegalo(e.target.value)} maxLength={200} placeholder="Un mes de Spreekclub" className={CAMPO} />
+            <input value={regalo} onChange={(e) => setRegalo(e.target.value)} maxLength={200} placeholder="Una clase privada de 1 hora para mejorar tu pronunciación" className={CAMPO} />
             <p className={`${META} mt-1.5 !whitespace-normal`}>
               Es por grabarla, no por hablar bien: al alumno se le dice que es suyo diga lo que diga. Vacío = sin regalo.
             </p>

@@ -1,0 +1,96 @@
+"""Puntos y sorteo del mes (29/11/2026): lo puro, y que en pruebas NINGÚN
+alumno lo vea ni pueda ganar el sorteo."""
+
+import asyncio
+import random
+from datetime import datetime, timezone
+from unittest.mock import patch
+
+from src.services.puntos import puntos as P
+
+
+def test_niveles():
+    assert P.nivel_de(0)["nombre"] == "Beginner"
+    n = P.nivel_de(60)
+    assert n["nombre"] == "Op weg" and n["siguiente"] == "Doorzetter" and n["faltan"] == 90
+    assert P.nivel_de(900)["siguiente"] is None
+
+
+def test_resumen_del_mes_y_papeletas():
+    ev = [
+        {"tipo": "modulo", "puntos": 20, "cuando": "2026-12-03T10:00:00Z"},
+        {"tipo": "tarea", "puntos": 5, "cuando": "2026-12-04T10:00:00Z"},
+        {"tipo": "clase", "puntos": 1, "cuando": "2026-11-30T23:30:00Z"},  # ya es 1 dic en NL (UTC+1)
+        {"tipo": "clase", "puntos": 1, "cuando": "2026-11-20T10:00:00Z"},
+    ]
+    r = P.resumen(ev, "2026-12")
+    assert r["puntos_mes"] == 26 and r["puntos_total"] == 27
+    assert r["papeletas"] == 2 and r["para_la_siguiente"] == 4
+    assert P.ultimo_dia_del_mes("2026-12") == "2026-12-31"
+    assert P.ultimo_dia_del_mes("2027-02") == "2027-02-28"
+
+
+def test_el_azar_respeta_las_papeletas():
+    assert P.elegir_ganador({1: 0, 2: 0}) is None
+    assert P.elegir_ganador({1: 0, 2: 3}) == 2
+    cuenta = {1: 0, 2: 0}
+    azar = random.Random(7)
+    for _ in range(4000):
+        cuenta[P.elegir_ganador({1: 1, 2: 3}, azar)] += 1
+    assert 0.2 < cuenta[1] / 4000 < 0.3
+
+
+def test_ajuste_de_serie_es_pruebas():
+    a = P.leer_ajuste({})
+    assert a["para"] == "pruebas" and a["pruebas"] == []
+    assert P.leer_ajuste({"puntos": {"pruebas": ["5", 5, "x", 0, 7]}})["pruebas"] == [5, 7]
+
+
+def test_en_pruebas_un_alumno_no_lo_ve():
+    async def prueba():
+        async def ajuste(org_id, db):
+            return {"para": "pruebas", "pruebas": [7], "premio": "x"}
+
+        async def es_admin(uid, org_id, db):
+            return uid == 1
+
+        with patch.object(P, "ajuste", ajuste), patch.object(P, "es_admin", es_admin):
+            assert await P.lo_ve(1, 1, None)  # administrador
+            assert await P.lo_ve(7, 1, None)  # la cuenta de pruebas
+            assert not await P.lo_ve(10, 1, None)  # un alumno cualquiera
+            assert await P.mios(10, 1, None) == {"ve": False}
+
+    asyncio.run(prueba())
+
+
+def test_el_sorteo_de_prueba_solo_entre_las_cuentas_de_la_lista():
+    async def prueba():
+        guardados = []
+
+        class Db:
+            def add(self, f):
+                guardados.append(f)
+
+            async def commit(self):
+                pass
+
+        async def ajuste(org_id, db):
+            return {"para": "pruebas", "pruebas": [7], "premio": "Sesión"}
+
+        async def eventos_de(ids, org_id, db):
+            assert ids == [7]  # nunca los alumnos de verdad
+            return {7: [{"tipo": "modulo", "puntos": 20, "cuando": "2026-12-02T10:00:00Z"}]}
+
+        async def personas(org_id, ids, db):
+            return {7: {"user_id": 7, "nombre": "Rida Nawar"}}
+
+        async def sorteos(org_id, db):
+            return [{"ganador_id": guardados[-1].ganador_id, "pruebas": guardados[-1].pruebas}]
+
+        with patch.object(P, "ajuste", ajuste), patch.object(P, "eventos_de", eventos_de), patch.object(
+            P, "_personas", personas
+        ), patch.object(P, "sorteos", sorteos):
+            r = await P.hacer_sorteo(1, "2026-12", "admin", Db())
+        assert r == {"ganador_id": 7, "pruebas": True}
+
+    asyncio.run(prueba())

@@ -27,6 +27,7 @@ import UltimaConsulta from '@components/Pages/Home/UltimaConsulta'
 import { PlanEnInicio, PlanLateral } from '@components/Pages/Plan/PlanEstudio'
 import { VideoBienvenidaInicio } from '@components/Pages/Home/VideoBienvenida'
 import TarjetaAvisos from '@components/Objects/AvisosMovil/TarjetaAvisos'
+import { TarjetaPuntos } from '@components/Pages/Puntos/TusPuntos'
 import { AvisoPausa } from '@components/Pages/Acceso/AccesoPausa'
 
 // Las tarjetas que dependen del temario (courseData, ~350KB de fuente) se
@@ -209,6 +210,11 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
           </Link>
           <SafeArea nombre="Lectura de la semana" fallback={null}>
             <LecturaEnInicio orgslug={orgslug} />
+          </SafeArea>
+          {/* Puntos y sorteo (29/11/2026, en pruebas: solo sale a quien el
+              servidor deja verlo). */}
+          <SafeArea nombre="Tus puntos" fallback={null}>
+            <TarjetaPuntos />
           </SafeArea>
           <SafeArea nombre="Próximos eventos" fallback={null}>
             <UpcomingEvents orgslug={orgslug} />

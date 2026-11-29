@@ -227,7 +227,7 @@ async def test_avisos_de_la_campana(db):
     assert await R.avisos_para(10, 1, db) == []
     await R.invitar(1, [10, 11], "", "Un mes de Spreekclub", "Rida", db)
     aviso = await R.avisos_para(10, 1, db)
-    assert len(aviso) == 1 and aviso[0]["kind"] == "resena" and aviso[0]["url"] == "/resena"
+    assert len(aviso) == 1 and aviso[0]["kind"] == "resena" and aviso[0]["url"] == "/testimonio"
     assert aviso[0]["title"] == "Nos encantaría tu opinión" and "Un mes de Spreekclub" in aviso[0]["excerpt"]
     assert set(aviso[0]) == {"id", "kind", "title", "excerpt", "url", "date"}
     # Nadie ha grabado: al administrador, nada.

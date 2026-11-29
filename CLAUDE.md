@@ -9039,3 +9039,44 @@ leerlo). Tablas nuevas `aviso_movil_pref`, `aviso_movil_enviado` y
   la pantalla recibía un error. Quitado.
 - Tests en `test_avisos_movil.py`.
   agendada») y luego a los alumnos (clase que empieza, corrección lista).
+
+## Puntos, niveles y el sorteo del mes (29/11/2026, EN PRUEBAS)
+Usuario: «me gusta lo del sorteo… premio sesión 1 a 1, mensual… solo para mi
+cuenta admin y la de Rida Nawar, no para alumnos, mira bien eso y cuidado».
+Todo en `services/puntos/puntos.py` (cabecera: leerla), rutas
+`/api/v1/puntos/org/{id}/…`, test `test_puntos.py`.
+- **Sin tabla de puntos**: salen de lo que ya guarda la escuela.
+  - 1 por clase de la formación terminada (solo las que cuentan para el
+    avance: sin Werkboek ni PDF).
+  - 20 por módulo superado (la insignia).
+  - 5 por clase en directo con 10 min o más en la sala (`sala_presencia`,
+    desde el 19/11).
+  - 5 por tarea entregada.
+  - 3 por lectura de la semana con ejercicios.
+  - NUNCA por mensajes ni «me gusta».
+- **Sorteo**: cada 10 puntos DEL MES (hora NL) = 1 papeleta; gana una
+  persona al azar con tantas oportunidades como papeletas. Tabla nueva
+  `sorteo_puntos` (solo el historial). Premio editable en el panel (de serie
+  «Una sesión 1 a 1 de 30 minutos con un profe»).
+- **Nivel**: por TODOS los puntos (Beginner, Op weg 50, Doorzetter 150,
+  Kanjer 300, Ster 500).
+- **Quién lo ve**: org_config `puntos` = {para: "pruebas" (de serie) |
+  "alumnos", pruebas: [user_id], premio}. En pruebas, solo los
+  administradores y las cuentas de la lista; a los demás `GET /mios` les da
+  `{ve: false}`. El sorteo de prueba SOLO entre la lista (se puede repetir); el
+  de verdad, una vez por mes. Abrirlo a los alumnos NO se hace desde la
+  pantalla (la ruta de ajuste solo cambia la lista y el premio): es poner
+  `para: "alumnos"` en org_config.
+- **Pantallas**: Panel → Alumnos → **Puntos** (`Panel/PuntosPanel.tsx`: los
+  puntos de cada alumno hoy, «Lo ven en pruebas» con buscador, premio y
+  sorteo). Quien lo ve: tarjeta «Tus puntos de…» en el lateral del Inicio y
+  «Tus puntos» en Mi progreso (`Pages/Puntos/TusPuntos.tsx`).
+- Sin hacer (propuesto): el nivel junto al nombre en la comunidad, el «+5» al
+  ganar puntos, la racha semanal y los avisos al estilo Duolingo.
+
+## Testimonios: `/testimonio` (29/11/2026)
+`/resena` pasa a `/testimonio` (la vieja redirige; enlaces de WhatsApp y
+campana con la nueva). Fuera «Si puedes, en los próximos N días» (página y
+WhatsApp). El regalo de serie es «Una clase privada de 1 hora para mejorar tu
+pronunciación» (las invitaciones ya hechas conservan el suyo; volver a
+invitarlas lo cambia). «(si quieres)» pasa a «(opcional)».

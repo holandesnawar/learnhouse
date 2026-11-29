@@ -79,7 +79,7 @@ TROZO = 1024 * 1024
 ESTADOS = ("invitada", "grabada", "aprobada", "descartada")
 PLAZO_DIAS = 10
 TOPE = 10
-REGALO_DE_FABRICA = "Un mes de Spreekclub"
+REGALO_DE_FABRICA = "Una clase privada de 1 hora para mejorar tu pronunciación"
 
 USOS = [
     {"id": "web", "nombre": "En la web de Holandés Nawar"},
@@ -295,7 +295,7 @@ def texto_whatsapp(nombre: str, regalo: str, enlace: str) -> str:
     ]
     if (regalo or "").strip():
         lineas.append(f"Como agradecimiento por tu tiempo: {regalo.strip().rstrip('.')}.")
-    lineas.append(f"Si puedes, en los próximos {PLAZO_DIAS} días. ¡Gracias!")
+    lineas.append("¡Gracias!")
     return "\n".join(lineas)
 
 
@@ -303,9 +303,9 @@ def enlace_resena() -> str:
     try:
         from src.services.users.emails import _school_url
 
-        return _school_url().rstrip("/") + "/resena"
+        return _school_url().rstrip("/") + "/testimonio"
     except Exception:  # noqa: BLE001
-        return "/resena"
+        return "/testimonio"
 
 
 def leer_escrita(texto: Any) -> dict:
@@ -891,7 +891,7 @@ async def avisos_para(user_id: int, org_id: int, db_session: AsyncSession) -> li
                 "kind": "resena",
                 "title": "Nos encantaría tu opinión",
                 "excerpt": "Unas preguntas por escrito, unos cinco minutos, desde la propia escuela." + regalo,
-                "url": "/resena",
+                "url": "/testimonio",
                 "date": r.invitada_at or r.created_at or "",
             }
         )
