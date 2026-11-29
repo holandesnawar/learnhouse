@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: 'Nawar',
+    title: 'Holandés Nawar',
     // `default` y no `black-translucent`: el translúcido mete el contenido por
     // debajo de la barra de estado y obligaría a repasar los safe-area de
     // todas las pantallas. No es trabajo de la semana de lanzar.

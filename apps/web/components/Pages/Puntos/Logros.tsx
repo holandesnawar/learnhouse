@@ -38,7 +38,7 @@ export function fotoDe(f: { user_uuid?: string; avatar?: string }): string {
 export function ConNivel({ nivel, size, children }: { nivel: number; size: number; children: React.ReactNode }) {
   const b = Math.max(16, Math.round(size * 0.36))
   return (
-    <span className="relative inline-flex shrink-0" style={{ width: size, height: size }}>
+    <span className="relative flex shrink-0 items-center justify-center leading-none" style={{ width: size, height: size }}>
       {children}
       <span
         className="absolute -right-0.5 -bottom-0.5 flex items-center justify-center rounded-full border-2 border-white font-bold text-white tabular-nums"
@@ -216,8 +216,13 @@ function Escalon({ f, lugar }: { f: FilaRanking | undefined; lugar: 1 | 2 | 3 })
   return (
     <div className="flex min-w-0 flex-col items-center justify-end">
       {primero ? <Crown size={22} className="mb-1 text-[#0b2da0]" strokeWidth={2.2} /> : null}
-      <div className={`rounded-full p-[3px] ${primero ? 'bg-gradient-to-b from-[#4da3ff] to-[#0b2da0]' : f.yo ? 'bg-[#4da3ff]' : 'bg-[#DCE6FB]'}`}>
-        <div className="rounded-full bg-white p-[2px]">
+      {/* Medidas fijas y `flex`: con cajas normales, la línea de texto metía
+          unos píxeles debajo de la foto y salía descentrada en el aro. */}
+      <div
+        className={`flex shrink-0 items-center justify-center rounded-full ${primero ? 'bg-gradient-to-b from-[#4da3ff] to-[#0b2da0]' : f.yo ? 'bg-[#4da3ff]' : 'bg-[#DCE6FB]'}`}
+        style={{ width: size + 10, height: size + 10 }}
+      >
+        <div className="flex items-center justify-center rounded-full bg-white" style={{ width: size + 4, height: size + 4 }}>
           <ConNivel nivel={f.nivel} size={size}>
             <AvatarPersona nombre={f.nombre} src={fotoDe(f)} size={size} />
           </ConNivel>
@@ -301,12 +306,27 @@ function Clasificacion({ r, cargando, p }: { r: R | null; cargando: boolean; p: 
           Clasificación de {mes}
         </h2>
         <p className="mt-0.5 text-[13.5px] text-[#5B6382]">
-          Solo cuenta lo de este mes. {r?.reinicia ? `El ${diaLargo(r.reinicia)} empezamos todos de cero.` : 'Cada mes empezamos todos de cero.'}
+          {r?.empieza
+            ? `Empieza el ${diaLargo(r.empieza)} y todos salimos desde cero.`
+            : `Solo cuenta lo de este mes. ${r?.reinicia ? `El ${diaLargo(r.reinicia)} empezamos todos de cero.` : 'Cada mes empezamos todos de cero.'}`}
         </p>
       </div>
-      {r ? <TuPuesto r={r} p={p} /> : null}
+      {r && !r.empieza ? <TuPuesto r={r} p={p} /> : null}
       {cargando && !t ? (
         <div className="mt-5 h-[240px] animate-pulse rounded-2xl bg-[#F3F5FA]" />
+      ) : r?.empieza ? (
+        <div className="rounded-2xl bg-gradient-to-r from-[#EEF4FF] to-[#F7F9FF] px-5 py-8 text-center">
+          <Crown size={26} className="mx-auto text-[#0b2da0]" strokeWidth={2} />
+          <p className="mt-2 text-[16px] font-semibold text-[#0B1033]" style={POPPINS}>
+            El podio de {mes} está libre
+          </p>
+          <p className="mx-auto mt-1 max-w-sm text-[13.5px] text-[#4B5563]">
+            Desde el {diaLargo(r.empieza)}, cada clase que termines cuenta. Los primeros puntos del mes te ponen arriba del todo.
+          </p>
+          <a href="#sumar" className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#0b2da0] px-3.5 py-2 text-[13.5px] font-semibold text-white hover:bg-[#0a2690]">
+            Ver cómo sumar puntos <ArrowRight size={15} />
+          </a>
+        </div>
       ) : !top.length ? (
         <div className="px-4 py-12 text-center">
           <p className="text-[15px] font-semibold text-[#0B1033]">El mes acaba de empezar</p>
