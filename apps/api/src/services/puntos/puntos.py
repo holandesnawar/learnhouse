@@ -534,7 +534,9 @@ async def _tablas(org_id: int, db: AsyncSession, ahora: Optional[datetime] = Non
     a = await ajuste(org_id, db)
     gente = await _participantes(org_id, a, db)
     eventos = await eventos_de(list(gente), org_id, db)
-    mes, semana = mes_actual(hora), semana_actual(hora)
+    # La clasificación es la del mes del sorteo (desde diciembre de 2026):
+    # antes del 1 de diciembre sale vacía y «empieza el 1 de diciembre».
+    mes, semana = mes_del_sorteo(hora), semana_actual(hora)
     por = {"semana": {}, "mes": {}, "siempre": {}}
     totales: dict[int, int] = {}
     for uid in gente:
@@ -581,8 +583,10 @@ async def ranking(user_id: int, org_id: int, db: AsyncSession, ahora: Optional[d
     out: dict[str, Any] = {
         "ve": True,
         "participantes": len(datos["gente"]),
-        "mes_nombre": nombre_del_mes(mes_actual(hora)),
-        "reinicia": primer_dia(_mes_siguiente(mes_actual(hora))),
+        "mes_nombre": nombre_del_mes(mes_del_sorteo(hora)),
+        "reinicia": primer_dia(_mes_siguiente(mes_del_sorteo(hora))),
+        # Si la clasificación aún no ha empezado (antes del 1 de diciembre).
+        "empieza": primer_dia(mes_del_sorteo(hora)) if mes_del_sorteo(hora) > mes_actual(hora) else "",
     }
     for k, tabla in datos["tablas"].items():
         limite = TOP_MES if k == "mes" else TOP

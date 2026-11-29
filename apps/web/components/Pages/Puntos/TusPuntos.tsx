@@ -103,12 +103,14 @@ export function TarjetaPuntos({ orgslug }: { orgslug?: string }) {
           {n.siguiente ? `${n.faltan} ${n.faltan === 1 ? 'punto' : 'puntos'} para ${n.siguiente}` : 'Nivel más alto'}
         </span>
         <span className="mt-3 block rounded-xl bg-white/10 px-3 py-2.5 text-[13px] leading-snug">
-          {yo ? (
+          {r?.empieza ? (
+            <>La clasificación de {(r.mes_nombre || '').split(' ')[0]} empieza el {diaLargo(r.empieza)}: todos desde cero.</>
+          ) : yo ? (
             yo.posicion === 1 ? (
-              <>¡Vas en el puesto 1 de {p.mes_nombre.split(' ')[0]}!</>
+              <>¡Vas en el puesto 1 de {(r?.mes_nombre || p.mes_nombre).split(' ')[0]}!</>
             ) : (
               <>
-                Puesto {yo.posicion} de {p.mes_nombre.split(' ')[0]}
+                Puesto {yo.posicion} de {(r?.mes_nombre || p.mes_nombre).split(' ')[0]}
                 {subir ? ` · a ${subir.faltan} ${subir.faltan === 1 ? 'punto' : 'puntos'} de subir` : ''}
               </>
             )

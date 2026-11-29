@@ -19,6 +19,7 @@
  * nombre del grupo.
  */
 import React, { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
@@ -142,6 +143,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const isAdmin = autenticado && puedeEntrarAlPanel
 
   useEffect(() => setAbierta(false), [pathname])
+  useSinDesplazar(abierta)
 
   // Bloques plegados: abiertos de serie; cada uno decide y se recuerda en el navegador.
   const [plegados, setPlegados] = useState<string[]>([])
@@ -626,10 +628,17 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         </aside>
       )}
 
-      {/* La misma barra en el móvil, por encima. */}
-      {abierta && (
-        <div className="md:hidden fixed inset-0" style={{ zIndex: 'var(--z-nav-menu)' }}>
-          <div className="absolute inset-0 bg-[#0a1656]/40" onClick={() => setAbierta(false)} />
+      {/* La misma barra en el móvil, por encima. Va colgada del cuerpo de la
+          página y con la página quieta debajo (`useSinDesplazar`): dentro del
+          marco de la escuela, en el iPhone instalado, al deslizar por la parte
+          oscura se movía la página de detrás y el menú se iba con ella
+          (salía cortado, con la página por encima). */}
+      {abierta && typeof document !== 'undefined' && createPortal(
+        <div className="md:hidden fixed inset-0 overscroll-none" style={{ zIndex: 'var(--z-nav-menu)' }}>
+          <div
+            className="absolute inset-0 bg-[#0a1656]/40 touch-none"
+            onClick={() => setAbierta(false)}
+          />
           <aside
             className={`absolute left-0 top-0 h-full w-[280px] max-w-[85%] flex flex-col shadow-xl ${azul ? '' : 'bg-white'}`}
             style={azul ? FONDO_MARCA : undefined}
@@ -644,12 +653,39 @@ export const OrgSidebar = (props: { orgslug: string }) => {
                 <X size={20} weight="bold" />
               </button>
             </div>
-            <div className="flex-1 min-h-0">{Barra({})}</div>
+            <div className="flex-1 min-h-0 overscroll-contain">{Barra({})}</div>
           </aside>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   )
 }
 
 export default OrgSidebar
+
+/**
+ * Con el menú del móvil abierto, la página de detrás no se mueve: se deja
+ * quieta en su sitio (cuerpo fijo con el desplazamiento guardado) y se
+ * devuelve al mismo punto al cerrar. `overflow: hidden` solo no basta en el
+ * iPhone.
+ */
+function useSinDesplazar(activo: boolean) {
+  useEffect(() => {
+    if (!activo || typeof document === 'undefined') return
+    const b = document.body
+    const y = window.scrollY
+    const antes = { position: b.style.position, top: b.style.top, width: b.style.width, overflow: b.style.overflow }
+    b.style.position = 'fixed'
+    b.style.top = `-${y}px`
+    b.style.width = '100%'
+    b.style.overflow = 'hidden'
+    return () => {
+      b.style.position = antes.position
+      b.style.top = antes.top
+      b.style.width = antes.width
+      b.style.overflow = antes.overflow
+      window.scrollTo(0, y)
+    }
+  }, [activo])
+}

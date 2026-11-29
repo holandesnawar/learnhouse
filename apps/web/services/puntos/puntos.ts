@@ -74,7 +74,7 @@ export type FilaRanking = {
 export type TablaRanking = { top: FilaRanking[]; con_puntos: number; yo: FilaRanking | null; subir: { puesto: number; faltan: number } | null }
 export type Ranking =
   | { ve: false }
-  | { ve: true; participantes: number; mes_nombre: string; reinicia: string; semana: TablaRanking; mes: TablaRanking; siempre: TablaRanking }
+  | { ve: true; participantes: number; mes_nombre: string; reinicia: string; empieza?: string; semana: TablaRanking; mes: TablaRanking; siempre: TablaRanking }
 
 export const rankingPuntos = (org: number, t: string) => pedir<Ranking>(`puntos/org/${org}/ranking`, 'GET', null, t)
 export const nivelesPuntos = (org: number, t: string) =>
