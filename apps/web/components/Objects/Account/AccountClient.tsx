@@ -78,20 +78,15 @@ const AccountClient = ({ orgslug, org_id, subpage }: AccountClientProps) => {
               </h1>
               <p className="mt-1 text-sm text-gray-500">@{user?.username}</p>
             </div>
+            <AccountActionsMobile orgslug={orgslug} currentSubpage={subpage} />
 
             {/* Subpage Content */}
             {renderSubpage()}
           </div>
         </div>
 
-        {/* Bottom padding for mobile action bar */}
-        {isMobile && <div className="h-24" />}
       </GeneralWrapperStyled>
 
-      {/* Mobile Actions Bar */}
-      {isMobile && (
-        <AccountActionsMobile orgslug={orgslug} currentSubpage={subpage} />
-      )}
     </>
   )
 }

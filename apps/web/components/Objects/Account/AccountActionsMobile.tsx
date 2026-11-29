@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import Link from 'next/link'
-import { User, Lock, ShoppingBag, Settings, MessageCircleQuestion } from 'lucide-react'
+import { Lock, Settings } from 'lucide-react'
 import { getUriWithOrg } from '@services/config/config'
 import { useTranslation } from 'react-i18next'
 
@@ -16,34 +16,34 @@ const NAV_ITEMS = [
   { id: 'security', icon: Lock, labelKey: 'account.security' },
 ]
 
+/**
+ * Las pestañas de Mi cuenta en el móvil (29/11/2026). Antes era una barra
+ * FIJA abajo y en el iPhone (la escuela instalada) se quedaba a media pantalla
+ * y se movía al bajar, tapando lo de debajo. Ahora son dos pestañas arriba,
+ * dentro de la página: no flotan encima de nada.
+ */
 export function AccountActionsMobile({ orgslug, currentSubpage }: AccountActionsMobileProps) {
   const { t } = useTranslation()
 
   return (
-    <nav aria-label="Account mobile actions" className="fixed bottom-0 left-0 right-0 z-50 md:hidden">
-      <div className="mx-3 mb-4 bg-white/95 backdrop-blur-sm rounded-xl nice-shadow p-2">
-        <div className="flex items-center justify-around">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon
-            const isActive = currentSubpage === item.id
-            return (
-              <Link
-                key={item.id}
-                href={getUriWithOrg(orgslug, `/account/${item.id}`)}
-                className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg transition-colors ${
-                  isActive
-                    ? 'bg-gray-900 text-white'
-                    : 'text-gray-600 hover:bg-gray-100'
-                }`}
-              >
-                <Icon size={18} />
-                <span className="text-[10px] font-medium truncate max-w-[60px]">
-                  {t(item.labelKey)}
-                </span>
-              </Link>
-            )
-          })}
-        </div>
+    <nav aria-label="Secciones de la cuenta" className="mb-4 md:hidden">
+      <div className="flex gap-1 rounded-xl bg-gray-100 p-1">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon
+          const isActive = currentSubpage === item.id || (item.id === 'general' && currentSubpage === 'profile')
+          return (
+            <Link
+              key={item.id}
+              href={getUriWithOrg(orgslug, `/account/${item.id}`)}
+              className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-[14px] font-medium transition-colors ${
+                isActive ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600'
+              }`}
+            >
+              <Icon size={16} />
+              {t(item.labelKey)}
+            </Link>
+          )
+        })}
       </div>
     </nav>
   )
