@@ -52,8 +52,8 @@ export function Sello({ i, size = 52 }: { i: Insignia; size?: number }) {
       style={{
         width: size,
         height: size,
-        border: i.conseguida ? `2px solid ${AZUL}` : '2px dashed #C9D1E3',
-        color: i.conseguida ? AZUL : '#A3AAC2',
+        border: i.conseguida ? `2px solid ${AZUL}` : i.preparando ? '2px dotted #DDE2EE' : '2px dashed #C9D1E3',
+        color: i.conseguida ? AZUL : i.preparando ? '#C3C9D9' : '#A3AAC2',
         background: i.conseguida ? '#F2F6FE' : 'transparent',
       }}
     >
@@ -77,7 +77,7 @@ export function TusInsignias() {
   const lista = data?.insignias || []
   if (!lista.length) return null
   const conseguidas = lista.filter((i) => i.conseguida).length
-  const siguiente = lista.find((i) => !i.conseguida && i.total > 0)
+  const siguiente = lista.find((i) => !i.conseguida && i.total > 0 && !i.preparando)
   const faltan = siguiente ? Math.max(0, siguiente.necesarias - siguiente.hechas) : 0
   return (
     <section id="insignias" className="scroll-mt-24">
@@ -95,7 +95,7 @@ export function TusInsignias() {
             <li key={i.id} className="flex flex-col items-center text-center shrink-0 w-[76px]" title={i.nombre}>
               <Sello i={i} />
               <span className={`mt-2 text-[12px] font-semibold leading-tight ${i.conseguida ? 'text-[#0B1033]' : 'text-[#8A91AD]'}`}>Módulo {i.numero}</span>
-              <span className="text-[11.5px] text-[#8A91AD] leading-tight">{i.conseguida ? dia(i.cuando) : i.total ? `${i.hechas} de ${i.necesarias}` : 'Pronto'}</span>
+              <span className="text-[11.5px] text-[#8A91AD] leading-tight">{i.conseguida ? dia(i.cuando) : i.preparando || !i.total ? 'En preparación' : `${i.hechas} de ${i.necesarias}`}</span>
             </li>
           ))}
         </ul>

@@ -411,6 +411,20 @@ async def entrada_de_alumno(user_id: int, org_id: int, db_session: AsyncSession)
     return leer_fecha(fila[0])
 
 
+async def es_closer(user_id: int, org_id: int, db_session: AsyncSession) -> bool:
+    from src.security.rbac.constants import CLOSER_ROLE_ID
+
+    rol = (
+        await db_session.execute(
+            select(UserOrganization.role_id).where(
+                UserOrganization.user_id == user_id,
+                UserOrganization.org_id == org_id,
+            )
+        )
+    ).scalars().first()
+    return rol == CLOSER_ROLE_ID
+
+
 async def clases_hechas(user_id: int, course_id: int, db_session: AsyncSession) -> dict[int, datetime]:
     hechas: dict[int, datetime] = {}
     for aid, fecha in (
@@ -466,7 +480,13 @@ async def estado_avance(
             return None
         ajustes = ajustes_avance(drip)
         entrada = await entrada_de_alumno(user_id, org_id, db_session)
-        if not usa_avance(entrada, ajustes):
+        # 29/11/2026: el closer ve la formación como un alumno que entra HOY
+        # (introducción, módulos 1 y 2), para enseñarla en las llamadas tal
+        # como la verá quien compre. Sin lo que haya hecho él ni aperturas.
+        closer = entrada is None and bool(ajustes.get("activo")) and await es_closer(user_id, org_id, db_session)
+        if closer:
+            entrada = ahora or ahora_utc()
+        elif not usa_avance(entrada, ajustes):
             return None
         curso = await curso_formacion(db_session)
         if curso is None or curso.id is None or curso.org_id != org_id:
@@ -474,6 +494,8 @@ async def estado_avance(
         modulos = await modulos_en_orden(curso.id, db_session)
         if not modulos:
             return None
+        if closer:
+            return calcular_aperturas(modulos, entrada, {}, {}, entrada)  # type: ignore[arg-type]
         return calcular_aperturas(
             modulos,
             entrada,  # type: ignore[arg-type]

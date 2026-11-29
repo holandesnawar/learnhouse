@@ -35,6 +35,7 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import MenuPerfil from '@components/Objects/Menus/MenuPerfil'
+import { usePuntos } from '@components/Pages/Puntos/TusPuntos'
 import { FranjaVerComo } from '@components/Objects/VerComo/VerComo'
 import VisitaGuiada from '@components/Objects/VisitaGuiada/VisitaGuiada'
 import { claveDeBloque, tipoDeClase } from '@/lib/nawar/visitaGuiada'
@@ -47,6 +48,7 @@ import {
   UsersThree,
   Books,
   ChartLineUp,
+  Trophy,
   NotePencil,
   VideoCamera,
   ClipboardText,
@@ -224,6 +226,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   }
   const comunidad: Bloque[] =
     canalesComunidad.length || falloCanales ? [{ titulo: 'Comunidad', items: canalesComunidad.map(itemCanal), fallo: falloCanales }] : []
+  const verLogros = !!usePuntos()
   const verFormacion: Item = { key: 'formacion', href: `/course/${FORMACION_UUID}`, label: 'Formación A0-A1', icon: <Books size={20} weight="fill" /> }
 
   const barraAlumno = (): Bloque[] => [
@@ -234,6 +237,8 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         items: [
           verFormacion,
           { key: 'progreso', href: '/ejercicios/progreso', label: 'Mi progreso', icon: <ChartLineUp size={20} weight="fill" /> },
+          // Logros (29/11/2026): solo si el servidor dice que esta cuenta los ve (en pruebas).
+          ...(verLogros ? [{ key: 'logros', href: '/logros', label: 'Logros', icon: <Trophy size={20} weight="fill" /> }] : []),
           { key: 'notas', href: '/mis-notas', label: 'Mis notas', icon: <NotePencil size={20} weight="fill" /> },
         ],
       },
@@ -280,7 +285,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         ],
       },
       { titulo: 'Clases', items: [...itemsClases, { key: 'calendario', href: '/calendario', label: 'Calendario', icon: <CalendarBlank size={20} weight="fill" /> }], fallo: falloClases },
-      { titulo: 'Formación', items: [verFormacion] },
+      { titulo: 'Formación', items: [verFormacion, ...(verLogros ? [{ key: 'logros', href: '/logros', label: 'Logros', icon: <Trophy size={20} weight="fill" /> }] : [])] },
       empieza,
       ...comunidad,
       { titulo: 'Ayuda', items: [{ key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <Envelope size={20} weight="fill" /> }] },

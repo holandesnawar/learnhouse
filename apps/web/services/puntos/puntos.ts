@@ -4,7 +4,8 @@ import { getAPIUrl } from '@services/config/config'
 /** Puntos y sorteo del mes (29/11/2026, en pruebas). Servidor: services/puntos/puntos.py. */
 
 export type Evento = { tipo: string; puntos: number; cuando: string; texto: string }
-export type Nivel = { nombre: string; numero: number; siguiente: string | null; faltan: number; desde: number; hasta: number | null }
+export type Nivel = { nombre: string; significa: string; numero: number; siguiente: string | null; faltan: number; desde: number; hasta: number | null }
+export type NivelDeLaLista = { numero: number; desde: number; nombre: string; significa: string }
 export type MisPuntos =
   | { ve: false }
   | {
@@ -13,9 +14,10 @@ export type MisPuntos =
       premio: string
       como: { tipo: string; puntos: number; texto: string }[]
       por_papeleta: number
-      niveles: { desde: number; nombre: string }[]
+      niveles: NivelDeLaLista[]
       mes: string
       mes_nombre: string
+      puntos_semana: number
       puntos_mes: number
       puntos_total: number
       papeletas: number
@@ -55,6 +57,23 @@ async function pedir<T>(ruta: string, metodo: string, cuerpo: unknown, t: string
   }
 }
 
+export type FilaRanking = {
+  posicion: number
+  user_id: number
+  nombre: string
+  user_uuid: string
+  avatar: string
+  puntos: number
+  nivel: number
+  nivel_nombre: string
+  yo: boolean
+}
+export type TablaRanking = { top: FilaRanking[]; con_puntos: number; yo: FilaRanking | null }
+export type Ranking =
+  | { ve: false }
+  | { ve: true; participantes: number; semana: TablaRanking; mes: TablaRanking; siempre: TablaRanking }
+
+export const rankingPuntos = (org: number, t: string) => pedir<Ranking>(`puntos/org/${org}/ranking`, 'GET', null, t)
 export const misPuntos = (org: number, t: string) => pedir<MisPuntos>(`puntos/org/${org}/mios`, 'GET', null, t)
 export const panelPuntos = (org: number, t: string) => pedir<PanelPuntos>(`puntos/org/${org}/panel`, 'GET', null, t)
 export const buscarCuentas = (org: number, q: string, t: string) =>
