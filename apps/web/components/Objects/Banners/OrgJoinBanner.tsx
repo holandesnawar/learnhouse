@@ -17,19 +17,29 @@ export function useJoinBannerVisible() {
 }
 
 export function OrgJoinBannerProvider({ children }: { children: React.ReactNode }) {
-  const { isUserPartOfTheOrg } = useOrgMembership()
-  const session = useLHSession() as any
-
-  const shouldShow = session.status === 'authenticated' && !isUserPartOfTheOrg
-
+  // Apagado en esta escuela (29/11/2026): ver `OrgJoinBanner`.
   return (
-    <JoinBannerContext.Provider value={{ isVisible: shouldShow }}>
+    <JoinBannerContext.Provider value={{ isVisible: false }}>
       {children}
     </JoinBannerContext.Provider>
   )
 }
 
+/**
+ * «Estás viendo X como invitado. Únete a esta organización…»: el aviso de
+ * LearnHouse para quien entra con una cuenta que no es de la escuela.
+ *
+ * APAGADO a propósito (29/11/2026). En esta escuela nadie se «une»: se entra
+ * pagando, y el enlace llevaba a un registro que no sirve. Además salía cuando
+ * la sesión llegaba sin sus roles (un permiso a medio renovar, otra cuenta en
+ * el navegador) y tapaba la parte de arriba de la pantalla en el móvil, con el
+ * texto partido en tres renglones dentro de una franja de 48 px.
+ */
 export function OrgJoinBanner() {
+  return null
+}
+
+export function OrgJoinBannerDeLearnHouse() {
   const { t } = useTranslation()
   const { org, isUserPartOfTheOrg, orgslug } = useOrgMembership()
   const session = useLHSession() as any
