@@ -27,6 +27,7 @@ export type MisPuntos =
       puntos_semana: number
       sorteo: { mes: string; mes_nombre: string; el: string; empieza: string; puntos: number; papeletas: number; para_la_siguiente: number }
       ultimo_nivel: { numero: number; nombre: string; significa: string; cuando: string } | null
+      racha?: number
     }
 
 export type Persona = { user_id: number; nombre: string; email: string; pruebas?: boolean; alumno?: boolean; puntos_mes: number; puntos_total: number; papeletas: number; nivel: string }
@@ -72,9 +73,30 @@ export type FilaRanking = {
   yo: boolean
 }
 export type TablaRanking = { top: FilaRanking[]; con_puntos: number; yo: FilaRanking | null; subir: { puesto: number; faltan: number } | null }
+export type PremioMes = {
+  clave: 'puntos' | 'dias' | 'directos'
+  titulo: string
+  texto: string
+  unidad: [string, string]
+  lideres: FilaRanking[]
+  yo: { posicion: number; valor: number } | null
+  subir: { puesto: number; faltan: number } | null
+}
+export type MesDeFama = { mes: string; mes_nombre: string; ganadores: Record<string, FilaRanking[]> }
 export type Ranking =
   | { ve: false }
-  | { ve: true; participantes: number; mes_nombre: string; reinicia: string; empieza?: string; semana: TablaRanking; mes: TablaRanking; siempre: TablaRanking }
+  | {
+      ve: true
+      participantes: number
+      mes_nombre: string
+      reinicia: string
+      empieza?: string
+      semana: TablaRanking
+      mes: TablaRanking
+      siempre: TablaRanking
+      premios?: PremioMes[]
+      fama?: MesDeFama[]
+    }
 
 export const rankingPuntos = (org: number, t: string) => pedir<Ranking>(`puntos/org/${org}/ranking`, 'GET', null, t)
 export const nivelesPuntos = (org: number, t: string) =>

@@ -128,3 +128,24 @@ def test_el_primer_sorteo_es_el_de_diciembre_y_el_premio_nuevo():
     assert P.mes_del_sorteo(datetime(2027, 1, 3, 12, tzinfo=timezone.utc)) == "2027-01"
     assert P.leer_ajuste({"puntos": {"premio": "Una sesión 1 a 1 de 30 minutos con un profe"}})["premio"] == P.PREMIO_DE_SERIE
     assert P.leer_ajuste({"puntos": {"premio": "Un libro"}})["premio"] == "Un libro"
+
+
+def test_premios_racha_y_fama():
+    ev = [
+        {"tipo": "clase", "puntos": 1, "cuando": "2026-12-01T09:00:00Z"},
+        {"tipo": "clase", "puntos": 1, "cuando": "2026-12-01T18:00:00Z"},
+        {"tipo": "directo", "puntos": 5, "cuando": "2026-12-03T12:00:00Z"},
+        {"tipo": "clase", "puntos": 1, "cuando": "2026-11-30T09:00:00Z"},
+    ]
+    st = P.stats_del_mes(ev, "2026-12")
+    assert st == {"puntos": 7, "dias": 2, "directos": 1}
+    g = P.ganadores({1: st, 2: {"puntos": 9, "dias": 1, "directos": 0}, 3: {"puntos": 0, "dias": 0, "directos": 0}})
+    assert g == {"puntos": [2], "dias": [1], "directos": [1]}
+    assert P.ganadores({1: {"puntos": 0, "dias": 0, "directos": 0}}) == {"puntos": [], "dias": [], "directos": []}
+    # Racha: semanas del 23/11 y del 30/11 con puntos.
+    ev2 = [{"puntos": 1, "cuando": "2026-11-24T10:00:00Z"}, {"puntos": 1, "cuando": "2026-12-01T10:00:00Z"}]
+    assert P.racha_semanas(ev2, "2026-11-30") == 2
+    # Esta semana aún nada: sigue viva desde la anterior.
+    assert P.racha_semanas(ev2, "2026-12-07") == 2
+    assert P.racha_semanas(ev2, "2026-12-14") == 0
+    assert P.meses_entre("2026-11", "2027-01") == ["2026-11", "2026-12", "2027-01"]

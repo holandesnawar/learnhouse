@@ -15,11 +15,11 @@
  */
 import React, { useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, BookOpen, Check, ChevronRight, Crown, GraduationCap, Lock, Mic, Sparkles, Ticket, Video } from 'lucide-react'
+import { ArrowRight, BookOpen, Check, ChevronRight, Crown, Flame, GraduationCap, Lock, Mic, Sparkles, Ticket, Trophy, Video } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
 import { getUserAvatarMediaDirectory } from '@services/media/media'
-import { diaLargo, type FilaRanking, type MisPuntos, type Ranking } from '@services/puntos/puntos'
+import { diaLargo, type FilaRanking, type MisPuntos, type PremioMes, type Ranking, type TablaRanking } from '@services/puntos/puntos'
 import { CURSO_FORMACION_UUID } from '@/lib/nawar/cursos'
 import { TusInsignias } from '@components/Pages/Insignias/Insignias'
 import { usePuntos, useRanking } from './TusPuntos'
@@ -132,13 +132,20 @@ function Cabecera({ p }: { p: P }) {
               {n.nombre}
             </h1>
             <p className="mt-2 text-[14px] text-white/80">«{n.significa}» · {p.puntos_total} puntos en total</p>
-            {p.puntos_semana > 0 ? (
-              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-[13px] font-semibold text-white">
-                <Sparkles size={14} className="text-[#9CC9FF]" /> +{p.puntos_semana} esta semana
-              </p>
-            ) : (
-              <p className="mt-3 text-[13px] text-white/70">Esta semana aún nada: una clase ya suma.</p>
-            )}
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13.5px]">
+              {p.puntos_semana > 0 ? (
+                <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                  <Sparkles size={16} className="text-[#9CC9FF]" /> +{p.puntos_semana} esta semana
+                </span>
+              ) : (
+                <span className="text-white/80">Esta semana aún nada: una clase ya suma.</span>
+              )}
+              {p.racha ? (
+                <span className="inline-flex items-center gap-1.5 font-semibold text-white" title="Semanas seguidas con algún punto">
+                  <Flame size={17} className="text-[#FFB648]" /> {p.racha} {p.racha === 1 ? 'semana' : 'semanas'} seguidas
+                </span>
+              ) : null}
+            </div>
           </div>
         </div>
 
@@ -260,17 +267,16 @@ function FilaPuesto({ f }: { f: FilaRanking }) {
   )
 }
 
-function TuPuesto({ r, p }: { r: R; p: P }) {
-  const t = r.mes
+function TuPuesto({ t, siempre }: { t: TablaRanking; siempre?: boolean }) {
   const yo = t.yo
   let titulo: React.ReactNode
   let linea: string
   if (!yo) {
-    titulo = 'Aún no estás en la clasificación de este mes'
+    titulo = siempre ? 'Aún no estás en la clasificación' : 'Aún no estás en la clasificación de este mes'
     linea = 'Termina una clase de la formación y entras con tu primer punto.'
   } else if (yo.posicion === 1) {
     titulo = <>¡Vas en el puesto 1 con {yo.puntos} puntos!</>
-    linea = 'Sigue sumando para mantenerlo hasta final de mes.'
+    linea = siempre ? 'Nadie ha sumado más que tú desde que empezó.' : 'Sigue sumando para mantenerlo hasta final de mes.'
   } else {
     titulo = (
       <>
@@ -293,35 +299,53 @@ function TuPuesto({ r, p }: { r: R; p: P }) {
 }
 
 function Clasificacion({ r, cargando, p }: { r: R | null; cargando: boolean; p: P }) {
-  const t = r?.mes
-  const top = t?.top || []
+  const [vista, setVista] = useState<'mes' | 'siempre'>('mes')
+  const siempre = vista === 'siempre'
+  const t = siempre ? r?.siempre : r?.mes
+  const top = (t?.top || []).slice(0, 10)
   const [a, b, c] = [top[0], top[1], top[2]]
   const resto = top.slice(3)
   const yoFuera = t?.yo && !top.some((f) => f.yo) ? t.yo : null
   const mes = mesCorto(r?.mes_nombre || p.mes_nombre)
+  const sinEmpezar = !siempre && !!r?.empieza
   return (
     <section className="rounded-3xl border border-[#E4E8F2] bg-white p-4 sm:p-6">
-      <div className="mb-4">
-        <h2 className="text-[19px] font-bold text-[#0B1033]" style={POPPINS}>
-          Clasificación de {mes}
-        </h2>
-        <p className="mt-0.5 text-[13.5px] text-[#5B6382]">
-          {r?.empieza
-            ? `Empieza el ${diaLargo(r.empieza)} y todos salimos desde cero.`
-            : `Solo cuenta lo de este mes. ${r?.reinicia ? `El ${diaLargo(r.reinicia)} empezamos todos de cero.` : 'Cada mes empezamos todos de cero.'}`}
-        </p>
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-[19px] font-bold text-[#0B1033]" style={POPPINS}>
+            {siempre ? 'Hasta ahora' : `Clasificación de ${mes}`}
+          </h2>
+          <p className="mt-0.5 text-[13.5px] text-[#4B5563]">
+            {siempre
+              ? 'Todos los puntos desde que empezaste. Son los que marcan tu nivel.'
+              : r?.empieza
+                ? `Empieza el ${diaLargo(r.empieza)} y todos salimos desde cero.`
+                : `Solo cuenta lo de este mes. ${r?.reinicia ? `El ${diaLargo(r.reinicia)} empezamos todos de cero.` : 'Cada mes empezamos todos de cero.'}`}
+          </p>
+        </div>
+        <div className="inline-flex shrink-0 rounded-lg bg-[#F1F4FB] p-0.5 text-[13px] font-semibold">
+          {(['mes', 'siempre'] as const).map((v) => (
+            <button
+              key={v}
+              onClick={() => setVista(v)}
+              className={`rounded-md px-3 py-1.5 ${vista === v ? 'bg-white text-[#0B1033] shadow-sm' : 'text-[#5B6382] hover:text-[#0B1033]'}`}
+            >
+              {v === 'mes' ? `Este mes` : 'Hasta ahora'}
+            </button>
+          ))}
+        </div>
       </div>
-      {r && !r.empieza ? <TuPuesto r={r} p={p} /> : null}
+      {t && !sinEmpezar ? <TuPuesto t={t} siempre={siempre} /> : null}
       {cargando && !t ? (
         <div className="mt-5 h-[240px] animate-pulse rounded-2xl bg-[#F3F5FA]" />
-      ) : r?.empieza ? (
-        <div className="rounded-2xl bg-gradient-to-r from-[#EEF4FF] to-[#F7F9FF] px-5 py-8 text-center">
-          <Crown size={26} className="mx-auto text-[#0b2da0]" strokeWidth={2} />
-          <p className="mt-2 text-[16px] font-semibold text-[#0B1033]" style={POPPINS}>
+      ) : sinEmpezar ? (
+        <div className="rounded-2xl bg-gradient-to-r from-[#EEF4FF] to-[#F7F9FF] px-5 py-9 text-center">
+          <Crown size={30} className="mx-auto text-[#0b2da0]" strokeWidth={1.8} />
+          <p className="mt-2 text-[17px] font-semibold text-[#0B1033]" style={POPPINS}>
             El podio de {mes} está libre
           </p>
-          <p className="mx-auto mt-1 max-w-sm text-[13.5px] text-[#4B5563]">
-            Desde el {diaLargo(r.empieza)}, cada clase que termines cuenta. Los primeros puntos del mes te ponen arriba del todo.
+          <p className="mx-auto mt-1 max-w-md text-[14px] text-[#374151]">
+            Desde el {diaLargo(r!.empieza!)}, cada clase que termines cuenta. Los primeros puntos del mes te ponen arriba del todo.
           </p>
           <a href="#sumar" className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#0b2da0] px-3.5 py-2 text-[13.5px] font-semibold text-white hover:bg-[#0a2690]">
             Ver cómo sumar puntos <ArrowRight size={15} />
@@ -329,12 +353,12 @@ function Clasificacion({ r, cargando, p }: { r: R | null; cargando: boolean; p: 
         </div>
       ) : !top.length ? (
         <div className="px-4 py-12 text-center">
-          <p className="text-[15px] font-semibold text-[#0B1033]">El mes acaba de empezar</p>
-          <p className="mx-auto mt-1 max-w-xs text-[13.5px] text-[#6B7393]">Los primeros puntos del mes te ponen arriba del todo.</p>
+          <p className="text-[15px] font-semibold text-[#0B1033]">{siempre ? 'Aún nadie ha sumado puntos' : 'El mes acaba de empezar'}</p>
+          <p className="mx-auto mt-1 max-w-xs text-[13.5px] text-[#4B5563]">Los primeros puntos te ponen arriba del todo.</p>
         </div>
       ) : (
         <>
-          <div className="mt-6 grid grid-cols-3 items-end gap-2 sm:gap-4 sm:px-6">
+          <div className="mx-auto mt-6 grid max-w-[560px] grid-cols-3 items-end gap-2 sm:gap-4">
             <Escalon f={b} lugar={2} />
             <Escalon f={a} lugar={1} />
             <Escalon f={c} lugar={3} />
@@ -353,6 +377,122 @@ function Clasificacion({ r, cargando, p }: { r: R | null; cargando: boolean; p: 
   )
 }
 
+// ── Los premios del mes y el salón de la fama ───────────────────────────────
+
+const ICONO_PREMIO: Record<string, React.ReactNode> = {
+  puntos: <Trophy size={26} strokeWidth={1.8} />,
+  dias: <Flame size={26} strokeWidth={1.8} />,
+  directos: <Video size={26} strokeWidth={1.8} />,
+}
+
+function unidad(u: [string, string], n: number): string {
+  return `${n} ${n === 1 ? u[0] : u[1]}`
+}
+
+function ordinal(n: number): string {
+  return `${n}.º`
+}
+
+function TarjetaPremio({ pr, empieza }: { pr: PremioMes; empieza?: string }) {
+  const lider = pr.lideres[0]
+  const yo = pr.yo
+  const voyPrimero = yo?.posicion === 1
+  return (
+    <div className="flex min-w-0 flex-col rounded-2xl border border-[#E4E8F2] bg-white p-4">
+      <div className="flex items-start gap-3">
+        <span className="shrink-0 text-[#0b2da0]">{ICONO_PREMIO[pr.clave]}</span>
+        <div className="min-w-0">
+          <p className="text-[15px] font-semibold text-[#0B1033]" style={POPPINS}>
+            {pr.titulo}
+          </p>
+          <p className="text-[12.5px] leading-snug text-[#4B5563]">{pr.texto}</p>
+        </div>
+      </div>
+      <div className="mt-4 flex items-center gap-2.5">
+        {lider ? (
+          <>
+            <ConNivel nivel={lider.nivel} size={36}>
+              <AvatarPersona nombre={lider.nombre} src={fotoDe(lider)} size={36} />
+            </ConNivel>
+            <div className="min-w-0">
+              <p className="truncate text-[13.5px] font-semibold text-[#0B1033]">
+                {lider.yo ? 'Tú' : lider.nombre}
+                {pr.lideres.length > 1 ? <span className="font-normal text-[#4B5563]"> y {pr.lideres.length - 1} más</span> : null}
+              </p>
+              <p className="text-[12.5px] text-[#4B5563]">En cabeza · {unidad(pr.unidad, lider.puntos)}</p>
+            </div>
+          </>
+        ) : (
+          <p className="text-[13px] text-[#4B5563]">{empieza ? `Libre. Empieza el ${diaLargo(empieza)}.` : 'Libre: el primero que sume se pone en cabeza.'}</p>
+        )}
+      </div>
+      <p className="mt-auto pt-3 text-[13px] text-[#0B1033]">
+        {voyPrimero ? (
+          <span className="font-semibold text-[#15803D]">¡Vas en cabeza!</span>
+        ) : yo ? (
+          <>
+            Tú: <strong className="font-semibold">{ordinal(yo.posicion)}</strong> con {unidad(pr.unidad, yo.valor)}
+            {pr.subir ? <span className="text-[#4B5563]"> · {unidad(pr.unidad, pr.subir.faltan)} para el {ordinal(pr.subir.puesto)}</span> : null}
+          </>
+        ) : (
+          <span className="text-[#4B5563]">Aún no estás: {pr.clave === 'directos' ? 'ven a una clase en directo.' : 'una clase de la formación ya cuenta.'}</span>
+        )}
+      </p>
+    </div>
+  )
+}
+
+function PremiosDelMes({ r }: { r: R | null }) {
+  if (!r?.premios?.length) return null
+  const mes = mesCorto(r.mes_nombre)
+  return (
+    <section>
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-[17px] font-bold text-[#0B1033]" style={POPPINS}>
+          Los tres premios de {mes}
+        </h2>
+        <p className="text-[13px] text-[#4B5563]">No solo gana quien más puntos tiene. A final de mes, quedan en el salón de la fama.</p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {r.premios.map((pr) => (
+          <TarjetaPremio key={pr.clave} pr={pr} empieza={r.empieza} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function SalonDeLaFama({ r }: { r: R | null }) {
+  const fama = r?.fama || []
+  if (!fama.length) return null
+  const titulos: Record<string, string> = Object.fromEntries((r?.premios || []).map((x) => [x.clave, x.titulo]))
+  return (
+    <section className="rounded-3xl border border-[#E4E8F2] bg-white p-4 sm:p-6">
+      <h2 className="flex items-center gap-2 text-[17px] font-bold text-[#0B1033]" style={POPPINS}>
+        <Crown size={22} className="text-[#0b2da0]" strokeWidth={1.8} /> Salón de la fama
+      </h2>
+      <ul className="mt-3 divide-y divide-[#F1F3F8]">
+        {fama.map((m) => (
+          <li key={m.mes} className="grid gap-2 py-3 sm:grid-cols-[120px_minmax(0,1fr)] sm:items-center">
+            <p className="text-[14px] font-semibold capitalize text-[#0B1033]">{mesCorto(m.mes_nombre)}</p>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {Object.entries(m.ganadores).map(([k, lista]) => (
+                <div key={k} className="flex min-w-0 items-center gap-2">
+                  <span className="shrink-0 text-[#0b2da0]">{React.cloneElement(ICONO_PREMIO[k] as React.ReactElement<any>, { size: 18 })}</span>
+                  <span className="min-w-0 truncate text-[13px] text-[#0B1033]">
+                    <span className="text-[#4B5563]">{titulos[k] || k}: </span>
+                    {lista.length ? lista.map((f) => (f.yo ? 'Tú' : f.nombre)).join(', ') : '—'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 // ── Al lado: el sorteo, cómo sumar y los niveles ───────────────────────────
 
 function Sorteo({ p }: { p: P }) {
@@ -361,47 +501,52 @@ function Sorteo({ p }: { p: P }) {
   const llenas = Math.min(s.papeletas, 10)
   const pct = Math.round(((p.por_papeleta - s.para_la_siguiente) / p.por_papeleta) * 100)
   return (
-    <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b2da0] to-[#1D0084] p-5 text-white">
-      <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9CC9FF]">
-        <Ticket size={15} /> Sorteo de {mes}
-      </p>
-      <p className="mt-2 text-[19px] font-semibold leading-snug" style={POPPINS}>
+    <section className="rounded-3xl border border-[#E4E8F2] bg-white p-5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="flex items-center gap-2 text-[13.5px] font-semibold text-[#0b2da0]">
+          <Ticket size={22} strokeWidth={1.8} /> Sorteo de {mes}
+        </p>
+        <span className="text-[12.5px] font-medium text-[#4B5563]">{s.empieza ? `Empieza el ${diaLargo(s.empieza)}` : enDias(s.el)}</span>
+      </div>
+      <p className="mt-3 text-[19px] font-semibold leading-snug text-[#0B1033]" style={POPPINS}>
         {p.premio}
       </p>
-      <p className="mt-1 text-[13px] text-white/75">
-        {s.empieza ? `Empieza el ${diaLargo(s.empieza)} · sorteo el ${diaLargo(s.el)}` : `Sorteo el ${diaLargo(s.el)} · ${enDias(s.el)}`}
-      </p>
-      <div className="mt-4 rounded-2xl bg-white/10 p-3.5">
-        <p className="text-[12.5px] text-white/75">Tus papeletas</p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
+      <p className="mt-1 text-[13.5px] text-[#374151]">Se sortea el {diaLargo(s.el)} entre todas las papeletas del mes.</p>
+
+      <div className="mt-5 border-t border-[#EEF1F7] pt-4">
+        <div className="flex items-baseline justify-between">
+          <p className="text-[14px] font-semibold text-[#0B1033]">Tus papeletas</p>
+          <p className="text-[22px] font-bold tabular-nums text-[#0b2da0]" style={POPPINS}>
+            {s.papeletas}
+          </p>
+        </div>
+        <div className="mt-2.5 flex flex-wrap gap-2">
           {Array.from({ length: Math.max(5, llenas) }).map((_, i) => (
-            <span
-              key={i}
-              className={`flex h-7 w-9 items-center justify-center rounded-md ${i < llenas ? 'bg-white text-[#0b2da0]' : 'border border-dashed border-white/35 text-white/35'}`}
-            >
-              <Ticket size={14} />
-            </span>
+            <Ticket key={i} size={26} strokeWidth={1.6} className={i < llenas ? 'text-[#0b2da0]' : 'text-[#CBD5EA]'} fill={i < llenas ? '#DCE7FD' : 'none'} />
           ))}
-          {s.papeletas > 10 ? <span className="self-center text-[13px] font-semibold">+{s.papeletas - 10}</span> : null}
+          {s.papeletas > 10 ? <span className="self-center text-[13px] font-semibold text-[#0B1033]">+{s.papeletas - 10}</span> : null}
         </div>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15">
-          <div className="h-full rounded-full bg-[#7FC0FF]" style={{ width: `${pct}%` }} />
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#EEF2FA]">
+          <div className="h-full rounded-full bg-[#0b2da0]" style={{ width: `${s.empieza ? 0 : pct}%` }} />
         </div>
-        <p className="mt-1.5 text-[12.5px] text-white/80">
-          {s.empieza ? `Desde el ${diaLargo(s.empieza)}, cada ${p.por_papeleta} puntos son una papeleta.` : `Te ${s.para_la_siguiente === 1 ? 'falta' : 'faltan'} ${s.para_la_siguiente} para la siguiente.`}
+        <p className="mt-2 text-[13px] text-[#374151]">
+          {s.empieza ? `Desde el ${diaLargo(s.empieza)}, cada ${p.por_papeleta} puntos son una papeleta.` : `Te ${s.para_la_siguiente === 1 ? 'falta' : 'faltan'} ${s.para_la_siguiente} ${s.para_la_siguiente === 1 ? 'punto' : 'puntos'} para la siguiente.`}
         </p>
       </div>
-      <p className="mt-3 text-[12.5px] leading-relaxed text-white/70">Más papeletas, más posibilidades. No hace falta ir primero para ganar.</p>
+      <p className="mt-4 flex items-start gap-2 text-[13px] text-[#0B1033]">
+        <Check size={18} className="mt-px shrink-0 text-[#16A34A]" strokeWidth={2.4} />
+        Más papeletas, más posibilidades. No hace falta ir primero para ganar.
+      </p>
     </section>
   )
 }
 
 const ICONOS: Record<string, React.ReactNode> = {
-  clase: <GraduationCap size={17} />,
-  modulo: <Check size={17} />,
-  directo: <Video size={17} />,
-  tarea: <Mic size={17} />,
-  lectura: <BookOpen size={17} />,
+  clase: <GraduationCap size={22} strokeWidth={1.8} />,
+  modulo: <Check size={22} strokeWidth={2} />,
+  directo: <Video size={22} strokeWidth={1.8} />,
+  tarea: <Mic size={22} strokeWidth={1.8} />,
+  lectura: <BookOpen size={22} strokeWidth={1.8} />,
 }
 const ENLACES: Record<string, string> = {
   clase: `/course/${CURSO_FORMACION_UUID}`,
@@ -413,18 +558,18 @@ const ENLACES: Record<string, string> = {
 
 function ComoSumar({ p }: { p: P }) {
   return (
-    <section id="sumar" className="scroll-mt-24 rounded-3xl bg-[#F5F8FE] p-5">
+    <section id="sumar" className="scroll-mt-24 rounded-3xl border border-[#E4E8F2] bg-white p-5">
       <h3 className="text-[16px] font-bold text-[#0B1033]" style={POPPINS}>
         Cómo sumar puntos
       </h3>
-      <ul className="mt-3 space-y-1.5">
+      <ul className="mt-2 divide-y divide-[#F1F3F8]">
         {p.como.map((c) => (
           <li key={c.tipo}>
-            <Link href={ENLACES[c.tipo] || '/'} className="group flex items-center gap-3 rounded-xl bg-white px-3 py-2.5 hover:bg-[#EEF3FD]">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E8EFFD] text-[#0b2da0]">{ICONOS[c.tipo]}</span>
-              <span className="min-w-0 flex-1 text-[13.5px] leading-snug text-[#1F2937]">{c.texto}</span>
-              <span className="shrink-0 text-[13.5px] font-bold tabular-nums text-[#0b2da0]">+{c.puntos}</span>
-              <ChevronRight size={15} className="shrink-0 text-[#A3AAC2] group-hover:text-[#0b2da0]" />
+            <Link href={ENLACES[c.tipo] || '/'} className="group flex items-center gap-3.5 py-3">
+              <span className="shrink-0 text-[#0b2da0]">{ICONOS[c.tipo]}</span>
+              <span className="min-w-0 flex-1 text-[14px] leading-snug text-[#0B1033] group-hover:text-[#0b2da0]">{c.texto}</span>
+              <span className="shrink-0 text-[14px] font-bold tabular-nums text-[#0b2da0]">+{c.puntos}</span>
+              <ChevronRight size={16} className="shrink-0 text-[#A3AAC2] group-hover:text-[#0b2da0]" />
             </Link>
           </li>
         ))}
@@ -435,31 +580,32 @@ function ComoSumar({ p }: { p: P }) {
 
 function Niveles({ p }: { p: P }) {
   return (
-    <section className="rounded-3xl bg-[#F5F8FE] p-5">
+    <section className="rounded-3xl border border-[#E4E8F2] bg-white p-5">
       <h3 className="text-[16px] font-bold text-[#0B1033]" style={POPPINS}>
         Los niveles
       </h3>
-      <ol className="mt-3">
-        {p.niveles.map((n, i) => {
+      <ol className="mt-2 divide-y divide-[#F1F3F8]">
+        {p.niveles.map((n) => {
           const hecho = p.puntos_total >= n.desde
           const actual = n.numero === p.nivel.numero
-          const sigueHecho = i < p.niveles.length - 1 && p.puntos_total >= p.niveles[i + 1].desde
           return (
-            <li key={n.numero} className="relative flex items-center gap-3 py-[7px]">
-              {i < p.niveles.length - 1 ? (
-                <span aria-hidden className="absolute left-[15px] top-[34px] h-[calc(100%-20px)] w-[2px] rounded" style={{ background: sigueHecho ? AZUL : '#DCE3F2' }} />
-              ) : null}
-              <span
-                className="relative z-[1] flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-bold tabular-nums"
-                style={actual ? { background: AZUL, color: '#fff' } : hecho ? { background: '#DCE6FB', color: AZUL } : { background: '#fff', color: '#A3AAC2' }}
-              >
-                {hecho && !actual ? <Check size={14} strokeWidth={3.2} /> : hecho ? n.numero : <Lock size={12} />}
+            <li key={n.numero} className="flex items-center gap-3.5 py-2.5">
+              <span className="flex w-6 shrink-0 justify-center">
+                {actual ? (
+                  <span className="text-[18px] font-bold tabular-nums text-[#0b2da0]" style={POPPINS}>
+                    {n.numero}
+                  </span>
+                ) : hecho ? (
+                  <Check size={20} strokeWidth={2.6} className="text-[#16A34A]" />
+                ) : (
+                  <Lock size={18} strokeWidth={1.8} className="text-[#A3AAC2]" />
+                )}
               </span>
               <span className="min-w-0 flex-1">
-                <span className={`block text-[14px] leading-tight ${actual ? 'font-semibold text-[#0B1033]' : hecho ? 'text-[#0B1033]' : 'text-[#6B7393]'}`}>{n.nombre}</span>
-                <span className="block text-[12px] text-[#8A91AD]">{n.significa}</span>
+                <span className={`block text-[14px] leading-tight ${actual ? 'font-semibold text-[#0b2da0]' : hecho ? 'text-[#0B1033]' : 'text-[#4B5563]'}`}>{n.nombre}</span>
+                <span className="block text-[12.5px] text-[#6B7280]">{n.significa}</span>
               </span>
-              <span className={`shrink-0 text-[12px] tabular-nums ${actual ? 'font-semibold text-[#0b2da0]' : 'text-[#8A91AD]'}`}>{actual ? 'Tú' : `${n.desde} pts`}</span>
+              <span className={`shrink-0 text-[12.5px] tabular-nums ${actual ? 'font-semibold text-[#0b2da0]' : 'text-[#6B7280]'}`}>{actual ? 'Tú' : `${n.desde} pts`}</span>
             </li>
           )
         })}
@@ -491,7 +637,7 @@ function Actividad({ p }: { p: P }) {
             {lista.map((e, i) => (
               <li key={i} className="flex items-center justify-between gap-3 py-2.5 text-[13.5px]">
                 <span className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F2F6FE] text-[#0b2da0]">{ICONOS[e.tipo] || <Sparkles size={15} />}</span>
+                  <span className="shrink-0 text-[#0b2da0]">{ICONOS[e.tipo] || <Sparkles size={20} />}</span>
                   <span className="min-w-0 truncate text-[#374151]">{e.texto}</span>
                 </span>
                 <span className="flex shrink-0 items-center gap-3">
@@ -519,30 +665,32 @@ export default function Logros() {
   const { r, cargando } = useRanking()
   if (!p) {
     return (
-      <div className="mx-auto max-w-[1080px] space-y-6 px-4 py-8 sm:px-6">
+      <div className="mx-auto w-full max-w-[1600px] space-y-6 px-4 py-8 sm:px-6 lg:px-10">
         <div className="h-[200px] animate-pulse rounded-3xl bg-white" />
         <div className="h-[360px] animate-pulse rounded-3xl bg-white" />
       </div>
     )
   }
   return (
-    <div className="mx-auto max-w-[1080px] space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto w-full max-w-[1600px] space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
       {p.pruebas ? (
         <p className="text-[12.5px] text-[#8A91AD]">En pruebas: solo lo ven los administradores y las cuentas de «Lo ven en pruebas».</p>
       ) : null}
       <NivelNuevo p={p} />
       <Cabecera p={p} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
-        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
           <Clasificacion r={r} cargando={cargando} p={p} />
+          <PremiosDelMes r={r} />
         </div>
         <div className="space-y-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <Sorteo p={p} />
           <ComoSumar p={p} />
           <Niveles p={p} />
         </div>
-        <div className="min-w-0 self-start lg:col-start-1 lg:row-start-2">
+        <div className="min-w-0 space-y-6 self-start lg:col-start-1 lg:row-start-2">
           <Actividad p={p} />
+          <SalonDeLaFama r={r} />
         </div>
       </div>
       <TusInsignias />
