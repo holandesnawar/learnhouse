@@ -5,7 +5,7 @@ import { useAvisosMovil } from '@components/Objects/AvisosMovil/useAvisosMovil'
 import { BOTON, BOTON_PRINCIPAL, BOTON_TEXTO } from './ui'
 
 /**
- * «Avisos en este móvil» (29/11/2026, en pruebas: solo administradores). Una
+ * «Avisos en este móvil» (29/11/2026; para todos desde el 30/11). Una
  * línea en el Inicio del panel: activarlos, mandar uno de prueba y quitarlos.
  * Los interruptores por tipo y los ejemplos, en Mi cuenta.
  */
@@ -20,7 +20,6 @@ export default function AvisosMovil() {
         <div>
           <p className="text-[14px] font-medium text-[#0B1020]">
             {a.activo ? 'Avisos activados en este móvil' : 'Avisos en este móvil'}
-            <span className="ml-2 text-[12px] font-normal text-[#8A93A3]">en pruebas</span>
           </p>
           <p className="text-[13px] text-[#4B5565]">
             {a.motivo === 'iphone-sin-instalar'

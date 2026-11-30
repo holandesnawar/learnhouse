@@ -311,8 +311,10 @@ def _primera_vez(clave: str) -> bool:
 # ══════════════════════════════════════════════════════════════════════════════
 # Usuario: «empieza con eso, pero solo para mí de nuevo, así sigo testeando».
 #
-# QUIÉN PUEDE ACTIVARLOS: org_config `avisos_movil.para` = "admins" (de serie)
-# o "todos". Con "admins", solo los administradores ven el botón y pueden
+# QUIÉN PUEDE ACTIVARLOS: ⚠️ DESDE EL 30/11/2026, TODOS («quiero lo de
+# notificaciones para todos»): org_config `avisos_movil.para` = "todos" de
+# serie; solo un "admins" puesto a mano los vuelve a cerrar. Antes:
+# org_config `avisos_movil.para` = "admins" (de serie) o "todos". Con "admins", solo los administradores ven el botón y pueden
 # suscribirse; los avisos de alumnos se calculan igual, pero como ningún alumno
 # tiene un móvil suscrito, no le llega nada a nadie. Abrirlo a todos = poner
 # "todos" en esa clave (y nada más).
@@ -336,6 +338,11 @@ def _primera_vez(clave: str) -> bool:
 #   varios seguidos del mismo hilo cuentan como uno cada 30 minutos).
 # - `clase`: su clase en directo empieza en 1 hora (la vuelta de cada 5 min,
 #   `recordar_clases`, con la hora del recuadro de la clase).
+# - `modulo` (30/11/2026): se le ha abierto el siguiente módulo de la formación
+#   por su avance (`modulos_abiertos`, en la vuelta, como mucho cada 30 min;
+#   solo aperturas de los últimos 3 días; no las de su primer día, que no son
+#   novedad). No toca `modulo_abierto`: eso lo sigue apuntando la tarea diaria,
+#   que manda el correo.
 # - `grabacion`: ya está la grabación, SOLO a quien no vino (al publicarla en
 #   Grabaciones o pegar su enlace, `grabacion_publicada`).
 
@@ -352,10 +359,29 @@ MINUTOS_ANTES_CLASE = 60
 #: tope; de noche espera a la mañana igual que los demás) y el ejemplo del botón
 #: «probar».
 TIPOS: dict[str, dict] = {
+    # En el orden en que se enseñan (ventana del Inicio y Mi cuenta): lo que
+    # más importa primero.
+    "plan": {
+        # Lo pidió el alumno en «Tu plan»: a SU hora, aunque sea de noche, y
+        # no cuenta para el tope (es uno al día como mucho).
+        "para": "alumno", "personal": True, "a_su_hora": True, "nombre": "Tu rato de neerlandés",
+        "descripcion": "Los días y a la hora que elegiste en tu plan, si ese día aún no has entrado.",
+        "ejemplo": ("Tu rato de neerlandés", "Hoy te tocaban 15 minutos. Sigue donde lo dejaste.", "/"),
+    },
+    "clase": {
+        "para": "alumno", "personal": False, "nombre": "Tu clase empieza en 1 hora",
+        "descripcion": "Una hora antes de cada clase en directo de tu grupo.",
+        "ejemplo": ("Tu clase empieza en 1 hora", "Conversatieles · hoy 19:00 · «Mijn huis»", "/clases"),
+    },
     "correccion": {
         "para": "alumno", "personal": True, "nombre": "Tu tarea corregida",
         "descripcion": "Cuando el profe te corrige una tarea.",
         "ejemplo": ("Tu tarea está corregida", "Paul te ha corregido «Mijn huis». Tiene una nota de voz para ti.", "/clases"),
+    },
+    "modulo": {
+        "para": "alumno", "personal": True, "nombre": "Módulo nuevo abierto",
+        "descripcion": "Cuando se te abre el siguiente módulo de la formación.",
+        "ejemplo": ("Se te ha abierto el módulo 3", "MODULE 3 - Eten en drinken. Ya puedes empezarlo.", "/course/8a1d1fab-ffbb-44ef-8f21-04ef63676d6e"),
     },
     "consulta": {
         "para": "alumno", "personal": True, "nombre": "Respuesta a tu consulta",
@@ -366,18 +392,6 @@ TIPOS: dict[str, dict] = {
         "para": "alumno", "personal": True, "nombre": "Mensajes del equipo",
         "descripcion": "Cuando alguien del equipo te escribe en Mensajes.",
         "ejemplo": ("Rida", "Hola Ana, ¿qué tal la semana? Te dejo…", "/mensajes"),
-    },
-    "plan": {
-        # Lo pidió el alumno en «Tu plan»: a SU hora, aunque sea de noche, y
-        # no cuenta para el tope (es uno al día como mucho).
-        "para": "alumno", "personal": True, "a_su_hora": True, "nombre": "Tu rato de estudio",
-        "descripcion": "Los días y a la hora que elegiste en tu plan, si ese día aún no has entrado.",
-        "ejemplo": ("Tu rato de neerlandés", "Hoy te tocaban 15 minutos. Sigue donde lo dejaste.", "/"),
-    },
-    "clase": {
-        "para": "alumno", "personal": False, "nombre": "Tu clase empieza en 1 hora",
-        "descripcion": "Una hora antes de cada clase en directo de tu grupo.",
-        "ejemplo": ("Tu clase empieza en 1 hora", "Conversatieles · hoy 19:00 · «Mijn huis»", "/clases"),
     },
     "grabacion": {
         "para": "alumno", "personal": False, "nombre": "La grabación, si no pudiste venir",
@@ -492,9 +506,11 @@ async def _config_org(org_id: int, db_session: AsyncSession) -> dict:
 async def para_quien(org_id: int, db_session: AsyncSession) -> str:
     try:
         v = (await _config_org(org_id, db_session)).get(CLAVE_AJUSTE) or {}
-        return "todos" if isinstance(v, dict) and v.get("para") == "todos" else "admins"
+        # Desde el 30/11/2026, abiertos a todos de serie («quiero lo de
+        # notificaciones para todos»). Solo un "admins" puesto a mano los cierra.
+        return "admins" if isinstance(v, dict) and v.get("para") == "admins" else "todos"
     except Exception:  # noqa: BLE001
-        return "admins"
+        return "todos"
 
 
 async def es_admin(user_id: int, org_id: int, db_session: AsyncSession) -> bool:
@@ -915,6 +931,79 @@ def grabacion_publicada_sin_esperar(semana_id: int) -> None:
     _en_segundo_plano(_hacer())
 
 
+#: Cada cuánto se mira si a alguien se le ha abierto un módulo (es la cuenta
+#: más cara de la vuelta: una por alumno con móvil).
+MINUTOS_ENTRE_MODULOS = 30
+DIAS_AVISO_MODULO = 3
+_ultima_de_modulos: dict[str, datetime] = {}
+
+
+def modulos_para_avisar(estado: dict, entrada: Optional[datetime], ahora: datetime) -> list[dict]:
+    """Puro, con test. De los módulos de un alumno (`estado_avance`), los que se
+    le han abierto de verdad hace poco: por su avance o a mano (no los de su
+    primer día ni los que se quedan abiertos por haberlos empezado), en los
+    últimos 3 días y ya abiertos."""
+    from datetime import timedelta
+
+    salida = []
+    for paso in (estado or {}).values():
+        abre = paso.get("abre")
+        if not paso.get("abierto") or paso.get("como") not in ("avance", "mano") or abre is None:
+            continue
+        if abre > ahora or abre < ahora - timedelta(days=DIAS_AVISO_MODULO):
+            continue
+        if entrada is not None and abre <= entrada + timedelta(hours=1):
+            continue
+        salida.append(paso)
+    return salida
+
+
+async def modulos_abiertos(org_id: int, db_session: AsyncSession, ahora: Optional[datetime] = None, forzar: bool = False) -> int:
+    """«Se te ha abierto el módulo N»: a los alumnos con móvil, una vez por
+    módulo (`modulo:<capítulo>`). Mira el avance de cada uno como mucho cada
+    30 minutos. No apunta nada en `modulo_abierto`: de eso y del correo se
+    encarga la tarea diaria."""
+    from datetime import timedelta
+
+    from src.services.courses import avance_modulos as AV
+    from src.services.courses.locks import get_drip_settings
+
+    ahora = ahora or datetime.now(timezone.utc)
+    ultima = _ultima_de_modulos.get("ultima")
+    if not forzar and ultima and ahora - ultima < timedelta(minutes=MINUTOS_ENTRE_MODULOS):
+        return 0
+    _ultima_de_modulos["ultima"] = ahora
+    con_movil = {int(u) for u in (await db_session.execute(select(AvisoMovil.user_id))).scalars().all()}
+    if not con_movil:
+        return 0
+    drip = await get_drip_settings(org_id, db_session)
+    if not drip:
+        return 0
+    con_avance = await AV.ids_con_avance(org_id, db_session, drip)
+    hechos = 0
+    for uid in sorted(con_movil & con_avance):
+        try:
+            estado = await AV.estado_avance(uid, org_id, db_session, drip=drip, ahora=ahora)
+            if not estado:
+                continue
+            entrada = await AV.entrada_de_alumno(uid, org_id, db_session)
+            for paso in modulos_para_avisar(estado, entrada, ahora):
+                numero = paso.get("numero")
+                titulo = f"Se te ha abierto el módulo {numero}" if numero else "Tienes un módulo nuevo"
+                r = await avisar_usuario(
+                    uid, "modulo", titulo, f"{paso.get('nombre') or 'Formación'}. Ya puedes empezarlo.",
+                    f"/course/{AV.FORMACION_UUID}", f"modulo:{paso['uuid']}", db_session, ahora=ahora,
+                )
+                hechos += int(r.get("enviados") or 0)
+        except Exception as e:  # noqa: BLE001
+            logger.warning("Avisos en el móvil (módulos): %s", e)
+            try:
+                await db_session.rollback()
+            except Exception:  # noqa: BLE001
+                pass
+    return hechos
+
+
 async def vuelta(db_session: AsyncSession, ahora: Optional[datetime] = None) -> dict:
     """Cada 5 minutos (`core/events/events.py`): la cola de la mañana, los
     avisos de clase y limpiar las marcas de más de 40 días."""
@@ -923,7 +1012,7 @@ async def vuelta(db_session: AsyncSession, ahora: Optional[datetime] = None) -> 
     from src.db.avisos_movil import AvisoMovilEnviado
 
     ahora = ahora or datetime.now(timezone.utc)
-    salida = {"cola": 0, "clases": 0, "plan": 0}
+    salida = {"cola": 0, "clases": 0, "plan": 0, "modulos": 0}
     if apagado():
         return salida
     salida["cola"] = await enviar_cola(db_session, ahora)
@@ -931,6 +1020,8 @@ async def vuelta(db_session: AsyncSession, ahora: Optional[datetime] = None) -> 
     if org_id:
         salida["clases"] = await recordar_clases(org_id, db_session, ahora)
     salida["plan"] = await recordar_plan(db_session, ahora)
+    if org_id:
+        salida["modulos"] = await modulos_abiertos(org_id, db_session, ahora)
     viejas = list(
         (
             await db_session.execute(

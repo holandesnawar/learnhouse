@@ -7,18 +7,16 @@
  */
 import React from 'react'
 import SalaProfes from '@components/Pages/Equipo/SalaProfes'
-import TarjetaAvisos from '@components/Objects/AvisosMovil/TarjetaAvisos'
+import VentanaAvisos from '@components/Objects/AvisosMovil/VentanaAvisos'
 import SafeArea from '@components/Objects/StyledElements/Error/SafeArea'
 
 export default function InicioEquipo(_: { orgslug: string }) {
   return (
     <>
-      {/* Avisos en el móvil (29/11/2026): mientras están en pruebas, el
-          administrador ve aquí la misma tarjeta que verán los alumnos. */}
+      {/* Avisos en el móvil (30/11/2026): al equipo no le sale sola; con
+          `?avisos=1` se ve la ventana que les sale a los alumnos. */}
       <SafeArea nombre="Avisos en el móvil" fallback={null}>
-        <div className="mx-auto max-w-[1040px] px-4 pt-4 sm:px-6">
-          <TarjetaAvisos />
-        </div>
+        <VentanaAvisos />
       </SafeArea>
       <SalaProfes />
     </>
