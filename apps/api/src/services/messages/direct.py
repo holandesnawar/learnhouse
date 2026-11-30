@@ -698,7 +698,8 @@ async def post_message(
                 vista = "Te ha mandado un archivo."
             tramo = int(datetime.now(timezone.utc).timestamp() // 1800)
             avisar_usuario_sin_esperar(
-                thread.student_id, "mensaje", f"{quien} te ha escrito", vista, "/mensajes",
+                # Como WhatsApp: arriba quién escribe y debajo lo que dice.
+                thread.student_id, "mensaje", quien, vista, "/mensajes",
                 f"mensaje:{thread.id}:{tramo}",
             )
         except Exception:  # noqa: BLE001

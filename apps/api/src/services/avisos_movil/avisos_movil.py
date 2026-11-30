@@ -365,7 +365,14 @@ TIPOS: dict[str, dict] = {
     "mensaje": {
         "para": "alumno", "personal": True, "nombre": "Mensajes del equipo",
         "descripcion": "Cuando alguien del equipo te escribe en Mensajes.",
-        "ejemplo": ("Rida te ha escrito", "Hola Ana, ¿qué tal la semana? Te dejo…", "/mensajes"),
+        "ejemplo": ("Rida", "Hola Ana, ¿qué tal la semana? Te dejo…", "/mensajes"),
+    },
+    "plan": {
+        # Lo pidió el alumno en «Tu plan»: a SU hora, aunque sea de noche, y
+        # no cuenta para el tope (es uno al día como mucho).
+        "para": "alumno", "personal": True, "a_su_hora": True, "nombre": "Tu rato de estudio",
+        "descripcion": "Los días y a la hora que elegiste en tu plan, si ese día aún no has entrado.",
+        "ejemplo": ("Tu rato de neerlandés", "Hoy te tocaban 15 minutos. Sigue donde lo dejaste.", "/"),
     },
     "clase": {
         "para": "alumno", "personal": False, "nombre": "Tu clase empieza en 1 hora",
@@ -624,7 +631,7 @@ async def avisar_usuario(
         db_session.add(AvisoMovilEnviado(user_id=user_id, clave=clave, tipo="", at=ahora.isoformat()))
         await db_session.commit()
     aviso = {"titulo": titulo, "texto": texto, "url": url, "etiqueta": (clave or tipo)[:80]}
-    if TIPOS[tipo]["para"] == "alumno" and es_de_noche(ahora):
+    if TIPOS[tipo]["para"] == "alumno" and not TIPOS[tipo].get("a_su_hora") and es_de_noche(ahora):
         cuando = proxima_manana(ahora)
         if caduca is not None and caduca <= cuando:
             return {"enviados": 0, "motivo": "caduca-de-noche"}
@@ -801,6 +808,63 @@ async def recordar_clases(org_id: int, db_session: AsyncSession, ahora: Optional
     return hechos
 
 
+async def recordar_plan(db_session: AsyncSession, ahora: Optional[datetime] = None) -> int:
+    """«Tu rato de neerlandés», por el móvil, a la hora que eligió en «Tu plan»,
+    los días que eligió, si ese día aún no ha entrado. Las MISMAS reglas que el
+    correo (`plan.toca_recordar`: dentro de las 3 horas siguientes a su hora,
+    uno al día y se calla tras 3 seguidos sin volver) y la misma marca
+    (`plan["avisos"]`): si sale por el móvil, el correo de ese día ya no sale.
+    Solo a quien tiene la casilla «Recuérdamelo» y un móvil con avisos."""
+    from src.db.student_progress import StudentProgress, StudentVisitDay
+    from src.services.plan import plan as PL
+
+    ahora = ahora or datetime.now(timezone.utc)
+    ahora_nl = ahora.astimezone(ZONA)
+    hoy = ahora_nl.date().isoformat()
+    con_movil = {int(u) for u in (await db_session.execute(select(AvisoMovil.user_id))).scalars().all()}
+    if not con_movil:
+        return 0
+    filas = list(
+        (await db_session.execute(select(StudentProgress).where(StudentProgress.user_id.in_(list(con_movil))))).scalars().all()  # type: ignore[attr-defined]
+    )
+    entraron = set(
+        (
+            await db_session.execute(
+                select(StudentVisitDay.user_id).where(StudentVisitDay.user_id.in_(list(con_movil)), StudentVisitDay.day == hoy)  # type: ignore[attr-defined]
+            )
+        ).scalars()
+    )
+    # Leído antes del bucle: cada aviso hace commit y deja las filas caducadas.
+    datos = [(f.id, int(f.user_id), f.plan, f.last_visit_date or "") for f in filas]
+    hechos = 0
+    for fila_id, uid, crudo, ultima in datos:
+        try:
+            plan = PL.leer(crudo)
+            entro = uid in entraron or ultima == hoy
+            if not PL.toca_recordar(plan, ahora_nl, entro, ultima):
+                continue
+            minutos = int(plan.get("minutos") or 0)
+            texto = (f"Hoy te tocaban {minutos} minutos." if minutos else "Hoy te tocaba.") + " Sigue donde lo dejaste."
+            r = await avisar_usuario(
+                uid, "plan", "Tu rato de neerlandés", texto, "/", f"plan:{hoy}", db_session, ahora=ahora
+            )
+            if r.get("enviados"):
+                fila = await db_session.get(StudentProgress, fila_id)
+                p2 = PL.leer(fila.plan)
+                p2["avisos"] = (p2["avisos"] + [hoy])[-10:]
+                fila.plan = json.dumps(p2, ensure_ascii=False)
+                db_session.add(fila)
+                await db_session.commit()
+                hechos += 1
+        except Exception as e:  # noqa: BLE001
+            logger.warning("Avisos en el móvil (plan): %s", e)
+            try:
+                await db_session.rollback()
+            except Exception:  # noqa: BLE001
+                pass
+    return hechos
+
+
 async def grabacion_publicada(semana_id: int, db_session: AsyncSession) -> int:
     """«Ya está la grabación», solo a quien NO vino a esa clase (si no se sabe
     quién vino, a todos los de la clase)."""
@@ -859,13 +923,14 @@ async def vuelta(db_session: AsyncSession, ahora: Optional[datetime] = None) -> 
     from src.db.avisos_movil import AvisoMovilEnviado
 
     ahora = ahora or datetime.now(timezone.utc)
-    salida = {"cola": 0, "clases": 0}
+    salida = {"cola": 0, "clases": 0, "plan": 0}
     if apagado():
         return salida
     salida["cola"] = await enviar_cola(db_session, ahora)
     org_id = await _org_id(db_session)
     if org_id:
         salida["clases"] = await recordar_clases(org_id, db_session, ahora)
+    salida["plan"] = await recordar_plan(db_session, ahora)
     viejas = list(
         (
             await db_session.execute(

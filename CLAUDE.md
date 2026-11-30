@@ -9141,6 +9141,16 @@ Usuario: «la parte derecha se nota peor (sorteo morado, letra gris)… usa todo
 - **Iconos sin fondo y más grandes** en toda la página (regla del usuario: «sin fondo siempre»).
 - Test en `test_puntos.py` (`test_premios_racha_y_fama`).
 
+### «Logros», cuarta vuelta, y los avisos explicados al empezar (30/11/2026)
+Usuario: «los tres premios no me convencen, se ve feo… ¿cómo explicamos lo de las notificaciones en el onboarding?… primero ponla en la pantalla de inicio y luego lo de notificaciones… y lo de Victorias lo anuncio yo».
+- **Una sola clasificación con pestañas**: Más puntos · Constancia · En directo · Hasta ahora (`Clasificacion` en `Logros.tsx`). Cada pestaña con su podio y su unidad (puntos, días, clases) y una línea sin caja «Vas 3.º… te faltan…». Fuera las tres tarjetas de premios. El servidor da cada premio con su clasificación entera (`premios[].tabla`, los 10 primeros).
+- **Panel → Alumnos → Puntos → «Anuncio para Victorias»**: el texto con los ganadores del mes terminado (y el del sorteo si ya se hizo), con «Copiar el anuncio» (`texto_anuncio`, pura con test; solo alumnos de verdad). Sale desde enero. Lo publica el usuario a mano.
+- **Los dos pasos de los avisos, explicados** (`Objects/AvisosMovil/PasosAvisos.tsx`): 1 «Pon la escuela en tu pantalla de inicio» (obligatorio en el iPhone; «Ver cómo se hace» abre `VentanaInstalar`) y 2 «Activa los avisos» («tu móvil te preguntará: pulsa Permitir»). Salen tras «Guardar mi plan» en el móvil (segunda pantalla de `VentanaPlan`, «Para que te lo recordemos en el móvil») y en la tarjeta del Inicio. Solo a quien puede activar avisos (hoy, administradores: `avisos_movil.para`).
+- **Aviso «Tu rato de neerlandés»** (tipo `plan`, `recordar_plan` en la vuelta de cada 5 min): los días y a la hora de su plan si ese día no ha entrado; mismas reglas y misma marca que el correo (si sale por el móvil, el correo de ese día no sale). Sale aunque sea de noche (`a_su_hora`): la hora la eligió el alumno.
+- **Mensajes, como WhatsApp**: el aviso lleva de título el nombre de quien escribe y debajo el mensaje.
+- **Icono pequeño de Android**: `public/nawar-badge.png` (una N blanca sobre transparente); el de color salía como un cuadrado.
+- ⚠️ En el iPhone la línea «de Formación Nawar» bajo cada aviso la pone iOS a las webs instaladas y no se puede quitar: dice el nombre del icono. Desde el 29/11 la escuela se instala como «Holandés Nawar»; para cambiarlo, borrar el icono y volver a añadirla.
+
 ### Módulos en preparación y los closers con la formación de un alumno nuevo (29/11/2026)
 - **Un módulo con menos de 10 clases sale «En preparación»** en las insignias
   (`MINIMO_CLASES` en `insignias.py`; en pantalla, «Bloqueado» desde la noche

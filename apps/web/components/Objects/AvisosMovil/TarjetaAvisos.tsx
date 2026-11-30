@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 import { BellRinging, X } from '@phosphor-icons/react'
-import { VentanaInstalar } from '@components/PWA/InstallAppPrompt'
+import PasosAvisos from './PasosAvisos'
 import { useAvisosMovil } from './useAvisosMovil'
 
 /**
@@ -53,7 +53,6 @@ export default function TarjetaAvisos() {
   const a = useAvisosMovil()
   const [lista, setLista] = useState(false)
   const [escondida, setEscondida] = useState(true)
-  const [instalar, setInstalar] = useState(false)
 
   useEffect(() => {
     const hasta = Number(leer(CLAVE_ESCONDIDA) || 0)
@@ -71,8 +70,6 @@ export default function TarjetaAvisos() {
     setEscondida(true)
   }
 
-  const sinInstalar = a.motivo === 'iphone-sin-instalar'
-
   return (
     <div className="relative rounded-2xl border border-[#DDE6F5] bg-white p-5">
       {!a.activo && (
@@ -86,42 +83,19 @@ export default function TarjetaAvisos() {
           <h3 className="font-[Poppins] text-[17px] font-semibold text-gray-900">
             {a.activo ? 'Avisos activados' : '¿Te avisamos en el móvil?'}
           </h3>
-          {a.activo ? (
-            <p className="mt-1 text-[14px] leading-relaxed text-gray-700">{a.aviso}</p>
-          ) : (
-            <>
-              <p className="mt-1 text-[14px] leading-relaxed text-gray-700">
-                Solo de lo importante: tu tarea corregida, la respuesta a tu consulta y tu clase del día. Nada de spam.
-              </p>
-              {sinInstalar && (
-                <p className="mt-2 text-[13px] leading-relaxed text-gray-600">
-                  En el iPhone, primero añade la escuela a tu pantalla de inicio y ábrela desde su icono.
-                </p>
-              )}
-              {a.aviso && <p className="mt-2 text-[13px] text-gray-800">{a.aviso}</p>}
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                {sinInstalar ? (
-                  <button onClick={() => setInstalar(true)} className="rounded-lg bg-[#0b2da0] px-4 py-2.5 text-[14px] font-semibold text-white">
-                    Ver cómo añadirla
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => a.activar()}
-                    disabled={a.ocupado}
-                    className="rounded-lg bg-[#0b2da0] px-4 py-2.5 text-[14px] font-semibold text-white disabled:opacity-60"
-                  >
-                    {a.ocupado ? 'Activando…' : 'Activar avisos'}
-                  </button>
-                )}
-                <button onClick={ahoraNo} className="text-[14px] font-medium text-gray-500">
-                  Ahora no
-                </button>
-              </div>
-            </>
-          )}
+          <p className="mt-1 text-[14px] leading-relaxed text-gray-700">
+            Solo de lo importante: tu rato de estudio, tu tarea corregida, la respuesta a tu consulta y tu clase del día. Nada de spam.
+          </p>
         </div>
       </div>
-      {instalar ? <VentanaInstalar onCerrar={() => setInstalar(false)} /> : null}
+      <div className="mt-2">
+        <PasosAvisos a={a} />
+      </div>
+      {!a.activo && (
+        <button onClick={ahoraNo} className="mt-1 text-[14px] font-medium text-gray-500">
+          Ahora no
+        </button>
+      )}
     </div>
   )
 }

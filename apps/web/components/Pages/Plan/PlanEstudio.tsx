@@ -18,6 +18,8 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import { useBienvenida } from '@components/Pages/Home/VideoBienvenida'
 import { DIAS_CORTOS, diasEnTexto, getPlan, guardarPlan, type MiPlan } from '@services/student/plan'
+import { useAvisosMovil } from '@components/Objects/AvisosMovil/useAvisosMovil'
+import PasosAvisos, { tocaExplicarAvisos } from '@components/Objects/AvisosMovil/PasosAvisos'
 
 const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
 const VISTA = 'nawar.plan.ventana'
@@ -53,6 +55,10 @@ export function VentanaPlan({ inicial, onCerrar }: { inicial: MiPlan; onCerrar: 
   const [en4, setEn4] = useState(p.en_4_meses || '')
   const [ocupado, setOcupado] = useState(false)
   const [error, setError] = useState('')
+  // Tras guardar, en el móvil: los dos pasos para que el recordatorio llegue
+  // como aviso (pantalla de inicio + activar avisos), explicados.
+  const avisos = useAvisosMovil()
+  const [fase, setFase] = useState<'plan' | 'avisos'>('plan')
   const elegido = inicial.opciones.objetivos.find((o) => o.id === objetivo)
 
   const guardar = async () => {
@@ -64,7 +70,8 @@ export function VentanaPlan({ inicial, onCerrar }: { inicial: MiPlan; onCerrar: 
         token,
       )
       qc.setQueryData(['student', 'plan'], d)
-      onCerrar()
+      if (tocaExplicarAvisos(avisos)) setFase('avisos')
+      else onCerrar()
     } catch (e: any) {
       setError(e?.message || 'No se pudo guardar')
     } finally {
@@ -84,6 +91,40 @@ export function VentanaPlan({ inicial, onCerrar }: { inicial: MiPlan; onCerrar: 
           onClick={(e) => e.stopPropagation()}
           className="w-full sm:max-w-[560px] max-h-[92dvh] overflow-y-auto bg-white rounded-t-2xl sm:rounded-2xl px-5 sm:px-7 py-6"
         >
+          {fase === 'avisos' ? (
+            <>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[13px] font-semibold text-[#16A34A]">Plan guardado</p>
+                  <h2 className="mt-1 text-[21px] font-bold text-[#0B1033] leading-tight" style={POPPINS}>
+                    Para que te lo recordemos en el móvil
+                  </h2>
+                  <p className="mt-1.5 text-[14px] leading-relaxed text-[#374151]">
+                    {recordar
+                      ? `Los ${diasEnTexto(dias)} a las ${hora}, si ese día aún no has entrado, te llega un aviso. Y también cuando te corrijan una tarea o vaya a empezar tu clase.`
+                      : 'Te avisamos cuando te corrijan una tarea, te respondan una consulta o vaya a empezar tu clase.'}{' '}
+                    Nunca más de lo necesario.
+                  </p>
+                </div>
+                <button type="button" onClick={onCerrar} aria-label="Cerrar" className="shrink-0 p-1.5 -mr-1.5 text-[#6B7393] hover:text-[#0B1033]">
+                  <X size={20} />
+                </button>
+              </div>
+              <div className="mt-3">
+                <PasosAvisos a={avisos} />
+              </div>
+              <div className="mt-4 flex justify-end">
+                <button
+                  type="button"
+                  onClick={onCerrar}
+                  className={`h-11 px-5 rounded-lg text-[14.5px] font-semibold ${avisos.activo ? 'bg-[#0b2da0] text-white hover:bg-[#0a2690]' : 'text-[#4A5272] hover:text-[#0B1033]'}`}
+                >
+                  {avisos.activo ? 'Listo' : 'Ahora no'}
+                </button>
+              </div>
+            </>
+          ) : (
+          <>
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-[21px] font-bold text-[#0B1033] leading-tight" style={POPPINS}>
@@ -162,8 +203,8 @@ export function VentanaPlan({ inicial, onCerrar }: { inicial: MiPlan; onCerrar: 
           <label className="mt-4 flex items-start gap-2.5 cursor-pointer">
             <input type="checkbox" checked={recordar} onChange={(e) => setRecordar(e.target.checked)} className="mt-0.5 h-[18px] w-[18px] accent-[#0b2da0]" />
             <span className="text-[14px] text-[#0B1033]">
-              Recuérdamelo por correo si ese día no he entrado
-              <span className="block text-[13px] text-[#6B7393]">Solo tus días, a tu hora, y como mucho uno al día.</span>
+              Recuérdamelo si ese día no he entrado
+              <span className="block text-[13px] text-[#6B7393]">Con un aviso en el móvil, solo tus días, a tu hora, y como mucho uno al día.</span>
             </span>
           </label>
 
@@ -218,6 +259,8 @@ export function VentanaPlan({ inicial, onCerrar }: { inicial: MiPlan; onCerrar: 
               {ocupado ? <Loader2 size={16} className="animate-spin" /> : null} Guardar mi plan
             </button>
           </div>
+          </>
+          )}
         </div>
       </div>
     </EnElCuerpo>
@@ -352,7 +395,7 @@ export function PlanLateral({ sinPlan }: { sinPlan: React.ReactNode }) {
       </p>
       <p className="mt-1.5 text-[12.5px] text-[#6B7393] leading-snug">
         {diasEnTexto(data.plan.dias)} a las {data.plan.hora}, {data.plan.minutos} min
-        {data.plan.recordar ? ' · te lo recordamos por correo' : ''}
+        {data.plan.recordar ? ' · te lo recordamos' : ''}
       </p>
       {abierta ? <VentanaPlan inicial={data} onCerrar={() => setAbierta(false)} /> : null}
     </div>

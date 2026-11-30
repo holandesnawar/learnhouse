@@ -221,6 +221,35 @@ def meses_entre(desde: str, hasta: str) -> list[str]:
     return out
 
 
+def texto_anuncio(mes_nombre: str, ganadores: dict, sorteo: Optional[dict] = None, siguiente: str = "") -> str:
+    """El texto para pegar en Victorias con los ganadores de un mes ya
+    terminado. `ganadores` = {clave de CATEGORIAS: [(nombre, valor), …]};
+    `sorteo` = {ganador, premio} si ya se hizo. Pura, con test."""
+    mes = mes_nombre.split(" ")[0] if mes_nombre else "este mes"
+    lineas = [f"🏆 Los ganadores de {mes}", ""]
+    hay = False
+    for c in CATEGORIAS:
+        lista = ganadores.get(c["clave"]) or []
+        if not lista:
+            continue
+        hay = True
+        nombres = " y ".join(n for n, _ in lista)
+        valor = lista[0][1]
+        u = c["unidad"][0] if valor == 1 else c["unidad"][1]
+        lineas.append(f"{c['titulo']}: {nombres} ({valor} {u})")
+    if not hay:
+        lineas.append("Este mes nadie ha sumado puntos todavía.")
+    if sorteo and sorteo.get("ganador"):
+        lineas += ["", f"🎟️ Sorteo: {sorteo['ganador']} se lleva «{sorteo.get('premio') or 'el premio'}»."]
+    sig = siguiente.split(" ")[0] if siguiente else ""
+    lineas += [
+        "",
+        "¡Enhorabuena! " + (f"En {sig} empezamos todos de cero" if sig else "El mes que viene empezamos todos de cero")
+        + ": cada clase que termines, cada día que estudies y cada clase en directo cuentan. Lo tienes en Logros.",
+    ]
+    return "\n".join(lineas)
+
+
 def mes_de(cuando: str) -> str:
     """«2026-11» del mes (hora de Países Bajos) de una fecha guardada."""
     d = _fecha(cuando)
@@ -694,6 +723,14 @@ async def ranking(user_id: int, org_id: int, db: AsyncSession, ahora: Optional[d
             "lideres": lideres,
             "yo": {"posicion": mia[0], "valor": mia[2]} if mia else None,
             "subir": para_subir(tabla, user_id),
+            # La clasificación entera de este premio (los 10 primeros), con el
+            # valor en `puntos` (días o clases, según `unidad`).
+            "tabla": {
+                "top": [_fila(pos, uid, val, datos, user_id) for pos, uid, val in tabla[:TOP_MES]],
+                "con_puntos": len(tabla),
+                "yo": _fila(*mia, datos, user_id) if mia else None,
+                "subir": para_subir(tabla, user_id),
+            },
         })
     out["premios"] = premios
     out["fama"] = [
@@ -727,6 +764,11 @@ async def niveles_de(user_id: int, org_id: int, db: AsyncSession) -> dict:
         return {"ve": False, "niveles": {}}
     datos = await _tablas(org_id, db)
     return {"ve": True, "niveles": {str(uid): nivel_de(t)["numero"] for uid, t in datos["totales"].items()}}
+
+
+def _mes_anterior(mes: str) -> str:
+    a, m = (int(x) for x in mes.split("-"))
+    return f"{a - 1}-12" if m == 1 else f"{a}-{m - 1:02d}"
 
 
 def _mes_siguiente(mes: str) -> str:
@@ -782,14 +824,34 @@ async def panel(org_id: int, db: AsyncSession, ahora: Optional[datetime] = None)
             "nivel": r["nivel"]["nombre"],
         })
     filas.sort(key=lambda f: (-f["puntos_mes"], -f["puntos_total"], f["nombre"].lower()))
+    hechos = await sorteos(org_id, db)
+    # El anuncio para Victorias: el último mes ya terminado (desde el primer
+    # sorteo), solo con alumnos de verdad (no las cuentas de pruebas).
+    anuncio = None
+    anterior = _mes_anterior(mes_actual(ahora))
+    if anterior >= PRIMER_SORTEO:
+        st = {uid: stats_del_mes(eventos.get(uid, []), anterior) for uid in alumnos}
+        g = ganadores(st)
+        sort_mes = next((x for x in hechos if x["mes"] == anterior and not x.get("pruebas")), None)
+        anuncio = {
+            "mes": anterior,
+            "mes_nombre": nombre_del_mes(anterior),
+            "texto": texto_anuncio(
+                nombre_del_mes(anterior),
+                {k: [(nombre_corto_persona(todos[u].get("nombre") or ""), int(st[u][k])) for u in uids] for k, uids in g.items()},
+                {"ganador": nombre_corto_persona(sort_mes["ganador"]), "premio": sort_mes["premio"]} if sort_mes else None,
+                nombre_del_mes(mes_actual(ahora)),
+            ),
+        }
     return {
+        "anuncio": anuncio,
         "mes": msort,
         "mes_nombre": nombre_del_mes(msort),
         "puntos_mes_nombre": nombre_del_mes(mes),
         "sorteo_el": ultimo_dia_del_mes(msort),
         "ajuste": {**a, "pruebas_personas": [_corto(todos[u]) for u in a["pruebas"] if u in todos]},
         "personas": filas,
-        "sorteos": await sorteos(org_id, db),
+        "sorteos": hechos,
         "como": COMO_SE_GANAN,
     }
 
