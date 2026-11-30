@@ -50,7 +50,7 @@ export default function EditarDatos({
       setError(r.error || 'No se ha podido guardar')
       return
     }
-    toast.success(r.datos?.cambios?.length ? 'Datos guardados' : 'No había nada que cambiar')
+    toast.success(r.datos?.cuenta ? 'Datos guardados, también en su cuenta de la escuela' : r.datos?.cambios?.length ? 'Datos guardados' : 'No había nada que cambiar')
     onGuardado()
   }
 

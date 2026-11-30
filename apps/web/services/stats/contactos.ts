@@ -640,7 +640,7 @@ export async function corregirDatos(
   datos: { email: string; nombre: string; telefono: string },
   accessToken: string
 ) {
-  return pedir<{ ok: boolean; cambios: string[]; nombre: string; telefono: string }>(
+  return pedir<{ ok: boolean; cambios: string[]; cuenta?: boolean; nombre: string; telefono: string }>(
     `contactos/org/${orgId}/contacto/datos`,
     'PUT',
     { email: datos.email, nombre: datos.nombre, apellidos: '', telefono: datos.telefono },

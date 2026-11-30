@@ -874,8 +874,47 @@ def limpiar_telefono(texto: str) -> str:
     return t[:40]
 
 
+async def _nombre_en_la_cuenta(
+    clave: str, nombre: str, apellidos: str, org_id: Optional[int], db_session: AsyncSession
+) -> bool:
+    """Si esa persona ya tiene cuenta de ALUMNO en la escuela, le pone también
+    el nombre bueno a la cuenta (30/11/2026, «le cambiamos el nombre a Claudio
+    y en Usuarios sigue saliendo Djcl»). Usuarios, Progreso, la ficha del
+    alumno y la comunidad leen el nombre de la cuenta, no el del contacto.
+    Solo alumnos: una cuenta del equipo no se toca desde la ficha de un lead."""
+    if not nombre or not org_id:
+        return False
+    usuario = (
+        await db_session.execute(select(User).where(func.lower(User.email) == clave))
+    ).scalars().first()
+    if not usuario:
+        return False
+    alumno = (
+        await db_session.execute(
+            select(UserOrganization)
+            .where(UserOrganization.user_id == usuario.id)
+            .where(UserOrganization.org_id == org_id)
+            .where(UserOrganization.role_id == STUDENT_ROLE_ID)
+        )
+    ).scalars().first()
+    if not alumno:
+        return False
+    if (usuario.first_name or "") == nombre and (usuario.last_name or "") == apellidos:
+        return False
+    usuario.first_name = nombre
+    usuario.last_name = apellidos
+    db_session.add(usuario)
+    return True
+
+
 async def corregir_datos(
-    email: str, nombre: str, apellidos: str, telefono: str, autor: str, db_session: AsyncSession
+    email: str,
+    nombre: str,
+    apellidos: str,
+    telefono: str,
+    autor: str,
+    db_session: AsyncSession,
+    org_id: Optional[int] = None,
 ) -> dict:
     """
     Corrige el nombre y el teléfono de una persona desde su ficha.
@@ -901,9 +940,13 @@ async def corregir_datos(
     if tel and len("".join(ch for ch in tel if ch.isdigit())) < 6:
         raise ValueError("Ese teléfono es demasiado corto. Ponlo con el prefijo del país, por ejemplo +31 6 12345678")
 
+    cuenta = await _nombre_en_la_cuenta(clave, nombre, apellidos, org_id, db_session)
     eventos = [e for e in await _todos_los_eventos(db_session, clave) if (e.get("email") or "").strip().lower() == clave]
     fichas = fusionar_contactos(eventos, set())
     if not fichas:
+        if cuenta:
+            await db_session.commit()
+            return {"ok": True, "cambios": ["nombre de su cuenta"], "cuenta": True, "nombre": f"{nombre} {apellidos}".strip(), "telefono": tel}
         raise LookupError("No hay nadie con ese correo")
     antes = fichas[0]
     ahora_nombre = f"{nombre} {apellidos}".strip()
@@ -914,7 +957,15 @@ async def corregir_datos(
     if tel != (antes.get("telefono") or ""):
         cambios.append(f"teléfono «{antes.get('telefono') or '—'}» → «{tel or '—'}»")
     if not cambios:
-        return {"ok": True, "cambios": [], "nombre": antes.get("nombre") or "", "telefono": antes.get("telefono") or ""}
+        if cuenta:
+            await db_session.commit()
+        return {
+            "ok": True,
+            "cambios": ["nombre de su cuenta"] if cuenta else [],
+            "cuenta": cuenta,
+            "nombre": antes.get("nombre") or "",
+            "telefono": antes.get("telefono") or "",
+        }
 
     db_session.add(
         ContactEvent(
@@ -940,7 +991,7 @@ async def corregir_datos(
         fila.telefono = tel
         db_session.add(fila)
     await db_session.commit()
-    return {"ok": True, "cambios": cambios, "nombre": ahora_nombre or antes.get("nombre") or "", "telefono": tel}
+    return {"ok": True, "cambios": cambios, "cuenta": cuenta, "nombre": ahora_nombre or antes.get("nombre") or "", "telefono": tel}
 
 
 async def correcciones_por_email(emails: set[str], db_session: AsyncSession) -> dict[str, dict]:
