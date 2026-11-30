@@ -139,7 +139,9 @@ def test_el_aviso_de_clase_sale_entre_1_hora_y_10_minutos_antes():
 def test_el_alumno_no_ve_los_tipos_de_ventas():
     alumno = {t["id"] for t in AM.tipos_para(False)}
     admin = {t["id"] for t in AM.tipos_para(True)}
-    assert alumno == {"correccion", "consulta", "mensaje", "plan", "clase", "grabacion"}
+    assert alumno == {"correccion", "consulta", "mensaje", "plan", "clase", "grabacion", "modulo"}
+    # En la ventana y en Mi cuenta, lo que más importa primero.
+    assert [t["id"] for t in AM.tipos_para(False)][:3] == ["plan", "clase", "correccion"]
     assert {"llamada", "matricula", "pago"} <= admin
     assert AM.leer_apagados('["clase","inventado"]') == {"clase"}
 
@@ -162,6 +164,8 @@ def _con_base(fn):
             with patch.object(AM, "mandar", falso_mandar):
                 await fn(db, enviados)
         await engine.dispose()
+
+    import asyncio
 
     import asyncio
 
@@ -250,6 +254,50 @@ def test_el_recordatorio_del_plan_sale_a_su_hora_y_una_vez():
             f = (await db.execute(select(StudentProgress).where(StudentProgress.user_id == 5))).scalars().first()
             assert "2026-12-01" in _json.loads(f.plan)["avisos"]
         await engine.dispose()
+
+    import asyncio
+
+    import asyncio
+
+    asyncio.run(prueba())
+
+
+def test_el_modulo_abierto_solo_si_es_novedad():
+    ahora = _utc("2026-12-10", "12:00")
+    entrada = _utc("2026-12-01", "10:00")
+    estado = {
+        "m1": {"uuid": "m1", "numero": 1, "abierto": True, "como": "entrada", "abre": entrada},
+        "m3": {"uuid": "m3", "numero": 3, "abierto": True, "como": "avance", "abre": _utc("2026-12-09", "08:00")},
+        "m4": {"uuid": "m4", "numero": 4, "abierto": True, "como": "empezado", "abre": _utc("2026-12-09", "09:00")},
+        "m5": {"uuid": "m5", "numero": 5, "abierto": True, "como": "mano", "abre": _utc("2026-12-01", "08:00")},
+        "m6": {"uuid": "m6", "numero": 6, "abierto": False, "como": "avance", "abre": _utc("2026-12-12", "08:00")},
+        "m7": {"uuid": "m7", "numero": 7, "abierto": True, "como": "mano", "abre": _utc("2026-12-10", "11:00")},
+    }
+    assert [p["uuid"] for p in AM.modulos_para_avisar(estado, entrada, ahora)] == ["m3", "m7"]
+    # Lo abierto a mano en su primera hora no es novedad.
+    assert AM.modulos_para_avisar({"x": {"uuid": "x", "abierto": True, "como": "mano", "abre": entrada}}, entrada, ahora) == []
+
+
+def test_abiertos_a_todos_de_serie():
+    async def prueba():
+        class Falso:
+            pass
+        import src.services.avisos_movil.avisos_movil as mod
+
+        async def sin_nada(org_id, db):
+            return {}
+
+        async def cerrados(org_id, db):
+            return {"avisos_movil": {"para": "admins"}}
+
+        viejo = mod._config_org
+        try:
+            mod._config_org = sin_nada
+            assert await mod.para_quien(1, Falso()) == "todos"
+            mod._config_org = cerrados
+            assert await mod.para_quien(1, Falso()) == "admins"
+        finally:
+            mod._config_org = viejo
 
     import asyncio
 

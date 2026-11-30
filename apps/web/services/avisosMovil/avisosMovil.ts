@@ -2,7 +2,7 @@
 import { getAPIUrl } from '@services/config/config'
 
 /**
- * Avisos en el móvil (29/11/2026, en pruebas: solo administradores). El
+ * Avisos en el móvil (29/11/2026; abiertos a todos desde el 30/11/2026). El
  * servidor, en apps/api/src/services/avisos_movil/avisos_movil.py; lo que
  * recibe el móvil, en public/sw-avisos.js.
  */
@@ -11,6 +11,7 @@ export type TipoAviso = { id: string; nombre: string; descripcion: string; para:
 export type EstadoAvisos = {
   puede: boolean
   admin?: boolean
+  alumno?: boolean
   para?: 'admins' | 'todos'
   clave: string
   apagado: boolean

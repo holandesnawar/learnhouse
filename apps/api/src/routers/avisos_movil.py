@@ -1,5 +1,5 @@
 """
-Avisos en el móvil (29/11/2026, EN PRUEBAS: solo administradores). Todo lo
+Avisos en el móvil (29/11/2026; abiertos a todos desde el 30/11/2026). Todo lo
 que importa está en `services/avisos_movil/avisos_movil.py`.
 """
 
@@ -31,7 +31,7 @@ async def _solo_admin(user, org_id: int, db_session: AsyncSession) -> None:
     (org_config `avisos_movil.para = "todos"`), todo el mundo."""
     _con_sesion(user)
     if not await AM.puede_activar(user.id, org_id, db_session):
-        raise HTTPException(status_code=403, detail="De momento, los avisos en el móvil son solo para administradores")
+        raise HTTPException(status_code=403, detail="Los avisos en el móvil no están abiertos en esta escuela")
 
 
 class Suscripcion(BaseModel):
@@ -61,9 +61,15 @@ async def api_estado(
     if not await AM.puede_activar(current_user.id, org_id, db_session):
         return {"puede": False}
     admin = await AM.es_admin(current_user.id, org_id, db_session)
+    from src.security.rbac.constants import STUDENT_ROLE_ID
+    from src.services.orgs.acceso import rol_en_la_escuela
+
+    alumno = (await rol_en_la_escuela(current_user.id, org_id, db_session)) == STUDENT_ROLE_ID
     return {
         "puede": True,
         "admin": admin,
+        # La ventana del Inicio «¿Te avisamos en el móvil?» es solo para alumnos.
+        "alumno": alumno,
         "para": await AM.para_quien(org_id, db_session),
         "clave": AM.clave_publica(),
         "apagado": AM.apagado(),

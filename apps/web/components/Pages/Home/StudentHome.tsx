@@ -26,7 +26,7 @@ import { InsigniaNueva } from '@components/Pages/Insignias/Insignias'
 import UltimaConsulta from '@components/Pages/Home/UltimaConsulta'
 import { PlanEnInicio, PlanLateral } from '@components/Pages/Plan/PlanEstudio'
 import { VideoBienvenidaInicio } from '@components/Pages/Home/VideoBienvenida'
-import TarjetaAvisos from '@components/Objects/AvisosMovil/TarjetaAvisos'
+import VentanaAvisos from '@components/Objects/AvisosMovil/VentanaAvisos'
 import { TarjetaPuntos } from '@components/Pages/Puntos/TusPuntos'
 import { AvisoPausa } from '@components/Pages/Acceso/AccesoPausa'
 
@@ -168,10 +168,10 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
           <SafeArea nombre="Tu plan" fallback={null}>
             <PlanEnInicio />
           </SafeArea>
-          {/* Avisos en el móvil (29/11/2026): solo a quien puede activarlos
-              (de momento, administradores), en el móvil y desde la 2.ª visita. */}
+          {/* Avisos en el móvil (30/11/2026): la ventana «¿Te avisamos?», solo
+              a alumnos en el móvil, como mucho tres veces. */}
           <SafeArea nombre="Avisos en el móvil" fallback={null}>
-            <TarjetaAvisos />
+            <VentanaAvisos />
           </SafeArea>
           <SafeArea nombre="Siguiente clase" fallback={null}>
             <SiguienteClase orgslug={orgslug} />

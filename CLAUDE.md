@@ -9159,6 +9159,34 @@ Usuario: «los tres premios no me convencen, se ve feo… ¿cómo explicamos lo 
 - **Icono pequeño de Android**: `public/nawar-badge.png` (una N blanca sobre transparente); el de color salía como un cuadrado.
 - ⚠️ En el iPhone la línea «de Formación Nawar» bajo cada aviso la pone iOS a las webs instaladas y no se puede quitar: dice el nombre del icono. Desde el 29/11 la escuela se instala como «Holandés Nawar»; para cambiarlo, borrar el icono y volver a añadirla.
 
+### Avisos en el móvil, abiertos a TODOS (30/11/2026)
+Usuario: «quiero lo de notificaciones para todos, que les salga una vez entren
+y luego cada cuánto… solo en el móvil… y en ajustes activar uno solo».
+- **Abiertos a todos de serie**: `para_quien` devuelve "todos" salvo que
+  org_config `avisos_movil.para` diga "admins" a mano.
+- **La ventana «¿Te avisamos en el móvil?»** (`Objects/AvisosMovil/VentanaAvisos.tsx`,
+  sustituye a la tarjeta `TarjetaAvisos`, borrada): solo ALUMNOS (`alumno` en
+  `GET /avisos-movil/org/{id}`), solo en el móvil, si ese móvil no los tiene
+  ni los ha bloqueado. Como mucho TRES veces en ese móvil: al entrar, a los 3
+  días y a la semana (`lib/nawar/ventanaAvisos.ts`, con test; cuenta al
+  enseñarse, `nawar.avisos.ventana`). Nunca encima de otra ventana: no sale sin
+  la visita guiada vista, con el vídeo de bienvenida pendiente ni en la visita
+  en que se abre la de «Tu plan». Lista lo que avisa (rato de neerlandés,
+  clase en 1 hora, tarea corregida y consultas, módulo nuevo) y los dos pasos
+  (`PasosAvisos`). Al equipo no le sale; con `?avisos=1` se fuerza para verla.
+  ⚠️ En el Chromium de este entorno `Notification.permission` es «denied»
+  siempre: para capturas, sobreescribirlo con `addInitScript`.
+- **Mi cuenta → «Avisos en el móvil»** (`AvisosEnCuenta.tsx`, rehecho): UN
+  interruptor (activar/quitar en este móvil) con lo que trae y, activado,
+  «Elegir qué avisos te llegan» plegado con uno por tipo.
+- **Aviso nuevo `modulo`** («Se te ha abierto el módulo N»): `modulos_abiertos`
+  en la vuelta de cada 5 min (mira el avance como mucho cada 30 min), solo
+  alumnos con móvil, aperturas por avance o a mano de los últimos 3 días y no
+  las de su primera hora (`modulos_para_avisar`, puro con test). NO apunta en
+  `modulo_abierto` (eso y el correo siguen en la tarea diaria).
+- Orden de los tipos (ventana y Mi cuenta): plan, clase, corrección, módulo,
+  consulta, mensaje, grabación.
+
 ### Módulos en preparación y los closers con la formación de un alumno nuevo (29/11/2026)
 - **Un módulo con menos de 10 clases sale «En preparación»** en las insignias
   (`MINIMO_CLASES` en `insignias.py`; en pantalla, «Bloqueado» desde la noche

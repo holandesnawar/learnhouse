@@ -17,7 +17,7 @@ import {
 /**
  * Avisos en el móvil (29/11/2026): lo que comparten la tarjeta del Inicio, Mi
  * cuenta y la línea del panel. El servidor dice si esta persona puede
- * activarlos (de momento, solo administradores: `puede`).
+ * activarlos (`puede`; desde el 30/11/2026, todos).
  *
  * `motivo`: 'cargando' · 'sin-acceso' (no puede) · 'iphone-sin-instalar' ·
  * 'no-soporta' · '' (puede activarlos aquí).
@@ -31,6 +31,7 @@ export function useAvisosMovil() {
   const [activo, setActivo] = useState(false)
   const [motivo, setMotivo] = useState('cargando')
   const [admin, setAdmin] = useState(false)
+  const [alumno, setAlumno] = useState(false)
   const [tipos, setTipos] = useState<TipoAviso[]>([])
   const [apagados, setApagados] = useState<string[]>([])
   const [permisoBloqueado, setPermisoBloqueado] = useState(false)
@@ -47,6 +48,7 @@ export function useAvisosMovil() {
     }
     setClave(r.datos.clave)
     setAdmin(!!r.datos.admin)
+    setAlumno(!!r.datos.alumno)
     setTipos(r.datos.tipos || [])
     setApagados(r.datos.apagados || [])
     setMotivo(m)
@@ -153,5 +155,5 @@ export function useAvisosMovil() {
     [org?.id, token, apagados]
   )
 
-  return { motivo, admin, activo, ocupado, aviso, tipos, apagados, permisoBloqueado, activar, probar, desactivar, cambiarTipo }
+  return { motivo, admin, alumno, activo, ocupado, aviso, tipos, apagados, permisoBloqueado, activar, probar, desactivar, cambiarTipo }
 }
