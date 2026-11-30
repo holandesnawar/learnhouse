@@ -19,7 +19,7 @@ import { ArrowRight, BookOpen, Check, ChevronRight, Crown, Flame, GraduationCap,
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
 import { getUserAvatarMediaDirectory } from '@services/media/media'
-import { diaLargo, type FilaRanking, type MisPuntos, type PremioMes, type Ranking, type TablaRanking } from '@services/puntos/puntos'
+import { diaLargo, type FilaRanking, type MisPuntos, type Ranking, type TablaRanking } from '@services/puntos/puntos'
 import { CURSO_FORMACION_UUID } from '@/lib/nawar/cursos'
 import { TusInsignias } from '@components/Pages/Insignias/Insignias'
 import { usePuntos, useRanking } from './TusPuntos'
@@ -203,9 +203,28 @@ function NivelNuevo({ p }: { p: P }) {
   )
 }
 
-// ── La clasificación del mes ────────────────────────────────────────────────
+// ── La clasificación: una pestaña por premio y «Hasta ahora» ──────────────
+//
+// 30/11/2026: antes eran tres tarjetas de premios aparte y una clasificación
+// solo de puntos («se ve feo»). Ahora es UNA clasificación con una pestaña por
+// premio (Más puntos · Constancia · En directo) y «Hasta ahora». Cada pestaña
+// enseña su podio con su unidad (puntos, días, clases).
 
-function Escalon({ f, lugar }: { f: FilaRanking | undefined; lugar: 1 | 2 | 3 }) {
+const ICONO_PREMIO: Record<string, React.ReactNode> = {
+  puntos: <Trophy size={20} strokeWidth={1.9} />,
+  dias: <Flame size={20} strokeWidth={1.9} />,
+  directos: <Video size={20} strokeWidth={1.9} />,
+  siempre: <Sparkles size={20} strokeWidth={1.9} />,
+}
+
+type Unidad = [string, string]
+const PUNTOS: Unidad = ['punto', 'puntos']
+
+function unidad(u: Unidad, n: number): string {
+  return `${n} ${n === 1 ? u[0] : u[1]}`
+}
+
+function Escalon({ f, lugar, u }: { f: FilaRanking | undefined; lugar: 1 | 2 | 3; u: Unidad }) {
   const primero = lugar === 1
   const alto = primero ? 'h-[92px] sm:h-[104px]' : lugar === 2 ? 'h-[68px] sm:h-[76px]' : 'h-[52px] sm:h-[58px]'
   const size = primero ? 76 : 60
@@ -215,7 +234,7 @@ function Escalon({ f, lugar }: { f: FilaRanking | undefined; lugar: 1 | 2 | 3 })
         <div className="mb-2 flex h-[60px] w-[60px] items-center justify-center rounded-full border-2 border-dashed border-[#D5DDEE] text-[12px] text-[#A3AAC2]">
           ?
         </div>
-        <p className="mb-2 text-[12.5px] text-[#A3AAC2]">Libre</p>
+        <p className="mb-2 text-[12.5px] text-[#8A91AD]">Libre</p>
         <div className={`w-full rounded-t-2xl bg-[#F1F4FB] ${alto}`} />
       </div>
     )
@@ -236,7 +255,7 @@ function Escalon({ f, lugar }: { f: FilaRanking | undefined; lugar: 1 | 2 | 3 })
         </div>
       </div>
       <p className={`mt-2 max-w-full truncate px-1 text-[13.5px] font-semibold ${f.yo ? 'text-[#0b2da0]' : 'text-[#0B1033]'}`}>{f.yo ? 'Tú' : f.nombre}</p>
-      <p className="mb-2 text-[12.5px] tabular-nums text-[#5B6382]">{f.puntos} puntos</p>
+      <p className="mb-2 text-[12.5px] tabular-nums text-[#4B5563]">{unidad(u, f.puntos)}</p>
       <div
         className={`relative flex w-full items-start justify-center overflow-hidden rounded-t-2xl pt-2.5 ${alto} ${
           primero ? 'bg-gradient-to-b from-[#1f47c9] to-[#0b2da0] text-white' : 'bg-gradient-to-b from-[#E6EEFD] to-[#F3F6FD] text-[#0b2da0]'
@@ -251,213 +270,163 @@ function Escalon({ f, lugar }: { f: FilaRanking | undefined; lugar: 1 | 2 | 3 })
   )
 }
 
-function FilaPuesto({ f }: { f: FilaRanking }) {
+function FilaPuesto({ f, u }: { f: FilaRanking; u: Unidad }) {
   return (
-    <li className={`flex items-center gap-3 px-4 py-2.5 sm:px-5 ${f.yo ? 'bg-[#F2F6FE]' : ''}`}>
-      <span className="w-6 shrink-0 text-right text-[13.5px] font-semibold tabular-nums text-[#8A91AD]">{f.posicion}</span>
+    <li className={`flex items-center gap-3 px-4 py-2.5 sm:px-6 ${f.yo ? 'bg-[#F2F6FE]' : ''}`}>
+      <span className="w-6 shrink-0 text-right text-[13.5px] font-semibold tabular-nums text-[#6B7280]">{f.posicion}</span>
       <ConNivel nivel={f.nivel} size={36}>
         <AvatarPersona nombre={f.nombre} src={fotoDe(f)} size={36} />
       </ConNivel>
       <span className="min-w-0 flex-1">
         <span className={`block truncate text-[14px] font-medium ${f.yo ? 'text-[#0b2da0]' : 'text-[#0B1033]'}`}>{f.yo ? `${f.nombre} (tú)` : f.nombre}</span>
-        <span className="block text-[12px] text-[#8A91AD]">{f.nivel_nombre}</span>
+        <span className="block text-[12px] text-[#6B7280]">{f.nivel_nombre}</span>
       </span>
-      <span className="shrink-0 text-[14px] font-semibold tabular-nums text-[#0B1033]">{f.puntos}</span>
+      <span className="shrink-0 text-[14px] font-semibold tabular-nums text-[#0B1033]">{unidad(u, f.puntos)}</span>
     </li>
   )
 }
 
-function TuPuesto({ t, siempre }: { t: TablaRanking; siempre?: boolean }) {
+/** Una línea, sin caja: dónde vas tú en esta pestaña. */
+function TuPuesto({ t, u, como }: { t: TablaRanking; u: Unidad; como: string }) {
   const yo = t.yo
-  let titulo: React.ReactNode
-  let linea: string
-  if (!yo) {
-    titulo = siempre ? 'Aún no estás en la clasificación' : 'Aún no estás en la clasificación de este mes'
-    linea = 'Termina una clase de la formación y entras con tu primer punto.'
-  } else if (yo.posicion === 1) {
-    titulo = <>¡Vas en el puesto 1 con {yo.puntos} puntos!</>
-    linea = siempre ? 'Nadie ha sumado más que tú desde que empezó.' : 'Sigue sumando para mantenerlo hasta final de mes.'
-  } else {
-    titulo = (
+  let texto: React.ReactNode
+  if (!yo) texto = <>Aún no estás en esta clasificación. {como}</>
+  else if (yo.posicion === 1)
+    texto = (
       <>
-        Vas en el puesto {yo.posicion} con {yo.puntos} {yo.puntos === 1 ? 'punto' : 'puntos'}
+        <strong className="font-semibold text-[#15803D]">¡Vas primero</strong> con {unidad(u, yo.puntos)}!
       </>
     )
-    linea = t.subir ? `Te ${t.subir.faltan === 1 ? 'falta' : 'faltan'} ${t.subir.faltan} ${t.subir.faltan === 1 ? 'punto' : 'puntos'} para subir al puesto ${t.subir.puesto}.` : 'Cada punto cuenta.'
-  }
+  else
+    texto = (
+      <>
+        Vas <strong className="font-semibold text-[#0B1033]">{yo.posicion}.º</strong> con {unidad(u, yo.puntos)}
+        {t.subir ? (
+          <>
+            . Te {t.subir.faltan === 1 ? 'falta' : 'faltan'} <strong className="font-semibold text-[#0B1033]">{unidad(u, t.subir.faltan)}</strong> para el {t.subir.puesto}.º
+          </>
+        ) : null}
+        .
+      </>
+    )
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-gradient-to-r from-[#EEF4FF] to-[#F7F9FF] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-      <div className="min-w-0">
-        <p className="text-[15px] font-semibold text-[#0B1033]">{titulo}</p>
-        <p className="mt-0.5 text-[13.5px] text-[#4B5563]">{linea}</p>
-      </div>
-      <a href="#sumar" className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg bg-[#0b2da0] px-3.5 py-2 text-[13.5px] font-semibold text-white hover:bg-[#0a2690] sm:self-center">
-        Sumar puntos <ArrowRight size={15} />
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-b border-[#EEF1F7] px-4 py-3 sm:px-6">
+      <p className="text-[14px] text-[#374151]">{texto}</p>
+      <a href="#sumar" className="inline-flex shrink-0 items-center gap-1 text-[13.5px] font-semibold text-[#0b2da0] hover:underline">
+        Cómo sumar <ArrowRight size={14} />
       </a>
     </div>
   )
 }
 
+type Pestana = { clave: string; titulo: string; texto: string; u: Unidad; tabla: TablaRanking | undefined; como: string }
+
 function Clasificacion({ r, cargando, p }: { r: R | null; cargando: boolean; p: P }) {
-  const [vista, setVista] = useState<'mes' | 'siempre'>('mes')
-  const siempre = vista === 'siempre'
-  const t = siempre ? r?.siempre : r?.mes
+  const mes = mesCorto(r?.mes_nombre || p.mes_nombre)
+  const comos: Record<string, string> = {
+    puntos: 'Una clase de la formación ya suma.',
+    dias: 'Cada día que estudies algo, cuenta.',
+    directos: 'Ven a una clase en directo y entras.',
+  }
+  const pestanas: Pestana[] = [
+    ...(r?.premios || []).map((pr) => ({
+      clave: pr.clave,
+      titulo: pr.titulo,
+      texto: `${pr.texto.replace(' en el mes', '')} en ${mes}`,
+      u: (pr.unidad as Unidad) || PUNTOS,
+      tabla: pr.tabla,
+      como: comos[pr.clave] || '',
+    })),
+    {
+      clave: 'siempre',
+      titulo: 'Hasta ahora',
+      texto: 'Todos los puntos desde que empezaste: son los que marcan tu nivel.',
+      u: PUNTOS,
+      tabla: r?.siempre,
+      como: comos.puntos,
+    },
+  ]
+  const [elegida, setElegida] = useState('puntos')
+  const pe = pestanas.find((x) => x.clave === elegida) || pestanas[0]
+  const t = pe?.tabla
   const top = (t?.top || []).slice(0, 10)
   const [a, b, c] = [top[0], top[1], top[2]]
   const resto = top.slice(3)
   const yoFuera = t?.yo && !top.some((f) => f.yo) ? t.yo : null
-  const mes = mesCorto(r?.mes_nombre || p.mes_nombre)
-  const sinEmpezar = !siempre && !!r?.empieza
+  const sinEmpezar = pe?.clave !== 'siempre' && !!r?.empieza
+
   return (
-    <section className="rounded-3xl border border-[#E4E8F2] bg-white p-4 sm:p-6">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-[19px] font-bold text-[#0B1033]" style={POPPINS}>
-            {siempre ? 'Hasta ahora' : `Clasificación de ${mes}`}
-          </h2>
-          <p className="mt-0.5 text-[13.5px] text-[#4B5563]">
-            {siempre
-              ? 'Todos los puntos desde que empezaste. Son los que marcan tu nivel.'
-              : r?.empieza
-                ? `Empieza el ${diaLargo(r.empieza)} y todos salimos desde cero.`
-                : `Solo cuenta lo de este mes. ${r?.reinicia ? `El ${diaLargo(r.reinicia)} empezamos todos de cero.` : 'Cada mes empezamos todos de cero.'}`}
-          </p>
-        </div>
-        <div className="inline-flex shrink-0 rounded-lg bg-[#F1F4FB] p-0.5 text-[13px] font-semibold">
-          {(['mes', 'siempre'] as const).map((v) => (
-            <button
-              key={v}
-              onClick={() => setVista(v)}
-              className={`rounded-md px-3 py-1.5 ${vista === v ? 'bg-white text-[#0B1033] shadow-sm' : 'text-[#5B6382] hover:text-[#0B1033]'}`}
-            >
-              {v === 'mes' ? `Este mes` : 'Hasta ahora'}
-            </button>
-          ))}
-        </div>
+    <section className="overflow-hidden rounded-3xl border border-[#E4E8F2] bg-white">
+      <div className="px-4 pt-5 sm:px-6 sm:pt-6">
+        <h2 className="text-[19px] font-bold text-[#0B1033]" style={POPPINS}>
+          Clasificación de {mes}
+        </h2>
+        <p className="mt-0.5 text-[13.5px] text-[#4B5563]">
+          {r?.empieza
+            ? `Empieza el ${diaLargo(r.empieza)}. Tres formas de ganar: no hace falta ser quien más puntos tiene.`
+            : `Tres formas de ganar este mes. ${r?.reinicia ? `El ${diaLargo(r.reinicia)} empezamos todos de cero.` : ''}`}
+        </p>
       </div>
-      {t && !sinEmpezar ? <TuPuesto t={t} siempre={siempre} /> : null}
+      <div className="mt-4 flex gap-1 overflow-x-auto border-b border-[#EEF1F7] px-2 scrollbar-hide sm:px-4" role="tablist">
+        {pestanas.map((x) => {
+          const on = x.clave === pe?.clave
+          return (
+            <button
+              key={x.clave}
+              role="tab"
+              aria-selected={on}
+              onClick={() => setElegida(x.clave)}
+              className={`-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-3 pb-3 pt-1 text-[14px] font-semibold transition-colors ${
+                on ? 'border-[#0b2da0] text-[#0b2da0]' : 'border-transparent text-[#6B7280] hover:text-[#0B1033]'
+              }`}
+            >
+              <span className={on ? 'text-[#0b2da0]' : 'text-[#9AA3B8]'}>{ICONO_PREMIO[x.clave]}</span>
+              {x.titulo}
+            </button>
+          )
+        })}
+      </div>
+      <p className="px-4 pt-3 text-[13px] text-[#4B5563] sm:px-6">{pe?.texto}</p>
+
       {cargando && !t ? (
-        <div className="mt-5 h-[240px] animate-pulse rounded-2xl bg-[#F3F5FA]" />
+        <div className="m-5 h-[240px] animate-pulse rounded-2xl bg-[#F3F5FA]" />
       ) : sinEmpezar ? (
-        <div className="rounded-2xl bg-gradient-to-r from-[#EEF4FF] to-[#F7F9FF] px-5 py-9 text-center">
+        <div className="px-6 pb-10 pt-8 text-center">
           <Crown size={30} className="mx-auto text-[#0b2da0]" strokeWidth={1.8} />
           <p className="mt-2 text-[17px] font-semibold text-[#0B1033]" style={POPPINS}>
             El podio de {mes} está libre
           </p>
           <p className="mx-auto mt-1 max-w-md text-[14px] text-[#374151]">
-            Desde el {diaLargo(r!.empieza!)}, cada clase que termines cuenta. Los primeros puntos del mes te ponen arriba del todo.
+            Empieza el {diaLargo(r!.empieza!)}. {pe?.como} Los primeros del mes se ponen arriba del todo.
           </p>
-          <a href="#sumar" className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#0b2da0] px-3.5 py-2 text-[13.5px] font-semibold text-white hover:bg-[#0a2690]">
-            Ver cómo sumar puntos <ArrowRight size={15} />
-          </a>
-        </div>
-      ) : !top.length ? (
-        <div className="px-4 py-12 text-center">
-          <p className="text-[15px] font-semibold text-[#0B1033]">{siempre ? 'Aún nadie ha sumado puntos' : 'El mes acaba de empezar'}</p>
-          <p className="mx-auto mt-1 max-w-xs text-[13.5px] text-[#4B5563]">Los primeros puntos te ponen arriba del todo.</p>
         </div>
       ) : (
         <>
-          <div className="mx-auto mt-6 grid max-w-[560px] grid-cols-3 items-end gap-2 sm:gap-4">
-            <Escalon f={b} lugar={2} />
-            <Escalon f={a} lugar={1} />
-            <Escalon f={c} lugar={3} />
-          </div>
-          {resto.length || yoFuera ? (
-            <ul className="-mx-4 mt-1 divide-y divide-[#F1F3F8] border-t border-[#EEF1F7] sm:-mx-6">
-              {resto.map((f) => (
-                <FilaPuesto key={f.user_id} f={f} />
-              ))}
-              {yoFuera ? <FilaPuesto f={yoFuera} /> : null}
-            </ul>
-          ) : null}
+          {t ? <TuPuesto t={t} u={pe.u} como={pe.como} /> : null}
+          {!top.length ? (
+            <div className="px-6 py-12 text-center">
+              <p className="text-[15px] font-semibold text-[#0B1033]">Aún no hay nadie</p>
+              <p className="mx-auto mt-1 max-w-xs text-[13.5px] text-[#4B5563]">{pe?.como} Lo primero que hagas te pone arriba del todo.</p>
+            </div>
+          ) : (
+            <>
+              <div className="mx-auto mt-6 grid max-w-[560px] grid-cols-3 items-end gap-2 px-4 sm:gap-4">
+                <Escalon f={b} lugar={2} u={pe.u} />
+                <Escalon f={a} lugar={1} u={pe.u} />
+                <Escalon f={c} lugar={3} u={pe.u} />
+              </div>
+              {resto.length || yoFuera ? (
+                <ul className="divide-y divide-[#F1F3F8] border-t border-[#EEF1F7]">
+                  {resto.map((f) => (
+                    <FilaPuesto key={f.user_id} f={f} u={pe.u} />
+                  ))}
+                  {yoFuera ? <FilaPuesto f={yoFuera} u={pe.u} /> : null}
+                </ul>
+              ) : null}
+            </>
+          )}
         </>
       )}
-    </section>
-  )
-}
-
-// ── Los premios del mes y el salón de la fama ───────────────────────────────
-
-const ICONO_PREMIO: Record<string, React.ReactNode> = {
-  puntos: <Trophy size={26} strokeWidth={1.8} />,
-  dias: <Flame size={26} strokeWidth={1.8} />,
-  directos: <Video size={26} strokeWidth={1.8} />,
-}
-
-function unidad(u: [string, string], n: number): string {
-  return `${n} ${n === 1 ? u[0] : u[1]}`
-}
-
-function ordinal(n: number): string {
-  return `${n}.º`
-}
-
-function TarjetaPremio({ pr, empieza }: { pr: PremioMes; empieza?: string }) {
-  const lider = pr.lideres[0]
-  const yo = pr.yo
-  const voyPrimero = yo?.posicion === 1
-  return (
-    <div className="flex min-w-0 flex-col rounded-2xl border border-[#E4E8F2] bg-white p-4">
-      <div className="flex items-start gap-3">
-        <span className="shrink-0 text-[#0b2da0]">{ICONO_PREMIO[pr.clave]}</span>
-        <div className="min-w-0">
-          <p className="text-[15px] font-semibold text-[#0B1033]" style={POPPINS}>
-            {pr.titulo}
-          </p>
-          <p className="text-[12.5px] leading-snug text-[#4B5563]">{pr.texto}</p>
-        </div>
-      </div>
-      <div className="mt-4 flex items-center gap-2.5">
-        {lider ? (
-          <>
-            <ConNivel nivel={lider.nivel} size={36}>
-              <AvatarPersona nombre={lider.nombre} src={fotoDe(lider)} size={36} />
-            </ConNivel>
-            <div className="min-w-0">
-              <p className="truncate text-[13.5px] font-semibold text-[#0B1033]">
-                {lider.yo ? 'Tú' : lider.nombre}
-                {pr.lideres.length > 1 ? <span className="font-normal text-[#4B5563]"> y {pr.lideres.length - 1} más</span> : null}
-              </p>
-              <p className="text-[12.5px] text-[#4B5563]">En cabeza · {unidad(pr.unidad, lider.puntos)}</p>
-            </div>
-          </>
-        ) : (
-          <p className="text-[13px] text-[#4B5563]">{empieza ? `Libre. Empieza el ${diaLargo(empieza)}.` : 'Libre: el primero que sume se pone en cabeza.'}</p>
-        )}
-      </div>
-      <p className="mt-auto pt-3 text-[13px] text-[#0B1033]">
-        {voyPrimero ? (
-          <span className="font-semibold text-[#15803D]">¡Vas en cabeza!</span>
-        ) : yo ? (
-          <>
-            Tú: <strong className="font-semibold">{ordinal(yo.posicion)}</strong> con {unidad(pr.unidad, yo.valor)}
-            {pr.subir ? <span className="text-[#4B5563]"> · {unidad(pr.unidad, pr.subir.faltan)} para el {ordinal(pr.subir.puesto)}</span> : null}
-          </>
-        ) : (
-          <span className="text-[#4B5563]">Aún no estás: {pr.clave === 'directos' ? 'ven a una clase en directo.' : 'una clase de la formación ya cuenta.'}</span>
-        )}
-      </p>
-    </div>
-  )
-}
-
-function PremiosDelMes({ r }: { r: R | null }) {
-  if (!r?.premios?.length) return null
-  const mes = mesCorto(r.mes_nombre)
-  return (
-    <section>
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-[17px] font-bold text-[#0B1033]" style={POPPINS}>
-          Los tres premios de {mes}
-        </h2>
-        <p className="text-[13px] text-[#4B5563]">No solo gana quien más puntos tiene. A final de mes, quedan en el salón de la fama.</p>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {r.premios.map((pr) => (
-          <TarjetaPremio key={pr.clave} pr={pr} empieza={r.empieza} />
-        ))}
-      </div>
     </section>
   )
 }
@@ -681,7 +650,6 @@ export default function Logros() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr]">
         <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
           <Clasificacion r={r} cargando={cargando} p={p} />
-          <PremiosDelMes r={r} />
         </div>
         <div className="space-y-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <Sorteo p={p} />

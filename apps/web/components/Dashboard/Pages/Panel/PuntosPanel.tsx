@@ -6,7 +6,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
-import { Loader2, Search, Trash2, Trophy, UserPlus } from 'lucide-react'
+import { Copy, Loader2, Search, Trash2, Trophy, UserPlus } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { confirmar } from '@/lib/nawar/confirmar'
@@ -160,6 +160,30 @@ export default function PuntosPanel() {
           </ul>
         ) : null}
       </Seccion>
+
+      {datos.anuncio ? (
+        <Seccion
+          titulo={`Anuncio para Victorias · ${datos.anuncio.mes_nombre.split(' ')[0]}`}
+          nota="Los ganadores del mes que acaba de terminar, listos para pegar en el canal de Victorias. Cámbialo a tu gusto antes de publicarlo."
+          extra={
+            <button
+              className={BOTON}
+              onClick={() => {
+                navigator.clipboard
+                  ?.writeText(datos.anuncio!.texto)
+                  .then(() => toast.success('Copiado'))
+                  .catch(() => toast.error('No se ha podido copiar'))
+              }}
+            >
+              <Copy size={15} /> Copiar el anuncio
+            </button>
+          }
+        >
+          <pre className="whitespace-pre-wrap rounded-[10px] border border-[#E6E8EE] bg-[#FAFBFD] px-4 py-3 font-sans text-[14px] leading-relaxed text-[#0B1020]">
+            {datos.anuncio.texto}
+          </pre>
+        </Seccion>
+      ) : null}
 
       {pruebas ? (
         <Seccion titulo="Lo ven en pruebas" nota="Además de los administradores. Estas cuentas ven sus puntos en el Inicio y en Mi progreso, y entran en el sorteo de prueba.">

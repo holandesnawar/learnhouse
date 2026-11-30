@@ -21,7 +21,7 @@ self.addEventListener('push', (e) => {
     self.registration.showNotification(titulo, {
       body: d.body || '',
       icon: '/nawar-icon-192.png',
-      badge: '/nawar-icon-192.png',
+      badge: '/nawar-badge.png',
       tag: d.tag || undefined,
       data: { url: d.url || '/dash' },
     })

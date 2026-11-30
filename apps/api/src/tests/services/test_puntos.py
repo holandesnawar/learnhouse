@@ -149,3 +149,19 @@ def test_premios_racha_y_fama():
     assert P.racha_semanas(ev2, "2026-12-07") == 2
     assert P.racha_semanas(ev2, "2026-12-14") == 0
     assert P.meses_entre("2026-11", "2027-01") == ["2026-11", "2026-12", "2027-01"]
+
+
+def test_el_anuncio_para_victorias():
+    t = P.texto_anuncio(
+        "diciembre 2026",
+        {"puntos": [("María G.", 120)], "dias": [("Ana P.", 18), ("Luis R.", 18)], "directos": [("Luis R.", 1)]},
+        {"ganador": "Carla M.", "premio": "Una sesión 1 a 1 de 1 hora con un profe"},
+        "enero 2027",
+    )
+    assert "Los ganadores de diciembre" in t
+    assert "Más puntos: María G. (120 puntos)" in t
+    assert "Constancia: Ana P. y Luis R. (18 días)" in t
+    assert "En directo: Luis R. (1 clase)" in t
+    assert "Sorteo: Carla M." in t and "En enero empezamos" in t
+    assert "nadie ha sumado" in P.texto_anuncio("diciembre 2026", {"puntos": [], "dias": [], "directos": []})
+    assert P._mes_anterior("2027-01") == "2026-12" and P._mes_anterior("2026-12") == "2026-11"

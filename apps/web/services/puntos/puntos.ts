@@ -33,6 +33,7 @@ export type MisPuntos =
 export type Persona = { user_id: number; nombre: string; email: string; pruebas?: boolean; alumno?: boolean; puntos_mes: number; puntos_total: number; papeletas: number; nivel: string }
 export type Sorteo = { id: number; mes: string; mes_nombre: string; ganador: string; ganador_id: number; papeletas: number; participantes: number; premio: string; hecho_at: string; por: string; pruebas: boolean }
 export type PanelPuntos = {
+  anuncio?: { mes: string; mes_nombre: string; texto: string } | null
   puntos_mes_nombre?: string
   mes: string
   mes_nombre: string
@@ -81,6 +82,7 @@ export type PremioMes = {
   lideres: FilaRanking[]
   yo: { posicion: number; valor: number } | null
   subir: { puesto: number; faltan: number } | null
+  tabla?: TablaRanking
 }
 export type MesDeFama = { mes: string; mes_nombre: string; ganadores: Record<string, FilaRanking[]> }
 export type Ranking =

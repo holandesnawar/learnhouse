@@ -139,7 +139,7 @@ def test_el_aviso_de_clase_sale_entre_1_hora_y_10_minutos_antes():
 def test_el_alumno_no_ve_los_tipos_de_ventas():
     alumno = {t["id"] for t in AM.tipos_para(False)}
     admin = {t["id"] for t in AM.tipos_para(True)}
-    assert alumno == {"correccion", "consulta", "mensaje", "clase", "grabacion"}
+    assert alumno == {"correccion", "consulta", "mensaje", "plan", "clase", "grabacion"}
     assert {"llamada", "matricula", "pago"} <= admin
     assert AM.leer_apagados('["clase","inventado"]') == {"clase"}
 
@@ -212,3 +212,45 @@ def test_tope_de_2_al_dia_y_tipos_apagados():
         assert r["motivo"] == "lo-apago" and len(enviados) == 3
 
     _con_base(f)
+
+
+def test_el_recordatorio_del_plan_sale_a_su_hora_y_una_vez():
+    """«Tu rato de neerlandés»: su día, a su hora (aunque sea de noche), si no
+    ha entrado hoy; una vez, y apunta el día para que el correo no repita."""
+    import json as _json
+
+    import src.db.users  # noqa: F401  (para la clave ajena de student_progress)
+    from src.db.student_progress import StudentProgress, StudentVisitDay
+
+    async def prueba():
+        engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+        tablas = [t.__table__ for t in (AvisoMovil, AvisoMovilCola, AvisoMovilEnviado, AvisoMovilPref, StudentProgress, StudentVisitDay)]
+        async with engine.begin() as conn:
+            await conn.run_sync(lambda c: SQLModel.metadata.create_all(c, tables=tablas))
+        async with AsyncSession(engine) as db:
+            db.add(AvisoMovil(user_id=5, endpoint="https://push.example/a", p256dh="x", auth="y"))
+            db.add(AvisoMovil(user_id=6, endpoint="https://push.example/b", p256dh="x", auth="y"))
+            plan = {"objetivo": "trabajo", "dias": [1], "hora": "21:00", "minutos": 15, "recordar": True}
+            db.add(StudentProgress(user_id=5, plan=_json.dumps(plan), last_visit_date="2026-11-30"))
+            # El 6 ya ha entrado hoy: no se le recuerda.
+            db.add(StudentProgress(user_id=6, plan=_json.dumps(plan), last_visit_date="2026-12-01"))
+            await db.commit()
+            enviados = []
+
+            async def falso_mandar(filas, aviso, db_session):
+                enviados.append(aviso)
+                return {"enviados": len(filas)}
+
+            with patch.object(AM, "mandar", falso_mandar):
+                # Martes 1/12: antes de su hora, nada; a las 21:10 (de noche), sí.
+                assert await AM.recordar_plan(db, _utc("2026-12-01", "20:30")) == 0
+                assert await AM.recordar_plan(db, _utc("2026-12-01", "21:10")) == 1
+                assert await AM.recordar_plan(db, _utc("2026-12-01", "21:40")) == 0
+            assert len(enviados) == 1 and enviados[0]["titulo"] == "Tu rato de neerlandés"
+            f = (await db.execute(select(StudentProgress).where(StudentProgress.user_id == 5))).scalars().first()
+            assert "2026-12-01" in _json.loads(f.plan)["avisos"]
+        await engine.dispose()
+
+    import asyncio
+
+    asyncio.run(prueba())
