@@ -9129,6 +9129,18 @@ sección de mis puntos del inicio, más alegre».
   (`aside` con `max-h` y `overflow-y-auto`); fuera de ella, la página.
 - Insignias de módulos con menos de 10 clases: «Bloqueado».
 
+### «Logros», tercera vuelta: tres premios, «Hasta ahora» y la racha (30/11/2026)
+Usuario: «la parte derecha se nota peor (sorteo morado, letra gris)… usa todo el ancho… ¿un botón de "hasta ahora"?… si siempre queda la misma primera, ¿qué se hace?… algo más wow» y «iconos sin fondo siempre, más grandes».
+- **A todo el ancho** (hasta 1600 px) y la columna derecha de 360-400 px.
+- **Sorteo en blanco**: tarjeta clara, letra casi negra, papeletas dibujadas en azul.
+- **«Este mes / Hasta ahora»** en la clasificación (`r.siempre`, los puntos de siempre).
+- **La clasificación es la del mes del sorteo** (`mes_del_sorteo`): antes del 1/12, «El podio de diciembre está libre».
+- **Tres premios cada mes**, para que no gane siempre la misma persona (`CATEGORIAS`, `stats_del_mes`, `ganadores` en `puntos.py`): Más puntos, Constancia (más días distintos con algún punto, hora NL) y En directo (más clases en directo). Cada tarjeta enseña quién va en cabeza y dónde vas tú. Son reconocimientos: el único premio con algo es el sorteo.
+- **Salón de la fama**: los ganadores de cada mes ya terminado (desde diciembre de 2026), calculados, sin tabla. Sale a partir de enero.
+- **Racha de semanas** en la cabecera (`racha_semanas`: semanas seguidas con algún punto; sigue viva hasta el domingo).
+- **Iconos sin fondo y más grandes** en toda la página (regla del usuario: «sin fondo siempre»).
+- Test en `test_puntos.py` (`test_premios_racha_y_fama`).
+
 ### Módulos en preparación y los closers con la formación de un alumno nuevo (29/11/2026)
 - **Un módulo con menos de 10 clases sale «En preparación»** en las insignias
   (`MINIMO_CLASES` en `insignias.py`; en pantalla, «Bloqueado» desde la noche

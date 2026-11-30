@@ -147,6 +147,80 @@ def clasificar(puntos: dict[int, int]) -> list[tuple[int, int, int]]:
     return out
 
 
+# ── Los premios del mes, la racha y el salón de la fama (30/11/2026) ─────────
+#
+# Para que no gane siempre la misma persona, cada mes hay TRES reconocimientos
+# y no solo «el que más puntos tiene»: más puntos, constancia (más días con
+# algún punto) y en directo (más clases en directo). Además está el sorteo,
+# que puede ganar cualquiera. Los ganadores de cada mes ya terminado quedan en
+# el salón de la fama. Todo se calcula de lo que ya guarda la escuela.
+
+CATEGORIAS = [
+    {"clave": "puntos", "titulo": "Más puntos", "texto": "Quien más puntos suma en el mes", "unidad": ("punto", "puntos")},
+    {"clave": "dias", "titulo": "Constancia", "texto": "Quien más días distintos estudia en el mes", "unidad": ("día", "días")},
+    {"clave": "directos", "titulo": "En directo", "texto": "Quien más clases en directo hace en el mes", "unidad": ("clase", "clases")},
+]
+
+
+def stats_del_mes(eventos: list[dict], mes: str) -> dict:
+    """Puntos, días distintos con puntos (hora NL) y clases en directo de un
+    mes. Pura, con test."""
+    puntos, dias, directos = 0, set(), 0
+    for e in eventos:
+        d = _fecha(e.get("cuando") or "")
+        if not d:
+            continue
+        local = d.astimezone(ZONA)
+        if local.strftime("%Y-%m") != mes:
+            continue
+        pts = int(e.get("puntos") or 0)
+        puntos += pts
+        if pts > 0:
+            dias.add(local.date().isoformat())
+        if e.get("tipo") == "directo":
+            directos += 1
+    return {"puntos": puntos, "dias": len(dias), "directos": directos}
+
+
+def ganadores(stats: dict[int, dict]) -> dict[str, list[int]]:
+    """Quién gana cada categoría (los empatados en el primer puesto, como
+    mucho 3). Sin nadie con más de 0, nadie. Pura, con test."""
+    out: dict[str, list[int]] = {}
+    for c in CATEGORIAS:
+        tabla = clasificar({uid: int(st.get(c["clave"]) or 0) for uid, st in stats.items()})
+        out[c["clave"]] = [uid for pos, uid, _ in tabla if pos == 1][:3]
+    return out
+
+
+def racha_semanas(eventos: list[dict], semana: str) -> int:
+    """Semanas seguidas con algún punto, hasta esta. Si esta semana aún no
+    hay nada, cuenta desde la anterior (la racha sigue viva hasta el
+    domingo). Pura, con test."""
+    con = {semana_de(e.get("cuando") or "") for e in eventos if int(e.get("puntos") or 0) > 0}
+    con.discard("")
+    try:
+        lunes = date.fromisoformat(semana)
+    except ValueError:
+        return 0
+    if lunes.isoformat() not in con:
+        lunes -= timedelta(days=7)
+    n = 0
+    while lunes.isoformat() in con:
+        n += 1
+        lunes -= timedelta(days=7)
+    return n
+
+
+def meses_entre(desde: str, hasta: str) -> list[str]:
+    """Los meses desde `desde` hasta `hasta` (los dos incluidos), en orden."""
+    out: list[str] = []
+    m = desde
+    while m <= hasta and len(out) < 120:
+        out.append(m)
+        m = _mes_siguiente(m)
+    return out
+
+
 def mes_de(cuando: str) -> str:
     """«2026-11» del mes (hora de Países Bajos) de una fecha guardada."""
     d = _fecha(cuando)
@@ -463,6 +537,8 @@ async def mios(user_id: int, org_id: int, db: AsyncSession, ahora: Optional[date
             "para_la_siguiente": r_sorteo["para_la_siguiente"],
         },
         "ultimo_nivel": niveles_ok[-1] if niveles_ok else None,
+        # Semanas seguidas con algún punto (sigue viva hasta el domingo).
+        "racha": racha_semanas(ev, semana_actual(ahora)),
     }
 
 
@@ -539,16 +615,34 @@ async def _tablas(org_id: int, db: AsyncSession, ahora: Optional[datetime] = Non
     mes, semana = mes_del_sorteo(hora), semana_actual(hora)
     por = {"semana": {}, "mes": {}, "siempre": {}}
     totales: dict[int, int] = {}
+    stats: dict[int, dict] = {}
+    rachas: dict[int, int] = {}
     for uid in gente:
-        r = resumen(eventos.get(uid, []), mes, semana=semana)
+        ev = eventos.get(uid, [])
+        r = resumen(ev, mes, semana=semana)
         por["semana"][uid] = r["puntos_semana"]
         por["mes"][uid] = r["puntos_mes"]
         por["siempre"][uid] = r["puntos_total"]
         totales[uid] = r["puntos_total"]
+        stats[uid] = stats_del_mes(ev, mes)
+        rachas[uid] = racha_semanas(ev, semana)
+    # El salón de la fama: los ganadores de cada mes ya terminado.
+    fama: list[dict] = []
+    anterior = mes_actual(hora)
+    for m in reversed(meses_entre(PRIMER_SORTEO, anterior)):
+        if m >= anterior:
+            continue
+        st_m = {uid: stats_del_mes(eventos.get(uid, []), m) for uid in gente}
+        g = ganadores(st_m)
+        if any(g.values()):
+            fama.append({"mes": m, "ganadores": {k: [(uid, int(st_m[uid][k])) for uid in uids] for k, uids in g.items()}})
     datos = {
         "gente": gente,
         "totales": totales,
         "tablas": {k: clasificar(v) for k, v in por.items()},
+        "stats": stats,
+        "rachas": rachas,
+        "fama": fama,
         "hecho": hora.isoformat(),
     }
     if ahora is None:
@@ -588,6 +682,31 @@ async def ranking(user_id: int, org_id: int, db: AsyncSession, ahora: Optional[d
         # Si la clasificación aún no ha empezado (antes del 1 de diciembre).
         "empieza": primer_dia(mes_del_sorteo(hora)) if mes_del_sorteo(hora) > mes_actual(hora) else "",
     }
+    # Los tres premios del mes, con quién va primero y dónde vas tú.
+    premios = []
+    for c in CATEGORIAS:
+        tabla = clasificar({uid: int(st.get(c["clave"]) or 0) for uid, st in datos["stats"].items()})
+        lideres = [_fila(pos, uid, val, datos, user_id) for pos, uid, val in tabla if pos == 1][:3]
+        mia = next((t for t in tabla if t[1] == user_id), None)
+        premios.append({
+            "clave": c["clave"], "titulo": c["titulo"], "texto": c["texto"],
+            "unidad": list(c["unidad"]),
+            "lideres": lideres,
+            "yo": {"posicion": mia[0], "valor": mia[2]} if mia else None,
+            "subir": para_subir(tabla, user_id),
+        })
+    out["premios"] = premios
+    out["fama"] = [
+        {
+            "mes": f["mes"],
+            "mes_nombre": nombre_del_mes(f["mes"]),
+            "ganadores": {
+                k: [_fila(1, uid, val, datos, user_id) for uid, val in lista]
+                for k, lista in f["ganadores"].items()
+            },
+        }
+        for f in datos["fama"][:12]
+    ]
     for k, tabla in datos["tablas"].items():
         limite = TOP_MES if k == "mes" else TOP
         top = [_fila(pos, uid, pts, datos, user_id) for pos, uid, pts in tabla[:limite]]
