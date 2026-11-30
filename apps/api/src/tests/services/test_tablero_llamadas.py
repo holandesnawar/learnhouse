@@ -278,3 +278,37 @@ async def test_corregir_el_telefono_desde_la_ficha(db):
         await corregir_datos("leo@x.com", "Leo", "", "123", "Diego", db)
     with _pytest.raises(LookupError):
         await corregir_datos("nadie@x.com", "X", "", "+31612345678", "Diego", db)
+
+
+async def test_corregir_el_nombre_cambia_tambien_su_cuenta_de_alumno(db, org):
+    """30/11/2026: «le cambiamos el nombre a Claudio y en Usuarios sigue
+    saliendo Djcl». Usuarios lee el nombre de la cuenta, no el del contacto."""
+    from src.db.user_organizations import UserOrganization
+    from src.db.users import User
+    from src.services.contactos.contactos import corregir_datos
+
+    hoy = "2026-11-30 10:00:00"
+    db.add(User(id=71, username="djcl84-86bf", first_name="Djcl", last_name="", email="djcl84@x.com",
+                password="x", user_uuid="user_71", creation_date=hoy, update_date=hoy))
+    db.add(UserOrganization(user_id=71, org_id=org.id, role_id=4, creation_date=hoy, update_date=hoy))
+    db.add(User(id=72, username="profe", first_name="Profe", last_name="", email="profe@x.com",
+                password="x", user_uuid="user_72", creation_date=hoy, update_date=hoy))
+    db.add(UserOrganization(user_id=72, org_id=org.id, role_id=5, creation_date=hoy, update_date=hoy))
+    db.add(ContactEvent(email="djcl84@x.com", kind="pago", first_name="Djcl", created_at=_hace(5)))
+    db.add(ContactEvent(email="profe@x.com", kind="admision", first_name="Profe", created_at=_hace(5)))
+    await db.commit()
+
+    r = await corregir_datos("djcl84@x.com", "Claudio", "", "", "Diego", db, org_id=org.id)
+    assert r["cuenta"] is True
+    alumno = (await db.execute(select(User).where(User.id == 71))).scalars().first()
+    await db.refresh(alumno)
+    assert alumno.first_name == "Claudio"
+
+    # Volver a guardar lo mismo (el caso de quien ya lo corrigió antes del arreglo) no falla.
+    assert (await corregir_datos("djcl84@x.com", "Claudio", "", "", "Diego", db, org_id=org.id))["cuenta"] is False
+
+    # Una cuenta del equipo no se toca desde la ficha.
+    await corregir_datos("profe@x.com", "Otro", "", "", "Diego", db, org_id=org.id)
+    profe = (await db.execute(select(User).where(User.id == 72))).scalars().first()
+    await db.refresh(profe)
+    assert profe.first_name == "Profe"

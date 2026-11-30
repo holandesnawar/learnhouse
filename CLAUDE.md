@@ -2212,6 +2212,14 @@ Ruta `PUT /contactos/org/{id}/contacto/datos` → `corregir_datos` en
   (`_NO_DICEN_DE_DONDE`). Tests en `test_contactos.py` y
   `test_tablero_llamadas.py`.
 
+- **Si la persona ya es alumna, cambia también el nombre de su CUENTA**
+  (30/11/2026, «le cambiamos el nombre a Claudio y en Usuarios sigue saliendo
+  Djcl»): Usuarios, Progreso, la ficha del alumno y la comunidad leen el nombre
+  de la cuenta, no el del contacto. `_nombre_en_la_cuenta` en `contactos.py`,
+  solo cuentas con rol de alumno en la escuela (nunca una del equipo). Quien se
+  corrigió antes: volver a pulsar «Editar» → «Guardar» y la cuenta se pone al
+  día. Test en `test_tablero_llamadas.py`.
+
 ## Fotos en Mensajes y en el chat: «File type not allowed» (08/11/2026)
 Una alumna (Chrome en el iPhone) no podía mandar fotos de sus ejercicios en
 Mensajes: rueda sin fin y «File type not allowed. Allowed: ['.jpg'…]». El

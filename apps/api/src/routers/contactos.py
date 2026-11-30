@@ -1232,7 +1232,7 @@ async def api_corregir_datos(
 
     try:
         return await corregir_datos(
-            data.email, data.nombre, data.apellidos, data.telefono, _nombre(current_user), db_session
+            data.email, data.nombre, data.apellidos, data.telefono, _nombre(current_user), db_session, org_id=org_id
         )
     except LookupError as e:
         raise HTTPException(status_code=404, detail=str(e))
