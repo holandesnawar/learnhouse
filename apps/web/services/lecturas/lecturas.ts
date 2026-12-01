@@ -20,6 +20,8 @@ export interface Lectura {
   hoja?: { url: string; name: string; size: number }
   /** La foto del tema de la semana, para el archivo (01/12/2026). */
   portada?: { url: string; name: string }
+  /** No usar la miniatura del vídeo: sale la portada azul. */
+  sin_portada?: boolean
   texto?: string
   traduccion?: string
   palabras?: Palabra[]
@@ -107,8 +109,9 @@ export async function quitarPortada(orgId: number, id: string, accessToken: stri
 /** La foto de una lectura: la subida o, si no hay, la miniatura del vídeo de
  *  YouTube (el alumno no recibe el vídeo «solo para el equipo», así que no
  *  sale). Vacío = la pantalla pinta una portada azul con un libro. */
-export function portadaDe(l: Pick<Lectura, 'portada' | 'video' | 'video_equipo'>, src: (u: string) => string = (u) => u): string {
+export function portadaDe(l: Pick<Lectura, 'portada' | 'video' | 'video_equipo' | 'sin_portada'>, src: (u: string) => string = (u) => u): string {
   if (l.portada?.url) return src(l.portada.url)
+  if (l.sin_portada) return ''
   if (l.video && !l.video_equipo) {
     const yt = youtubeId(l.video)
     if (yt) return `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`
@@ -152,6 +155,57 @@ export function semanaTexto(semana: string): string {
 
 /** El texto en párrafos (línea en blanco entre uno y otro) y, si alguno es
  *  muy largo para el audio (800 letras), partido por frases. */
+export interface BloqueTexto {
+  tipo: 'titulo' | 'subtitulo' | 'parrafo'
+  texto: string
+}
+
+/** Una línea corta sin punto final es un título o un subtítulo («Uit Spanje»). */
+function esCabecera(linea: string, conParrafo: boolean): boolean {
+  const l = linea.trim()
+  if (!l || l.length > 70 || /[.:;,…]$/.test(l)) return false
+  // «¿Y en tu país?» encima de su párrafo también es un subtítulo.
+  if (/[!?]$/.test(l)) return conParrafo && l.split(' ').length <= 6
+  return true
+}
+
+/**
+ * El texto por bloques (01/12/2026): títulos, subtítulos y párrafos. Antes se
+ * juntaba cada bloque en una línea y «Uit Spanje» acababa pegado al párrafo
+ * de debajo. Un subtítulo es una línea corta sin punto final, sola o encima de
+ * su párrafo; la primera de todo el texto, si va sola, es el título.
+ */
+export function bloquesTexto(texto: string, tope = 700): BloqueTexto[] {
+  const salida: BloqueTexto[] = []
+  for (const bloque of (texto || '').split(/\n\s*\n/)) {
+    const lineas = bloque.split('\n').map((x) => x.trim()).filter(Boolean)
+    if (!lineas.length) continue
+    let resto = lineas
+    if (esCabecera(lineas[0], lineas.length > 1) && (lineas.length > 1 || lineas[0].split(' ').length <= 10)) {
+      salida.push({ tipo: salida.length === 0 && lineas.length === 1 ? 'titulo' : 'subtitulo', texto: lineas[0] })
+      resto = lineas.slice(1)
+    }
+    for (const p of partirParrafo(resto.join(' '), tope)) salida.push({ tipo: 'parrafo', texto: p })
+  }
+  return salida
+}
+
+function partirParrafo(limpio: string, tope: number): string[] {
+  const salida: string[] = []
+  limpio = limpio.replace(/\s+/g, ' ').trim()
+  if (!limpio) return salida
+  if (limpio.length <= tope) return [limpio]
+  let trozo = ''
+  for (const f of limpio.split(/(?<=[.!?])\s+/)) {
+    if (trozo && (trozo + ' ' + f).length > tope) {
+      salida.push(trozo)
+      trozo = f
+    } else trozo = trozo ? `${trozo} ${f}` : f
+  }
+  if (trozo) salida.push(trozo)
+  return salida
+}
+
 export function parrafos(texto: string, tope = 700): string[] {
   const salida: string[] = []
   for (const p of (texto || '').split(/\n\s*\n/)) {

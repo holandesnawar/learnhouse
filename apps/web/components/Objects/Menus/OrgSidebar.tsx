@@ -22,7 +22,9 @@ import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { getNotifications, type NotificationFeed } from '@services/communities/engagement'
+import { claveClase, novedadesPorClase } from '@/lib/nawar/novedadesClase'
 import { useUnreadCommunity } from '@/hooks/queries/useUnreadCommunity'
 import { useCursosEnDirecto } from '@/hooks/queries/useCursosEnDirecto'
 import { getAPIUrl, getUriWithOrg } from '@services/config/config'
@@ -142,6 +144,26 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   }, [autenticado, isStaff, org?.id, tokenSesion])
   const isAdmin = autenticado && puedeEntrarAlPanel
 
+  // El «1» junto a la clase con presentación o grabación nueva (01/12/2026).
+  // Los mismos avisos que la campana (misma consulta, se comparte).
+  const queryClient = useQueryClient()
+  const avisosQ = useQuery<NotificationFeed>({
+    queryKey: ['community', 'notifications'],
+    queryFn: () => getNotifications(tokenSesion),
+    enabled: autenticado && !!tokenSesion,
+    staleTime: 20_000,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  })
+  const novedades = novedadesPorClase(avisosQ.data?.items, pathname)
+  // Al abrir una presentación o una grabación, la campana se pone al día
+  // en unos segundos (el servidor ya sabe que la ha visto).
+  useEffect(() => {
+    if (!/\/(presentacion|grabacion)\//.test(pathname)) return
+    const t = setTimeout(() => queryClient.invalidateQueries({ queryKey: ['community', 'notifications'] }), 4000)
+    return () => clearTimeout(t)
+  }, [pathname, queryClient])
+
   useEffect(() => setAbierta(false), [pathname])
   useSinDesplazar(abierta)
 
@@ -216,6 +238,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       ) : (
         <ChalkboardTeacher size={20} weight="fill" />
       ),
+    badge: novedades[claveClase(c.uuid)] || 0,
   }))
   const inicio: Bloque = { items: [{ key: 'inicio', href: '/', label: 'Inicio', icon: <House size={20} weight="fill" /> }] }
   const empieza: Bloque = {

@@ -1116,6 +1116,7 @@ async def list_notifications(
             url=r["url"],
             date=r["date"],
             is_new=es_nuevo(r["date"], last_seen),
+            course_uuid=str(r.get("course_uuid") or ""),
         )
         for r in raw[:limit]
     ]

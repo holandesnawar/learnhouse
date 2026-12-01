@@ -29,7 +29,7 @@ import {
   crearLectura,
   editarLectura,
   getLecturas,
-  parrafos,
+  bloquesTexto,
   portadaDe,
   quitarHoja,
   quitarPortada,
@@ -43,7 +43,7 @@ import {
 import { mediaSrc } from '@services/messages/direct'
 import { getUriWithOrg } from '@services/config/config'
 import { confirmar } from '@lib/nawar/confirmar'
-import { prepararFoto } from '@lib/nawar/prepararFoto'
+import { fotoEnJpeg } from '@lib/nawar/prepararFoto'
 import { aTexto, leerEjercicios } from '@lib/nawar/ejerciciosLectura'
 import { audioListo, precargarVoz, urlVoz } from '@lib/nawar/vozPrecarga'
 import { Cargando, Esqueleto, EsqueletoLineas } from '@components/Objects/Esqueleto'
@@ -179,7 +179,8 @@ export function CuerpoLectura({ l, orgId }: { l: Lectura; orgId?: number }) {
   const [visorNavegador, setVisorNavegador] = useState(false)
   const hoja = l.hoja?.url ? mediaSrc(l.hoja.url) : ''
   const yt = l.video ? videoIncrustado(l.video) : ''
-  const trozos = parrafos(l.texto || '')
+  const bloques = bloquesTexto(l.texto || '')
+  const trozos = bloques.map((b) => b.texto)
   const ejercicios = l.ejercicios || []
   const [haciendo, setHaciendo] = useState(false)
   const [viendoResultados, setViendoResultados] = useState(false)
@@ -252,12 +253,21 @@ export function CuerpoLectura({ l, orgId }: { l: Lectura; orgId?: number }) {
       {trozos.length ? (
         <Seccion titulo="El texto">
           <div className="space-y-3">
-            {trozos.map((p, i) => (
-              <div key={i} className="flex items-start gap-2">
-                <p lang="nl" className="flex-1 text-[16px] leading-[1.7] text-[#0B1033]">
-                  {p}
-                </p>
-                <BotonOir texto={p} voz={voz} />
+            {bloques.map((b, i) => (
+              <div key={i} className={`flex items-start gap-2 ${b.tipo === 'subtitulo' && i > 0 ? 'pt-3' : ''}`}>
+                {b.tipo === 'parrafo' ? (
+                  <p lang="nl" className="flex-1 text-[16px] leading-[1.7] text-[#0B1033]">
+                    {b.texto}
+                  </p>
+                ) : (
+                  <h3
+                    lang="nl"
+                    className={`flex-1 font-semibold text-[#0B1033] ${b.tipo === 'titulo' ? 'text-[19px] font-[Poppins]' : 'text-[16.5px]'}`}
+                  >
+                    {b.texto}
+                  </h3>
+                )}
+                <BotonOir texto={b.texto} voz={voz} />
               </div>
             ))}
           </div>
@@ -266,7 +276,17 @@ export function CuerpoLectura({ l, orgId }: { l: Lectura; orgId?: number }) {
               <button type="button" onClick={() => setTraduccion((v) => !v)} className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-[#0b2da0]">
                 <ChevronDown size={15} className={traduccion ? 'rotate-180' : ''} /> {traduccion ? 'Esconder el español' : 'Ver en español'}
               </button>
-              {traduccion ? <p className="mt-2 whitespace-pre-line text-[14.5px] leading-[1.65] text-[#4A5272]">{l.traduccion}</p> : null}
+              {traduccion ? (
+                <div className="mt-2 space-y-2.5">
+                  {bloquesTexto(l.traduccion, 100000).map((b, i) =>
+                    b.tipo === 'parrafo' ? (
+                      <p key={i} className="text-[14.5px] leading-[1.65] text-[#4A5272]">{b.texto}</p>
+                    ) : (
+                      <h4 key={i} className={`font-semibold text-[#2A3150] ${b.tipo === 'titulo' ? 'text-[15.5px]' : 'text-[14.5px] pt-1'}`}>{b.texto}</h4>
+                    )
+                  )}
+                </div>
+              ) : null}
             </div>
           ) : null}
         </Seccion>
@@ -604,6 +624,11 @@ function EditorLectura({
   const leidos = leerEjercicios(ejerciciosTexto)
   const [archivo, setArchivo] = useState<File | null>(null)
   const [foto, setFoto] = useState<File | null>(null)
+  // La portada que tiene ahora (cambia al quitarla sin cerrar la ventana).
+  const [portadaActual, setPortadaActual] = useState(lectura?.portada || null)
+  const [sinPortada, setSinPortada] = useState(!!lectura?.sin_portada)
+  const [cambio, setCambio] = useState(false)
+  const miniVideo = portadaDe({ video, video_equipo: videoEquipo })
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
 
@@ -612,10 +637,10 @@ function EditorLectura({
     setGuardando(true)
     setError('')
     try {
-      const datos = { semana, titulo, titulo_es: tituloEs, texto, traduccion, palabras, video, video_equipo: videoEquipo, comunidad, ejercicios: leidos.ejercicios }
+      const datos = { semana, titulo, titulo_es: tituloEs, texto, traduccion, palabras, video, video_equipo: videoEquipo, comunidad, ejercicios: leidos.ejercicios, sin_portada: sinPortada }
       const hecha = lectura ? await editarLectura(orgId, lectura.id, datos, accessToken) : await crearLectura(orgId, datos, accessToken)
       if (archivo) await subirHoja(orgId, hecha.id, archivo, accessToken)
-      if (foto) await subirPortada(orgId, hecha.id, await prepararFoto(foto).catch(() => foto), accessToken)
+      if (foto) await subirPortada(orgId, hecha.id, await fotoEnJpeg(foto), accessToken)
       onHecho()
     } catch (e: any) {
       setError(String(e?.message || 'No se pudo guardar'))
@@ -626,8 +651,14 @@ function EditorLectura({
 
   async function sinFoto() {
     if (!lectura) return
-    await quitarPortada(orgId, lectura.id, accessToken).catch(() => null)
-    onHecho()
+    setError('')
+    try {
+      await quitarPortada(orgId, lectura.id, accessToken)
+      setPortadaActual(null)
+      setCambio(true)
+    } catch (e: any) {
+      setError(String(e?.message || 'No se pudo quitar la foto'))
+    }
   }
 
   async function sinHoja() {
@@ -640,7 +671,7 @@ function EditorLectura({
     <section className={`${TARJETA} p-5 space-y-3`}>
       <div className="flex items-center justify-between">
         <h2 className="text-[15px] font-bold text-[#0B1033]">{lectura ? 'Cambiar la lectura' : 'Nueva lectura'}</h2>
-        <button type="button" onClick={onCerrar} className="p-1.5 rounded-lg text-[#6B7393]" aria-label="Cerrar">
+        <button type="button" onClick={() => (cambio ? onHecho() : onCerrar())} className="p-1.5 rounded-lg text-[#6B7393]" aria-label="Cerrar">
           <X size={17} />
         </button>
       </div>
@@ -673,19 +704,51 @@ function EditorLectura({
       <div className="rounded-lg border border-dashed border-[#C9D4EC] bg-[#FAFBFE] px-3 py-2.5 space-y-1.5">
         <span className="block text-[13px] font-semibold text-[#3B4262]">La foto del tema (sale en el archivo de lecturas)</span>
         <span className="block text-[12px] text-[#6B7393]">Mejor apaisada. Sin foto, se usa la del vídeo de YouTube si lo hay; si no, una portada azul con un libro.</span>
-        {lectura?.portada?.url && !foto ? (
+        {foto ? (
           <div className="flex items-center gap-2 text-[13px] text-[#3B4262]">
-            <img src={mediaSrc(lectura.portada.url)} alt="" className="h-9 w-16 rounded object-cover" />
-            <span className="truncate flex-1">{lectura.portada.name}</span>
+            <ImageIcon size={15} className="text-[#0b2da0]" />
+            <span className="truncate flex-1">{foto.name} · se sube al guardar</span>
+            <button type="button" onClick={() => setFoto(null)} className="text-[12.5px] font-semibold text-red-600">
+              Quitar
+            </button>
+          </div>
+        ) : portadaActual?.url ? (
+          <div className="flex items-center gap-2 text-[13px] text-[#3B4262]">
+            <img src={mediaSrc(portadaActual.url)} alt="" className="h-9 w-16 rounded object-cover" />
+            <span className="truncate flex-1">Tu foto</span>
             <button type="button" onClick={sinFoto} className="text-[12.5px] font-semibold text-red-600">
               Quitar
+            </button>
+          </div>
+        ) : miniVideo && !sinPortada ? (
+          <div className="flex items-center gap-2 text-[13px] text-[#3B4262]">
+            <img src={miniVideo} alt="" className="h-9 w-16 rounded object-cover" />
+            <span className="truncate flex-1">Ahora sale la miniatura del vídeo</span>
+            <button type="button" onClick={() => setSinPortada(true)} className="text-[12.5px] font-semibold text-red-600">
+              Quitar
+            </button>
+          </div>
+        ) : miniVideo && sinPortada ? (
+          <div className="flex items-center gap-2 text-[13px] text-[#3B4262]">
+            <span className="h-9 w-16 rounded bg-[#1D0084] grid place-items-center text-white"><BookOpenText size={16} /></span>
+            <span className="truncate flex-1">Sale la portada azul (al guardar)</span>
+            <button type="button" onClick={() => setSinPortada(false)} className="text-[12.5px] font-semibold text-[#0b2da0]">
+              Usar la del vídeo
             </button>
           </div>
         ) : null}
         <label className="flex items-center gap-2 text-[13.5px] text-[#0b2da0] font-semibold cursor-pointer">
           <ImageIcon size={15} />
-          <span className="truncate">{foto ? foto.name : lectura?.portada?.url ? 'Cambiar la foto' : 'Elegir la foto'}</span>
-          <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => setFoto(e.target.files?.[0] || null)} />
+          <span className="truncate">{portadaActual?.url || foto ? 'Cambiar la foto' : 'Elegir la foto'}</span>
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              setFoto(e.target.files?.[0] || null)
+              e.target.value = ''
+            }}
+          />
         </label>
       </div>
       <label className="block">

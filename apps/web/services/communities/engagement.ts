@@ -69,6 +69,8 @@ export interface NotificationItem {
   url: string
   date: string
   is_new: boolean
+  /** La clase de la que es (presentación y grabación nuevas). */
+  course_uuid?: string
 }
 
 export interface NotificationFeed {

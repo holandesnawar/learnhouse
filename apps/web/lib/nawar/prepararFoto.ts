@@ -87,6 +87,33 @@ export async function prepararFoto(file: File): Promise<File> {
   }
 }
 
+/**
+ * La foto SIEMPRE pasada a JPEG por el navegador (01/12/2026). Para portadas:
+ * un archivo que se llama «.png» pero es AVIF, HEIC u otro formato que el
+ * navegador sabe pintar y el servidor no acepta («Ese archivo no parece una
+ * foto»). Si el navegador no la sabe leer, se manda tal cual.
+ */
+export async function fotoEnJpeg(file: File): Promise<File> {
+  if (file.type === 'image/gif') return conExtension(file)
+  try {
+    const img = await cargar(file)
+    const { ancho, alto } = medidas(img.naturalWidth, img.naturalHeight)
+    const lienzo = document.createElement('canvas')
+    lienzo.width = ancho
+    lienzo.height = alto
+    const ctx = lienzo.getContext('2d')
+    if (!ctx) return file
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, ancho, alto)
+    ctx.drawImage(img, 0, 0, ancho, alto)
+    const blob: Blob | null = await new Promise((r) => lienzo.toBlob(r, 'image/jpeg', CALIDAD))
+    if (!blob || !blob.size) return file
+    return new File([blob], nombreJpg(file.name), { type: 'image/jpeg' })
+  } catch {
+    return file
+  }
+}
+
 const EXTENSION: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',

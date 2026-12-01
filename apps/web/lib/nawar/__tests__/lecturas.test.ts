@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { parrafos, portadaDe, videoIncrustado, youtubeId } from '../../../services/lecturas/lecturas'
+import { bloquesTexto, parrafos, portadaDe, videoIncrustado, youtubeId } from '../../../services/lecturas/lecturas'
 
 describe('lectura semanal', () => {
   test('el id de YouTube', () => {
@@ -32,5 +32,24 @@ describe('lectura semanal', () => {
     expect(portadaDe({ video: 'https://youtu.be/abcDEF12345', video_equipo: true })).toBe('')
     expect(portadaDe({ video: 'https://nos.nl/jeugdjournaal/video/123' })).toBe('')
     expect(portadaDe({})).toBe('')
+  })
+})
+
+describe('bloquesTexto', () => {
+  test('título, subtítulos y párrafos por separado', () => {
+    const t = 'Sinterklaas, het feest\n\nHet is half november. Waarom?\n\nUit Spanje\nSinterklaas is een oude man.\nHij komt uit Spanje.'
+    expect(bloquesTexto(t)).toEqual([
+      { tipo: 'titulo', texto: 'Sinterklaas, het feest' },
+      { tipo: 'parrafo', texto: 'Het is half november. Waarom?' },
+      { tipo: 'subtitulo', texto: 'Uit Spanje' },
+      { tipo: 'parrafo', texto: 'Sinterklaas is een oude man. Hij komt uit Spanje.' },
+    ])
+  })
+  test('una frase corta con punto no es subtítulo', () => {
+    expect(bloquesTexto('Hallo.\nIk ben Ana.')).toEqual([{ tipo: 'parrafo', texto: 'Hallo. Ik ben Ana.' }])
+  })
+  test('una pregunta encima de su párrafo es subtítulo; sola, no', () => {
+    expect(bloquesTexto('Intro.\n\nEn in jouw land?\nVeel mensen.')[1]).toEqual({ tipo: 'subtitulo', texto: 'En in jouw land?' })
+    expect(bloquesTexto('Intro.\n\nWaarom?')[1]).toEqual({ tipo: 'parrafo', texto: 'Waarom?' })
   })
 })
