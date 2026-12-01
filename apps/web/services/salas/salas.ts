@@ -95,3 +95,42 @@ export const guardarRecuadro = (curso: string, recuadro: Record<string, string>,
 
 /** La dirección de la sala dentro de la escuela. */
 export const rutaSala = (curso: string) => `/sala/${String(curso).replace(/^course_/, '')}`
+
+// ── «Enseñar a todas las salas» (01/12/2026) ─────────────────────────────
+// La página de la pizarra del profe, como foto, para que la vean también en
+// las salas pequeñas (servidor: services/salas/hoja_comun.py).
+
+export interface HojaComun {
+  activo: boolean
+  version: number
+  por: string
+}
+
+/** El profe manda la página (o, sin foto, solo «sigo aquí»). */
+export async function ponerHojaComun(curso: string, token: string, foto?: Blob): Promise<HojaComun> {
+  const form = new FormData()
+  if (foto) form.append('file', foto, 'hoja.jpg')
+  const res = await fetch(`${base(curso)}/hoja-comun`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    credentials: 'include',
+    body: form,
+  })
+  const datos = await res.json().catch(() => null)
+  if (!res.ok) throw new Error((datos && typeof datos.detail === 'string' && datos.detail) || `Error ${res.status}`)
+  return datos as HojaComun
+}
+
+export const quitarHojaComun = (curso: string, token: string) => pedir<HojaComun>(`${base(curso)}/hoja-comun`, token, 'DELETE')
+
+export const getHojaComun = (curso: string, token: string) => pedir<HojaComun>(`${base(curso)}/hoja-comun`, token)
+
+/** La foto, como dirección local del navegador (pedida con la sesión). */
+export async function fotoHojaComun(curso: string, version: number, token: string): Promise<string> {
+  const res = await fetch(`${base(curso)}/hoja-comun/${version}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    credentials: 'include',
+  })
+  if (!res.ok) throw new Error(`Error ${res.status}`)
+  return URL.createObjectURL(await res.blob())
+}

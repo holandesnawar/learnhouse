@@ -18,6 +18,7 @@ import {
   SidebarSimple,
   WarningCircle,
   Broadcast,
+  SquaresFour,
   CaretLeft,
   CaretRight,
   Check,
@@ -140,6 +141,10 @@ export interface EnSala {
    * la página (con el zoom y lo que se está escribiendo). Solo la página: ni
    * los botones ni la llamada. */
   lienzo?: (c: HTMLCanvasElement | null) => void
+  /** «Enseñar a todas las salas» (01/12/2026): la página entera, como foto,
+   * para las salas pequeñas del Spreekclub. Mientras está activo, la pizarra
+   * manda la foto cada vez que cambia (y «sigo aquí» cada 15 s). */
+  todas?: { activo: boolean; alternar: () => void; enviar: (foto?: Blob) => void }
 }
 
 /** El trozo de la página que se ve en pantalla, en píxeles del lienzo de
@@ -706,6 +711,60 @@ export default function PizarraClase({ semanaId, enSala }: { semanaId: string; e
     const t = window.setInterval(pintar, 100)
     return () => window.clearInterval(t)
   }, [emitiendo])
+
+  // ── «Enseñar a todas las salas» (01/12/2026) ──────────────────────────
+  // La página ENTERA (no el trozo con zoom: cada alumno la amplía en su
+  // pantalla), con lo escrito, como JPEG de 1200 px. Solo se manda si cambia.
+  const aTodas = !!enSala?.todas?.activo
+  const enviarTodasRef = useRef(enSala?.todas?.enviar)
+  enviarTodasRef.current = enSala?.todas?.enviar
+  useEffect(() => {
+    if (!aTodas) return
+    let ultima = ''
+    let ultimaVez = 0
+    const out = document.createElement('canvas')
+    const mandar = () => {
+      const f = fondoRef.current
+      const n = notasRef.current
+      const enviar = enviarTodasRef.current
+      if (!enviar) return
+      const pg = docRef.current.paginas[idxRef.current]
+      if (f && n && f.width && n.width && !pg?.oculta) {
+        const W = Math.min(1200, f.width)
+        const H = Math.round((W * f.height) / f.width)
+        if (out.width !== W || out.height !== H) {
+          out.width = W
+          out.height = H
+        }
+        const ctx = out.getContext('2d')
+        if (ctx) {
+          ctx.fillStyle = BLANCO
+          ctx.fillRect(0, 0, W, H)
+          ctx.drawImage(f, 0, 0, W, H)
+          ctx.drawImage(n, 0, 0, W, H)
+          let url = ''
+          try {
+            url = out.toDataURL('image/jpeg', 0.78)
+          } catch {
+            url = ''
+          }
+          if (url && url !== ultima) {
+            ultima = url
+            ultimaVez = Date.now()
+            out.toBlob((b) => b && enviar(b), 'image/jpeg', 0.78)
+            return
+          }
+        }
+      }
+      if (Date.now() - ultimaVez > 15000) {
+        ultimaVez = Date.now()
+        enviar()
+      }
+    }
+    mandar()
+    const t = window.setInterval(mandar, 2500)
+    return () => window.clearInterval(t)
+  }, [aTodas])
 
   // La letra de la escuela puede llegar después del primer pintado.
   useEffect(() => {
@@ -1734,6 +1793,28 @@ export default function PizarraClase({ semanaId, enSala }: { semanaId: string; e
           >
             {enSala.ensenando ? <span className="h-2 w-2 animate-pulse rounded-full bg-white" /> : <Broadcast size={16} weight="bold" />}
             <span className="whitespace-nowrap">{enSala.ensenando ? (cabMuyCorta ? 'Parar' : 'Dejar de enseñar') : cabMuyCorta ? 'Enseñar' : 'Enseñar a la clase'}</span>
+          </button>
+        ) : null}
+        {enSala?.todas ? (
+          <button
+            onClick={() => {
+              cerrarTexto()
+              enSala.todas?.alternar()
+            }}
+            disabled={!enSala.todas.activo && (!pdfListo || !!falloPdf)}
+            className={`flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-[13.5px] font-semibold transition-colors disabled:opacity-50 ${
+              enSala.todas.activo ? 'bg-[#B42323] text-white hover:bg-[#9E1E1E]' : 'border border-[#E2E7F0] text-[#0B1033] hover:border-[#C9D3E6] hover:bg-[#F7F9FD]'
+            }`}
+            title={
+              enSala.todas.activo
+                ? 'Todos los alumnos ven esta página al lado de la llamada, en cualquier sala'
+                : 'Que la vean también en las salas pequeñas, al lado de la llamada (para dejar un ejercicio)'
+            }
+          >
+            {enSala.todas.activo ? <span className="h-2 w-2 animate-pulse rounded-full bg-white" /> : <SquaresFour size={16} weight="bold" />}
+            <span className="whitespace-nowrap">
+              {enSala.todas.activo ? (cabMuyCorta ? 'Parar salas' : 'Dejar de enseñar en las salas') : cabMuyCorta ? 'Salas' : 'A todas las salas'}
+            </span>
           </button>
         ) : null}
         {!enSala && (

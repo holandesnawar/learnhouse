@@ -5564,6 +5564,28 @@ en masterclass? no pueden entrar, no hay enlace configurado".
   configurado»). La sala apagada dice «La sala aún no está abierta… entrarás
   sola o solo» y vuelve a probar cada 10 s (`esperando` en `SalaPage.tsx`).
 
+### «A todas las salas»: la pizarra también en las salas pequeñas (01/12/2026)
+Usuario: «al dividir en grupos del Spreek Club, que la pizarra se comparta en
+las otras salas… el profe deja el ejercicio y va de sala en sala corrigiendo».
+Lo que se comparte en la llamada de Daily se queda en la sala principal, así
+que esto NO pasa por Daily:
+- En la pizarra de la sala (solo el equipo), botón **«A todas las salas»**:
+  la pizarra manda la página ENTERA como JPEG de 1200 px cada vez que cambia
+  (cada 2,5 s como mucho) y un «sigo aquí» cada 15 s
+  (`EnSala.todas` en `PizarraClase.tsx`).
+- El alumno, en su página de la sala, pregunta cada 5 s y la pinta al lado de
+  la llamada (el mismo hueco que la pizarra del profe: la llamada no se
+  vuelve a montar), con «Ampliar» y «Esconder». Da igual en qué sala pequeña
+  esté. «Dejar de enseñar en las salas», cerrar la pizarra o cambiar de
+  semana la quitan; si el profe cierra la pestaña, a los 45 s deja de salir.
+- Servidor: `services/salas/hoja_comun.py` (cabecera) — en la MEMORIA de la
+  API, una foto por clase, sin tabla; el permiso de ver el curso se recuerda
+  10 min para no mirar la base de datos cada 5 s. Rutas
+  `POST/DELETE /salas/course/{uuid}/hoja-comun` (equipo),
+  `GET …/hoja-comun` y `GET …/hoja-comun/{version}`. Test en `test_salas.py`.
+- No cuesta nada en Daily. Probado en local (la alumna la ve); sin probar en
+  una clase de verdad con salas pequeñas.
+
 ### «No se está grabando · idle-timeout» (12/11/2026)
 El usuario probó la pizarra él solo y vio ese aviso; en la grabación salía
 solo lo compartido y lo demás en negro. **No lo rompió la pizarra**: Daily
