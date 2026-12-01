@@ -11,7 +11,7 @@ Salas en directo dentro de la escuela (Daily). La explicación entera está en
 
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel
 from sqlmodel import or_, select
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -25,6 +25,7 @@ from src.security.rbac.types import AccessAction, AccessContext
 from src.security.superadmin import is_user_superadmin
 from src.services.courses.locks import is_org_admin, is_org_staff
 from src.services.salas import salas
+from src.services.salas import hoja_comun
 from src.services.salas import presencia as _presencia  # noqa: F401  (registra la tabla sala_presencia)
 
 router = APIRouter()
@@ -204,6 +205,91 @@ class SalaIn(BaseModel):
     # «Mira también» en el lateral: las grabaciones de la otra clase con el
     # mismo nombre (06/11/2026). Sin guardar, sí.
     mira_tambien: Optional[bool] = None
+
+
+# ── «Enseñar a todas las salas» (01/12/2026, services/salas/hoja_comun.py) ──
+
+
+async def _puede_ver_hoja(request: Request, course_uuid: str, current_user, db_session: AsyncSession) -> None:
+    """El permiso de ver el curso, recordado 10 min: los alumnos preguntan cada
+    5 s y no hace falta mirar la base de datos cada vez."""
+    if isinstance(current_user, AnonymousUser) or not getattr(current_user, "id", 0):
+        raise HTTPException(status_code=401, detail="Entra en la escuela")
+    if hoja_comun.puede_ver(current_user.id, course_uuid):
+        return
+    await _curso(request, course_uuid, current_user, db_session)
+    hoja_comun.recordar_permiso(current_user.id, course_uuid)
+
+
+@router.post("/course/{course_uuid}/hoja-comun", summary="El profe enseña la página de la pizarra en todas las salas (equipo).")
+async def api_hoja_comun_poner(
+    request: Request,
+    course_uuid: str,
+    file: Optional[UploadFile] = File(None),
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    curso = await _curso(request, course_uuid, current_user, db_session)
+    equipo, _ = await _roles(current_user, curso.org_id, db_session, curso.course_uuid)
+    if not equipo:
+        raise HTTPException(status_code=403, detail="Solo el equipo de la escuela")
+    if file is None:
+        return hoja_comun.sigo_aqui(curso.course_uuid)
+    datos = await file.read()
+    if len(datos) > hoja_comun.MAX_BYTES:
+        raise HTTPException(status_code=413, detail="La página pesa demasiado")
+    from src.services.communities.attachments import tipo_de_foto
+
+    ext = tipo_de_foto(datos)
+    if ext not in ("jpg", "png", "webp"):
+        raise HTTPException(status_code=400, detail="Tiene que ser una imagen")
+    tipo = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}[ext]
+    por = (getattr(current_user, "first_name", "") or getattr(current_user, "username", "") or "").strip()
+    return hoja_comun.poner(curso.course_uuid, datos, tipo, por)
+
+
+@router.delete("/course/{course_uuid}/hoja-comun", summary="Dejar de enseñar la pizarra en todas las salas (equipo).")
+async def api_hoja_comun_quitar(
+    request: Request,
+    course_uuid: str,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    curso = await _curso(request, course_uuid, current_user, db_session)
+    equipo, _ = await _roles(current_user, curso.org_id, db_session, curso.course_uuid)
+    if not equipo:
+        raise HTTPException(status_code=403, detail="Solo el equipo de la escuela")
+    hoja_comun.quitar(curso.course_uuid)
+    return {"activo": False, "version": 0, "por": ""}
+
+
+@router.get("/course/{course_uuid}/hoja-comun", summary="¿Hay una hoja del profe para todas las salas? (cada 5 s)")
+async def api_hoja_comun_estado(
+    request: Request,
+    course_uuid: str,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _puede_ver_hoja(request, course_uuid, current_user, db_session)
+    return hoja_comun.estado(course_uuid)
+
+
+@router.get("/course/{course_uuid}/hoja-comun/{version}", summary="La foto de la hoja del profe.")
+async def api_hoja_comun_foto(
+    request: Request,
+    course_uuid: str,
+    version: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _puede_ver_hoja(request, course_uuid, current_user, db_session)
+    f = hoja_comun.foto(course_uuid)
+    if not f:
+        raise HTTPException(status_code=404, detail="El profe ya no la está enseñando")
+    datos, tipo, v = f
+    # La versión va en la dirección: la de la memoria puede ser más nueva, y
+    # entonces se manda esa (el navegador la pinta igual).
+    return Response(content=datos, media_type=tipo, headers={"Cache-Control": "private, max-age=120", "X-Version": str(v)})
 
 
 @router.put("/course/{course_uuid}", summary="Encender o apagar la sala de un curso y si se graba (equipo; la etiqueta, administradores).")

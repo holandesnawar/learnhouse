@@ -426,3 +426,27 @@ def test_la_pizarra_entra_como_otro_participante_sin_grabar_ni_mandar():
 def test_la_pizarra_no_sale_en_quien_hay_dentro():
     r = {"data": [{"userName": "Ana", "userId": "3"}, {"userName": "Pizarra · Paul", "userId": "pizarra-7"}]}
     assert salas.presentes_de(r) == ["Ana"]
+
+
+def test_la_hoja_comun_para_todas_las_salas():
+    from src.services.salas import hoja_comun as H
+
+    H._HOJAS.clear()
+    assert H.estado("course_x", 0) == {"activo": False, "version": 0, "por": ""}
+    e1 = H.poner("course_x", b"uno", "image/jpeg", "Paul", ahora=100)
+    assert e1["activo"] and e1["por"] == "Paul"
+    # La misma foto: no cambia la versión (los alumnos no la vuelven a bajar).
+    assert H.poner("x", b"uno", "image/jpeg", "Paul", ahora=110)["version"] == e1["version"]
+    e2 = H.poner("x", b"dos", "image/jpeg", "Paul", ahora=111)
+    assert e2["version"] > e1["version"]
+    assert H.foto("course_x", ahora=112)[0] == b"dos"
+    # Sin «sigo aquí» en 45 s, deja de salir.
+    assert H.estado("x", ahora=111 + H.CADUCA_SEG + 1)["activo"] is False
+    H.poner("x", b"tres", "image/jpeg", "Paul", ahora=200)
+    H.sigo_aqui("x", ahora=240)
+    assert H.estado("x", ahora=270)["activo"] is True
+    H.quitar("course_x")
+    assert H.foto("x", ahora=271) is None
+    # El permiso se recuerda 10 min.
+    H.recordar_permiso(7, "course_x", ahora=0)
+    assert H.puede_ver(7, "x", ahora=599) and not H.puede_ver(7, "x", ahora=601)

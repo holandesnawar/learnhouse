@@ -72,11 +72,23 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, AlertTriangle, Loader2, Maximize2, Minimize2, PenLine, Power } from 'lucide-react'
+import { ArrowLeft, AlertTriangle, EyeOff, Loader2, Maximize2, Minimize2, PenLine, Power, X, ZoomIn } from 'lucide-react'
+import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import toast from 'react-hot-toast'
 import { conMano, haceCuantoMano, manosLevantadas, sinMano, tieneMano, type ManoLevantada } from '@/lib/nawar/mano'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { avisarPresencia, entrarPizarra, entrarSala, getSala, guardarSala, type EntradaSala } from '@services/salas/salas'
+import {
+  avisarPresencia,
+  entrarPizarra,
+  entrarSala,
+  fotoHojaComun,
+  getHojaComun,
+  getSala,
+  guardarSala,
+  ponerHojaComun,
+  quitarHojaComun,
+  type EntradaSala,
+} from '@services/salas/salas'
 import { crearClase, getSemanas, diaCorto, type Semana } from '@services/tareas/tareas'
 import { diaDeSesion, rotuloDeSesion, sesionParaLaSala } from '@/lib/nawar/sesionDeLaSala'
 import { confirmar } from '@/lib/nawar/confirmar'
@@ -274,6 +286,38 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
     lienzoRef.current = c
   }, [])
   const emisionRef = useRef<{ cliente: any; stream: MediaStream | null; parando: boolean } | null>(null)
+
+  // ── «Enseñar a todas las salas» (01/12/2026, services/salas/hoja_comun.py) ──
+  // El profe: la pizarra manda la página como foto. El alumno: pregunta cada
+  // 5 s y la pinta al lado de la llamada, en la sala pequeña en la que esté.
+  const [aTodas, setATodas] = useState(false)
+  const avisoFalloTodas = useRef(0)
+  const enviarATodas = useCallback(
+    (foto?: Blob) => {
+      ponerHojaComun(curso, tokenRef.current || token, foto).catch((e: any) => {
+        if (Date.now() - avisoFalloTodas.current > 30000) {
+          avisoFalloTodas.current = Date.now()
+          toast.error(e?.message || 'No se ha podido mandar la página a las salas')
+        }
+      })
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [curso, token]
+  )
+  const pararTodas = useCallback(() => {
+    setATodas(false)
+    quitarHojaComun(curso, tokenRef.current || token).catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [curso, token])
+  const alternarTodas = useCallback(() => {
+    if (aTodas) return pararTodas()
+    setATodas(true)
+    toast.success('Todos los alumnos ven esta página al lado de la llamada, también en las salas pequeñas')
+  }, [aTodas, pararTodas])
+
+  const [hoja, setHoja] = useState<{ version: number; url: string; por: string } | null>(null)
+  const [hojaEscondida, setHojaEscondida] = useState(0)
+  const [hojaGrande, setHojaGrande] = useState(false)
 
   async function pararEmision() {
     const em = emisionRef.current
@@ -729,6 +773,51 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entrada, sinLibreria])
 
+  // El alumno (quien no es anfitrión): ¿hay hoja del profe para todas las salas?
+  const veHoja = !!entrada && !entrada.anfitrion && !!token
+  useEffect(() => {
+    if (!veHoja) return
+    let vivo = true
+    let version = 0
+    let url = ''
+    const mirar = async () => {
+      if (document.visibilityState === 'hidden') return
+      try {
+        const e = await getHojaComun(curso, token)
+        if (!vivo) return
+        if (!e.activo) {
+          if (version) {
+            version = 0
+            setHoja(null)
+          }
+          return
+        }
+        if (e.version === version) return
+        const nueva = await fotoHojaComun(curso, e.version, token)
+        if (!vivo) return URL.revokeObjectURL(nueva)
+        const vieja = url
+        version = e.version
+        url = nueva
+        setHoja({ version: e.version, url: nueva, por: e.por })
+        if (vieja) window.setTimeout(() => URL.revokeObjectURL(vieja), 2000)
+      } catch {
+        /* se vuelve a mirar en 5 s */
+      }
+    }
+    mirar()
+    const t = window.setInterval(mirar, 5000)
+    return () => {
+      vivo = false
+      window.clearInterval(t)
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [veHoja, curso, token])
+  // «Esconder» vale hasta que el profe la quita y la vuelve a enseñar.
+  useEffect(() => {
+    if (!hoja) setHojaEscondida(0)
+  }, [hoja])
+  const conHoja = !pizarra && !!hoja && !hojaEscondida
+
   return (
     <div className="w-full px-3 sm:px-6 py-3 sm:py-4 flex flex-col gap-3 min-h-0">
       <div className="flex items-center gap-3 flex-wrap">
@@ -748,6 +837,7 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
             onClick={() => {
               if (!pizarra) return abrirPizarra()
               if (ensenando) pararEmision()
+              if (aTodas) pararTodas()
               setPizarra(false)
             }}
             className={`ml-auto inline-flex items-center gap-1.5 h-8 px-3 rounded-md border text-[13px] font-semibold ${
@@ -862,7 +952,7 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
           <div
             className={
               (grande ? 'fixed inset-0 z-[100] bg-[#070B33] ' : 'relative ') +
-              (pizarra ? `grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px] ${grande ? 'p-3 pt-14 lg:grid-rows-1' : ''}` : '')
+              (pizarra || conHoja ? `grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px] ${grande ? 'p-3 pt-14 lg:grid-rows-1' : ''}` : '')
             }
           >
             {pizarra ? (
@@ -944,6 +1034,7 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
                               value={semanaId}
                               onChange={(e) => {
                                 if (ensenando) pararEmision()
+                                if (aTodas) pararTodas()
                                 setSemanaId(Number(e.target.value))
                               }}
                               aria-label={t('De qué clase es la pizarra')}
@@ -978,14 +1069,33 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
                           lienzo: ponerLienzo,
                           cerrar: () => {
                             if (ensenando) pararEmision()
+                            if (aTodas) pararTodas()
                             setPizarra(false)
                           },
+                          todas: { activo: aTodas, alternar: alternarTodas, enviar: enviarATodas },
                         }}
                       />
                       </SafeArea>
                     </div>
                   </div>
                 )}
+              </div>
+            ) : conHoja && hoja ? (
+              <div className={`min-w-0 overflow-hidden rounded-2xl border border-[#DDE6F5] bg-white flex flex-col ${grande ? 'h-[55vh] lg:h-full' : 'h-[55vh] lg:h-[calc(100dvh-150px)] lg:min-h-[460px]'}`}>
+                <div className="flex shrink-0 items-center gap-2 border-b border-[#E2E8F4] bg-[#F7F9FD] px-3 py-1.5 text-[12.5px] text-[#5A6480]">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#0b2da0]" />
+                  <span className="font-semibold text-[#0a1656]">{hoja.por ? `La hoja de ${hoja.por}` : 'La hoja del profe'}</span>
+                  <span className="max-sm:hidden">· se actualiza sola</span>
+                  <button onClick={() => setHojaGrande(true)} className="ml-auto inline-flex items-center gap-1 font-semibold text-[#0b2da0] hover:underline">
+                    <ZoomIn size={14} /> Ampliar
+                  </button>
+                  <button onClick={() => setHojaEscondida(hoja.version)} className="inline-flex items-center gap-1 font-semibold text-[#5A6480] hover:text-[#0a1656]">
+                    <EyeOff size={14} /> Esconder
+                  </button>
+                </div>
+                <div className="min-h-0 flex-1 overflow-auto bg-[#EEF2F9] p-2">
+                  <img src={hoja.url} alt="La hoja del profe" className="mx-auto block w-full max-w-[1000px] rounded-md bg-white shadow-sm" />
+                </div>
               </div>
             ) : null}
             {sinLibreria ? (
@@ -999,7 +1109,7 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
             ) : (
               <div
                 ref={contenedor}
-                className={`w-full overflow-hidden bg-[#070B33] ${grande ? (pizarra ? 'h-[40vh] rounded-2xl lg:h-full' : 'h-full') : `rounded-2xl ${pizarra ? 'h-[360px] lg:h-[calc(100dvh-150px)] lg:min-h-[460px]' : ALTO}`}`}
+                className={`w-full overflow-hidden bg-[#070B33] ${grande ? (pizarra || conHoja ? 'h-[40vh] rounded-2xl lg:h-full' : 'h-full') : `rounded-2xl ${pizarra || conHoja ? 'h-[360px] lg:h-[calc(100dvh-150px)] lg:min-h-[460px]' : ALTO}`}`}
               />
             )}
             {grande ? (
@@ -1011,6 +1121,25 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
               </button>
             ) : null}
           </div>
+          {hoja && hojaEscondida ? (
+            <button onClick={() => setHojaEscondida(0)} className="self-start text-[13px] font-semibold text-[#0b2da0] hover:underline">
+              Ver la hoja del profe
+            </button>
+          ) : null}
+          {hojaGrande && hoja ? (
+            <EnElCuerpo>
+              <div className="fixed inset-0 z-[999] flex flex-col bg-[#070B33]/95" onClick={() => setHojaGrande(false)}>
+                <div className="flex shrink-0 justify-end p-3">
+                  <button onClick={() => setHojaGrande(false)} className="inline-flex items-center gap-1.5 rounded-md bg-white px-3 py-1.5 text-[13px] font-semibold text-[#0a1656]">
+                    <X size={15} /> Cerrar
+                  </button>
+                </div>
+                <div className="min-h-0 flex-1 overflow-auto px-3 pb-3" onClick={(e) => e.stopPropagation()}>
+                  <img src={hoja.url} alt="La hoja del profe" className="mx-auto block w-full max-w-[1400px] rounded-md bg-white" />
+                </div>
+              </div>
+            </EnElCuerpo>
+          ) : null}
           <p className="text-[12px] text-[#5A6480]">
             Entras como <strong className="text-gray-900">{entrada.nombre}</strong>
             {entrada.anfitrion ? ' (anfitrión: puedes silenciar y compartir pantalla)' : ''}. Si el navegador te
