@@ -14,15 +14,17 @@
  * 01/12/2026, usuario: «mejor que les salga el segundo día, el primero ya
  * tienen bastante». La primera vez que la escuela ve a ese alumno en ese móvil
  * apunta el momento (`primera`) y la ventana no sale hasta pasadas
- * `ESPERA_PRIMERA_HORAS`. Luego, como antes: a los 3 días y a la semana.
+ * `ESPERA_PRIMERA_HORAS` y vuelve a entrar. Luego, como antes: a los 3 días y a la semana.
  */
 export const CLAVE_VENTANA = 'nawar.avisos.ventana'
 export const MAX_VECES = 3
 const DIA = 24 * 3600 * 1000
 /** Días hasta la siguiente vez, tras la 1.ª y la 2.ª. */
 export const ESPERAS_DIAS = [3, 7]
-/** La primera vez, al día siguiente (20 h: quien entra a las 21 la ve a las 17). */
-export const ESPERA_PRIMERA_HORAS = 20
+/** La primera vez, cuando vuelve a entrar pasadas unas horas (01/12/2026: «cuando
+ *  pasen algunas horas y entre de nuevo, o un día»). El primer día ya tiene la
+ *  ventana de «Tu plan». */
+export const ESPERA_PRIMERA_HORAS = 6
 
 export type EstadoVentana = { veces: number; siguiente: number; primera?: number }
 
