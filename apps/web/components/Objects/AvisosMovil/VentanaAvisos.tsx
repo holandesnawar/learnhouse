@@ -5,6 +5,7 @@ import { BellRinging, Check, X } from '@phosphor-icons/react'
 import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'
+import { usePlan } from '@components/Pages/Plan/PlanEstudio'
 import { CLAVE_VENTANA, conPrimera, leerEstado, tocaVentana, trasEnsenarla } from '@/lib/nawar/ventanaAvisos'
 import PasosAvisos, { esMovil } from './PasosAvisos'
 import { useAvisosMovil } from './useAvisosMovil'
@@ -14,10 +15,11 @@ import { useAvisosMovil } from './useAvisosMovil'
  * la tarjeta de antes.
  *
  * A quién: solo a ALUMNOS, solo en el MÓVIL, si ese móvil aún no los tiene y
- * no los ha bloqueado. Cuándo (01/12/2026): el primer día NO (ya tiene el
- * vídeo de bienvenida); al día siguiente y, como mucho, otras dos veces (a los
- * 3 días y a la semana; `lib/nawar/ventanaAvisos.ts`). La visita guiada y la
- * ventana de «Tu plan» ya no se abren solas, así que no hay que esperarlas.
+ * no los ha bloqueado. Cuándo (01/12/2026): al entrar por primera vez
+ * NO (ese día se abre la ventana de «Tu plan»); cuando vuelve a entrar
+ * pasadas unas horas, y como mucho otras dos veces (a los 3 días y a la
+ * semana; `lib/nawar/ventanaAvisos.ts`). Nunca en la misma visita que la
+ * del plan.
  *
  * Para probarla (el administrador): abrir el Inicio con `?avisos=1`.
  */
@@ -42,9 +44,13 @@ export default function VentanaAvisos() {
   const a = useAvisosMovil()
   const org = useOrg() as any
   const [abierta, setAbierta] = useState(false)
-  const alEntrar = useRef<{ forzada: boolean } | null>(null)
+  const { data: plan } = usePlan()
+  const alEntrar = useRef<{ forzada: boolean; planVisto: boolean } | null>(null)
   if (alEntrar.current === null && typeof window !== 'undefined') {
-    alEntrar.current = { forzada: new URLSearchParams(window.location.search).get('avisos') === '1' }
+    alEntrar.current = {
+      forzada: new URLSearchParams(window.location.search).get('avisos') === '1',
+      planVisto: !!leer('nawar.plan.ventana'),
+    }
   }
 
   useEffect(() => {
@@ -54,12 +60,17 @@ export default function VentanaAvisos() {
     if (a.activo || a.permisoBloqueado) return
     if (!ini.forzada) {
       if (!a.alumno || !esMovil()) return
-      // La primera vez que se le ve en este móvil solo se apunta (sale otro día).
+      // La primera vez que se le ve en este móvil solo se apunta (sale cuando
+      // vuelva pasadas unas horas).
       const estado = conPrimera(leerEstado(leer(CLAVE_VENTANA)), Date.now())
       try {
         localStorage.setItem(CLAVE_VENTANA, JSON.stringify(estado))
       } catch {}
       if (!tocaVentana(estado, Date.now())) return
+      // Nunca en la misma visita en la que se abre la ventana del plan (sale a
+      // quien aún no lo ha hecho y no la ha visto en este móvil).
+      if (!plan) return
+      if (!plan.rellenado && !ini.planVisto) return
     }
     const t = setTimeout(() => {
       if (!ini.forzada) {
@@ -70,7 +81,7 @@ export default function VentanaAvisos() {
       setAbierta(true)
     }, 1800)
     return () => clearTimeout(t)
-  }, [a.motivo, a.activo, a.permisoBloqueado, a.alumno, abierta])
+  }, [a.motivo, a.activo, a.permisoBloqueado, a.alumno, plan, abierta])
 
   if (!abierta) return null
   const cerrar = () => setAbierta(false)

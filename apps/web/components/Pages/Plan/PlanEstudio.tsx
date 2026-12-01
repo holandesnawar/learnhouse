@@ -16,14 +16,16 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, X, Loader2, Target } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import EnElCuerpo from '@components/Objects/EnElCuerpo'
-import { useBienvenida } from '@components/Pages/Home/VideoBienvenida'
 import { DIAS_CORTOS, diasEnTexto, getPlan, guardarPlan, type MiPlan } from '@services/student/plan'
 import { useAvisosMovil } from '@components/Objects/AvisosMovil/useAvisosMovil'
 import PasosAvisos, { tocaExplicarAvisos } from '@components/Objects/AvisosMovil/PasosAvisos'
 
 const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
 const VISTA = 'nawar.plan.ventana'
-const PLAN_SE_ABRE_SOLO = false
+/** 01/12/2026: se quitó un rato y volvió el mismo día («la ventana de tu plan
+ *  era muy buena cuando entraban por primera vez»). Lo que se quitó fue la
+ *  visita guiada; los avisos salen otro día con su ventana. */
+const PLAN_SE_ABRE_SOLO = true
 const CAMPO =
   'w-full h-11 rounded-lg border border-[#DDE3F0] px-3 text-[14.5px] text-[#0B1033] placeholder:text-[#9AA1BC] outline-none focus:border-[#0b2da0]'
 const HORAS = ['07:00', '08:00', '09:00', '12:00', '13:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00']
@@ -40,7 +42,7 @@ export function usePlan() {
   return { ...q, token }
 }
 
-export function VentanaPlan({ inicial, onCerrar }: { inicial: MiPlan; onCerrar: () => void }) {
+export function VentanaPlan({ inicial, onCerrar, sinAvisos = false }: { inicial: MiPlan; onCerrar: () => void; sinAvisos?: boolean }) {
   const { token } = usePlan()
   const qc = useQueryClient()
   const p = inicial.plan
@@ -71,7 +73,9 @@ export function VentanaPlan({ inicial, onCerrar }: { inicial: MiPlan; onCerrar: 
         token,
       )
       qc.setQueryData(['student', 'plan'], d)
-      if (tocaExplicarAvisos(avisos)) setFase('avisos')
+      // La que se abre sola al entrar no explica los avisos: eso sale otro día,
+      // con su propia ventana (01/12/2026).
+      if (!sinAvisos && tocaExplicarAvisos(avisos)) setFase('avisos')
       else onCerrar()
     } catch (e: any) {
       setError(e?.message || 'No se pudo guardar')
@@ -300,24 +304,17 @@ function Semana({ d, repartida = false }: { d: MiPlan; repartida?: boolean }) {
 export function PlanEnInicio({ soloAlumno = true }: { soloAlumno?: boolean }) {
   const { data } = usePlan()
   const [abierta, setAbierta] = useState(false)
-  // Con el vídeo de bienvenida pendiente (24/11/2026), la ventana del plan no
-  // se abre sola: primero el vídeo; la tarjeta del plan sigue ahí.
-  const { data: bienvenida } = useBienvenida()
-  const conVideo = !!bienvenida?.toca
 
   // A quien ya estaba en la escuela se le abre sola UNA vez (se recuerda en
   // este navegador); después queda la tarjeta, que no se va hasta rellenarlo.
-  // ⚠️ Desde el 01/12/2026 no se abre sola (`PLAN_SE_ABRE_SOLO`): al entrar
-  // salían el tour, esto y los avisos. Queda la tarjeta del Inicio, que no se
-  // va hasta rellenarlo, y el paso 3 de «Empieza aquí».
+  // Desde el 01/12/2026 se abre la PRIMERA vez que entra (ya no hay visita
+  // guiada delante, y el vídeo de bienvenida es una tarjeta, no una ventana).
   useEffect(() => {
     if (!PLAN_SE_ABRE_SOLO) return
-    if (!data || data.rellenado || !soloAlumno || conVideo || !bienvenida) return
+    if (!data || data.rellenado || !soloAlumno) return
     let visto = false
     try {
       visto = !!localStorage.getItem(VISTA)
-      // No encima de la visita guiada: primero la visita, otro día esto.
-      if (!localStorage.getItem('nawar.visita')) return
     } catch {}
     if (visto) return
     const t = setTimeout(() => {
@@ -327,10 +324,10 @@ export function PlanEnInicio({ soloAlumno = true }: { soloAlumno?: boolean }) {
       setAbierta(true)
     }, 1500)
     return () => clearTimeout(t)
-  }, [data, soloAlumno, conVideo, bienvenida])
+  }, [data, soloAlumno])
 
   if (!data) return null
-  const ventana = abierta ? <VentanaPlan inicial={data} onCerrar={() => setAbierta(false)} /> : null
+  const ventana = abierta ? <VentanaPlan inicial={data} sinAvisos onCerrar={() => setAbierta(false)} /> : null
 
   if (!data.rellenado) {
     return (

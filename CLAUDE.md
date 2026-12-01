@@ -9208,13 +9208,15 @@ Usuario: «el primer día sale el popup de cuándo quieres estudiar y el tour…
 lo podemos quitar, tenemos el vídeo de presentación en la introducción».
 - **La visita guiada ya no sale sola** (`SALE_SOLA = false` en
   `VisitaGuiada.tsx`); sigue en el menú del perfil, «Visita por la escuela».
-- **La ventana de «Tu plan» ya no se abre sola** (`PLAN_SE_ABRE_SOLO = false`
-  en `PlanEstudio.tsx`); quedan la tarjeta del Inicio y el paso 3 de «Empieza
-  aquí».
-- **La ventana de los avisos sale a partir del segundo día**: la primera vez
-  que la escuela ve al alumno en ese móvil apunta `primera` y espera 20 h
-  (`ESPERA_PRIMERA_HORAS` en `lib/nawar/ventanaAvisos.ts`); luego, a los 3
-  días y a la semana, como antes. Ya no espera a la visita ni al plan.
+- **La ventana de «Tu plan» se abre la PRIMERA vez que entra** (se quitó un
+  rato y volvió el mismo día: «era muy buena cuando entraban por primera
+  vez»). Ya sin la visita delante ni esperar al vídeo de bienvenida, y sin la
+  pantalla de los avisos al guardar (`sinAvisos`): los avisos van otro día.
+- **La ventana de los avisos sale cuando vuelve pasadas unas horas**: la
+  primera vez que la escuela ve al alumno en ese móvil apunta `primera` y
+  espera 6 h (`ESPERA_PRIMERA_HORAS` en `lib/nawar/ventanaAvisos.ts`) y otra
+  visita; nunca en la misma visita que la del plan. Luego, a los 3 días y a
+  la semana, como antes.
 
 ### Módulos en preparación y los closers con la formación de un alumno nuevo (29/11/2026)
 - **Un módulo con menos de 10 clases sale «En preparación»** en las insignias

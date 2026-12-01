@@ -5,12 +5,12 @@ const DIA = 24 * 3600 * 1000
 const HORA = 3600 * 1000
 
 describe('la ventana de los avisos', () => {
-  test('el primer día no sale; al día siguiente, a los 3 días, a la semana y ya no más', () => {
+  test('al entrar no sale; al volver pasadas unas horas, a los 3 días, a la semana y ya no más', () => {
     let t = 1_000_000
     let e = conPrimera(leerEstado(null), t)
     expect(tocaVentana(e, t)).toBe(false)
-    expect(tocaVentana(e, t + 10 * HORA)).toBe(false)
-    t += 20 * HORA
+    expect(tocaVentana(e, t + 5 * HORA)).toBe(false)
+    t += 6 * HORA
     expect(tocaVentana(e, t)).toBe(true)
     e = trasEnsenarla(e, t)
     expect(tocaVentana(e, t + 2 * DIA)).toBe(false)
