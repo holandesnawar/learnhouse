@@ -127,6 +127,7 @@ def test_el_primer_sorteo_es_el_de_diciembre_y_el_premio_nuevo():
     assert P.mes_del_sorteo(datetime(2026, 11, 29, 12, tzinfo=timezone.utc)) == "2026-12"
     assert P.mes_del_sorteo(datetime(2027, 1, 3, 12, tzinfo=timezone.utc)) == "2027-01"
     assert P.leer_ajuste({"puntos": {"premio": "Una sesión 1 a 1 de 30 minutos con un profe"}})["premio"] == P.PREMIO_DE_SERIE
+    assert P.leer_ajuste({"puntos": {"premio": "Una sesión 1 a 1 de 1 hora con un profe"}})["premio"] == "Una sesión privada de 1 hora con un profe"
     assert P.leer_ajuste({"puntos": {"premio": "Un libro"}})["premio"] == "Un libro"
 
 

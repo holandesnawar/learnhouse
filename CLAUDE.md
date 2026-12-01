@@ -9197,6 +9197,17 @@ Usuario: «los tres premios no me convencen, se ve feo… ¿cómo explicamos lo 
 - **Icono pequeño de Android**: `public/nawar-badge.png` (una N blanca sobre transparente); el de color salía como un cuadrado.
 - ⚠️ En el iPhone la línea «de Formación Nawar» bajo cada aviso la pone iOS a las webs instaladas y no se puede quitar: dice el nombre del icono. Desde el 29/11 la escuela se instala como «Holandés Nawar»; para cambiarlo, borrar el icono y volver a añadirla.
 
+### «Logros», cuarta vuelta: podio arriba y al estilo Circle (01/12/2026)
+Usuario: «me sigue pareciendo medio barata… mete el podio arriba, más clean».
+Sin el bloque azul: página blanca con tarjetas finas (`CAJA`). Arriba a la
+izquierda la clasificación del mes con las pestañas en pastillas y el PODIO
+(siempre: vacío sale «Libre»), con medallas apagadas en roseta (`Medalla`,
+oro/plata/bronce suaves) y la lista del 4 al 10 como la de Circle (+puntos).
+A la derecha «Tu nivel» como la tarjeta de Circle (foto con anillo y nivel,
+lo que falta, el nivel actual y los dos siguientes con candado, «Ver todos
+los niveles»), el sorteo y cómo sumar. Premio de serie: «Una sesión privada
+de 1 hora con un profe» (el «1 a 1» guardado tal cual se cambia solo).
+
 ### Avisos en el móvil, abiertos a TODOS (30/11/2026)
 Usuario: «quiero lo de notificaciones para todos, que les salga una vez entren
 y luego cada cuánto… solo en el móvil… y en ajustes activar uno solo».

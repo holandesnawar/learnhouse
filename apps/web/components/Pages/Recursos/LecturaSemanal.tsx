@@ -47,6 +47,7 @@ import { prepararFoto } from '@lib/nawar/prepararFoto'
 import { aTexto, leerEjercicios } from '@lib/nawar/ejerciciosLectura'
 import { audioListo, precargarVoz, urlVoz } from '@lib/nawar/vozPrecarga'
 import { Cargando, Esqueleto, EsqueletoLineas } from '@components/Objects/Esqueleto'
+import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import EjerciciosLectura, { resultadoGuardado } from './EjerciciosLectura'
 import ResultadosLectura from './ResultadosLectura'
 
@@ -384,7 +385,7 @@ function TarjetaLectura({ l, abierta, onAbrir, acciones }: { l: Lectura; abierta
           {l.titulo_es ? <span className="mt-0.5 block text-[13px] text-[#6B7393] line-clamp-1">{l.titulo_es}</span> : null}
         </span>
       </button>
-      {acciones ? <span className="absolute left-2 top-2 rounded-lg bg-white/95">{acciones}</span> : null}
+      {acciones ? <span className="absolute left-2 top-2 rounded-lg bg-white shadow-sm">{acciones}</span> : null}
     </li>
   )
 }
@@ -444,17 +445,26 @@ export default function LecturaSemanal() {
 
   return (
     <div id="lectura" className="space-y-5 scroll-mt-20">
+      {/* En una ventana (01/12/2026): antes se abría arriba de todo y, desde el
+          lápiz de una tarjeta del archivo, quedaba fuera de la vista («el
+          lápiz no hace nada»). */}
       {editando ? (
-        <EditorLectura
-          orgId={org_id}
-          accessToken={accessToken}
-          lectura={editando === 'nueva' ? null : editando}
-          onCerrar={() => setEditando(null)}
-          onHecho={() => {
-            setEditando(null)
-            cargar()
-          }}
-        />
+        <EnElCuerpo>
+          <div className="fixed inset-0 z-[998] overflow-y-auto bg-[#0B1033]/45 px-3 py-6 sm:py-10" onClick={() => setEditando(null)}>
+            <div className="mx-auto w-full max-w-[760px]" onClick={(e) => e.stopPropagation()}>
+              <EditorLectura
+                orgId={org_id}
+                accessToken={accessToken}
+                lectura={editando === 'nueva' ? null : editando}
+                onCerrar={() => setEditando(null)}
+                onHecho={() => {
+                  setEditando(null)
+                  cargar()
+                }}
+              />
+            </div>
+          </div>
+        </EnElCuerpo>
       ) : null}
 
       <section className={TARJETA}>
