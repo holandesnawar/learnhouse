@@ -9297,3 +9297,15 @@ invitarlas lo cambia). «(si quieres)» pasa a «(opcional)».
   nivel») y pestañas que se explican solas: «Más puntos», «Más días
   estudiando» (Constancia: días distintos del mes con algún punto), «Más
   clases en directo». Sin nadie, un podio bajito con una sola frase.
+
+### El sorteo, como una papeleta (01/12/2026)
+Usuario: «tus papeletas y salen como 5, no se entiende… "más papeletas, más
+posibilidades" con un check, medio barato… más vida y menos texto plano».
+La tarjeta del sorteo de `/logros` (`Sorteo` en `Logros.tsx`) es ahora una
+papeleta: arriba, en azul de la marca con puntos y un regalo de fondo, el mes,
+«en N días», «El premio» y el día del sorteo; las muescas a los lados se
+recortan con una máscara (`corte`, vale sobre cualquier fondo); abajo, una
+mini papeleta con el NÚMERO de papeletas («Tienes 3 papeletas» / «Aún sin
+papeletas») y «Tu siguiente papeleta» con 10 casillas (una por punto) y
+«10 pts → 🎟 1 este mes». Fuera la fila de 5 papeletas vacías y la línea del
+check. «Más clases en directo» ya no dice «(10 minutos o más)».
