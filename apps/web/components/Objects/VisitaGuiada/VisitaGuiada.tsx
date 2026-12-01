@@ -29,6 +29,9 @@ import {
 } from '@/lib/nawar/visitaGuiada'
 
 const GUARDADA = 'nawar.visita'
+/** 01/12/2026, usuario: «el tour de la plataforma… lo podemos quitar ya, tenemos
+ *  el vídeo de presentación en la introducción donde explicamos todo». */
+const SALE_SOLA = false
 const ESPACIO = 6
 
 type Caja = { top: number; left: number; width: number; height: number }
@@ -96,7 +99,10 @@ export default function VisitaGuiada({
   const actual = pasos[Math.min(paso, pasos.length - 1)]
 
   // ¿Le toca verla sola? Una vez por carga, solo alumnos y en el Inicio.
+  // ⚠️ Desde el 01/12/2026 NO sale sola (`SALE_SOLA`): el vídeo de bienvenida
+  // de la introducción ya explica la escuela. Sigue en el menú del perfil.
   useEffect(() => {
+    if (!SALE_SOLA) return
     if (revisada.current || !esAlumno || !enInicio || !token) return
     revisada.current = true
     try {
