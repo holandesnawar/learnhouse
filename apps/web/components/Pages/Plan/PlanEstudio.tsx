@@ -23,6 +23,7 @@ import PasosAvisos, { tocaExplicarAvisos } from '@components/Objects/AvisosMovil
 
 const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
 const VISTA = 'nawar.plan.ventana'
+const PLAN_SE_ABRE_SOLO = false
 const CAMPO =
   'w-full h-11 rounded-lg border border-[#DDE3F0] px-3 text-[14.5px] text-[#0B1033] placeholder:text-[#9AA1BC] outline-none focus:border-[#0b2da0]'
 const HORAS = ['07:00', '08:00', '09:00', '12:00', '13:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00']
@@ -306,7 +307,11 @@ export function PlanEnInicio({ soloAlumno = true }: { soloAlumno?: boolean }) {
 
   // A quien ya estaba en la escuela se le abre sola UNA vez (se recuerda en
   // este navegador); después queda la tarjeta, que no se va hasta rellenarlo.
+  // ⚠️ Desde el 01/12/2026 no se abre sola (`PLAN_SE_ABRE_SOLO`): al entrar
+  // salían el tour, esto y los avisos. Queda la tarjeta del Inicio, que no se
+  // va hasta rellenarlo, y el paso 3 de «Empieza aquí».
   useEffect(() => {
+    if (!PLAN_SE_ABRE_SOLO) return
     if (!data || data.rellenado || !soloAlumno || conVideo || !bienvenida) return
     let visto = false
     try {

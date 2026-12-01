@@ -1,12 +1,16 @@
 import { describe, expect, test } from 'bun:test'
-import { leerEstado, tocaVentana, trasEnsenarla, MAX_VECES } from '../ventanaAvisos'
+import { conPrimera, leerEstado, tocaVentana, trasEnsenarla, MAX_VECES } from '../ventanaAvisos'
 
 const DIA = 24 * 3600 * 1000
+const HORA = 3600 * 1000
 
 describe('la ventana de los avisos', () => {
-  test('sale al entrar, a los 3 días, a la semana y ya no más', () => {
-    let e = leerEstado(null)
+  test('el primer día no sale; al día siguiente, a los 3 días, a la semana y ya no más', () => {
     let t = 1_000_000
+    let e = conPrimera(leerEstado(null), t)
+    expect(tocaVentana(e, t)).toBe(false)
+    expect(tocaVentana(e, t + 10 * HORA)).toBe(false)
+    t += 20 * HORA
     expect(tocaVentana(e, t)).toBe(true)
     e = trasEnsenarla(e, t)
     expect(tocaVentana(e, t + 2 * DIA)).toBe(false)
@@ -21,8 +25,13 @@ describe('la ventana de los avisos', () => {
     expect(tocaVentana(e, t + 365 * DIA)).toBe(false)
   })
 
+  test('sin la primera vez apuntada, no sale', () => {
+    expect(tocaVentana(leerEstado(null), 10 * DIA)).toBe(false)
+    expect(conPrimera({ veces: 0, siguiente: 0, primera: 5 }, 99).primera).toBe(5)
+  })
+
   test('lo guardado roto vale como nunca vista', () => {
     expect(leerEstado('{roto')).toEqual({ veces: 0, siguiente: 0 })
-    expect(leerEstado(JSON.stringify({ veces: 2, siguiente: 5 }))).toEqual({ veces: 2, siguiente: 5 })
+    expect(leerEstado(JSON.stringify({ veces: 2, siguiente: 5, primera: 3 }))).toEqual({ veces: 2, siguiente: 5, primera: 3 })
   })
 })

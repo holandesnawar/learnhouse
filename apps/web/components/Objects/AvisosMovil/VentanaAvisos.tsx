@@ -5,9 +5,7 @@ import { BellRinging, Check, X } from '@phosphor-icons/react'
 import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'
-import { usePlan } from '@components/Pages/Plan/PlanEstudio'
-import { useBienvenida } from '@components/Pages/Home/VideoBienvenida'
-import { CLAVE_VENTANA, leerEstado, tocaVentana, trasEnsenarla } from '@/lib/nawar/ventanaAvisos'
+import { CLAVE_VENTANA, conPrimera, leerEstado, tocaVentana, trasEnsenarla } from '@/lib/nawar/ventanaAvisos'
 import PasosAvisos, { esMovil } from './PasosAvisos'
 import { useAvisosMovil } from './useAvisosMovil'
 
@@ -16,10 +14,10 @@ import { useAvisosMovil } from './useAvisosMovil'
  * la tarjeta de antes.
  *
  * A quién: solo a ALUMNOS, solo en el MÓVIL, si ese móvil aún no los tiene y
- * no los ha bloqueado. Cuándo: al entrar y, como mucho, otras dos veces (a los
- * 3 días y a la semana; `lib/nawar/ventanaAvisos.ts`). Nunca encima de otra
- * ventana: no sale si aún le toca la visita guiada, el vídeo de bienvenida o
- * la ventana de «Tu plan» (que ya explica los avisos al guardarlo).
+ * no los ha bloqueado. Cuándo (01/12/2026): el primer día NO (ya tiene el
+ * vídeo de bienvenida); al día siguiente y, como mucho, otras dos veces (a los
+ * 3 días y a la semana; `lib/nawar/ventanaAvisos.ts`). La visita guiada y la
+ * ventana de «Tu plan» ya no se abren solas, así que no hay que esperarlas.
  *
  * Para probarla (el administrador): abrir el Inicio con `?avisos=1`.
  */
@@ -43,18 +41,10 @@ function leer(clave: string): string | null {
 export default function VentanaAvisos() {
   const a = useAvisosMovil()
   const org = useOrg() as any
-  const { data: plan } = usePlan()
-  const { data: bienvenida } = useBienvenida()
   const [abierta, setAbierta] = useState(false)
-  // Lo que había al ENTRAR en la página: si la ventana del plan se abre en
-  // esta misma visita, la de los avisos espera a otro día.
-  const alEntrar = useRef<{ visita: boolean; plan: boolean; forzada: boolean } | null>(null)
+  const alEntrar = useRef<{ forzada: boolean } | null>(null)
   if (alEntrar.current === null && typeof window !== 'undefined') {
-    alEntrar.current = {
-      visita: !!leer('nawar.visita'),
-      plan: !!leer('nawar.plan.ventana'),
-      forzada: new URLSearchParams(window.location.search).get('avisos') === '1',
-    }
+    alEntrar.current = { forzada: new URLSearchParams(window.location.search).get('avisos') === '1' }
   }
 
   useEffect(() => {
@@ -64,10 +54,12 @@ export default function VentanaAvisos() {
     if (a.activo || a.permisoBloqueado) return
     if (!ini.forzada) {
       if (!a.alumno || !esMovil()) return
-      if (!plan || !bienvenida) return
-      if (!ini.visita || bienvenida.toca) return
-      if (!plan.rellenado && !ini.plan) return
-      if (!tocaVentana(leerEstado(leer(CLAVE_VENTANA)), Date.now())) return
+      // La primera vez que se le ve en este móvil solo se apunta (sale otro día).
+      const estado = conPrimera(leerEstado(leer(CLAVE_VENTANA)), Date.now())
+      try {
+        localStorage.setItem(CLAVE_VENTANA, JSON.stringify(estado))
+      } catch {}
+      if (!tocaVentana(estado, Date.now())) return
     }
     const t = setTimeout(() => {
       if (!ini.forzada) {
@@ -78,7 +70,7 @@ export default function VentanaAvisos() {
       setAbierta(true)
     }, 1800)
     return () => clearTimeout(t)
-  }, [a.motivo, a.activo, a.permisoBloqueado, a.alumno, plan, bienvenida, abierta])
+  }, [a.motivo, a.activo, a.permisoBloqueado, a.alumno, abierta])
 
   if (!abierta) return null
   const cerrar = () => setAbierta(false)

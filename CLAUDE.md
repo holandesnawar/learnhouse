@@ -5177,6 +5177,12 @@ tarjeta por CADA clase a la vez (`TarjetaPreparar`, ya sin usar).
   anteriores» (grabación, corregir). El administrador y el monitor ven la
   próxima de todas las suyas. Sin clase asignada: «Aún no tienes ninguna clase
   asignada» y el botón al calendario.
+  ⚠️ **Desde el 01/12/2026** («sale en grande la próxima pero no la siguiente,
+  y si alguien tiene dos clases ya se lía»): arriba van **«Tus próximas
+  clases»**, las tres primeras en tarjetas iguales (día y hora, clase, tema,
+  «Lista» o qué falta, «Entrar a la sala» el día), y la elegida (de serie la
+  primera) se abre debajo con todo lo de prepararla. El resto, «Más adelante».
+  `TarjetaProxima` en `InicioSala.tsx`.
 - **Calendario**: las semanas ya creadas de las próximas 6 semanas, por semana
   y día, con la hora (sacada del recuadro, `horaDe`), la clase, el tema, quién
   la da (iniciales en su color) y si la presentación está. Lo suyo, con «Tú»;
@@ -5836,6 +5842,16 @@ títulos repetidos y no saber dónde estaba cada enlace).
   Bunny de Nieuwsbegrip SÍ abría y desde el botón daba 403, porque el botón le
   decía a Bunny que venía de app.holandesnawar.com. Sin decirlo, abre igual que
   pegarlo. Incrustado dentro de la página sigue sin poder ser.
+
+### El archivo de lecturas con portadas (01/12/2026)
+Usuario, mirando Nieuwsbegrip: «un mini banner o foto del tema de la semana,
+así no queda tan soso el archivo». El archivo es ahora una rejilla de
+tarjetas con foto y la semana en una etiqueta; al tocar una, se abre debajo.
+La foto (`portada`, `POST/DELETE /lecturas/org/{id}/{lectura}/portada`) se
+sube en «Nueva lectura» / «Cambiar»; sin ella, la miniatura del vídeo de
+YouTube (`portadaDe`); sin nada, una azul con un libro. Sale también pequeña
+en la cabecera de la lectura de la semana y en la tarjeta del Inicio. Fuera
+la línea «Esta semana en la comunidad: el miércoles, un mini ejercicio…».
 
 ### Los ejercicios de la lectura, dentro de la escuela (15/11/2026)
 Usuario: "en la lectura de la semana, un botón para ir a los ejercicios, ahí
@@ -9186,6 +9202,19 @@ y luego cada cuánto… solo en el móvil… y en ajustes activar uno solo».
   `modulo_abierto` (eso y el correo siguen en la tarea diaria).
 - Orden de los tipos (ventana y Mi cuenta): plan, clase, corrección, módulo,
   consulta, mensaje, grabación.
+
+### Al entrar, menos ventanas (01/12/2026)
+Usuario: «el primer día sale el popup de cuándo quieres estudiar y el tour…
+lo podemos quitar, tenemos el vídeo de presentación en la introducción».
+- **La visita guiada ya no sale sola** (`SALE_SOLA = false` en
+  `VisitaGuiada.tsx`); sigue en el menú del perfil, «Visita por la escuela».
+- **La ventana de «Tu plan» ya no se abre sola** (`PLAN_SE_ABRE_SOLO = false`
+  en `PlanEstudio.tsx`); quedan la tarjeta del Inicio y el paso 3 de «Empieza
+  aquí».
+- **La ventana de los avisos sale a partir del segundo día**: la primera vez
+  que la escuela ve al alumno en ese móvil apunta `primera` y espera 20 h
+  (`ESPERA_PRIMERA_HORAS` en `lib/nawar/ventanaAvisos.ts`); luego, a los 3
+  días y a la semana, como antes. Ya no espera a la visita ni al plan.
 
 ### Módulos en preparación y los closers con la formación de un alumno nuevo (29/11/2026)
 - **Un módulo con menos de 10 clases sale «En preparación»** en las insignias
