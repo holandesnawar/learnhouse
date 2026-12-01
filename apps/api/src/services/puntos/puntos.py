@@ -50,9 +50,13 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 ZONA = ZoneInfo("Europe/Amsterdam")
 CLAVE = "puntos"
 POR_PAPELETA = 10
-PREMIO_DE_SERIE = "Una sesión 1 a 1 de 1 hora con un profe"
+PREMIO_DE_SERIE = "Una sesión privada de 1 hora con un profe"
 #: Los premios de serie de antes: si están guardados tal cual, sale el nuevo.
-PREMIOS_ANTERIORES = {"Una sesión 1 a 1 de 30 minutos con un profe"}
+PREMIOS_ANTERIORES = {
+    "Una sesión 1 a 1 de 30 minutos con un profe",
+    # 01/12/2026: «pon una sesión privada de una hora como premio, no 1 a 1».
+    "Una sesión 1 a 1 de 1 hora con un profe",
+}
 #: El primer sorteo es el de diciembre de 2026 (29/11/2026, usuario: «sorteo
 #: de diciembre mejor»): hasta entonces, el sorteo que se enseña es ese y sus
 #: papeletas cuentan desde el 1 de diciembre.
