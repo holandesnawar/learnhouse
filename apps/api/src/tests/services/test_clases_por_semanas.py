@@ -316,3 +316,16 @@ async def test_la_version_de_la_clase_es_la_de_su_grupo_o_la_de_la_clase_a_la_qu
     va = (await T.semanas_para_alumno(blauw, 100, db))["semanas"]
     n = next(s for s in va if s["id"] == kb.id)["notas_clase"]
     assert n["semana_id"] == kr.id and n["at"] == "2026-11-05T20:00:00"
+
+
+def test_aviso_de_la_grabacion_de_la_sala_lleva_su_clase():
+    """La grabación de la sala publicada también avisa en la campana y lleva la
+    clase, para el número de la barra lateral (01/12/2026)."""
+    from src.services.tareas.tareas import aviso_grabacion_sala, aviso_presentacion
+
+    a = aviso_grabacion_sala({"id": 7, "tema": "Mijn huis", "fecha": "2026-12-01"}, "Conversatieles", "abc", "2026-12-01T20:00:00+00:00")
+    assert a["kind"] == "grabacion"
+    assert a["course_uuid"] == "abc"
+    assert a["url"] == "/grabacion/abc/semana-7"
+    p = aviso_presentacion({"id": 7, "tema": "Mijn huis", "fecha": "2026-12-03"}, {"activity_uuid": "activity_x"}, "C", "abc", "2026-12-01")
+    assert p["course_uuid"] == "abc"

@@ -121,6 +121,9 @@ class NotificationItem(BaseModel):
     date: str
     # True si llegó después de la última vez que abrió la campana.
     is_new: bool
+    # La clase de la que es (presentación y grabación nuevas): para el
+    # número junto a esa clase en la barra lateral (01/12/2026).
+    course_uuid: str = ""
 
 
 class NotificationFeed(BaseModel):

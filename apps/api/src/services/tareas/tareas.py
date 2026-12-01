@@ -1706,6 +1706,8 @@ def aviso_presentacion(semana: dict, presentacion: dict, curso: str, course_uuid
         # La presentación en su propia página, no «como un curso» (22/11/2026).
         "url": f"/presentacion/{semana['id']}",
         "date": _iso(presentacion.get("creada") or "") or (semana.get("created_at") or ""),
+        # Para el número de la barra lateral junto a esa clase (01/12/2026).
+        "course_uuid": course_uuid,
     }
 
 
@@ -1726,6 +1728,24 @@ def aviso_grabacion(semana: dict, grabacion: dict, curso: str, course_uuid: str,
             else f"/course/{course_uuid}/activity/{grabacion['activity_uuid'].replace('activity_', '')}"
         ),
         "date": desde,
+        "course_uuid": course_uuid,
+    }
+
+
+def aviso_grabacion_sala(semana: dict, curso: str, course_uuid: str, desde: str) -> dict:
+    """La grabación de la SALA publicada (o un enlace pegado) en la semana
+    (01/12/2026): hasta ahora solo avisaban las clases de vídeo del curso, y
+    las grabaciones ya salen casi todas de la sala."""
+    fecha = semana.get("fecha") or ""
+    texto = f"Ya puedes ver la grabación de la clase del {dia_largo(fecha)}." if fecha else "Ya puedes ver la grabación de la clase."
+    return {
+        "id": f"grabacion:{semana['id']}:sala",
+        "kind": "grabacion",
+        "title": f"Ya está la grabación: {semana['tema'] or 'tu clase'}",
+        "excerpt": f"{curso} · {texto}" if curso else texto,
+        "url": f"/grabacion/{course_uuid}/semana-{semana['id']}",
+        "date": desde,
+        "course_uuid": course_uuid,
     }
 
 
@@ -1822,6 +1842,16 @@ async def presentaciones_nuevas(user_id: int, db_session: AsyncSession) -> list[
                 aviso = aviso_grabacion(_semana_dict(s), g, nombre, cu, desde_cuando(s.aviso_grabacion, subida))
                 if aviso["date"] >= desde_subida:
                     salida.append(aviso)
+            # La de la sala (o un enlace pegado), si no hay clase de vídeo.
+            elif s.aviso_grabacion and abierta(s.fecha, hoy) and getattr(s, "grabacion_sala", ""):
+                from src.services.salas.estudio_grabaciones import leer as _leer_sala
+
+                gs = _leer_sala(s.grabacion_sala)
+                if gs and str(user_id) not in gs.get("vistas", {}):
+                    subida = _iso(gs.get("publicada_at") or "") or (s.updated_at or "")
+                    aviso = aviso_grabacion_sala(_semana_dict(s), nombre, cu, desde_cuando(s.aviso_grabacion, subida))
+                    if aviso["date"] >= desde_subida:
+                        salida.append(aviso)
     return salida
 
 

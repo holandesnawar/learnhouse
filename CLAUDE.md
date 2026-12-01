@@ -9269,3 +9269,31 @@ campana con la nueva). Fuera «Si puedes, en los próximos N días» (página y
 WhatsApp). El regalo de serie es «Una clase privada de 1 hora para mejorar tu
 pronunciación» (las invitaciones ya hechas conservan el suyo; volver a
 invitarlas lo cambia). «(si quieres)» pasa a «(opcional)».
+
+## El «1» de la barra lateral, los subtítulos de la lectura y Logros más claro (01/12/2026)
+- **Número junto a cada clase en la barra lateral** (usuario: "cuando se le
+  envíe la notificación de presentación subida o grabación, que salga el 1 en
+  la barra lateral, ya que es algo nuevo"): cuenta los avisos de la campana
+  `semana` (presentación nueva) y `grabacion` de esa clase; se va solo en
+  cuanto abre esa presentación o grabación (el servidor los quita al verla).
+  Los avisos llevan ahora `course_uuid` (`NotificationItem.course_uuid`).
+  `lib/nawar/novedadesClase.ts` (con test), en `OrgSidebar` con la MISMA
+  consulta que la campana (`['community','notifications']`).
+- **La grabación de la SALA también avisa** (antes solo las clases de vídeo
+  del curso): `aviso_grabacion_sala` en `tareas.py`, con la casilla «Avisar:
+  grabación» de la semana y solo a quien no la ha visto.
+- **Lectura semanal con subtítulos**: el texto se pintaba por bloques
+  separados por línea en blanco y «Uit Spanje» acababa pegado al párrafo de
+  debajo. `bloquesTexto` (`services/lecturas/lecturas.ts`, con test): una línea
+  corta sin punto final encima de su párrafo es un subtítulo (también una
+  pregunta corta como «¿Y en tu país?»); la primera línea sola del texto, el
+  título. Igual en la traducción.
+- **Portada de las lecturas**: la foto se pasa SIEMPRE a JPEG en el navegador
+  (`fotoEnJpeg` en `lib/nawar/prepararFoto.ts`): un «.png» que en realidad era
+  otro formato daba «Ese archivo no parece una foto». «Quitar» ya no cierra la
+  ventana, dice si falla, y quita también la miniatura del vídeo
+  (`sin_portada` en la lectura: sale la portada azul).
+- **Logros**: fuera «Hasta ahora» (los puntos de siempre ya están en «Tu
+  nivel») y pestañas que se explican solas: «Más puntos», «Más días
+  estudiando» (Constancia: días distintos del mes con algún punto), «Más
+  clases en directo». Sin nadie, un podio bajito con una sola frase.

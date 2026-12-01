@@ -161,6 +161,10 @@ def limpiar(datos: dict, antes: Optional[dict] = None) -> dict:
             base[campo] = _url(datos.get(campo))
     if "video_equipo" in datos:
         base["video_equipo"] = bool(datos.get("video_equipo"))
+    # «Sin portada» (01/12/2026): no usar la miniatura del vídeo; sale la
+    # portada azul con el libro.
+    if "sin_portada" in datos:
+        base["sin_portada"] = bool(datos.get("sin_portada"))
     if "palabras" in datos:
         base["palabras"] = leer_palabras(datos.get("palabras"))
     if "ejercicios" in datos:
@@ -347,6 +351,7 @@ async def subir_portada(org_id: int, lectura_id: str, file: UploadFile, db_sessi
             if guardado.get("kind") != "image":
                 raise HTTPException(status_code=400, detail="La portada tiene que ser una foto (JPG, PNG o WEBP)")
             l["portada"] = {"url": guardado["url"], "name": guardado["name"][:160]}
+            l.pop("sin_portada", None)
             await _guardar(org_id, lecturas, db_session)
             return l
     raise HTTPException(status_code=404, detail="Esa lectura no existe")

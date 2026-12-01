@@ -348,6 +348,26 @@ function TuPuesto({ t, u, como }: { t: TablaRanking; u: Unidad; como: string }) 
 
 type Pestana = { clave: string; titulo: string; texto: string; u: Unidad; tabla: TablaRanking | undefined; como: string }
 
+/** El podio sin nadie: bajito, con una sola frase (01/12/2026: antes ocupaba
+ *  media pantalla y repetía el aviso dos veces). */
+function PodioLibre({ texto }: { texto: string }) {
+  return (
+    <div className="px-4 pb-5 pt-6 sm:px-6">
+      <div className="mx-auto grid max-w-[420px] grid-cols-3 items-end gap-3">
+        {([2, 1, 3] as const).map((l) => (
+          <div key={l} className="flex flex-col items-center">
+            <div className="mb-2 opacity-60">
+              <Medalla lugar={l} size={l === 1 ? 30 : 24} />
+            </div>
+            <div className={`w-full rounded-t-lg bg-gradient-to-b from-[#EEF2FA] to-[#F8FAFD] ${l === 1 ? 'h-12' : l === 2 ? 'h-8' : 'h-6'}`} />
+          </div>
+        ))}
+      </div>
+      <p className="mt-4 text-center text-[13.5px] text-[#6B7280]">{texto}</p>
+    </div>
+  )
+}
+
 function Clasificacion({ r, cargando, p }: { r: R | null; cargando: boolean; p: P }) {
   const mes = mesCorto(r?.mes_nombre || p.mes_nombre)
   const comos: Record<string, string> = {
@@ -355,24 +375,23 @@ function Clasificacion({ r, cargando, p }: { r: R | null; cargando: boolean; p: 
     dias: 'Cada día que estudies algo, cuenta.',
     directos: 'Ven a una clase en directo y entras.',
   }
-  const pestanas: Pestana[] = [
-    ...(r?.premios || []).map((pr) => ({
-      clave: pr.clave,
-      titulo: pr.titulo,
-      texto: `${pr.texto.replace(' en el mes', '')} en ${mes}`,
-      u: (pr.unidad as Unidad) || PUNTOS,
-      tabla: pr.tabla,
-      como: comos[pr.clave] || '',
-    })),
-    {
-      clave: 'siempre',
-      titulo: 'Hasta ahora',
-      texto: 'Todos los puntos desde que empezaste: son los que marcan tu nivel.',
-      u: PUNTOS,
-      tabla: r?.siempre,
-      como: comos.puntos,
-    },
-  ]
+  // 01/12/2026 (usuario: "¿para qué sirven constancia y en directo? Más puntos
+  // y Hasta ahora no se entiende la diferencia"): nombres que se explican
+  // solos y fuera «Hasta ahora» (tus puntos de siempre ya están en «Tu
+  // nivel»). Tres formas de ganar el mes, no solo sumar más que nadie.
+  const nombres: Record<string, [string, string]> = {
+    puntos: ['Más puntos', `Todo lo que haces en ${mes}: clases de la formación, tareas, lecturas y clases en directo.`],
+    dias: ['Más días estudiando', `Los días de ${mes} en que haces algo. Un poco cada día gana a hacerlo todo de golpe.`],
+    directos: ['Más clases en directo', `Las clases en directo de ${mes} a las que vienes (10 minutos o más).`],
+  }
+  const pestanas: Pestana[] = (r?.premios || []).map((pr) => ({
+    clave: pr.clave,
+    titulo: nombres[pr.clave]?.[0] || pr.titulo,
+    texto: nombres[pr.clave]?.[1] || `${pr.texto.replace(' en el mes', '')} en ${mes}`,
+    u: (pr.unidad as Unidad) || PUNTOS,
+    tabla: pr.tabla,
+    como: comos[pr.clave] || '',
+  }))
   const [elegida, setElegida] = useState('puntos')
   const pe = pestanas.find((x) => x.clave === elegida) || pestanas[0]
   const t = pe?.tabla
@@ -380,7 +399,7 @@ function Clasificacion({ r, cargando, p }: { r: R | null; cargando: boolean; p: 
   const [a, b, c] = [top[0], top[1], top[2]]
   const resto = top.slice(3)
   const yoFuera = t?.yo && !top.some((f) => f.yo) ? t.yo : null
-  const sinEmpezar = pe?.clave !== 'siempre' && !!r?.empieza
+  const sinEmpezar = !!r?.empieza
 
   return (
     <section className={`${CAJA} overflow-hidden`}>
@@ -391,10 +410,10 @@ function Clasificacion({ r, cargando, p }: { r: R | null; cargando: boolean; p: 
         <p className="mt-0.5 text-[13.5px] text-[#4B5563]">
           {r?.empieza
             ? `Empieza el ${diaLargo(r.empieza)}. Tres formas de ganar: no hace falta ser quien más puntos tiene.`
-            : `Tres formas de ganar este mes. ${r?.reinicia ? `El ${diaLargo(r.reinicia)} empezamos todos de cero.` : ''}`}
+            : `Tres formas de ganar: no hace falta ser quien más puntos tiene. ${r?.reinicia ? `El ${diaLargo(r.reinicia)} empezamos todos de cero.` : ''}`}
         </p>
       </div>
-      <div className="mt-4 flex gap-2 overflow-x-auto px-4 scrollbar-hide sm:px-6" role="tablist">
+      <div className="mt-4 flex flex-wrap gap-2 px-4 sm:px-6" role="tablist">
         {pestanas.map((x) => {
           const on = x.clave === pe?.clave
           return (
@@ -419,29 +438,13 @@ function Clasificacion({ r, cargando, p }: { r: R | null; cargando: boolean; p: 
         <div className="m-5 h-[240px] animate-pulse rounded-2xl bg-[#F3F5FA]" />
       ) : sinEmpezar ? (
         <>
-          <div className="mx-auto mt-8 grid max-w-[620px] grid-cols-3 items-end gap-2 px-4 sm:gap-5">
-            <Escalon f={undefined} lugar={2} u={pe.u} />
-            <Escalon f={undefined} lugar={1} u={pe.u} />
-            <Escalon f={undefined} lugar={3} u={pe.u} />
-          </div>
-          <p className="border-t border-[#EEF1F7] px-6 py-4 text-center text-[13.5px] text-[#6B7280]">
-            El podio de {mes} está libre: empieza el {diaLargo(r!.empieza!)}. {pe?.como}
-          </p>
+          <PodioLibre texto={`El podio de ${mes} está libre: empieza el ${diaLargo(r!.empieza!)}. ${pe?.como}`} />
         </>
       ) : (
         <>
-          {t ? <TuPuesto t={t} u={pe.u} como={pe.como} /> : null}
+          {t && top.length ? <TuPuesto t={t} u={pe.u} como={pe.como} /> : null}
           {!top.length ? (
-            <>
-              <div className="mx-auto mt-8 grid max-w-[620px] grid-cols-3 items-end gap-2 px-4 sm:gap-5">
-                <Escalon f={undefined} lugar={2} u={pe.u} />
-                <Escalon f={undefined} lugar={1} u={pe.u} />
-                <Escalon f={undefined} lugar={3} u={pe.u} />
-              </div>
-              <p className="border-t border-[#EEF1F7] px-6 py-4 text-center text-[13.5px] text-[#6B7280]">
-                El podio está libre. {pe?.como} Lo primero que hagas te pone arriba del todo.
-              </p>
-            </>
+            <PodioLibre texto={`Aún no hay nadie. ${pe?.como} Lo primero que hagas te pone arriba del todo.`} />
           ) : (
             <>
               <div className="mx-auto mt-8 grid max-w-[620px] grid-cols-3 items-end gap-2 px-4 sm:gap-5">
