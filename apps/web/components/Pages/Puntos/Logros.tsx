@@ -22,7 +22,7 @@
  */
 import React, { useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, BookOpen, Check, ChevronRight, Crown, Flame, GraduationCap, Lock, Mic, Sparkles, Ticket, Trophy, Video } from 'lucide-react'
+import { ArrowRight, BookOpen, Check, ChevronRight, Crown, Flame, Gift, GraduationCap, Lock, Mic, Sparkles, Ticket, Trophy, Video } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
 import { getUserAvatarMediaDirectory } from '@services/media/media'
@@ -382,7 +382,7 @@ function Clasificacion({ r, cargando, p }: { r: R | null; cargando: boolean; p: 
   const nombres: Record<string, [string, string]> = {
     puntos: ['Más puntos', `Todo lo que haces en ${mes}: clases de la formación, tareas, lecturas y clases en directo.`],
     dias: ['Más días estudiando', `Los días de ${mes} en que haces algo. Un poco cada día gana a hacerlo todo de golpe.`],
-    directos: ['Más clases en directo', `Las clases en directo de ${mes} a las que vienes (10 minutos o más).`],
+    directos: ['Más clases en directo', `Las clases en directo de ${mes} a las que vienes.`],
   }
   const pestanas: Pestana[] = (r?.premios || []).map((pr) => ({
     clave: pr.clave,
@@ -501,48 +501,105 @@ function SalonDeLaFama({ r }: { r: R | null }) {
 
 // ── Al lado: el sorteo, cómo sumar y los niveles ───────────────────────────
 
+// El sorteo como una papeleta de verdad (01/12/2026; usuario: «tus papeletas
+// y salen como 5, no se entiende… "más papeletas, más posibilidades" con un
+// check, medio barato»). Arriba el premio; abajo, cortadas por la línea de
+// puntos, las papeletas que lleva y lo que le falta para la siguiente. Las
+// muescas se recortan con una máscara: valen sobre cualquier fondo.
+const MUESCA = 12
+function corte(lado: 'arriba' | 'abajo'): React.CSSProperties {
+  const y = lado === 'abajo' ? '100%' : '0'
+  const m = `radial-gradient(circle ${MUESCA}px at 0 ${y}, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle ${MUESCA}px at 100% ${y}, #0000 97%, #000) right / 51% 100% no-repeat`
+  return { WebkitMask: m, mask: m }
+}
+
+function MiniPapeleta({ n, apagada }: { n: number; apagada?: boolean }) {
+  const m = `radial-gradient(circle 6px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 6px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat`
+  return (
+    <span
+      className={`relative inline-flex h-[54px] w-[78px] shrink-0 items-center justify-center rounded-lg ${apagada ? 'bg-[#E3E9F6] text-[#8A94B0]' : 'bg-gradient-to-br from-[#2563EB] to-[#1D0084] text-white'}`}
+      style={{ WebkitMask: m, mask: m }}
+    >
+      <span className="absolute inset-y-2 left-[22px] border-l-[1.5px] border-dashed border-current opacity-40" />
+      <span className="ml-4 text-[26px] font-bold tabular-nums leading-none" style={POPPINS}>
+        {n}
+      </span>
+    </span>
+  )
+}
+
 function Sorteo({ p }: { p: P }) {
   const s = p.sorteo
   const mes = mesCorto(s.mes_nombre)
-  const llenas = Math.min(s.papeletas, 10)
-  const pct = Math.round(((p.por_papeleta - s.para_la_siguiente) / p.por_papeleta) * 100)
+  const hechos = p.por_papeleta - s.para_la_siguiente
+  const pct = s.empieza ? 0 : Math.round((hechos / p.por_papeleta) * 100)
   return (
-    <section className={`${CAJA} p-5`}>
-      <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-[13.5px] font-semibold text-[#0b2da0]">
-          <Ticket size={22} strokeWidth={1.8} /> Sorteo de {mes}
+    <section style={{ filter: 'drop-shadow(0 0 0.6px rgba(16,24,40,0.28)) drop-shadow(0 6px 14px rgba(29,0,132,0.07))' }}>
+      <div className="relative overflow-hidden rounded-t-2xl bg-[#1D0084] px-5 pb-6 pt-5 text-white" style={corte('abajo')}>
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1px), radial-gradient(circle 260px at 100% 0%, rgba(77,163,255,0.55), transparent 70%)',
+            backgroundSize: '18px 18px, auto',
+          }}
+        />
+        <Gift size={92} strokeWidth={1.2} className="pointer-events-none absolute -bottom-3 -right-2 rotate-[-12deg] text-white/10" />
+        <div className="relative flex items-center justify-between gap-3">
+          <p className="flex items-center gap-2 text-[13px] font-semibold text-white/90">
+            <Ticket size={18} strokeWidth={2} /> Sorteo de {mes}
+          </p>
+          <span className="rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold text-white">
+            {s.empieza ? `Empieza el ${diaLargo(s.empieza)}` : enDias(s.el)}
+          </span>
+        </div>
+        <p className="relative mt-4 text-[13px] font-medium text-[#A9C9FF]">El premio</p>
+        <p className="relative mt-0.5 text-[21px] font-bold leading-snug" style={POPPINS}>
+          {p.premio}
         </p>
-        <span className="text-[12.5px] font-medium text-[#4B5563]">{s.empieza ? `Empieza el ${diaLargo(s.empieza)}` : enDias(s.el)}</span>
+        <p className="relative mt-1.5 text-[13px] text-white/80">Se sortea el {diaLargo(s.el)}.</p>
       </div>
-      <p className="mt-3 text-[19px] font-semibold leading-snug text-[#0B1033]" style={POPPINS}>
-        {p.premio}
-      </p>
-      <p className="mt-1 text-[13.5px] text-[#374151]">Se sortea el {diaLargo(s.el)} entre todas las papeletas del mes.</p>
 
-      <div className="mt-5 border-t border-[#EEF1F7] pt-4">
-        <div className="flex items-baseline justify-between">
-          <p className="text-[14px] font-semibold text-[#0B1033]">Tus papeletas</p>
-          <p className="text-[22px] font-bold tabular-nums text-[#0b2da0]" style={POPPINS}>
-            {s.papeletas}
+      <div className="rounded-b-2xl bg-white px-5 pb-5 pt-5" style={corte('arriba')}>
+        <div className="flex items-center gap-4">
+          <MiniPapeleta n={s.papeletas} apagada={!s.papeletas} />
+          <div className="min-w-0">
+            <p className="text-[16px] font-bold leading-tight text-[#0B1033]" style={POPPINS}>
+              {s.papeletas === 0 ? 'Aún sin papeletas' : s.papeletas === 1 ? 'Tienes 1 papeleta' : `Tienes ${s.papeletas} papeletas`}
+            </p>
+            <p className="mt-0.5 text-[13px] text-[#4B5563]">
+              {s.papeletas ? 'Cuantas más, más opciones de ganar.' : 'Con la primera ya entras en el sorteo.'}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 rounded-xl bg-[#F5F8FE] p-3.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="text-[13px] font-semibold text-[#0B1033]">{s.empieza ? 'Tu primera papeleta' : 'Tu siguiente papeleta'}</p>
+            <p className="text-[13px] font-bold tabular-nums text-[#0b2da0]">
+              {s.empieza ? 0 : hechos}/{p.por_papeleta} pts
+            </p>
+          </div>
+          <div className="mt-2 flex gap-1">
+            {Array.from({ length: p.por_papeleta }).map((_, i) => (
+              <span key={i} className={`h-2 flex-1 rounded-full ${!s.empieza && i < hechos ? 'bg-[#0b2da0]' : 'bg-[#DCE4F4]'}`} />
+            ))}
+          </div>
+          <p className="mt-2.5 flex items-center gap-1.5 text-[12.5px] text-[#4B5563]">
+            <span className="rounded-md bg-white px-1.5 py-0.5 font-semibold text-[#0B1033] ring-1 ring-[#E3E8F3]">{p.por_papeleta} pts</span>
+            <ArrowRight size={13} className="text-[#8A94B0]" />
+            <span className="inline-flex items-center gap-1 rounded-md bg-white px-1.5 py-0.5 font-semibold text-[#0b2da0] ring-1 ring-[#E3E8F3]">
+              <Ticket size={13} strokeWidth={2.2} /> 1
+            </span>
+            <span className="ml-0.5">{s.empieza ? `desde el ${diaLargo(s.empieza)}` : `este mes`}</span>
           </p>
         </div>
-        <div className="mt-2.5 flex flex-wrap gap-2">
-          {Array.from({ length: Math.max(5, llenas) }).map((_, i) => (
-            <Ticket key={i} size={26} strokeWidth={1.6} className={i < llenas ? 'text-[#0b2da0]' : 'text-[#CBD5EA]'} fill={i < llenas ? '#DCE7FD' : 'none'} />
-          ))}
-          {s.papeletas > 10 ? <span className="self-center text-[13px] font-semibold text-[#0B1033]">+{s.papeletas - 10}</span> : null}
-        </div>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#EEF2FA]">
-          <div className="h-full rounded-full bg-[#0b2da0]" style={{ width: `${s.empieza ? 0 : pct}%` }} />
-        </div>
-        <p className="mt-2 text-[13px] text-[#374151]">
-          {s.empieza ? `Desde el ${diaLargo(s.empieza)}, cada ${p.por_papeleta} puntos son una papeleta.` : `Te ${s.para_la_siguiente === 1 ? 'falta' : 'faltan'} ${s.para_la_siguiente} ${s.para_la_siguiente === 1 ? 'punto' : 'puntos'} para la siguiente.`}
-        </p>
+        {!s.empieza && pct > 0 && s.para_la_siguiente <= 3 ? (
+          <p className="mt-3 text-[13px] font-semibold text-[#0b2da0]">
+            ¡Solo {s.para_la_siguiente === 1 ? 'te falta 1 punto' : `te faltan ${s.para_la_siguiente} puntos`}!
+          </p>
+        ) : null}
       </div>
-      <p className="mt-4 flex items-start gap-2 text-[13px] text-[#0B1033]">
-        <Check size={18} className="mt-px shrink-0 text-[#16A34A]" strokeWidth={2.4} />
-        Más papeletas, más posibilidades. No hace falta ir primero para ganar.
-      </p>
     </section>
   )
 }
