@@ -14,6 +14,12 @@
  * 2. **Después**: sus siguientes clases en una lista corta.
  * 3. **Pendiente de clases anteriores**: la grabación o lo que hay que corregir.
  * El calendario de todas las clases, con quién da cada una, va en su pestaña.
+ *
+ * 01/12/2026: «sale en grande la próxima pero no la siguiente, y si alguien
+ * tiene dos clases ya se lía». Ahora arriba van **Tus próximas clases**: las
+ * tres primeras en tarjetas iguales, una al lado de otra (día y hora, clase,
+ * tema y si está lista). La elegida (de serie, la primera) se abre debajo con
+ * todo lo de prepararla; tocar otra la cambia. El resto, en «Más adelante».
  * El administrador y el monitor ven la próxima de todas las suyas.
  */
 import Confirmados from './Confirmados'
@@ -43,6 +49,7 @@ function Hero({
   token,
   admin,
   mia,
+  primera,
   onEditar,
   onLista,
   recargar,
@@ -53,6 +60,7 @@ function Hero({
   token: string
   admin: boolean
   mia: boolean
+  primera: boolean
   onEditar: (s: SemanaEquipo) => void
   onLista: (s: SemanaEquipo) => void
   recargar: () => void
@@ -67,7 +75,7 @@ function Hero({
   return (
     <section className={`${TARJETA} overflow-hidden`}>
       <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-[#EEF1F7]">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#0b2da0]">{mia ? 'Tu próxima clase' : 'Próxima clase'}</p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#0b2da0]">{primera ? (mia ? 'Tu próxima clase' : 'Próxima clase') : 'Preparar esta clase'}</p>
         <div className="mt-2 flex flex-wrap items-start gap-x-6 gap-y-3">
           <div className="min-w-0 flex-1">
             <p className="text-[24px] sm:text-[28px] font-bold text-[#0B1033] leading-tight tracking-tight" style={POPPINS}>
@@ -149,6 +157,66 @@ function Hero({
   )
 }
 
+/** Una de «Tus próximas clases»: lo justo para verlas todas de un vistazo. */
+function TarjetaProxima({
+  a,
+  hoy,
+  elegida,
+  filtra,
+  profeDeLaClase,
+  ruta,
+  onElegir,
+}: {
+  a: ClaseConGemela
+  hoy: string
+  elegida: boolean
+  filtra: boolean
+  profeDeLaClase: string
+  ruta: (p: string) => string
+  onElegir: () => void
+}) {
+  const s = a.semana
+  const esHoy = s.fecha === hoy
+  const est = estadoDeClase(s, hoy, profeDeLaClase)
+  const listo = !est.faltan.length
+  return (
+    <li
+      className={`relative rounded-2xl border bg-white transition-colors ${
+        elegida ? 'border-[#0b2da0] ring-1 ring-[#0b2da0]' : 'border-[#E4E8F2] hover:border-[#C9D4EC]'
+      }`}
+    >
+      <button type="button" onClick={onElegir} aria-pressed={elegida} className="block w-full px-4 pt-3.5 pb-3 text-left">
+        <p className="text-[18px] font-bold leading-tight text-[#0B1033]" style={POPPINS}>
+          {mayus(esHoy ? 'hoy' : cuando(s.fecha, hoy).replace(/^el /, ''))}
+          {a.hora ? <span className="font-semibold text-[#5B6382]"> · {a.hora}</span> : null}
+        </p>
+        <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-[#3B4262] truncate">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: s.color }} />
+          <span className="truncate">{s.curso}</span>
+        </p>
+        <p className="mt-0.5 text-[14.5px] text-[#0B1033] line-clamp-1">{s.tema || 'Sin tema todavía'}</p>
+        {a.gemela ? (
+          <p className="mt-0.5 text-[12.5px] text-[#6B7393] truncate">
+            y {diaLegible(a.gemela.fecha)} en {grupoDe(a.gemela.curso)}
+          </p>
+        ) : null}
+        {!filtra || !a.mia ? <p className="mt-0.5 text-[12.5px] text-[#6B7393] truncate">{a.profe ? `La da ${a.profe}` : 'Sin profe puesto'}</p> : null}
+        <p className={`mt-2 inline-flex items-center gap-1 text-[12.5px] ${listo ? 'text-[#3B4262]' : 'text-[#8A6A2A]'}`}>
+          {listo ? <Check size={13} strokeWidth={3} className="text-[#16A34A]" /> : null}
+          {listo ? 'Lista' : `Falta ${est.faltan.join(', ')}`}
+        </p>
+      </button>
+      {esHoy ? (
+        <div className="px-4 pb-3.5">
+          <Link href={ruta(`/sala/${s.courseUuid.replace(/^course_/, '')}`)} className={`${BOTON_AZUL} w-full justify-center`}>
+            Entrar a la sala
+          </Link>
+        </div>
+      ) : null}
+    </li>
+  )
+}
+
 export default function InicioSala({
   clases,
   semanas,
@@ -177,6 +245,7 @@ export default function InicioSala({
   const [editarKey, setEditarKey] = useState('')
   const setEditar = (s: SemanaEquipo | null) => setEditarKey(s ? s.key : '')
   const [lista, setLista] = useState<SemanaEquipo | null>(null)
+  const [elegidaKey, setElegidaKey] = useState('')
 
   if (semanas === null) return <div className={`${TARJETA} px-5 py-6 text-[14px] text-[#6B7393]`}>Cargando tus clases…</div>
   if (!clases.length) return <div className={`${TARJETA} px-5 py-6 text-[14.5px] text-[#3B4262]`}>Todavía no hay clases en directo.</div>
@@ -189,8 +258,12 @@ export default function InicioSala({
   // Quien lo ve todo no ve dos veces la misma semana (una por grupo): una
   // línea con sus dos días (10/11/2026).
   const suyas: ClaseConGemela[] = filtra ? agenda.filter((a) => a.mia) : sinRepetirGemelas(agenda, semanas)
-  const [primera, ...resto] = suyas
-  const despues = resto.slice(0, 4)
+  // Las tres primeras, en tarjetas iguales; la elegida se abre debajo.
+  const proximas = suyas.slice(0, 3)
+  const despues = suyas.slice(3, 8)
+  const indiceElegida = Math.max(0, proximas.findIndex((a) => a.semana.key === elegidaKey))
+  const primera = proximas[indiceElegida]
+  const profeDe = (s: SemanaEquipo) => clases.find((c) => c.uuid === s.courseUuid)?.profe || ''
 
   // Lo que quedó por hacer de las clases ya dadas (grabación, correcciones).
   const pendientes = paraPreparar(clases, semanas, hoy).filter(
@@ -199,8 +272,37 @@ export default function InicioSala({
 
   return (
     <div className="space-y-6">
+      {proximas.length > 1 ? (
+        <section>
+          <div className="flex items-baseline justify-between gap-3 mb-2.5">
+            <h2 className="text-[17px] font-bold text-[#0B1033]" style={POPPINS}>
+              {filtra ? 'Tus próximas clases' : 'Próximas clases'}
+            </h2>
+            <button onClick={verCalendario} className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-[#0b2da0] hover:underline">
+              Calendario <ArrowRight size={14} />
+            </button>
+          </div>
+          <ul className={`grid gap-3 ${proximas.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'}`}>
+            {proximas.map((a, i) => (
+              <TarjetaProxima
+                key={a.semana.key}
+                a={a}
+                hoy={hoy}
+                elegida={i === indiceElegida}
+                filtra={filtra}
+                profeDeLaClase={profeDe(a.semana)}
+                ruta={ruta}
+                onElegir={() => setElegidaKey(a.semana.key)}
+              />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {primera ? (
         <Hero
+          key={primera.semana.key}
+          primera={indiceElegida === 0}
           item={primera}
           hoy={hoy}
           ruta={ruta}
@@ -231,16 +333,13 @@ export default function InicioSala({
         <section>
           <div className="flex items-baseline justify-between gap-3 mb-2.5">
             <h2 className="text-[17px] font-bold text-[#0B1033]" style={POPPINS}>
-              {filtra ? 'Tus siguientes clases' : 'Después'}
+              Más adelante
             </h2>
-            <button onClick={verCalendario} className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-[#0b2da0] hover:underline">
-              Calendario <ArrowRight size={14} />
-            </button>
           </div>
           <ul className={`${TARJETA} divide-y divide-[#EEF1F7]`}>
             {despues.map((a) => {
               const s = a.semana
-              const est = estadoDeClase(s, hoy, clases.find((c) => c.uuid === s.courseUuid)?.profe || '')
+              const est = estadoDeClase(s, hoy, profeDe(s))
               const listo = !est.faltan.length
               return (
                 <li key={s.key}>
