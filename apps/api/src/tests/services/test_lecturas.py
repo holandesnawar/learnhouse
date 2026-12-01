@@ -146,3 +146,18 @@ def test_el_video_solo_para_el_equipo_no_llega_al_alumno():
     # sin la marca, el alumno sigue viendo el vídeo
     normal = L.limpiar({"semana": "2026-11-16", "titulo": "X", "video": "https://youtu.be/abcDEF12345"})
     assert L.partir([normal], date(2026, 11, 17), equipo=False)["actual"]["video"]
+
+
+def test_la_portada_se_queda_al_cambiar_la_lectura_y_pide_una_foto():
+    import asyncio
+    import io
+
+    from starlette.datastructures import Headers, UploadFile
+
+    antes = {"id": "a1", "semana": "2026-11-23", "titulo": "X", "portada": {"url": "/content/f.jpg", "name": "f.jpg"}}
+    assert L.limpiar({"titulo": "Otro"}, antes)["portada"] == antes["portada"]
+
+    pdf = UploadFile(io.BytesIO(b"%PDF-1.4"), filename="hoja.pdf", headers=Headers({"content-type": "application/pdf"}))
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(L.subir_portada(1, "a1", pdf, None))
+    assert e.value.status_code == 400

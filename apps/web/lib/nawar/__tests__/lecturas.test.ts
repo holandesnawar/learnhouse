@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { parrafos, videoIncrustado, youtubeId } from '../../../services/lecturas/lecturas'
+import { parrafos, portadaDe, videoIncrustado, youtubeId } from '../../../services/lecturas/lecturas'
 
 describe('lectura semanal', () => {
   test('el id de YouTube', () => {
@@ -25,5 +25,12 @@ describe('lectura semanal', () => {
     expect(trozos.length).toBeGreaterThan(1)
     expect(trozos.every((t) => t.length <= 200)).toBe(true)
     expect(trozos.join(' ')).toBe(largo)
+  })
+  test('la portada: la foto subida, si no la de YouTube, si no nada', () => {
+    expect(portadaDe({ portada: { url: '/content/x.jpg', name: 'x.jpg' }, video: 'https://youtu.be/abcDEF12345' })).toBe('/content/x.jpg')
+    expect(portadaDe({ video: 'https://youtu.be/abcDEF12345' })).toBe('https://i.ytimg.com/vi/abcDEF12345/hqdefault.jpg')
+    expect(portadaDe({ video: 'https://youtu.be/abcDEF12345', video_equipo: true })).toBe('')
+    expect(portadaDe({ video: 'https://nos.nl/jeugdjournaal/video/123' })).toBe('')
+    expect(portadaDe({})).toBe('')
   })
 })

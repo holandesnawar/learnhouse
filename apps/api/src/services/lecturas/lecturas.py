@@ -19,6 +19,10 @@ Qué es una lectura (todo opcional menos el título y la semana):
 - `video_equipo`: el vídeo solo lo ve el equipo, que lo pone en la clase
   (vídeos con licencia que no se dejan incrustar, como los de Nieuwsbegrip).
 - `comunidad`: el enlace a la publicación de los ejercicios en la comunidad.
+- `portada`: la foto del tema ({url, name}), para el archivo de lecturas
+  (01/12/2026: «un mini banner o foto del tema de la semana, así no queda tan
+  soso el archivo»). Sin ella, la pantalla usa la miniatura del vídeo de
+  YouTube si la hay, y si no, una portada azul con un libro.
 
 Dónde se guarda: en la configuración de la escuela (org_config `lecturas`,
 una lista). Sin tabla nueva: son unas 50 al año y se leen todas a la vez.
@@ -316,6 +320,43 @@ async def subir_hoja(org_id: int, lectura_id: str, file: UploadFile, db_session:
         if l.get("id") == lectura_id:
             guardado = await upload_attachment(file, org.org_uuid)
             l["hoja"] = {"url": guardado["url"], "name": guardado["name"][:160], "size": int(guardado.get("size") or 0)}
+            await _guardar(org_id, lecturas, db_session)
+            return l
+    raise HTTPException(status_code=404, detail="Esa lectura no existe")
+
+
+_EXT_FOTO = ("jpg", "jpeg", "png", "webp", "gif")
+
+
+async def subir_portada(org_id: int, lectura_id: str, file: UploadFile, db_session: AsyncSession) -> dict:
+    """La foto del tema de la semana. Se guarda con el almacén de adjuntos (que
+    la comprueba por su contenido, no por el nombre)."""
+    from src.services.communities.attachments import upload_attachment
+
+    nombre = (file.filename or "").lower()
+    tipo = (file.content_type or "").lower()
+    if not (tipo.startswith("image/") or nombre.rsplit(".", 1)[-1] in _EXT_FOTO):
+        raise HTTPException(status_code=400, detail="La portada tiene que ser una foto (JPG, PNG o WEBP)")
+    org = (await db_session.execute(select(Organization).where(Organization.id == org_id))).scalars().first()
+    if org is None:
+        raise HTTPException(status_code=404, detail="Organization not found")
+    lecturas = await todas(org_id, db_session)
+    for l in lecturas:
+        if l.get("id") == lectura_id:
+            guardado = await upload_attachment(file, org.org_uuid)
+            if guardado.get("kind") != "image":
+                raise HTTPException(status_code=400, detail="La portada tiene que ser una foto (JPG, PNG o WEBP)")
+            l["portada"] = {"url": guardado["url"], "name": guardado["name"][:160]}
+            await _guardar(org_id, lecturas, db_session)
+            return l
+    raise HTTPException(status_code=404, detail="Esa lectura no existe")
+
+
+async def quitar_portada(org_id: int, lectura_id: str, db_session: AsyncSession) -> dict:
+    lecturas = await todas(org_id, db_session)
+    for l in lecturas:
+        if l.get("id") == lectura_id:
+            l.pop("portada", None)
             await _guardar(org_id, lecturas, db_session)
             return l
     raise HTTPException(status_code=404, detail="Esa lectura no existe")

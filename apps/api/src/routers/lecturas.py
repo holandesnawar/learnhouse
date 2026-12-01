@@ -115,6 +115,29 @@ async def api_quitar_hoja(
     return await L.quitar_hoja(org_id, lectura_id, db_session)
 
 
+@router.post("/org/{org_id}/{lectura_id}/portada", summary="Subir la foto del tema (portada).")
+async def api_portada(
+    org_id: int,
+    lectura_id: str,
+    file: UploadFile = File(...),
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _equipo(org_id, current_user, db_session)
+    return await L.subir_portada(org_id, lectura_id, file, db_session)
+
+
+@router.delete("/org/{org_id}/{lectura_id}/portada", summary="Quitar la foto del tema.")
+async def api_quitar_portada(
+    org_id: int,
+    lectura_id: str,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _equipo(org_id, current_user, db_session)
+    return await L.quitar_portada(org_id, lectura_id, db_session)
+
+
 @router.post("/{lectura_id}/resultado", summary="Apuntar lo que sacó el alumno en los ejercicios.")
 async def api_resultado(
     lectura_id: str,

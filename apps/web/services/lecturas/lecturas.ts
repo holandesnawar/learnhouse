@@ -18,6 +18,8 @@ export interface Lectura {
   titulo: string
   titulo_es?: string
   hoja?: { url: string; name: string; size: number }
+  /** La foto del tema de la semana, para el archivo (01/12/2026). */
+  portada?: { url: string; name: string }
   texto?: string
   traduccion?: string
   palabras?: Palabra[]
@@ -84,6 +86,34 @@ export async function subirHoja(orgId: number, id: string, file: File, accessTok
       body: form,
     })
   )
+}
+
+export async function subirPortada(orgId: number, id: string, file: File, accessToken: string): Promise<Lectura> {
+  const form = new FormData()
+  form.append('file', file)
+  return json(
+    await fetch(`${base()}/org/${orgId}/${id}/portada`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${accessToken}` },
+      body: form,
+    })
+  )
+}
+
+export async function quitarPortada(orgId: number, id: string, accessToken: string): Promise<Lectura> {
+  return json(await fetch(`${base()}/org/${orgId}/${id}/portada`, RequestBodyWithAuthHeader('DELETE', null, null, accessToken)))
+}
+
+/** La foto de una lectura: la subida o, si no hay, la miniatura del vídeo de
+ *  YouTube (el alumno no recibe el vídeo «solo para el equipo», así que no
+ *  sale). Vacío = la pantalla pinta una portada azul con un libro. */
+export function portadaDe(l: Pick<Lectura, 'portada' | 'video' | 'video_equipo'>, src: (u: string) => string = (u) => u): string {
+  if (l.portada?.url) return src(l.portada.url)
+  if (l.video && !l.video_equipo) {
+    const yt = youtubeId(l.video)
+    if (yt) return `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`
+  }
+  return ''
 }
 
 export async function quitarHoja(orgId: number, id: string, accessToken: string): Promise<Lectura> {
