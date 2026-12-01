@@ -23,16 +23,19 @@ import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { BookOpenText, ChatsCircle, PencilSimpleLine, SpeakerHigh } from '@phosphor-icons/react'
-import { ChevronDown, Download, ExternalLink, FileText, Loader2, Pencil, Plus, Trash2, Upload, X } from 'lucide-react'
+import { ChevronDown, Download, ExternalLink, FileText, ImageIcon, Loader2, Pencil, Plus, Trash2, Upload, X } from 'lucide-react'
 import {
   borrarLectura,
   crearLectura,
   editarLectura,
   getLecturas,
   parrafos,
+  portadaDe,
   quitarHoja,
+  quitarPortada,
   semanaTexto,
   subirHoja,
+  subirPortada,
   videoIncrustado,
   type Lectura,
   type MisLecturas,
@@ -40,6 +43,7 @@ import {
 import { mediaSrc } from '@services/messages/direct'
 import { getUriWithOrg } from '@services/config/config'
 import { confirmar } from '@lib/nawar/confirmar'
+import { prepararFoto } from '@lib/nawar/prepararFoto'
 import { aTexto, leerEjercicios } from '@lib/nawar/ejerciciosLectura'
 import { audioListo, precargarVoz, urlVoz } from '@lib/nawar/vozPrecarga'
 import { Cargando, Esqueleto, EsqueletoLineas } from '@components/Objects/Esqueleto'
@@ -323,12 +327,65 @@ export function CuerpoLectura({ l, orgId }: { l: Lectura; orgId?: number }) {
           )}
         </Seccion>
       ) : null}
+    </div>
+  )
+}
 
-      <div className="rounded-xl bg-[#F4F7FD] px-4 py-3 text-[13.5px] text-[#3B4262]">
-        <span className="font-semibold text-[#0B1033]">Esta semana en la comunidad: </span>
-        el miércoles, un mini ejercicio; el viernes, una pregunta para charlar. Contesta allí.
+// ── La portada de una lectura (01/12/2026) ───────────────────────────────
+//
+// Usuario: «un mini banner o foto del tema de la semana, así no queda tan soso
+// el archivo de lecturas», mirando cómo lo hace Nieuwsbegrip (tarjetas con
+// foto y la semana en una etiqueta). La foto se sube al crear la lectura; sin
+// ella, la miniatura del vídeo de YouTube; y sin nada, una portada azul con el
+// libro, para que ninguna tarjeta quede vacía.
+
+function Portada({ l, className = '', grande = false }: { l: Lectura; className?: string; grande?: boolean }) {
+  const [rota, setRota] = useState(false)
+  const src = portadaDe(l, mediaSrc)
+  if (src && !rota) {
+    return (
+      <div className={`relative overflow-hidden bg-[#E8EEFA] ${className}`}>
+        <img src={src} alt="" loading="lazy" onError={() => setRota(true)} className="absolute inset-0 h-full w-full object-cover" />
+      </div>
+    )
+  }
+  return (
+    <div
+      className={`relative overflow-hidden ${className}`}
+      style={{
+        backgroundColor: '#0b2da0',
+        backgroundImage:
+          'radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px), radial-gradient(circle 260px at 100% 0%, rgba(77,163,255,0.55) 0%, transparent 70%)',
+        backgroundSize: '18px 18px, auto',
+      }}
+    >
+      <div className="absolute inset-0 flex items-center justify-center">
+        <BookOpenText size={grande ? 44 : 30} weight="duotone" className="text-white/85" />
       </div>
     </div>
+  )
+}
+
+/** Una tarjeta del archivo: la foto, la semana en una etiqueta y el título. */
+function TarjetaLectura({ l, abierta, onAbrir, acciones }: { l: Lectura; abierta: boolean; onAbrir: () => void; acciones?: React.ReactNode }) {
+  return (
+    <li className={`group relative overflow-hidden rounded-xl border bg-white transition-colors ${abierta ? 'border-[#0b2da0]' : 'border-[#E4E8F2] hover:border-[#C9D4EC]'}`}>
+      <button type="button" onClick={onAbrir} aria-expanded={abierta} className="block w-full text-left">
+        <div className="relative">
+          <Portada l={l} grande className="aspect-[16/9] w-full" />
+          <span className="absolute right-2 top-2 rounded-full bg-white px-2.5 py-0.5 text-[11.5px] font-semibold text-[#0B1033]">
+            {semanaTexto(l.semana)}
+          </span>
+        </div>
+        <span className="block px-3.5 pt-2.5 pb-3">
+          <span lang="nl" style={POPPINS} className="block text-[15px] font-bold leading-snug text-[#0B1033] line-clamp-2">
+            {l.titulo}
+          </span>
+          {l.titulo_es ? <span className="mt-0.5 block text-[13px] text-[#6B7393] line-clamp-1">{l.titulo_es}</span> : null}
+        </span>
+      </button>
+      {acciones ? <span className="absolute left-2 top-2 rounded-lg bg-white/95">{acciones}</span> : null}
+    </li>
   )
 }
 
@@ -402,7 +459,11 @@ export default function LecturaSemanal() {
 
       <section className={TARJETA}>
         <div className="px-5 pt-4 pb-3 border-b border-[#EEF1F7] flex items-start gap-3">
-          <BookOpenText size={24} className="text-[#0b2da0] shrink-0 mt-0.5" />
+          {actual ? (
+            <Portada l={actual} className="hidden sm:block h-[68px] w-[120px] shrink-0 rounded-lg" />
+          ) : (
+            <BookOpenText size={24} className="text-[#0b2da0] shrink-0 mt-0.5" />
+          )}
           <div className="flex-1 min-w-0">
             <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#0b2da0]">
               Lectura de la semana{actual ? ` · ${semanaTexto(actual.semana)}` : ''}
@@ -450,39 +511,46 @@ export default function LecturaSemanal() {
       ) : null}
 
       {archivo.length ? (
-        <section className={TARJETA}>
-          <h3 className="px-5 pt-4 pb-2 text-[14.5px] font-bold text-[#0B1033]">Archivo de lecturas</h3>
-          <ul className="divide-y divide-[#EEF1F7]">
-            {archivo.map((l) => {
-              const abierto = abierta === l.id
-              return (
-                <li key={l.id}>
-                  <div className="flex items-center">
-                    <button type="button" onClick={() => setAbierta(abierto ? '' : l.id)} className="flex-1 min-w-0 flex items-center gap-3 px-5 py-3 text-left">
-                      <span className="flex-1 min-w-0">
-                        <span className="block text-[14.5px] font-medium text-[#0B1033] truncate" lang="nl">
-                          {l.titulo}
-                        </span>
-                        <span className="block text-[12.5px] text-[#8A91AD] truncate">
-                          {semanaTexto(l.semana)}
-                          {l.titulo_es ? ` · ${l.titulo_es}` : ''}
-                        </span>
-                      </span>
-                      <ChevronDown size={17} className={`text-[#8A91AD] shrink-0 ${abierto ? 'rotate-180' : ''}`} />
-                    </button>
-                    <span className="pr-3">
-                      <Acciones l={l} />
-                    </span>
-                  </div>
-                  {abierto ? (
-                    <div className="px-5 pb-5">
-                      <CuerpoLectura l={l} orgId={equipo ? org_id : undefined} />
-                    </div>
-                  ) : null}
-                </li>
-              )
-            })}
+        <section className={`${TARJETA} p-5`}>
+          <h3 className="pb-3 text-[14.5px] font-bold text-[#0B1033]">Archivo de lecturas</h3>
+          <ul className="grid grid-cols-1 gap-3 min-[460px]:grid-cols-2 lg:grid-cols-3">
+            {archivo.map((l) => (
+              <TarjetaLectura
+                key={l.id}
+                l={l}
+                abierta={abierta === l.id}
+                onAbrir={() => {
+                  const ya = abierta === l.id
+                  setAbierta(ya ? '' : l.id)
+                  if (!ya) setTimeout(() => document.getElementById('lectura-abierta')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+                }}
+                acciones={equipo ? <Acciones l={l} /> : null}
+              />
+            ))}
           </ul>
+          {(() => {
+            const l = archivo.find((x) => x.id === abierta)
+            if (!l) return null
+            return (
+              <div id="lectura-abierta" className="mt-5 scroll-mt-20 rounded-xl border border-[#E4E8F2]">
+                <div className="flex items-start gap-3 border-b border-[#EEF1F7] px-5 pt-4 pb-3">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#0b2da0]">{semanaTexto(l.semana)}</p>
+                    <h4 style={POPPINS} className="text-[18px] font-bold leading-snug text-[#0B1033]" lang="nl">
+                      {l.titulo}
+                    </h4>
+                    {l.titulo_es ? <p className="text-[14px] text-[#4A5272]">{l.titulo_es}</p> : null}
+                  </div>
+                  <button type="button" onClick={() => setAbierta('')} className="p-1.5 rounded-lg text-[#6B7393]" aria-label="Cerrar">
+                    <X size={17} />
+                  </button>
+                </div>
+                <div className="px-5 py-5">
+                  <CuerpoLectura l={l} orgId={equipo ? org_id : undefined} />
+                </div>
+              </div>
+            )
+          })()}
         </section>
       ) : null}
     </div>
@@ -525,6 +593,7 @@ function EditorLectura({
   const [ejerciciosTexto, setEjerciciosTexto] = useState(aTexto(lectura?.ejercicios))
   const leidos = leerEjercicios(ejerciciosTexto)
   const [archivo, setArchivo] = useState<File | null>(null)
+  const [foto, setFoto] = useState<File | null>(null)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
 
@@ -536,12 +605,19 @@ function EditorLectura({
       const datos = { semana, titulo, titulo_es: tituloEs, texto, traduccion, palabras, video, video_equipo: videoEquipo, comunidad, ejercicios: leidos.ejercicios }
       const hecha = lectura ? await editarLectura(orgId, lectura.id, datos, accessToken) : await crearLectura(orgId, datos, accessToken)
       if (archivo) await subirHoja(orgId, hecha.id, archivo, accessToken)
+      if (foto) await subirPortada(orgId, hecha.id, await prepararFoto(foto).catch(() => foto), accessToken)
       onHecho()
     } catch (e: any) {
       setError(String(e?.message || 'No se pudo guardar'))
     } finally {
       setGuardando(false)
     }
+  }
+
+  async function sinFoto() {
+    if (!lectura) return
+    await quitarPortada(orgId, lectura.id, accessToken).catch(() => null)
+    onHecho()
   }
 
   async function sinHoja() {
@@ -582,6 +658,24 @@ function EditorLectura({
           <Upload size={15} />
           <span className="truncate">{archivo ? archivo.name : lectura?.hoja?.url ? 'Cambiar el PDF' : 'Elegir el PDF'}</span>
           <input type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => setArchivo(e.target.files?.[0] || null)} />
+        </label>
+      </div>
+      <div className="rounded-lg border border-dashed border-[#C9D4EC] bg-[#FAFBFE] px-3 py-2.5 space-y-1.5">
+        <span className="block text-[13px] font-semibold text-[#3B4262]">La foto del tema (sale en el archivo de lecturas)</span>
+        <span className="block text-[12px] text-[#6B7393]">Mejor apaisada. Sin foto, se usa la del vídeo de YouTube si lo hay; si no, una portada azul con un libro.</span>
+        {lectura?.portada?.url && !foto ? (
+          <div className="flex items-center gap-2 text-[13px] text-[#3B4262]">
+            <img src={mediaSrc(lectura.portada.url)} alt="" className="h-9 w-16 rounded object-cover" />
+            <span className="truncate flex-1">{lectura.portada.name}</span>
+            <button type="button" onClick={sinFoto} className="text-[12.5px] font-semibold text-red-600">
+              Quitar
+            </button>
+          </div>
+        ) : null}
+        <label className="flex items-center gap-2 text-[13.5px] text-[#0b2da0] font-semibold cursor-pointer">
+          <ImageIcon size={15} />
+          <span className="truncate">{foto ? foto.name : lectura?.portada?.url ? 'Cambiar la foto' : 'Elegir la foto'}</span>
+          <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => setFoto(e.target.files?.[0] || null)} />
         </label>
       </div>
       <label className="block">
@@ -657,7 +751,7 @@ export function LecturaEnInicio({ orgslug }: { orgslug: string }) {
       href={`${getUriWithOrg(orgslug, '/recursos')}#lectura`}
       className={`${TARJETA} flex items-center gap-3 px-4 py-3.5 hover:border-[#C9D4EC]`}
     >
-      <BookOpenText size={26} className="text-[#0b2da0] shrink-0" />
+      <Portada l={l} className="h-[52px] w-[80px] shrink-0 rounded-lg" />
       <span className="flex-1 min-w-0">
         <span className="block text-[12px] font-semibold uppercase tracking-[0.08em] text-[#0b2da0]">Lectura de la semana</span>
         <span className="block text-[14.5px] font-semibold text-[#0B1033] truncate" lang="nl">
