@@ -307,7 +307,7 @@ async def crear_doc(org_id: int, datos: dict, autor, db_session: AsyncSession) -
         org_id=org_id,
         titulo=titulo,
         seccion=str(datos.get("seccion") or "").strip()[:80],
-        texto=str(datos.get("texto") or "")[:40000],
+        texto=str(datos.get("texto") or "")[:300000],
         orden=(max((e["orden"] for e in existentes), default=0) + 1),
         creado_por=nombre_de(autor),
         actualizado_por=nombre_de(autor),
@@ -330,7 +330,7 @@ async def cambiar_doc(org_id: int, doc_id: int, datos: dict, autor, db_session: 
     if "seccion" in datos:
         d.seccion = str(datos.get("seccion") or "").strip()[:80]
     if "texto" in datos:
-        d.texto = str(datos.get("texto") or "")[:40000]
+        d.texto = str(datos.get("texto") or "")[:300000]
     if "orden" in datos:
         try:
             d.orden = float(datos.get("orden"))

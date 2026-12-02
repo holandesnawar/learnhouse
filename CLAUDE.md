@@ -9348,3 +9348,48 @@ tiene que enseñar ejecuciones nuevas. Si vuelve a pasar, lo mismo: cambiar el
   para otra papeleta» (`recordar_papeletas`, en la vuelta de 5 min; una vez al
   mes, marca `vuelta-papeleta:<mes>` con user_id 0). Se enciende en esa pantalla.
 - Tests en `test_avisos_movil.py`.
+
+## Campañas: el cierre de cada campaña (02/12/2026)
+Usuario, al acabar Black Friday: «para cerrar esta campaña… qué se gastó,
+dónde apunto esto… hubo gastos extra que no apunté… agrupar en gasto de
+campaña: qué tipo, dónde se fue el dinero, qué quedó en caja, cuánto se ganó,
+quién se quedó fuera, quién no terminó los pasos… KPIs en serio».
+- **Panel → Dinero → Campañas** (`?tab=campanas`, solo administradores;
+  `Panel/CampanasPanel.tsx`, `services/stats/campanas.ts`). Servidor:
+  `services/stats/campanas_cierre.py` (cabecera: leerla), rutas
+  `/api/v1/stats/org/{id}/campanas` (GET/POST), `…/{cid}` (PUT/DELETE) y
+  `…/{cid}/cierre` (GET). Tabla nueva **`campana`** (nombre, tipo, utm, inicio,
+  fin, ventas_hasta, objetivo, conclusiones, cerrada_at). Test
+  `test_campanas_cierre.py`.
+- **Lo gastado se apunta en la campaña** («+ Apuntar un gasto»): es un gasto
+  normal con la columna nueva **`school_expense.campana_id`** (en
+  `_ADDED_COLUMNS`), así sale también en Gastos y Facturas. Categorías nuevas
+  en Gastos: «Contenido y creadores (UGC, vídeo, diseño)» y «Comisiones». Lo de
+  Panel → Anuncios con el mismo utm cuenta solo; la **comisión del closer se
+  CALCULA** de cada venta (como en Clientes): no apuntarla a mano. Borrar una
+  campaña deja sus gastos en Gastos, sin campaña.
+- **Quién es de la campaña**: quien pasó por un enlace con su utm (cualquier
+  vez; `personas_de` da ahora `campanas` y `reservo_inicio`) y, en Black
+  Friday, quien pasó por sus páginas o compró el ebook (`bf`). Ventas: las de
+  esa gente cobradas entre el primer día y «ventas hasta» (de serie, fin + 14).
+- Enseña: dinero (vendido, cobrado, gastos, resultado, en caja hoy, por
+  cobrar, por pagar), «Para cerrarla bien» (qué falta), KPIs (coste por
+  persona, ebook, reserva, llamada hecha y venta; retorno y ROAS; ticket;
+  % ebook, reserva, asistencia y cierre; días hasta comprar), embudo, «Dónde
+  se quedó cada uno» (UNA etapa por persona, `donde_se_quedo`, con la gente y
+  su ficha), por qué no encajan, de dónde vino, día a día, las ventas y las
+  conclusiones escritas. «Crear «Black Friday 2026»» sale si no existe
+  (29/10–30/11, ventas hasta el 14/12).
+- ⚠️ Meta Ads NO está conectado (Windsor solo tiene Instagram orgánico): el
+  gasto en anuncios hay que teclearlo.
+
+## Procesos con el editor de verdad (02/12/2026)
+«Procesos parece un juego con 3 líneas, tiene que ser profesional». Se
+escriben con el editor de la escuela (Tiptap, `EditorDescripcion` de los
+Tableros, ahora con `placeholder` y `clase`): títulos, pasos numerados (en
+círculos), listas, citas (salen como «ojo con esto» en ámbar apagado),
+tablas y enlaces. Se guarda el JSON del editor en `equipo_documento.texto`
+(tope 300.000 letras). Lo escrito antes con `## ` / `- ` se sigue leyendo y
+se pasa al editor solo al abrirlo (`lib/nawar/textoProceso.ts`, con test);
+se guarda como JSON la primera vez que se cambia. Estilos `.proceso-texto` en
+`globals.css`.

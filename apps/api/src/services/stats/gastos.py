@@ -25,6 +25,9 @@ CATEGORIAS = {
     "profes": "Profes",
     "herramientas": "Software y herramientas",
     "servicios": "Gestoría y servicios",
+    # 02/12/2026, para las campañas.
+    "contenido": "Contenido y creadores (UGC, vídeo, diseño)",
+    "comisiones": "Comisiones (closers, setters, cobros)",
     "otros": "Otros",
 }
 
@@ -207,6 +210,7 @@ async def panel_gastos(org_id: int, db_session: AsyncSession) -> dict:
             "tiene_archivo": bool(g.archivo),
             "archivo_nombre": g.archivo_nombre or "",
             "fijo_id": g.fijo_id or 0,
+            "campana_id": getattr(g, "campana_id", 0) or 0,
         }
         for g in filas
     ] + [
@@ -298,6 +302,7 @@ async def guardar_gasto(
     proveedor: str = "",
     numero: str = "",
     fijo_id: int = 0,
+    campana_id: Optional[int] = None,
 ) -> Optional[SchoolExpense]:
     if gasto_id is not None:
         g = (
@@ -317,6 +322,8 @@ async def guardar_gasto(
     g.proveedor = (proveedor or "").strip()[:200]
     g.numero = (numero or "").strip()[:80]
     g.fijo_id = int(fijo_id or 0)
+    if campana_id is not None:
+        g.campana_id = max(0, int(campana_id or 0))
     db_session.add(g)
     await db_session.commit()
     await db_session.refresh(g)

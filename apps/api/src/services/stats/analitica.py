@@ -542,6 +542,8 @@ def personas_de(
                 **donde,
                 "primera_pagina": next((p for p in pasos if p and p != "enlace-pago"), ""),
                 "reservo": reservo,
+                # Cuándo es (o fue) su última llamada de Calendly.
+                "reservo_inicio": max((c.get("inicio") or "" for c in suyas), default=""),
                 "vino": vino,
                 "no_vino": no_vino,
                 "pago": pago_ok,
@@ -551,6 +553,9 @@ def personas_de(
                 "etapa": f.get("etapa") or "",
                 "pais": pais_del_telefono(f.get("telefono") or ""),
                 "bf": any(_es_bf(t) or campana_de(t.get("utm_campaign") or "") == BLACK_FRIDAY for t in toques),
+                # Todas las campañas por las que ha pasado (para el cierre de
+                # cada campaña, `campanas_cierre.py`), no solo la del mérito.
+                "campanas": sorted({c for c in (campana_de(t.get("utm_campaign") or "") for t in toques) if c}),
             }
         )
     return salida

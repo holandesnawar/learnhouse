@@ -15,6 +15,13 @@ import { confirmar } from '@/lib/nawar/confirmar'
 import { bloquesDeTexto, trozosNegrita } from '@/lib/nawar/salaProfes'
 import { borrarDoc, cambiarDoc, crearDoc, marcarLeido, plantillaManual, type DocManual, type Miembro } from '@services/equipo/equipo'
 import { POPPINS } from './estilo'
+import dynamic from 'next/dynamic'
+import { esJson, paraElEditor, textoPlano } from '@/lib/nawar/textoProceso'
+
+// El editor de la escuela (Tiptap), el mismo de los Tableros (02/12/2026:
+// «Procesos parece un juego con 3 líneas, tiene que ser profesional»).
+const EditorTexto = dynamic(() => import('@components/Pages/Produccion/EditorDescripcion'), { ssr: false })
+const CLASE_PROCESO = 'proceso-texto text-[15px] leading-[1.7] text-[#1F2440]'
 
 /** Los enlaces pegados en el texto (Google Docs, Loom…) se pueden pulsar (09/11/2026). */
 function ConEnlaces({ t }: { t: string }) {
@@ -51,6 +58,9 @@ function Linea({ texto }: { texto: string }) {
 }
 
 export function TextoManual({ texto }: { texto: string }) {
+  // Lo escrito con el editor se pinta con el mismo editor, sin poder tocarlo:
+  // así se ve igual que al escribirlo (tablas, citas, enlaces…).
+  if (esJson(texto)) return <EditorTexto id={texto} inicial={texto} onCambio={() => {}} soloLeer clase={CLASE_PROCESO} />
   return (
     <div className="text-[14.5px] text-[#1F2440] leading-relaxed">
       {bloquesDeTexto(texto).map((b, i) => {
@@ -202,20 +212,18 @@ function Editor({
         <label className={etiqueta}>Para qué sirve, en una línea</label>
         <input className={campo} value={resumen} onChange={(e) => setResumen(e.target.value)} maxLength={300} placeholder="Qué consigue este proceso y cuándo se usa" />
       </div>
-      <div className="grid lg:grid-cols-2 gap-3">
-        <div>
-          <label className={etiqueta}>Los pasos</label>
-          <textarea className={`${campo} min-h-[320px] font-mono text-[13px]`} value={texto} onChange={(e) => setTexto(e.target.value)} />
-          <p className="mt-1.5 text-[12px] text-[#6B7393]">
-            <code>## </code> título · <code>### </code> subtítulo · <code>- </code> punto · <code>1. </code> paso · <code>**así**</code> en negrita · los enlaces (Google Docs, Loom…) se pueden pulsar
-          </p>
+      <div>
+        <label className={etiqueta}>El proceso</label>
+        <div className="rounded-xl border border-[#DDE3EF] bg-white px-4 pb-2 focus-within:border-[#0b2da0]">
+          <EditorTexto
+            id={doc.id ?? 'nuevo'}
+            inicial={paraElEditor(doc.texto || '')}
+            onCambio={setTexto}
+            clase={`${CLASE_PROCESO} min-h-[360px]`}
+            placeholder="Escribe los pasos. Usa «Título» para cada parte, la lista numerada para los pasos y la cita para los «ojo con esto»."
+          />
         </div>
-        <div className="hidden lg:block">
-          <p className={etiqueta}>Así se verá</p>
-          <div className="rounded-lg border border-[#EEF1F7] bg-[#FAFBFE] p-4 min-h-[320px]">
-            <TextoManual texto={texto} />
-          </div>
-        </div>
+        <p className="mt-1.5 text-[12px] text-[#6B7393]">Títulos, listas, pasos numerados, citas, tablas y enlaces (Google Docs, Loom…). Se guarda al pulsar «Guardar».</p>
       </div>
       <div className="rounded-xl border border-[#EEF1F7] p-4 space-y-3">
         <div>
@@ -380,7 +388,7 @@ export default function ManualEquipo({
   const filtrados = useMemo(() => {
     const t = buscar.trim().toLowerCase()
     if (!t) return manual
-    return manual.filter((d) => `${d.titulo} ${d.seccion} ${d.resumen || ''} ${d.texto}`.toLowerCase().includes(t))
+    return manual.filter((d) => `${d.titulo} ${d.seccion} ${d.resumen || ''} ${textoPlano(d.texto)}`.toLowerCase().includes(t))
   }, [manual, buscar])
   const grupos = useMemo(() => {
     const g: { seccion: string; docs: DocManual[] }[] = []

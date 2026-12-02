@@ -132,12 +132,18 @@ export default function EditorDescripcion({
   inicial,
   onCambio,
   soloLeer,
+  placeholder,
+  clase,
 }: {
   /** Cambia al abrir otra tarjeta: el editor empieza de nuevo. */
-  id: number
+  id: number | string
   inicial: string
   onCambio: (json: string) => void
   soloLeer?: boolean
+  /** Procesos (02/12/2026) usan el mismo editor con su propio texto de ayuda. */
+  placeholder?: string
+  /** Clases del texto (de serie, las de la descripción de una tarjeta). */
+  clase?: string
 }) {
   const cambio = useRef(onCambio)
   cambio.current = onCambio
@@ -152,10 +158,10 @@ export default function EditorDescripcion({
         TableRow,
         TableHeader,
         TableCell,
-        Placeholder.configure({ placeholder: 'Escribe aquí: de qué va, los objetivos, dónde están los entregables…' }),
+        Placeholder.configure({ placeholder: placeholder || 'Escribe aquí: de qué va, los objetivos, dónde están los entregables…' }),
       ],
       content: contenidoInicial(inicial),
-      editorProps: { attributes: { class: 'prod-descripcion outline-none min-h-[180px] py-3 text-[15px] leading-relaxed text-[#1A2040]' } },
+      editorProps: { attributes: { class: `prod-descripcion outline-none ${soloLeer ? '' : 'min-h-[180px] py-3'} ${clase || 'text-[15px] leading-relaxed text-[#1A2040]'}` } },
       onUpdate: ({ editor: e }) => cambio.current(JSON.stringify(e.getJSON())),
     },
     [id]
@@ -164,7 +170,7 @@ export default function EditorDescripcion({
     editor?.setEditable(!soloLeer)
   }, [editor, soloLeer])
 
-  if (!editor) return <div className="min-h-[220px] rounded-lg bg-[#F6F8FC] animate-pulse" />
+  if (!editor) return <div className={`${soloLeer ? 'min-h-[80px]' : 'min-h-[220px]'} rounded-lg bg-[#F6F8FC] animate-pulse`} />
   return (
     <div>
       {!soloLeer ? <Barra editor={editor} /> : null}

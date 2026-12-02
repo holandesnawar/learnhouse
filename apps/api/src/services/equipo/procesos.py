@@ -265,7 +265,7 @@ async def guardar(org_id: int, doc_id: int | None, datos: dict, autor, db_sessio
     if "resumen" in datos:
         d.resumen = str(datos.get("resumen") or "").strip()[:300]
     if "texto" in datos:
-        texto = str(datos.get("texto") or "")[:40000]
+        texto = str(datos.get("texto") or "")[:300000]
         if texto != (d.texto or ""):
             cambio = True
         d.texto = texto
