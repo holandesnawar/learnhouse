@@ -567,3 +567,44 @@ def test_si_hay_llamadas_antes_no_culpa_al_aviso_minimo():
     texto = " ".join(R.explicar_horas("2026-11-07", [horario], ocupado, ["2026-11-07T15:00:00Z"], ahora))
     assert "13:00–20:00" in texto and "solo para ese día" in texto
     assert "aviso mínimo" not in texto
+
+
+def test_solo_el_evento_gestionado():
+    """02/12/2026: «quiero que el gestionado sea el único y se vaya el de por
+    turnos». Cada closer tiene su copia del evento gestionado (mismo nombre).
+    La escuela agenda solo en ellas, sin «Por turnos», y cuentan las dos."""
+    gest = {"name": "Llamada de Consultoría HN", "slug": "llamada-de-consultoria-hn", "active": True,
+            "admin_managed": True, "duration": 45, "locations": [{"kind": "google_conference"}]}
+    g_diego = {**gest, "uri": "https://api.calendly.com/event_types/GD",
+               "profile": {"type": "User", "owner": "https://api.calendly.com/users/H"}}
+    g_belen = {**gest, "uri": "https://api.calendly.com/event_types/GB",
+               "profile": {"type": "User", "owner": "https://api.calendly.com/users/B"}}
+    otra = {"uri": "https://api.calendly.com/event_types/X", "slug": "otra", "name": "Otra reunión", "active": True,
+            "profile": {"type": "User", "owner": "https://api.calendly.com/users/B"}}
+
+    # Sin el por turnos: la base es un gestionado, sin copia «(equipo)», y
+    # salen LOS DOS closers (antes el de la base desaparecía) con su gestionado
+    # antes que el clon o la copia de Diego.
+    tipos = [otra, DE_DIEGO, g_diego, g_belen]
+    base = R.evento_elegido(tipos)
+    assert R.es_gestionado(base)
+    eventos = {e["email"]: e["uri"] for e in R.eventos_de_closers(tipos, MIEMBROS)}
+    assert eventos == {"h@nawar.es": g_diego["uri"], "belen@nawar.es": g_belen["uri"]}
+    assert {g_diego["uri"], g_belen["uri"]} <= R.tipos_de_llamada(tipos)
+    assert otra["uri"] not in R.tipos_de_llamada(tipos)
+
+    marcados = [
+        {"uri": g_diego["uri"], "tipo": g_diego, "closer_id": 4, "closer": "Diego Ruiz", "ubicaciones": []},
+        {"uri": g_belen["uri"], "tipo": g_belen, "closer_id": 5, "closer": "Belén Soto", "ubicaciones": []},
+    ]
+    r = R.opciones_para(base, marcados, 0, 1, True)
+    assert [o["closer_id"] for o in r["opciones"]] == [4, 5]
+    assert r["propuesta"] == g_diego["uri"]
+    # A quien ya lleva a la persona se le propone el suyo.
+    assert R.opciones_para(base, marcados, 5, 1, True)["propuesta"] == g_belen["uri"]
+
+    # Con el por turnos todavía vivo (para la web): la escuela tampoco lo ofrece.
+    r2 = R.opciones_para(R.evento_elegido([TURNOS, *tipos]), marcados, 0, 1, True)
+    assert "turnos" not in [o["id"] for o in r2["opciones"]]
+    # Sin gestionados, como antes: «Por turnos» primero.
+    assert R.opciones_para(TURNOS, [], 0, 1, True)["opciones"][0]["id"] == "turnos"
