@@ -190,6 +190,7 @@ def cierre(
     resultados: dict[str, list[str]],
     ahora: datetime,
     precio_ebook_cents: int = 100,
+    todas: bool = False,
 ) -> dict:
     """Todo el cierre de una campaña. Función pura.
 
@@ -202,6 +203,10 @@ def cierre(
     anuncios: lo de Panel → Anuncios con su utm [{nombre, gasto_cents}].
     comisiones: {email: {cents, pagada, pct, closer}} de cada venta.
     resultados: {email: [«¿Qué pasó?»…]}.
+    todas: contar también las ventas de esas fechas de gente que NO pasó por
+      la campaña (03/12/2026: «solo hay 6 ventas, no puede ser»: en Black
+      Friday los closers vendieron con sus condiciones a leads de antes, que
+      no habían pisado sus páginas). Sin esto, salen aparte en `otras_ventas`.
     """
     utm = campana.get("utm") or ""
     desde = campana.get("inicio") or ""
@@ -215,8 +220,18 @@ def cierre(
             ventas_por.setdefault(v.get("email") or "", []).append({**v, "dia": d})
 
     gente: list[dict] = []
-    for p in personas:
-        if not es_de(p, utm):
+    por_persona = {(p.get("email") or ""): p for p in personas}
+    de_la_campana = {e for e, p in por_persona.items() if e and es_de(p, utm)}
+    # Ventas de esas fechas de gente que no pasó por la campaña.
+    otras_emails = [e for e in ventas_por if e and e not in de_la_campana]
+    elegidas = list(personas)
+    if todas:
+        for e in otras_emails:
+            if e not in por_persona:
+                elegidas.append({"email": e, "nombre": "", "fuente": "Sin rastro en la escuela", "canal": "", "dia": ventas_por[e][0]["dia"]})
+    for p in elegidas:
+        email0 = p.get("email") or ""
+        if not (email0 in de_la_campana or (todas and email0 in otras_emails)):
             continue
         email = p.get("email") or ""
         f = fichas.get(email) or {}
@@ -244,6 +259,7 @@ def cierre(
                 "ventas": suyas,
                 "resultados": resultados.get(email) or [],
                 "entro_at": p.get("entro") or "",
+                "por_campana": email in de_la_campana,
             }
         )
 
@@ -466,6 +482,30 @@ def cierre(
     except ValueError:
         serie = []
 
+    # Las ventas de esas fechas que no son de gente de la campaña: siempre se
+    # enseñan (para que se vea POR QUÉ no cuentan), cuenten o no.
+    otras_ventas = []
+    for e in otras_emails:
+        vs = ventas_por[e]
+        p = por_persona.get(e) or {}
+        f = fichas.get(e) or {}
+        otras_ventas.append(
+            {
+                "email": e,
+                "nombre": p.get("nombre") or f.get("nombre") or (vs[0].get("nombre") or ""),
+                "fuente": p.get("fuente") or ("Sin rastro en la escuela" if not p else "Sin dato"),
+                "entro": p.get("dia") or "",
+                "dia": vs[0]["dia"],
+                "vendido_cents": sum(int(v.get("vendido_cents") or 0) for v in vs),
+                "cobrado_cents": sum(int(v.get("cobrado_cents") or 0) for v in vs),
+                "plazos": bool(vs[0].get("plazos")),
+                "closer": (comisiones.get(e) or {}).get("closer") or "",
+                "contada": todas,
+            }
+        )
+    otras_ventas.sort(key=lambda x: x["dia"])
+    tot_otras = totales([v for e in otras_emails for v in ventas_por[e]])
+
     ventas_lista = [
         {
             "email": g["email"],
@@ -478,6 +518,7 @@ def cierre(
             "closer": (comisiones.get(g["email"]) or {}).get("closer") or "",
             "comision_cents": int((comisiones.get(g["email"]) or {}).get("cents") or 0),
             "ebook": g["pasos"]["ebook"],
+            "por_campana": g["por_campana"],
         }
         for g in sorted(compradores, key=lambda g: g["ventas"][0]["dia"])
     ]
@@ -495,6 +536,9 @@ def cierre(
         "fuentes": fuentes,
         "serie": serie,
         "ventas": ventas_lista,
+        "todas": todas,
+        "otras_ventas": otras_ventas,
+        "otras_totales": {"ventas": len(otras_emails), "vendido_cents": tot_otras["vendido_cents"], "cobrado_cents": tot_otras["cobrado_cents"]},
     }
 
 
@@ -619,7 +663,7 @@ def sugerida_black_friday() -> dict:
     }
 
 
-async def cierre_de(org_id: int, campana_id: int, db_session) -> dict:
+async def cierre_de(org_id: int, campana_id: int, db_session, todas: bool = False) -> dict:
     from sqlmodel import select
 
     from src.db.campana import Campana
@@ -702,7 +746,7 @@ async def cierre_de(org_id: int, campana_id: int, db_session) -> dict:
 
     precio = 100  # el ebook guarda lo que cobró Stripe; esto solo si faltara
 
-    datos = cierre(campana, personas, {f["email"]: f for f in fichas}, ventas, gastos, anuncios, comisiones, resultados, datetime.now(timezone.utc), precio)
+    datos = cierre(campana, personas, {f["email"]: f for f in fichas}, ventas, gastos, anuncios, comisiones, resultados, datetime.now(timezone.utc), precio, todas)
     datos["campana"] = campana
     datos["calendly"] = bool(citas)
     return datos

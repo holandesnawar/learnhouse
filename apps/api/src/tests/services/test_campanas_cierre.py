@@ -90,3 +90,27 @@ def test_llamada_pasada_sin_apuntar():
     personas = [persona("a@x.com", reservo="2026-11-06T12:00:00+00:00", reservo_inicio="2026-11-10T18:00:00+00:00")]
     r = cierre(BF, personas, {"a@x.com": {"eventos": []}}, [], [], [], {}, {}, AHORA)
     assert r["grupos"][0]["clave"] == "sin-apuntar"
+
+
+def test_otras_ventas_de_esas_fechas():
+    """«Solo hay 6 ventas, no puede ser» (03/12/2026): las ventas de las
+    fechas de gente que no pasó por Black Friday salen aparte y, con
+    `todas`, cuentan en el cierre. También quien no tiene rastro."""
+    personas = [persona("bf@x.com"), persona("antes@x.com", bf=False, fuente="Meta · anuncios", dia="2026-10-10")]
+    ventas = [
+        {"email": "bf@x.com", "fecha": "2026-11-10", "paid_at": "2026-11-10", "vendido_cents": 59700, "cobrado_cents": 59700, "por_cobrar_cents": 0, "perdido_cents": 0, "plazos": None},
+        {"email": "antes@x.com", "fecha": "2026-11-20", "paid_at": "2026-11-20", "vendido_cents": 69000, "cobrado_cents": 23000, "por_cobrar_cents": 46000, "perdido_cents": 0, "plazos": {"total_cents": 69000}},
+        {"email": "mano@x.com", "nombre": "Ana Mano", "fecha": "2026-11-25", "paid_at": "2026-11-25", "vendido_cents": 43500, "cobrado_cents": 43500, "por_cobrar_cents": 0, "perdido_cents": 0, "plazos": None},
+        {"email": "viejo@x.com", "fecha": "2026-10-01", "paid_at": "2026-10-01", "vendido_cents": 43500, "cobrado_cents": 43500, "por_cobrar_cents": 0, "perdido_cents": 0, "plazos": None},
+    ]
+    fichas = {"bf@x.com": {"eventos": []}, "antes@x.com": {"eventos": []}}
+    r = cierre(BF, personas, fichas, ventas, [], [], {}, {}, AHORA)
+    assert r["dinero"]["formacion"]["ventas"] == 1
+    assert r["otras_totales"]["ventas"] == 2  # la de octubre no es de esas fechas
+    assert {o["email"] for o in r["otras_ventas"]} == {"antes@x.com", "mano@x.com"}
+    assert next(o for o in r["otras_ventas"] if o["email"] == "mano@x.com")["fuente"] == "Sin rastro en la escuela"
+
+    t = cierre(BF, personas, fichas, ventas, [], [], {}, {}, AHORA, todas=True)
+    assert t["todas"] and t["dinero"]["formacion"]["ventas"] == 3
+    assert t["dinero"]["formacion"]["vendido_cents"] == 59700 + 69000 + 43500
+    assert {v["email"]: v["por_campana"] for v in t["ventas"]} == {"bf@x.com": True, "antes@x.com": False, "mano@x.com": False}

@@ -9382,6 +9382,14 @@ quién se quedó fuera, quién no terminó los pasos… KPIs en serio».
   (29/10–30/11, ventas hasta el 14/12).
 - ⚠️ Meta Ads NO está conectado (Windsor solo tiene Instagram orgánico): el
   gasto en anuncios hay que teclearlo.
+- **«Solo hay 6 ventas, no puede ser» (03/12/2026)**: el cierre solo contaba
+  las ventas de quien pisó las páginas o enlaces de la campaña. En Black
+  Friday los closers vendieron con sus condiciones a leads de antes, que no
+  pasaron por ellas. Ahora el cierre trae siempre `otras_ventas` (las de esas
+  fechas de los demás, con de dónde venían; también las «sin rastro en la
+  escuela») y un botón «Contarlas también» (`?todas=true`, se recuerda por
+  campaña en el navegador, `nawar.campana.todas.<id>`): entonces cuentan en el
+  dinero, los KPIs y las comisiones. Test `test_otras_ventas_de_esas_fechas`.
 
 ## Procesos con el editor de verdad (02/12/2026)
 «Procesos parece un juego con 3 líneas, tiene que ser profesional». Se
