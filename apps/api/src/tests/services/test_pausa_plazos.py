@@ -106,10 +106,10 @@ async def _entra(db, user, course) -> bool:
 
 
 def test_la_regla_nace_apagada_y_con_7_dias():
-    assert PA.limpiar_regla(None) == {"activa": False, "dias": 7}
-    assert PA.limpiar_regla({"activa": "si"}) == {"activa": False, "dias": 7}  # solo True la enciende
-    assert PA.limpiar_regla({"activa": True, "dias": 1})["dias"] == 3
-    assert PA.limpiar_regla({"activa": True, "dias": 99})["dias"] == 30
+    assert PA.limpiar_regla(None) == {"activa": False, "dias": 7, "recordatorios": True}
+    assert PA.limpiar_regla({"activa": "si"}) == {"activa": False, "dias": 7, "recordatorios": True}  # solo True la enciende
+    assert PA.limpiar_regla({"activa": True, "dias": 1, "recordatorios": True})["dias"] == 3
+    assert PA.limpiar_regla({"activa": True, "dias": 99, "recordatorios": True})["dias"] == 30
 
 
 def test_un_reintento_no_reinicia_la_cuenta_de_dias():
@@ -123,7 +123,7 @@ def test_un_reintento_no_reinicia_la_cuenta_de_dias():
 
 def test_se_pausa_a_los_n_dias_y_no_antes():
     imp = PA.con_impago("{}", "in_2", "2026-11-01T08:00:00+00:00", 14500, "u")
-    on = {"activa": True, "dias": 7}
+    on = {"activa": True, "dias": 7, "recordatorios": True}
     antes = PA.pausa_del_plan(regla=on, estado="fallido", impago=imp, sin_pausa=False, hoy="2026-11-07")
     assert antes["debe"] and antes["pausa_el"] == "2026-11-08" and not antes["en_pausa"]
     assert PA.pausa_del_plan(regla=on, estado="fallido", impago=imp, sin_pausa=False, hoy="2026-11-08")["en_pausa"]
@@ -313,11 +313,11 @@ async def test_encenderla_y_los_dias_solo_entre_3_y_30(db, org, regular_user, co
     falso.facturas = [{"id": "in_2", "status": "open", "attempt_count": 3, "amount_due": 14500, "created": _hace(20),
                        "status_transitions": {"finalized_at": _hace(20)}, "hosted_invoice_url": "https://p"}]
     with _Varios(_con_stripe(falso)):
-        assert await PA.guardar_regla(org.id, {"activa": True, "dias": 99}, db) == {"activa": True, "dias": 30}
+        assert await PA.guardar_regla(org.id, {"activa": True, "dias": 99, "recordatorios": True}, db) == {"activa": True, "dias": 30, "recordatorios": True}
         assert await _entra(db, regular_user, course)  # 20 días < 30
-        assert await PA.guardar_regla(org.id, {"dias": 7}, db) == {"activa": True, "dias": 7}
+        assert await PA.guardar_regla(org.id, {"dias": 7}, db) == {"activa": True, "dias": 7, "recordatorios": True}
         assert not await _entra(db, regular_user, course)
-        assert await PA.guardar_regla(org.id, {"activa": False}, db) == {"activa": False, "dias": 7}
+        assert await PA.guardar_regla(org.id, {"activa": False}, db) == {"activa": False, "dias": 7, "recordatorios": True}
     assert await _entra(db, regular_user, course)
     fila = (await db.execute(select(OrganizationConfig))).scalars().one()
     assert fila.config["otra_cosa"] == 1  # no pisa el resto de la configuración

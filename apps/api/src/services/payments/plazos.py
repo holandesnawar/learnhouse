@@ -380,6 +380,15 @@ async def plan_de(email: str, db_session: AsyncSession) -> Optional[dict]:
     return salida
 
 
+def _recordatorios(p: PlanPagos) -> list[int]:
+    try:
+        from src.services.payments.avisos_cobro import avisos_de
+
+        return avisos_de(p)
+    except Exception:  # noqa: BLE001
+        return []
+
+
 async def listar_planes(db_session: AsyncSession) -> dict:
     """Para Estadísticas → Pagos a plazos (20/10/2026: "en qué punto están del
     pago… quién tiene un pago aplazado"): todos los planes, los vivos primero
@@ -413,6 +422,9 @@ async def listar_planes(db_session: AsyncSession) -> dict:
                 # pago. Sin él, la tarea diaria lo vuelve a intentar y, si llega
                 # al último pago sin él, corta la suscripción (`_red_de_seguridad`).
                 "calendario": bool(p.stripe_schedule_id),
+                # Los recordatorios de pago que ya le han llegado de la cuota
+                # que debe (avisos_cobro.py): [2] = el del día 3, [2, 3] = los dos.
+                "recordatorios": _recordatorios(p),
                 "fuera_de_metricas": email in fuera,
             }
         )

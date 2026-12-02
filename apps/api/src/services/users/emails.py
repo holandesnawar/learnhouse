@@ -1396,6 +1396,85 @@ def send_plazo_fallido_alumno_email(
     )
 
 
+def send_recordatorio_cobro_email(
+    email: EmailStr,
+    datos: dict,
+    preview: bool = False,
+):
+    """AL ALUMNO: recordatorio de una cuota del plan a plazos que sigue sin
+    pagar (03/12/2026, services/payments/avisos_cobro.py). Dos tonos:
+    `paso` 2 (a los 3 días, cercano) y `paso` 3 (a los 7 días, último aviso,
+    más firme). Con `pausa_el` (la regla de los plazos sin pagar encendida)
+    dice el día en que su acceso queda en pausa."""
+    from datetime import date as _date
+
+    paso = int(datos.get("paso") or 2)
+    nombre = html.escape((datos.get("nombre") or "").split(" ")[0] or "")
+    numero = int(datos.get("numero") or 0)
+    cuotas = int(datos.get("cuotas") or 0)
+    importe = f"{int(datos.get('importe_cents') or 0) / 100:.2f}".replace(".", ",").replace(",00", "")
+    pagar_url = html.escape(datos.get("pagar_url") or "", quote=True)
+    cual = f"el pago {numero} de {cuotas}" if numero and cuotas else "un pago"
+    pausa_el = ""
+    try:
+        if datos.get("pausa_el"):
+            d = _date.fromisoformat(str(datos["pausa_el"])[:10])
+            dias = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+            meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+            pausa_el = f"{dias[d.weekday()]} {d.day} de {meses[d.month - 1]}"
+    except (TypeError, ValueError):
+        pausa_el = ""
+    saludo = f'<p style="{STYLES["p"]}">Hola{(" " + nombre) if nombre else ""},</p>'
+    boton = (
+        f'<a href="{pagar_url}" class="brand-btn" style="{STYLES["button"]}">Pagar ahora</a>'
+        if pagar_url
+        else ""
+    )
+    sin_boton = (
+        ""
+        if pagar_url
+        else f'<p style="{STYLES["p"]}">Contesta a este correo o escríbenos en Mensajes y te pasamos el enlace para pagarlo.</p>'
+    )
+
+    if paso >= 3:
+        titulo = "Último aviso sobre tu pago"
+        asunto = f"Último aviso: {cual} sigue sin pagar"
+        consecuencia = (
+            f"Si el pago no entra, el {html.escape(pausa_el)} tu acceso a la formación y a las clases en directo quedará en pausa hasta que se ponga al día."
+            if pausa_el
+            else "Si el pago no entra en los próximos días, tendremos que revisar tu acceso a la formación y a las clases en directo."
+        )
+        cuerpo = f"""
+        <h1 style="{STYLES['h1']}">{titulo}</h1>
+        {saludo}
+        <p style="{STYLES['p']}">Te escribimos por tercera vez porque {cual} de tu Formación Nawar A0-A1 ({importe} €) sigue sin pagar, y ya ha pasado una semana.</p>
+        <p style="{STYLES['p']}"><strong>{consecuencia}</strong></p>
+        <p style="{STYLES['p']}">Pagarlo te lleva un minuto, con tarjeta o con iDEAL:</p>
+        {boton}
+        {sin_boton}
+        <p style="{STYLES['p']}; margin-top: 24px;">Si estás pasando por algún problema para pagarlo, contéstanos a este correo hoy mismo y buscamos una solución contigo. Si ya lo has pagado, ignora este correo.</p>
+        """
+    else:
+        titulo = "Tu pago sigue pendiente"
+        asunto = f"Recordatorio: {cual} sigue pendiente"
+        cuerpo = f"""
+        <h1 style="{STYLES['h1']}">{titulo}</h1>
+        {saludo}
+        <p style="{STYLES['p']}">Hace unos días no pudimos cobrar {cual} de tu Formación Nawar A0-A1 ({importe} €) y todavía no ha entrado.</p>
+        <p style="{STYLES['p']}">Puedes pagarlo ahora mismo, con otra tarjeta o con iDEAL. Es un minuto:</p>
+        {boton}
+        {sin_boton}
+        <p style="{STYLES['p']}; margin-top: 24px;">Sigues teniendo acceso a la escuela con normalidad. Si ya lo has pagado, ignora este correo; y si hay algún problema, contéstanos y lo vemos.</p>
+        """
+
+    return send_email(
+        dry_run=preview,
+        to=email,
+        subject=asunto,
+        body=_email_layout(title=titulo, body_content=cuerpo),
+    )
+
+
 def send_acceso_en_pausa_alumno_email(
     email: EmailStr,
     datos: dict,

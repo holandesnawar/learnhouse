@@ -9438,3 +9438,39 @@ Belén y la web NO se tocó. El gestionado se queda para agendar y cambiar horas
   llamada (`tipos_de_llamada`).
 - Lo que no es código: el gestionado dice Google Meet y deja reservar 60 días
   con 5 min de aviso; la web sigue con los límites del por turnos.
+
+## Cobros a plazos: tres correos, el enlace para pagar y la tarea diaria en la escuela (03/12/2026)
+Usuario: «cuando el pago automático mensual se frena, dos o tres correos de
+aviso para pagar, de menos a más duro» y «un cliente me pide el link para
+pagar el segundo plazo».
+- **Tres correos por cuota que no entra**: el de siempre el mismo día («No
+  hemos podido cobrar tu pago», `_avisar_fallo`), un **recordatorio a los 3
+  días** y un **último aviso a los 7** (`services/payments/avisos_cobro.py`,
+  cabecera: leerla; correo `send_recordatorio_cobro_email`, en Correos
+  automáticos). Cuentan desde el primer intento de esa factura
+  (`impago.desde`), uno de cada por factura (columna nueva
+  `plan_pagos.avisos_cobro`, en `_ADDED_COLUMNS`), y se paran al pagar. Si
+  ya han pasado 7 días sin que corriera, sale solo el último. El último dice el
+  día de la pausa SOLO con la regla de los plazos encendida; apagada, «tendremos
+  que revisar tu acceso». Nunca a quien tiene «No pausar a esta persona» ni a
+  pruebas. **Encendidos de serie**; interruptor «Correos para que pague» en
+  Pagos a plazos (`plazos_regla.recordatorios`). Test `test_avisos_cobro.py`.
+- **«Copiar enlace para pagar» / «Mandárselo por WhatsApp»**
+  (`Panel/EnlaceCuota.tsx`), en Pagos a plazos y en la ficha, cuando se debe
+  una cuota: es la página de Stripe de ESA factura (`pausa_del_plan` da
+  `pagar_url`). Una cuota que aún no ha tocado cobrar no tiene enlace: Stripe
+  la cobra sola en su día.
+- ⚠️ **GitHub seguía sin lanzar las tareas con horario** el 03/12 (ni con el
+  `cron` cambiado el 02/12: la última, el 06/11). Por eso la tarea de cada
+  mañana (`tarea_diaria` en `routers/notifications.py`: avisos de módulo,
+  recordatorios, planes a plazos con Stripe, la regla de pausa, los correos de
+  cobro) **corre ahora también en la propia escuela**
+  (`_tarea_diaria_en_la_escuela` en `core/events/events.py`): una vez al día
+  desde las 9:00 NL, con la marca de Redis `tarea-diaria:<día>` (SET NX; la
+  ruta de GitHub también la pone). Sin Redis no corre. ⚠️ **Las copias de
+  seguridad a R2 NO pueden ir aquí**: siguen paradas hasta que GitHub vuelva a
+  lanzar los horarios (mirar Actions en GitHub o lanzarlas a mano).
+- **Campañas**: «+ Apuntar un gasto» es ahora un botón principal, «Apuntar
+  ahora» sale en «Para cerrarla bien» y cada gasto apuntado se puede cambiar
+  (lápiz). Las cifras del cierre NO se teclean: salen de los gastos apuntados
+  y de las ventas.

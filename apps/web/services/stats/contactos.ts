@@ -489,6 +489,8 @@ export interface PlanPagos {
   completado_at: string
   sincronizado_at: string
   pagos: { factura: string; importe_cents: number; fecha: string; numero: number }[]
+  /** Si debe una cuota: desde cuándo y el enlace de Stripe para pagarla. */
+  pausa?: { debe: boolean; pagar_url?: string; sin_pagar_desde?: string } | null
 }
 
 export interface CondicionesPlazos {

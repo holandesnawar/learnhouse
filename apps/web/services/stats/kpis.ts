@@ -105,7 +105,7 @@ export interface Kpis {
   visitas_desde: string
 }
 
-export type PlanEnLista = PlanPagos & {
+export type PlanEnLista = Omit<PlanPagos, 'pausa'> & {
   email: string
   nombre: string
   telefono: string
@@ -114,6 +114,8 @@ export type PlanEnLista = PlanPagos & {
   fuera_de_metricas: boolean
   /** «No pausar a esta persona» (la regla de los plazos sin pagar). */
   sin_pausa?: boolean
+  /** Los recordatorios de pago que ya le llegaron de la cuota que debe: 2 = día 3, 3 = día 7. */
+  recordatorios?: number[]
   /** Cómo queda con la regla de los plazos sin pagar (apps/api/src/services/payments/pausa.py). */
   pausa?: PausaPlan | null
 }
@@ -131,10 +133,14 @@ export interface PausaPlan {
   debe_cents: number
   /** Por qué no se pausa aunque deba (otra matrícula pagada, sin cuenta…). */
   nota: string
+  /** La página de Stripe de la cuota que debe: el enlace para pasarle. */
+  pagar_url?: string
 }
 
 export interface ReglaPlazos {
   activa: boolean
+  /** Los correos de recordatorio del día 3 y del día 7. Encendidos de serie. */
+  recordatorios?: boolean
   dias: number
   dias_min: number
   dias_max: number
@@ -191,7 +197,7 @@ async function enviar<T>(url: string, metodo: string, cuerpo: any, accessToken: 
 }
 
 /** Encender, apagar o cambiar los días de la regla de los plazos sin pagar. */
-export const guardarReglaPlazos = (orgId: number, datos: { activa?: boolean; dias?: number }, accessToken: string) =>
+export const guardarReglaPlazos = (orgId: number, datos: { activa?: boolean; dias?: number; recordatorios?: boolean }, accessToken: string) =>
   enviar<ListaPlazos>(`stats/org/${orgId}/plazos/regla`, 'PUT', datos, accessToken)
 
 /** «No pausar a esta persona». */

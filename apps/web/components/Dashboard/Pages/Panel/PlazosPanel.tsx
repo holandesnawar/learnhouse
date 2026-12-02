@@ -26,6 +26,7 @@ import {
 import { comprobarPlazos, getReservas, type Reserva } from '@services/stats/contactos'
 import { euros } from '@services/stats/school'
 import { numeroWhatsApp } from '@/lib/nawar/telefono'
+import EnlaceCuota from './EnlaceCuota'
 import { Loader2, RefreshCw } from 'lucide-react'
 import toast from 'react-hot-toast'
 import FichaCliente from './Ficha'
@@ -58,6 +59,13 @@ function Cifra({ titulo, valor, sub, alerta }: { titulo: string; valor: string; 
 
 const dia = (d: string) =>
   d ? new Date(`${d}T12:00:00Z`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'Europe/Amsterdam' }) : ''
+
+/** Qué correos le han llegado de la cuota que debe (avisos_cobro.py). */
+function textoRecordatorios(r: number[]): string {
+  if (r.includes(3)) return 'Le han llegado los correos de cobro: el del primer día, el recordatorio y el último aviso.'
+  if (r.includes(2)) return 'Le han llegado el correo del primer día y el recordatorio del día 3. El último aviso sale el día 7.'
+  return 'Le ha llegado el correo de «no hemos podido cobrar». El recordatorio sale el día 3 y el último aviso el día 7.'
+}
 
 /** Lo que dice la regla de los plazos sin pagar de este plan (pausa.py). */
 function LineaPausa({ plan, activa, onCambio }: { plan: PlanEnLista; activa: boolean; onCambio: (p: PlanEnLista) => void }) {
@@ -109,7 +117,7 @@ function ReglaPausa({ regla, onCambio }: { regla: ReglaPlazos; onCambio: (d: Lis
   const [guardando, setGuardando] = useState(false)
   useEffect(() => setDias(regla.dias), [regla.dias])
 
-  async function guardar(datos: { activa?: boolean; dias?: number }) {
+  async function guardar(datos: { activa?: boolean; dias?: number; recordatorios?: boolean }) {
     setGuardando(true)
     const r = await guardarReglaPlazos(org?.id, datos, accessToken)
     setGuardando(false)
@@ -118,7 +126,17 @@ function ReglaPausa({ regla, onCambio }: { regla: ReglaPlazos; onCambio: (d: Lis
       return
     }
     onCambio(r.datos)
-    toast.success(datos.activa === undefined ? 'Guardado' : datos.activa ? 'Regla encendida' : 'Regla apagada')
+    toast.success(
+      datos.recordatorios !== undefined
+        ? datos.recordatorios
+          ? 'Recordatorios de pago encendidos'
+          : 'Recordatorios de pago apagados'
+        : datos.activa === undefined
+          ? 'Guardado'
+          : datos.activa
+            ? 'Regla encendida'
+            : 'Regla apagada'
+    )
   }
 
   async function cambiarInterruptor() {
@@ -174,6 +192,30 @@ function ReglaPausa({ regla, onCambio }: { regla: ReglaPlazos; onCambio: (d: Lis
           ) : null}
           <span className={META}>de {regla.dias_min} a {regla.dias_max}</span>
         </div>
+        <div className="flex flex-wrap items-start justify-between gap-3 border-t border-[#E6E8EE] pt-3">
+          <div className="min-w-0 max-w-[620px]">
+            <p className="text-[14px] font-semibold text-gray-900">Correos para que pague</p>
+            <p className="text-[13px] text-gray-700 mt-1 leading-relaxed">
+              El mismo día le llega «No hemos podido cobrar tu pago». Si sigue sin pagar, a los 3 días un recordatorio y a los 7 días un
+              último aviso, más firme{regla.activa ? ', con el día en que su acceso queda en pausa' : ''}. Todos con el botón para pagar.
+              Se paran en cuanto paga. Puedes verlos en Correos y avisos → Correos automáticos.
+            </p>
+          </div>
+          <button
+            onClick={() => guardar({ recordatorios: !(regla.recordatorios ?? true) })}
+            disabled={guardando}
+            role="switch"
+            aria-checked={regla.recordatorios ?? true}
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${
+              regla.recordatorios ?? true ? 'bg-[#16A34A]' : 'bg-[#D1D5DB]'
+            }`}
+          >
+            <span
+              className={`inline-block h-5 w-5 rounded-full bg-white transition-transform ${regla.recordatorios ?? true ? 'translate-x-[22px]' : 'translate-x-0.5'}`}
+            />
+            <span className="sr-only">{regla.recordatorios ?? true ? 'Apagar los recordatorios' : 'Encender los recordatorios'}</span>
+          </button>
+        </div>
         <p className={`text-[13px] ${regla.activa && regla.en_pausa ? 'text-red-700 font-medium' : 'text-gray-900'}`}>
           {regla.activa
             ? regla.en_pausa
@@ -213,7 +255,7 @@ function FilaPlan({
       toast.error(r.error || 'No se ha podido comprobar')
       return
     }
-    onCambio({ ...plan, ...r.plan })
+    onCambio({ ...plan, ...r.plan, pausa: plan.pausa })
     toast.success('Comprobado con Stripe')
   }
 
@@ -248,6 +290,12 @@ function FilaPlan({
         </p>
       ) : null}
       {plan.fallo ? <p className="text-[13px] text-red-700">{plan.fallo}</p> : null}
+      {plan.pausa?.debe ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p className="text-[13px] text-gray-700">{textoRecordatorios(plan.recordatorios || [])}</p>
+          <EnlaceCuota url={plan.pausa.pagar_url} nombre={plan.nombre} telefono={plan.telefono} />
+        </div>
+      ) : null}
       <LineaPausa plan={plan} activa={activa} onCambio={onCambio} />
       {vivo && !plan.calendario ? (
         <p className="text-[12.5px] text-[#8A6A2A]">
