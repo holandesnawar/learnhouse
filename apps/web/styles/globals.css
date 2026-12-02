@@ -2567,3 +2567,18 @@ html.sala-grande aside {
 .proceso-texto blockquote p { margin: 2px 0; }
 .proceso-texto table { margin: 14px 0; }
 .proceso-texto strong { color: #0B1033; }
+
+/* 02/12/2026: `.scrollbar-hide` vive en la capa de utilidades de Tailwind y
+   la regla de arriba (`@media (pointer: fine) * {…}`, sin capa) le gana: la
+   barra «escondida» salía igual (columna derecha del Inicio). Una regla sin
+   capa con el MISMO nombre la junta Tailwind con la suya, así que va con
+   nombre propio: `.sin-barra`. Se desplaza igual, sin barra a la vista. */
+.sin-barra {
+  -ms-overflow-style: none;
+  scrollbar-width: none !important;
+}
+.sin-barra::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
