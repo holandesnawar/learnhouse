@@ -2553,3 +2553,17 @@ html.sala-grande aside {
 .prod-descripcion th, .prod-descripcion td { border: 1px solid #E2E7F0; padding: 6px 8px; vertical-align: top; }
 .prod-descripcion th { background: #F6F8FC; font-weight: 600; text-align: left; }
 .prod-descripcion p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #A0A8C0; float: left; height: 0; pointer-events: none; }
+/* Procesos del equipo (02/12/2026): el mismo editor, con aire de documento. */
+.proceso-texto h2 { font-size: 20px; margin: 28px 0 8px; padding-top: 18px; border-top: 1px solid #EEF1F7; }
+.proceso-texto > h2:first-child { border-top: 0; padding-top: 0; }
+.proceso-texto h3 { font-size: 16px; margin: 18px 0 4px; }
+.proceso-texto p { margin: 8px 0; }
+.proceso-texto ol { list-style: none; counter-reset: paso; padding-left: 0; margin: 10px 0; }
+.proceso-texto ol > li { counter-increment: paso; position: relative; padding-left: 38px; margin: 10px 0; min-height: 26px; }
+.proceso-texto ol > li::before { content: counter(paso); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 999px; border: 1.5px solid #C9D4EC; color: #0b2da0; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; background: #fff; }
+.proceso-texto ul { padding-left: 1.3em; }
+.proceso-texto ul > li::marker { color: #0b2da0; }
+.proceso-texto blockquote { border-left: 3px solid #E4B252; background: #FFFBF2; color: #5C4718; border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 14px 0; }
+.proceso-texto blockquote p { margin: 2px 0; }
+.proceso-texto table { margin: 14px 0; }
+.proceso-texto strong { color: #0B1033; }

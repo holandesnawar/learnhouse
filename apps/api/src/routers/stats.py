@@ -205,7 +205,7 @@ async def api_nuevo_gasto(
     _validar_gasto(data)
     g = await guardar_gasto(
         org_id, data.fecha, data.categoria, data.concepto, data.importe, data.nota, db_session,
-        proveedor=data.proveedor, numero=data.numero, fijo_id=data.fijo_id,
+        proveedor=data.proveedor, numero=data.numero, fijo_id=data.fijo_id, campana_id=data.campana_id,
     )
     return {"id": g.id if g else None}
 
@@ -223,7 +223,7 @@ async def api_cambiar_gasto(
     _validar_gasto(data)
     g = await guardar_gasto(
         org_id, data.fecha, data.categoria, data.concepto, data.importe, data.nota, db_session, gasto_id,
-        proveedor=data.proveedor, numero=data.numero, fijo_id=data.fijo_id,
+        proveedor=data.proveedor, numero=data.numero, fijo_id=data.fijo_id, campana_id=data.campana_id,
     )
     if g is None:
         raise HTTPException(status_code=404, detail="No existe ese gasto")
@@ -482,3 +482,107 @@ async def api_plazos_sin_pausa(
     await _admin_org(request, org_id, current_user, db_session)
     await PA.cambiar_exencion(plan_id, bool((datos or {}).get("sin_pausa")), db_session)
     return await listar_planes(db_session)
+
+
+# ---------------------------------------------------------------------------
+# Campañas y su cierre (02/12/2026, Panel → Dinero → Campañas). Solo
+# administradores: es dinero. Ver services/stats/campanas_cierre.py.
+# ---------------------------------------------------------------------------
+
+
+class CampanaWrite(BaseModel):
+    nombre: str | None = None
+    tipo: str | None = None
+    utm: str | None = None
+    inicio: str | None = None
+    fin: str | None = None
+    ventas_hasta: str | None = None
+    objetivo: str | None = None
+    conclusiones: str | None = None
+    cerrada: bool | None = None
+
+
+@router.get("/org/{org_id}/campanas", summary="Las campañas, para cerrarlas con sus números.")
+async def api_campanas(
+    request: Request,
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.stats import campanas_cierre as CC
+    from src.services.stats.gastos import CATEGORIAS
+
+    await _admin_org(request, org_id, current_user, db_session)
+    lista = await CC.listar(org_id, db_session)
+    bf = CC.sugerida_black_friday()
+    return {
+        "campanas": lista,
+        "tipos": CC.TIPOS,
+        "categorias": CATEGORIAS,
+        "sugerida": None if any(c["utm"] == bf["utm"] for c in lista) else bf,
+    }
+
+
+@router.post("/org/{org_id}/campanas", summary="Crea una campaña.")
+async def api_nueva_campana(
+    request: Request,
+    org_id: int,
+    data: CampanaWrite,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.stats import campanas_cierre as CC
+
+    await _admin_org(request, org_id, current_user, db_session)
+    return await CC.guardar(org_id, data.model_dump(exclude_none=True), db_session)
+
+
+@router.put("/org/{org_id}/campanas/{campana_id}", summary="Cambia una campaña (o la cierra).")
+async def api_cambiar_campana(
+    request: Request,
+    org_id: int,
+    campana_id: int,
+    data: CampanaWrite,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.stats import campanas_cierre as CC
+
+    await _admin_org(request, org_id, current_user, db_session)
+    try:
+        return await CC.guardar(org_id, data.model_dump(exclude_none=True), db_session, campana_id)
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.delete("/org/{org_id}/campanas/{campana_id}", summary="Borra una campaña (sus gastos se quedan, sin campaña).")
+async def api_borrar_campana(
+    request: Request,
+    org_id: int,
+    campana_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.stats import campanas_cierre as CC
+
+    await _admin_org(request, org_id, current_user, db_session)
+    if not await CC.borrar(org_id, campana_id, db_session):
+        raise HTTPException(status_code=404, detail="No existe esa campaña")
+    return {"ok": True}
+
+
+@router.get("/org/{org_id}/campanas/{campana_id}/cierre", summary="El cierre de una campaña: dinero, embudo, quién se quedó fuera y KPIs.")
+async def api_cierre_campana(
+    request: Request,
+    org_id: int,
+    campana_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.stats import campanas_cierre as CC
+
+    await _admin_org(request, org_id, current_user, db_session)
+    try:
+        return await CC.cierre_de(org_id, campana_id, db_session)
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))

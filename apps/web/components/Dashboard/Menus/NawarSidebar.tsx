@@ -143,8 +143,8 @@ const DINERO: Item = {
   href: '/dash/estadisticas?tab=clientes',
   label: 'Dinero',
   icon: I(Wallet),
-  tambien: ['plazos', 'facturas', 'gastos'].map((t) => `/dash/estadisticas?tab=${t}`),
-  claves: 'clientes pagos comisiones plazos cuotas facturas stripe gastos margen dar de alta a mano',
+  tambien: ['plazos', 'facturas', 'gastos', 'campanas'].map((t) => `/dash/estadisticas?tab=${t}`),
+  claves: 'clientes pagos comisiones plazos cuotas facturas stripe gastos margen dar de alta a mano campañas cierre black friday roas cac',
 }
 const ALUMNOS: Item = {
   href: '/dash/estadisticas?tab=progreso',

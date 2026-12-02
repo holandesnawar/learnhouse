@@ -37,6 +37,8 @@ class SchoolExpense(SQLModel, table=True):
     # Si es la factura de un gasto FIJO de un mes, no suma otra vez: el fijo
     # ya cuenta solo cada mes. Solo se guarda para tener el papel.
     fijo_id: int = 0
+    # De qué campaña es (tabla `campana`; 0 = de ninguna).
+    campana_id: int = 0
 
 
 class SchoolExpenseWrite(BaseModel):
@@ -48,6 +50,8 @@ class SchoolExpenseWrite(BaseModel):
     proveedor: str = ""
     numero: str = ""
     fijo_id: int = 0
+    # None = no cambiar la campaña (la pantalla de Gastos vieja no la manda).
+    campana_id: Optional[int] = None
 
 
 class SchoolRecurringExpense(SQLModel, table=True):

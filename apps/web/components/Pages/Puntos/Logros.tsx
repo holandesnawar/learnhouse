@@ -714,15 +714,15 @@ export default function Logros() {
         <div className="min-w-0 space-y-6">
           <Clasificacion r={r} cargando={cargando} p={p} />
           <Actividad p={p} />
+          <TusInsignias />
+          <ComoSumar p={p} />
           <SalonDeLaFama r={r} />
         </div>
         <div className="space-y-6">
           <TuNivel p={p} />
           <Sorteo p={p} />
-          <ComoSumar p={p} />
         </div>
       </div>
-      <TusInsignias />
     </div>
   )
 }
