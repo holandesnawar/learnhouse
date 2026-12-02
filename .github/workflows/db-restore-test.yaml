@@ -15,7 +15,7 @@ name: Restore Test → ¿la copia sirve?
 
 on:
   schedule:
-    - cron: '0 5 * * 1'
+    - cron: '2 5 * * 1'
   workflow_dispatch:
 
 jobs:

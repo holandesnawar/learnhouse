@@ -9309,3 +9309,14 @@ mini papeleta con el NÚMERO de papeletas («Tienes 3 papeletas» / «Aún sin
 papeletas») y «Tu siguiente papeleta» con 10 casillas (una por punto) y
 «10 pts → 🎟 1 este mes». Fuera la fila de 5 papeletas vacías y la línea del
 check. «Más clases en directo» ya no dice «(10 minutos o más)».
+
+## Las tareas programadas de GitHub dejaron de correr (02/12/2026)
+Desde el 06/11 no corría NINGUNA tarea con horario (copias de seguridad a R2,
+`drip-diario`, vigilante, grabaciones a Bunny…): `event=schedule` daba cero
+ejecuciones, aunque los workflows decían «active» y lo lanzado a mano o por
+push sí corría. Coincide con Actions desactivado en el repo (visto el 26/11) y
+vuelto a activar: GitHub no vuelve a apuntar los horarios hasta que cambia la
+línea `cron`. Se movió cada `cron` un minuto (02/12) para que los registre
+otra vez. **Para comprobarlo**: `gh api "repos/holandesnawar/learnhouse/actions/runs?event=schedule&per_page=5"`
+tiene que enseñar ejecuciones nuevas. Si vuelve a pasar, lo mismo: cambiar el
+`cron`.

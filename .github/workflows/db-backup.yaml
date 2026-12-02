@@ -12,7 +12,7 @@ name: DB Backup → Cloudflare R2
 
 on:
   schedule:
-    - cron: '0 4 * * *'
+    - cron: '2 4 * * *'
   workflow_dispatch:
 
 jobs:

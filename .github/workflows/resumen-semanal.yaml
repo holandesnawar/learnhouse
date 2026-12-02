@@ -14,10 +14,10 @@ on:
   schedule:
     # Lunes, 08:23 en Países Bajos en invierno (09:23 en verano). Fuera de la
     # hora en punto: GitHub retrasa lo que cae en :00.
-    - cron: '23 7 * * 1'
+    - cron: '24 7 * * 1'
     # Segunda vuelta, tres horas después: por si la primera no salió o algún
     # correo falló. A quien ya lo tiene no se le repite.
-    - cron: '23 10 * * 1'
+    - cron: '24 10 * * 1'
   workflow_dispatch:
 
 jobs:
