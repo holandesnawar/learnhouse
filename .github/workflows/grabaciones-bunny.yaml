@@ -11,7 +11,7 @@ name: Grabaciones a Bunny
 on:
   schedule:
     # Cada 15 minutos, al minuto 4, 19, 34 y 49 (GitHub retrasa lo que cae en punto).
-    - cron: '4,19,34,49 * * * *'
+    - cron: '5,20,35,50 * * * *'
   workflow_dispatch:
 
 jobs:

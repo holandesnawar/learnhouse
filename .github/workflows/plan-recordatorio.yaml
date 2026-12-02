@@ -9,7 +9,7 @@ name: Recordatorio de los días de estudio
 on:
   schedule:
     # Al minuto 7 de cada hora: GitHub retrasa lo que cae en punto.
-    - cron: '7 * * * *'
+    - cron: '8 * * * *'
   workflow_dispatch:
 
 jobs:
