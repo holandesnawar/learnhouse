@@ -424,6 +424,7 @@ async def guardar_ajuste(org_id: int, datos: dict, db: AsyncSession) -> dict:
     flag_modified(fila, "config")
     db.add(fila)
     await db.commit()
+    _CACHE_RANKING.pop(org_id, None)
     return nuevo
 
 
@@ -767,7 +768,14 @@ async def niveles_de(user_id: int, org_id: int, db: AsyncSession) -> dict:
     if not await lo_ve(user_id, org_id, db):
         return {"ve": False, "niveles": {}}
     datos = await _tablas(org_id, db)
-    return {"ve": True, "niveles": {str(uid): nivel_de(t)["numero"] for uid, t in datos["totales"].items()}}
+    return {
+        "ve": True,
+        "niveles": {str(uid): nivel_de(t)["numero"] for uid, t in datos["totales"].items()},
+        # 02/12/2026: los puntos de cada uno y el nombre de cada nivel, para
+        # que el equipo vea el nivel junto al nombre (Usuarios, la ficha).
+        "puntos": {str(uid): int(t) for uid, t in datos["totales"].items()},
+        "nombres": {str(n["numero"]): n["nombre"] for n in niveles()},
+    }
 
 
 def _mes_anterior(mes: str) -> str:

@@ -1,3 +1,4 @@
+import { avisarPuntos } from '@/lib/nawar/puntosGanados'
 /**
  * Las semanas de las clases en directo, su tarea y el seguimiento (28/10/2026).
  * La API está en apps/api/src/routers/tareas.py y la explicación entera en
@@ -367,7 +368,10 @@ export function entregarTarea(
   f.append('audio_seg', String(datos.audioSeg || 0))
   f.append('quitar_audio', datos.quitarAudio ? 'true' : 'false')
   if (datos.audio) f.append('audio', datos.audio, nombreAudio(datos.audio))
-  return pedir<{ ok: boolean; entrega: Entrega }>(`${base()}/tarea/${id}/entrega`, token, 'POST', f)
+  return pedir<{ ok: boolean; entrega: Entrega }>(`${base()}/tarea/${id}/entrega`, token, 'POST', f).then((r) => {
+    avisarPuntos()
+    return r
+  })
 }
 
 export const marcarVista = (id: number, token: string) => pedir<{ ok: boolean }>(`${base()}/tarea/${id}/vista`, token, 'POST', {})

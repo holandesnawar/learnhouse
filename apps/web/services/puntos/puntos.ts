@@ -102,12 +102,12 @@ export type Ranking =
 
 export const rankingPuntos = (org: number, t: string) => pedir<Ranking>(`puntos/org/${org}/ranking`, 'GET', null, t)
 export const nivelesPuntos = (org: number, t: string) =>
-  pedir<{ ve: boolean; niveles: Record<string, number> }>(`puntos/org/${org}/niveles`, 'GET', null, t)
+  pedir<{ ve: boolean; niveles: Record<string, number>; puntos?: Record<string, number>; nombres?: Record<string, string> }>(`puntos/org/${org}/niveles`, 'GET', null, t)
 export const misPuntos = (org: number, t: string) => pedir<MisPuntos>(`puntos/org/${org}/mios`, 'GET', null, t)
 export const panelPuntos = (org: number, t: string) => pedir<PanelPuntos>(`puntos/org/${org}/panel`, 'GET', null, t)
 export const buscarCuentas = (org: number, q: string, t: string) =>
   pedir<{ cuentas: { user_id: number; nombre: string; email: string }[] }>(`puntos/org/${org}/buscar?q=${encodeURIComponent(q)}`, 'GET', null, t)
-export const guardarAjustePuntos = (org: number, datos: { pruebas?: number[]; premio?: string }, t: string) =>
+export const guardarAjustePuntos = (org: number, datos: { pruebas?: number[]; premio?: string; para?: 'pruebas' | 'alumnos' }, t: string) =>
   pedir<any>(`puntos/org/${org}/ajuste`, 'PUT', datos, t)
 export const hacerSorteo = (org: number, mes: string, t: string) => pedir<Sorteo>(`puntos/org/${org}/sorteo`, 'POST', { mes }, t)
 

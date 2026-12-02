@@ -56,7 +56,7 @@ import struct
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 from urllib.parse import urlparse
 
 import httpx
@@ -398,6 +398,13 @@ TIPOS: dict[str, dict] = {
         "descripcion": "Cuando se sube la grabación de una clase a la que no fuiste.",
         "ejemplo": ("Ya está la grabación de tu clase", "Conversatieles · «Mijn huis». Por si no pudiste venir.", "/clases"),
     },
+    "papeleta": {
+        # 02/12/2026: creado APAGADO de serie («crea esa notificación, pero no
+        # la actives»). Se enciende en Correos y avisos → Avisos a los alumnos.
+        "para": "alumno", "personal": False, "apagado_de_serie": True, "nombre": "Cerca de su siguiente papeleta",
+        "descripcion": "A mitad de mes, cuántos puntos le faltan para la siguiente papeleta del sorteo.",
+        "ejemplo": ("Te faltan 3 puntos para otra papeleta", "Termina una clase o entrega tu tarea y entras más veces en el sorteo de diciembre.", "/logros"),
+    },
     "llamada": {
         "para": "admin", "personal": True, "nombre": "Llamada reservada",
         "descripcion": "Cada llamada que se reserva en Calendly o en la web.",
@@ -472,14 +479,33 @@ def leer_apagados(texto: str) -> set[str]:
     return {str(x) for x in v if str(x) in TIPOS} if isinstance(v, list) else set()
 
 
-def tipos_para(es_admin: bool) -> list[dict]:
+def tipos_para(es_admin: bool, encendidos: Optional[set[str]] = None) -> list[dict]:
     """Los tipos que se enseñan a esa persona en Mi cuenta. El administrador ve
-    también los de alumnos (para probarlos)."""
+    también los de alumnos (para probarlos). Con `encendidos`, al alumno solo
+    le salen los que la escuela tiene encendidos."""
     return [
         {"id": k, "nombre": v["nombre"], "descripcion": v["descripcion"], "para": v["para"]}
         for k, v in TIPOS.items()
-        if v["para"] == "alumno" or es_admin
+        if (v["para"] == "alumno" and (es_admin or encendidos is None or k in encendidos)) or (es_admin and v["para"] != "alumno")
     ]
+
+
+def encendidos_escuela(cfg: Any) -> set[str]:
+    """Los avisos a alumnos que la escuela tiene encendidos (02/12/2026, Correos
+    y avisos → Avisos a los alumnos). org_config `avisos_movil.escuela` =
+    {tipo: bool}; lo que no está, como venga de serie. Pura, con test."""
+    guardado = {}
+    if isinstance(cfg, dict) and isinstance(cfg.get("escuela"), dict):
+        guardado = cfg["escuela"]
+    out = set()
+    for k, v in TIPOS.items():
+        if v["para"] != "alumno":
+            continue
+        de_serie = not v.get("apagado_de_serie")
+        valor = guardado.get(k)
+        if (bool(valor) if isinstance(valor, bool) else de_serie):
+            out.add(k)
+    return out
 
 
 def ejemplo(tipo: str) -> dict:
@@ -511,6 +537,38 @@ async def para_quien(org_id: int, db_session: AsyncSession) -> str:
         return "admins" if isinstance(v, dict) and v.get("para") == "admins" else "todos"
     except Exception:  # noqa: BLE001
         return "todos"
+
+
+async def encendidos(org_id: int, db_session: AsyncSession) -> set[str]:
+    try:
+        return encendidos_escuela((await _config_org(org_id, db_session)).get(CLAVE_AJUSTE) or {})
+    except Exception:  # noqa: BLE001
+        return encendidos_escuela({})
+
+
+async def guardar_encendido(org_id: int, tipo: str, encendido: bool, db_session: AsyncSession) -> set[str]:
+    from sqlalchemy.orm.attributes import flag_modified
+
+    from src.db.organization_config import OrganizationConfig
+
+    if TIPOS.get(tipo, {}).get("para") != "alumno":
+        raise ValueError("Ese aviso no existe")
+    fila = (
+        await db_session.execute(select(OrganizationConfig).where(OrganizationConfig.org_id == org_id))
+    ).scalars().first()
+    if fila is None:
+        raise ValueError("La escuela no tiene configuración")
+    cfg = dict(fila.config or {})
+    ajuste = dict(cfg.get(CLAVE_AJUSTE) or {}) if isinstance(cfg.get(CLAVE_AJUSTE), dict) else {}
+    escuela = dict(ajuste.get("escuela") or {}) if isinstance(ajuste.get("escuela"), dict) else {}
+    escuela[tipo] = bool(encendido)
+    ajuste["escuela"] = escuela
+    cfg[CLAVE_AJUSTE] = ajuste
+    fila.config = cfg
+    flag_modified(fila, "config")
+    db_session.add(fila)
+    await db_session.commit()
+    return encendidos_escuela(ajuste)
 
 
 async def es_admin(user_id: int, org_id: int, db_session: AsyncSession) -> bool:
@@ -640,6 +698,16 @@ async def avisar_usuario(
         return {"enviados": 0, "motivo": "sin-movil"}
     if tipo in await apagados_de(user_id, db_session):
         return {"enviados": 0, "motivo": "lo-apago"}
+    if TIPOS[tipo]["para"] == "alumno":
+        # La escuela puede apagar un tipo para todos (Avisos a los alumnos).
+        try:
+            org_id = await _org_id(db_session)
+        except Exception:  # noqa: BLE001 — sin saber la escuela, como de serie
+            await db_session.rollback()
+            org_id = 0
+        activos = await encendidos(org_id, db_session) if org_id else encendidos_escuela({})
+        if tipo not in activos:
+            return {"enviados": 0, "motivo": "apagado-escuela"}
     clave = (clave or "")[:200]
     if clave:
         if await _ya_avisado(user_id, clave, db_session):
@@ -1004,6 +1072,68 @@ async def modulos_abiertos(org_id: int, db_session: AsyncSession, ahora: Optiona
     return hechos
 
 
+# ── «Te faltan 3 puntos para otra papeleta» (02/12/2026, APAGADO de serie) ──
+
+DIA_PAPELETA = 15
+HORA_PAPELETA = 11
+
+
+def texto_papeleta(papeletas: int, faltan: int, mes_nombre: str) -> tuple[str, str]:
+    """El aviso de mitad de mes. Pura, con test."""
+    mes = (mes_nombre or "").split(" ")[0]
+    pts = "1 punto" if faltan == 1 else f"{faltan} puntos"
+    te = "Te falta" if faltan == 1 else "Te faltan"
+    if papeletas <= 0:
+        return (
+            f"{te} {pts} para tu primera papeleta",
+            f"Con ella entras en el sorteo de {mes}. Una clase o una tarea y ya casi lo tienes.",
+        )
+    return (
+        f"{te} {pts} para otra papeleta",
+        f"Ya tienes {papeletas} para el sorteo de {mes}. Cuantas más, más opciones de ganar.",
+    )
+
+
+async def recordar_papeletas(org_id: int, db_session: AsyncSession, ahora: Optional[datetime] = None, forzar: bool = False) -> int:
+    """El día 15 de cada mes, desde las 11:00 (hora NL), a cada alumno con
+    móvil que ve sus puntos: cuántos le faltan para la siguiente papeleta. Solo
+    si la escuela tiene encendido el aviso «papeleta» (de serie, apagado). Una
+    vez al mes por escuela (marca con user_id 0) y por alumno (su clave)."""
+    from src.db.avisos_movil import AvisoMovilEnviado
+    from src.services.puntos import puntos as P
+
+    ahora = ahora or datetime.now(timezone.utc)
+    nl = ahora.astimezone(ZONA)
+    if not forzar and (nl.day != DIA_PAPELETA or nl.hour < HORA_PAPELETA):
+        return 0
+    if "papeleta" not in await encendidos(org_id, db_session):
+        return 0
+    mes = P.mes_actual(ahora)
+    if mes != P.mes_del_sorteo(ahora):
+        return 0
+    marca = f"vuelta-papeleta:{mes}"
+    if not forzar and await _ya_avisado(0, marca, db_session):
+        return 0
+    db_session.add(AvisoMovilEnviado(user_id=0, clave=marca, tipo="", at=ahora.isoformat()))
+    await db_session.commit()
+    con_movil = sorted({int(u) for u in (await db_session.execute(select(AvisoMovil.user_id))).scalars().all()})
+    ven = [u for u in con_movil if await P.lo_ve(u, org_id, db_session)]
+    if not ven:
+        return 0
+    from src.security.rbac.constants import STUDENT_ROLE_ID
+    from src.services.orgs.acceso import rol_en_la_escuela
+
+    alumnos = [u for u in ven if (await rol_en_la_escuela(u, org_id, db_session)) == STUDENT_ROLE_ID]
+    eventos = await P.eventos_de(alumnos, org_id, db_session)
+    hechos = 0
+    for uid in alumnos:
+        r = P.resumen(eventos.get(uid, []), mes)
+        titulo, texto = texto_papeleta(r["papeletas"], r["para_la_siguiente"], P.nombre_del_mes(mes))
+        out = await avisar_usuario(uid, "papeleta", titulo, texto, "/logros", f"papeleta:{mes}", db_session, ahora=ahora)
+        hechos += int(out.get("enviados") or 0)
+    return hechos
+
+
 async def vuelta(db_session: AsyncSession, ahora: Optional[datetime] = None) -> dict:
     """Cada 5 minutos (`core/events/events.py`): la cola de la mañana, los
     avisos de clase y limpiar las marcas de más de 40 días."""
@@ -1012,7 +1142,7 @@ async def vuelta(db_session: AsyncSession, ahora: Optional[datetime] = None) -> 
     from src.db.avisos_movil import AvisoMovilEnviado
 
     ahora = ahora or datetime.now(timezone.utc)
-    salida = {"cola": 0, "clases": 0, "plan": 0, "modulos": 0}
+    salida = {"cola": 0, "clases": 0, "plan": 0, "modulos": 0, "papeletas": 0}
     if apagado():
         return salida
     salida["cola"] = await enviar_cola(db_session, ahora)
@@ -1022,6 +1152,13 @@ async def vuelta(db_session: AsyncSession, ahora: Optional[datetime] = None) -> 
     salida["plan"] = await recordar_plan(db_session, ahora)
     if org_id:
         salida["modulos"] = await modulos_abiertos(org_id, db_session, ahora)
+        try:
+            salida["papeletas"] = await recordar_papeletas(org_id, db_session, ahora)
+        except Exception:  # noqa: BLE001 — que no pare lo demás
+            try:
+                await db_session.rollback()
+            except Exception:  # noqa: BLE001
+                pass
     viejas = list(
         (
             await db_session.execute(
