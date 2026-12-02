@@ -231,14 +231,31 @@ function CierreCampana({
   const [d, setD] = useState<Cierre | null>(null)
   const [error, setError] = useState('')
   const [ficha, setFicha] = useState<string | null>(null)
+  // Contar también las ventas de esas fechas de gente que no pasó por la
+  // campaña (03/12/2026: «solo hay 6 ventas, no puede ser»). Se recuerda por
+  // campaña en este navegador.
+  const claveTodas = `nawar.campana.todas.${c.id}`
+  const [todas, setTodasEstado] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(claveTodas) === '1'
+    } catch {
+      return false
+    }
+  })
+  function setTodas(v: boolean) {
+    setTodasEstado(v)
+    try {
+      localStorage.setItem(claveTodas, v ? '1' : '0')
+    } catch {}
+  }
 
   const cargar = useCallback(async () => {
     if (!org?.id || !token) return
-    const r = await cierreDe(org.id, c.id, token)
+    const r = await cierreDe(org.id, c.id, token, todas)
     if (!r.ok || !r.datos) return setError(r.error || 'No se ha podido calcular el cierre')
     setD(r.datos)
     setError('')
-  }, [org?.id, token, c.id])
+  }, [org?.id, token, c.id, todas])
 
   useEffect(() => {
     cargar()
@@ -326,6 +343,26 @@ function CierreCampana({
               </li>
             ))}
           </ul>
+        </div>
+      ) : null}
+
+      {/* Las ventas de esas fechas que no son de gente de la campaña */}
+      {d.otras_totales && d.otras_totales.ventas ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#E6E8EE] px-5 py-4">
+          <p className="min-w-0 flex-1 text-[13.5px] text-[#0B1020]">
+            {d.todas ? (
+              <>
+                Contando también <strong>{d.otras_totales.ventas} ventas</strong> ({eur(d.otras_totales.vendido_cents)}) de estas fechas de gente que no pasó por las páginas de la campaña.
+              </>
+            ) : (
+              <>
+                En estas fechas hubo <strong>{d.otras_totales.ventas} ventas más</strong> ({eur(d.otras_totales.vendido_cents)}) de gente que no pasó por las páginas de la campaña: leads de antes o de otros sitios. Salen abajo, en «Otras ventas de estas fechas».
+              </>
+            )}
+          </p>
+          <button onClick={() => setTodas(!d.todas)} className={d.todas ? BOTON : BOTON_PRINCIPAL}>
+            {d.todas ? 'Contar solo las de la campaña' : 'Contarlas también'}
+          </button>
         </div>
       ) : null}
 
@@ -465,7 +502,14 @@ function CierreCampana({
 
       {d.serie.length ? <Serie d={d} /> : null}
 
-      <Seccion titulo={`Las ventas (${d.ventas.length})`} nota="Las de la gente de la campaña, cobradas entre el primer día y «ventas hasta».">
+      <Seccion
+        titulo={`Las ventas (${d.ventas.length})`}
+        nota={
+          d.todas
+            ? 'Todas las cobradas entre el primer día y «ventas hasta»: las de la gente de la campaña y las de los demás.'
+            : 'Las de la gente de la campaña, cobradas entre el primer día y «ventas hasta».'
+        }
+      >
         {d.ventas.length ? (
           <div className="overflow-x-auto">
             <table className={TABLA}>
@@ -485,7 +529,7 @@ function CierreCampana({
                     <td className={TD}>
                       {v.nombre || v.email}
                       <span className="block text-[12.5px] text-[#8A93A3]">
-                        {[v.fuente, v.ebook ? 'compró el ebook' : '', v.plazos ? 'a plazos' : ''].filter(Boolean).join(' · ')}
+                        {[v.por_campana === false ? 'no pasó por la campaña' : '', v.fuente, v.ebook ? 'compró el ebook' : '', v.plazos ? 'a plazos' : ''].filter(Boolean).join(' · ')}
                       </span>
                     </td>
                     <td className={TD}>{fechaCorta(v.dia)}</td>
@@ -502,6 +546,43 @@ function CierreCampana({
           <p className="text-[13.5px] text-[#8A93A3]">Ninguna venta de esta gente en esas fechas.</p>
         )}
       </Seccion>
+
+      {!d.todas && d.otras_ventas && d.otras_ventas.length ? (
+        <Seccion
+          titulo={`Otras ventas de estas fechas (${d.otras_ventas.length})`}
+          nota="Cobradas entre el primer día y «ventas hasta», de gente que no pasó por las páginas ni los enlaces de la campaña. No cuentan en los números de arriba salvo que pulses «Contarlas también»."
+        >
+          <div className="overflow-x-auto">
+            <table className={TABLA}>
+              <thead>
+                <tr>
+                  <th className={TH}>Persona</th>
+                  <th className={TH}>Día</th>
+                  <th className={TH}>Closer</th>
+                  <th className={TH_NUM}>Vendido</th>
+                  <th className={TH_NUM}>Cobrado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {d.otras_ventas.map((v) => (
+                  <tr key={v.email} className="cursor-pointer hover:bg-[#F7F8FA]" onClick={() => setFicha(v.email)}>
+                    <td className={TD}>
+                      {v.nombre || v.email}
+                      <span className="block text-[12.5px] text-[#8A93A3]">
+                        {[v.fuente, v.entro ? `llegó el ${fechaCorta(v.entro)}` : '', v.plazos ? 'a plazos' : ''].filter(Boolean).join(' · ')}
+                      </span>
+                    </td>
+                    <td className={TD}>{fechaCorta(v.dia)}</td>
+                    <td className={TD}>{v.closer || '—'}</td>
+                    <td className={TD_NUM}>{eur(v.vendido_cents)}</td>
+                    <td className={TD_NUM}>{eur(v.cobrado_cents)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Seccion>
+      ) : null}
 
       <Conclusiones c={c} onCambio={onCambio} />
 

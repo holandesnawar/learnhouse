@@ -70,7 +70,11 @@ export type Cierre = {
   motivos_no_encaja: { motivo: string; n: number }[]
   fuentes: { fuente: string; canal: string; personas: number; ebook: number; reservaron: number; vinieron: number; pagaron: number; vendido_cents: number; pct_venta: number | null }[]
   serie: { dia: string; entraron: number; ventas: number }[]
-  ventas: { email: string; nombre: string; fuente: string; dia: string; vendido_cents: number; cobrado_cents: number; plazos: boolean; closer: string; comision_cents: number; ebook: boolean }[]
+  ventas: { email: string; nombre: string; fuente: string; dia: string; vendido_cents: number; cobrado_cents: number; plazos: boolean; closer: string; comision_cents: number; ebook: boolean; por_campana?: boolean }[]
+  /** Si cuenta también las ventas de esas fechas de gente que no pasó por la campaña. */
+  todas?: boolean
+  otras_ventas?: { email: string; nombre: string; fuente: string; entro: string; dia: string; vendido_cents: number; cobrado_cents: number; plazos: boolean; closer: string; contada: boolean }[]
+  otras_totales?: { ventas: number; vendido_cents: number; cobrado_cents: number }
 }
 
 async function pedir<T>(url: string, metodo: string, cuerpo: unknown, token?: string): Promise<{ ok: boolean; datos?: T; error?: string }> {
@@ -91,7 +95,8 @@ export const crearCampana = (orgId: number, datos: Partial<Campana>, token?: str
 export const cambiarCampana = (orgId: number, id: number, datos: Partial<Campana> & { cerrada?: boolean }, token?: string) =>
   pedir<Campana>(`/org/${orgId}/campanas/${id}`, 'PUT', datos, token)
 export const borrarCampana = (orgId: number, id: number, token?: string) => pedir<{ ok: boolean }>(`/org/${orgId}/campanas/${id}`, 'DELETE', null, token)
-export const cierreDe = (orgId: number, id: number, token?: string) => pedir<Cierre>(`/org/${orgId}/campanas/${id}/cierre`, 'GET', null, token)
+export const cierreDe = (orgId: number, id: number, token?: string, todas = false) =>
+  pedir<Cierre>(`/org/${orgId}/campanas/${id}/cierre${todas ? '?todas=true' : ''}`, 'GET', null, token)
 
 /** Un gasto de la campaña: es un gasto normal (sale también en Gastos). */
 export const apuntarGasto = (

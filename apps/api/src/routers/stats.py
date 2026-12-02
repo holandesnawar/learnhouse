@@ -576,6 +576,7 @@ async def api_cierre_campana(
     request: Request,
     org_id: int,
     campana_id: int,
+    todas: bool = False,
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ):
@@ -583,6 +584,6 @@ async def api_cierre_campana(
 
     await _admin_org(request, org_id, current_user, db_session)
     try:
-        return await CC.cierre_de(org_id, campana_id, db_session)
+        return await CC.cierre_de(org_id, campana_id, db_session, todas)
     except LookupError as e:
         raise HTTPException(status_code=404, detail=str(e))
