@@ -9327,9 +9327,11 @@ tiene que enseñar ejecuciones nuevas. Si vuelve a pasar, lo mismo: cambiar el
   `PUT /puntos/org/{id}/ajuste` acepta ahora `para`). Borra la copia del ranking.
 - **«+5 puntos»** (`components/Pages/Puntos/PuntosGanados.tsx`, montado en
   `OrgSidebar`; cuenta pura en `lib/nawar/puntosGanados.ts`, con test): al ganar
-  puntos sale abajo una tarjeta con lo que los dio, la barra hacia la siguiente
-  papeleta que se llena y, si toca, «¡Papeleta nueva!» y «¡Nivel nuevo!». Lleva
-  a /logros. El navegador guarda una foto (`nawar.puntos.foto.<user>`) y compara
+  puntos sale una PASTILLA pequeña arriba a la derecha, «⭐ +5 puntos» y, si
+  toca, «· Papeleta nueva» o «· Nivel 3»; se va sola en 3-4 s y lleva a
+  /logros. ⚠️ Primero fue una tarjeta grande abajo con la barra de la papeleta:
+  al usuario no le gustó («queda feo, algo más simple en un ladito»). No volver
+  a la tarjeta. El navegador guarda una foto (`nawar.puntos.foto.<user>`) y compara
   al cambiar de página, al volver a la pestaña y tras entregar una tarea o hacer
   los ejercicios de la lectura (`avisarPuntos()`). La primera vez no enseña nada.
   `?puntos=demo` y `?puntos=demo2` la enseñan sin ganar nada.
