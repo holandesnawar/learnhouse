@@ -79,3 +79,17 @@ export function nombreDelDispositivo(): string {
   if (/Windows/.test(ua)) return 'Windows'
   return 'Navegador'
 }
+
+/** Correos y avisos → Avisos a los alumnos (02/12/2026, administradores). */
+export type AvisoEscuela = {
+  id: string
+  nombre: string
+  descripcion: string
+  encendido: boolean
+  de_serie: boolean
+  ejemplo: { titulo: string; texto: string }
+}
+export type AvisosEscuela = { alumnos_con_movil: number; tipos: AvisoEscuela[] }
+export const avisosEscuela = (org: number, t: string) => pedir<AvisosEscuela>(`avisos-movil/org/${org}/escuela`, 'GET', null, t)
+export const encenderAvisoEscuela = (org: number, tipo: string, encendido: boolean, t: string) =>
+  pedir<AvisosEscuela>(`avisos-movil/org/${org}/escuela`, 'PUT', { tipo, encendido }, t)

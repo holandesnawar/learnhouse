@@ -11,6 +11,7 @@ import { removeUserFromOrg, removeUsersFromOrg, updateUserRole } from '@services
 import { apiFetch } from '@services/utils/ts/requests'
 import { LogOut, Search, ChevronLeft, ChevronRight, Shield, User, Crown, Users, CheckCircle2, XCircle, Mail, Globe, ArrowUp, ArrowDown, X, Filter, Download, RotateCcw, IdCard } from 'lucide-react'
 import { FichaDeAlumno as FichaAlumno } from '@components/Dashboard/Pages/Panel/Ficha'
+import { NivelPildora } from '@components/Pages/Puntos/NivelEnFoto'
 import { getAlumnosProgreso, type AlumnoProgreso } from '@services/panel/panel'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import React, { useState, useCallback, useMemo } from 'react'
@@ -553,6 +554,7 @@ function OrgUsers() {
                                 <span className="font-semibold text-gray-800 text-sm truncate">
                                   {user.user.first_name + ' ' + user.user.last_name}
                                 </span>
+                                <NivelPildora userId={user.user.id} corto />
                                 <span className="text-xs bg-gray-100 px-2 py-0.5 rounded-full text-gray-500 font-medium">
                                   @{user.user.username}
                                 </span>

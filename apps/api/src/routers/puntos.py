@@ -4,7 +4,7 @@ Puntos y sorteo del mes (29/11/2026, EN PRUEBAS). Todo lo que importa está en
 """
 
 import logging
-from typing import Optional
+from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
@@ -38,6 +38,8 @@ def _nombre(user) -> str:
 class Ajuste(BaseModel):
     pruebas: Optional[list[int]] = None
     premio: Optional[str] = None
+    # «alumnos» = abierto a todos los alumnos; «pruebas» = solo la lista.
+    para: Optional[Literal["pruebas", "alumnos"]] = None
 
 
 class HacerSorteo(BaseModel):
@@ -89,7 +91,7 @@ async def api_ajuste(
     request: Request, org_id: int, datos: Ajuste, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)
 ):
     await _solo_admin(current_user, org_id, db_session)
-    # Abrirlo a los alumnos NO se hace desde aquí: solo la lista y el premio.
+    # Abrirlo a los alumnos solo con para="alumnos" (botón con «¿seguro?»).
     try:
         return await P.guardar_ajuste(org_id, datos.model_dump(exclude_none=True), db_session)
     except ValueError as e:

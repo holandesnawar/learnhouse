@@ -139,7 +139,7 @@ def test_el_aviso_de_clase_sale_entre_1_hora_y_10_minutos_antes():
 def test_el_alumno_no_ve_los_tipos_de_ventas():
     alumno = {t["id"] for t in AM.tipos_para(False)}
     admin = {t["id"] for t in AM.tipos_para(True)}
-    assert alumno == {"correccion", "consulta", "mensaje", "plan", "clase", "grabacion", "modulo"}
+    assert alumno == {"correccion", "consulta", "mensaje", "plan", "clase", "grabacion", "modulo", "papeleta"}
     # En la ventana y en Mi cuenta, lo que más importa primero.
     assert [t["id"] for t in AM.tipos_para(False)][:3] == ["plan", "clase", "correccion"]
     assert {"llamada", "matricula", "pago"} <= admin
@@ -302,3 +302,21 @@ def test_abiertos_a_todos_de_serie():
     import asyncio
 
     asyncio.run(prueba())
+
+
+def test_avisos_de_la_escuela_y_papeleta():
+    # De serie, todos los de alumnos encendidos menos la papeleta.
+    enc = AM.encendidos_escuela({})
+    assert "papeleta" not in enc and {"plan", "clase", "correccion"} <= enc
+    # Lo guardado manda: encender la papeleta, apagar la grabación.
+    enc = AM.encendidos_escuela({"escuela": {"papeleta": True, "grabacion": False}})
+    assert "papeleta" in enc and "grabacion" not in enc
+    # Al alumno solo le salen en Mi cuenta los encendidos; al admin, todos.
+    alumno = {t["id"] for t in AM.tipos_para(False, {"plan", "clase"})}
+    assert alumno == {"plan", "clase"}
+    admin = {t["id"] for t in AM.tipos_para(True, {"plan"})}
+    assert {"papeleta", "grabacion", "llamada"} <= admin
+    t, x = AM.texto_papeleta(0, 3, "diciembre de 2026")
+    assert t == "Te faltan 3 puntos para tu primera papeleta" and "diciembre" in x
+    t, x = AM.texto_papeleta(2, 1, "diciembre")
+    assert t == "Te falta 1 punto para otra papeleta"

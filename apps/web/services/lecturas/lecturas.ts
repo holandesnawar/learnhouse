@@ -1,4 +1,5 @@
 'use client'
+import { avisarPuntos } from '@/lib/nawar/puntosGanados'
 import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader } from '@services/utils/ts/requests'
 import type { EjercicioLectura } from '@lib/nawar/ejerciciosLectura'
@@ -235,6 +236,7 @@ export async function guardarResultado(
 ): Promise<void> {
   try {
     await fetch(`${base()}/${lecturaId}/resultado`, RequestBodyWithAuthHeader('POST', r, null, accessToken))
+    avisarPuntos()
   } catch {
     /* sin red: el resultado se queda en el navegador */
   }

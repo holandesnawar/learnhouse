@@ -72,6 +72,7 @@ import ReservaPlaza from './ReservaPlaza'
 import { BloqueBlackFriday, BloqueReto } from './FichaCliente'
 import { nombreCorto, useReparto } from './Reparto'
 import { quitarPersona } from './quitarPersona'
+import { useNivelDe } from '@components/Pages/Puntos/NivelEnFoto'
 import {
   Correos,
   Crm,
@@ -272,6 +273,7 @@ export default function FichaAlumno({
   const yo = session?.data?.user?.first_name || ''
   const reparto = useReparto()
   const [pestana, setPestana] = useState('resumen')
+  const nivel = useNivelDe(alumno?.user_id)
   const [recordar, setRecordar] = useState(false)
   const [editando, setEditando] = useState(false)
   const [cambiarCita, setCambiarCita] = useState<Cita | null>(null)
@@ -659,6 +661,9 @@ export default function FichaAlumno({
                 valor={camino ? camino.clases_directo : camino === undefined ? '…' : '—'}
                 nota={camino ? (camino.semana ? `en ${Math.min(camino.semana, 16)} ${camino.semana === 1 ? 'semana' : 'semanas'}` : 'aún no ha empezado') : camino === undefined ? '' : 'no sale en el camino'}
               />
+              {nivel ? (
+                <Cifra pequena rotulo="Nivel" valor={`${nivel.numero}${nivel.nombre ? ` · ${nivel.nombre}` : ''}`} nota={`${nivel.puntos} puntos en total`} />
+              ) : null}
               <Cifra
                 pequena
                 rotulo="Pagos"

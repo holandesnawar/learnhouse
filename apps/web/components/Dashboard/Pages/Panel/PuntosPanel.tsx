@@ -82,6 +82,23 @@ export default function PuntosPanel() {
     await cargar()
   }
 
+  async function cambiarPara(para: 'pruebas' | 'alumnos') {
+    if (!org?.id || !token) return
+    const ok = await confirmar(
+      para === 'alumnos'
+        ? 'Todos los alumnos verán desde ya «Logros», sus puntos, su nivel y el sorteo del mes, y entrarán en el sorteo de verdad. Los puntos de este mes ya cuentan desde el día 1.'
+        : 'Los alumnos dejarán de ver sus puntos, su nivel y el sorteo. Solo lo verás tú, los administradores y las cuentas de pruebas. No se borra nada.',
+      { boton: para === 'alumnos' ? 'Abrir a todos los alumnos' : 'Volver a pruebas' }
+    )
+    if (!ok) return
+    setOcupado(true)
+    const r = await guardarAjustePuntos(org.id, { para }, token)
+    setOcupado(false)
+    if (!r.ok) return toast.error(r.error || 'No se ha podido guardar')
+    toast.success(para === 'alumnos' ? 'Abierto a todos los alumnos' : 'Vuelve a estar en pruebas')
+    await cargar()
+  }
+
   async function sortear() {
     if (!org?.id || !token || !datos) return
     const pruebas = datos.ajuste.para !== 'alumnos'
@@ -115,10 +132,24 @@ export default function PuntosPanel() {
   return (
     <div className="space-y-8">
       {pruebas ? (
-        <p className="rounded-[10px] border border-[#F0E2C0] bg-[#FFFBF2] px-4 py-3 text-[13.5px] leading-relaxed text-[#6B5320]">
-          <strong className="font-semibold">En pruebas.</strong> Ningún alumno ve sus puntos todavía: solo tú (y los administradores) y las cuentas que pongas abajo. El sorteo de prueba es solo entre esas cuentas.
-        </p>
-      ) : null}
+        <div className="flex flex-wrap items-center gap-3 rounded-[10px] border border-[#F0E2C0] bg-[#FFFBF2] px-4 py-3">
+          <p className="min-w-0 flex-1 text-[13.5px] leading-relaxed text-[#6B5320]">
+            <strong className="font-semibold">En pruebas.</strong> Ningún alumno ve sus puntos todavía: solo tú (y los administradores) y las cuentas que pongas abajo. El sorteo de prueba es solo entre esas cuentas.
+          </p>
+          <button className={BOTON_PRINCIPAL} disabled={ocupado} onClick={() => cambiarPara('alumnos')}>
+            Abrir a todos los alumnos
+          </button>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3 rounded-[10px] border border-[#CDE9D6] bg-[#F3FBF5] px-4 py-3">
+          <p className="min-w-0 flex-1 text-[13.5px] leading-relaxed text-[#1E5A33]">
+            <strong className="font-semibold">Abierto a todos los alumnos.</strong> Ven «Logros», sus puntos, su nivel y el sorteo del mes.
+          </p>
+          <button className={BOTON} disabled={ocupado} onClick={() => cambiarPara('pruebas')}>
+            Volver a pruebas
+          </button>
+        </div>
+      )}
 
       <Tira>
         <Cifra rotulo={`Puntos de ${(datos.puntos_mes_nombre || datos.mes_nombre).split(' ')[0]}`} valor={datos.personas.reduce((s, p) => s + p.puntos_mes, 0)} nota="entre todos" />

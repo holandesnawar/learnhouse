@@ -41,6 +41,7 @@ import MenuPerfil from '@components/Objects/Menus/MenuPerfil'
 import { usePuntos } from '@components/Pages/Puntos/TusPuntos'
 import { FranjaVerComo } from '@components/Objects/VerComo/VerComo'
 import VisitaGuiada from '@components/Objects/VisitaGuiada/VisitaGuiada'
+import PuntosGanados from '@components/Pages/Puntos/PuntosGanados'
 import { claveDeBloque, tipoDeClase } from '@/lib/nawar/visitaGuiada'
 import NotificationsBell from '@components/Objects/Menus/NotificationsBell'
 import MessagesBell from '@components/Objects/Menus/MessagesBell'
@@ -568,6 +569,8 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     <>
       {/* Mirando la escuela como un alumno (08/11): para volver a tu cuenta. */}
       <FranjaVerComo />
+      {/* «+5 puntos» (02/12): al ganar puntos, a quien los ve. */}
+      {autenticado ? <PuntosGanados /> : null}
       {/* Visita guiada (09/11): sola una vez a cada alumno, al entrar al Inicio. */}
       <VisitaGuiada
         clases={(enDirecto || []).map((c: any) => ({ uuid: c.uuid, nombre: c.nombre }))}

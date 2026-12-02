@@ -7,14 +7,17 @@ import RecordatorioAuto, { RecordatorioDelPlan } from './RecordatorioAuto'
 import ResumenSemanal from './ResumenSemanal'
 import CorreoReserva from './CorreoReserva'
 import EbookBlackFriday from './EbookBlackFriday'
+import AvisosAlumnos from './AvisosAlumnos'
 import CorreosPanel from '../Panel/CorreosPanel'
 import CabeceraPagina from '../Panel/Cabecera'
-import { Mail, PenLine, Inbox, Sparkles, BellRing, CalendarCheck, CalendarDays, BookOpen, Users } from 'lucide-react'
+import { Mail, PenLine, Inbox, Sparkles, BellRing, CalendarCheck, CalendarDays, BookOpen, Users, Smartphone } from 'lucide-react'
 
 /**
  * La pantalla de Avisos tiene tres caras:
  *  - Escribir un aviso: el correo que redacta el equipo y sale cuando se pulsa.
  *  - Correos automáticos: los que la escuela manda sola, para verlos por dentro.
+ *  - Avisos a los alumnos (02/12/2026): los avisos al móvil, cada uno con su
+ *    interruptor para toda la escuela.
  *  - 1 semana sin entrar: el recordatorio que sale solo (con su interruptor,
  *    apagado de serie) y su texto, que se edita aquí.
  *  - Resumen semanal (23/11/2026): el correo de los lunes a cada alumno con lo
@@ -27,12 +30,12 @@ import { Mail, PenLine, Inbox, Sparkles, BellRing, CalendarCheck, CalendarDays, 
  *    lo mismo, «Correos» y «Avisos y correos»; ahora es una, «Correos y avisos».
  */
 export default function AvisosTabs() {
-  const [tab, setTab] = useState<'escribir' | 'campana' | 'automaticos' | 'semana' | 'resumen' | 'reserva' | 'ebook' | 'arranque'>('escribir')
+  const [tab, setTab] = useState<'escribir' | 'campana' | 'automaticos' | 'movil' | 'semana' | 'resumen' | 'reserva' | 'ebook' | 'arranque'>('escribir')
   // Se puede entrar directo a una pestaña con ?tab= (tras pintar, para que el
   // servidor y el navegador empiecen igual).
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get('tab')
-    if (t === 'ebook' || t === 'reserva' || t === 'semana' || t === 'resumen' || t === 'automaticos' || t === 'campana') setTab(t)
+    if (t === 'ebook' || t === 'movil' || t === 'reserva' || t === 'semana' || t === 'resumen' || t === 'automaticos' || t === 'campana') setTab(t)
   }, [])
 
   const tabClass = (active: boolean) =>
@@ -65,6 +68,10 @@ export default function AvisosTabs() {
           <Inbox size={16} />
           Correos automáticos
         </button>
+        <button className={tabClass(tab === 'movil')} onClick={() => setTab('movil')}>
+          <Smartphone size={16} />
+          Avisos a los alumnos
+        </button>
         <button className={tabClass(tab === 'semana')} onClick={() => setTab('semana')}>
           <BellRing size={16} />
           1 semana sin entrar
@@ -93,6 +100,8 @@ export default function AvisosTabs() {
         <CorreosPanel />
       ) : tab === 'automaticos' ? (
         <EmailCatalog />
+      ) : tab === 'movil' ? (
+        <AvisosAlumnos />
       ) : tab === 'semana' ? (
         <div className="space-y-4">
           <RecordatorioDelPlan />

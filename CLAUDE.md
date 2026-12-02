@@ -9320,3 +9320,29 @@ línea `cron`. Se movió cada `cron` un minuto (02/12) para que los registre
 otra vez. **Para comprobarlo**: `gh api "repos/holandesnawar/learnhouse/actions/runs?event=schedule&per_page=5"`
 tiene que enseñar ejecuciones nuevas. Si vuelve a pasar, lo mismo: cambiar el
 `cron`.
+
+## Puntos para todos, «+5 puntos» y los avisos a los alumnos por interruptor (02/12/2026)
+- **Panel → Alumnos → Puntos → «Abrir a todos los alumnos»** (con su «¿seguro?»
+  y «Volver a pruebas»): pone org_config `puntos.para` = "alumnos" (ruta
+  `PUT /puntos/org/{id}/ajuste` acepta ahora `para`). Borra la copia del ranking.
+- **«+5 puntos»** (`components/Pages/Puntos/PuntosGanados.tsx`, montado en
+  `OrgSidebar`; cuenta pura en `lib/nawar/puntosGanados.ts`, con test): al ganar
+  puntos sale abajo una tarjeta con lo que los dio, la barra hacia la siguiente
+  papeleta que se llena y, si toca, «¡Papeleta nueva!» y «¡Nivel nuevo!». Lleva
+  a /logros. El navegador guarda una foto (`nawar.puntos.foto.<user>`) y compara
+  al cambiar de página, al volver a la pestaña y tras entregar una tarea o hacer
+  los ejercicios de la lectura (`avisarPuntos()`). La primera vez no enseña nada.
+  `?puntos=demo` y `?puntos=demo2` la enseñan sin ganar nada.
+- **El nivel junto al nombre**: en Usuarios (el número) y en la ficha del alumno
+  (cifra «Nivel»). `/puntos/org/{id}/niveles` da también `puntos` y `nombres`;
+  hook `useNivelDe` y `NivelPildora` en `NivelEnFoto.tsx`.
+- **Correos y avisos → «Avisos a los alumnos»** (`Avisos/AvisosAlumnos.tsx`): cada
+  aviso al móvil de los alumnos con su interruptor PARA TODA LA ESCUELA
+  (org_config `avisos_movil.escuela` = {tipo: bool}, `encendidos_escuela`, rutas
+  `GET/PUT /avisos-movil/org/{id}/escuela`), cuántos alumnos los tienen y
+  «Mandarme un ejemplo». Apagado = no le llega a nadie y no sale en su Mi cuenta.
+- **Aviso nuevo «papeleta», APAGADO de serie** (`apagado_de_serie`): el día 15 a
+  las 11:00 NL, a cada alumno con móvil que ve los puntos, «Te faltan 3 puntos
+  para otra papeleta» (`recordar_papeletas`, en la vuelta de 5 min; una vez al
+  mes, marca `vuelta-papeleta:<mes>` con user_id 0). Se enciende en esa pantalla.
+- Tests en `test_avisos_movil.py`.

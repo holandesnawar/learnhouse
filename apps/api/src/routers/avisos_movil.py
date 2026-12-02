@@ -74,7 +74,7 @@ async def api_estado(
         "clave": AM.clave_publica(),
         "apagado": AM.apagado(),
         "moviles": await AM.mios(current_user.id, db_session),
-        "tipos": AM.tipos_para(admin),
+        "tipos": AM.tipos_para(admin, await AM.encendidos(org_id, db_session)),
         "apagados": sorted(await AM.apagados_de(current_user.id, db_session)),
     }
 
@@ -142,3 +142,68 @@ async def api_prueba(
     if not tipo:
         aviso["url"] = "/dash" if await AM.es_admin(current_user.id, org_id, db_session) else "/"
     return await AM.mandar(filas, aviso, db_session)
+
+
+class Encender(BaseModel):
+    tipo: str
+    encendido: bool
+
+
+async def _de_admin(user, org_id: int, db_session: AsyncSession) -> None:
+    _con_sesion(user)
+    if not await AM.es_admin(user.id, org_id, db_session):
+        raise HTTPException(status_code=403, detail="Solo administradores")
+
+
+async def _escuela(org_id: int, db_session: AsyncSession) -> dict:
+    from src.security.rbac.constants import STUDENT_ROLE_ID
+    from src.services.orgs.acceso import rol_en_la_escuela
+
+    encendidos = await AM.encendidos(org_id, db_session)
+    con_movil = sorted({int(u) for u in (await db_session.execute(select(AvisoMovil.user_id))).scalars().all()})
+    alumnos = 0
+    for u in con_movil:
+        if (await rol_en_la_escuela(u, org_id, db_session)) == STUDENT_ROLE_ID:
+            alumnos += 1
+    return {
+        "alumnos_con_movil": alumnos,
+        "tipos": [
+            {
+                "id": k,
+                "nombre": v["nombre"],
+                "descripcion": v["descripcion"],
+                "encendido": k in encendidos,
+                "de_serie": not v.get("apagado_de_serie"),
+                "ejemplo": {"titulo": v["ejemplo"][0], "texto": v["ejemplo"][1]},
+            }
+            for k, v in AM.TIPOS.items()
+            if v["para"] == "alumno"
+        ],
+    }
+
+
+@router.get("/org/{org_id}/escuela", summary="Los avisos a los alumnos y cuáles tiene encendidos la escuela (administradores).")
+async def api_escuela(
+    request: Request,
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _de_admin(current_user, org_id, db_session)
+    return await _escuela(org_id, db_session)
+
+
+@router.put("/org/{org_id}/escuela", summary="Encender o apagar un aviso a los alumnos (administradores).")
+async def api_escuela_guardar(
+    request: Request,
+    org_id: int,
+    datos: Encender,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _de_admin(current_user, org_id, db_session)
+    try:
+        await AM.guardar_encendido(org_id, datos.tipo, datos.encendido, db_session)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return await _escuela(org_id, db_session)
