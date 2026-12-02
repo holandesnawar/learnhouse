@@ -1,4 +1,5 @@
 'use client'
+import InsigniaNivel from './InsigniaNivel'
 import React from 'react'
 import useSWR from 'swr'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -81,9 +82,7 @@ export function TarjetaPuntos({ orgslug }: { orgslug?: string }) {
       />
       <span className="relative block">
         <span className="flex items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[18px] font-bold text-[#0b2da0]" style={POPPINS}>
-            {n.numero}
-          </span>
+          <InsigniaNivel nivel={n.numero} size={46} />
           <span className="min-w-0 flex-1">
             <span className="block text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#9CC9FF]">Nivel {n.numero}</span>
             <span className="block truncate text-[17px] font-semibold leading-tight" style={POPPINS}>
@@ -145,12 +144,7 @@ export function SeccionPuntos() {
       href="/logros"
       className="group flex scroll-mt-20 items-center gap-4 rounded-2xl border border-[#E4E8F2] bg-white p-4 hover:border-[#C9D3EA] sm:p-5"
     >
-      <span
-        className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[18px] font-bold text-white"
-        style={{ background: '#0b2da0', ...POPPINS }}
-      >
-        {n.numero}
-      </span>
+      <InsigniaNivel nivel={n.numero} size={48} borde={false} />
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold text-[#0B1033]">
           Nivel {n.numero} · {n.nombre} <span className="font-normal text-[#8A91AD]">· {p.puntos_total} puntos</span>

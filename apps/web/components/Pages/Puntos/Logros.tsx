@@ -1,4 +1,5 @@
 'use client'
+import InsigniaNivel from './InsigniaNivel'
 /**
  * «Logros» (29/11/2026, segunda vuelta; EN PRUEBAS: solo administradores y las
  * cuentas de «Lo ven en pruebas»; el servidor contesta `ve: false` a los demás).
@@ -113,12 +114,8 @@ function FotoConAnillo({ foto, nombre, nivel, pct, size = 84 }: { foto: string; 
       <div className="absolute inset-0 flex items-center justify-center">
         <AvatarPersona nombre={nombre} src={foto} size={size} />
       </div>
-      <span
-        className="absolute flex items-center justify-center rounded-full border-2 border-white bg-[#0b2da0] font-bold text-white tabular-nums"
-        style={{ width: Math.round(size * 0.38), height: Math.round(size * 0.38), right: 0, bottom: 0, fontSize: Math.round(size * 0.18), ...POPPINS }}
-        title={`Nivel ${nivel}`}
-      >
-        {nivel}
+      <span className="absolute" style={{ right: -2, bottom: -2 }}>
+        <InsigniaNivel nivel={nivel} size={Math.round(size * 0.48)} />
       </span>
     </div>
   )
@@ -176,14 +173,18 @@ function TuNivel({ p }: { p: P }) {
           const hecho = p.puntos_total >= x.desde
           return (
             <li key={x.numero} className={`flex items-center gap-3 rounded-xl px-2 py-2 ${actual ? 'bg-[#F3F6FD]' : ''}`}>
-              <span
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-bold tabular-nums ${
-                  actual ? 'bg-[#DCE6FB] text-[#0b2da0]' : hecho ? 'bg-[#ECFDF3] text-[#15803D]' : 'bg-[#F3F4F6] text-[#9CA3AF]'
-                }`}
-                style={POPPINS}
-              >
-                {actual ? x.numero : hecho ? <Check size={15} strokeWidth={3} /> : <Lock size={14} strokeWidth={2} />}
-              </span>
+              {actual ? (
+                <InsigniaNivel nivel={x.numero} size={34} borde={false} />
+              ) : (
+                <span
+                  className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full text-[13px] font-bold tabular-nums ${
+                    hecho ? 'bg-[#ECFDF3] text-[#15803D]' : 'bg-[#F3F4F6] text-[#9CA3AF]'
+                  }`}
+                  style={POPPINS}
+                >
+                  {hecho ? <Check size={15} strokeWidth={3} /> : <Lock size={14} strokeWidth={2} />}
+                </span>
+              )}
               <span className="min-w-0 flex-1">
                 <span className={`block text-[14px] leading-tight ${actual ? 'font-semibold text-[#0B1033]' : hecho ? 'text-[#0B1033]' : 'text-[#6B7280]'}`}>
                   Nivel {x.numero} · {x.nombre}
@@ -224,9 +225,7 @@ function NivelNuevo({ p }: { p: P }) {
   if (!(dias >= 0 && dias <= 14)) return null
   return (
     <div className="flex items-center gap-3 rounded-2xl bg-[#ECFDF3] px-4 py-3 text-[#14532D]">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[15px] font-bold text-[#16A34A]" style={POPPINS}>
-        {n.numero}
-      </span>
+      <InsigniaNivel nivel={n.numero} size={38} />
       <p className="text-[14px] leading-snug">
         <strong className="font-semibold">¡Nivel nuevo!</strong> Has llegado a {n.nombre}, «{n.significa}». Sigue así.
       </p>

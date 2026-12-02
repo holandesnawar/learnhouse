@@ -9393,3 +9393,19 @@ tablas y enlaces. Se guarda el JSON del editor en `equipo_documento.texto`
 se pasa al editor solo al abrirlo (`lib/nawar/textoProceso.ts`, con test);
 se guarda como JSON la primera vez que se cambia. Estilos `.proceso-texto` en
 `globals.css`.
+
+## La insignia del nivel y el Inicio sin barra de scroll (02/12/2026)
+- **El nivel es una insignia hexagonal** (`components/Pages/Puntos/InsigniaNivel.tsx`):
+  degradado que sube con el nivel (azules del 1 al 4, violeta en el 5 y 6,
+  dorado apagado en el 7), borde de luz por dentro y el número en Poppins.
+  Sustituye a los círculos planos en la tarjeta del Inicio, Mi progreso,
+  Logros (foto con anillo, lista de niveles, «¡Nivel nuevo!»), el número
+  sobre la foto en la comunidad y la pastilla de Usuarios y la ficha.
+  `borde` = el borde blanco para ponerla encima de una foto.
+- ⚠️ **`.scrollbar-hide` no esconde la barra en el ordenador**: vive en la
+  capa de utilidades de Tailwind y la regla sin capa
+  `@media (pointer: fine) * { scrollbar-width: thin }` le gana. Una regla con
+  el MISMO nombre fuera de la capa la junta Tailwind con la suya y no llega.
+  Para esconder de verdad, la clase **`.sin-barra`** (al final de
+  `globals.css`). Puesta en la columna derecha del Inicio; las demás
+  `scrollbar-hide` siguen como estaban.

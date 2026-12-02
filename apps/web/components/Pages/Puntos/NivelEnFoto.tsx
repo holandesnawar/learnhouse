@@ -1,4 +1,5 @@
 'use client'
+import InsigniaNivel from './InsigniaNivel'
 /**
  * El número del nivel sobre la foto en la comunidad, como en Circle
  * (29/11/2026, en pruebas). Solo lo ve quien ve los puntos: a los demás el
@@ -33,12 +34,8 @@ export default function NivelEnFoto({ userId, size, children }: { userId?: numbe
   return (
     <span className="relative inline-flex shrink-0">
       {children}
-      <span
-        className="absolute -right-1 -bottom-1 flex items-center justify-center rounded-full border-2 border-white bg-[#0b2da0] font-bold text-white tabular-nums"
-        style={{ width: b, height: b, fontSize: Math.round(b * 0.55), lineHeight: 1 }}
-        title={`Nivel ${nivel}`}
-      >
-        {nivel}
+      <span className="absolute -right-1.5 -bottom-1.5">
+        <InsigniaNivel nivel={nivel} size={b + 3} />
       </span>
     </span>
   )
@@ -73,7 +70,7 @@ export function NivelPildora({ userId, corto = false }: { userId?: number | stri
       className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[11.5px] font-semibold text-[#1D0084]"
       title={`Nivel ${n.numero}${n.nombre ? ` · ${n.nombre}` : ''} · ${n.puntos} puntos`}
     >
-      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#1D0084] text-[10px] text-white tabular-nums">{n.numero}</span>
+      <InsigniaNivel nivel={n.numero} size={17} borde={false} />
       {corto ? null : n.nombre}
     </span>
   )
