@@ -81,6 +81,12 @@ def es_por_turnos(t: dict) -> bool:
     return str(t.get("pooling_type") or "").lower() == "round_robin"
 
 
+def es_gestionado(t: dict) -> bool:
+    """¿Es un «evento gestionado» de Calendly (una plantilla del administrador
+    asignada a cada closer; cada uno tiene su copia, 1 a 1)?"""
+    return bool(t.get("admin_managed"))
+
+
 def es_secreto(t: dict) -> bool:
     """¿Es un evento secreto de Calendly (no sale en la página pública)?"""
     return bool(t.get("secret"))
@@ -99,12 +105,19 @@ def evento_publico(tipos: list[dict], preferido: str = EVENTO_POR_DEFECTO) -> Op
     31/10, con Calendly Teams, gana el «por turnos» (round robin: Calendly
     elige closer): primero el por turnos con el slug preferido, luego
     cualquier por turnos, luego el del slug (o dirección) preferido, y si no,
-    el primero activo. Los secretos van detrás: son la copia del equipo."""
+    el primero activo. Los secretos van detrás: son la copia del equipo.
+
+    Desde el 02/12/2026 (usuario: «quiero que el gestionado sea el único y se
+    vaya el de por turnos»), sin por turnos gana el EVENTO GESTIONADO (el de
+    cualquier closer: todos se llaman igual y cuentan todos, ver
+    `_rango_de_llamada`), antes que cualquier otro evento suelto."""
     activos = [t for t in tipos if t.get("active", True)]
     clave = _clave(preferido)
     reglas = (
         lambda t: es_por_turnos(t) and _es_el_preferido(t, clave),
         es_por_turnos,
+        lambda t: es_gestionado(t) and _es_el_preferido(t, clave),
+        es_gestionado,
         lambda t: _es_el_preferido(t, clave),
     )
     for grupo in ([t for t in activos if not es_secreto(t)], activos):
@@ -123,8 +136,9 @@ def copia_del_equipo(tipos: list[dict], base: Optional[dict]) -> Optional[dict]:
     individual, por turnos con por turnos: así nadie le pasa la llamada a otro
     closer sin querer) y su nombre empieza por el del público («Llamada de
     Consultoría HN (equipo)»). Con un público por turnos vale además cualquier
-    por turnos secreto. Función pura."""
-    if not base:
+    por turnos secreto. Con un evento gestionado no hay copia: cada closer
+    tiene ya el suyo (02/12/2026). Función pura."""
+    if not base or es_gestionado(base):
         return None
     nombre = _normal(base.get("name") or "")
     tipo = str(base.get("pooling_type") or "").lower()
@@ -226,7 +240,9 @@ def _rango_de_llamada(t: dict, base: Optional[dict], preferido: str) -> Optional
     if str((t.get("profile") or {}).get("type") or "User") != "User":
         return None
     nombre = _normal((base or {}).get("name") or "")
-    otro = str((base or {}).get("uri") or "") != str(t.get("uri") or "")
+    # Un evento gestionado cuenta siempre, también el que hace de «base»: es
+    # el de un closer más (02/12/2026; antes ese closer desaparecía).
+    otro = str((base or {}).get("uri") or "") != str(t.get("uri") or "") or es_gestionado(t)
     if nombre and otro and _normal(t.get("name") or "").startswith(nombre):
         return 0
     # Un duplicado de Calendly lleva el slug del original con algo detrás
@@ -260,7 +276,8 @@ def eventos_de_closers(
         # Con varios: el de nombre bueno, el que deja elegir más videollamadas
         # (el clon con Zoom y Meet antes que la copia solo con Meet) y el
         # secreto antes que el público.
-        orden = (rango, -len(videollamadas(t)), 0 if es_secreto(t) else 1)
+        # Desde el 02/12/2026 el evento gestionado gana a cualquier copia o clon.
+        orden = (rango, 0 if es_gestionado(t) else 1, -len(videollamadas(t)), 0 if es_secreto(t) else 1)
         if email not in mejor or orden < mejor[email][0]:
             mejor[email] = (orden, t)
     salida = []
@@ -291,7 +308,10 @@ def opciones_para(
     que lleva a la persona; si no la lleva nadie, la de quien agenda si tiene;
     si no, «turnos». Función pura, con test."""
     opciones: list[dict] = []
-    if base:
+    # Con los eventos gestionados de los closers, la escuela agenda SOLO en
+    # ellos (02/12/2026): sin «Por turnos» aunque siga existiendo para la web.
+    con_gestionado = any(es_gestionado(e.get("tipo") or {}) and int(e.get("closer_id") or 0) for e in de_closers)
+    if base and not (con_gestionado or es_gestionado(base)):
         opciones.append({
             "id": "turnos",
             "closer_id": 0,
@@ -319,7 +339,7 @@ def opciones_para(
             "por_turnos": False,
             "ubicaciones": e.get("ubicaciones") or [],
         })
-    propuesta = "turnos" if base else ""
+    propuesta = opciones[0]["id"] if opciones else ""
     for quien in ([lleva] if lleva else [actor_id]):
         for o in opciones:
             if quien and o["closer_id"] == quien:

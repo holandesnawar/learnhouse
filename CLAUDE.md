@@ -9409,3 +9409,26 @@ se guarda como JSON la primera vez que se cambia. Estilos `.proceso-texto` en
   Para esconder de verdad, la clase **`.sin-barra`** (al final de
   `globals.css`). Puesta en la columna derecha del Inicio; las demás
   `scrollbar-hide` siguen como estaban.
+
+## Solo el evento gestionado de Calendly; la web, a Belén (02/12/2026)
+Usuario: «quiero que este evento [el gestionado «Llamada de Consultoría HN»,
+En privado, Google Meet, 60 días, 5 min] sea el único y se vaya fuera el de por
+turnos». Decidido con él: **todas las reservas de la web van al gestionado de
+Belén** (un gestionado no tiene enlace común: cada closer tiene el suyo).
+- **La escuela agenda solo en los gestionados** (`reservar.py`, test
+  `test_solo_el_evento_gestionado`): `es_gestionado` (`admin_managed` de la API
+  de Calendly). Sin por turnos, `evento_publico` elige un gestionado; un
+  gestionado no tiene «copia del equipo»; los gestionados cuentan siempre como
+  evento de cada closer (antes el que hacía de base desaparecía) y ganan al
+  clon y a la copia «(equipo)» de Diego. Con algún closer con gestionado,
+  «Nueva llamada» y «Cambiar hora» ya NO ofrecen «Por turnos» (aunque el por
+  turnos siga existiendo): siempre se elige el closer. Los avisos de Calendly de
+  los gestionados cuentan como la llamada (`tipos_de_llamada`).
+- ⚠️ **No borrar el por turnos en Calendly hasta que la web apunte al
+  gestionado de Belén** (`AGENDA_POR_DEFECTO` en `nawar-web/src/lib/agenda.ts`,
+  y `PUBLIC_AGENDA_URL` en Vercel si está puesta): las cinco páginas con
+  calendario y `/api/cualificacion` reservan en él.
+- Lo que no es código: el gestionado dice Google Meet; si Diego quiere Zoom,
+  hay que dejar a los organizadores editar la Ubicación (o ponérsela). Y el
+  gestionado deja reservar 60 días con 5 min de aviso: es lo que verán los
+  leads de la web (el por turnos dejaba 2 días, a propósito).
