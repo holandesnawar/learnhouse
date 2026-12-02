@@ -84,6 +84,32 @@ _CATALOG: Dict[str, Dict] = {
             email=to, name=name, preview=True
         ),
     },
+    "recordatorio_cobro_3": {
+        "name": "Pago a plazos: recordatorio (día 3)",
+        "when": (
+            "A los 3 días de un pago a plazos que no entró, si sigue sin pagar. "
+            "Cercano, con el botón para pagarlo. Se apaga en Pagos a plazos."
+        ),
+        "build": lambda to, name: E.send_recordatorio_cobro_email(
+            to,
+            {"paso": 2, "nombre": name, "numero": 2, "cuotas": 3, "importe_cents": 23000,
+             "pagar_url": "https://invoice.stripe.com/i/ejemplo"},
+            preview=True,
+        ),
+    },
+    "recordatorio_cobro_7": {
+        "name": "Pago a plazos: último aviso (día 7)",
+        "when": (
+            "A los 7 días de un pago a plazos que no entró, si sigue sin pagar. "
+            "Más firme; con la regla de los plazos encendida dice el día de la pausa."
+        ),
+        "build": lambda to, name: E.send_recordatorio_cobro_email(
+            to,
+            {"paso": 3, "nombre": name, "numero": 2, "cuotas": 3, "importe_cents": 23000,
+             "pagar_url": "https://invoice.stripe.com/i/ejemplo", "pausa_el": ""},
+            preview=True,
+        ),
+    },
     "plazo_fallido_alumno": {
         "name": "Pago a plazos sin cobrar",
         "when": (

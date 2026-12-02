@@ -1,0 +1,42 @@
+from datetime import date
+
+from src.services.payments import pausa as PA
+from src.services.payments.avisos_cobro import con_aviso, leer_avisos, paso_que_toca
+from src.services.users.emails import send_recordatorio_cobro_email
+
+D = date(2026, 12, 1)
+
+
+def test_paso_que_toca():
+    assert paso_que_toca(None, D, []) is None
+    assert paso_que_toca(D, date(2026, 12, 2), []) is None  # día 1: aún nada
+    assert paso_que_toca(D, date(2026, 12, 4), []) == 2  # día 3
+    assert paso_que_toca(D, date(2026, 12, 5), [2]) is None
+    assert paso_que_toca(D, date(2026, 12, 8), [2]) == 3  # día 7
+    assert paso_que_toca(D, date(2026, 12, 9), [2, 3]) is None
+    # La tarea no corrió unos días: sale solo el último aviso, no los dos.
+    assert paso_que_toca(D, date(2026, 12, 10), []) == 3
+
+
+def test_avisos_por_factura():
+    t = con_aviso("in_1", [2])
+    assert leer_avisos(t, "in_1") == [2]
+    assert leer_avisos(t, "in_2") == []  # otra cuota empieza de cero
+    assert leer_avisos("", "in_1") == [] and leer_avisos("basura", "in_1") == []
+
+
+def test_regla_con_recordatorios_y_enlace():
+    assert PA.limpiar_regla({})["recordatorios"] is True
+    assert PA.limpiar_regla({"recordatorios": False})["recordatorios"] is False
+    imp = PA.con_impago("", "in_1", "2026-12-01T10:00:00+00:00", 23000, "https://invoice.stripe.com/i/x")
+    p = PA.pausa_del_plan(regla={}, estado="fallido", impago=imp, sin_pausa=False, hoy="2026-12-02")
+    assert p["pagar_url"] == "https://invoice.stripe.com/i/x"
+
+
+def test_los_dos_correos():
+    a = send_recordatorio_cobro_email("a@x.com", {"paso": 2, "nombre": "Ana Ruiz", "numero": 2, "cuotas": 3, "importe_cents": 23000, "pagar_url": "https://p"}, preview=True)
+    b = send_recordatorio_cobro_email("a@x.com", {"paso": 3, "nombre": "Ana", "numero": 2, "cuotas": 3, "importe_cents": 23000, "pagar_url": "https://p", "pausa_el": "2026-12-08"}, preview=True)
+    assert "Recordatorio" in a["subject"] and "230 €" in a["html"] and "https://p" in a["html"]
+    assert "Último aviso" in b["subject"] and "martes 8 de diciembre" in b["html"]
+    c = send_recordatorio_cobro_email("a@x.com", {"paso": 3, "pagar_url": ""}, preview=True)
+    assert "revisar tu acceso" in c["html"] and "te pasamos el enlace" in c["html"]

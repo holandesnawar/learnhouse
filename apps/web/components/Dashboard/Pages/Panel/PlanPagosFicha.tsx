@@ -15,6 +15,7 @@ import { comprobarPlazos, type PlanPagos } from '@services/stats/contactos'
 import { Loader2, RefreshCw } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { BOTON, Estado, Meta, type Tono } from './ui'
+import EnlaceCuota from './EnlaceCuota'
 
 const TONO: Record<string, Tono> = { activo: 'verde', completado: 'verde', fallido: 'rojo', cancelado: 'rojo' }
 
@@ -34,7 +35,7 @@ export default function PlanPagosFicha({ plan: inicial }: { plan: PlanPagos }) {
     const r = await comprobarPlazos(org?.id, plan.id, accessToken)
     setComprobando(false)
     if (!r.ok || !r.plan) return toast.error(r.error || 'No se ha podido comprobar')
-    setPlan(r.plan)
+    setPlan((antes) => ({ ...antes, ...r.plan }))
     toast.success('Al día con Stripe')
   }
 
@@ -57,6 +58,11 @@ export default function PlanPagosFicha({ plan: inicial }: { plan: PlanPagos }) {
       {plan.estado === 'fallido' || plan.estado === 'cancelado' ? (
         <p className="text-[12px] text-[#6B7280] leading-snug">
           Sigue teniendo acceso a la escuela. Si hay que quitárselo, es en Panel → Usuarios.
+        </p>
+      ) : null}
+      {plan.pausa?.debe && plan.pausa.pagar_url ? (
+        <p className="text-[12.5px] text-gray-700">
+          Debe una cuota. <EnlaceCuota url={plan.pausa.pagar_url} />
         </p>
       ) : null}
       <div className="pt-0.5">

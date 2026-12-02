@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 _cleanup_task = None
 _bunny_task = None
 _avisos_task = None
+_diaria_task = None
 
 
 async def _avisos_en_el_movil_cada_5_min():
@@ -33,6 +34,37 @@ async def _avisos_en_el_movil_cada_5_min():
         except Exception as e:  # noqa: BLE001
             logger.warning("Avisos en el móvil (vuelta): %s", e)
         await asyncio.sleep(300)
+
+
+async def _tarea_diaria_en_la_escuela():
+    """La tarea de cada mañana, desde la propia escuela (03/12/2026).
+
+    GitHub Actions dejó de lanzar las tareas con horario el 06/11 (copias,
+    avisos de módulo, planes a plazos…) y cambiarles el `cron` no las
+    despertó. Esto corre lo mismo que `/drip-diario` UNA vez al día, a partir
+    de las 9:00 de Países Bajos. Si ya corrió ese día (por GitHub o por otra
+    vuelta), no lo repite: lo dice la marca de Redis `tarea-diaria:<día>`, que
+    se pone con SET NX. Sin Redis no corre (mejor eso que repetirla cada 10
+    minutos). Las copias de seguridad NO van aquí: siguen en GitHub."""
+    await asyncio.sleep(240)
+    while True:
+        try:
+            from datetime import datetime
+
+            from src.core.redis import get_redis_client
+            from src.services.panel.tandas import ZONA, hoy_nl
+
+            if datetime.now(ZONA).hour >= 9:
+                r = get_redis_client()
+                if r is not None and r.set(f"tarea-diaria:{hoy_nl()}", "1", nx=True, ex=30 * 3600):
+                    from src.core.events.database import _async_session_factory
+                    from src.routers.notifications import tarea_diaria
+
+                    async with _async_session_factory() as db_session:
+                        await tarea_diaria(1, db_session)
+        except Exception as e:  # noqa: BLE001 - nunca tirar la escuela por esto
+            logger.warning("Tarea diaria en la escuela: %s", e)
+        await asyncio.sleep(600)
 
 
 async def _grabaciones_a_bunny_cada_15_min():
@@ -121,6 +153,8 @@ def startup_app(app: FastAPI) -> Callable:
         _bunny_task = asyncio.create_task(_grabaciones_a_bunny_cada_15_min())
         global _avisos_task
         _avisos_task = asyncio.create_task(_avisos_en_el_movil_cada_5_min())
+        global _diaria_task
+        _diaria_task = asyncio.create_task(_tarea_diaria_en_la_escuela())
 
         # Start Enterprise Edition Startup tasks if available
         run_ee_startup(app)
@@ -132,6 +166,8 @@ def shutdown_app(app: FastAPI) -> Callable:
     async def close_app() -> None:
         if _bunny_task:
             _bunny_task.cancel()
+        if _diaria_task:
+            _diaria_task.cancel()
         if _avisos_task:
             _avisos_task.cancel()
         if _cleanup_task:

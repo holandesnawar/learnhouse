@@ -175,6 +175,16 @@ async def api_drip_diario(
     if not recibido or not _mismo_secreto(recibido, esperado):
         raise HTTPException(status_code=401, detail="Bad cron token")
 
+    return await tarea_diaria(org_id, db_session)
+
+
+async def tarea_diaria(org_id: int, db_session: AsyncSession) -> dict:
+    """Todo lo de cada mañana. La llaman la ruta `/drip-diario` (GitHub
+    Actions) y, desde el 03/12/2026, también la propia escuela una vez al día
+    (`_tarea_diaria_en_la_escuela` en core/events/events.py): desde el 06/11
+    GitHub no lanzaba las tareas con horario. Es idempotente: si corre dos
+    veces el mismo día no repite correos a nadie."""
+    _marcar_tarea_diaria()
     from src.services.notifications.drip import avisar_modulos_abiertos_hoy
 
     resultado = await avisar_modulos_abiertos_hoy(org_id, db_session)
@@ -225,6 +235,17 @@ async def api_drip_diario(
         await _soltar_transaccion(db_session)
         resultado["plazos_pausa"] = {"error": type(e).__name__}
 
+    # Los recordatorios de pago del día 3 y del día 7 (avisos_cobro.py),
+    # después de preguntar a Stripe: nadie recibe uno de algo ya pagado.
+    try:
+        from src.services.payments.avisos_cobro import recordar_cobros
+
+        resultado["recordatorios_cobro"] = await recordar_cobros(db_session)
+    except Exception as e:  # noqa: BLE001
+        logger.exception("Los recordatorios de pago fallaron")
+        await _soltar_transaccion(db_session)
+        resultado["recordatorios_cobro"] = {"error": type(e).__name__}
+
     # La campaña del ebook de Black Friday (services/ebook/ebook.py): un correo
     # al día como mucho a quien compró y aún no ha reservado ni pagado.
     try:
@@ -238,6 +259,20 @@ async def api_drip_diario(
 
     logger.info("Goteo diario: %s", resultado)
     return resultado
+
+
+def _marcar_tarea_diaria() -> None:
+    """Apunta en Redis que hoy ya corrió (hora de Países Bajos), para que la
+    escuela no la repita si ya la lanzó GitHub. En blando."""
+    try:
+        from src.core.redis import get_redis_client
+        from src.services.panel.tandas import hoy_nl
+
+        r = get_redis_client()
+        if r is not None:
+            r.set(f"tarea-diaria:{hoy_nl()}", "1", ex=30 * 3600)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 class LlamadasGrabadasIn(BaseModel):

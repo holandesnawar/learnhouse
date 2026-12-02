@@ -103,7 +103,14 @@ def limpiar_regla(datos: Any) -> dict:
         dias = int(d.get("dias") or DIAS_DE_SERIE)
     except (TypeError, ValueError):
         dias = DIAS_DE_SERIE
-    return {"activa": d.get("activa") is True, "dias": min(DIAS_MAX, max(DIAS_MIN, dias))}
+    # Los recordatorios de pago del día 3 y del día 7 (avisos_cobro.py):
+    # ENCENDIDOS de serie (03/12/2026, los pidió el usuario); solo un `false`
+    # guardado los apaga.
+    return {
+        "activa": d.get("activa") is True,
+        "dias": min(DIAS_MAX, max(DIAS_MIN, dias)),
+        "recordatorios": d.get("recordatorios") is not False,
+    }
 
 
 def leer_impago(texto: Any) -> dict:
@@ -187,6 +194,9 @@ def pausa_del_plan(*, regla: dict, estado: str, impago: Any, sin_pausa: bool, ho
         "sin_pausa": bool(sin_pausa),
         "debe_cents": imp["cents"] if debe else 0,
         "factura": imp["factura"] if debe else "",
+        # La página de Stripe de esa cuota: el enlace que se le pasa a la
+        # persona para pagarla (03/12/2026, «que le pase el link»).
+        "pagar_url": imp["url"] if debe else "",
     }
 
 
@@ -265,7 +275,7 @@ async def guardar_regla(org_id: int, datos: dict, db_session: AsyncSession) -> d
         raise HTTPException(status_code=500, detail="La escuela no tiene configuración.")
     config = json.loads(json.dumps(fila.config or {}))
     antes = limpiar_regla(config.get(CLAVE))
-    nueva = limpiar_regla({**antes, **{k: v for k, v in (datos or {}).items() if k in ("activa", "dias") and v is not None}})
+    nueva = limpiar_regla({**antes, **{k: v for k, v in (datos or {}).items() if k in ("activa", "dias", "recordatorios") and v is not None}})
     config[CLAVE] = nueva
     fila.config = config
     fila.update_date = str(datetime.now())

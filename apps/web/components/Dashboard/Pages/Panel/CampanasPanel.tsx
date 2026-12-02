@@ -8,7 +8,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
-import { CheckCircle2, ChevronRight, Loader2, Plus, Trash2 } from 'lucide-react'
+import { CheckCircle2, ChevronRight, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { confirmar } from '@/lib/nawar/confirmar'
@@ -231,6 +231,8 @@ function CierreCampana({
   const [d, setD] = useState<Cierre | null>(null)
   const [error, setError] = useState('')
   const [ficha, setFicha] = useState<string | null>(null)
+  // «Apuntar ahora» desde «Para cerrarla bien»: abre el formulario de gastos.
+  const [abrirGasto, setAbrirGasto] = useState(0)
   // Contar también las ventas de esas fechas de gente que no pasó por la
   // campaña (03/12/2026: «solo hay 6 ventas, no puede ser»). Se recuerda por
   // campaña en este navegador.
@@ -287,11 +289,16 @@ function CierreCampana({
   const k = d.kpis
   const apuntados = $.lineas.filter((l) => l.origen === 'apuntado')
   const sinApuntar = d.grupos.find((g) => g.clave === 'sin-apuntar')
-  const falta: { texto: string; ok: boolean }[] = [
-    { texto: apuntados.length ? `${apuntados.length} gastos apuntados` : 'Apunta lo que gastaste (anuncios, UGC, diseño, herramientas…)', ok: apuntados.length > 0 },
+  const falta: { texto: string; ok: boolean; gasto?: boolean }[] = [
+    {
+      texto: apuntados.length ? `${apuntados.length} gastos apuntados` : 'Apunta lo que gastaste (anuncios, UGC, diseño, herramientas…)',
+      ok: apuntados.length > 0,
+      gasto: true,
+    },
     {
       texto: $.lineas.some((l) => l.categoria === 'publicidad') ? 'Gasto en anuncios apuntado' : 'Falta lo gastado en anuncios (Meta no está conectado: tecléalo)',
       ok: $.lineas.some((l) => l.categoria === 'publicidad'),
+      gasto: true,
     },
     { texto: sinApuntar ? `${sinApuntar.n} llamadas sin «¿Qué pasó?»: sin eso no se sabe si vinieron` : 'Todas las llamadas tienen «¿Qué pasó?»', ok: !sinApuntar },
     { texto: c.conclusiones.trim() ? 'Conclusiones escritas' : 'Escribe qué funcionó y qué no (abajo del todo)', ok: !!c.conclusiones.trim() },
@@ -339,7 +346,14 @@ function CierreCampana({
             {falta.map((f) => (
               <li key={f.texto} className="flex items-start gap-2 text-[13.5px]" style={{ color: f.ok ? '#4B5565' : '#0B1020' }}>
                 {f.ok ? <CheckCircle2 size={16} className="mt-0.5 shrink-0" style={{ color: VERDE }} /> : <span className="mt-[7px] h-[7px] w-[7px] shrink-0 rounded-full" style={{ background: AMBAR }} />}
-                {f.texto}
+                <span>
+                  {f.texto}
+                  {!f.ok && f.gasto ? (
+                    <button onClick={() => setAbrirGasto((n) => n + 1)} className={`${ENLACE} ml-2`}>
+                      Apuntar ahora
+                    </button>
+                  ) : null}
+                </span>
               </li>
             ))}
           </ul>
@@ -415,7 +429,7 @@ function CierreCampana({
           <p className="text-[12px] text-[#8A93A3]">El % de la derecha es sobre el paso de arriba.</p>
         </Seccion>
 
-        <DondeSeFue d={d} c={c} categorias={categorias} onCambio={cargar} />
+        <DondeSeFue d={d} c={c} categorias={categorias} onCambio={cargar} abrir={abrirGasto} />
       </div>
 
       <Seccion titulo="Dónde se quedó cada uno" nota="Cada persona en un solo sitio: el paso más avanzado al que llegó. Toca a alguien para abrir su ficha.">
@@ -593,7 +607,19 @@ function CierreCampana({
   )
 }
 
-function DondeSeFue({ d, c, categorias, onCambio }: { d: Cierre; c: Campana; categorias: Record<string, string>; onCambio: () => void }) {
+function DondeSeFue({
+  d,
+  c,
+  categorias,
+  onCambio,
+  abrir = 0,
+}: {
+  d: Cierre
+  c: Campana
+  categorias: Record<string, string>
+  onCambio: () => void
+  abrir?: number
+}) {
   const session = useLHSession() as any
   const org = useOrg() as any
   const token = session?.data?.tokens?.access_token
@@ -603,17 +629,50 @@ function DondeSeFue({ d, c, categorias, onCambio }: { d: Cierre; c: Campana; cat
   const [nuevo, setNuevo] = useState(vacio)
   const [abierto, setAbierto] = useState(false)
   const [guardando, setGuardando] = useState(false)
+  // El gasto que se está cambiando (null = uno nuevo).
+  const [editando, setEditando] = useState<number | null>(null)
+  const [notaEditada, setNotaEditada] = useState('')
+  const caja = React.useRef<HTMLDivElement>(null)
   const max = Math.max(1, ...$.por_categoria.map((x) => x.cents))
+
+  useEffect(() => {
+    if (!abrir) return
+    setAbierto(true)
+    setTimeout(() => caja.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60)
+  }, [abrir])
+
+  function cambiar(l: Cierre['dinero']['lineas'][number]) {
+    if (!l.id) return
+    setEditando(l.id)
+    setNotaEditada(l.nota || '')
+    setNuevo({ fecha: l.fecha || vacio.fecha, categoria: l.categoria, concepto: l.concepto, proveedor: l.proveedor || '', importe: String(l.importe_cents / 100).replace('.', ',') })
+    setAbierto(true)
+    setTimeout(() => caja.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60)
+  }
 
   async function apuntar() {
     const importe = parseFloat(String(nuevo.importe).replace(',', '.'))
     if (!nuevo.concepto.trim() || !(importe > 0)) return toast.error('Pon qué fue y cuánto costó')
     setGuardando(true)
-    const r = await apuntarGasto(org.id, { fecha: nuevo.fecha, categoria: nuevo.categoria, concepto: nuevo.concepto, proveedor: nuevo.proveedor, importe, campana_id: c.id }, token)
+    const r = await apuntarGasto(
+      org.id,
+      {
+        fecha: nuevo.fecha,
+        categoria: nuevo.categoria,
+        concepto: nuevo.concepto,
+        proveedor: nuevo.proveedor,
+        importe,
+        campana_id: c.id,
+        ...(editando ? { nota: notaEditada } : {}),
+      },
+      token,
+      editando ?? undefined
+    )
     setGuardando(false)
     if (!r.ok) return toast.error(r.error || 'No se ha podido apuntar')
     setNuevo({ ...vacio, categoria: nuevo.categoria, fecha: nuevo.fecha })
-    toast.success('Apuntado. Sale también en Gastos.')
+    toast.success(editando ? 'Cambiado. También en Gastos.' : 'Apuntado. Sale también en Gastos.')
+    setEditando(null)
     onCambio()
   }
 
@@ -629,13 +688,21 @@ function DondeSeFue({ d, c, categorias, onCambio }: { d: Cierre; c: Campana; cat
       titulo="Dónde se fue el dinero"
       nota="Lo que apuntes aquí es un gasto normal: sale también en Gastos y en Facturas."
       extra={
-        <button onClick={() => setAbierto((x) => !x)} className={ENLACE}>
+        <button
+          onClick={() => {
+            setAbierto((x) => !x)
+            setEditando(null)
+            setNuevo(vacio)
+          }}
+          className={abierto ? ENLACE : BOTON_PRINCIPAL}
+        >
           {abierto ? 'Cerrar' : '+ Apuntar un gasto'}
         </button>
       }
     >
       {abierto ? (
-        <div className="grid gap-2 rounded-[10px] border border-[#E6E8EE] p-4 sm:grid-cols-2">
+        <div ref={caja} className="grid gap-2 rounded-[10px] border border-[#E6E8EE] p-4 sm:grid-cols-2">
+          <p className="sm:col-span-2 text-[13px] font-semibold text-[#0B1020]">{editando ? 'Cambiar este gasto' : 'Apuntar un gasto de la campaña'}</p>
           <input className={CAMPO} placeholder="Qué fue (vídeo UGC, anuncios de Meta, diseño del ebook…)" value={nuevo.concepto} onChange={(e) => setNuevo({ ...nuevo, concepto: e.target.value })} />
           <select className={CAMPO} value={nuevo.categoria} onChange={(e) => setNuevo({ ...nuevo, categoria: e.target.value })}>
             {Object.entries(categorias).map(([k, v]) => (
@@ -651,7 +718,7 @@ function DondeSeFue({ d, c, categorias, onCambio }: { d: Cierre; c: Campana; cat
           </div>
           <div className="sm:col-span-2 flex items-center gap-3">
             <button onClick={apuntar} disabled={guardando} className={BOTON_PRINCIPAL}>
-              {guardando ? 'Apuntando…' : 'Apuntar'}
+              {guardando ? 'Guardando…' : editando ? 'Guardar el cambio' : 'Apuntar'}
             </button>
             <span className="text-[12px] text-[#8A93A3]">La comisión del closer no hace falta: la calcula la escuela de cada venta.</span>
           </div>
@@ -686,9 +753,14 @@ function DondeSeFue({ d, c, categorias, onCambio }: { d: Cierre; c: Campana; cat
               </span>
               <b className="shrink-0 text-[13.5px] font-semibold tabular-nums">{eur(l.importe_cents)}</b>
               {l.origen === 'apuntado' && l.id ? (
-                <button onClick={() => quitar(l.id!, l.concepto)} className="shrink-0 text-[#C2C8D3] hover:text-[#C8322B]" title="Quitar">
-                  <Trash2 size={15} />
-                </button>
+                <span className="flex shrink-0 items-center gap-2">
+                  <button onClick={() => cambiar(l)} className="text-[#8A93A3] hover:text-[#1F3FD0]" title="Cambiar">
+                    <Pencil size={14} />
+                  </button>
+                  <button onClick={() => quitar(l.id!, l.concepto)} className="text-[#C2C8D3] hover:text-[#C8322B]" title="Quitar">
+                    <Trash2 size={15} />
+                  </button>
+                </span>
               ) : (
                 <span className="w-[15px] shrink-0" />
               )}

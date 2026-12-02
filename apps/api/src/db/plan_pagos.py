@@ -55,6 +55,11 @@ class PlanPagos(SQLModel, table=True):
     # (un aviso por factura, no uno por cada reintento de Stripe).
     fallo: str = Field(default="", max_length=400)
     fallo_avisado: str = Field(default="", max_length=80)
+    # Los recordatorios de pago que ya se han mandado de la factura que se
+    # debe (03/12/2026, services/payments/avisos_cobro.py): JSON
+    # {"factura": "in_…", "pasos": [2, 3]}. El paso 1 es el correo de
+    # «no hemos podido cobrar» de siempre (`fallo_avisado`).
+    avisos_cobro: str = Field(default="")
     # La factura que está sin pagar y desde cuándo (23/11/2026, la regla de
     # los plazos sin pagar: services/payments/pausa.py). JSON:
     # {"desde", "factura", "cents", "url", "avisada"}. Vacío = no debe nada.
