@@ -464,6 +464,15 @@ _DATOS_UNA_VEZ = [
     "UPDATE resena SET regalo = '' WHERE estado = 'invitada' "
     "AND regalo IN ('Un mes de Spreekclub', 'Una clase privada de 1 hora para mejorar tu pronunciación') "
     "AND COALESCE(regalo_dado_at, '') = ''",
+    # Desde el 03/12/2026 el testimonio es solo en vídeo: el mensaje de serie
+    # de las invitaciones pendientes ya no habla de contestar por escrito.
+    "UPDATE resena SET mensaje = 'Nos encantaría que nos contaras cómo te está yendo con el neerlandés. "
+    "Es un vídeo corto contestando unas preguntas, que grabas desde la propia escuela.' "
+    "WHERE estado = 'invitada' AND mensaje IN ("
+    "'Nos encantaría que nos contaras cómo te está yendo con el neerlandés. Son unas preguntas que contestas "
+    "por escrito en unos cinco minutos, desde la propia escuela (y si te animas, también en vídeo).', "
+    "'Nos encantaría que nos contaras en un vídeo corto cómo te está yendo con el neerlandés. "
+    "Son cuatro preguntas y un minuto y medio, y lo grabas desde la propia escuela.')",
 ]
 
 

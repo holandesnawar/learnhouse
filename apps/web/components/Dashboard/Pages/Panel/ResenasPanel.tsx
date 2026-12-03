@@ -645,7 +645,7 @@ export default function ResenasPanel() {
         <div className={`${TARJETA} px-5 py-8 text-center`}>
           <p className="text-[15px] font-semibold text-[#0a1656]">Todavía no has pedido ninguna reseña</p>
           <p className="mx-auto mt-1.5 max-w-md text-[13.5px] leading-relaxed text-[#6B7280]">
-            Elige a unos pocos alumnos que estén avanzando. Les sale un aviso en la escuela, contestan unas preguntas por escrito (con su foto, si quieren) o graban un vídeo corto, y
+            Elige a unos pocos alumnos que estén avanzando. Les sale un aviso en la escuela, graban un vídeo contestando unas preguntas, y
             te llega aquí para verlo.
           </p>
           <button onClick={() => setInvitando(true)} className={`${BOTON_PRINCIPAL} mt-4`}>
