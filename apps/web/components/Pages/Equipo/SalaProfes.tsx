@@ -34,6 +34,7 @@ import { getUriWithOrg } from '@services/config/config'
 import { mediaSrc } from '@services/messages/direct'
 import { getSalaProfes, type DocManual, type Miembro, type TemasSala } from '@services/equipo/equipo'
 import TemaSemana from './TemaSemana'
+import SeguimientoAlumnos from './SeguimientoAlumnos'
 import useClasesEquipo from './useClasesEquipo'
 import InicioSala from './InicioSala'
 import CalendarioEquipo from './CalendarioEquipo'
@@ -42,7 +43,7 @@ import PresentacionesEquipo from './PresentacionesEquipo'
 import ManualEquipo from './ManualEquipo'
 import { POPPINS } from './estilo'
 
-type Vista = 'clases' | 'calendario' | 'presentaciones' | 'archivo' | 'manual'
+type Vista = 'clases' | 'calendario' | 'presentaciones' | 'archivo' | 'manual' | 'alumnos'
 
 export default function SalaProfes() {
   const org = useOrg() as any
@@ -75,6 +76,8 @@ export default function SalaProfes() {
     { id: 'archivo', titulo: 'Clases dadas' },
     // El manual son los procesos de todo el equipo (24/11/2026): también el monitor ve los suyos.
     { id: 'manual' as Vista, titulo: 'Procesos' },
+    // Las notas de seguimiento de cada alumno (03/12/2026): solo el monitor y los administradores.
+    ...(monitor || yo.admin ? [{ id: 'alumnos' as Vista, titulo: 'Alumnos' }] : []),
   ]
   const pedida = (params?.get('vista') || 'clases') as Vista
   const vista: Vista = vistas.some((v) => v.id === pedida) ? pedida : 'clases'
@@ -204,6 +207,8 @@ export default function SalaProfes() {
           ) : (
             <ArchivoClases orgslug={orgslug} semanas={semanas} clases={clases} hoy={hoy} token={token} admin={yo.admin} nombres={nombres} recargar={recargar} />
           )
+        ) : vista === 'alumnos' ? (
+          <SeguimientoAlumnos orgId={org?.id} token={token} />
         ) : (
           <ManualEquipo key={docAbrir ?? 'm'} orgId={org?.id} token={token} manual={manual} setManual={setManual} admin={yo.admin} abrir={docAbrir} miembros={todoElEquipo} />
         )}

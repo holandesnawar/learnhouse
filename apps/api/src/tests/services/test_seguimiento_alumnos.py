@@ -1,0 +1,54 @@
+"""Las notas internas de seguimiento de cada alumno, semana a semana
+(03/12/2026): una por alumno y semana, se cambian, y vacía se borra."""
+
+import asyncio
+
+import pytest
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlmodel import SQLModel, select
+from sqlmodel.ext.asyncio.session import AsyncSession
+
+from src.db.seguimiento_alumno import SeguimientoAlumno
+from src.db.user_organizations import UserOrganization
+from src.services.equipo import seguimiento_alumnos as SA
+
+
+def test_lunes_y_vacia():
+    assert SA.lunes_de("2026-12-03") == "2026-11-30"
+    assert SA.lunes_de("2026-12-06") == "2026-11-30"
+    assert SA.lunes_de("nada") == ""
+    assert SA.vacia("", "", "", "")
+    assert not SA.vacia("", "", "", "bien")
+
+
+def test_guardar_cambiar_y_borrar():
+    async def prueba():
+        engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+        async with engine.begin() as conn:
+            await conn.run_sync(
+                lambda c: SQLModel.metadata.create_all(c, tables=[SeguimientoAlumno.__table__, UserOrganization.__table__])
+            )
+        fabrica = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+        async with fabrica() as db:
+            db.add(UserOrganization(user_id=7, org_id=1, role_id=4, creation_date="", update_date=""))
+            db.add(UserOrganization(user_id=8, org_id=1, role_id=5, creation_date="", update_date=""))
+            await db.commit()
+
+            n = await SA.guardar(1, 7, "2026-12-03", {"estado": "atencion", "como_va": " Le cuesta hablar ", "preocupa": "El examen"}, "Rida", 1, db)
+            assert n["semana"] == "2026-11-30" and n["como_va"] == "Le cuesta hablar" and n["estado"] == "atencion"
+            # La misma semana se cambia, no se repite.
+            await SA.guardar(1, 7, "2026-12-05", {"estado": "regular", "necesita": "Más práctica"}, "Rida", 1, db)
+            filas = (await db.execute(select(SeguimientoAlumno))).scalars().all()
+            assert len(filas) == 1 and filas[0].estado == "regular" and filas[0].necesita == "Más práctica"
+            # Vacía = se borra.
+            assert await SA.guardar(1, 7, "2026-11-30", {}, "Rida", 1, db) is None
+            assert (await db.execute(select(SeguimientoAlumno))).scalars().all() == []
+
+            with pytest.raises(SA.SeguimientoError):
+                await SA.guardar(1, 7, "2026-11-30", {"estado": "fatal"}, "Rida", 1, db)
+            with pytest.raises(SA.SeguimientoError) as e:
+                await SA.guardar(1, 8, "2026-11-30", {"como_va": "x"}, "Rida", 1, db)
+            assert e.value.status == 404
+        await engine.dispose()
+
+    asyncio.run(prueba())
