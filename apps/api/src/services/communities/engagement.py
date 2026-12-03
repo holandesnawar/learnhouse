@@ -998,6 +998,14 @@ async def _procesos_items(user_id: int, org_ids: List[int], db_session: AsyncSes
     return await avisos(user_id, org_ids, db_session)
 
 
+async def _tareas_equipo_items(user_id: int, org_ids: List[int], db_session: AsyncSession) -> List[dict]:
+    """«Te han asignado una tarea» (03/12/2026): las tarjetas de los Tableros
+    que alguien le asigna, para la sala de profes (produccion/tableros.py)."""
+    from src.services.produccion.tableros import avisos
+
+    return await avisos(user_id, org_ids, db_session)
+
+
 async def _insignia_items(user_id: int, db_session: AsyncSession) -> List[dict]:
     """«Has superado el módulo 1»: la insignia de la formación (13/11/2026)."""
     from src.services.insignias.insignias import avisos
@@ -1068,6 +1076,7 @@ async def list_notifications(
         _insignia_items(user_id, db_session),
         _nivel_items(user_id, org_ids, db_session),
         _procesos_items(user_id, org_ids, db_session),
+        _tareas_equipo_items(user_id, org_ids, db_session),
     ):
         try:
             raw.extend(await source)

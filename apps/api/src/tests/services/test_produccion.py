@@ -105,7 +105,9 @@ async def test_cursos_tableros_y_tarjetas(db, tmp_path, monkeypatch):
     )
     # La etiqueta de otro curso no entra; el enlace malo tampoco.
     assert x["etiquetas"] == [ingeleverd]
-    assert x["asignados"] == [{"id": 2, "nombre": "Luna Zegers"}]
+    assert [{k: a[k] for k in ("id", "nombre")} for a in x["asignados"]] == [{"id": 2, "nombre": "Luna Zegers"}]
+    # Quién y cuándo se la asignó (las tareas de la sala de profes, 03/12/2026).
+    assert x["asignados"][0]["por_id"] == 2 and x["asignados"][0]["at"]
     assert [e["url"] for e in x["enlaces"]] == ["https://iframe.mediadelivery.net/play/1/2"]
     assert x["columna_id"] == col2 and x["actualizado_por"] == "Luna Zegers" and x["tiene_descripcion"]
 
@@ -256,3 +258,57 @@ async def test_importar_de_nextcloud(db):
     # Sin contraseña, no.
     with pytest.raises(NC.NextcloudError):
         await NC.listar("portal.nawar.es", "rida", "", transporte=tr)
+
+
+
+# ── las tareas del equipo en la sala de profes (03/12/2026) ────────────────
+
+
+def test_tareas_puras():
+    cols = [{"id": 10, "orden": 1}, {"id": 11, "orden": 2}, {"id": 12, "orden": 3}]
+    assert T.estado_de({"columna_id": 10, "hecha_at": ""}, cols) == "por_hacer"
+    assert T.estado_de({"columna_id": 11, "hecha_at": ""}, cols) == "en_marcha"
+    assert T.estado_de({"columna_id": 12, "hecha_at": ""}, cols) == "hecho"
+    assert T.estado_de({"columna_id": 10, "hecha_at": "2026-12-01"}, cols) == "hecho"
+    assert T.columna_para("en_marcha", cols, 10) == 11
+    assert T.columna_para("en_marcha", cols, 11) == 11
+    assert T.columna_para("hecho", cols, 10) == 12 and T.columna_para("por_hacer", cols, 12) == 10
+    # Quien ya estaba asignado conserva su fecha; la nueva, la de ahora.
+    antes = [{"id": 2, "nombre": "Luna Zegers", "at": "2026-11-01T10:00:00", "por": "Rida", "por_id": 1}]
+    a = T.asignados_ok([2, 1], EQUIPO, antes, ahora="2026-12-03T10:00:00", por={"id": 1, "nombre": "Rida Nawar"})
+    assert a[0]["at"] == "2026-11-01T10:00:00" and a[1]["at"] == "2026-12-03T10:00:00" and a[1]["por_id"] == 1
+
+
+def test_aviso_de_tarea_asignada():
+    from datetime import date
+
+    t = {"id": 5, "titulo": "Vídeo de YouTube: de of het", "tablero": "YouTube", "vence": "2026-12-10", "hecha_at": "", "archivada": False,
+         "asignados": [{"id": 2, "nombre": "Luna", "at": "2026-12-02T09:00:00", "por": "Rida", "por_id": 1}]}
+    avisos = T.avisos_de_tareas([t], 2, date(2026, 12, 3))
+    assert len(avisos) == 1 and avisos[0]["url"] == "/equipo?vista=tareas&tarea=5" and "Rida" in avisos[0]["excerpt"]
+    # Ni a quien se la puso a sí misma, ni hecha, ni de hace más de 14 días.
+    yo = {**t, "asignados": [{**t["asignados"][0], "por_id": 2}]}
+    assert T.avisos_de_tareas([yo], 2, date(2026, 12, 3)) == []
+    assert T.avisos_de_tareas([{**t, "hecha_at": "x"}], 2, date(2026, 12, 3)) == []
+    assert T.avisos_de_tareas([t], 2, date(2026, 12, 30)) == []
+
+
+@pytest.mark.asyncio
+async def test_tareas_en_la_sala(db):
+    curso = await T.crear_curso(1, "Equipo", "", db)
+    tb = await T.crear_tablero(1, curso["id"], "Clases de YouTube", "", db)
+    x = await T.crear_tarea(1, tb["id"], "Grabar «de of het»", [2], "2026-12-10", Persona(), EQUIPO, db)
+    assert x["vence"].startswith("2026-12-10")
+    luna = await T.tareas_de(1, 2, False, db)
+    assert [t["titulo"] for t in luna["tareas"]] == ["Grabar «de of het»"] and luna["tareas"][0]["estado"] == "por_hacer"
+    assert (await T.tareas_de(1, 1, False, db))["tareas"] == []
+    assert len((await T.tareas_de(1, 1, True, db))["tareas"]) == 1
+    await T.mover_tarea(1, x["id"], "en_marcha", Persona(2, "Luna", "Zegers"), db)
+    assert (await T.tareas_de(1, 2, False, db))["tareas"][0]["estado"] == "en_marcha"
+    await T.mover_tarea(1, x["id"], "hecho", Persona(2, "Luna", "Zegers"), db)
+    hecha = (await T.tareas_de(1, 2, False, db))["tareas"][0]
+    assert hecha["estado"] == "hecho" and hecha["hecha_at"]
+    await T.mover_tarea(1, x["id"], "por_hacer", Persona(2, "Luna", "Zegers"), db)
+    assert (await T.tareas_de(1, 2, False, db))["tareas"][0]["estado"] == "por_hacer"
+    # El aviso de la campana: Rida se la asignó a Luna.
+    assert len(await T.avisos(2, [1], db)) == 1 and await T.avisos(1, [1], db) == []

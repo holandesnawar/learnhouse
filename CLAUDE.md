@@ -9631,3 +9631,46 @@ anularlo antes. `cobrar_lo_que_falta`, `anular_cobro` en `plazos.py`; rutas
 (administradores). Test en `test_plazos.py`. Sin probar contra Stripe de verdad.
 De paso: «Puedes verlos en Correos y avisos» es ahora un botón «Ver cómo son
 los correos →» que lleva a `/dash/avisos?tab=automaticos`.
+
+## ⚠️ Lección: los recursos y los ebooks NO se mandan desde el correo de la escuela (03/12/2026)
+Usuario, al cerrar Black Friday: «nunca más enviar un ebook ni recurso a
+través de nuestro mail, hay mucha gente que no lo recibió ni en spam; con
+systeme.io eso no fallaba nunca, mejor historial en Gmail y servidores». El
+correo de la escuela (Resend, `mail.holandesnawar.com`) es para lo de la
+escuela (contraseña, avisos, cobros). **Lo que se entrega a un lead (ebook,
+guía, regalo) se manda desde systeme.io.** Si algún día hay que volver a
+hacerlo desde la escuela, antes mirar en Resend cuántos llegan.
+- **¿Llegó?** `email_log.ok` solo dice que Resend lo ACEPTÓ. Desde el 03/12
+  se guarda el id de Resend (`email_log.proveedor_id`, en `_ADDED_COLUMNS`)
+  y `services/email/entrega.py` le pregunta su último paso (entregado,
+  rebotó, spam…; en memoria, lo final para siempre y lo demás 10 min). Sale
+  en Pagos a plazos junto a cada correo de cobro. «Entregado» = su servidor
+  lo aceptó; puede estar en spam. Los correos de antes del 03/12 salen «sin
+  datos de entrega». Test `test_entrega_correo.py`.
+
+## Las tareas del equipo en la sala de profes (03/12/2026)
+Usuario: «asignar tareas que no tengan que ver con profesores, como las clases
+de YouTube: meter ahí la info, la presentación… más estilo kanban con tareas
+pendientes… creo que tenemos algo así pero no sé cómo les sale a los profes».
+Lo había: los Tableros, pero el profe solo los veía como «Tableros» en la
+barra, con todos los cursos de producción, y nadie le avisaba.
+- **Sala de profesores → pestaña «Tareas»** (`?vista=tareas`,
+  `Pages/Equipo/TareasEquipo.tsx`): las tarjetas de los Tableros asignadas a
+  cada uno («Las mías» / «Todo el equipo») en tres columnas, **Por hacer · En
+  marcha · Hecho**, que se arrastran o se mueven con el botón de cada una
+  («Empezar», «Hecha», «Volver a abrir»). Moverla la mueve en su tablero (la
+  primera columna, una de en medio o la última; `estado_de`, `columna_para`,
+  `mover_tarea` en `services/produccion/tableros.py`). Al tocarla se abre la
+  ficha de siempre (descripción, archivos, enlaces, fecha, comentarios). Lo
+  hecho sale 14 días. **«Nueva tarea»**: qué, tablero, para quién y fecha
+  (`crear_tarea`; el tablero elegido se recuerda en el navegador). Arriba del
+  Inicio de la sala, «Tus tareas · N por terminar» con las tres primeras.
+- **Campana «Te han asignado una tarea»** (kind `tarea-equipo`): las
+  personas de una tarjeta llevan ahora `at`, `por` y `por_id` al asignarlas
+  (`asignados_ok` con `ahora`); avisa a quien se la puso OTRO, los últimos 14
+  días, si no está hecha. Lleva a `/equipo?vista=tareas&tarea=<id>`.
+- Rutas `GET/POST /produccion/org/{id}/tareas` y
+  `PUT …/tareas/{id}/estado` (el equipo). Sin tabla nueva. Tests en
+  `test_produccion.py`.
+- Para las clases de YouTube: en Tableros, un curso («Equipo» o «YouTube»)
+  con su tablero «Clases de YouTube» y una tarea por vídeo.

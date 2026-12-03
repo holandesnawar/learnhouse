@@ -81,6 +81,9 @@ class EmailLog(SQLModel, table=True):
     asunto: str = Field(default="", max_length=300)
     ok: bool = True
     created_at: str = Field(default="", index=True)
+    # El id que da Resend al aceptarlo (03/12/2026): con él se le pregunta si
+    # llegó al buzón o rebotó (`services/email/entrega.py`).
+    proveedor_id: str = Field(default="", max_length=80)
 
 
 class AdCampaign(SQLModel, table=True):

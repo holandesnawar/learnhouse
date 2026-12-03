@@ -119,7 +119,16 @@ export type PlanEnLista = Omit<PlanPagos, 'pausa'> & {
   /** Cómo queda con la regla de los plazos sin pagar (apps/api/src/services/payments/pausa.py). */
   pausa?: PausaPlan | null
   /** Los correos de cobro que le han llegado de verdad (email_log), con su día. */
-  correos?: { fecha: string; que: string; asunto: string; ok: boolean }[]
+  correos?: {
+    fecha: string
+    que: string
+    asunto: string
+    ok: boolean
+    /** Lo que dice Resend de ese correo (03/12/2026): entregado, rebotó… Vacío si no se sabe. */
+    entrega?: string
+    entrega_texto?: string
+    entrega_mala?: boolean
+  }[]
 }
 
 export interface PausaPlan {

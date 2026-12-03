@@ -248,7 +248,12 @@ def send_email(to: EmailStr, subject: str, body: str, dry_run: bool = False, rep
     except Exception:
         _apuntar_correo(to_addr, subject, ok=False)
         raise
-    _apuntar_correo(to_addr, subject, ok=True)
+    proveedor_id = ""
+    try:
+        proveedor_id = str((resultado or {}).get("id") or "")[:80] if isinstance(resultado, dict) else str(getattr(resultado, "id", "") or "")[:80]
+    except Exception:  # noqa: BLE001
+        proveedor_id = ""
+    _apuntar_correo(to_addr, subject, ok=True, proveedor_id=proveedor_id)
     return resultado
 
 
@@ -275,7 +280,7 @@ def remitente(direccion: str, nombre: str = "") -> str:
     return f'"{nombre}" <{direccion}>' if nombre else direccion
 
 
-def _apuntar_correo(to: str, subject: str, ok: bool) -> None:
+def _apuntar_correo(to: str, subject: str, ok: bool, proveedor_id: str = "") -> None:
     """Deja constancia del correo en `email_log`, para el historial del
     cliente en el panel. En blando y sin bloquear: `send_email` es síncrona y
     la llaman desde rutas async, así que se apunta en una tarea aparte del
@@ -307,6 +312,7 @@ def _apuntar_correo(to: str, subject: str, ok: bool) -> None:
                         asunto=(subject or "")[:300],
                         ok=ok,
                         created_at=datetime.now(timezone.utc).isoformat(),
+                        proveedor_id=proveedor_id,
                     )
                 )
                 await db.commit()
