@@ -212,10 +212,10 @@ function Invitar({
             <textarea value={mensaje} onChange={(e) => setMensaje(e.target.value)} rows={3} maxLength={1500} className={`${CAMPO} resize-y leading-relaxed`} />
           </div>
           <div>
-            <label className={ETIQUETA}>El regalo de agradecimiento</label>
-            <input value={regalo} onChange={(e) => setRegalo(e.target.value)} maxLength={200} placeholder="Una clase privada de 1 hora para mejorar tu pronunciación" className={CAMPO} />
+            <label className={ETIQUETA}>Regalo (si quieres darle algo)</label>
+            <input value={regalo} onChange={(e) => setRegalo(e.target.value)} maxLength={200} placeholder="Vacío = sin regalo. Por ejemplo: una clase privada de 1 hora" className={CAMPO} />
             <p className={`${META} mt-1.5 !whitespace-normal`}>
-              Es por grabarla, no por hablar bien: al alumno se le dice que es suyo diga lo que diga. Vacío = sin regalo.
+              Lo decides para cada persona: invita de una en una si a cada una le das algo distinto. Lo que pongas aquí lo verá en su página como agradecimiento; vacío, no se le habla de ningún regalo. Luego se cambia en su fila.
             </p>
           </div>
         </div>
@@ -311,6 +311,13 @@ function Fila({
   const estado = (e: 'aprobada' | 'descartada' | 'pendiente') =>
     hacer('estado', async () => {
       onCambio(await revisarResena(orgId, r.id, e, token))
+    })
+  const [editandoRegalo, setEditandoRegalo] = useState(false)
+  const [regaloTexto, setRegaloTexto] = useState(r.regalo || '')
+  const guardarRegalo = () =>
+    hacer('regalo', async () => {
+      onCambio(await cambiarResena(orgId, r.id, { regalo: regaloTexto.trim() }, token))
+      setEditandoRegalo(false)
     })
   const regalo = (dado: boolean) =>
     hacer('regalo', async () => {
@@ -514,7 +521,30 @@ function Fila({
             className={`${CAMPO} resize-y`}
           />
         </div>
+        {editandoRegalo ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              value={regaloTexto}
+              onChange={(e) => setRegaloTexto(e.target.value)}
+              maxLength={200}
+              autoFocus
+              placeholder="Vacío = sin regalo"
+              className={`${CAMPO} min-w-[220px] flex-1`}
+            />
+            <button onClick={guardarRegalo} disabled={!!cargando} className={BOTON}>
+              Guardar
+            </button>
+            <button onClick={() => { setRegaloTexto(r.regalo || ''); setEditandoRegalo(false) }} className={`${META} hover:text-[#111827]`}>
+              Cancelar
+            </button>
+          </div>
+        ) : null}
         <div className="flex flex-wrap items-center gap-2">
+          {!r.regalo_dado_at && !editandoRegalo ? (
+            <button onClick={() => { setRegaloTexto(r.regalo || ''); setEditandoRegalo(true) }} className={BOTON} title="Decidir si se le regala algo y qué">
+              <Gift size={14} /> {r.regalo ? 'Cambiar regalo' : 'Añadir regalo'}
+            </button>
+          ) : null}
           {r.regalo ? (
             r.regalo_dado_at ? (
               <button onClick={() => regalo(false)} disabled={!!cargando} title="Quitar la marca" className="inline-flex items-center gap-1.5 text-[12.5px] text-[#4B5563] hover:text-[#111827]">

@@ -458,6 +458,12 @@ _DATOS_UNA_VEZ = [
     # La clase semanal se llama «Clase semanal», no «Clases Nawar» (29/10/2026).
     "UPDATE course SET name = 'Clase semanal' "
     "WHERE course_uuid = 'course_bfbcb42b-7dc3-4448-9df8-5d7b96135859' AND name = 'Clases Nawar'",
+    # El regalo de las invitaciones a testimonio ya no es «un mes de
+    # Spreekclub» de serie (03/12/2026): se quita de las que aún no se han
+    # contestado. Las ya hechas, si lo tienen, se cambian a mano en el panel.
+    "UPDATE resena SET regalo = '' WHERE estado = 'invitada' "
+    "AND regalo IN ('Un mes de Spreekclub', 'Una clase privada de 1 hora para mejorar tu pronunciación') "
+    "AND COALESCE(regalo_dado_at, '') = ''",
 ]
 
 
