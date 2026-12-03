@@ -79,7 +79,10 @@ TROZO = 1024 * 1024
 ESTADOS = ("invitada", "grabada", "aprobada", "descartada")
 PLAZO_DIAS = 10
 TOPE = 10
-REGALO_DE_FABRICA = "Una clase privada de 1 hora para mejorar tu pronunciación"
+# Sin regalo de serie (03/12/2026, usuario: «que yo, dependiendo de cada
+# persona, antes de enviar decida si se le regala algo o no y qué
+# exactamente»). Se escribe al invitar y se cambia en cada fila del panel.
+REGALO_DE_FABRICA = ""
 
 USOS = [
     {"id": "web", "nombre": "En la web de Holandés Nawar"},

@@ -219,7 +219,6 @@ function FormularioEscrita({ datos, token, onHecho, onCancelar }: { datos: MiRes
             <p className="text-[15.5px] font-semibold leading-snug text-[#0a1656]">
               <span className="mr-1.5 tabular-nums text-[#0b2da0]">{i + 1}.</span>
               {p.pregunta}
-              {p.obligatoria ? null : <span className="ml-1.5 text-[12.5px] font-normal text-[#8A93A3]">(opcional)</span>}
             </p>
             {p.ayuda ? <p className="mt-0.5 text-[13.5px] text-[#5A6480]">{p.ayuda}</p> : null}
             <CampoTexto valor={respuestas[p.id] || ''} onCambio={(v) => setRespuestas((r) => ({ ...r, [p.id]: v }))} filas={p.id === 'frase' ? 1 : 3} />
@@ -291,7 +290,9 @@ function FormularioEscrita({ datos, token, onHecho, onCancelar }: { datos: MiRes
         {!listo ? (
           <p className="w-full text-[13px] text-[#6B7280]">
             {faltan.length
-              ? `Te ${faltan.length === 1 ? 'falta una pregunta obligatoria' : `faltan ${faltan.length} preguntas obligatorias`}: las que no dicen «opcional».`
+              ? `Te ${faltan.length === 1 ? 'falta contestar una pregunta' : `faltan ${faltan.length} preguntas por contestar`}: ${faltan
+                  .map((q) => `la ${datos.preguntas_escrita.indexOf(q) + 1}`)
+                  .join(', ')}.`
               : !firma.trim()
                 ? 'Falta tu nombre.'
                 : 'Marca el permiso y al menos un sitio para poder enviarla.'}{' '}

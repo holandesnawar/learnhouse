@@ -9488,3 +9488,14 @@ profe no le sale nada. Sin tabla: org_config `tema_semana`
 `PUT /equipo/org/{id}/tema-semana`, llega con `GET /equipo/org/{id}`
 (`tema_semana`); pantalla `Pages/Equipo/TemaSemana.tsx`. Test
 `test_tema_semana.py`.
+
+## Testimonios: sin «(opcional)» y el regalo, a elegir para cada persona (03/12/2026)
+- En `/testimonio` ya no sale «(opcional)» junto a las preguntas; si falta
+  alguna obligatoria, dice cuál («te falta contestar una pregunta: la 4»).
+- **Sin regalo de serie** (`REGALO_DE_FABRICA = ""`): al invitar, el campo
+  «Regalo (si quieres darle algo)» viene vacío; vacío = al alumno no se le
+  habla de ningún regalo. En cada fila del panel, «Añadir regalo» / «Cambiar
+  regalo» (`cambiarResena` con `regalo`), hasta que se marque como dado.
+- Al arrancar (`_DATOS_UNA_VEZ`), las invitaciones aún sin contestar con el
+  regalo viejo («Un mes de Spreekclub» o la clase privada de serie) se quedan
+  sin regalo. Las ya contestadas no se tocan: se cambian a mano en su fila.
