@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { avisoDuracion, extensionDe, formatoParaGrabar, haceDias, minutos, ordenarResenas, peso, textoPlazo } from '../resenas'
+import { extensionDe, formatoParaGrabar, haceDias, minutos, ordenarResenas, peso, textoPlazo } from '../resenas'
 
 describe('reseñas en vídeo', () => {
   test('minutos y peso', () => {
@@ -9,13 +9,6 @@ describe('reseñas en vídeo', () => {
     expect(peso(48 * 1024 * 1024)).toBe('48 MB')
     expect(peso(2.5 * 1024 * 1024)).toBe('2,5 MB')
     expect(peso(920 * 1024)).toBe('920 KB')
-  })
-
-  test('la duración se comenta, no se impone', () => {
-    expect(avisoDuracion(0)).toBeNull()
-    expect(avisoDuracion(40)?.tono).toBe('aviso')
-    expect(avisoDuracion(240)?.tono).toBe('bien')
-    expect(avisoDuracion(600)?.tono).toBe('aviso')
   })
 
   test('el formato en el que graba cada navegador', () => {

@@ -29,7 +29,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'
 import { getMiResena, mandarEscrita, mandarResena, miFoto, miVideo, type MiResena, type Resena } from '@services/resenas/resenas'
-import { avisoDuracion, extensionDe, minutos, peso } from '@/lib/nawar/resenas'
+import { extensionDe, minutos, peso } from '@/lib/nawar/resenas'
 import GrabadorVideo, { type VideoGrabado } from './GrabadorVideo'
 
 const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
@@ -332,7 +332,7 @@ function Formulario({ datos, token, onHecho, onCancelar }: { datos: MiResena; to
     e.target.value = ''
     if (!f) return
     if (f.size > datos.max_mb * 1024 * 1024) {
-      toast.error(`Ese vídeo pesa ${peso(f.size)} y el máximo son ${datos.max_mb} MB. Grábalo más corto (60-90 segundos).`)
+      toast.error(`Ese vídeo pesa ${peso(f.size)} y el máximo son ${datos.max_mb} MB. Grábalo desde aquí con «Grabar ahora», que pesa mucho menos.`)
       return
     }
     const url = URL.createObjectURL(f)
@@ -369,8 +369,6 @@ function Formulario({ datos, token, onHecho, onCancelar }: { datos: MiResena; to
       setSubiendo(null)
     }
   }
-
-  const duracion = video ? avisoDuracion(video.seg) : null
 
   return (
     <div className="space-y-8">
@@ -419,7 +417,6 @@ function Formulario({ datos, token, onHecho, onCancelar }: { datos: MiResena; to
             <p className="mt-2 text-center text-[13px] text-[#6B7280]">
               {video.seg ? `${minutos(video.seg)} · ` : ''}
               {peso(video.blob.size)}
-              {duracion ? <span className={duracion.tono === 'bien' ? ' text-[#15803D]' : ' text-[#8A6A2A]'}> · {duracion.texto}</span> : null}
             </p>
             <p className="mt-1 text-center text-[13px] text-[#6B7280]">Míralo antes de mandarlo. Si no te convence, repítelo las veces que quieras.</p>
             {subiendo === null ? (
