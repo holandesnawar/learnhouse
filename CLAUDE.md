@@ -9611,3 +9611,23 @@ lioso». Lo que pasaba y lo que se hizo:
   «activo» (era el fallo viejo que acababa en otro correo de fallo).
 - Tests al final de `test_plazos.py`. No se pudo ver Stripe ni los planes de
   verdad desde aquí.
+
+### «Cobrar lo que falta» de un plan que Stripe cortó (03/12/2026)
+Caso Andrés: Stripe dejó de reintentar, canceló la suscripción y los pagos 3 y
+4 ya no se cobraban solos. En Pagos a plazos, cada plan cortado lleva
+**«Cobrar lo que falta»**: «Solo el pago 3» o «Todo de una vez». Crea en Stripe
+una FACTURA SUELTA (`collection_method=send_invoice`, `auto_advance=False`, 14
+días, tarjeta/iDEAL/Bancontact, metadato `plan_pagos_id`) y enseña su página
+para pagar con «Copiar enlace para pagar» / «Mandárselo por WhatsApp». **Stripe
+no le manda ningún correo** (nadie llama a `send_invoice`). «Anular» la anula
+en Stripe (void) para hacer otra. El pago que ya debe de la suscripción tiene
+su propio enlace y NO entra (sería cobrarlo dos veces). Columna nueva
+`plan_pagos.cobros_extra` (JSON, `_ADDED_COLUMNS`); cada pago se apunta en
+`facturas` como «<factura>#<número>». Se entera del pago por `invoice.paid`
+(con el metadato) o al «Comprobar con Stripe» / tarea diaria
+(`_mirar_extras`). Con un enlace abierto, «Ya ha pagado por otro sitio» pide
+anularlo antes. `cobrar_lo_que_falta`, `anular_cobro` en `plazos.py`; rutas
+`POST /stats/org/{id}/plazos/{plan}/cobrar` y `…/cobrar/anular`
+(administradores). Test en `test_plazos.py`. Sin probar contra Stripe de verdad.
+De paso: «Puedes verlos en Correos y avisos» es ahora un botón «Ver cómo son
+los correos →» que lleva a `/dash/avisos?tab=automaticos`.

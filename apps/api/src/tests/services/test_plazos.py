@@ -636,3 +636,60 @@ async def test_un_cancelado_que_paga_su_cuota_sigue_cancelado(db, org):
     await db.refresh(plan)
     assert plan.estado == "cancelado" and plan.cuotas_pagadas == 2
     assert Z.resumen(plan)["cortado"] is True
+
+
+@pytest.mark.asyncio
+async def test_cobrar_lo_que_falta_de_un_plan_cortado(db, org):
+    """«Cobrar lo que falta» (03/12/2026): Stripe cortó la suscripción con el
+    pago 2 sin pagar. El pago 2 tiene su factura (no entra); el enlace nuevo
+    es para el 3, sin correo de Stripe, y al pagarse cuenta una vez."""
+    from src.services.payments import pausa as PA
+
+    falso = StripeFalso()
+    await _primer_pago(db, falso)
+    plan = (await db.execute(select(PlanPagos))).scalars().one()
+    plan.estado = "cancelado"
+    plan.impago = PA.con_impago("{}", "in_2", "2026-11-03T10:00:00+00:00", 14500, "https://pagar-2")
+    db.add(plan)
+    await db.commit()
+    assert Z.resumen(plan)["sin_enlace"] == [3]
+
+    creadas, lineas, finalizadas, enviadas = [], [], [], []
+    falso.Invoice = SimpleNamespace(
+        create=lambda **kw: creadas.append(kw) or {"id": "in_suelta"},
+        finalize_invoice=lambda fid, **kw: finalizadas.append((fid, kw)) or {
+            "id": fid, "hosted_invoice_url": "https://pagar-3", "status": "open"},
+        send_invoice=lambda fid: enviadas.append(fid),
+        delete=lambda fid: None,
+        retrieve=lambda fid: {"id": fid, "status": "paid", "status_transitions": {"paid_at": 1792108800}},
+        list=lambda **kw: {"data": []},
+    )
+    falso.InvoiceItem = SimpleNamespace(create=lambda **kw: lineas.append(kw))
+    with _Varios(_con_stripe(falso)):
+        r = await Z.cobrar_lo_que_falta(plan.id, True, "Rida", db)
+        assert r["cobro"] == {"url": "https://pagar-3", "pagos": [3], "importe_cents": 14500}
+        assert creadas[0]["auto_advance"] is False and creadas[0]["metadata"]["plan_pagos_id"] == str(plan.id)
+        assert [x["amount"] for x in lineas] == [14500] and enviadas == []
+        assert finalizadas == [("in_suelta", {"auto_advance": False})]
+        await db.refresh(plan)
+        assert Z.resumen(plan)["sin_enlace"] == []
+        with pytest.raises(HTTPException):  # ya no queda pago sin enlace
+            await Z.cobrar_lo_que_falta(plan.id, True, "Rida", db)
+        # Se paga por el aviso de Stripe (sin suscripción, con el metadato).
+        aviso = {"id": "in_suelta", "metadata": {"plan_pagos_id": str(plan.id)}, "status": "paid",
+                 "status_transitions": {"paid_at": 1792108800}}
+        await Z.atender_factura(aviso, True, db)
+        await Z.atender_factura(aviso, True, db)  # repetido: no suma
+    await db.refresh(plan)
+    assert plan.cuotas_pagadas == 2 and plan.pagado_cents == 29000
+    assert Z.resumen(plan)["cobros"][0]["estado"] == "pagada"
+
+
+@pytest.mark.asyncio
+async def test_no_se_cobra_aparte_un_plan_que_stripe_sigue_cobrando(db, org):
+    falso = StripeFalso()
+    await _primer_pago(db, falso)
+    plan = (await db.execute(select(PlanPagos))).scalars().one()
+    with pytest.raises(HTTPException) as e:
+        await Z.cobrar_lo_que_falta(plan.id, True, "Rida", db)
+    assert e.value.status_code == 409
