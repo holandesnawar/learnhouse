@@ -29,8 +29,8 @@ export function peso(bytes: number): string {
  */
 export function avisoDuracion(seg: number): { tono: 'bien' | 'aviso'; texto: string } | null {
   if (!seg) return null
-  if (seg < 30) return { tono: 'aviso', texto: 'Ha quedado muy corto. Si puedes, cuéntanos un poco más (lo ideal son 60-90 segundos).' }
-  if (seg > 150) return { tono: 'aviso', texto: 'Ha quedado largo. Vale igual, pero lo ideal son 60-90 segundos.' }
+  if (seg < 90) return { tono: 'aviso', texto: 'Ha quedado muy corto. Si puedes, contesta todas las preguntas (lo ideal son 3-5 minutos).' }
+  if (seg > 480) return { tono: 'aviso', texto: 'Ha quedado largo. Vale igual, pero lo ideal son 3-5 minutos.' }
   return { tono: 'bien', texto: 'Buena duración.' }
 }
 

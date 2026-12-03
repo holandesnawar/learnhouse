@@ -9499,3 +9499,18 @@ profe no le sale nada. Sin tabla: org_config `tema_semana`
 - Al arrancar (`_DATOS_UNA_VEZ`), las invitaciones aún sin contestar con el
   regalo viejo («Un mes de Spreekclub» o la clase privada de serie) se quedan
   sin regalo. Las ya contestadas no se tocan: se cambian a mano en su fila.
+
+## Testimonios: solo en vídeo y con las preguntas del usuario (03/12/2026)
+«Quita lo por escrito, dejamos solo vídeo». `/testimonio` ya no tiene la pestaña
+«Por escrito»: solo el vídeo. Las preguntas son las que dio el usuario
+(`PREGUNTAS` en `services/resenas/resenas.py`), sin el título «Las cuatro
+preguntas»: quién eres, a qué te dedicas y de dónde vienes · qué te llevó al
+neerlandés y a este curso · qué hacías antes · experiencia previa · si has
+aplicado lo aprendido y dónde · tu experiencia general · qué le dirías a
+alguien que duda. La 1, la 6 y la 7 (`IMPRESCINDIBLES`) «contéstalas sí o sí».
+«Cómo grabarlo» lleva sus instrucciones: leer la pregunta en voz alta mirando
+al frente, o que alguien te pregunte mientras grabas y responder mirando al
+centro, a la cámara. Vídeo de 3 a 5 minutos: el grabador corta a los 10 y el
+tope sube a 400 MB. El mensaje de serie de las invitaciones pendientes se
+cambia solo al arrancar (`_DATOS_UNA_VEZ`). Lo escrito ya mandado se sigue
+viendo y aprobando en el panel.

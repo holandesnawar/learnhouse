@@ -14,6 +14,8 @@
  * Desde el 25/11/2026 se puede contestar POR ESCRITO (de serie), con foto
  * opcional y su propio permiso, o en vídeo. Lo que se va escribiendo se
  * guarda en el navegador por si se cierra la página.
+ * Desde el 03/12/2026, solo en vídeo: fuera la pestaña «Por escrito» (el
+ * formulario escrito se queda para cambiar una ya mandada así).
  * La lógica, en apps/api/src/services/resenas/resenas.py.
  */
 
@@ -373,8 +375,7 @@ function Formulario({ datos, token, onHecho, onCancelar }: { datos: MiResena; to
   return (
     <div className="space-y-8">
       <section>
-        <Titulo>Las cuatro preguntas</Titulo>
-        <p className="mt-1 text-[14px] text-[#5A6480]">No hace falta contestarlas una a una: son para que sepas de qué hablar.</p>
+        <Titulo>Las preguntas</Titulo>
         <ol className="mt-3 space-y-2.5">
           {datos.preguntas.map((p, i) => (
             <li key={i} className="flex gap-3 text-[15px] leading-relaxed text-[#111827]">
@@ -383,10 +384,15 @@ function Formulario({ datos, token, onHecho, onCancelar }: { datos: MiResena; to
             </li>
           ))}
         </ol>
+        {datos.imprescindibles?.length ? (
+          <p className="mt-3 text-[14px] text-[#5A6480]">
+            Las preguntas {datos.imprescindibles.slice(0, -1).join(', ')} y {datos.imprescindibles[datos.imprescindibles.length - 1]} contéstalas sí o sí.
+          </p>
+        ) : null}
       </section>
 
       <section>
-        <Titulo>Antes de grabar</Titulo>
+        <Titulo>Cómo grabarlo</Titulo>
         <ul className="mt-3 space-y-2">
           {datos.consejos.map((c, i) => (
             <li key={i} className="flex gap-2.5 text-[14.5px] leading-relaxed text-[#374151]">
@@ -599,11 +605,8 @@ function Recibida({ datos, token, onRepetir }: { datos: MiResena; token: string;
 
       {!aprobada ? (
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => onRepetir('escrita')} className={BOTON_CLARO}>
-            <PenLine size={16} /> {r.tiene_escrita ? 'Cambiar lo que escribí' : 'Contestar por escrito'}
-          </button>
           <button onClick={() => onRepetir('video')} className={BOTON_CLARO}>
-            <Video size={17} /> {r.tiene_video ? 'Volver a grabar el vídeo' : 'Grabar también un vídeo'}
+            <Video size={17} /> {r.tiene_video ? 'Volver a grabar el vídeo' : 'Grabar un vídeo'}
           </button>
         </div>
       ) : null}
@@ -626,7 +629,7 @@ export default function ResenaPage() {
     staleTime: 0,
   })
   const [repetir, setRepetir] = useState(false)
-  const [modo, setModo] = useState<'escrita' | 'video'>('escrita')
+  const [modo, setModo] = useState<'escrita' | 'video'>('video')
 
   if (isLoading || (!data && !error)) {
     return (
@@ -682,9 +685,7 @@ export default function ResenaPage() {
         {formulario ? (
           <div className="mt-3 space-y-2 text-[15px] leading-relaxed text-[#374151]">
             {r.mensaje ? <p className="whitespace-pre-line">{r.mensaje}</p> : null}
-            <p>
-              {modo === 'video' ? 'Un vídeo en vertical de 60 a 90 segundos.' : ''}
-            </p>
+            <p>Un vídeo en vertical, de unos 3 a 5 minutos.</p>
             <p>
               Cuenta lo que piensas de verdad, lo bueno y lo que mejorarías.
               {r.regalo ? (
@@ -701,28 +702,6 @@ export default function ResenaPage() {
         <div className="mt-8">
           {formulario ? (
             <>
-              {r.estado === 'invitada' ? (
-                <div className="mb-8 inline-flex rounded-xl border border-[#DDE6F5] bg-[#F7F9FD] p-1" role="tablist">
-                  {(
-                    [
-                      ['escrita', 'Por escrito', PenLine],
-                      ['video', 'En vídeo', Video],
-                    ] as const
-                  ).map(([id, nombre, Icono]) => (
-                    <button
-                      key={id}
-                      role="tab"
-                      aria-selected={modo === id}
-                      onClick={() => setModo(id)}
-                      className={`inline-flex h-10 items-center gap-2 rounded-lg px-4 text-[14px] font-semibold transition-colors ${
-                        modo === id ? 'bg-white text-[#0b2da0] shadow-[0_1px_2px_rgba(16,24,64,0.08)]' : 'text-[#5A6480] hover:text-[#0a1656]'
-                      }`}
-                    >
-                      <Icono size={16} /> {nombre}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
               {modo === 'escrita' ? (
                 <FormularioEscrita
                   datos={data}

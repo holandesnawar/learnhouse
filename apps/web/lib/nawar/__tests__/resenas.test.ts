@@ -13,9 +13,9 @@ describe('reseñas en vídeo', () => {
 
   test('la duración se comenta, no se impone', () => {
     expect(avisoDuracion(0)).toBeNull()
-    expect(avisoDuracion(20)?.tono).toBe('aviso')
-    expect(avisoDuracion(75)?.tono).toBe('bien')
-    expect(avisoDuracion(200)?.tono).toBe('aviso')
+    expect(avisoDuracion(40)?.tono).toBe('aviso')
+    expect(avisoDuracion(240)?.tono).toBe('bien')
+    expect(avisoDuracion(600)?.tono).toBe('aviso')
   })
 
   test('el formato en el que graba cada navegador', () => {

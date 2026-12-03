@@ -26,7 +26,8 @@ Las reglas, que salen del plan que se le dio al usuario:
 - Tope orientativo de 8 a 10 invitados (`TOPE`: la pantalla avisa, no se
   impone) y plazo de 10 días (`PLAZO_DIAS`: se enseña, no se impone: una
   reseña que llega el día 12 vale igual).
-- Cuatro preguntas guía y un vídeo vertical de 60 a 90 segundos.
+- Siete preguntas guía (desde el 03/12/2026; antes cuatro) y un vídeo vertical
+  de unos 3 a 5 minutos.
 - **Permiso por escrito**: se guarda el texto EXACTO que el alumno aceptó
   (`PERMISO_TEXTO`), cuándo, y para qué usos (web, redes, anuncios). Si el
   texto cambia aquí, las reseñas de antes conservan el suyo.
@@ -56,6 +57,10 @@ iPhone se rechaza con el motivo). Escrita o vídeo, la reseña pasa a
 Lo que NO hace: no manda correos (la invitación va por la campana y por el
 WhatsApp que el administrador copia), no publica nada en ningún sitio y no
 recorta el vídeo.
+
+Desde el 03/12/2026 la reseña es SOLO EN VÍDEO (usuario: «quita lo por
+escrito, dejamos solo vídeo»): la página ya no ofrece «Por escrito». Lo
+escrito que ya se mandó se sigue guardando, leyendo y aprobando igual.
 """
 
 from __future__ import annotations
@@ -73,7 +78,7 @@ from src.db.resenas import Resena
 
 CONTENT_DIR = Path("content")
 CARPETA = "privado/resenas"
-MAX_BYTES = 150 * 1024 * 1024
+MAX_BYTES = 400 * 1024 * 1024
 TROZO = 1024 * 1024
 
 ESTADOS = ("invitada", "grabada", "aprobada", "descartada")
@@ -97,23 +102,35 @@ PERMISO_TEXTO = (
     "quiera escribiendo a info@holandesnawar.com, y dejarán de usarlo."
 )
 
+# Las preguntas del vídeo (03/12/2026), las que dio el usuario. La 1, la 6
+# y la 7 son las que no se pueden saltar (`IMPRESCINDIBLES`, números de 1 en
+# adelante). Desde ese día la reseña es SOLO en vídeo: lo escrito que ya se
+# mandó se sigue leyendo en el panel.
 PREGUNTAS = [
-    "¿Cómo estabas con el neerlandés antes de empezar?",
-    "¿Qué te hizo decidirte por Holandés Nawar?",
-    "¿Qué ha cambiado? ¿Qué puedes hacer ahora que antes no?",
-    "¿A quién se lo recomendarías?",
+    "¿Quién eres, a qué te dedicas y de dónde vienes?",
+    "¿Qué te llevó a interesarte por aprender neerlandés, y por este curso en concreto?",
+    "¿Qué hacías para aprender antes de este curso?",
+    "¿Tenías experiencia previa o era algo nuevo para ti?",
+    "¿Has podido aplicar lo aprendido? ¿En qué tipo de situaciones?",
+    "¿Cómo describirías tu experiencia general?",
+    "¿Qué le dirías a alguien que está dudando si hacer la formación o no?",
 ]
+IMPRESCINDIBLES = [1, 6, 7]
 
+# Cómo grabar: lo que el usuario pidió poner como instrucciones.
 CONSEJOS = [
+    "Lee la pregunta en voz alta mientras grabas, mirando al frente, y contéstala.",
+    "Si tienes a alguien que pueda preguntarte, deja que te haga las preguntas mientras sigues grabando, "
+    "y tú responde mirando al centro, a la cámara (no a la persona).",
     "Con el móvil en vertical, a la altura de los ojos.",
     "De cara a una ventana, con la luz delante y no detrás.",
     "En un sitio tranquilo, sin música de fondo.",
-    "Entre 60 y 90 segundos. No hace falta que salga perfecto: como se lo contarías a una amiga.",
+    "Todo en un solo vídeo, de unos 3 a 5 minutos. No hace falta que salga perfecto: como se lo contarías a una amiga.",
 ]
 
 MENSAJE_DE_FABRICA = (
-    "Nos encantaría que nos contaras cómo te está yendo con el neerlandés. Son unas preguntas que "
-    "contestas por escrito en unos cinco minutos, desde la propia escuela (y si te animas, también en vídeo)."
+    "Nos encantaría que nos contaras cómo te está yendo con el neerlandés. Es un vídeo corto contestando "
+    "unas preguntas, que grabas desde la propia escuela."
 )
 
 # Las preguntas de la reseña por escrito: van del antes al después, y piden
@@ -290,8 +307,8 @@ def texto_whatsapp(nombre: str, regalo: str, enlace: str) -> str:
     lineas = [
         f"{saludo} soy del equipo de Holandés Nawar.",
         "",
-        "Nos encantaría que nos contaras cómo te está yendo con el neerlandés. Son unas preguntas que "
-        "contestas por escrito en unos cinco minutos, desde la propia escuela (si te animas, también en vídeo):",
+        "Nos encantaría que nos contaras cómo te está yendo con el neerlandés. Es un vídeo corto "
+        "contestando unas preguntas, que grabas desde la propia escuela:",
         enlace,
         "",
         "Cuenta lo que piensas de verdad, lo bueno y lo que mejorarías.",
@@ -420,6 +437,7 @@ def guia() -> dict:
     del permiso que se guarda sea el mismo que leyó."""
     return {
         "preguntas": PREGUNTAS,
+        "imprescindibles": IMPRESCINDIBLES,
         "consejos": CONSEJOS,
         "permiso_texto": PERMISO_TEXTO,
         "usos": USOS,
@@ -476,7 +494,7 @@ async def guardar_video(org_id: int, archivo: Any) -> tuple[str, str, int]:
                 total += len(trozo)
                 if total > MAX_BYTES:
                     raise ResenaError(
-                        f"El vídeo pesa más de {MAX_BYTES // (1024 * 1024)} MB. Grábalo más corto (60-90 segundos) "
+                        f"El vídeo pesa más de {MAX_BYTES // (1024 * 1024)} MB. Grábalo desde la escuela con «Grabar ahora», que pesa mucho menos, "
                         "o con menos calidad.",
                         413,
                     )
@@ -893,7 +911,7 @@ async def avisos_para(user_id: int, org_id: int, db_session: AsyncSession) -> li
                 "id": f"resena:{r.id}:{r.invitada_at}",
                 "kind": "resena",
                 "title": "Nos encantaría tu opinión",
-                "excerpt": "Unas preguntas por escrito, unos cinco minutos, desde la propia escuela." + regalo,
+                "excerpt": "Un vídeo corto contestando unas preguntas, desde la propia escuela." + regalo,
                 "url": "/testimonio",
                 "date": r.invitada_at or r.created_at or "",
             }

@@ -10,7 +10,7 @@
  * - Vertical y con la cámara de delante: es como se va a ver en redes.
  * - El formato lo elige el navegador (`formatoParaGrabar`): el iPhone graba
  *   mp4 y Chrome webm; el servidor acepta los dos.
- * - Se corta solo a los 3 minutos: se piden 60-90 segundos y así un vídeo
+ * - Se corta solo a los 10 minutos: se piden 3-5 minutos y así un vídeo
  *   olvidado en marcha no acaba pesando más de lo que la escuela acepta.
  * - Si el navegador no deja usar la cámara (el de dentro de Instagram, un
  *   permiso denegado), se dice y queda «Elegir un vídeo», que está fuera de
@@ -21,7 +21,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Video, Square, X } from 'lucide-react'
 import { formatoParaGrabar, minutos } from '@/lib/nawar/resenas'
 
-const TOPE_SEG = 180
+const TOPE_SEG = 600
 
 export interface VideoGrabado {
   blob: Blob
@@ -96,7 +96,7 @@ export default function GrabadorVideo({ onListo, onCerrar }: { onListo: (v: Vide
     }
   }, [])
 
-  // La cuenta de segundos, y el corte a los 3 minutos.
+  // La cuenta de segundos, y el corte a los 10 minutos.
   useEffect(() => {
     if (!grabando) return
     const t = setInterval(() => {

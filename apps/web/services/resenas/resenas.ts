@@ -79,6 +79,7 @@ export interface Uso {
 export interface MiResena {
   resena: Resena | null
   preguntas: string[]
+  imprescindibles?: number[]
   consejos: string[]
   permiso_texto: string
   usos: Uso[]
