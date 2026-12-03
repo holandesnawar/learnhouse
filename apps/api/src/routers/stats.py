@@ -504,6 +504,45 @@ async def api_plazos_pagado_fuera(
     return {"aviso": r.get("aviso", ""), **(await listar_planes(db_session))}
 
 
+@router.post(
+    "/org/{org_id}/plazos/{plan_id}/cobrar",
+    summary="«Cobrar lo que falta»: factura suelta en Stripe para los pagos de un plan que Stripe cortó.",
+)
+async def api_plazos_cobrar(
+    request: Request,
+    org_id: int,
+    plan_id: int,
+    datos: dict,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.payments.plazos import cobrar_lo_que_falta, listar_planes
+
+    await _admin_org(request, org_id, current_user, db_session)
+    por = " ".join(x for x in [getattr(current_user, "first_name", ""), getattr(current_user, "last_name", "")] if x).strip()
+    r = await cobrar_lo_que_falta(plan_id, bool((datos or {}).get("todas")), por or "el equipo", db_session)
+    return {"cobro": r.get("cobro"), **(await listar_planes(db_session))}
+
+
+@router.post(
+    "/org/{org_id}/plazos/{plan_id}/cobrar/anular",
+    summary="Anula en Stripe un enlace de «Cobrar lo que falta» aún sin pagar.",
+)
+async def api_plazos_cobrar_anular(
+    request: Request,
+    org_id: int,
+    plan_id: int,
+    datos: dict,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.payments.plazos import anular_cobro, listar_planes
+
+    await _admin_org(request, org_id, current_user, db_session)
+    await anular_cobro(plan_id, str((datos or {}).get("factura") or ""), db_session)
+    return await listar_planes(db_session)
+
+
 # ---------------------------------------------------------------------------
 # Campañas y su cierre (02/12/2026, Panel → Dinero → Campañas). Solo
 # administradores: es dinero. Ver services/stats/campanas_cierre.py.

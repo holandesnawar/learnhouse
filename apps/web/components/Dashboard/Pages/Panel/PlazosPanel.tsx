@@ -12,10 +12,13 @@
  */
 
 import React, { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import {
+  anularCobro,
   cambiarSinPausa,
+  cobrarLoQueFalta,
   comprobarTodosLosPlazos,
   getPlazos,
   guardarReglaPlazos,
@@ -214,6 +217,98 @@ function PagadoFuera({ plan, onHecho }: { plan: PlanEnLista; onHecho: (d: ListaP
   )
 }
 
+function listaPagos(n: number[]) {
+  if (n.length === 1) return `el pago ${n[0]}`
+  return `los pagos ${n.slice(0, -1).join(', ')} y ${n[n.length - 1]}`
+}
+
+/** «Cobrar lo que falta» (03/12/2026): Stripe cortó la suscripción y los pagos
+ * que faltan ya no se cobran solos. Una factura suelta en Stripe con su página
+ * para pagar; Stripe no le manda ningún correo: el enlace se copia o se manda
+ * por WhatsApp. El pago que ya debe tiene su propio enlace y no entra. */
+function CobrarLoQueFalta({ plan, onHecho }: { plan: PlanEnLista; onHecho: (d: ListaPlazos) => void }) {
+  const org = useOrg() as any
+  const session = useLHSession() as any
+  const accessToken = session?.data?.tokens?.access_token
+  const [abierto, setAbierto] = useState(false)
+  const [haciendo, setHaciendo] = useState(false)
+  const faltan = plan.sin_enlace || []
+  const abiertos = (plan.cobros || []).filter((c) => c.estado === 'abierta')
+  if (!plan.cortado || (!faltan.length && !abiertos.length)) return null
+  const importe = (n: number[]) => n.reduce((t, x) => t + cuotaDel(plan, x), 0)
+
+  async function crear(todas: boolean) {
+    setHaciendo(true)
+    const r = await cobrarLoQueFalta(org?.id, plan.id, todas, accessToken)
+    setHaciendo(false)
+    if (!r.ok || !r.datos) {
+      toast.error(r.error || 'Stripe no ha dejado crear el enlace', { duration: 9000 })
+      return
+    }
+    setAbierto(false)
+    onHecho(r.datos)
+    toast.success('Enlace creado: cópialo o mándaselo por WhatsApp')
+  }
+
+  async function anular(factura: string) {
+    const ok = await confirmar('¿Anular este enlace? Ya no se podrá pagar con él. Luego puedes crear otro.', { boton: 'Anular el enlace' })
+    if (!ok) return
+    setHaciendo(true)
+    const r = await anularCobro(org?.id, plan.id, factura, accessToken)
+    setHaciendo(false)
+    if (!r.ok || !r.datos) {
+      toast.error(r.error || 'No se ha podido anular')
+      return
+    }
+    onHecho(r.datos)
+    toast.success('Enlace anulado')
+  }
+
+  return (
+    <div className="w-full space-y-2">
+      {abiertos.map((c) => (
+        <div key={c.factura} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+          <span className="text-gray-900">
+            Enlace para {listaPagos(c.pagos)} · {euros(c.importe_cents)}
+            <span className="text-[#8A93A3]"> · sin pagar{c.at ? `, creado el ${fecha(c.at)}` : ''}{c.por ? ` por ${c.por}` : ''}</span>
+          </span>
+          <EnlaceCuota url={c.url} nombre={plan.nombre} telefono={plan.telefono} que={listaPagos(c.pagos)} />
+          <button onClick={() => anular(c.factura)} disabled={haciendo} className={`${ENLACE} disabled:opacity-50`}>
+            Anular
+          </button>
+        </div>
+      ))}
+      {faltan.length ? (
+        abierto ? (
+          <div className="rounded-lg border border-[#E6E8EE] bg-[#F7F8FA] p-3 space-y-2">
+            <p className="text-[13px] text-gray-900 leading-relaxed">
+              Se crea en Stripe un enlace para pagar con tarjeta, iDEAL o Bancontact. Stripe no le manda nada: tú le pasas el enlace.
+              {plan.pausa?.debe ? ' El pago que ya debe tiene su propio enlace (arriba) y no entra aquí.' : ''}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={() => crear(false)} disabled={haciendo} className={`${BOTON} disabled:opacity-50`}>
+                Solo {listaPagos(faltan.slice(0, 1))} · {euros(importe(faltan.slice(0, 1)))}
+              </button>
+              {faltan.length > 1 ? (
+                <button onClick={() => crear(true)} disabled={haciendo} className={`${BOTON_PRINCIPAL} disabled:opacity-50`}>
+                  Todo de una vez: {listaPagos(faltan)} · {euros(importe(faltan))}
+                </button>
+              ) : null}
+              <button onClick={() => setAbierto(false)} className={BOTON}>
+                Cancelar
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button onClick={() => setAbierto(true)} className={`${BOTON_PRINCIPAL}`}>
+            Cobrar lo que falta
+          </button>
+        )
+      ) : null}
+    </div>
+  )
+}
+
 /** Lo que dice la regla de los plazos sin pagar de este plan (pausa.py). */
 function LineaPausa({ plan, activa, onCambio }: { plan: PlanEnLista; activa: boolean; onCambio: (p: PlanEnLista) => void }) {
   const org = useOrg() as any
@@ -345,8 +440,11 @@ function ReglaPausa({ regla, onCambio }: { regla: ReglaPlazos; onCambio: (d: Lis
             <p className="text-[13px] text-gray-700 mt-1 leading-relaxed">
               El mismo día le llega «No hemos podido cobrar tu pago». Si sigue sin pagar, a los 3 días un recordatorio y a los 7 días un
               último aviso, más firme{regla.activa ? ', con el día en que su acceso queda en pausa' : ''}. Todos con el botón para pagar.
-              Se paran en cuanto paga. Puedes verlos en Correos y avisos → Correos automáticos.
+              Se paran en cuanto paga.
             </p>
+            <Link href="/dash/avisos?tab=automaticos" className={`${BOTON} mt-2 inline-flex`}>
+              Ver cómo son los correos →
+            </Link>
           </div>
           <button
             onClick={() => guardar({ recordatorios: !(regla.recordatorios ?? true) })}
@@ -442,6 +540,7 @@ function FilaPlan({
       {frase ? <p className={`text-[13px] ${fraseRoja ? 'text-red-700' : 'text-gray-700'}`}>{frase}</p> : null}
       <Correos plan={plan} recordatorios={recordatorios} />
       <LineaPausa plan={plan} activa={activa} onCambio={onCambio} />
+      <CobrarLoQueFalta plan={plan} onHecho={onLista} />
       {plan.estado !== 'completado' && plan.estado !== 'cancelado' && !plan.calendario ? (
         <p className="text-[12.5px] text-[#8A6A2A]">
           Stripe aún no tiene el calendario que corta los cobros en el pago {plan.cuotas}. La escuela lo vuelve a poner cada día.

@@ -207,6 +207,14 @@ export const guardarReglaPlazos = (orgId: number, datos: { activa?: boolean; dia
 export const pagadoFuera = (orgId: number, planId: number, nota: string, accessToken: string) =>
   enviar<ListaPlazos & { aviso?: string }>(`stats/org/${orgId}/plazos/${planId}/pagado-fuera`, 'POST', { nota }, accessToken)
 
+export const cobrarLoQueFalta = (orgId: number, planId: number, todas: boolean, accessToken: string) =>
+  enviar<ListaPlazos & { cobro?: { url: string; pagos: number[]; importe_cents: number } }>(
+    `stats/org/${orgId}/plazos/${planId}/cobrar`, 'POST', { todas }, accessToken,
+  )
+
+export const anularCobro = (orgId: number, planId: number, factura: string, accessToken: string) =>
+  enviar<ListaPlazos>(`stats/org/${orgId}/plazos/${planId}/cobrar/anular`, 'POST', { factura }, accessToken)
+
 export const cambiarSinPausa = (orgId: number, planId: number, sinPausa: boolean, accessToken: string) =>
   enviar<ListaPlazos>(`stats/org/${orgId}/plazos/${planId}/sin-pausa`, 'PUT', { sin_pausa: sinPausa }, accessToken)
 

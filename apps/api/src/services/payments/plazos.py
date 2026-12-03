@@ -382,6 +382,15 @@ def resumen(plan: PlanPagos) -> dict:
         # Stripe cortó la suscripción sin estar pagado entero: lo que falta ya
         # no se cobra solo.
         "cortado": plan.estado == "cancelado" and int(plan.cuotas_pagadas or 0) < int(plan.cuotas or 0),
+        # «Cobrar lo que falta»: los enlaces sueltos y los pagos que aún no
+        # tienen ninguno.
+        "cobros": [
+            {"factura": k, "pagos": v.get("n") or [], "importe_cents": int(v.get("c") or 0), "url": v.get("url") or "",
+             "at": v.get("at") or "", "por": v.get("por") or "", "estado": v.get("estado") or ""}
+            for k, v in sorted(leer_extra(getattr(plan, "cobros_extra", "") or "{}").items(), key=lambda x: str(x[1].get("at") or ""))
+            if v.get("estado") != "anulada"
+        ],
+        "sin_enlace": pagos_sin_factura(plan) if plan.estado == "cancelado" else [],
     }
 
 
@@ -923,6 +932,13 @@ async def atender_factura(inv: dict, pagada: bool, db_session: AsyncSession) -> 
 
     plan = await _plan_por_suscripcion(suscripcion_de_factura(inv), db_session)
     if plan is None:
+        # Una factura suelta de «Cobrar lo que falta».
+        suelta = str(((inv.get("metadata") or {}) if isinstance(inv, dict) else {}).get("plan_pagos_id") or "")
+        if suelta.isdigit() and pagada:
+            plan = (await db_session.execute(select(PlanPagos).where(PlanPagos.id == int(suelta)))).scalars().first()
+            if plan is not None and _apuntar_extra_pagada(plan, _id(inv), inv):
+                await _guardar(plan, db_session)
+                return {"detail": "enlace suelto pagado", "estado": plan.estado, "pagadas": plan.cuotas_pagadas}
         return {"detail": "factura sin plan de pagos"}
     factura = _id(inv)
     facturas = leer_facturas(plan.facturas)
@@ -1051,7 +1067,9 @@ async def sincronizar(plan: PlanPagos, db_session: AsyncSession, avisar: bool = 
         elif estado == "uncollectible" and int(_v(inv, "amount_due", 0) or 0) > 0:
             sin_pagar.append(inv)
     plan.facturas = json.dumps(facturas)
-    pagadas = len(facturas)
+    # Los enlaces sueltos de «Cobrar lo que falta».
+    await _mirar_extras(plan)
+    pagadas = len(leer_facturas(plan.facturas))
 
     estado_stripe = str(_v(sub, "status", "") or "")
     if en_camino and not fallidas and estado_stripe in ("past_due", "unpaid"):
@@ -1128,6 +1146,11 @@ async def apuntar_pago_fuera(plan_id: int, nota: str, por: str, db_session: Asyn
         raise HTTPException(status_code=409, detail="Este plan ya está pagado entero")
     numero = pagadas + 1
     imp = PA.leer_impago(plan.impago)
+    if not imp["factura"] and extras_abiertos(plan):
+        raise HTTPException(
+            status_code=409,
+            detail="Tiene un enlace de «Cobrar lo que falta» sin pagar: anúlalo antes de apuntar un pago por otro sitio.",
+        )
     partes = reparto(total_del_plan(plan), int(plan.cuotas or 0)) or [int(plan.cuota_cents or 0)]
     cents = imp["cents"] or partes[min(numero, len(partes)) - 1]
     aviso = ""
@@ -1161,6 +1184,206 @@ async def apuntar_pago_fuera(plan_id: int, nota: str, por: str, db_session: Asyn
     return {**resumen(plan), "aviso": aviso}
 
 
+# ── «Cobrar lo que falta» (03/12/2026) ─────────────────────────────────────
+#
+# Cuando Stripe deja de reintentar una cuota, CANCELA la suscripción y los
+# pagos que faltan ya no se cobran solos (caso Andrés). Este botón le hace a
+# esa persona UNA factura suelta en Stripe por los pagos que no tienen factura
+# (el siguiente o todos los que faltan) y devuelve su página para pagar
+# (`hosted_invoice_url`: tarjeta, iDEAL o Bancontact), para copiarla o
+# mandarla por WhatsApp. La factura se crea con `auto_advance=False` y nadie
+# llama a `send_invoice`: Stripe NO le manda ningún correo por su cuenta.
+#
+# El pago que se debe de la suscripción (la factura que falló, `impago`) NO
+# entra: esa ya tiene su propio enlace (EnlaceCuota) y meterla aquí sería
+# cobrarla dos veces. Cada factura suelta apunta sus pagos en `facturas` con
+# la clave «<factura>#<número>», así cada pago cuenta una vez. Se entera de
+# que se pagó por el aviso `invoice.paid` (metadato `plan_pagos_id`) o al
+# comprobar con Stripe (botón y tarea diaria).
+
+
+def leer_extra(texto: str) -> dict:
+    datos = leer_facturas(texto)
+    return {k: v for k, v in datos.items() if isinstance(v, dict)}
+
+
+def extras_abiertos(plan: PlanPagos) -> dict:
+    return {k: v for k, v in leer_extra(getattr(plan, "cobros_extra", "") or "{}").items() if v.get("estado") == "abierta"}
+
+
+def pagos_sin_factura(plan: PlanPagos) -> list[int]:
+    """Los números de pago que no están pagados, ni en la factura que se debe
+    de la suscripción, ni en un enlace suelto ya abierto."""
+    from src.services.payments import pausa as PA
+
+    pagadas = len(leer_facturas(plan.facturas))
+    deuda = 1 if PA.leer_impago(plan.impago)["factura"] else 0
+    cubiertos = sum(len(v.get("n") or []) for v in extras_abiertos(plan).values())
+    return list(range(pagadas + deuda + cubiertos + 1, int(plan.cuotas or 0) + 1))
+
+
+def importe_de_pago(plan: PlanPagos, numero: int) -> int:
+    partes = reparto(total_del_plan(plan), int(plan.cuotas or 0)) or [int(plan.cuota_cents or 0)]
+    return int(partes[min(max(numero, 1), len(partes)) - 1])
+
+
+def anotar_extra(facturas: dict, factura_id: str, numeros: list[int], cents: list[int], fecha: str) -> dict:
+    """Apunta cada pago de una factura suelta por separado. Repetirlo no suma."""
+    nuevas = dict(facturas)
+    for n, c in zip(numeros, cents):
+        nuevas = anotar_cobro(nuevas, f"{factura_id}#{n}", c, fecha)
+    return nuevas
+
+
+def _crear_factura_suelta(plan: PlanPagos, numeros: list[int]) -> Any:
+    """En Stripe (síncrono: se llama en un hilo). Hay que haber llamado a
+    `_usar_stripe()`. Si algo falla a medias, borra el borrador."""
+    import stripe
+
+    moneda = (plan.currency or "eur").lower()
+    total = int(plan.cuotas or 0)
+    que = f"pago {numeros[0]}" if len(numeros) == 1 else "pagos " + ", ".join(str(n) for n in numeros[:-1]) + f" y {numeros[-1]}"
+    base = dict(
+        customer=plan.stripe_customer_id,
+        collection_method="send_invoice",
+        days_until_due=14,
+        auto_advance=False,
+        currency=moneda,
+        description=f"Formación Nawar A0-A1 · {que} de {total}",
+        metadata={"plan_pagos_id": str(plan.id), "pagos": ",".join(str(n) for n in numeros)},
+    )
+    try:
+        inv = stripe.Invoice.create(
+            **base,
+            pending_invoice_items_behavior="exclude",
+            payment_settings={"payment_method_types": ["card", "ideal", "bancontact"]},
+        )
+    except Exception:  # noqa: BLE001
+        logger.info("Stripe no aceptó los métodos de pago de la factura suelta del plan %s: sin ellos", plan.id)
+        inv = stripe.Invoice.create(**base, pending_invoice_items_behavior="exclude")
+    try:
+        for n in numeros:
+            stripe.InvoiceItem.create(
+                customer=plan.stripe_customer_id,
+                invoice=_id(inv),
+                amount=importe_de_pago(plan, n),
+                currency=moneda,
+                description=f"Formación Nawar A0-A1 · pago {n} de {total}",
+            )
+        return stripe.Invoice.finalize_invoice(_id(inv), auto_advance=False)
+    except Exception:
+        try:
+            stripe.Invoice.delete(_id(inv))
+        except Exception:  # noqa: BLE001
+            pass
+        raise
+
+
+async def _plan(plan_id: int, db_session: AsyncSession) -> PlanPagos:
+    plan = (await db_session.execute(select(PlanPagos).where(PlanPagos.id == plan_id))).scalars().first()
+    if plan is None:
+        raise HTTPException(status_code=404, detail="Plan de pagos no encontrado")
+    return plan
+
+
+async def cobrar_lo_que_falta(plan_id: int, todas: bool, por: str, db_session: AsyncSession) -> dict:
+    """Crea la factura suelta y devuelve el plan con `cobro` = {url, pagos,
+    importe_cents}. Solo para planes que Stripe cortó."""
+    plan = await _plan(plan_id, db_session)
+    if plan.estado != "cancelado" or int(plan.cuotas_pagadas or 0) >= int(plan.cuotas or 0):
+        raise HTTPException(
+            status_code=409,
+            detail="Este plan no está cortado: los pagos que faltan los sigue cobrando Stripe solo.",
+        )
+    if not plan.stripe_customer_id:
+        raise HTTPException(status_code=409, detail="Este plan no tiene cliente de Stripe: cóbralo con «Otro importe».")
+    faltan = pagos_sin_factura(plan)
+    if not faltan:
+        raise HTTPException(
+            status_code=409,
+            detail="No queda ningún pago sin enlace: el que debe ya tiene el suyo («Copiar enlace para pagar»).",
+        )
+    numeros = faltan if todas else faltan[:1]
+    from src.services.payments.payments import _usar_stripe
+
+    _usar_stripe()
+    try:
+        inv = await asyncio.to_thread(_crear_factura_suelta, plan, numeros)
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("No se pudo crear la factura suelta del plan %s", plan.id)
+        raise HTTPException(status_code=502, detail=f"Stripe no dejó crear la factura: {str(exc)[:300]}")
+    url = str(_v(inv, "hosted_invoice_url", "") or "")
+    importe = sum(importe_de_pago(plan, n) for n in numeros)
+    extra = leer_extra(plan.cobros_extra or "{}")
+    extra[_id(inv)] = {"n": numeros, "c": importe, "url": url, "at": _ahora(), "por": por, "estado": "abierta"}
+    plan.cobros_extra = json.dumps(extra)
+    await _guardar(plan, db_session)
+    return {**resumen(plan), "cobro": {"url": url, "pagos": numeros, "importe_cents": importe}}
+
+
+async def anular_cobro(plan_id: int, factura: str, db_session: AsyncSession) -> dict:
+    """Anula en Stripe un enlace suelto aún sin pagar (para hacer otro)."""
+    plan = await _plan(plan_id, db_session)
+    extra = leer_extra(plan.cobros_extra or "{}")
+    if factura not in extra or extra[factura].get("estado") != "abierta":
+        raise HTTPException(status_code=404, detail="Ese enlace no está abierto")
+    import stripe
+
+    from src.services.payments.payments import _usar_stripe
+
+    _usar_stripe()
+    inv = await asyncio.to_thread(stripe.Invoice.retrieve, factura)
+    if _v(inv, "status", "") == "paid":
+        await _mirar_extras(plan)
+        await _guardar(plan, db_session)
+        raise HTTPException(status_code=409, detail="Ese enlace ya está pagado: no se puede anular.")
+    try:
+        await asyncio.to_thread(stripe.Invoice.void_invoice, factura)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=502, detail=f"Stripe no dejó anularlo: {str(exc)[:300]}")
+    extra[factura] = {**extra[factura], "estado": "anulada"}
+    plan.cobros_extra = json.dumps(extra)
+    await _guardar(plan, db_session)
+    return resumen(plan)
+
+
+def _apuntar_extra_pagada(plan: PlanPagos, factura: str, inv: Any) -> bool:
+    """Si esa factura suelta está pagada, apunta sus pagos. Devuelve si cambió."""
+    extra = leer_extra(plan.cobros_extra or "{}")
+    dato = extra.get(factura)
+    if not dato or dato.get("estado") == "pagada":
+        return False
+    estado = _v(inv, "status", "")
+    if estado == "paid":
+        numeros = [int(n) for n in (dato.get("n") or [])]
+        cents = [importe_de_pago(plan, n) for n in numeros]
+        fecha = _iso(_v(_v(inv, "status_transitions"), "paid_at")) or _ahora()
+        plan.facturas = json.dumps(anotar_extra(leer_facturas(plan.facturas), factura, numeros, cents, fecha))
+        extra[factura] = {**dato, "estado": "pagada", "pagada_at": fecha}
+    elif estado == "void":
+        extra[factura] = {**dato, "estado": "anulada"}
+    else:
+        return False
+    plan.cobros_extra = json.dumps(extra)
+    if len(leer_facturas(plan.facturas)) >= int(plan.cuotas or 0):
+        plan.estado = "completado"
+        plan.fallo = ""
+    return True
+
+
+async def _mirar_extras(plan: PlanPagos) -> None:
+    """Pregunta a Stripe por los enlaces sueltos abiertos. Hay que haber
+    llamado a `_usar_stripe()`. Nunca lanza."""
+    import stripe
+
+    for factura in list(extras_abiertos(plan)):
+        try:
+            inv = await asyncio.to_thread(stripe.Invoice.retrieve, factura)
+            _apuntar_extra_pagada(plan, factura, inv)
+        except Exception:  # noqa: BLE001
+            logger.info("No se pudo leer la factura suelta %s del plan %s", factura, plan.id)
+
+
 async def comprobar_ahora(plan_id: int, db_session: AsyncSession) -> dict:
     from src.services.payments.payments import _usar_stripe
 
@@ -1191,6 +1414,8 @@ async def sincronizar_planes(db_session: AsyncSession) -> dict:
         # Los cancelados que aún deben una cuota (03/12/2026): si la pagan por
         # su enlace, que se vea aunque los avisos de Stripe no estén puestos.
         or (p.estado == "cancelado" and PA.leer_impago(p.impago)["factura"])
+        # Y los que tienen un enlace de «Cobrar lo que falta» sin pagar.
+        or (p.estado == "cancelado" and extras_abiertos(p))
     ]
     salida = {"revisados": 0, "al_dia": 0, "fallidos": 0, "completados": 0, "errores": 0}
     if not planes:

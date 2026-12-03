@@ -69,6 +69,10 @@ class PlanPagos(SQLModel, table=True):
     # Un cobro por domiciliación SEPA «en camino» (tarda días): la fecha en que
     # se vio así, o vacío. No es un cobro fallido (03/12/2026).
     en_camino: str = Field(default="")
+    # «Cobrar lo que falta» (03/12/2026): las facturas sueltas que se le hacen
+    # cuando Stripe cortó la suscripción. JSON {factura: {"n": [3, 4], "c":
+    # céntimos, "url", "at", "por", "estado": abierta|pagada|anulada}}.
+    cobros_extra: str = Field(default="{}")
     creado_por: str = Field(default="", max_length=120)
     created_at: str = Field(default="")
     updated_at: str = Field(default="")

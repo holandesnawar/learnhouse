@@ -493,6 +493,10 @@ export interface PlanPagos {
   en_camino?: boolean
   /** Stripe cortó la suscripción sin estar pagado entero: lo que falta ya no se cobra solo. */
   cortado?: boolean
+  /** «Cobrar lo que falta»: enlaces sueltos de Stripe para los pagos que ya no se cobran solos. */
+  cobros?: { factura: string; pagos: number[]; importe_cents: number; url: string; at: string; por: string; estado: string }[]
+  /** Pagos de un plan cortado que aún no tienen ningún enlace para pagar. */
+  sin_enlace?: number[]
   /** Si debe una cuota: desde cuándo y el enlace de Stripe para pagarla. */
   pausa?: { debe: boolean; pagar_url?: string; sin_pagar_desde?: string } | null
 }

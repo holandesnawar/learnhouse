@@ -12,11 +12,22 @@ import toast from 'react-hot-toast'
 import { numeroWhatsApp } from '@/lib/nawar/telefono'
 import { ENLACE } from './ui'
 
-export default function EnlaceCuota({ url, nombre, telefono }: { url?: string; nombre?: string; telefono?: string }) {
+export default function EnlaceCuota({
+  url,
+  nombre,
+  telefono,
+  que = 'tu cuota',
+}: {
+  url?: string
+  nombre?: string
+  telefono?: string
+  /** Lo que paga, para el WhatsApp: «tu cuota», «los pagos 3 y 4». */
+  que?: string
+}) {
   if (!url) return null
   const num = numeroWhatsApp(telefono || '')
   const pila = (nombre || '').split(' ')[0]
-  const texto = `Hola${pila ? ` ${pila}` : ''}, aquí tienes el enlace para pagar tu cuota de la Formación Nawar. Puedes pagarla con tarjeta o con iDEAL: ${url}`
+  const texto = `Hola${pila ? ` ${pila}` : ''}, aquí tienes el enlace para pagar ${que} de la Formación Nawar. Puedes pagar con tarjeta o con iDEAL: ${url}`
 
   async function copiar() {
     try {
