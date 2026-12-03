@@ -172,6 +172,22 @@ class ResourceAccessChecker:
                     context=context.value,
                 )
 
+            # La pausa de la formación (03/12/2026,
+            # services/panel/pausa_formacion.py): mientras dura, las clases
+            # en directo se cierran (la formación sigue abierta). Sin nadie en
+            # pausa es mirar un diccionario en memoria; nunca lanza.
+            from src.services.panel import pausa_formacion as _pausa_f
+
+            if await _pausa_f.cierra(self.current_user, resource_uuid, self.db_session):
+                return AccessDecision(
+                    allowed=False,
+                    reason=_pausa_f.MOTIVO,
+                    resource_uuid=resource_uuid,
+                    user_id=self.current_user.id,
+                    action=action.value,
+                    context=context.value,
+                )
+
         # Route to appropriate check based on action
         if action == AccessAction.READ:
             return await self._check_read_access(resource_uuid, context, config)

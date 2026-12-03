@@ -363,6 +363,9 @@ async def candidatos_auto(org_id: int, db_session: AsyncSession) -> list[dict]:
     hoy = datetime.now(timezone.utc).date()
     out = []
     for a in (await listar_alumnos(org_id, db_session))["alumnos"]:
+        # Con la formación en pausa no se le recuerda nada (pausa_formacion.py).
+        if (a.get("pausa") or {}).get("estado") == "activa":
+            continue
         previo = (a.get("ultimo_recordatorio") or {}).get("sent_at", "")
         if toca_automatico(a.get("ultima_entrada", ""), a.get("alta", ""), previo, hoy):
             out.append(a)

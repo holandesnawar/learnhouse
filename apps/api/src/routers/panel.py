@@ -28,6 +28,8 @@ from src.services.panel.cliente import ficha_cliente
 from src.services.panel.alumnos import listar_alumnos
 from src.services.panel.clientes import listar_clientes
 
+from src.db import pausa_formacion as _tabla_pausa_formacion  # noqa: F401,E402  (registra la tabla)
+
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
@@ -617,6 +619,90 @@ class EnlaceContrasena(BaseModel):
 
 class CorreoAcceso(BaseModel):
     email: str
+
+
+class PausaIn(BaseModel):
+    desde: str = ""
+    hasta: str = ""
+    motivo: str = ""
+
+
+class WhatsappIn(BaseModel):
+    whatsapp: str = ""
+
+
+async def _solo_admin_pausa(request: Request, org_id: int, current_user, db_session: AsyncSession) -> None:
+    await exigir_acceso(request, org_id, current_user, "contactos", db_session)
+    if not await _es_admin(current_user, org_id, db_session):
+        raise HTTPException(status_code=403, detail="Solo administradores")
+
+
+@router.get("/org/{org_id}/alumnos/{user_id}/pausa", summary="La pausa de la formación de un alumno (administradores).")
+async def api_pausa_ver(
+    request: Request,
+    org_id: int,
+    user_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.panel import pausa_formacion as PF
+
+    await _solo_admin_pausa(request, org_id, current_user, db_session)
+    return await PF.ver(org_id, user_id, db_session)
+
+
+@router.put("/org/{org_id}/alumnos/{user_id}/pausa", summary="Pone o cambia la pausa de la formación (una vez, 2 meses como mucho; administradores).")
+async def api_pausa_poner(
+    request: Request,
+    org_id: int,
+    user_id: int,
+    data: PausaIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.panel import pausa_formacion as PF
+
+    await _solo_admin_pausa(request, org_id, current_user, db_session)
+    try:
+        await PF.poner(org_id, user_id, data.model_dump(), _nombre(current_user), current_user.id, db_session)
+    except PF.PausaError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje) from exc
+    return await PF.ver(org_id, user_id, db_session)
+
+
+@router.delete("/org/{org_id}/alumnos/{user_id}/pausa", summary="Termina ya la pausa de la formación (o la quita si no ha empezado; administradores).")
+async def api_pausa_terminar(
+    request: Request,
+    org_id: int,
+    user_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.panel import pausa_formacion as PF
+
+    await _solo_admin_pausa(request, org_id, current_user, db_session)
+    try:
+        await PF.terminar(org_id, user_id, _nombre(current_user), db_session)
+    except PF.PausaError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje) from exc
+    return await PF.ver(org_id, user_id, db_session)
+
+
+@router.put("/org/{org_id}/pausa-formacion/whatsapp", summary="El WhatsApp que ve el alumno con la formación en pausa (administradores).")
+async def api_pausa_whatsapp(
+    request: Request,
+    org_id: int,
+    data: WhatsappIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.panel import pausa_formacion as PF
+
+    await _solo_admin_pausa(request, org_id, current_user, db_session)
+    try:
+        return {"whatsapp": await PF.guardar_whatsapp(org_id, data.whatsapp, db_session)}
+    except PF.PausaError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje) from exc
 
 
 @router.post(

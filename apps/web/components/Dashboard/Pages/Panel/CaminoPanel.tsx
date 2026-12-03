@@ -36,6 +36,7 @@ const ESTADO: Record<EstadoCamino, { texto: string; tono: Tono }> = {
   terminado: { texto: 'Terminado', tono: 'verde' },
   'sin-empezar': { texto: 'Aún no empieza', tono: 'gris' },
   'sin-fecha': { texto: 'Sin fecha', tono: 'gris' },
+  'en-pausa': { texto: 'En pausa', tono: 'gris' },
 }
 
 function Cifra({ label, valor, nota, activo, onClick }: { label: string; valor: number; nota: string; activo: boolean; onClick: () => void }) {
@@ -129,7 +130,7 @@ export default function CaminoPanel() {
   const cuenta = useMemo(() => {
     const c = { todos: alumnos.length, 'en-curso': 0, ultimas: 0, terminado: 0 }
     for (const a of alumnos) {
-      if (a.estado === 'en-curso') c['en-curso']++
+      if (a.estado === 'en-curso' || a.estado === 'en-pausa') c['en-curso']++
       else if (a.estado === 'ultimas') c.ultimas++
       else if (a.estado === 'terminado') c.terminado++
     }
@@ -143,7 +144,7 @@ export default function CaminoPanel() {
     const l = alumnos.filter((a) => {
       if (q && !`${a.nombre} ${a.email}`.toLowerCase().includes(q)) return false
       if (grupo && !a.grupos.includes(grupo)) return false
-      return ver === 'todos' || a.estado === ver
+      return ver === 'todos' || a.estado === ver || (ver === 'en-curso' && a.estado === 'en-pausa')
     })
     const valor = (a: AlumnoCamino): string | number => {
       switch (orden.col) {

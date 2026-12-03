@@ -459,6 +459,13 @@ async def _clases_de_la_semana(org_id: int, lunes: date, hoy: str, db_session: A
             tareas[uid] = [t for t in tareas[uid] if (t["tarea_id"], uid) not in entregadas]
             if not tareas[uid]:
                 del tareas[uid]
+    # Con la formación en pausa (pausa_formacion.py), sin clases en directo:
+    # ni en el resumen semanal ni en los avisos de «tu clase empieza».
+    from src.services.panel.pausa_formacion import ids_en_pausa
+
+    for uid in await ids_en_pausa(db_session):
+        clases.pop(uid, None)
+        tareas.pop(uid, None)
     return clases, tareas
 
 

@@ -287,6 +287,9 @@ async def listar_alumnos(org_id: int, db_session: AsyncSession, solo: Optional[i
     hoy = datetime.now(timezone.utc).date()
     hace7 = hoy.toordinal() - 6
     alumnos: list[dict] = []
+    from src.services.panel.pausa_formacion import de_todos as _pausas_de_todos
+
+    pausas = await _pausas_de_todos(db_session)
     for m, u in filas:
         uid = int(m.user_id)
         suyas = hechas.get(uid, {})
@@ -342,8 +345,13 @@ async def listar_alumnos(org_id: int, db_session: AsyncSession, solo: Optional[i
                 ),
                 "por_avance": False,
                 "aperturas": [],
+                # La pausa de la formación (03/12/2026, pausa_formacion.py):
+                # mientras dura no cuenta como «sin avanzar».
+                "pausa": pausas.get(uid),
             }
         )
+        if (pausas.get(uid) or {}).get("estado") == "activa":
+            alumnos[-1]["sin_avanzar"] = {**alumnos[-1]["sin_avanzar"], "atascado": False, "en_pausa": True}
         if usa_avance(leer_fecha(m.creation_date), ajustes):
             estado = await estado_avance(uid, org_id, db_session, drip=goteo)
             if estado:
