@@ -1,5 +1,5 @@
 'use client'
-import InsigniaNivel from './InsigniaNivel'
+import InsigniaNivel, { HexIcono } from './InsigniaNivel'
 /**
  * «Logros» (29/11/2026, segunda vuelta; EN PRUEBAS: solo administradores y las
  * cuentas de «Lo ven en pruebas»; el servidor contesta `ve: false` a los demás).
@@ -200,8 +200,11 @@ function TuNivel({ p }: { p: P }) {
         {todos ? 'Ver menos' : 'Ver todos los niveles'}
       </button>
       <div className="mt-4 flex flex-wrap gap-2 border-t border-[#F1F3F8] pt-4">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F6FD] px-3 py-1 text-[12.5px] font-semibold text-[#0b2da0]">
-          <Sparkles size={14} /> {p.puntos_total} puntos en total
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F6FD] py-1 pl-1.5 pr-3 text-[12.5px] font-semibold text-[#0b2da0]">
+          <HexIcono size={22} tono={2}>
+            <Sparkles size={11} strokeWidth={2.4} />
+          </HexIcono>
+          {p.puntos_total} puntos en total
         </span>
         {p.puntos_semana > 0 ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF3] px-3 py-1 text-[12.5px] font-semibold text-[#15803D]">
@@ -209,8 +212,11 @@ function TuNivel({ p }: { p: P }) {
           </span>
         ) : null}
         {p.racha ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F4F6] px-3 py-1 text-[12.5px] font-semibold text-[#374151]" title="Semanas seguidas con algún punto">
-            <Flame size={14} /> {p.racha} {p.racha === 1 ? 'semana' : 'semanas'} seguidas
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3F4F6] py-1 pl-1.5 pr-3 text-[12.5px] font-semibold text-[#374151]" title="Semanas seguidas con algún punto">
+            <HexIcono size={22} tono={5}>
+              <Flame size={11} strokeWidth={2.4} />
+            </HexIcono>
+            {p.racha} {p.racha === 1 ? 'semana' : 'semanas'} seguidas
           </span>
         ) : null}
       </div>
@@ -246,6 +252,8 @@ const ICONO_PREMIO: Record<string, React.ReactNode> = {
   directos: <Video size={20} strokeWidth={1.9} />,
   siempre: <Sparkles size={20} strokeWidth={1.9} />,
 }
+// El color del hexágono de cada pestaña (los tonos de los niveles).
+const TONO_PREMIO: Record<string, number> = { puntos: 7, dias: 5, directos: 2, siempre: 3 }
 
 type Unidad = [string, string]
 const PUNTOS: Unidad = ['punto', 'puntos']
@@ -421,11 +429,13 @@ function Clasificacion({ r, cargando, p }: { r: R | null; cargando: boolean; p: 
               role="tab"
               aria-selected={on}
               onClick={() => setElegida(x.clave)}
-              className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13.5px] font-semibold transition-colors ${
+              className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full border pl-1.5 pr-3.5 text-[13.5px] font-semibold transition-colors ${
                 on ? 'border-[#0B1033] bg-[#0B1033] text-white' : 'border-[#E4E7EE] bg-white text-[#374151] hover:border-[#C9CFDB]'
               }`}
             >
-              <span className={on ? 'text-white' : 'text-[#9AA3B8]'}>{React.cloneElement(ICONO_PREMIO[x.clave] as React.ReactElement<any>, { size: 16 })}</span>
+              <HexIcono size={24} tono={TONO_PREMIO[x.clave] || 2}>
+                {React.cloneElement(ICONO_PREMIO[x.clave] as React.ReactElement<any>, { size: 12, strokeWidth: 2.4 })}
+              </HexIcono>
               {x.titulo}
             </button>
           )
@@ -628,7 +638,9 @@ function ComoSumar({ p }: { p: P }) {
         {p.como.map((c) => (
           <li key={c.tipo}>
             <Link href={ENLACES[c.tipo] || '/'} className="group flex items-center gap-3.5 py-3">
-              <span className="shrink-0 text-[#0b2da0]">{ICONOS[c.tipo]}</span>
+              <HexIcono size={34} tono={c.tipo === 'modulo' ? 7 : 2}>
+                {React.cloneElement(ICONOS[c.tipo] as React.ReactElement<any>, { size: 16, strokeWidth: 2.2 })}
+              </HexIcono>
               <span className="min-w-0 flex-1 text-[14px] leading-snug text-[#0B1033] group-hover:text-[#0b2da0]">{c.texto}</span>
               <span className="shrink-0 text-[14px] font-bold tabular-nums text-[#0b2da0]">+{c.puntos}</span>
               <ChevronRight size={16} className="shrink-0 text-[#A3AAC2] group-hover:text-[#0b2da0]" />
