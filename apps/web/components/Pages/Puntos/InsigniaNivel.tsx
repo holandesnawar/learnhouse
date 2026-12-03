@@ -81,3 +81,48 @@ export default function InsigniaNivel({
     </span>
   )
 }
+
+/**
+ * El mismo hexágono con un icono dentro en lugar del número (03/12/2026,
+ * usuario: «esos iconos mejor de puntos y top… sí, el hexágono»). Para los
+ * iconos de los puntos y de la clasificación en Logros: así casan con la
+ * insignia del nivel. `tono`: un nivel de 1 a 7 (los mismos colores).
+ */
+export function HexIcono({
+  children,
+  size = 28,
+  tono = 2,
+  className = '',
+  title,
+}: {
+  children: React.ReactNode
+  size?: number
+  tono?: number
+  className?: string
+  title?: string
+}) {
+  const id = useId().replace(/:/g, '')
+  const [claro, oscuro] = tonosDeNivel(tono)
+  const dorado = tono >= 7
+  return (
+    <span
+      className={`relative inline-flex shrink-0 items-center justify-center ${className}`}
+      style={{ width: size, height: size, color: dorado ? '#3D2A05' : '#fff' }}
+      title={title}
+      aria-hidden={title ? undefined : true}
+    >
+      <svg viewBox="0 0 100 100" width={size} height={size} className="absolute inset-0" aria-hidden>
+        <defs>
+          <linearGradient id={`hg${id}`} x1="20%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" stopColor={claro} />
+            <stop offset="100%" stopColor={oscuro} />
+          </linearGradient>
+        </defs>
+        <polygon points={HEX} fill={`url(#hg${id})`} stroke={`url(#hg${id})`} strokeWidth={6} strokeLinejoin="round" />
+        <polygon points={HEX_DENTRO} fill="none" stroke="#fff" strokeOpacity={0.3} strokeWidth={3} strokeLinejoin="round" />
+        <path d="M50 13 L82 31.5 L82 40 Q50 30 18 44 L18 31.5 Z" fill="#fff" opacity={0.12} />
+      </svg>
+      <span className="relative inline-flex">{children}</span>
+    </span>
+  )
+}
