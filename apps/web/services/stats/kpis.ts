@@ -118,6 +118,8 @@ export type PlanEnLista = Omit<PlanPagos, 'pausa'> & {
   recordatorios?: number[]
   /** Cómo queda con la regla de los plazos sin pagar (apps/api/src/services/payments/pausa.py). */
   pausa?: PausaPlan | null
+  /** Los correos de cobro que le han llegado de verdad (email_log), con su día. */
+  correos?: { fecha: string; que: string; asunto: string; ok: boolean }[]
 }
 
 export interface PausaPlan {
@@ -201,6 +203,10 @@ export const guardarReglaPlazos = (orgId: number, datos: { activa?: boolean; dia
   enviar<ListaPlazos>(`stats/org/${orgId}/plazos/regla`, 'PUT', datos, accessToken)
 
 /** «No pausar a esta persona». */
+/** «Ya ha pagado por otro sitio»: apunta la cuota como pagada y la marca así en Stripe. */
+export const pagadoFuera = (orgId: number, planId: number, nota: string, accessToken: string) =>
+  enviar<ListaPlazos & { aviso?: string }>(`stats/org/${orgId}/plazos/${planId}/pagado-fuera`, 'POST', { nota }, accessToken)
+
 export const cambiarSinPausa = (orgId: number, planId: number, sinPausa: boolean, accessToken: string) =>
   enviar<ListaPlazos>(`stats/org/${orgId}/plazos/${planId}/sin-pausa`, 'PUT', { sin_pausa: sinPausa }, accessToken)
 

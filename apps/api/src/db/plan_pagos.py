@@ -66,6 +66,9 @@ class PlanPagos(SQLModel, table=True):
     impago: str = Field(default="{}")
     # «No pausar a esta persona»: un acuerdo a mano con el equipo.
     sin_pausa: bool = False
+    # Un cobro por domiciliación SEPA «en camino» (tarda días): la fecha en que
+    # se vio así, o vacío. No es un cobro fallido (03/12/2026).
+    en_camino: str = Field(default="")
     creado_por: str = Field(default="", max_length=120)
     created_at: str = Field(default="")
     updated_at: str = Field(default="")

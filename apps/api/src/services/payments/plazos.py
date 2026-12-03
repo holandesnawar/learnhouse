@@ -240,6 +240,43 @@ def suscripcion_de_factura(inv: Any) -> str:
     return _id(_v(detalles, "subscription"))
 
 
+def cobrado_de(inv: Any) -> int:
+    """Lo cobrado de una factura pagada. Una factura marcada «pagada fuera de
+    Stripe» (transferencia, Tikkie…: `paid_out_of_band`) trae `amount_paid` a
+    0: entonces cuenta su importe."""
+    cobrado = int(_v(inv, "amount_paid", 0) or 0)
+    if cobrado <= 0 and _v(inv, "status", "") == "paid" and _v(inv, "paid_out_of_band", False):
+        cobrado = int(_v(inv, "total", 0) or _v(inv, "amount_due", 0) or 0)
+    return cobrado
+
+
+def _cobro_en_camino(inv: Any) -> bool:
+    """¿Tiene esta factura un cobro «en camino» (una domiciliación SEPA que
+    tarda días)? Mira los pagos de la factura: con la API de 2025 en adelante
+    van en `payments`; antes, en `payment_intent`. Nunca lanza."""
+    import stripe
+
+    ids: list[str] = []
+    viejo = _id(_v(inv, "payment_intent"))
+    if viejo:
+        ids.append(viejo)
+    try:
+        completa = stripe.Invoice.retrieve(_id(inv), expand=["payments"])
+        for pago in _lista(_v(completa, "payments")):
+            pid = _id(_v(_v(pago, "payment"), "payment_intent"))
+            if pid:
+                ids.append(pid)
+    except Exception:  # noqa: BLE001
+        logger.info("No se pudieron leer los pagos de la factura %s", _id(inv))
+    for pid in dict.fromkeys(ids):
+        try:
+            if _v(stripe.PaymentIntent.retrieve(pid), "status", "") == "processing":
+                return True
+        except Exception:  # noqa: BLE001
+            continue
+    return False
+
+
 # ── lógica pura (con test) ─────────────────────────────────────────────────
 
 
@@ -307,7 +344,16 @@ def texto_fallo(numero: int, total: int, cents: int, siguiente_intento: Any) -> 
 
 def resumen(plan: PlanPagos) -> dict:
     pagos = sorted(
-        ({"factura": k, "importe_cents": int(v.get("c") or 0), "fecha": v.get("f") or ""} for k, v in leer_facturas(plan.facturas).items()),
+        (
+            {
+                "factura": k,
+                "importe_cents": int(v.get("c") or 0),
+                "fecha": v.get("f") or "",
+                # Apuntado a mano: «ya ha pagado por otro sitio».
+                "fuera": v.get("fuera") or None,
+            }
+            for k, v in leer_facturas(plan.facturas).items()
+        ),
         key=lambda p: str(p["fecha"]),
     )
     total = total_del_plan(plan)
@@ -331,6 +377,11 @@ def resumen(plan: PlanPagos) -> dict:
         "pagos": [{**p, "numero": i + 1} for i, p in enumerate(pagos)],
         # La regla de los plazos sin pagar (pausa.py): «no pausar a esta persona».
         "sin_pausa": bool(plan.sin_pausa),
+        # Un cobro por domiciliación que tarda días: no es un fallo.
+        "en_camino": bool(getattr(plan, "en_camino", "") or ""),
+        # Stripe cortó la suscripción sin estar pagado entero: lo que falta ya
+        # no se cobra solo.
+        "cortado": plan.estado == "cancelado" and int(plan.cuotas_pagadas or 0) < int(plan.cuotas or 0),
     }
 
 
@@ -389,6 +440,60 @@ def _recordatorios(p: PlanPagos) -> list[int]:
         return []
 
 
+#: Los correos de cobro, por su asunto (`emails.py`): qué es cada uno.
+CORREOS_DE_COBRO = (
+    ("No hemos podido cobrar tu pago", "No hemos podido cobrar"),
+    ("Recordatorio:", "Recordatorio (día 3)"),
+    ("Último aviso:", "Último aviso (día 7)"),
+    ("Tu acceso está en pausa", "Acceso en pausa"),
+)
+
+
+def tipo_de_correo(asunto: str) -> str:
+    """El nombre corto de un correo de cobro por su asunto, o '' si no lo es."""
+    a = (asunto or "").strip()
+    for empieza, nombre in CORREOS_DE_COBRO:
+        if a.startswith(empieza) and ("pago" in a.lower() or "pausa" in a.lower()):
+            return nombre
+    return ""
+
+
+async def correos_de_cobro(emails: list[str], db_session: AsyncSession) -> dict[str, list[dict]]:
+    """{correo: [{fecha, que, asunto, ok}]} de los correos de cobro que la
+    escuela ha mandado a esas personas (los últimos 90 días). Nunca lanza."""
+    from sqlalchemy import or_
+
+    from src.db.panel_negocio import EmailLog
+
+    lista = sorted({(e or "").strip().lower() for e in emails if e})
+    if not lista:
+        return {}
+    salida: dict[str, list[dict]] = {}
+    try:
+        desde = (datetime.now(timezone.utc) - timedelta(days=90)).isoformat()
+        async with db_session.begin_nested():
+            filas = (
+                await db_session.execute(
+                    select(EmailLog)
+                    .where(
+                        func.lower(EmailLog.email).in_(lista),  # type: ignore[attr-defined]
+                        EmailLog.created_at >= desde,
+                        or_(*[EmailLog.asunto.like(f"{e}%") for e, _ in CORREOS_DE_COBRO]),  # type: ignore[attr-defined]
+                    )
+                    .order_by(EmailLog.created_at)  # type: ignore[arg-type]
+                )
+            ).scalars().all()
+        for f in filas:
+            que = tipo_de_correo(f.asunto)
+            if que:
+                salida.setdefault((f.email or "").strip().lower(), []).append(
+                    {"fecha": f.created_at, "que": que, "asunto": f.asunto, "ok": bool(f.ok)}
+                )
+    except Exception:  # noqa: BLE001
+        logger.exception("No se pudieron leer los correos de cobro")
+    return salida
+
+
 async def listar_planes(db_session: AsyncSession) -> dict:
     """Para Estadísticas → Pagos a plazos (20/10/2026: "en qué punto están del
     pago… quién tiene un pago aplazado"): todos los planes, los vivos primero
@@ -406,6 +511,7 @@ async def listar_planes(db_session: AsyncSession) -> dict:
     from src.services.payments import pausa as PA
 
     regla, pausas = await PA.para_el_panel(list(filas), db_session)
+    correos = await correos_de_cobro([p.email for p in filas], db_session)
     planes = []
     for p in filas:
         r = resumen(p)
@@ -425,6 +531,9 @@ async def listar_planes(db_session: AsyncSession) -> dict:
                 # Los recordatorios de pago que ya le han llegado de la cuota
                 # que debe (avisos_cobro.py): [2] = el del día 3, [2, 3] = los dos.
                 "recordatorios": _recordatorios(p),
+                # Los correos de cobro que le han llegado DE VERDAD (lo que
+                # apunta la escuela al mandarlos, `email_log`), con su día.
+                "correos": correos.get(email, []),
                 "fuera_de_metricas": email in fuera,
             }
         )
@@ -817,12 +926,19 @@ async def atender_factura(inv: dict, pagada: bool, db_session: AsyncSession) -> 
         return {"detail": "factura sin plan de pagos"}
     factura = _id(inv)
     facturas = leer_facturas(plan.facturas)
+    plan.en_camino = ""
     if pagada:
-        cobrado = int(inv.get("amount_paid") or 0)
+        cobrado = cobrado_de(inv)
         fecha = _iso(((inv.get("status_transitions") or {}).get("paid_at"))) or _ahora()
         plan.facturas = json.dumps(anotar_cobro(facturas, factura, cobrado, fecha))
         plan.fallo = ""
-        plan.estado = estado_del_plan(pagadas=cifras(leer_facturas(plan.facturas))[0], cuotas=plan.cuotas)
+        # Un plan CANCELADO en Stripe sigue cancelado aunque pague la cuota
+        # que debía: lo que falta ya no se cobra solo (antes volvía a «activo»
+        # y la tarea diaria lo cancelaba otra vez con otro correo de fallo).
+        plan.estado = estado_del_plan(
+            pagadas=cifras(leer_facturas(plan.facturas))[0], cuotas=plan.cuotas,
+            estado_stripe="canceled" if plan.estado == "cancelado" else "",
+        )
         # Si era la que se debía, ya no se debe (pausa.py): vuelve el acceso.
         if PA.leer_impago(plan.impago)["factura"] in ("", factura):
             plan.impago = PA.sin_impago()
@@ -916,21 +1032,34 @@ async def sincronizar(plan: PlanPagos, db_session: AsyncSession, avisar: bool = 
     # intento, y las que Stripe dio por incobrables (su página de pago sigue
     # valiendo). Las anuladas (void) no cuentan: no se pueden pagar.
     sin_pagar = []
+    en_camino = []
     for inv in _lista(lista):
         estado = _v(inv, "status", "")
-        if estado == "paid" and int(_v(inv, "amount_paid", 0) or 0) > 0:
+        cobrado = cobrado_de(inv)
+        if estado == "paid" and cobrado > 0:
             pagada_el = _iso(_v(_v(inv, "status_transitions"), "paid_at")) or _ahora()
-            facturas = anotar_cobro(facturas, _id(inv), int(_v(inv, "amount_paid", 0)), pagada_el)
+            facturas = anotar_cobro(facturas, _id(inv), cobrado, pagada_el)
         elif estado == "open" and int(_v(inv, "attempt_count", 0) or 0) > 0:
-            fallidas.append(inv)
-            sin_pagar.append(inv)
+            # Una domiciliación SEPA tarda días: la factura sigue «abierta» con
+            # el cobro en camino. Eso NO es un cobro fallido (03/12/2026: «me
+            # dicen que ya han pagado y sigue sin salir pagado»).
+            if await asyncio.to_thread(_cobro_en_camino, inv):
+                en_camino.append(inv)
+            else:
+                fallidas.append(inv)
+                sin_pagar.append(inv)
         elif estado == "uncollectible" and int(_v(inv, "amount_due", 0) or 0) > 0:
             sin_pagar.append(inv)
     plan.facturas = json.dumps(facturas)
     pagadas = len(facturas)
 
     estado_stripe = str(_v(sub, "status", "") or "")
+    if en_camino and not fallidas and estado_stripe in ("past_due", "unpaid"):
+        estado_stripe = "active"
     plan.estado = estado_del_plan(pagadas=pagadas, cuotas=plan.cuotas, estado_stripe=estado_stripe, fallida=bool(fallidas))
+    plan.en_camino = (
+        _ahora() if en_camino and not fallidas and plan.estado not in ("completado",) else ""
+    )
 
     # El próximo cobro: el final del periodo actual (desde 2025 vive en cada
     # línea de la suscripción, antes en la propia suscripción).
@@ -943,7 +1072,10 @@ async def sincronizar(plan: PlanPagos, db_session: AsyncSession, avisar: bool = 
         cents = int(_v(ultima, "amount_due", 0) or plan.cuota_cents)
         plan.fallo = texto_fallo(pagadas + 1, plan.cuotas, cents, _v(ultima, "next_payment_attempt") if ultima else None)
         clave = _id(ultima) if ultima else f"sub:{estado_stripe}"
-        if avisar and plan.fallo_avisado != clave:
+        # Un plan que pasa de «cobro fallido» a cancelado (Stripe dejó de
+        # reintentar) ya recibió su correo de esa cuota: no se le manda otro.
+        ya_avisado_cancelado = plan.estado == "cancelado" and bool(plan.fallo_avisado)
+        if avisar and plan.fallo_avisado != clave and not ya_avisado_cancelado:
             await _avisar_fallo(plan, pagadas + 1, db_session, ultima)
             plan.fallo_avisado = clave
     else:
@@ -977,6 +1109,58 @@ async def sincronizar(plan: PlanPagos, db_session: AsyncSession, avisar: bool = 
     return resumen(plan)
 
 
+async def apuntar_pago_fuera(plan_id: int, nota: str, por: str, db_session: AsyncSession) -> dict:
+    """«Ya ha pagado por otro sitio» (03/12/2026): transferencia, Tikkie, en
+    mano… Apunta como pagada la cuota que toca (la que debe o, si no debe
+    ninguna, la siguiente) y, si en Stripe hay una factura sin pagar de esa
+    cuota, la marca como «pagada fuera de Stripe» para que no se le vuelva a
+    cobrar. La suscripción sigue: los pagos siguientes se cobran solos (salvo
+    que Stripe ya la hubiera cortado). Devuelve el resumen y un aviso si Stripe
+    no dejó marcar la factura."""
+    from src.services.payments import pausa as PA
+
+    plan = (await db_session.execute(select(PlanPagos).where(PlanPagos.id == plan_id))).scalars().first()
+    if plan is None:
+        raise HTTPException(status_code=404, detail="Plan de pagos no encontrado")
+    facturas = leer_facturas(plan.facturas)
+    pagadas = len(facturas)
+    if pagadas >= int(plan.cuotas or 0):
+        raise HTTPException(status_code=409, detail="Este plan ya está pagado entero")
+    numero = pagadas + 1
+    imp = PA.leer_impago(plan.impago)
+    partes = reparto(total_del_plan(plan), int(plan.cuotas or 0)) or [int(plan.cuota_cents or 0)]
+    cents = imp["cents"] or partes[min(numero, len(partes)) - 1]
+    aviso = ""
+    if imp["factura"]:
+        try:
+            import stripe
+
+            from src.services.payments.payments import _usar_stripe
+
+            _usar_stripe()
+            await asyncio.to_thread(stripe.Invoice.pay, imp["factura"], paid_out_of_band=True)
+        except Exception as exc:  # noqa: BLE001
+            logger.exception("No se pudo marcar como pagada fuera la factura del plan %s", plan.id)
+            aviso = (
+                "Apuntado en la escuela, pero Stripe no dejó marcar su factura como pagada "
+                f"({str(exc)[:160]}). Márcala en Stripe a mano para que no se le cobre otra vez."
+            )
+    clave = imp["factura"] or f"fuera:{numero}"
+    facturas = anotar_cobro(facturas, clave, cents, _ahora())
+    if clave in facturas:
+        facturas[clave] = {**facturas[clave], "fuera": {"por": por, "nota": (nota or "").strip()[:200]}}
+    plan.facturas = json.dumps(facturas)
+    plan.fallo = ""
+    plan.en_camino = ""
+    plan.impago = PA.sin_impago()
+    plan.estado = estado_del_plan(
+        pagadas=len(facturas), cuotas=plan.cuotas,
+        estado_stripe="canceled" if plan.estado == "cancelado" else "",
+    )
+    await _guardar(plan, db_session)
+    return {**resumen(plan), "aviso": aviso}
+
+
 async def comprobar_ahora(plan_id: int, db_session: AsyncSession) -> dict:
     from src.services.payments.payments import _usar_stripe
 
@@ -997,10 +1181,16 @@ async def sincronizar_planes(db_session: AsyncSession) -> dict:
     from src.services.payments.payments import _usar_stripe
 
     hace_40 = (datetime.now(timezone.utc) - timedelta(days=40)).isoformat()
+    from src.services.payments import pausa as PA
+
     planes = [
         p
         for p in (await db_session.execute(select(PlanPagos))).scalars().all()
-        if p.estado in VIVOS or (p.estado == "completado" and not p.stripe_schedule_id and (p.completado_at or "") >= hace_40)
+        if p.estado in VIVOS
+        or (p.estado == "completado" and not p.stripe_schedule_id and (p.completado_at or "") >= hace_40)
+        # Los cancelados que aún deben una cuota (03/12/2026): si la pagan por
+        # su enlace, que se vea aunque los avisos de Stripe no estén puestos.
+        or (p.estado == "cancelado" and PA.leer_impago(p.impago)["factura"])
     ]
     salida = {"revisados": 0, "al_dia": 0, "fallidos": 0, "completados": 0, "errores": 0}
     if not planes:
@@ -1012,7 +1202,7 @@ async def sincronizar_planes(db_session: AsyncSession) -> dict:
         return salida
     for plan in planes:
         try:
-            r = await sincronizar(plan, db_session)
+            r = await sincronizar(plan, db_session, avisar=plan.estado != "cancelado")
             salida["revisados"] += 1
             clave = {"activo": "al_dia", "fallido": "fallidos", "completado": "completados"}.get(r["estado"])
             if clave:

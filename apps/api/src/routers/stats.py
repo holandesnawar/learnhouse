@@ -484,6 +484,26 @@ async def api_plazos_sin_pausa(
     return await listar_planes(db_session)
 
 
+@router.post(
+    "/org/{org_id}/plazos/{plan_id}/pagado-fuera",
+    summary="«Ya ha pagado por otro sitio»: apunta la cuota como pagada y la marca así en Stripe.",
+)
+async def api_plazos_pagado_fuera(
+    request: Request,
+    org_id: int,
+    plan_id: int,
+    datos: dict,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.payments.plazos import apuntar_pago_fuera, listar_planes
+
+    await _admin_org(request, org_id, current_user, db_session)
+    por = " ".join(x for x in [getattr(current_user, "first_name", ""), getattr(current_user, "last_name", "")] if x).strip()
+    r = await apuntar_pago_fuera(plan_id, str((datos or {}).get("nota") or ""), por or "el equipo", db_session)
+    return {"aviso": r.get("aviso", ""), **(await listar_planes(db_session))}
+
+
 # ---------------------------------------------------------------------------
 # Campañas y su cierre (02/12/2026, Panel → Dinero → Campañas). Solo
 # administradores: es dinero. Ver services/stats/campanas_cierre.py.
