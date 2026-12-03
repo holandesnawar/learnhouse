@@ -145,7 +145,6 @@ export default function GrabadorVideo({ onListo, onCerrar }: { onListo: (v: Vide
     } catch {}
   }
 
-  const enSuSitio = seg >= 60 && seg <= 90
 
   return (
     <div className="rounded-2xl border border-[#E4E8F2] bg-white p-3 sm:p-4">
@@ -174,15 +173,7 @@ export default function GrabadorVideo({ onListo, onCerrar }: { onListo: (v: Vide
               </div>
             ) : null}
           </div>
-          <p className={`mt-2 text-center text-[12.5px] ${grabando && enSuSitio ? 'font-semibold text-[#15803D]' : 'text-[#6B7280]'}`}>
-            {grabando
-              ? seg < 60
-                ? 'Lo ideal: entre 1:00 y 1:30.'
-                : enSuSitio
-                  ? 'Buena duración. Puedes parar cuando termines.'
-                  : 'Ya vas largo: ve cerrando.'
-              : 'El vídeo se graba tal como te ves, en vertical.'}
-          </p>
+          <p className="mt-2 text-center text-[12.5px] text-[#6B7280]">El vídeo se graba tal como te ves, en vertical.</p>
           <div className="mt-3 flex justify-center">
             {grabando ? (
               <button

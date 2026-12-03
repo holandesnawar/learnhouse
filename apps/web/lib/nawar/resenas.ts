@@ -24,17 +24,6 @@ export function peso(bytes: number): string {
 }
 
 /**
- * Qué decirle al alumno sobre lo que dura su vídeo. Se pide de 60 a 90
- * segundos, pero no se impone: uno de 40 o de 2 minutos también vale.
- */
-export function avisoDuracion(seg: number): { tono: 'bien' | 'aviso'; texto: string } | null {
-  if (!seg) return null
-  if (seg < 90) return { tono: 'aviso', texto: 'Ha quedado muy corto. Si puedes, contesta todas las preguntas (lo ideal son 3-5 minutos).' }
-  if (seg > 480) return { tono: 'aviso', texto: 'Ha quedado largo. Vale igual, pero lo ideal son 3-5 minutos.' }
-  return { tono: 'bien', texto: 'Buena duración.' }
-}
-
-/**
  * El formato en el que graba el navegador: el primero de la lista que sepa
  * hacer. Safari (iPhone) graba mp4; Chrome y Firefox, webm.
  */
