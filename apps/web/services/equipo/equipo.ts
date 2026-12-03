@@ -65,7 +65,23 @@ export interface DocManual {
   asignados?: AsignadoProceso[]
 }
 
+/** El tema de la semana de la sala de profes (03/12/2026). */
+export interface TemaDeSemana {
+  semana: string
+  tema: string
+  nota: string
+  por: string
+}
+
+export interface TemasSala {
+  este_lunes: string
+  siguiente_lunes: string
+  actual: TemaDeSemana | null
+  siguiente: TemaDeSemana | null
+}
+
 export interface SalaProfesDatos {
+  tema_semana?: TemasSala | null
   yo: { id: number; admin: boolean }
   miembros: Miembro[]
   tareas: TareaEquipo[]
@@ -91,6 +107,9 @@ async function pedir<T>(url: string, token: string, metodo = 'GET', cuerpo?: unk
   }
   return datos as T
 }
+
+export const guardarTemaSemana = (orgId: number, datos: { semana: string; tema: string; nota: string }, token: string) =>
+  pedir<TemasSala>(`${base()}/org/${orgId}/tema-semana`, token, 'PUT', datos)
 
 export const getSalaProfes = (orgId: number, token: string) => pedir<SalaProfesDatos>(`${base()}/org/${orgId}`, token)
 

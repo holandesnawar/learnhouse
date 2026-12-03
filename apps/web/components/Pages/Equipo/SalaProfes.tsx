@@ -32,7 +32,8 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
 import { getUriWithOrg } from '@services/config/config'
 import { mediaSrc } from '@services/messages/direct'
-import { getSalaProfes, type DocManual, type Miembro } from '@services/equipo/equipo'
+import { getSalaProfes, type DocManual, type Miembro, type TemasSala } from '@services/equipo/equipo'
+import TemaSemana from './TemaSemana'
 import useClasesEquipo from './useClasesEquipo'
 import InicioSala from './InicioSala'
 import CalendarioEquipo from './CalendarioEquipo'
@@ -57,6 +58,7 @@ export default function SalaProfes() {
   const [manual, setManual] = useState<DocManual[]>([])
   const [yo, setYo] = useState<{ id: number; admin: boolean; monitor?: boolean }>({ id: 0, admin: false })
   const [cargado, setCargado] = useState(false)
+  const [temas, setTemas] = useState<TemasSala | null>(null)
   const [error, setError] = useState('')
   // `?doc=` lo pone el aviso de la campana («Te han asignado un proceso»).
   const [docAbrir, setDocAbrir] = useState<number | null>(() => Number(params?.get('doc')) || null)
@@ -89,6 +91,7 @@ export default function SalaProfes() {
         setManual(d.manual)
         setTodoElEquipo(d.todo_el_equipo || d.miembros)
         setYo(d.yo)
+        setTemas(d.tema_semana || null)
         setCargado(true)
       })
       .catch((e) => setError(e?.message || 'No se ha podido cargar la sala de profes'))
@@ -136,6 +139,7 @@ export default function SalaProfes() {
             </div>
           ) : null}
         </div>
+        <TemaSemana orgId={org?.id} token={token} admin={yo.admin} temas={temas} onCambio={setTemas} />
         <nav className="mt-5 flex gap-1 overflow-x-auto border-b border-[#E4E8F2] -mx-4 px-4 sm:mx-0 sm:px-0">
           {vistas.map((v) => (
             <button

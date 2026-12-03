@@ -9474,3 +9474,17 @@ pagar el segundo plazo».
   ahora» sale en «Para cerrarla bien» y cada gasto apuntado se puede cambiar
   (lápiz). Las cifras del cierre NO se teclean: salen de los gastos apuntados
   y de las ventas.
+
+## El tema de la semana en la sala de profes (03/12/2026)
+«Cada semana en la sala de profes, que salga el tema de la semana, para aclarar
+que ese será el tema de la conversación.» Arriba de la sala de profesores
+(todas las pestañas), «Tema de la semana · 30 nov – 6 dic», el tema en grande,
+«Es el tema de la conversación en las clases de esta semana», una nota
+opcional y «La semana que viene: …» si ya está puesto. Lo pone un
+administrador («Poner el tema de la semana» / «Cambiar», esta semana o la que
+viene; vacío lo quita). Lo ve todo el equipo, no los alumnos; sin tema, al
+profe no le sale nada. Sin tabla: org_config `tema_semana`
+({lunes: {tema, nota, por, at}}, 26 semanas). `services/equipo/tema_semana.py`,
+`PUT /equipo/org/{id}/tema-semana`, llega con `GET /equipo/org/{id}`
+(`tema_semana`); pantalla `Pages/Equipo/TemaSemana.tsx`. Test
+`test_tema_semana.py`.
