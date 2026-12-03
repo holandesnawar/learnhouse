@@ -92,15 +92,45 @@ async def api_sala_profes(
     # El manual son ya los procesos de todo el equipo (24/11/2026): también
     # el monitor ve los suyos y los que son para todos.
     manual = await P.listar(org_id, current_user.id, admin, db_session, gente)
+    from src.services.equipo import tema_semana as TS
+
+    try:
+        tema = await TS.para_mi(org_id, db_session)
+    except Exception:  # noqa: BLE001 — sin el tema, la sala sale igual
+        tema = None
     if monitor:
-        return {"yo": yo, "miembros": await E.miembros(org_id, db_session), "tareas": [], "manual": manual, "todo_el_equipo": gente}
+        return {"yo": yo, "miembros": await E.miembros(org_id, db_session), "tareas": [], "manual": manual, "todo_el_equipo": gente, "tema_semana": tema}
     return {
         "yo": yo,
+        "tema_semana": tema,
         "miembros": await E.miembros(org_id, db_session),
         "tareas": await E.listar_tareas(org_id, db_session),
         "manual": manual,
         "todo_el_equipo": gente,
     }
+
+
+class TemaIn(BaseModel):
+    semana: str
+    tema: str = ""
+    nota: str = ""
+
+
+@router.put("/org/{org_id}/tema-semana", summary="El tema de la semana de la sala de profes (administradores).")
+async def api_tema_semana(
+    org_id: int,
+    datos: TemaIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    if not await _equipo(current_user, org_id, db_session):
+        raise HTTPException(status_code=403, detail="El tema de la semana lo ponen los administradores")
+    from src.services.equipo import tema_semana as TS
+
+    try:
+        return await TS.guardar(org_id, datos.semana, datos.tema, datos.nota, E.nombre_de(current_user), db_session)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.post("/org/{org_id}/tareas", summary="Nueva tarea del equipo.")
