@@ -29,6 +29,7 @@ import { VideoBienvenidaInicio } from '@components/Pages/Home/VideoBienvenida'
 import VentanaAvisos from '@components/Objects/AvisosMovil/VentanaAvisos'
 import { TarjetaPuntos } from '@components/Pages/Puntos/TusPuntos'
 import { AvisoPausa } from '@components/Pages/Acceso/AccesoPausa'
+import { AvisoFormacionPausada } from '@components/Pages/Acceso/FormacionPausada'
 
 // Las tarjetas que dependen del temario (courseData, ~350KB de fuente) se
 // cargan en un chunk aparte: el Inicio pinta antes y el temario llega detrás.
@@ -161,6 +162,9 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
           </SafeArea>
           <SafeArea nombre="Acceso en pausa" fallback={null}>
             <AvisoPausa orgslug={orgslug} />
+          </SafeArea>
+          <SafeArea nombre="Formación en pausa" fallback={null}>
+            <AvisoFormacionPausada orgslug={orgslug} />
           </SafeArea>
           <SafeArea nombre="Insignia nueva" fallback={null}>
             <InsigniaNueva orgslug={orgslug} />

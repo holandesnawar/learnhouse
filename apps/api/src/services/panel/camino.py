@@ -55,23 +55,34 @@ _cache: dict[str, tuple[float, list[dict]]] = {}
 # ── Lógica pura (con test) ──────────────────────────────────────────────────
 
 
-def semana_del_camino(entro: str, hoy: str, semanas: int = SEMANAS) -> dict:
+def semana_del_camino(entro: str, hoy: str, semanas: int = SEMANAS, pausa: Optional[dict] = None) -> dict:
     """En qué semana va y cuándo termina. `entro` y `hoy`: AAAA-MM-DD.
 
     La semana 1 es el día que entra y los seis siguientes. Termina el último
     día de la semana `semanas`. Pasado ese día: «terminado».
+
+    Con `pausa` ({desde, hasta}, la pausa de la formación, 03/12/2026): los
+    días de pausa ya pasados no cuentan para la semana, el día en que termina
+    se corre los días que dura la pausa y, mientras dura, el estado es
+    «en-pausa».
     """
+    from src.services.panel.pausa_formacion import dias_de, dias_pasados, estado_de
+
     try:
         d0 = date.fromisoformat(entro[:10])
         d1 = date.fromisoformat(hoy[:10])
     except (TypeError, ValueError):
         return {"semana": 0, "termina": "", "estado": "sin-fecha", "dias_quedan": None}
-    termina = d0 + timedelta(days=semanas * 7 - 1)
-    dias = (d1 - d0).days
-    if dias < 0:
+    p_desde, p_hasta = (str((pausa or {}).get("desde") or ""), str((pausa or {}).get("hasta") or ""))
+    extra = dias_de(p_desde, p_hasta) if pausa else 0
+    termina = d0 + timedelta(days=semanas * 7 - 1 + extra)
+    dias = (d1 - d0).days - (dias_pasados(p_desde, p_hasta, hoy) if pausa else 0)
+    if (d1 - d0).days < 0:
         return {"semana": 0, "termina": termina.isoformat(), "estado": "sin-empezar", "dias_quedan": (termina - d1).days}
-    semana = dias // 7 + 1
-    if d1 > termina:
+    semana = max(0, dias) // 7 + 1
+    if pausa and estado_de(p_desde, p_hasta, hoy) == "activa":
+        estado = "en-pausa"
+    elif d1 > termina:
         estado = "terminado"
     elif semana >= semanas - 1:
         estado = "ultimas"
@@ -294,6 +305,9 @@ async def camino(org_id: int, db_session: AsyncSession, solo: Optional[int] = No
         por_curso[c["uuid"]] = juntar_con_la_lista(en_sala, listas.get(c["uuid"], {}))
 
     hoy = hoy_nl()
+    from src.services.panel.pausa_formacion import acceso_hasta, de_todos
+
+    pausas = await de_todos(db_session)
     alumnos = []
     for m, u in filas:
         uid = int(m.user_id)
@@ -312,7 +326,9 @@ async def camino(org_id: int, db_session: AsyncSession, solo: Optional[int] = No
                 "email": (u.email or "").strip().lower(),
                 "grupos": sorted(grupos.get(uid, [])),
                 "entro": entro,
-                **semana_del_camino(entro, hoy),
+                **semana_del_camino(entro, hoy, pausa=pausas.get(uid)),
+                "pausa": pausas.get(uid),
+                "acceso_hasta": acceso_hasta(entro, (pausas.get(uid) or {}).get("dias", 0)),
                 "clases_directo": total,
                 "clases_por_curso": detalle,
             }

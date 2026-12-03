@@ -17,7 +17,8 @@ import { usePathname } from 'next/navigation'
 import { usePlan } from '@components/Hooks/usePlan'
 import { getGoogleFontUrl, DEFAULT_FONT } from '@/lib/fonts'
 import { PantallaPausa, useAcceso } from '@components/Pages/Acceso/AccesoPausa'
-import { rutaEnPausa } from '@services/student/acceso'
+import { PantallaFormacionPausada } from '@components/Pages/Acceso/FormacionPausada'
+import { rutaDeClaseEnDirecto, rutaEnPausa } from '@services/student/acceso'
 
 /** useLayoutEffect en el navegador; en el servidor no existe y avisaría. */
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
@@ -120,9 +121,13 @@ function LayoutContent({ children, orgslug }: { children: React.ReactNode; orgsl
   // formación y las clases enseñan la pantalla de pausa. Solo se pregunta en
   // esas rutas, y con la regla apagada el servidor contesta siempre «no».
   const enRutaDePausa = rutaEnPausa(pathParts)
-  const acceso = useAcceso(enRutaDePausa)
+  // La pausa de la formación (03/12/2026, pausa_formacion.py): con ella
+  // activa, las clases en directo enseñan el aviso con el WhatsApp.
+  const enClaseEnDirecto = rutaDeClaseEnDirecto(pathParts, org?.config?.config)
+  const acceso = useAcceso(enRutaDePausa || enClaseEnDirecto)
   const enPausa = enRutaDePausa && !!acceso?.pausado
-  const isLessonPage = enLeccion && !enPausa
+  const formacionPausada = !enPausa && enClaseEnDirecto && acceso?.formacion_pausa?.estado === 'activa'
+  const isLessonPage = enLeccion && !enPausa && !formacionPausada
 
   // El ancho reservado para la barra del curso se fija AQUÍ, en cuanto se sabe
   // que estamos en una lección, sin esperar a que cargue la lección y monte su
@@ -161,7 +166,13 @@ function LayoutContent({ children, orgslug }: { children: React.ReactNode; orgsl
         {!isLessonPage && <OrgSidebar orgslug={orgslug} />}
         <div className={`flex flex-1 min-w-0 flex-col ${isLessonPage ? 'lg:pl-[var(--course-sidebar-w,340px)] transition-[padding] duration-200' : ''}`}>
           <div className="flex-1 relative" style={{ zIndex: 'var(--z-content)' }}>
-            {enPausa && acceso ? <PantallaPausa acceso={acceso} orgslug={orgslug} /> : children}
+            {enPausa && acceso ? (
+              <PantallaPausa acceso={acceso} orgslug={orgslug} />
+            ) : formacionPausada && acceso?.formacion_pausa ? (
+              <PantallaFormacionPausada pausa={acceso.formacion_pausa} orgslug={orgslug} />
+            ) : (
+              children
+            )}
           </div>
           {!isFullBleedPage && !isLessonPage && <OrgFooter />}
           {!isFullBleedPage && !isLessonPage && <Watermark />}

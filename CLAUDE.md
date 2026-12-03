@@ -9534,3 +9534,39 @@ preocupa; esto solo lo debe ver Miguel el monitor para enfocarse en ellos».
   `PUT /equipo/org/{id}/seguimiento/{user_id}/{semana}` (routers/equipo.py),
   pantalla `components/Pages/Equipo/SeguimientoAlumnos.tsx` (la misma en los
   dos sitios). Test `test_seguimiento_alumnos.py`.
+
+## Pausar la formación de un alumno (03/12/2026)
+Usuario: «pausar formación para los que lo necesiten, máximo 2 meses una vez…
+se le frena el acceso a clases pero sigue con el autoestudio… una me dijo que
+se la pause pero sigue accediendo a las clases». Decidido con él: se le alargan
+los 6 meses lo que dure, y las cuotas de un plan a plazos SE SIGUEN COBRANDO
+(Stripe no se toca). Y al ir a una clase, un aviso con botón de WhatsApp.
+- **Una vez por alumno y 61 días como mucho.** La pone, la cambia o la termina
+  un administrador en la ficha del alumno (lateral, «Pausa de la formación»).
+  Terminar ya = el último día pasa a ser ayer (cuenta como usada); si aún no
+  había empezado (o empezó hoy), se quita y puede volver a pausar.
+- **Mientras dura**: las clases en directo (lo que `salas.es_clase_en_directo`
+  da por clase en directo) se cierran EN EL SERVIDOR (`check_resource_access`
+  → `pausa_formacion.cierra`), sala incluida aunque tenga el enlace. La
+  formación, la comunidad, mensajes, consultas y Recursos siguen abiertos.
+  La pantalla de una clase en directo enseña «Tu formación está en pausa» con
+  «Escríbenos por WhatsApp» y «Seguir con la formación»
+  (`Pages/Acceso/FormacionPausada.tsx`, `rutaDeClaseEnDirecto` en
+  `services/student/acceso.ts`); el Inicio lleva el aviso arriba.
+  `/student/acceso` da `formacion_pausa`.
+- **El WhatsApp** del aviso lo pone un administrador en el mismo bloque de la
+  ficha («WhatsApp del aviso al alumno · Cambiar»; org_config
+  `pausa_formacion.whatsapp`, solo cifras con prefijo). Sin número, el botón
+  es «Escribir al equipo» (Mensajes).
+- **Camino de 16 semanas**: la semana no avanza durante la pausa, el día en
+  que termina se corre lo que dure y el estado es «En pausa»
+  (`semana_del_camino(..., pausa=)`). **6 meses**: `acceso_hasta` = entró + 6
+  meses + días de pausa (la escuela NO corta el acceso a los 6 meses: es una
+  fecha para el equipo, en la ficha → Clases en directo).
+- No sale en «Sin avanzar», no le llega el recordatorio automático de 1 semana,
+  ni avisos de clase al móvil, ni las clases en el resumen semanal.
+- Tabla nueva `pausa_formacion` (una fila por alumno),
+  `services/panel/pausa_formacion.py` (cabecera: leerla), rutas
+  `GET/PUT/DELETE /panel/org/{id}/alumnos/{user}/pausa` y
+  `PUT /panel/org/{id}/pausa-formacion/whatsapp`. Test
+  `test_pausa_formacion.py`. No probado en pantalla.

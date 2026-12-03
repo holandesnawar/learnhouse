@@ -3,6 +3,7 @@
  *  plazos sin pagar, que nace APAGADA: entonces contesta siempre «no»). */
 import { getAPIUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader } from '@services/utils/ts/requests'
+import { esCursoEnDirecto } from '@/lib/nawar/cursos'
 
 export interface Acceso {
   pausado: boolean
@@ -14,6 +15,18 @@ export interface Acceso {
   cuotas?: number
   /** La página de Stripe de esa factura, para pagarla. */
   pagar_url?: string
+  /** La pausa de la formación (03/12/2026, pausa_formacion.py): activa o
+   *  programada. Mientras está activa, las clases en directo se cierran. */
+  formacion_pausa?: FormacionPausa
+}
+
+export interface FormacionPausa {
+  estado: 'activa' | 'programada'
+  desde: string
+  hasta: string
+  dias: number
+  /** El WhatsApp de la escuela, solo cifras con prefijo («31612345678»). */
+  whatsapp: string
 }
 
 export async function getAcceso(token: string): Promise<Acceso> {
@@ -50,4 +63,13 @@ export function rutaEnPausa(partes: string[]): boolean {
 export function eurosDe(cents: number | undefined): string {
   const n = (cents || 0) / 100
   return `${n.toLocaleString('es-ES', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}\u00a0€`
+}
+
+/** ¿Esta ruta es de una clase en directo? (la sala, una grabación, «Mis
+ *  clases», una presentación o tarea de la semana, o la página de un curso que
+ *  es clase en directo). Con la formación en pausa, ahí sale el aviso. */
+export function rutaDeClaseEnDirecto(partes: string[], config: any): boolean {
+  if (partes.some((p) => ['sala', 'grabacion', 'clases', 'presentacion', 'tarea'].includes(p))) return true
+  const i = partes.indexOf('course')
+  return i >= 0 && !!partes[i + 1] && esCursoEnDirecto(partes[i + 1], config)
 }

@@ -728,7 +728,7 @@ export const apuntarWhatsappAlumno = (orgId: number, userId: number, t: string) 
   pedir<{ sent_at: string; tipo: string; por: string }>(`panel/org/${orgId}/alumnos/${userId}/whatsapp`, 'POST', {}, t)
 
 /** El camino de 16 semanas de cada alumno (apps/api/src/services/panel/camino.py). */
-export type EstadoCamino = 'en-curso' | 'ultimas' | 'terminado' | 'sin-empezar' | 'sin-fecha'
+export type EstadoCamino = 'en-curso' | 'ultimas' | 'terminado' | 'sin-empezar' | 'sin-fecha' | 'en-pausa'
 
 export interface AlumnoCamino {
   user_id: number
@@ -745,7 +745,49 @@ export interface AlumnoCamino {
   /** Clases en directo a las que fue (sala de la escuela, 10 min o más). */
   clases_directo: number
   clases_por_curso: { curso: string; n: number }[]
+  /** La pausa de la formación, si la tiene (03/12/2026). */
+  pausa?: PausaFormacion | null
+  /** Hasta cuándo le tocan los 6 meses de acceso, con la pausa sumada. */
+  acceso_hasta?: string
 }
+
+/** La pausa de la formación de un alumno (03/12/2026,
+ *  apps/api/src/services/panel/pausa_formacion.py): una vez, 61 días como
+ *  mucho; cierra las clases en directo y deja la formación. */
+export interface PausaFormacion {
+  id: number
+  user_id: number
+  desde: string
+  hasta: string
+  dias: number
+  estado: 'programada' | 'activa' | 'terminada' | ''
+  motivo: string
+  por: string
+  creada_at: string
+  terminada_at: string
+  terminada_por: string
+}
+
+export interface VerPausa {
+  pausa: PausaFormacion | null
+  /** Si se le puede poner (o cambiar): no la ha usado ya. */
+  puede: boolean
+  max_dias: number
+  hoy: string
+  whatsapp: string
+}
+
+export const getPausa = (orgId: number, userId: number, t: string) =>
+  pedir<VerPausa>(`panel/org/${orgId}/alumnos/${userId}/pausa`, 'GET', null, t)
+
+export const ponerPausa = (orgId: number, userId: number, datos: { desde: string; hasta: string; motivo: string }, t: string) =>
+  pedir<VerPausa>(`panel/org/${orgId}/alumnos/${userId}/pausa`, 'PUT', datos, t)
+
+export const terminarPausa = (orgId: number, userId: number, t: string) =>
+  pedir<VerPausa>(`panel/org/${orgId}/alumnos/${userId}/pausa`, 'DELETE', null, t)
+
+export const guardarWhatsappPausa = (orgId: number, whatsapp: string, t: string) =>
+  pedir<{ whatsapp: string }>(`panel/org/${orgId}/pausa-formacion/whatsapp`, 'PUT', { whatsapp }, t)
 
 export const getCamino = (orgId: number, t: string) =>
   pedir<{

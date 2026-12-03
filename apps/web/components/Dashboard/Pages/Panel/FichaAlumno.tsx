@@ -67,6 +67,7 @@ import { CambiarCorreo, EnlaceContrasena, ModulosPorAvance, abrirAMano, cuando, 
 import EditarDatos from './EditarDatos'
 import NuevaLlamada from './NuevaLlamada'
 import PlanPagosFicha from './PlanPagosFicha'
+import PausaFormacionFicha from './PausaFormacionFicha'
 import RecordatorioModal from './RecordatorioModal'
 import ReservaPlaza from './ReservaPlaza'
 import { BloqueBlackFriday, BloqueReto } from './FichaCliente'
@@ -603,6 +604,8 @@ export default function FichaAlumno({
             <CambiarCorreo a={alumno} />
             <BotonVerComo orgId={org?.id} userId={alumno.user_id} nombre={alumno.nombre} />
           </div>
+          <LadoTitulo>Pausa de la formación</LadoTitulo>
+          <PausaFormacionFicha orgId={org?.id} userId={alumno.user_id} token={token} nombre={alumno.nombre} onCambio={cargar} />
         </>
       ) : null}
     </>
@@ -815,13 +818,25 @@ export default function FichaAlumno({
               <Props>
                 <Prop t="Su camino">
                   Semana {Math.min(camino.semana || 0, 16)} de 16
-                  {camino.estado === 'terminado' ? ' · terminado' : camino.estado === 'ultimas' ? ' · últimas semanas' : ''}
+                  {camino.estado === 'terminado' ? ' · terminado' : camino.estado === 'ultimas' ? ' · últimas semanas' : camino.estado === 'en-pausa' ? ' · en pausa' : ''}
                 </Prop>
+                {camino.pausa ? (
+                  <Prop t="Pausa">
+                    Del {dia(camino.pausa.desde)} al {dia(camino.pausa.hasta)}
+                    <span className="text-[#8A93A3]"> · {camino.pausa.dias} días sin clases en directo</span>
+                  </Prop>
+                ) : null}
                 <Prop t="Entró">{dia(camino.entro)}</Prop>
                 <Prop t="Termina">
                   {dia(camino.termina)}
                   {camino.dias_quedan !== null && camino.dias_quedan >= 0 ? <span className="text-[#8A93A3]"> · quedan {camino.dias_quedan} días</span> : null}
                 </Prop>
+                {camino.acceso_hasta ? (
+                  <Prop t="6 meses hasta">
+                    {dia(camino.acceso_hasta)}
+                    {camino.pausa ? <span className="text-[#8A93A3]"> · con la pausa sumada</span> : null}
+                  </Prop>
+                ) : null}
                 <Prop t="Grupos">{grupos || 'En ninguno'}</Prop>
               </Props>
               <Sec titulo="Clases a las que ha venido" extra={<span className="font-semibold tabular-nums">{camino.clases_directo}</span>}>

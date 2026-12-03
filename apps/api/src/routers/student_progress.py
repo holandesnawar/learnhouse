@@ -295,9 +295,17 @@ async def api_acceso(
     # regla apagada contesta siempre {"pausado": false} sin tocar los planes.
     from src.services.payments.pausa import acceso_de
 
+    from src.services.panel.pausa_formacion import mi_pausa
+
     if not getattr(current_user, "id", None):
         raise HTTPException(status_code=401, detail="Authentication required")
-    return await acceso_de(current_user, db_session)
+    acceso = await acceso_de(current_user, db_session)
+    # La pausa de la formación (03/12/2026, services/panel/pausa_formacion.py):
+    # la pantalla de las clases en directo enseña el aviso con el WhatsApp.
+    pausa = await mi_pausa(current_user, db_session)
+    if pausa:
+        acceso = {**acceso, "formacion_pausa": pausa}
+    return acceso
 
 
 @router.post(
