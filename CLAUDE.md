@@ -9570,3 +9570,44 @@ los 6 meses lo que dure, y las cuotas de un plan a plazos SE SIGUEN COBRANDO
   `GET/PUT/DELETE /panel/org/{id}/alumnos/{user}/pausa` y
   `PUT /panel/org/{id}/pausa-formacion/whatsapp`. Test
   `test_pausa_formacion.py`. No probado en pantalla.
+
+## Pagos a plazos, más claro: «Deben un pago», correos con su día y «Ya ha pagado por otro sitio» (03/12/2026)
+Usuario: «dos me dijeron que ya habían pagado y sigue sin salir pagado… Andrés
+se me fue de la lista como escondido… ¿dónde veo qué correos les llegó?… muy
+lioso». Lo que pasaba y lo que se hizo:
+- **Andrés estaba en «Terminados»**: cuando Stripe deja de reintentar, CANCELA
+  la suscripción y el plan pasaba a «cancelado», que se pintaba con los
+  terminados. Ahora la pantalla (`Panel/PlazosPanel.tsx`) va por lo que hay que
+  hacer: **Deben un pago** (debe una cuota, cobro fallido o Stripe lo cortó:
+  `necesitaAlgo`) · **Al día** · **Pagados enteros** (plegado) y, abajo y
+  plegado, «Cuando un pago no entra» (correos y pausa). Cada plan: los pagos
+  uno a uno en pastillas (✓ con su día, «sin pagar», «en camino», «se cobra
+  el…», «no se cobra solo»), una frase con lo que pasa y los botones.
+- ⚠️ **Un plan cortado por Stripe (`cortado` en `resumen`)**: los pagos que
+  faltan YA NO se cobran solos. La pantalla lo dice en rojo. Recomendado al
+  usuario: en Stripe → Facturación → Suscripciones, «si fallan todos los
+  reintentos» = dejar la suscripción vencida (past due) en vez de cancelarla.
+- **Los correos de cobro, con su día y de verdad**: `correos_de_cobro` lee
+  `email_log` por el asunto (`CORREOS_DE_COBRO`, `tipo_de_correo`: «No hemos
+  podido cobrar», «Recordatorio (día 3)», «Último aviso (día 7)», «Acceso en
+  pausa»), últimos 90 días, y la fila dice el siguiente que toca y cuándo.
+- **«Ya ha pagado» y sigue sin pagar**: (1) «Comprobar con Stripe» sale ya en
+  TODOS los planes no terminados (antes no en los cancelados) y la tarea
+  diaria mira también los cancelados que deben (`sincronizar_planes`, sin
+  volver a mandar el correo de fallo). (2) **Domiciliación en camino**: los que
+  pagaron con iDEAL/Bancontact cobran las siguientes cuotas por SEPA, que tarda
+  días; la factura sigue «abierta» con el cobro en camino y la escuela lo
+  tomaba como FALLIDO (y le mandaba «No hemos podido cobrar»). Ahora
+  `_cobro_en_camino` mira el PaymentIntent («processing») y eso no es fallo:
+  columna nueva `plan_pagos.en_camino` (en `_ADDED_COLUMNS`), «Cobro en
+  camino». (3) **«Ya ha pagado por otro sitio»** (transferencia, Tikkie…):
+  `apuntar_pago_fuera`, `POST /stats/org/{id}/plazos/{plan}/pagado-fuera`
+  (administradores): apunta la cuota como pagada (marca `fuera` con quién y
+  cómo), quita la deuda y, si hay factura sin pagar en Stripe, la marca
+  `paid_out_of_band` para que no se le cobre otra vez; los siguientes pagos
+  siguen solos (salvo que Stripe la hubiera cortado). Una factura pagada fuera
+  trae `amount_paid` 0: `cobrado_de` cuenta su total.
+- Un plan cancelado que paga su cuota por el aviso de Stripe ya NO vuelve a
+  «activo» (era el fallo viejo que acababa en otro correo de fallo).
+- Tests al final de `test_plazos.py`. No se pudo ver Stripe ni los planes de
+  verdad desde aquí.

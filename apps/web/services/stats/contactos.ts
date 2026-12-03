@@ -488,7 +488,11 @@ export interface PlanPagos {
   created_at: string
   completado_at: string
   sincronizado_at: string
-  pagos: { factura: string; importe_cents: number; fecha: string; numero: number }[]
+  pagos: { factura: string; importe_cents: number; fecha: string; numero: number; fuera?: { por: string; nota: string } | null }[]
+  /** Un cobro por domiciliación que tarda unos días (no es un fallo). */
+  en_camino?: boolean
+  /** Stripe cortó la suscripción sin estar pagado entero: lo que falta ya no se cobra solo. */
+  cortado?: boolean
   /** Si debe una cuota: desde cuándo y el enlace de Stripe para pagarla. */
   pausa?: { debe: boolean; pagar_url?: string; sin_pagar_desde?: string } | null
 }

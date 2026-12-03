@@ -402,7 +402,7 @@ async def test_la_ficha_enseña_cada_pago_y_el_plan(db, org):
 def test_las_facturas_se_guardan_como_json():
     plan = PlanPagos(facturas=json.dumps({"in_1": {"c": 14500, "f": "2026-10-14"}}), cuotas=3, cuota_cents=14500)
     r = Z.resumen(plan)
-    assert r["pagos"] == [{"factura": "in_1", "importe_cents": 14500, "fecha": "2026-10-14", "numero": 1}]
+    assert r["pagos"] == [{"factura": "in_1", "importe_cents": 14500, "fecha": "2026-10-14", "fuera": None, "numero": 1}]
 
 
 # ── 497 € en 3 plazos (19/10) ──────────────────────────────────────────────
@@ -553,3 +553,86 @@ async def test_a_medida_en_2_pagos_que_no_se_dividen_y_corta_al_segundo(db, org)
                              "parent": {"subscription_details": {"subscription": "sub_1"}}}, True, db)
     await db.refresh(plan)
     assert plan.estado == "completado" and plan.pagado_cents == 60001
+
+
+# ── 03/12/2026: domiciliación en camino, «ya ha pagado fuera», cancelados ──
+
+
+def test_cobrado_de_una_factura_pagada_fuera():
+    assert Z.cobrado_de({"status": "paid", "amount_paid": 0, "paid_out_of_band": True, "total": 19900}) == 19900
+    assert Z.cobrado_de({"status": "paid", "amount_paid": 19900}) == 19900
+    assert Z.cobrado_de({"status": "open", "amount_paid": 0}) == 0
+
+
+def test_tipo_de_correo_de_cobro():
+    assert Z.tipo_de_correo("No hemos podido cobrar tu pago 2 de 3") == "No hemos podido cobrar"
+    assert Z.tipo_de_correo("Recordatorio: el pago 2 de 3 sigue pendiente") == "Recordatorio (día 3)"
+    assert Z.tipo_de_correo("Último aviso: el pago 2 de 3 sigue sin pagar") == "Último aviso (día 7)"
+    assert Z.tipo_de_correo("Bienvenido a la escuela") == ""
+
+
+@pytest.mark.asyncio
+async def test_una_domiciliacion_en_camino_no_es_un_cobro_fallido(db, org):
+    falso = StripeFalso()
+    await _primer_pago(db, falso)
+    falso.suscripcion["status"] = "past_due"
+    falso.facturas = [
+        {"id": "in_1", "status": "paid", "amount_paid": 14500, "status_transitions": {"paid_at": 1792108800}},
+        {"id": "in_2", "status": "open", "attempt_count": 1, "amount_due": 14500, "payment_intent": "pi_sepa"},
+    ]
+    falso.PaymentIntent = SimpleNamespace(retrieve=lambda pid: {"status": "processing"}, cancel=lambda pid: None)
+    avisos = []
+
+    async def avisar(plan, numero, _db, factura=None):
+        avisos.append(numero)
+        return 1
+
+    with _Varios(_con_stripe(falso)), patch.object(Z, "_avisar_fallo", avisar):
+        await Z.sincronizar_planes(db)
+    plan = (await db.execute(select(PlanPagos))).scalars().one()
+    assert plan.estado == "activo" and plan.en_camino and not plan.fallo and avisos == []
+    assert Z.resumen(plan)["en_camino"] is True
+
+
+@pytest.mark.asyncio
+async def test_ya_ha_pagado_por_otro_sitio(db, org):
+    from src.services.payments import pausa as PA
+
+    falso = StripeFalso()
+    await _primer_pago(db, falso)
+    plan = (await db.execute(select(PlanPagos))).scalars().one()
+    plan.estado = "fallido"
+    plan.fallo = "No se pudo cobrar el pago 2 de 3 (145 €)."
+    plan.impago = PA.con_impago("{}", "in_2", "2026-11-03T10:00:00+00:00", 14500, "https://pagar")
+    db.add(plan)
+    await db.commit()
+    pagadas_en_stripe = []
+    falso.Invoice = SimpleNamespace(
+        list=lambda **kw: {"data": []},
+        pay=lambda fid, **kw: pagadas_en_stripe.append((fid, kw)),
+    )
+    with _Varios(_con_stripe(falso)):
+        r = await Z.apuntar_pago_fuera(plan.id, "Transferencia", "Rida", db)
+    await db.refresh(plan)
+    assert pagadas_en_stripe == [("in_2", {"paid_out_of_band": True})]
+    assert plan.cuotas_pagadas == 2 and plan.estado == "activo" and not plan.fallo
+    assert PA.leer_impago(plan.impago)["factura"] == "" and r["aviso"] == ""
+    assert r["pagos"][-1]["fuera"] == {"por": "Rida", "nota": "Transferencia"}
+
+
+@pytest.mark.asyncio
+async def test_un_cancelado_que_paga_su_cuota_sigue_cancelado(db, org):
+    falso = StripeFalso()
+    await _primer_pago(db, falso)
+    plan = (await db.execute(select(PlanPagos))).scalars().one()
+    plan.estado = "cancelado"
+    db.add(plan)
+    await db.commit()
+    await Z.atender_factura(
+        {"id": "in_2", "subscription": plan.stripe_subscription_id, "amount_paid": 14500,
+         "status_transitions": {"paid_at": 1792108800}},
+        True, db,
+    )
+    await db.refresh(plan)
+    assert plan.estado == "cancelado" and plan.cuotas_pagadas == 2
+    assert Z.resumen(plan)["cortado"] is True

@@ -19,6 +19,7 @@ import {
   comprobarTodosLosPlazos,
   getPlazos,
   guardarReglaPlazos,
+  pagadoFuera,
   type ListaPlazos,
   type PlanEnLista,
   type ReglaPlazos,
@@ -31,7 +32,7 @@ import { Loader2, RefreshCw } from 'lucide-react'
 import toast from 'react-hot-toast'
 import FichaCliente from './Ficha'
 import { confirmar } from '@/lib/nawar/confirmar'
-import { BOTON, ENLACE, Estado, META, Meta, Seccion, TARJETA, type Tono } from './ui'
+import { BOTON, BOTON_PRINCIPAL, ENLACE, Estado, META, Meta, Plegable, Seccion, TARJETA, type Tono } from './ui'
 
 const TONO: Record<string, Tono> = { fallido: 'rojo', activo: 'azul', completado: 'verde', cancelado: 'gris' }
 
@@ -60,11 +61,157 @@ function Cifra({ titulo, valor, sub, alerta }: { titulo: string; valor: string; 
 const dia = (d: string) =>
   d ? new Date(`${d}T12:00:00Z`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'Europe/Amsterdam' }) : ''
 
-/** Qué correos le han llegado de la cuota que debe (avisos_cobro.py). */
-function textoRecordatorios(r: number[]): string {
-  if (r.includes(3)) return 'Le han llegado los correos de cobro: el del primer día, el recordatorio y el último aviso.'
-  if (r.includes(2)) return 'Le han llegado el correo del primer día y el recordatorio del día 3. El último aviso sale el día 7.'
-  return 'Le ha llegado el correo de «no hemos podido cobrar». El recordatorio sale el día 3 y el último aviso el día 7.'
+/** El día de un correo (fecha ISO con hora). */
+const diaCorreo = (iso: string) =>
+  iso ? new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'Europe/Amsterdam' }) : ''
+
+function masDias(d: string, n: number): string {
+  const f = new Date(`${d}T12:00:00Z`)
+  f.setUTCDate(f.getUTCDate() + n)
+  return f.toISOString().slice(0, 10)
+}
+
+/** ¿Tiene este plan algo que hacer? Debe una cuota, Stripe lo cortó o el cobro falló. */
+export function necesitaAlgo(p: PlanEnLista): boolean {
+  return !!p.pausa?.debe || !!p.cortado || p.estado === 'fallido'
+}
+
+/** Una frase con lo que pasa ahora con este plan. */
+function queLePasa(p: PlanEnLista): { texto: string; tono: Tono } {
+  const falta = p.cuotas - p.cuotas_pagadas
+  if (p.estado === 'completado') return { texto: 'Pagado entero', tono: 'verde' }
+  if (p.pausa?.debe) return { texto: `Debe el pago ${p.cuotas_pagadas + 1} de ${p.cuotas}`, tono: 'rojo' }
+  if (p.cortado) return { texto: `Cortado en Stripe: faltan ${falta} ${falta === 1 ? 'pago' : 'pagos'}`, tono: 'rojo' }
+  if (p.estado === 'fallido') return { texto: 'Cobro fallido', tono: 'rojo' }
+  if (p.en_camino) return { texto: 'Cobro en camino', tono: 'ambar' }
+  return { texto: 'Al día', tono: 'azul' }
+}
+
+/** Los pagos uno a uno: hecho (con su día), el que se debe, y los que vienen. */
+function Cuotas({ plan }: { plan: PlanEnLista }) {
+  const pagos = [...(plan.pagos || [])].sort((a, b) => a.numero - b.numero)
+  const debe = !!plan.pausa?.debe || plan.estado === 'fallido'
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {Array.from({ length: plan.cuotas }, (_, i) => {
+        const n = i + 1
+        const hecho = pagos[i]
+        let clase = 'border-[#E6E8EE] text-[#8A93A3]'
+        let texto = ''
+        if (hecho) {
+          clase = 'border-[#BBE5CB] bg-[#F1FAF4] text-[#14532D]'
+          texto = `✓ ${diaCorreo(hecho.fecha)}${hecho.fuera ? ' · fuera de Stripe' : ''}`
+        } else if (n === plan.cuotas_pagadas + 1 && plan.en_camino) {
+          clase = 'border-[#EBD9B0] bg-[#FFFBF2] text-[#8A6A2A]'
+          texto = 'en camino'
+        } else if (n === plan.cuotas_pagadas + 1 && debe) {
+          clase = 'border-[#F3C5C1] bg-[#FDF3F2] text-[#9B2C24]'
+          texto = 'sin pagar'
+        } else if (plan.cortado) {
+          texto = 'no se cobra solo'
+        } else if (n === plan.cuotas_pagadas + 1 && plan.proximo_cobro) {
+          texto = `se cobra el ${diaCorreo(plan.proximo_cobro)}`
+        } else {
+          texto = 'más adelante'
+        }
+        return (
+          <span key={n} className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[12.5px] tabular-nums ${clase}`}>
+            <span className="font-semibold">Pago {n}</span>
+            <span>{euros(cuotaDel(plan, n))}</span>
+            <span className="opacity-80">· {texto}</span>
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Los correos de cobro que le han llegado de verdad, con su día, y el siguiente. */
+function Correos({ plan, recordatorios }: { plan: PlanEnLista; recordatorios: boolean }) {
+  const lista = plan.correos || []
+  const desde = plan.pausa?.sin_pagar_desde || ''
+  let siguiente = ''
+  if (plan.pausa?.debe && recordatorios && !plan.pausa?.sin_pausa && desde) {
+    const tiene = (q: string) => lista.some((c) => c.que.startsWith(q))
+    if (!tiene('Último aviso') && !tiene('Recordatorio')) siguiente = `Recordatorio el ${dia(masDias(desde, 3))}`
+    else if (!tiene('Último aviso')) siguiente = `Último aviso el ${dia(masDias(desde, 7))}`
+  }
+  if (!lista.length && !plan.pausa?.debe) return null
+  return (
+    <div className="text-[13px] text-gray-700">
+      <span className="text-[#8A93A3]">Correos de cobro: </span>
+      {lista.length ? (
+        lista.map((c, i) => (
+          <span key={i} title={c.asunto}>
+            {i ? ' · ' : ''}
+            <span className="tabular-nums">{diaCorreo(c.fecha)}</span> {c.que}
+            {c.ok ? '' : <span className="text-red-700"> (no salió)</span>}
+          </span>
+        ))
+      ) : (
+        <span>ninguno todavía</span>
+      )}
+      {siguiente ? <span className="text-[#8A93A3]"> · siguiente: {siguiente}</span> : null}
+      {plan.pausa?.debe && plan.pausa?.sin_pausa ? <span className="text-[#8A93A3]"> · sin recordatorios (acordado con el equipo)</span> : null}
+    </div>
+  )
+}
+
+/** «Ya ha pagado por otro sitio»: transferencia, Tikkie, en mano… */
+function PagadoFuera({ plan, onHecho }: { plan: PlanEnLista; onHecho: (d: ListaPlazos) => void }) {
+  const org = useOrg() as any
+  const session = useLHSession() as any
+  const accessToken = session?.data?.tokens?.access_token
+  const [abierto, setAbierto] = useState(false)
+  const [nota, setNota] = useState('')
+  const [guardando, setGuardando] = useState(false)
+  if (plan.cuotas_pagadas >= plan.cuotas) return null
+  const n = plan.cuotas_pagadas + 1
+
+  async function guardar() {
+    setGuardando(true)
+    const r = await pagadoFuera(org?.id, plan.id, nota, accessToken)
+    setGuardando(false)
+    if (!r.ok || !r.datos) {
+      toast.error(r.error || 'No se ha podido apuntar')
+      return
+    }
+    setAbierto(false)
+    onHecho(r.datos)
+    if (r.datos.aviso) toast.error(r.datos.aviso, { duration: 9000 })
+    else toast.success(`Pago ${n} apuntado como pagado`)
+  }
+
+  if (!abierto) {
+    return (
+      <button onClick={() => setAbierto(true)} className={ENLACE}>
+        Ya ha pagado por otro sitio
+      </button>
+    )
+  }
+  return (
+    <div className="w-full rounded-lg border border-[#E6E8EE] bg-[#F7F8FA] p-3 space-y-2">
+      <p className="text-[13px] text-gray-900">
+        Se apunta el pago {n} ({euros(cuotaDel(plan, n))}) como pagado.
+        {plan.pausa?.debe ? ' En Stripe, su factura queda como pagada fuera de Stripe, para que no se le cobre otra vez.' : ''}
+        {plan.cortado ? '' : ' Los pagos siguientes se siguen cobrando solos.'}
+      </p>
+      <input
+        value={nota}
+        onChange={(e) => setNota(e.target.value)}
+        placeholder="¿Cómo pagó? Transferencia, Tikkie… (opcional)"
+        className="w-full rounded-lg border border-[#E6E8EE] bg-white px-3 py-2 text-[13px]"
+      />
+      <div className="flex gap-2">
+        <button onClick={guardar} disabled={guardando} className={`${BOTON_PRINCIPAL} disabled:opacity-50`}>
+          {guardando ? 'Apuntando…' : 'Apuntar como pagado'}
+        </button>
+        <button onClick={() => setAbierto(false)} className={BOTON}>
+          Cancelar
+        </button>
+      </div>
+    </div>
+  )
 }
 
 /** Lo que dice la regla de los plazos sin pagar de este plan (pausa.py). */
@@ -231,21 +378,25 @@ function ReglaPausa({ regla, onCambio }: { regla: ReglaPlazos; onCambio: (d: Lis
 function FilaPlan({
   plan,
   activa,
+  recordatorios,
   onAbrir,
   onCambio,
+  onLista,
 }: {
   plan: PlanEnLista
   activa: boolean
+  recordatorios: boolean
   onAbrir: () => void
   onCambio: (p: PlanEnLista) => void
+  onLista: (d: ListaPlazos) => void
 }) {
   const org = useOrg() as any
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
   const [comprobando, setComprobando] = useState(false)
-  const siguiente = plan.cuotas_pagadas + 1
-  const vivo = plan.estado === 'activo' || plan.estado === 'fallido'
   const num = numeroWhatsApp(plan.telefono)
+  const que = queLePasa(plan)
+  const falta = plan.cuotas - plan.cuotas_pagadas
 
   async function comprobar() {
     setComprobando(true)
@@ -255,71 +406,61 @@ function FilaPlan({
       toast.error(r.error || 'No se ha podido comprobar')
       return
     }
-    onCambio({ ...plan, ...r.plan, pausa: plan.pausa })
-    toast.success('Comprobado con Stripe')
+    const antes = plan.cuotas_pagadas
+    onCambio(plan)
+    toast.success(r.plan.cuotas_pagadas > antes ? 'Stripe dice que ha pagado: apuntado' : 'Comprobado con Stripe: no le consta ningún pago nuevo')
   }
 
+  // Lo que pasa ahora, en una frase.
+  let frase = ''
+  let fraseRoja = false
+  if (plan.estado === 'completado') frase = `Pagó los ${plan.cuotas} pagos: ${euros(plan.pagado_cents)}.`
+  else if (plan.en_camino && !plan.pausa?.debe)
+    frase = `El pago ${plan.cuotas_pagadas + 1} está en camino: es una domiciliación bancaria y tarda unos días en llegar.`
+  else if (plan.fallo) {
+    frase = plan.fallo
+    fraseRoja = true
+  }
+  if (plan.cortado) {
+    frase = `${frase ? `${frase} ` : ''}Stripe ha cortado la suscripción: ${falta === 1 ? 'el pago que falta ya no se cobra solo' : `los ${falta} pagos que faltan (${euros(plan.pendiente_cents)}) ya no se cobran solos`}.`
+    fraseRoja = true
+  }
+  if (!frase && plan.proximo_cobro)
+    frase = `Próximo cobro el ${fecha(plan.proximo_cobro)}: ${euros(cuotaDel(plan, plan.cuotas_pagadas + 1))}.`
+
   return (
-    <div className="px-4 py-3 space-y-1.5">
+    <div className="px-4 py-3.5 space-y-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <button onClick={onAbrir} className="text-left min-w-0">
-          <span className="text-[14px] font-semibold text-gray-900 hover:underline">{plan.nombre || plan.email}</span>
+          <span className="text-[14.5px] font-semibold text-gray-900 hover:underline">{plan.nombre || plan.email}</span>
           {plan.fuera_de_metricas ? <span className={`${META} ml-2`}>fuera de los números (prueba)</span> : null}
         </button>
-        <Estado tono={TONO[plan.estado] || 'gris'}>{plan.estado_nombre}</Estado>
+        <Estado tono={que.tono}>{que.texto}</Estado>
       </div>
-      <Meta partes={[plan.email, plan.telefono, plan.creado_por ? `enlace de ${plan.creado_por}` : '']} />
-      <div className="flex items-center gap-3">
-        <div className="flex gap-1" aria-label={`${plan.cuotas_pagadas} de ${plan.cuotas} pagos hechos`}>
-          {Array.from({ length: plan.cuotas }, (_, i) => (
-            <span
-              key={i}
-              className={`h-1.5 w-8 rounded-full ${
-                i < plan.cuotas_pagadas ? 'bg-[#16A34A]' : i === plan.cuotas_pagadas && plan.estado === 'fallido' ? 'bg-[#DC2626]' : 'bg-[#E5E7EB]'
-              }`}
-            />
-          ))}
-        </div>
-        <span className="text-[13px] text-gray-900 tabular-nums">
-          Pago {Math.min(plan.cuotas_pagadas, plan.cuotas)} de {plan.cuotas} · {euros(plan.pagado_cents)} de {euros(plan.total_cents)}
-        </span>
-      </div>
-      {vivo && plan.proximo_cobro && plan.estado !== 'fallido' ? (
-        <p className="text-[13px] text-gray-700">
-          Próximo cobro: {fecha(plan.proximo_cobro)} · {euros(cuotaDel(plan, siguiente))} (pago {siguiente} de {plan.cuotas})
-        </p>
-      ) : null}
-      {plan.fallo ? <p className="text-[13px] text-red-700">{plan.fallo}</p> : null}
-      {plan.pausa?.debe ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <p className="text-[13px] text-gray-700">{textoRecordatorios(plan.recordatorios || [])}</p>
-          <EnlaceCuota url={plan.pausa.pagar_url} nombre={plan.nombre} telefono={plan.telefono} />
-        </div>
-      ) : null}
+      <Meta partes={[plan.email, plan.telefono, `${euros(plan.pagado_cents)} de ${euros(plan.total_cents)}`, plan.creado_por ? `enlace de ${plan.creado_por}` : '']} />
+      <Cuotas plan={plan} />
+      {frase ? <p className={`text-[13px] ${fraseRoja ? 'text-red-700' : 'text-gray-700'}`}>{frase}</p> : null}
+      <Correos plan={plan} recordatorios={recordatorios} />
       <LineaPausa plan={plan} activa={activa} onCambio={onCambio} />
-      {vivo && !plan.calendario ? (
+      {plan.estado !== 'completado' && plan.estado !== 'cancelado' && !plan.calendario ? (
         <p className="text-[12.5px] text-[#8A6A2A]">
-          Stripe aún no tiene el calendario que corta los cobros en el pago {plan.cuotas}. La escuela lo vuelve a poner cada día y, si
-          no saliera, corta la suscripción al llegar al último pago.
+          Stripe aún no tiene el calendario que corta los cobros en el pago {plan.cuotas}. La escuela lo vuelve a poner cada día.
         </p>
       ) : null}
-      <div className="flex flex-wrap items-center gap-2 pt-0.5">
-        <Meta
-          partes={[
-            plan.calendario ? 'Se corta sola al último pago' : '',
-            plan.sincronizado_at ? `comprobado con Stripe el ${fecha(plan.sincronizado_at)}` : 'aún no comprobado con Stripe',
-          ]}
-        />
-        {vivo ? (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-0.5">
+        {plan.estado !== 'completado' ? (
           <button onClick={comprobar} disabled={comprobando} className={`${ENLACE} disabled:opacity-50`}>
-            {comprobando ? 'Comprobando…' : 'Comprobar ahora'}
+            {comprobando ? 'Preguntando a Stripe…' : 'Comprobar con Stripe'}
           </button>
         ) : null}
+        {plan.pausa?.debe ? <EnlaceCuota url={plan.pausa.pagar_url} nombre={plan.nombre} telefono={plan.telefono} /> : null}
         {num ? (
           <a href={`https://wa.me/${num}`} target="_blank" rel="noreferrer" className={ENLACE}>
             WhatsApp
           </a>
         ) : null}
+        {necesitaAlgo(plan) ? <PagadoFuera plan={plan} onHecho={onLista} /> : null}
+        <span className={META}>{plan.sincronizado_at ? `Comprobado con Stripe el ${fecha(plan.sincronizado_at)}` : 'Aún sin comprobar con Stripe'}</span>
       </div>
     </div>
   )
@@ -376,50 +517,66 @@ export default function PlazosPanel() {
   }
 
   const t = datos.totales
-  const vivos = datos.planes.filter((p) => p.estado === 'activo' || p.estado === 'fallido')
-  const acabados = datos.planes.filter((p) => !(p.estado === 'activo' || p.estado === 'fallido'))
-  const cambiar = (nuevo: PlanEnLista) =>
-    setDatos((d) => (d ? { ...d, planes: d.planes.map((p) => (p.id === nuevo.id ? nuevo : p)) } : d))
+  const recordatorios = datos.regla?.recordatorios ?? true
+  const deben = datos.planes.filter(necesitaAlgo)
+  const alDia = datos.planes.filter((p) => !necesitaAlgo(p) && (p.estado === 'activo' || p.estado === 'fallido'))
+  const acabados = datos.planes.filter((p) => !necesitaAlgo(p) && !(p.estado === 'activo' || p.estado === 'fallido'))
+  const fila = (p: PlanEnLista) => (
+    <FilaPlan
+      key={p.id}
+      plan={p}
+      activa={!!datos.regla?.activa}
+      recordatorios={recordatorios}
+      onAbrir={() => setAbierta(p.email)}
+      onCambio={() => cargar()}
+      onLista={setDatos}
+    />
+  )
+  const porCobrarDeben = deben.reduce((a, p) => a + (p.pausa?.debe_cents || 0), 0)
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <Cifra titulo="Pagando a plazos" valor={String(t.vivos)} sub="planes en marcha" />
-        <Cifra titulo="Con un cobro fallido" valor={String(t.fallidos)} alerta={t.fallidos > 0} sub={t.fallidos ? 'mira abajo quién' : 'ninguno'} />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <Cifra
+          titulo="Deben un pago"
+          valor={String(deben.length)}
+          alerta={deben.length > 0}
+          sub={deben.length ? `${euros(porCobrarDeben)} sin cobrar ahora` : 'nadie'}
+        />
+        <Cifra titulo="Al día" valor={String(alDia.length)} sub="Stripe cobra solo cada mes" />
         <Cifra titulo="Falta por cobrar" valor={euros(t.pendiente_cents)} sub="de los planes en marcha" />
-        <Cifra titulo="Cobrado a plazos" valor={euros(t.cobrado_cents)} sub="hasta hoy" />
-        <Cifra titulo="Pagados enteros" valor={String(t.completados)} sub={t.cancelados ? `${t.cancelados} cancelados sin completar` : undefined} />
+        <Cifra titulo="Pagados enteros" valor={String(t.completados)} sub={`${euros(t.cobrado_cents)} cobrado a plazos`} />
       </div>
 
-      {datos.regla ? <ReglaPausa regla={datos.regla} onCambio={setDatos} /> : null}
-
       <Seccion
-        titulo="Planes en marcha"
+        titulo="Deben un pago"
         extra={
           <button onClick={comprobarTodos} disabled={comprobando} className={BOTON}>
             {comprobando ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} Comprobar todos con Stripe
           </button>
         }
       >
-        {vivos.length ? (
-          <div className={`${TARJETA} divide-y divide-[#F3F4F6]`}>
-            {vivos.map((p) => (
-              <FilaPlan key={p.id} plan={p} activa={!!datos.regla?.activa} onAbrir={() => setAbierta(p.email)} onCambio={cambiar} />
-            ))}
-          </div>
+        {deben.length ? (
+          <div className={`${TARJETA} divide-y divide-[#F3F4F6]`}>{deben.map(fila)}</div>
         ) : (
           <div className={`${TARJETA} px-4 py-6`}>
-            <p className="text-[13.5px] text-gray-700">Ahora mismo nadie está pagando a plazos.</p>
+            <p className="text-[13.5px] text-gray-700">Nadie debe ningún pago.</p>
           </div>
         )}
         <p className={META}>
-          Stripe cobra solo cada mes con el mismo método de pago y corta la suscripción en el último pago. Si un cobro falla, Stripe lo
-          reintenta durante unos días; a la persona le llega un correo de la escuela con un botón para pagar esa cuota y a vosotros, otro
-          aviso. {datos.regla?.activa
-            ? `Si a los ${datos.regla.dias} días sigue sin pagar, su acceso a la formación y a las clases queda en pausa hasta que pague.`
-            : 'El acceso a la escuela no se quita solo: si hay que hacerlo, es en Panel → Usuarios.'}{' '}
-          La escuela comprueba los planes con Stripe cada mañana.
+          Si te dice que ya ha pagado: pulsa «Comprobar con Stripe». Si Stripe no lo tiene (pagó por transferencia, Tikkie u otro
+          sitio), «Ya ha pagado por otro sitio» lo apunta y deja la factura como pagada en Stripe para que no se le cobre otra vez.
         </p>
+      </Seccion>
+
+      <Seccion titulo="Al día">
+        {alDia.length ? (
+          <div className={`${TARJETA} divide-y divide-[#F3F4F6]`}>{alDia.map(fila)}</div>
+        ) : (
+          <div className={`${TARJETA} px-4 py-6`}>
+            <p className="text-[13.5px] text-gray-700">Ahora mismo nadie está pagando a plazos al día.</p>
+          </div>
+        )}
       </Seccion>
 
       {reservas.length ? (
@@ -445,21 +602,25 @@ export default function PlazosPanel() {
 
       {acabados.length ? (
         <Seccion
-          titulo="Terminados"
+          titulo="Pagados enteros"
           extra={
             <button onClick={() => setVerAcabados((v) => !v)} className={ENLACE}>
               {verAcabados ? 'Ocultar' : `Ver (${acabados.length})`}
             </button>
           }
         >
-          {verAcabados ? (
-            <div className={`${TARJETA} divide-y divide-[#F3F4F6]`}>
-              {acabados.map((p) => (
-                <FilaPlan key={p.id} plan={p} activa={!!datos.regla?.activa} onAbrir={() => setAbierta(p.email)} onCambio={cambiar} />
-              ))}
-            </div>
-          ) : null}
+          {verAcabados ? <div className={`${TARJETA} divide-y divide-[#F3F4F6]`}>{acabados.map(fila)}</div> : null}
         </Seccion>
+      ) : null}
+
+      {datos.regla ? (
+        <Plegable
+          titulo="Cuando un pago no entra: correos y pausa del acceso"
+          recordarComo="plazos-ajustes"
+          resumen={`Correos de cobro ${recordatorios ? 'encendidos' : 'apagados'} · pausa del acceso ${datos.regla.activa ? 'encendida' : 'apagada'}`}
+        >
+          <ReglaPausa regla={datos.regla} onCambio={setDatos} />
+        </Plegable>
       ) : null}
 
       {abierta ? (
