@@ -258,3 +258,28 @@ export const listarNextcloud = (org: number, d: DatosNextcloud, t: string) =>
   pedir<TableroNextcloud[]>(`${base()}/${org}/nextcloud/tableros`, t, 'POST', d)
 export const importarNextcloud = (org: number, d: DatosNextcloud, t: string) =>
   pedir<ResultadoImportar>(`${base()}/${org}/nextcloud/importar`, t, 'POST', d)
+
+// ── las tareas del equipo en la sala de profes (03/12/2026) ────────────────
+// Son las tarjetas de los Tableros, en tres columnas: Por hacer · En marcha ·
+// Hecho (apps/api/src/services/produccion/tableros.py, «las tareas del equipo»).
+
+export type EstadoTarea = 'por_hacer' | 'en_marcha' | 'hecho'
+
+export interface TareaEquipo extends TarjetaEnLista {
+  columna: string
+  estado: EstadoTarea
+  mia: boolean
+  vencida: boolean
+}
+
+export interface ListaTareas {
+  tareas: TareaEquipo[]
+  /** Las columnas de cada tablero que sale en la lista (por su id). */
+  columnas: Record<string, Columna[]>
+}
+
+export const getTareas = (org: number, todas: boolean, t: string) => pedir<ListaTareas>(`${base()}/${org}/tareas?todas=${todas}`, t)
+export const crearTarea = (org: number, d: { tablero_id: number; titulo: string; asignados: number[]; vence: string }, t: string) =>
+  pedir<TarjetaCompleta>(`${base()}/${org}/tareas`, t, 'POST', d)
+export const moverTarea = (org: number, id: number, estado: EstadoTarea, t: string) =>
+  pedir<TarjetaCompleta>(`${base()}/${org}/tareas/${id}/estado`, t, 'PUT', { estado })

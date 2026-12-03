@@ -12,7 +12,7 @@ import {
   type NotificationFeed,
 } from '@services/communities/engagement'
 import { msDeFecha } from '@/lib/nawar/haceCuanto'
-import { Bell, AtSign, Pin, Megaphone, Unlock, Trash2, MessagesSquare, MessageCircle, UserCheck, Mic, ClipboardCheck, PhoneCall, Presentation, PlayCircle, BookOpenText, Award, Flag } from 'lucide-react'
+import { Bell, AtSign, Pin, Megaphone, Unlock, Trash2, MessagesSquare, MessageCircle, UserCheck, Mic, ClipboardCheck, PhoneCall, Presentation, PlayCircle, BookOpenText, Award, Flag, ListChecks } from 'lucide-react'
 
 /**
  * Campana del alumno. Recoge lo que se puede perder si no entra ese día:
@@ -57,6 +57,9 @@ const KIND_STYLE: Record<string, { icon: any; color: string }> = {
   // «N avisos de fallos en ejercicios», a los administradores (23/11/2026).
   fallos: { icon: Flag, color: 'text-[#0b2da0]' },
   checkin: { icon: PhoneCall, color: 'text-[#0b2da0]' },
+  // «Te han asignado una tarea» de la sala de profes (03/12/2026).
+  'tarea-equipo': { icon: ListChecks, color: 'text-[#0b2da0]' },
+  proceso: { icon: ListChecks, color: 'text-[#0b2da0]' },
 }
 
 /** El aviso puede traer una ruta de la escuela o una dirección completa. */

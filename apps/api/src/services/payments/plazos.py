@@ -496,7 +496,7 @@ async def correos_de_cobro(emails: list[str], db_session: AsyncSession) -> dict[
             que = tipo_de_correo(f.asunto)
             if que:
                 salida.setdefault((f.email or "").strip().lower(), []).append(
-                    {"fecha": f.created_at, "que": que, "asunto": f.asunto, "ok": bool(f.ok)}
+                    {"fecha": f.created_at, "que": que, "asunto": f.asunto, "ok": bool(f.ok), "proveedor_id": getattr(f, "proveedor_id", "") or ""}
                 )
     except Exception:  # noqa: BLE001
         logger.exception("No se pudieron leer los correos de cobro")
@@ -521,6 +521,20 @@ async def listar_planes(db_session: AsyncSession) -> dict:
 
     regla, pausas = await PA.para_el_panel(list(filas), db_session)
     correos = await correos_de_cobro([p.email for p in filas], db_session)
+    # ¿Llegaron? Lo que dice Resend de cada uno (03/12/2026, services/email/entrega.py).
+    try:
+        from src.services.email import entrega
+
+        ids = [c["proveedor_id"] for lista in correos.values() for c in lista if c.get("proveedor_id")]
+        vistos = await entrega.estados(ids)
+        for lista in correos.values():
+            for c in lista:
+                ev = vistos.get(c.get("proveedor_id") or "")
+                c["entrega"] = ev or ""
+                c["entrega_texto"] = entrega.texto_de(ev) if ev else ("Sin datos de entrega" if c.get("ok") else "No salió")
+                c["entrega_mala"] = ev in entrega.MALOS or not c.get("ok")
+    except Exception:  # noqa: BLE001
+        logger.exception("No se pudo saber si llegaron los correos de cobro")
     planes = []
     for p in filas:
         r = resumen(p)

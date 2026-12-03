@@ -123,6 +123,41 @@ async def api_proximas(org_id: int, mias: bool = False, current_user: PublicUser
     return await T.proximas(org_id, current_user.id, mias, db_session)
 
 
+class TareaNuevaIn(BaseModel):
+    tablero_id: int
+    titulo: str
+    asignados: Optional[list[Any]] = None
+    vence: Optional[str] = None
+
+
+class EstadoIn(BaseModel):
+    estado: str
+
+
+@router.get("/org/{org_id}/tareas", summary="Las tareas de quien pregunta (o de todo el equipo) para la sala de profes.")
+async def api_tareas(org_id: int, todas: bool = False, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
+    await _equipo(current_user, org_id, db_session)
+    return await T.tareas_de(org_id, current_user.id, todas, db_session)
+
+
+@router.post("/org/{org_id}/tareas", summary="Una tarea nueva en un tablero, para quien se diga (el equipo).")
+async def api_crear_tarea(org_id: int, body: TareaNuevaIn, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
+    await _equipo(current_user, org_id, db_session)
+    try:
+        return await T.crear_tarea(org_id, body.tablero_id, body.titulo, body.asignados or [], body.vence or "", current_user, await miembros(org_id, db_session), db_session)
+    except T.ProduccionError as exc:
+        raise _error(exc)
+
+
+@router.put("/org/{org_id}/tareas/{tarjeta_id}/estado", summary="Mover una tarea a Por hacer, En marcha o Hecho (el equipo).")
+async def api_estado_tarea(org_id: int, tarjeta_id: int, body: EstadoIn, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
+    await _equipo(current_user, org_id, db_session)
+    try:
+        return await T.mover_tarea(org_id, tarjeta_id, body.estado, current_user, db_session)
+    except T.ProduccionError as exc:
+        raise _error(exc)
+
+
 @router.get("/org/{org_id}/buscar", summary="Buscar tarjetas por título o texto en todos los tableros.")
 async def api_buscar(org_id: int, q: str = "", current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
     await _equipo(current_user, org_id, db_session)

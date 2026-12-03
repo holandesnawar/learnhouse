@@ -727,11 +727,16 @@ async def crear_tarjeta(org_id: int, tablero_id: int, columna_id: int, titulo: s
     return tarjeta_completa(x)
 
 
-def asignados_ok(lista: Any, equipo: list[dict], antes: list[dict]) -> list[dict]:
+def asignados_ok(lista: Any, equipo: list[dict], antes: list[dict], ahora: str = "", por: Optional[dict] = None) -> list[dict]:
     """Personas de una tarjeta (función pura, con test). Del equipo, por su id
     (con el nombre de ahora); las de fuera que ya estaban (importadas de
-    Nextcloud, id 0), por su nombre, solo si siguen en la lista."""
+    Nextcloud, id 0), por su nombre, solo si siguen en la lista.
+
+    Con `ahora` (03/12/2026, las tareas de la sala de profes): cada persona
+    del equipo lleva cuándo se le asignó y quién (`at`, `por`, `por_id`), para
+    el aviso de la campana. Quien ya estaba conserva lo suyo."""
     por_id = {int(m["id"]): m for m in equipo}
+    previos = {int(a.get("id") or 0): a for a in antes if int(a.get("id") or 0)}
     fuera_antes = {(a.get("nombre") or "").strip().lower() for a in antes if not int(a.get("id") or 0)}
     salida: list[dict] = []
     vistos: set = set()
@@ -743,7 +748,14 @@ def asignados_ok(lista: Any, equipo: list[dict], antes: list[dict]) -> list[dict
         i = int(a.get("id") or 0)
         if i:
             if i in por_id and i not in vistos:
-                salida.append({"id": i, "nombre": por_id[i]["nombre"]})
+                fila = {"id": i, "nombre": por_id[i]["nombre"]}
+                if ahora:
+                    viejo = previos.get(i) or {}
+                    if viejo.get("at"):
+                        fila.update({k: viejo[k] for k in ("at", "por", "por_id") if k in viejo})
+                    elif i not in previos:
+                        fila.update({"at": ahora, "por": (por or {}).get("nombre", ""), "por_id": int((por or {}).get("id") or 0)})
+                salida.append(fila)
                 vistos.add(i)
         else:
             n = (a.get("nombre") or "").strip()[:120]
@@ -787,7 +799,10 @@ async def cambiar_tarjeta(org_id: int, tarjeta_id: int, datos: dict, autor: Any,
     if datos.get("enlaces") is not None:
         x.enlaces = _json(enlaces_ok(datos["enlaces"]))
     if datos.get("asignados") is not None:
-        x.asignados = _json(asignados_ok(datos["asignados"], equipo, [a for a in _lista(x.asignados) if isinstance(a, dict)]))
+        x.asignados = _json(asignados_ok(
+            datos["asignados"], equipo, [a for a in _lista(x.asignados) if isinstance(a, dict)],
+            ahora=_ahora(), por={"id": getattr(autor, "id", 0), "nombre": _nombre(autor)},
+        ))
 
     # Mover a otro tablero (y quizá a otro curso).
     nuevo_tablero = datos.get("tablero_id")
@@ -958,3 +973,185 @@ async def borrar_comentario(org_id: int, comentario_id: int, user_id: int, es_ad
         await _contar_comentarios(db, x)
     await db.commit()
 
+
+
+# ── las tareas del equipo en la sala de profes (03/12/2026) ────────────────
+#
+# Usuario: «en la sala de profesores me gustaría asignar tareas que no tengan
+# que ver con dar clase, como las clases de YouTube: meter ahí la info, la
+# presentación… más estilo kanban, con tareas pendientes… que sea fácil para
+# ellos». Las tareas SON las tarjetas de los Tableros (descripción, archivos,
+# enlaces, fecha, personas, comentarios): no hay otra tabla. La sala de profes
+# enseña las de cada uno en tres columnas que entiende cualquiera, Por hacer ·
+# En marcha · Hecho, sacadas de la columna de su tablero (la primera = por
+# hacer, la última o «hecha» = hecho, las de en medio = en marcha). Moverla
+# ahí la mueve también en su tablero. Al asignar una tarjeta a alguien le sale
+# en la campana («Te han asignado una tarea»).
+
+ESTADOS = ("por_hacer", "en_marcha", "hecho")
+DIAS_HECHAS = 14
+
+
+def _cols_en_orden(columnas: list[dict]) -> list[dict]:
+    return sorted(columnas, key=lambda c: (float(c.get("orden") or 0), int(c.get("id") or 0)))
+
+
+def estado_de(tarjeta: dict, columnas: list[dict]) -> str:
+    """Pura, con test: en qué columna de la sala va una tarjeta."""
+    if tarjeta.get("hecha_at"):
+        return "hecho"
+    cols = _cols_en_orden(columnas)
+    if not cols:
+        return "por_hacer"
+    if tarjeta.get("columna_id") == cols[0]["id"]:
+        return "por_hacer"
+    if len(cols) > 1 and tarjeta.get("columna_id") == cols[-1]["id"]:
+        return "hecho"
+    return "en_marcha"
+
+
+def columna_para(estado: str, columnas: list[dict], actual: int) -> int:
+    """Pura: a qué columna de su tablero va al moverla a ese estado. Si ya
+    está en una que vale, no se mueve."""
+    cols = _cols_en_orden(columnas)
+    if not cols:
+        return actual
+    ids = [c["id"] for c in cols]
+    if estado == "por_hacer":
+        return ids[0]
+    if estado == "hecho":
+        return ids[-1]
+    medio = ids[1:-1] if len(ids) > 2 else ids[1:] or ids[:1]
+    return actual if actual in medio else medio[0]
+
+
+def es_mia(tarjeta: dict, user_id: int) -> bool:
+    return any(int(a.get("id") or 0) == user_id for a in tarjeta.get("asignados") or [])
+
+
+async def tareas_de(org_id: int, user_id: int, todas: bool, db: AsyncSession) -> dict:
+    """Las tarjetas de quien pregunta (o las de todo el equipo, `todas`), sin
+    archivar, sin las hechas hace más de 14 días, con su estado de la sala."""
+    cursos = {c.id: c for c in await _todas(db, ProdCurso, ProdCurso.org_id == org_id) if not c.archivado}
+    tableros = {t.id: t for t in await _todas(db, ProdTablero, ProdTablero.org_id == org_id) if not t.archivado and t.curso_id in cursos}
+    columnas: dict[int, list[dict]] = {}
+    for c in await _todas(db, ProdColumna, ProdColumna.org_id == org_id):
+        columnas.setdefault(c.tablero_id, []).append(columna_dict(c))
+    corte = (datetime.now(timezone.utc).date().toordinal() - DIAS_HECHAS)
+    hoy = date.today().isoformat()
+    salida = []
+    for x in await _todas(db, ProdTarjeta, ProdTarjeta.org_id == org_id, ProdTarjeta.archivada == False):  # noqa: E712
+        if x.tablero_id not in tableros:
+            continue
+        d = tarjeta_resumen(x)
+        if not todas and not es_mia(d, user_id):
+            continue
+        if d["hecha_at"]:
+            try:
+                if date.fromisoformat(d["hecha_at"][:10]).toordinal() < corte:
+                    continue
+            except ValueError:
+                pass
+        tb = tableros[x.tablero_id]
+        cols = columnas.get(x.tablero_id, [])
+        col = next((c for c in cols if c["id"] == x.columna_id), None)
+        d.update(
+            {
+                "tablero": tb.titulo,
+                "tablero_color": tb.color,
+                "curso": cursos[tb.curso_id].nombre,
+                "curso_id": tb.curso_id,
+                "columna": col["titulo"] if col else "",
+                "estado": estado_de(d, cols),
+                "mia": es_mia(d, user_id),
+                "vencida": bool(d["vence"] and not d["hecha_at"] and d["vence"][:10] < hoy),
+            }
+        )
+        salida.append(d)
+    salida.sort(key=lambda t: (t["vence"] or "9999", t["id"]))
+    usados = {t["tablero_id"] for t in salida}
+    return {"tareas": salida, "columnas": {str(k): _cols_en_orden(v) for k, v in columnas.items() if k in usados}}
+
+
+async def mover_tarea(org_id: int, tarjeta_id: int, estado: str, autor: Any, db: AsyncSession) -> dict:
+    if estado not in ESTADOS:
+        raise ProduccionError("Ese estado no existe")
+    x = await _tarjeta(org_id, tarjeta_id, db)
+    cols = [columna_dict(c) for c in await _todas(db, ProdColumna, ProdColumna.tablero_id == x.tablero_id)]
+    destino = columna_para(estado, cols, x.columna_id)
+    datos: dict = {"hecha": estado == "hecho"}
+    if destino != x.columna_id:
+        datos["columna_id"] = destino
+        datos["orden"] = _orden_al_final(y.orden for y in await _todas(db, ProdTarjeta, ProdTarjeta.columna_id == destino))
+    return await cambiar_tarjeta(org_id, tarjeta_id, datos, autor, [], db)
+
+
+async def crear_tarea(org_id: int, tablero_id: int, titulo: str, asignados: list, vence: str, autor: Any, equipo: list[dict], db: AsyncSession) -> dict:
+    """Una tarea nueva desde la sala de profes: en la primera columna de su
+    tablero, con la plantilla de su curso, para quien se diga."""
+    cols = _cols_en_orden([columna_dict(c) for c in await _todas(db, ProdColumna, ProdColumna.tablero_id == tablero_id)])
+    if not cols:
+        await _tablero(org_id, tablero_id, db)
+        raise ProduccionError("Ese tablero no tiene columnas")
+    nueva = await crear_tarjeta(org_id, tablero_id, cols[0]["id"], titulo, autor, db)
+    datos: dict = {}
+    if asignados:
+        datos["asignados"] = asignados
+    if vence:
+        datos["vence"] = vence
+    if datos:
+        nueva = await cambiar_tarjeta(org_id, nueva["id"], datos, autor, equipo, db)
+    return nueva
+
+
+def avisos_de_tareas(tarjetas: list[dict], user_id: int, hoy: date, dias: int = 14) -> list[dict]:
+    """Pura, con test: «Te han asignado una tarea» a quien se la asignó OTRO,
+    los últimos `dias` días, si no está hecha ni archivada."""
+    out = []
+    for t in tarjetas:
+        if t.get("hecha_at") or t.get("archivada"):
+            continue
+        yo = next((a for a in t.get("asignados") or [] if int(a.get("id") or 0) == user_id), None)
+        if not yo or not yo.get("at") or int(yo.get("por_id") or 0) == user_id:
+            continue
+        try:
+            cuando = date.fromisoformat(str(yo["at"])[:10])
+        except ValueError:
+            continue
+        if (hoy - cuando).days > dias:
+            continue
+        partes = [t.get("tablero") or ""]
+        if t.get("vence"):
+            partes.append(f"para el {t['vence'][8:10]}/{t['vence'][5:7]}")
+        if yo.get("por"):
+            partes.append(f"de {yo['por']}")
+        out.append(
+            {
+                "id": f"tarea-equipo:{t['id']}:{yo['at']}",
+                "kind": "tarea-equipo",
+                "title": f"Te han asignado una tarea: «{t['titulo']}»",
+                "excerpt": " · ".join(p for p in partes if p),
+                "url": f"/equipo?vista=tareas&tarea={t['id']}",
+                "date": yo["at"],
+            }
+        )
+    return out
+
+
+async def avisos(user_id: int, org_ids: list[int], db: AsyncSession) -> list[dict]:
+    out: list[dict] = []
+    hoy = datetime.now(timezone.utc).date()
+    for org_id in org_ids:
+        tableros = {t.id: t for t in await _todas(db, ProdTablero, ProdTablero.org_id == org_id) if not t.archivado}
+        filas = await _todas(db, ProdTarjeta, ProdTarjeta.org_id == org_id, ProdTarjeta.archivada == False)  # noqa: E712
+        lista = []
+        for x in filas:
+            if x.tablero_id not in tableros or x.hecha_at:
+                continue
+            d = tarjeta_resumen(x)
+            if not es_mia(d, user_id):
+                continue
+            d["tablero"] = tableros[x.tablero_id].titulo
+            lista.append(d)
+        out.extend(avisos_de_tareas(lista, user_id, hoy))
+    return out

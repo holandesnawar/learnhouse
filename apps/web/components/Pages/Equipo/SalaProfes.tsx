@@ -16,6 +16,8 @@
  *   alumnos; arriba, lo que hay que revisar.
  * - **Clases dadas** (antes «Archivo»): todas las clases dadas, mes a mes,
  *   con quién la dio; cada una abre su ficha (12/11/2026).
+ * - **Tareas** (03/12/2026, `TareasEquipo`): las tarjetas de los Tableros de
+ *   cada uno en Por hacer · En marcha · Hecho (vídeos de YouTube, encargos…).
  * - **Manual**: los SOP (no al monitor).
  *
  * El monitor (grupo «Monitores», `services/equipo/monitores.py`) solo tiene el
@@ -41,9 +43,10 @@ import CalendarioEquipo from './CalendarioEquipo'
 import ArchivoClases from './ArchivoClases'
 import PresentacionesEquipo from './PresentacionesEquipo'
 import ManualEquipo from './ManualEquipo'
+import TareasEquipo, { TareasEnInicio } from './TareasEquipo'
 import { POPPINS } from './estilo'
 
-type Vista = 'clases' | 'calendario' | 'presentaciones' | 'archivo' | 'manual' | 'alumnos'
+type Vista = 'clases' | 'tareas' | 'calendario' | 'presentaciones' | 'archivo' | 'manual' | 'alumnos'
 
 export default function SalaProfes() {
   const org = useOrg() as any
@@ -63,6 +66,8 @@ export default function SalaProfes() {
   const [error, setError] = useState('')
   // `?doc=` lo pone el aviso de la campana («Te han asignado un proceso»).
   const [docAbrir, setDocAbrir] = useState<number | null>(() => Number(params?.get('doc')) || null)
+  // `?tarea=` lo pone el aviso «Te han asignado una tarea».
+  const tareaAbrir = Number(params?.get('tarea')) || null
   const { clases, semanas, hoy, recargar } = useClasesEquipo(org, token)
 
   const monitor = !!yo.monitor
@@ -70,6 +75,8 @@ export default function SalaProfes() {
   const nombres = Array.from(new Set(miembros.map((m) => (m.nombre || '').trim().split(/\s+/)[0]).filter(Boolean)))
   const vistas: { id: Vista; titulo: string }[] = [
     { id: 'clases', titulo: 'Inicio' },
+    // Las tareas que no son dar clase (03/12/2026): vídeos de YouTube, encargos…
+    { id: 'tareas', titulo: 'Tareas' },
     { id: 'calendario', titulo: 'Calendario' },
     // Qué presentación tiene cada clase y cuál abre la pizarra (22/11/2026). También el monitor.
     { id: 'presentaciones', titulo: 'Presentaciones' },
@@ -161,7 +168,11 @@ export default function SalaProfes() {
       {error ? <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700">{error}</p> : null}
 
       <div className="mt-6">
-        {vista === 'clases' ? (
+        {vista === 'tareas' ? (
+          <TareasEquipo key={tareaAbrir ?? 't'} orgId={org?.id} token={token} admin={yo.admin} abrir={tareaAbrir} />
+        ) : vista === 'clases' ? (
+          <>
+          <TareasEnInicio orgId={org?.id} token={token} ver={() => irA('tareas')} />
           <InicioSala
             clases={clases}
             semanas={cargado ? semanas : null}
@@ -175,6 +186,7 @@ export default function SalaProfes() {
             verCalendario={() => irA('calendario')}
             nombres={nombres}
           />
+          </>
         ) : vista === 'calendario' ? (
           <CalendarioEquipo
             clases={clases}

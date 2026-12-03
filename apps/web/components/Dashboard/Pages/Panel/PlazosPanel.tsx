@@ -147,8 +147,14 @@ function Correos({ plan, recordatorios }: { plan: PlanEnLista; recordatorios: bo
         lista.map((c, i) => (
           <span key={i} title={c.asunto}>
             {i ? ' · ' : ''}
-            <span className="tabular-nums">{diaCorreo(c.fecha)}</span> {c.que}
-            {c.ok ? '' : <span className="text-red-700"> (no salió)</span>}
+            <span className="tabular-nums">{diaCorreo(c.fecha)}</span> {c.que}{' '}
+            {c.entrega_texto ? (
+              <span className={c.entrega_mala ? 'text-red-700 font-semibold' : c.entrega ? 'text-[#15803D]' : 'text-[#8A93A3]'}>
+                ({c.entrega_texto.toLowerCase()})
+              </span>
+            ) : c.ok ? null : (
+              <span className="text-red-700"> (no salió)</span>
+            )}
           </span>
         ))
       ) : (
