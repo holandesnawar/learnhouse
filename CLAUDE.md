@@ -9514,3 +9514,23 @@ centro, a la cámara. Vídeo de 3 a 5 minutos: el grabador corta a los 10 y el
 tope sube a 400 MB. El mensaje de serie de las invitaciones pendientes se
 cambia solo al arrancar (`_DATOS_UNA_VEZ`). Lo escrito ya mandado se sigue
 viendo y aprobando en el panel.
+
+## Seguimiento de cada alumno: notas internas semana a semana (03/12/2026)
+Usuario: «una nueva pestaña, Seguimiento, donde salga cada alumno y ponga yo
+notas internas semana por semana… cómo los veo, qué necesitan y qué les
+preocupa; esto solo lo debe ver Miguel el monitor para enfocarse en ellos».
+- **Panel → Alumnos → Seguimiento** (`?tab=notas`; la de antes sigue como
+  «Semana a semana», `?tab=seguimiento`): cada alumno (los de Progreso, sin
+  pruebas ni Testers) con su nota de la semana elegida (‹ ›, de serie esta),
+  estado (Va bien / Regular / Necesita atención), «Cómo lo veo», «Qué
+  necesita», «Qué le preocupa» y «Semanas anteriores». Filtros: buscar,
+  necesitan atención, sin nota, grupo. Los de «Necesita atención» van arriba.
+- **Escriben los administradores; leen ellos y los MONITORES** (rol profe +
+  grupo «Monitores», `monitores.es_monitor`), en la sala de profesores →
+  pestaña «Alumnos». Ningún otro profe, ni closers, ni alumnos (403).
+- Tabla nueva `seguimiento_alumno` (una fila por alumno y lunes, hora NL);
+  todo vacío borra la nota. `services/equipo/seguimiento_alumnos.py`, rutas
+  `GET /equipo/org/{id}/seguimiento` y
+  `PUT /equipo/org/{id}/seguimiento/{user_id}/{semana}` (routers/equipo.py),
+  pantalla `components/Pages/Equipo/SeguimientoAlumnos.tsx` (la misma en los
+  dos sitios). Test `test_seguimiento_alumnos.py`.

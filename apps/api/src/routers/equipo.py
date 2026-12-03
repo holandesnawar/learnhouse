@@ -19,6 +19,7 @@ from src.db.users import AnonymousUser, PublicUser
 from src.routers.salas import _roles
 from src.security.auth import get_current_user
 from src.services.equipo import equipo as E
+from src.services.equipo import seguimiento_alumnos as _seguimiento  # noqa: F401  (registra la tabla seguimiento_alumno)
 
 router = APIRouter()
 
@@ -131,6 +132,61 @@ async def api_tema_semana(
         return await TS.guardar(org_id, datos.semana, datos.tema, datos.nota, E.nombre_de(current_user), db_session)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+
+
+class SeguimientoIn(BaseModel):
+    estado: Optional[str] = ""
+    como_va: Optional[str] = ""
+    necesita: Optional[str] = ""
+    preocupa: Optional[str] = ""
+
+
+async def _ve_seguimiento(current_user, org_id: int, db_session: AsyncSession) -> bool:
+    """Las notas de seguimiento de los alumnos (03/12/2026): las leen los
+    administradores y los monitores; nadie más (403). Devuelve si es
+    administrador (el único que escribe)."""
+    admin = await _equipo(current_user, org_id, db_session)
+    if admin:
+        return True
+    from src.services.equipo.monitores import es_monitor
+
+    if not await es_monitor(current_user.id, org_id, db_session):
+        raise HTTPException(status_code=403, detail="El seguimiento de los alumnos solo lo ven los administradores y el monitor")
+    return False
+
+
+@router.get("/org/{org_id}/seguimiento", summary="Notas internas de cada alumno, semana a semana (administradores y monitor).")
+async def api_seguimiento(
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    admin = await _ve_seguimiento(current_user, org_id, db_session)
+    from src.services.equipo import seguimiento_alumnos as SA
+
+    datos = await SA.para_ver(org_id, db_session)
+    datos["puede_escribir"] = admin
+    return datos
+
+
+@router.put("/org/{org_id}/seguimiento/{user_id}/{semana}", summary="Poner o quitar la nota de un alumno esa semana (administradores).")
+async def api_guardar_seguimiento(
+    org_id: int,
+    user_id: int,
+    semana: str,
+    datos: SeguimientoIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    if not await _ve_seguimiento(current_user, org_id, db_session):
+        raise HTTPException(status_code=403, detail="Las notas de seguimiento las escriben los administradores")
+    from src.services.equipo import seguimiento_alumnos as SA
+
+    try:
+        nota = await SA.guardar(org_id, user_id, semana, datos.model_dump(), E.nombre_de(current_user), current_user.id, db_session)
+    except SA.SeguimientoError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje)
+    return {"nota": nota}
 
 
 @router.post("/org/{org_id}/tareas", summary="Nueva tarea del equipo.")

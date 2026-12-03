@@ -142,3 +142,43 @@ export interface ProcesosDatos {
 export const getProcesos = (orgId: number, token: string) => pedir<ProcesosDatos>(`${base()}/org/${orgId}/procesos`, token)
 export const marcarLeido = (orgId: number, id: number, leido: boolean, token: string) =>
   pedir<DocManual>(`${base()}/org/${orgId}/procesos/${id}/leido`, token, leido ? 'POST' : 'DELETE', leido ? {} : undefined)
+
+/* Seguimiento de cada alumno, semana a semana (03/12/2026). Lo escriben los
+ * administradores y lo leen ellos y el monitor. Servidor:
+ * apps/api/src/services/equipo/seguimiento_alumnos.py. */
+export type EstadoSeguimiento = '' | 'bien' | 'regular' | 'atencion'
+export type NotaSeguimiento = {
+  id: number
+  user_id: number
+  semana: string
+  estado: EstadoSeguimiento
+  como_va: string
+  necesita: string
+  preocupa: string
+  por: string
+  cambiado_at: string
+}
+export type AlumnoSeguimiento = {
+  user_id: number
+  nombre: string
+  avatar: string
+  grupos: string[]
+  entro: string
+  ultima_vez: string
+}
+export type DatosSeguimiento = {
+  alumnos: AlumnoSeguimiento[]
+  notas: Record<string, NotaSeguimiento[]>
+  esta_semana: string
+  hoy: string
+  puede_escribir: boolean
+}
+export const getSeguimientoAlumnos = (orgId: number, token: string) =>
+  pedir<DatosSeguimiento>(`${base()}/org/${orgId}/seguimiento`, token)
+export const guardarNotaSeguimiento = (
+  orgId: number,
+  userId: number,
+  semana: string,
+  datos: Pick<NotaSeguimiento, 'estado' | 'como_va' | 'necesita' | 'preocupa'>,
+  token: string
+) => pedir<{ nota: NotaSeguimiento | null }>(`${base()}/org/${orgId}/seguimiento/${userId}/${semana}`, token, 'PUT', datos)
