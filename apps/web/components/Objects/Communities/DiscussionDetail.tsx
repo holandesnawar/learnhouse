@@ -1,5 +1,6 @@
 'use client'
 import NivelEnFoto from '@components/Pages/Puntos/NivelEnFoto'
+import BotonGuardar from './BotonGuardar'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
@@ -224,6 +225,14 @@ export function DiscussionDetail({
               <span>{discussion.title}</span>
             </h1>
           </div>
+
+          {/* Guardar (04/12/2026, en pruebas): sale en Guardado, arriba. */}
+          <BotonGuardar
+            refId={discussion.discussion_uuid}
+            titulo={discussion.title}
+            url={`/community/${communityUuid.replace('community_', '')}/discussion/${discussion.discussion_uuid.replace('discussion_', '')}`}
+            conTexto
+          />
 
           {puedeTocar && (
             <DropdownMenu>

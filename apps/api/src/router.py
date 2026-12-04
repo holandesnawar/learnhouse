@@ -7,7 +7,7 @@ from src.routers import health
 from src.routers import instance
 from src.routers import plans
 from src.routers import usergroups
-from src.routers import dev, trail, users, auth, orgs, roles, search, superadmin, exercise_attempts, student_progress, payments, notifications, community_engagement, messages, stats, consultas, automations, backup, contactos, recursos, webs, panel, vision, salas, tareas, ebook, correos, equipo, estudio, reto, pizarra, resenas, grabaciones, estado, lecturas, produccion, fallos, asistente_ventas, avisos_movil, puntos
+from src.routers import dev, trail, users, auth, orgs, roles, search, superadmin, exercise_attempts, student_progress, payments, notifications, community_engagement, messages, stats, consultas, automations, backup, contactos, recursos, webs, panel, vision, salas, tareas, ebook, correos, equipo, estudio, reto, pizarra, resenas, grabaciones, estado, lecturas, produccion, fallos, asistente_ventas, avisos_movil, puntos, novedades
 from src.routers import notifications as notifications_router_module
 from src.routers import stream
 from src.routers import api_tokens
@@ -448,6 +448,15 @@ v1_router.include_router(
     puntos.router,
     prefix="/puntos",
     tags=["puntos"],
+)
+
+# Lo nuevo al estilo Circle (04/12/2026, en pruebas: administradores y las
+# cuentas de «Lo prueban»): Novedades, Guardado y el perfil. Ver
+# `src/services/novedades/novedades.py`.
+v1_router.include_router(
+    novedades.router,
+    prefix="/novedades",
+    tags=["novedades"],
 )
 
 # Asistente de ventas (26/11/2026): solo lectura de Matrículas y las fichas,

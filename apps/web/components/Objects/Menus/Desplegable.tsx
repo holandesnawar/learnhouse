@@ -1,0 +1,195 @@
+'use client'
+/**
+ * El panel que se abre bajo un icono de la barra de arriba (04/12/2026, estilo
+ * Circle): mensajes, notificaciones y guardado. Se cuelga del <body> y se
+ * coloca a mano (como la campana de siempre): dentro de la barra, que tiene
+ * su propio apilado, quedaba por detrás de las tarjetas.
+ *
+ * `alPasar`: en el ordenador se abre también al pasar el ratón por encima del
+ * icono y se cierra al salir del icono y del panel.
+ */
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+export function useDesplegable({ ancho = 380, alPasar = false }: { ancho?: number; alPasar?: boolean } = {}) {
+  const [abierto, setAbierto] = useState(false)
+  const btnRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState<{ top: number; left: number; width: number; maxHeight: number } | null>(null)
+  const cierre = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const colocar = useCallback(() => {
+    const b = btnRef.current
+    if (!b) return
+    const r = b.getBoundingClientRect()
+    const m = 12
+    const width = Math.min(ancho, window.innerWidth - m * 2)
+    const left = Math.min(Math.max(m, r.right - width), window.innerWidth - width - m)
+    const alto = window.visualViewport?.height || window.innerHeight
+    setPos({ top: r.bottom + 8, left, width, maxHeight: Math.max(200, Math.min(560, alto - (r.bottom + 8) - 16)) })
+  }, [ancho])
+
+  const abrir = useCallback(() => {
+    if (cierre.current) clearTimeout(cierre.current)
+    colocar()
+    setAbierto(true)
+  }, [colocar])
+  const cerrar = useCallback(() => setAbierto(false), [])
+  const alternar = useCallback(() => (abierto ? cerrar() : abrir()), [abierto, abrir, cerrar])
+
+  useEffect(() => {
+    if (!abierto) return
+    const fuera = (e: PointerEvent) => {
+      const t = e.target as Node
+      if (btnRef.current?.contains(t) || panelRef.current?.contains(t)) return
+      setAbierto(false)
+    }
+    const mover = (e?: Event) => {
+      if (e && panelRef.current && e.target instanceof Node && panelRef.current.contains(e.target)) return
+      colocar()
+    }
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && setAbierto(false)
+    document.addEventListener('pointerdown', fuera)
+    document.addEventListener('keydown', tecla)
+    window.addEventListener('resize', mover)
+    window.addEventListener('scroll', mover, true)
+    return () => {
+      document.removeEventListener('pointerdown', fuera)
+      document.removeEventListener('keydown', tecla)
+      window.removeEventListener('resize', mover)
+      window.removeEventListener('scroll', mover, true)
+    }
+  }, [abierto, colocar])
+
+  // Al pasar el ratón (solo con ratón de verdad, no en el móvil).
+  const conRaton = () => typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
+  const entrar = () => {
+    if (!alPasar || !conRaton()) return
+    if (cierre.current) clearTimeout(cierre.current)
+    if (!abierto) abrir()
+  }
+  const salir = () => {
+    if (!alPasar || !conRaton()) return
+    if (cierre.current) clearTimeout(cierre.current)
+    cierre.current = setTimeout(() => setAbierto(false), 280)
+  }
+
+  return { abierto, abrir, cerrar, alternar, btnRef, panelRef, pos, entrar, salir }
+}
+
+export function PanelDesplegable({
+  d,
+  titulo,
+  accion,
+  children,
+  pie,
+}: {
+  d: ReturnType<typeof useDesplegable>
+  titulo: string
+  accion?: React.ReactNode
+  children: React.ReactNode
+  pie?: React.ReactNode
+}) {
+  if (!d.abierto || !d.pos || typeof document === 'undefined') return null
+  return createPortal(
+    <div
+      ref={d.panelRef}
+      onMouseEnter={d.entrar}
+      onMouseLeave={d.salir}
+      className="fixed flex flex-col bg-white rounded-2xl border border-[#E6E9F0] shadow-[0_16px_48px_rgba(16,24,40,0.14)] overflow-hidden"
+      style={{ top: d.pos.top, left: d.pos.left, width: d.pos.width, maxHeight: d.pos.maxHeight, zIndex: 'var(--z-modal-content, 220)' as any }}
+    >
+      <div className="flex items-center justify-between px-5 pt-4 pb-1">
+        <p className="text-[16px] font-semibold text-[#0B1020]">{titulo}</p>
+        {accion}
+      </div>
+      <div className="flex-1 min-h-0 flex flex-col">{children}</div>
+      {pie ? <div className="border-t border-[#EEF0F4] px-5 py-3">{pie}</div> : null}
+    </div>,
+    document.body
+  )
+}
+
+/** Las pestañas del panel (como las de Circle: texto con raya debajo). */
+export function Pestanas<T extends string>({
+  valor,
+  opciones,
+  onCambio,
+}: {
+  valor: T
+  opciones: { id: T; texto: string; cifra?: number }[]
+  onCambio: (v: T) => void
+}) {
+  return (
+    <div className="flex items-center gap-5 px-5 border-b border-[#EEF0F4] overflow-x-auto sin-barra">
+      {opciones.map((o) => {
+        const on = o.id === valor
+        return (
+          <button
+            key={o.id}
+            type="button"
+            onClick={() => onCambio(o.id)}
+            className={`relative shrink-0 py-2.5 text-[13.5px] transition-colors ${on ? 'font-semibold text-[#0B1020]' : 'text-[#6B7280] hover:text-[#0B1020]'}`}
+          >
+            {o.texto}
+            {o.cifra ? <span className="ml-1.5 inline-flex min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-[#0b2da0] text-white text-[10.5px] font-semibold">{o.cifra > 9 ? '9+' : o.cifra}</span> : null}
+            {on ? <span className="absolute left-0 right-0 -bottom-px h-[2px] rounded-full bg-[#0B1020]" /> : null}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+export function Vacio({ titulo, texto }: { titulo: string; texto: string }) {
+  return (
+    <div className="px-6 py-12 text-center">
+      <p className="text-[15px] font-semibold text-[#0B1020]">{titulo}</p>
+      <p className="mt-1 text-[13.5px] text-[#6B7280] leading-relaxed">{texto}</p>
+    </div>
+  )
+}
+
+/** El botón del icono de la barra de arriba (mismo aspecto en los tres). */
+export function BotonIcono({
+  d,
+  etiqueta,
+  claro,
+  cifra,
+  children,
+}: {
+  d: ReturnType<typeof useDesplegable>
+  etiqueta: string
+  claro?: boolean
+  cifra?: number
+  children: React.ReactNode
+}) {
+  return (
+    <button
+      ref={d.btnRef}
+      type="button"
+      onClick={d.alternar}
+      onMouseEnter={d.entrar}
+      onMouseLeave={d.salir}
+      aria-label={etiqueta}
+      title={etiqueta}
+      aria-expanded={d.abierto}
+      className={`relative p-1.5 rounded-lg transition-colors inline-flex ${
+        claro
+          ? d.abierto
+            ? 'text-[#0B1033] bg-[#EEF2FA]'
+            : 'text-[#3B4262] hover:text-[#0B1033] hover:bg-[#F2F5FB]'
+          : d.abierto
+            ? 'text-white bg-white/15'
+            : 'text-white/90 hover:text-white hover:bg-white/10'
+      }`}
+    >
+      {children}
+      {cifra && cifra > 0 ? (
+        <span className={`absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 ring-2 ${claro ? 'ring-white' : 'ring-[#0b2da0]'} text-white text-[10px] font-bold flex items-center justify-center`}>
+          {cifra > 9 ? '9+' : cifra}
+        </span>
+      ) : null}
+    </button>
+  )
+}

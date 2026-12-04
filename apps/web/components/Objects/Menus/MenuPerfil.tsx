@@ -14,8 +14,9 @@ import UserAvatar from '@components/Objects/UserAvatar'
 import { signOut } from '@components/Contexts/AuthContext'
 import { nombreVerComo, volverDeVerComo } from '@components/Objects/VerComo/VerComo'
 import { getUriWithOrg } from '@services/config/config'
-import { UserCircle, GearSix, LockKey, ChatCircleDots, SquaresFour, SignOut, CaretDown, Signpost as SignpostIcon } from '@phosphor-icons/react'
+import { UserCircle, GearSix, LockKey, ChatCircleDots, SquaresFour, SignOut, CaretDown, Signpost as SignpostIcon, PencilSimple, Sparkle } from '@phosphor-icons/react'
 import { abrirVisita } from '@components/Objects/VisitaGuiada/VisitaGuiada'
+import { useLoNuevo } from '@services/novedades/novedades'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,6 +38,9 @@ export default function MenuPerfil({ claro = false }: { claro?: boolean }) {
   const session = useLHSession() as any
   const org = useOrg() as any
   const estado = useAdminStatus() as any
+  // Lo nuevo (04/12/2026, en pruebas): «Mi perfil» abre la página del perfil
+  // con la actividad, y los datos de la cuenta pasan a «Editar mi perfil».
+  const loNuevo = useLoNuevo()
   if (session?.status !== 'authenticated') return null
   const u = session?.data?.user || {}
   const nombre = [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || ''
@@ -67,10 +71,24 @@ export default function MenuPerfil({ claro = false }: { claro?: boolean }) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href={ruta('/account/profile')} className={item}>
+          <Link href={ruta(loNuevo ? '/perfil' : '/account/profile')} className={item}>
             <UserCircle size={18} /> Mi perfil
           </Link>
         </DropdownMenuItem>
+        {loNuevo ? (
+          <DropdownMenuItem asChild>
+            <Link href={ruta('/account/profile')} className={item}>
+              <PencilSimple size={18} /> Editar mi perfil
+            </Link>
+          </DropdownMenuItem>
+        ) : null}
+        {loNuevo ? (
+          <DropdownMenuItem asChild>
+            <Link href={ruta('/novedades')} className={item}>
+              <Sparkle size={18} /> Novedades
+            </Link>
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem asChild>
           <Link href={ruta('/account/general')} className={item}>
             <GearSix size={18} /> Ajustes de la cuenta

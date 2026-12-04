@@ -32,6 +32,9 @@ import {
   TextUnderline,
 } from '@phosphor-icons/react'
 import { getLinkExtension } from '@components/Objects/Editor/EditorConf'
+import MediaNode from './MediaNode'
+import { videoIncrustado } from '@services/lecturas/lecturas'
+import { Image as IconoImagen, VideoCamera } from '@phosphor-icons/react'
 
 export function contenidoInicial(texto: string): any {
   const t = (texto || '').trim()
@@ -64,7 +67,23 @@ function Boton({ activo, onClick, titulo, children, deshabilitado }: { activo?: 
   )
 }
 
-function Barra({ editor }: { editor: Editor }) {
+function Barra({ editor, subirImagen }: { editor: Editor; subirImagen?: (f: File) => Promise<string | null> }) {
+  const fileRef = useRef<HTMLInputElement>(null)
+  const video = () => {
+    const url = window.prompt('Pega el enlace del vídeo (YouTube, Bunny o Vimeo)', 'https://')
+    if (!url || !url.trim() || url.trim() === 'https://') return
+    const src = videoIncrustado(url.trim())
+    if (!src) {
+      window.alert('Ese enlace no es de YouTube, Bunny ni Vimeo.')
+      return
+    }
+    editor.chain().focus().insertarMedia({ tipo: 'video', src }).run()
+  }
+  const imagen = async (f: File | undefined) => {
+    if (!f || !subirImagen) return
+    const src = await subirImagen(f)
+    if (src) editor.chain().focus().insertarMedia({ tipo: 'imagen', src }).run()
+  }
   const enlace = () => {
     const antes = editor.getAttributes('link').href as string | undefined
     const url = window.prompt('Dirección del enlace (déjala vacía para quitarlo)', antes || 'https://')
@@ -123,6 +142,27 @@ function Barra({ editor }: { editor: Editor }) {
       <Boton titulo="Enlace" activo={editor.isActive('link')} onClick={enlace}>
         <LinkSimple size={17} />
       </Boton>
+      {subirImagen ? (
+        <>
+          <span className="w-px h-5 bg-[#E2E7F0] mx-1 shrink-0" />
+          <Boton titulo="Foto" onClick={() => fileRef.current?.click()}>
+            <IconoImagen size={17} />
+          </Boton>
+          <Boton titulo="Vídeo (YouTube, Bunny o Vimeo)" onClick={video}>
+            <VideoCamera size={17} />
+          </Boton>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              imagen(e.target.files?.[0])
+              e.target.value = ''
+            }}
+          />
+        </>
+      ) : null}
     </div>
   )
 }
@@ -134,6 +174,7 @@ export default function EditorDescripcion({
   soloLeer,
   placeholder,
   clase,
+  subirImagen,
 }: {
   /** Cambia al abrir otra tarjeta: el editor empieza de nuevo. */
   id: number | string
@@ -144,6 +185,8 @@ export default function EditorDescripcion({
   placeholder?: string
   /** Clases del texto (de serie, las de la descripción de una tarjeta). */
   clase?: string
+  /** Novedades (04/12/2026): con esto la barra deja meter fotos y vídeos. */
+  subirImagen?: (f: File) => Promise<string | null>
 }) {
   const cambio = useRef(onCambio)
   cambio.current = onCambio
@@ -158,6 +201,7 @@ export default function EditorDescripcion({
         TableRow,
         TableHeader,
         TableCell,
+        MediaNode,
         Placeholder.configure({ placeholder: placeholder || 'Escribe aquí: de qué va, los objetivos, dónde están los entregables…' }),
       ],
       content: contenidoInicial(inicial),
@@ -173,7 +217,7 @@ export default function EditorDescripcion({
   if (!editor) return <div className={`${soloLeer ? 'min-h-[80px]' : 'min-h-[220px]'} rounded-lg bg-[#F6F8FC] animate-pulse`} />
   return (
     <div>
-      {!soloLeer ? <Barra editor={editor} /> : null}
+      {!soloLeer ? <Barra editor={editor} subirImagen={subirImagen} /> : null}
       <EditorContent editor={editor} />
     </div>
   )

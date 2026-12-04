@@ -9748,3 +9748,57 @@ skill dutch-content-checker.
   selector de ejercicios (Módulo «Hobby's & vrije tijd» → lección → parte). Sin
   eso, el contenido existe pero el alumno no lo ve. Y la insignia del módulo
   dice «Bloqueado» hasta que el capítulo tenga 10 clases o más.
+
+## Lo nuevo al estilo Circle: barra de arriba, perfil, Novedades y Guardado (04/12/2026, EN PRUEBAS)
+Usuario, con capturas de Circle (ICO): «ver conversaciones desde arriba sin
+entrar a Mensajes; una página de mi perfil con mi actividad, mis posts y mis
+puntos; la clasificación en la barra de arriba (“Mis logros” no es buen
+nombre); una sección de Novedades en el Inicio que yo escribo como un post,
+con fotos y vídeo, y que salga en las notificaciones; las notificaciones por
+pestañas (actividad, menciones, mensajes, novedades); y Guardado, con los
+posts guardados y una sección de notas… implementa todo en mi cuenta por ahora
+de admin y Rida Nawar». Servidor: `services/novedades/novedades.py` (cabecera:
+leerla), rutas `/api/v1/novedades/…`, tablas nuevas `novedad`,
+`novedad_leida` y `guardado`. Test `test_novedades.py`.
+- **Quién lo ve**: los administradores (roles 1 y 2, superadmin) y las
+  cuentas de org_config `estilo_nuevo.pruebas`, que se eligen en
+  `/novedades` → «Quién ve lo nuevo ahora» (solo administradores). En el
+  navegador, `useLoNuevo()` (`services/novedades/novedades.ts`). A los demás
+  la escuela les sale EXACTAMENTE como antes. ⚠️ No es la lista de los puntos
+  («Lo ven en pruebas»): son dos listas distintas.
+- **Barra de arriba**: el sobre abre un desplegable con las conversaciones
+  (al tocar o al pasar el ratón; «Todos / Sin leer»; cada una abre
+  `/mensajes?hilo=<id>`); un **marcador de Guardado** con Publicaciones,
+  Novedades y Notas (las lecciones con algo subrayado; abre
+  `/mis-notas#nota-<clase>`, que baja a esa lección y la marca); la campana
+  con pestañas **Actividad · Menciones · Mensajes · Novedades**
+  (`pestanaDe` en `NotificationsBell.tsx`; Novedades lista siempre las
+  últimas, con punto en las no leídas); y el enlace **«Clasificación»**
+  (`/logros`, que para ellos se titula así y deja de salir en la barra
+  lateral). Piezas comunes en `components/Objects/Menus/Desplegable.tsx`.
+- **Mi perfil** (`/perfil`, `Pages/Perfil/PerfilPage.tsx`): portada azul,
+  foto con la insignia del nivel, «Última vez…», «En la escuela desde…»,
+  cifras (publicaciones, comentarios, clases terminadas, días seguidos) y
+  pestañas Actividad (publicaciones, comentarios y puntos, por fecha) ·
+  Publicaciones · Comentarios; al lado, «Tu nivel» de la clasificación. Solo
+  el propio perfil, de momento. El menú de la foto: «Mi perfil» va aquí y los
+  datos de la cuenta pasan a «Editar mi perfil»; también «Novedades».
+- **Novedades** (`/novedades`, `/novedades/<id>`, `/novedades/nueva`): el
+  administrador las escribe como un post: portada opcional, título, una línea
+  de resumen y el texto con el editor de la escuela, que ahora mete **fotos**
+  (subidas por el almacén de adjuntos, se sirven por /content como el logo) y
+  **vídeos de YouTube, Bunny o Vimeo** (`MediaNode.ts`; la prop `subirImagen`
+  de `EditorDescripcion` enciende los dos botones). Borrador → Publicar; nacen
+  «en pruebas» y con «Para toda la escuela» (con «¿seguro?») las ve todo el
+  mundo. Abrir una la da por leída. Salen en el Inicio del alumno (tarjeta
+  «Novedades» en la columna derecha, `NovedadesEnInicio`), en una línea arriba
+  de la sala de profes si hay alguna sin leer, y en la campana («Novedad: …»,
+  kind `novedad`, 21 días, hasta leerla). Solo campana: no manda correo ni
+  aviso al móvil.
+- **Guardar** en cada publicación de un tablón y en la página de la
+  publicación (`Objects/Communities/BotonGuardar.tsx`) y en cada novedad.
+- **Sin hacer, a decidir**: la barra lateral (Formación con dentro las clases
+  en directo y un nombre para las lecciones grabadas: el usuario pidió
+  pensarlo antes), rediseñar las páginas de las clases en directo (las que
+  menos le gustan; la que más, la clasificación), el perfil de OTRAS personas
+  (al tocar un nombre en la comunidad), guardar comentarios y lecciones.
