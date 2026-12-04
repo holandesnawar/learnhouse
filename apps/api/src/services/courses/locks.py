@@ -185,6 +185,19 @@ async def drip_locks_detalle(
     locked: dict[str, dict] = {}
     acting_user_id = resolve_acting_user_id(current_user)
 
+    # Los MONITORES ven la formación entera, sin candados (04/12/2026,
+    # usuario: "dale acceso al monitor a todo el curso abierto de lecciones
+    # grabadas"). Solo verla: escribir sigue siendo solo en su Spreekclub.
+    # Aquí, y no en cada sitio que pregunta, para que la lista de módulos, la
+    # clase y el recorrido digan lo mismo. Si falla, el goteo de siempre.
+    try:
+        from src.services.equipo.monitores import es_monitor
+
+        if await es_monitor(acting_user_id, org_id, db_session):
+            return {}
+    except Exception:  # noqa: BLE001
+        logger.exception("No se pudo mirar si es monitor (org %s)", org_id)
+
     # 1. Apertura por avance. `estado_avance` devuelve None si a este alumno
     # no le toca (o si algo falla al leer: entonces, goteo de siempre).
     from src.services.courses.avance_modulos import estado_avance, para_el_navegador

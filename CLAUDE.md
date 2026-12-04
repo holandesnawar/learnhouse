@@ -6427,6 +6427,11 @@ la rama `diseno`, NO en `dev`**: los alumnos no lo ven hasta que se mezcle.
     /discussions/juntar` {arriba, abajo, titulo}: se queda la de arriba; la de
     abajo se borra (sus «me gusta» se pierden). No se deshace. Test
     `test_juntar_dos_elegidas`.
+  - **(04/12/2026) El monitor ve la formación ENTERA, sin candados** (usuario:
+    "dale acceso al monitor a todo el curso abierto de lecciones grabadas"):
+    `drip_locks_detalle` (locks.py) no le cierra ningún módulo si
+    `es_monitor`. Solo verla: escribir sigue siendo solo en su Spreekclub. A
+    los demás profes les sigue mandando «Qué ven los profes» (`ven_todo`).
   - **(10/11) El grupo «Monitores» da el rol de profe** al meter a alguien
     desde el panel (`sync_roles_for_group` en `orgs/groups.py`, como
     «Profes»): antes solo lo daba la invitación y el monitor seguía de alumno,
