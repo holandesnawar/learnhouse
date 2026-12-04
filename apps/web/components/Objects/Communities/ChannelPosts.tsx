@@ -485,7 +485,7 @@ export default function ChannelPosts({
                   />
                   <Link
                     href={href}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[12.5px] font-medium text-[#5A6480] hover:text-[#0b2da0] hover:bg-[#F0F5FF] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[12.5px] font-medium text-[#5A6480] hover:text-[#0b2da0] transition-colors"
                   >
                     <MessageSquare size={14} />
                     {(counts[d.discussion_uuid] ?? 0) + (respuestasDe[d.discussion_uuid] || 0)}{' '}
@@ -736,7 +736,7 @@ function PostComposer({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => elegirMencion(name)}
-                  className="w-full text-left px-3 py-2 text-sm hover:bg-[#F0F5FF] flex items-center gap-2"
+                  className="w-full text-left px-3 py-2 text-sm flex items-center gap-2"
                 >
                   <AtSign size={13} className="text-[#0b2da0] shrink-0" />
                   <span className={name === 'all' ? 'font-bold text-[#0b2da0]' : ''}>

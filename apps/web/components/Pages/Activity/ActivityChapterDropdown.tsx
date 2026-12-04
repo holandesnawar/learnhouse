@@ -147,7 +147,7 @@ export default function ActivityChapterDropdown(props: ActivityChapterDropdownPr
                         onClick={() => setIsOpen(false)}
                       >
                         <div 
-                          className={`group hover:bg-neutral-50 transition-colors px-3 py-2 ${
+                          className={`group transition-colors px-3 py-2 ${
                             isCurrent ? 'bg-neutral-50 border-l-2 border-neutral-300 pl-2.5 font-medium' : ''
                           }`}
                         >

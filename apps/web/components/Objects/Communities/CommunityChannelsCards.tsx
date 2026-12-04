@@ -50,7 +50,7 @@ export default function CommunityChannelsCards({ orgslug, title = 'Comunidad', s
   if (singleColumn)
     return (
       <div className="rounded-2xl border border-[#E6E8EE] bg-white">
-        <p className="px-4 pb-1 pt-4 text-[13px] font-semibold text-[#6B7280]">{title}</p>
+        <p className="px-4 pb-1.5 pt-4 text-[15px] font-semibold text-[#0B1033]" style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}>{title}</p>
         <ul className="pb-2">
           {channels.map((c) => {
             const { text } = splitChannelEmoji(c.name)

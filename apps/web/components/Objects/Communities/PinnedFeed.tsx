@@ -135,7 +135,7 @@ export default function PinnedFeed({
                 <button
                   type="button"
                   onClick={() => setLeyendoUuid(m.discussion_uuid)}
-                  className="w-full text-left px-4 py-3 hover:bg-[#F7FAFF] transition-colors"
+                  className="w-full text-left px-4 py-3 transition-colors"
                 >
                 <div className="flex items-center gap-2 mb-1.5">
                   <UserAvatar

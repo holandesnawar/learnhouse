@@ -175,7 +175,7 @@ function QuienLoVe() {
                     setQ('')
                     setResultados([])
                   }}
-                  className="w-full rounded-lg px-3 py-2 text-left hover:bg-[#F7F8FB]"
+                  className="w-full rounded-lg px-3 py-2 text-left"
                 >
                   <span className="block text-[13.5px] font-medium text-[#0B1020]">{r.nombre}</span>
                   <span className="block text-[12px] text-[#6B7280]">{r.email}</span>

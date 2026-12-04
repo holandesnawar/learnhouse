@@ -51,7 +51,7 @@ export default function NovedadesEnInicio({ orgslug, franja = false }: { orgslug
       <ul className="mt-2 -mx-2">
         {pub.slice(0, 3).map((n) => (
           <li key={n.id}>
-            <Link href={ruta(`/novedades/${n.id}`)} className="flex items-start gap-2.5 rounded-xl px-2 py-2 hover:bg-[#F7F8FB]">
+            <Link href={ruta(`/novedades/${n.id}`)} className="flex items-start gap-2.5 rounded-xl px-2 py-2">
               <span className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${n.leida ? 'bg-transparent' : 'bg-[#0b2da0]'}`} />
               <span className="min-w-0 flex-1">
                 <span className={`block text-[13.5px] leading-snug line-clamp-2 ${n.leida ? 'text-[#2B3040]' : 'font-semibold text-[#0B1020]'}`}>{n.titulo}</span>

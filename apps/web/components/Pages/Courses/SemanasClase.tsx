@@ -127,7 +127,7 @@ function Fila({
     </div>
   )
   return href ? (
-    <Link href={href} prefetch={false} className="block hover:bg-[#F8FAFF] transition-colors">
+    <Link href={href} prefetch={false} className="block transition-colors">
       {dentro}
     </Link>
   ) : (
@@ -145,7 +145,7 @@ const Hecho = ({ texto = 'Hecho' }: { texto?: string }) => (
 function FilaVersionClase({ href, detalle }: { href: string; detalle: string }) {
   const t = usePalabra()
   return (
-    <Link href={href} prefetch={false} className="block w-full text-left transition-colors hover:bg-[#F8FAFF]">
+    <Link href={href} prefetch={false} className="block w-full text-left transition-colors">
       <div className="flex items-center gap-3 px-4 py-3">
         <Icono tipo="presentacion" />
         <div className="min-w-0 flex-1">
@@ -403,7 +403,6 @@ function CabeceraAdmin({
 }
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
-const MESES_LARGOS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
 
 /** El día, en texto: «2 nov». Sin ficha de calendario (10/11/2026: "menos
  * cosas que hagan verlo IA"). */
@@ -442,10 +441,10 @@ function queTuvo(s: Semana): string {
 /** Una grabación de antes sin semana, con la misma forma que una semana. */
 function FilaArchivo({ c, href }: { c: ClaseArchivo; href: string }) {
   return (
-    <Link href={href} prefetch={false} className="flex items-center gap-3.5 px-4 py-3 hover:bg-[#F8FAFF] transition-colors">
+    <Link href={href} prefetch={false} className="group flex items-center gap-3.5 px-4 py-3 transition-colors">
       <ChipFecha fecha={c.fecha} />
       <div className="min-w-0 flex-1">
-        <p className="text-[14.5px] font-semibold text-gray-900 truncate">{c.tema || c.nombre}</p>
+        <p className="text-[14.5px] font-semibold text-gray-900 truncate transition-colors group-hover:text-[#0b2da0]">{c.tema || c.nombre}</p>
         <p className="text-[12.5px] text-[#6B7280] truncate">{['Grabación', c.profe ? `con ${c.profe}` : ''].filter(Boolean).join(' · ')}</p>
       </div>
       {c.hecha ? (
@@ -595,7 +594,7 @@ export default function SemanasClase({
           type="button"
           key={`h-${semana.id}-${claveDe(g)}`}
           onClick={() => setViendo(g)}
-          className={`group w-full border-t border-[#EEF1F7] ${margen} py-3 flex items-center gap-3.5 text-left hover:bg-[#F7F9FD] transition-colors`}
+          className={`group w-full border-t border-[#EEF1F7] ${margen} py-3 flex items-center gap-3.5 text-left transition-colors`}
         >
           <span className="w-[22px] flex items-center justify-center shrink-0">
             <Users size={20} strokeWidth={1.7} className="text-[#0b2da0]" />
@@ -621,19 +620,18 @@ export default function SemanasClase({
       <section key={`b-${semana.id}`} className="mt-6 rounded-2xl border border-[#E4E8F2] bg-white overflow-hidden">
         <div className="px-5 sm:px-6 pt-5 pb-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
           <div className="min-w-0">
-            <p className="text-[12.5px] font-semibold text-[#0b2da0]">
-              <span className="uppercase tracking-[0.08em]">{titulo}</span>
-              <span className="text-[#8A91AD] font-medium"> · {diaCorto(semana.fecha)}</span>
-            </p>
-            <h2 className="mt-1.5 text-[21px] sm:text-[23px] font-bold text-[#0B1033] leading-tight" style={POPPINS}>
+            {/* Sin mayúsculas ni el día pegado con un punto (04/12/2026, "me
+                pican los ojos"): qué semana es, el tema y, debajo, el día. */}
+            <p className="text-[13px] font-semibold text-[#0b2da0]">{titulo}</p>
+            <h2 className="mt-1 text-[21px] sm:text-[23px] font-bold text-[#0B1033] leading-tight" style={POPPINS}>
               {semana.tema || t('Clase de la semana')}
             </h2>
+            {semana.fecha ? <p className="mt-1 text-[13.5px] text-[#6B7280] first-letter:uppercase">{diaCorto(semana.fecha)}</p> : null}
           </div>
           {/* La clase que aún no ha llegado: «¿Vienes?» en lugar de «0 de 4»
               (08/11: una sola página por clase, como «Esta semana»). */}
           {!equipo && (semana.fecha || '') >= hoy ? (
             <div className="shrink-0 flex items-center gap-3">
-              <span className="text-[13px] text-[#6B7393]">¿Vienes?</span>
               <Vienes semana={semana} courseUuid={courseUuid} segmento textos={['Asistiré', 'No puedo']} />
             </div>
           ) : pasos.some((p) => p.estado !== 'cerrado') ? (
@@ -686,11 +684,11 @@ export default function SemanasClase({
       <div key={s.id}>
         <button
           onClick={() => setAbiertas((a) => ({ ...a, [s.id]: !abierta }))}
-          className="w-full flex items-center gap-3.5 px-4 py-3 text-left hover:bg-[#F8FAFF] transition-colors"
+          className="group w-full flex items-center gap-3.5 px-4 py-3 text-left transition-colors"
         >
           <ChipFecha fecha={s.fecha} />
           <div className="min-w-0 flex-1">
-            <p className="text-[14.5px] font-semibold text-gray-900 truncate">{t(tituloDeClase(s.tema, s.fecha))}</p>
+            <p className="text-[14.5px] font-semibold text-gray-900 truncate transition-colors group-hover:text-[#0b2da0]">{t(tituloDeClase(s.tema, s.fecha))}</p>
             <p className="text-[12.5px] text-[#6B7280] truncate">
               {[queTuvo(s) || t('Clase'), deLaMismaSemana(hermanas?.clases, s.fecha, s.tema).length ? 'Grabación del otro grupo' : ''].filter(Boolean).join(' · ')}
             </p>
@@ -756,40 +754,27 @@ export default function SemanasClase({
     !equipo && sencilla
       ? [semanaActual, semanaProxima].find((sem): sem is Semana => !!sem && !seVe(sem) && !!sem.fecha && sem.fecha >= hoy) || null
       : null
-  const mesDe = (l: (typeof lineas)[number]) => {
-    const f = 'semana' in l ? l.semana.fecha : l.suelta.fecha
-    return (f || '').slice(0, 7)
-  }
   const anterioresBloque = lineas.length ? (
     <div id="sesiones-grabadas" className="scroll-mt-24">
-      <div className="flex items-baseline justify-between gap-3 mt-8 mb-2.5">
-        <h2 className="text-[18px] font-bold text-gray-900" style={POPPINS}>
+      {/* En su pestaña no hace falta el título; sin el número de clases ni
+          el mes encima (04/12/2026): el día de cada línea ya lo dice. */}
+      {vista === 'anteriores' ? (
+        <div className="mt-6" />
+      ) : (
+        <h2 className="mt-8 mb-2.5 text-[18px] font-bold text-gray-900" style={POPPINS}>
           {t('Clases anteriores')}
         </h2>
-        <span className="text-[12.5px] font-semibold text-[#6B7280]">
-          {lineas.length} {t(lineas.length === 1 ? 'clase' : 'clases')}
-        </span>
-      </div>
+      )}
       <div className="rounded-2xl border border-[#DDE6F5] bg-white overflow-hidden">
-        {visibles.map((l, i) => {
-          const mes = mesDe(l)
-          const cambia = i === 0 || mes !== mesDe(visibles[i - 1])
-          const [y, m] = mes.split('-').map(Number)
-          return (
-            <React.Fragment key={'semana' in l ? `s${l.semana.id}` : l.suelta.activity_uuid}>
-              {cambia ? (
-                <p className={`px-4 pt-4 pb-1 text-[13px] font-medium text-[#8A94A8] ${i ? 'border-t border-[#EEF2F9]' : ''}`}>
-                  {m ? `${MESES_LARGOS[m - 1]} ${y}` : 'Otras'}
-                </p>
-              ) : null}
-              {'semana' in l ? filaSemana(l.semana) : <FilaArchivo c={l.suelta} href={rutaClase(l.suelta)} />}
-            </React.Fragment>
-          )
-        })}
+        {visibles.map((l, i) => (
+          <div key={'semana' in l ? `s${l.semana.id}` : l.suelta.activity_uuid} className={i ? 'border-t border-[#EEF2F9]' : ''}>
+            {'semana' in l ? filaSemana(l.semana) : <FilaArchivo c={l.suelta} href={rutaClase(l.suelta)} />}
+          </div>
+        ))}
         {lineas.length > ANTERIORES_A_LA_VISTA ? (
           <button
             onClick={() => setTodas((v) => !v)}
-            className="w-full border-t border-[#EEF2F9] px-4 py-3 text-center text-[13px] font-semibold text-[#0b2da0] hover:bg-[#F8FAFF]"
+            className="w-full border-t border-[#EEF2F9] px-4 py-3 text-center text-[13px] font-semibold text-[#0b2da0]"
           >
             {todas ? 'Ver menos' : t(`Ver todas las clases (${lineas.length})`)}
           </button>
@@ -830,18 +815,15 @@ export default function SemanasClase({
       {proximaOculta ? (
         <section className="mt-6 rounded-2xl border border-[#E4E8F2] bg-white px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
           <div className="min-w-0">
-            <p className="text-[12.5px] font-semibold text-[#0b2da0]">
-              <span className="uppercase tracking-[0.08em]">{t('Próxima clase')}</span>
-              <span className="text-[#8A91AD] font-medium"> · {diaCorto(proximaOculta.fecha)}</span>
-            </p>
+            <p className="text-[13px] font-semibold text-[#0b2da0]">{t('Próxima clase')}</p>
             {proximaOculta.tema ? (
               <h2 className="mt-1 text-[19px] font-bold text-[#0B1033] leading-tight" style={POPPINS}>
                 {proximaOculta.tema}
               </h2>
             ) : null}
+            <p className="mt-1 text-[13.5px] text-[#6B7280] first-letter:uppercase">{diaCorto(proximaOculta.fecha)}</p>
           </div>
           <div className="shrink-0 flex items-center gap-3">
-            <span className="text-[13px] text-[#6B7393]">¿Vienes?</span>
             <Vienes semana={proximaOculta} courseUuid={courseUuid} segmento textos={['Asistiré', 'No puedo']} />
           </div>
         </section>
