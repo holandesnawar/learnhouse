@@ -44,23 +44,36 @@ const MEDALLA: Record<1 | 2 | 3, { fondo: string; borde: string; texto: string; 
   3: { fondo: '#F6E9DF', borde: '#D9AE8C', texto: '#7A4A26', aro: '#D3A27C' },
 }
 
-/** La medalla con su número (una roseta, como en Circle). */
-function Medalla({ lugar, size = 26 }: { lugar: 1 | 2 | 3; size?: number }) {
-  const m = MEDALLA[lugar]
-  const puntas = 12
-  const R = 50
-  const r = 42
-  const d = Array.from({ length: puntas * 2 }, (_, i) => {
-    const a = (Math.PI * i) / puntas - Math.PI / 2
-    const radio = i % 2 === 0 ? R : r
-    return `${i === 0 ? 'M' : 'L'}${(50 + radio * Math.cos(a)).toFixed(2)} ${(50 + radio * Math.sin(a)).toFixed(2)}`
-  }).join(' ')
+/** La medalla del puesto: el mismo hexágono que los iconos de las pestañas y
+ *  la insignia del nivel (04/12/2026, usuario: «que el icono sea como el de
+ *  las pestañas»; antes era una roseta), en oro, plata y bronce apagados. */
+const HEX_MEDALLA: Record<1 | 2 | 3, { claro: string; oscuro: string; texto: string; sombra: string }> = {
+  1: { claro: '#F2D98C', oscuro: '#B48526', texto: '#3D2A05', sombra: 'none' },
+  2: { claro: '#E4E9F1', oscuro: '#8D98AA', texto: '#1F2937', sombra: 'none' },
+  3: { claro: '#E9BE9B', oscuro: '#9A5A33', texto: '#fff', sombra: '0 1px 1px rgba(60,25,5,0.35)' },
+}
+
+function Medalla({ lugar, size = 26, borde = false }: { lugar: 1 | 2 | 3; size?: number; borde?: boolean }) {
+  const m = HEX_MEDALLA[lugar]
+  const id = React.useId().replace(/:/g, '')
   return (
-    <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
-      <svg viewBox="0 0 100 100" className="absolute inset-0" aria-hidden>
-        <path d={`${d} Z`} fill={m.fondo} stroke={m.borde} strokeWidth={3} strokeLinejoin="round" />
+    <span className="relative inline-flex shrink-0 items-center justify-center leading-none" style={{ width: size, height: size }} title={`${lugar}.º puesto`}>
+      <svg viewBox="0 0 100 100" width={size} height={size} className="absolute inset-0" aria-hidden>
+        <defs>
+          <linearGradient id={`m${id}`} x1="20%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" stopColor={m.claro} />
+            <stop offset="100%" stopColor={m.oscuro} />
+          </linearGradient>
+        </defs>
+        {borde ? <polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="#fff" stroke="#fff" strokeWidth={14} strokeLinejoin="round" /> : null}
+        <polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill={`url(#m${id})`} stroke={`url(#m${id})`} strokeWidth={6} strokeLinejoin="round" />
+        <polygon points="50,13 82,31.5 82,68.5 50,87 18,68.5 18,31.5" fill="none" stroke="#fff" strokeOpacity={0.35} strokeWidth={3} strokeLinejoin="round" />
+        <path d="M50 13 L82 31.5 L82 40 Q50 30 18 44 L18 31.5 Z" fill="#fff" opacity={0.14} />
       </svg>
-      <span className="relative font-bold tabular-nums" style={{ color: m.texto, fontSize: Math.round(size * 0.46), lineHeight: 1, ...POPPINS }}>
+      <span
+        className="relative font-bold tabular-nums"
+        style={{ color: m.texto, textShadow: m.sombra, fontSize: Math.round(size * 0.44), lineHeight: 1, marginTop: Math.round(size * 0.02), ...POPPINS }}
+      >
         {lugar}
       </span>
     </span>
@@ -275,11 +288,11 @@ function Escalon({ f, lugar, u }: { f: FilaRanking | undefined; lugar: 1 | 2 | 3
             <div className="flex items-center justify-center rounded-full bg-white" style={{ width: size + 4, height: size + 4 }}>
               <AvatarPersona nombre={f.nombre} src={fotoDe(f)} size={size} />
             </div>
-            <span className="absolute -bottom-2 left-1/2 -translate-x-1/2">
-              <Medalla lugar={lugar} size={primero ? 30 : 26} />
+            <span className="absolute -bottom-3 left-1/2 flex -translate-x-1/2 leading-none">
+              <Medalla lugar={lugar} size={primero ? 32 : 28} borde />
             </span>
           </div>
-          <p className={`mt-4 max-w-full truncate px-1 text-[14px] font-semibold ${f.yo ? 'text-[#0b2da0]' : 'text-[#0B1033]'}`}>{f.yo ? 'Tú' : f.nombre}</p>
+          <p className={`mt-5 max-w-full truncate px-1 text-[14px] font-semibold ${f.yo ? 'text-[#0b2da0]' : 'text-[#0B1033]'}`}>{f.yo ? 'Tú' : f.nombre}</p>
           <p className="text-[12px] text-[#9CA3AF]">Nivel {f.nivel}</p>
           <p className="mb-3 mt-1 text-[15px] font-bold tabular-nums text-[#0B1033]" style={POPPINS}>
             {unidad(u, f.puntos)}
