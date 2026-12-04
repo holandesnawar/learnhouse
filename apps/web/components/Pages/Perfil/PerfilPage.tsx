@@ -177,7 +177,7 @@ export default function PerfilPage() {
                     return (
                       <li key={i}>
                         {a.href ? (
-                          <Link href={ruta(a.href)} className="flex items-start gap-3 rounded-xl px-3 py-3 hover:bg-[#F7F8FB]">{dentro}</Link>
+                          <Link href={ruta(a.href)} className="flex items-start gap-3 rounded-xl px-3 py-3">{dentro}</Link>
                         ) : (
                           <div className="flex items-start gap-3 px-3 py-3">{dentro}</div>
                         )}
@@ -193,7 +193,7 @@ export default function PerfilPage() {
                 <ul>
                   {data.publicaciones.map((p) => (
                     <li key={p.uuid}>
-                      <Link href={ruta(p.url)} className="block rounded-xl px-3 py-3 hover:bg-[#F7F8FB]">
+                      <Link href={ruta(p.url)} className="block rounded-xl px-3 py-3">
                         <span className="block text-[12.5px] text-[#6B7280]">{p.canal} · {haceCuanto(p.fecha)}</span>
                         <span className="block text-[15px] font-semibold text-[#0B1020]">{p.titulo || 'Sin título'}</span>
                         {p.extracto ? <span className="block text-[13.5px] text-[#4B5565] line-clamp-2">{p.extracto}</span> : null}
@@ -208,7 +208,7 @@ export default function PerfilPage() {
               <ul>
                 {data.comentarios.map((c) => (
                   <li key={c.uuid}>
-                    <Link href={ruta(c.url)} className="block rounded-xl px-3 py-3 hover:bg-[#F7F8FB]">
+                    <Link href={ruta(c.url)} className="block rounded-xl px-3 py-3">
                       <span className="block text-[12.5px] text-[#6B7280]">En «{c.en}» · {haceCuanto(c.fecha)}</span>
                       <span className="block text-[14px] text-[#1F2433] line-clamp-2">{c.texto}</span>
                     </Link>
@@ -225,7 +225,7 @@ export default function PerfilPage() {
           {puntos ? (
             <>
               <TuNivel p={puntos} />
-              <Link href={ruta('/logros')} className={`${CAJA} flex items-center gap-3 p-4 hover:bg-[#FAFBFD]`}>
+              <Link href={ruta('/logros')} className={`${CAJA} flex items-center gap-3 p-4`}>
                 <Trophy size={22} className="text-[#0b2da0]" />
                 <span className="flex-1">
                   <span className="block text-[14px] font-semibold text-[#0B1020]">{puntos.puntos_mes} puntos en {puntos.mes_nombre}</span>

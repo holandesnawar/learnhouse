@@ -175,7 +175,7 @@ function Lectura({ n, org, token, onEditar, onCambio }: { n: Novedad; org: any; 
           <p className="text-[13px] font-semibold text-[#6B7280]">Más novedades</p>
           <div className="grid gap-3 sm:grid-cols-3">
             {otras.map((o) => (
-              <Link key={o.id} href={ruta(`/novedades/${o.id}`)} className={`${CAJA} block p-4 hover:bg-[#FAFBFD]`}>
+              <Link key={o.id} href={ruta(`/novedades/${o.id}`)} className={`${CAJA} block p-4`}>
                 <span className="block text-[14px] font-semibold text-[#0B1020] line-clamp-2">{o.titulo}</span>
                 <span className="mt-1 block text-[12.5px] text-[#6B7280]">{haceCuanto(o.publicada_at)}</span>
               </Link>
@@ -257,7 +257,7 @@ function Editor({ org, token, inicial, onHecho, onCancelar }: { org: any; token?
             </button>
           </div>
         ) : (
-          <label className="flex cursor-pointer items-center gap-2 border-b border-[#EEF0F4] px-5 sm:px-8 py-3 text-[13.5px] text-[#4B5565] hover:bg-[#FAFBFD]">
+          <label className="flex cursor-pointer items-center gap-2 border-b border-[#EEF0F4] px-5 sm:px-8 py-3 text-[13.5px] text-[#4B5565]">
             <ImageSquare size={18} /> {subiendo ? 'Subiendo…' : 'Añadir una foto de portada (opcional)'}
             <input
               type="file"

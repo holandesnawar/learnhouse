@@ -502,7 +502,7 @@ export default function MessagesPage() {
               className={`w-full text-left rounded-xl border px-3 py-2.5 transition-colors ${
                 activeId === t.id
                   ? 'bg-[#EAF0FE] border-transparent'
-                  : 'bg-white border-transparent hover:bg-[#F7F9FD]'
+                  : 'bg-white border-transparent'
               }`}
             >
               <span className="flex items-center gap-2.5">
@@ -600,7 +600,7 @@ export default function MessagesPage() {
                   <button
                     type="button"
                     onClick={() => { setEditandoId(null); setTextoEdicion('') }}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100"
+                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-600"
                   >
                     Cancelar
                   </button>
@@ -656,7 +656,7 @@ export default function MessagesPage() {
                 setText((cur) => cur + e)
                 setEmojiOpen(false)
               }}
-              className="text-lg leading-none p-1 rounded-lg hover:bg-[#F0F5FF] hover:scale-110 transition-transform"
+              className="text-lg leading-none p-1 rounded-lg hover:scale-110 transition-transform"
             >
               {e}
             </button>
@@ -1035,7 +1035,7 @@ function PeoplePicker({
                 <li key={p.user_id} className="border-b border-[#F3F6FC] last:border-0">
                   <button
                     onClick={() => onPick(p)}
-                    className="w-full text-left px-4 py-3 hover:bg-[#F7FAFF] transition-colors flex items-center gap-3"
+                    className="w-full text-left px-4 py-3 transition-colors flex items-center gap-3"
                   >
                     <Avatar src={p.avatar} name={p.name} size={34} />
                     <span className="min-w-0">
@@ -1141,7 +1141,7 @@ function Bubble({
             onClick={onCitar}
             aria-label="Responder a este mensaje"
             title="Responder a este mensaje"
-            className="p-1.5 rounded-md text-[#8A96AB] hover:text-[#0b2da0] hover:bg-[#F0F5FF] transition-colors"
+            className="p-1.5 rounded-md text-[#8A96AB] hover:text-[#0b2da0] transition-colors"
           >
             <Reply size={14} />
           </button>
@@ -1151,7 +1151,7 @@ function Bubble({
               onClick={onEditar}
               aria-label="Editar"
               title="Editar"
-              className="p-1.5 rounded-md text-[#8A96AB] hover:text-[#0b2da0] hover:bg-[#F0F5FF] transition-colors"
+              className="p-1.5 rounded-md text-[#8A96AB] hover:text-[#0b2da0] transition-colors"
             >
               <Pencil size={14} />
             </button>

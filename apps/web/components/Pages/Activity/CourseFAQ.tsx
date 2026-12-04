@@ -238,7 +238,7 @@ export default function CourseFAQ({ courseUuid, compact = false, enDirecto = fal
                 key={i}
                 type="button"
                 onClick={() => setOpenIdx(open ? null : i)}
-                className="w-full text-left flex items-start gap-3 px-4 py-4 hover:bg-[#F0F5FF]/60 transition-colors"
+                className="w-full text-left flex items-start gap-3 px-4 py-4 transition-colors"
               >
                 <div className="flex-1 min-w-0">
                   <p className="text-[15.5px] font-bold text-gray-900 leading-snug">{faq.q}</p>
@@ -313,7 +313,7 @@ export default function CourseFAQ({ courseUuid, compact = false, enDirecto = fal
             >
               {saving ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} Guardar
             </button>
-            <button onClick={() => setEditing(false)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">
+            <button onClick={() => setEditing(false)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-gray-600">
               <X size={15} /> Cancelar
             </button>
           </div>
@@ -327,7 +327,7 @@ export default function CourseFAQ({ courseUuid, compact = false, enDirecto = fal
                 key={i}
                 type="button"
                 onClick={() => setOpenIdx(open ? null : i)}
-                className="w-full text-left flex items-start gap-3 px-5 py-4 hover:bg-[#F0F5FF]/60 transition-colors"
+                className="w-full text-left flex items-start gap-3 px-5 py-4 transition-colors"
               >
                 <div className="flex-1 min-w-0">
                   <p className="text-[14px] sm:text-[15px] font-bold text-gray-900 leading-snug">{faq.q}</p>

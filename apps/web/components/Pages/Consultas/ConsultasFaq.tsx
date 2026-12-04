@@ -144,7 +144,7 @@ export default function ConsultasFaq() {
       {/* La pestaña: pulsar abre las preguntas */}
       <button
         onClick={() => setPanelOpen((v) => !v)}
-        className="w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 text-left hover:bg-[#F8FAFF] transition-colors"
+        className="w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 text-left transition-colors"
       >
         <span className="flex items-center gap-2.5 min-w-0">
           <HelpCircle size={22} className="text-[#0b2da0] shrink-0" />
@@ -186,7 +186,7 @@ export default function ConsultasFaq() {
                 <div className="flex items-center">
                   <button
                     onClick={() => setOpen(isOpen ? null : item.id)}
-                    className="flex-1 flex items-center justify-between gap-3 px-5 py-3.5 text-left hover:bg-[#F8FAFF] transition-colors"
+                    className="flex-1 flex items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors"
                   >
                     <span className="text-[14px] font-semibold text-gray-900">{item.question}</span>
                     <ChevronDown
@@ -217,7 +217,7 @@ export default function ConsultasFaq() {
             <button
               type="button"
               onClick={() => setEditing({ id: newId(), question: '', answer: '' })}
-              className="w-full px-5 py-3 text-[13.5px] font-semibold text-[#0b2da0] hover:bg-[#F8FAFF] transition-colors flex items-center justify-center gap-1.5"
+              className="w-full px-5 py-3 text-[13.5px] font-semibold text-[#0b2da0] transition-colors flex items-center justify-center gap-1.5"
             >
               <Plus size={15} /> Añadir una pregunta
             </button>
@@ -260,7 +260,7 @@ function FaqModal({
       <div className="relative w-full max-w-md bg-white rounded-xl nice-shadow p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-bold text-gray-900">{onDelete ? 'Editar pregunta' : 'Nueva pregunta'}</h3>
-          <button onClick={onClose} className="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg hover:bg-gray-100">
+          <button onClick={onClose} className="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg">
             <X size={18} />
           </button>
         </div>
@@ -298,7 +298,7 @@ function FaqModal({
             <span />
           )}
           <div className="flex items-center gap-2">
-            <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">
+            <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600">
               Cancelar
             </button>
             <button

@@ -45,7 +45,7 @@ export default function Collapsible({
         onClick={onToggle}
         aria-expanded={open}
         className={`w-full text-left flex items-center gap-3 transition-colors ${
-          isCard ? 'px-4 sm:px-5 py-4 hover:bg-[#F8FAFF]' : 'px-3 sm:px-4 py-3 hover:bg-[#F8FAFF]'
+          isCard ? 'px-4 sm:px-5 py-4' : 'px-3 sm:px-4 py-3'
         }`}
       >
         <ChevronDown

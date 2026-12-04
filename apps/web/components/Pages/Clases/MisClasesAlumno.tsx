@@ -267,7 +267,7 @@ function TareasDeUnaClase({ uuid, nombre, mostrarNombre }: { uuid: string; nombr
           <Link
             key={s.id}
             href={getUriWithOrg(org?.slug || '', `/tarea/${s.id}`)}
-            className="flex items-center gap-3 px-4 py-3.5 border-t border-[#EEF1F7] first:border-t-0 hover:bg-[#F7F9FD]"
+            className="flex items-center gap-3 px-4 py-3.5 border-t border-[#EEF1F7] first:border-t-0"
           >
             <PenLine size={17} className="text-[#0b2da0] shrink-0" />
             <span className="flex-1 min-w-0">
@@ -345,7 +345,7 @@ function GrabadasDeUnaClase({ uuid, nombre, mostrarNombre }: { uuid: string; nom
               <Link
                 key={i}
                 href={f.href || '#'}
-                className="flex items-center gap-3 px-4 py-3 border-t border-[#EEF1F7] first:border-t-0 hover:bg-[#F7F9FD]"
+                className="flex items-center gap-3 px-4 py-3 border-t border-[#EEF1F7] first:border-t-0"
               >
                 <span className="w-11 shrink-0 text-center">
                   <span className="block text-[18px] font-bold text-[#0B1033] leading-none" style={POPPINS}>

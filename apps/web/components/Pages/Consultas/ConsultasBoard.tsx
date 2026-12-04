@@ -481,7 +481,7 @@ export default function ConsultasBoard({
             <div className="px-5 py-4 border-t border-[#DDE6F5] flex justify-end gap-2 sticky bottom-0 bg-white rounded-b-2xl">
               <button
                 onClick={() => !submitting && setForm(EMPTY_FORM)}
-                className="px-4 py-2 rounded-lg text-sm font-semibold text-[#5A6480] hover:bg-gray-50"
+                className="px-4 py-2 rounded-lg text-sm font-semibold text-[#5A6480]"
               >
                 Cancelar
               </button>
@@ -605,7 +605,7 @@ function DetailView({
             {own && !consulta.resolved && (
             <button
               onClick={onEdit}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-[#0b2da0] hover:bg-[#F0F5FF]"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-[#0b2da0]"
             >
               <Pencil size={15} /> Editar
             </button>

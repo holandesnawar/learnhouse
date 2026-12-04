@@ -257,13 +257,13 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
           {MONTHS[monthIndex]} {cursor.year()}
         </h2>
         <div className="flex items-center gap-1">
-          <button onClick={() => setCursor((c) => c.subtract(1, 'month'))} className="p-2 rounded-lg text-gray-500 hover:bg-gray-100" aria-label="Mes anterior">
+          <button onClick={() => setCursor((c) => c.subtract(1, 'month'))} className="p-2 rounded-lg text-gray-500" aria-label="Mes anterior">
             <ChevronLeft size={18} />
           </button>
-          <button onClick={() => setCursor(dayjs().startOf('month'))} className="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">
+          <button onClick={() => setCursor(dayjs().startOf('month'))} className="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600">
             Hoy
           </button>
-          <button onClick={() => setCursor((c) => c.add(1, 'month'))} className="p-2 rounded-lg text-gray-500 hover:bg-gray-100" aria-label="Mes siguiente">
+          <button onClick={() => setCursor((c) => c.add(1, 'month'))} className="p-2 rounded-lg text-gray-500" aria-label="Mes siguiente">
             <ChevronRight size={18} />
           </button>
         </div>
@@ -312,7 +312,7 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
                         e.stopPropagation()
                         if (canEdit) setEditing(vac)
                       }}
-                      className={`w-full flex items-center gap-1.5 text-left rounded px-1 py-0.5 text-[12px] text-[#8A6A2A] ${canEdit ? 'hover:bg-[#FBF1DC]' : 'cursor-default'}`}
+                      className={`w-full flex items-center gap-1.5 text-left rounded px-1 py-0.5 text-[12px] text-[#8A6A2A] ${canEdit ? '' : 'cursor-default'}`}
                     >
                       <Sun size={12} className="shrink-0" />
                       <span className="hidden sm:inline truncate font-semibold">{vac!.title || 'Vacaciones'}</span>
@@ -326,7 +326,7 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
                         if (canEdit) setEditing(ev)
                         else if (ev.link) window.open(ev.link, '_blank')
                       }}
-                      className="w-full flex items-center gap-1.5 text-left rounded px-1 py-0.5 text-[12px] text-[#0B1033] hover:bg-[#F2F5FB]"
+                      className="w-full flex items-center gap-1.5 text-left rounded px-1 py-0.5 text-[12px] text-[#0B1033]"
                       title={ev.title}
                     >
                       {/* Como en un calendario de verdad: punto, hora y título, sin pastilla (08/11). */}
@@ -411,7 +411,7 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
                       className={`px-2.5 py-1.5 rounded-lg text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
                         notifying === ev.id
                           ? 'text-gray-400 cursor-not-allowed'
-                          : 'text-[#0b2da0] hover:bg-[#F0F5FF]'
+                          : 'text-[#0b2da0]'
                       }`}
                       title="Avisar a los alumnos por email"
                     >
@@ -420,7 +420,7 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
                     <button
                       onClick={() => notifyEvent(ev, true)}
                       disabled={notifying === ev.id}
-                      className="px-2.5 py-1.5 rounded-lg text-[12px] font-semibold text-gray-500 hover:text-[#0b2da0] hover:bg-[#F0F5FF] transition-colors disabled:opacity-50"
+                      className="px-2.5 py-1.5 rounded-lg text-[12px] font-semibold text-gray-500 hover:text-[#0b2da0] transition-colors disabled:opacity-50"
                       title="Enviarme este aviso solo a mí, para verlo antes"
                     >
                       Probar
@@ -478,7 +478,7 @@ function EventModal({
       <div className="relative w-full max-w-md bg-white rounded-xl nice-shadow p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-bold text-gray-900">{vac ? (onDelete ? 'Editar vacaciones' : 'Nuevas vacaciones') : onDelete ? 'Editar evento' : 'Nuevo evento'}</h3>
-          <button onClick={onClose} className="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg hover:bg-gray-100">
+          <button onClick={onClose} className="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg">
             <X size={18} />
           </button>
         </div>
@@ -555,7 +555,7 @@ function EventModal({
             <span />
           )}
           <div className="flex items-center gap-2">
-            <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100">Cancelar</button>
+            <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600">Cancelar</button>
             <button onClick={() => onSave(form)} disabled={saving} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0b2da0] text-white text-sm font-semibold hover:bg-[#0a2690] disabled:opacity-60">
               {saving ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />} Guardar
             </button>

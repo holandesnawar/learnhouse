@@ -210,7 +210,7 @@ export default function MiProgreso({ orgslug }: { orgslug: string }) {
               </h2>
               <div className="rounded-2xl border border-[#E4E8F2] bg-white divide-y divide-[#EEF1F7]">
                 {repasar.map(({ c, s: x }) => (
-                  <Link key={x.activityId} href={activityHref(x)} className="group flex items-center gap-4 px-5 py-3.5 hover:bg-[#F7F9FD]">
+                  <Link key={x.activityId} href={activityHref(x)} className="group flex items-center gap-4 px-5 py-3.5">
                     <span className="flex-1 min-w-0">
                       <span className="block text-[14.5px] font-medium text-[#0B1033] truncate">
                         {c.title} · {x.label}

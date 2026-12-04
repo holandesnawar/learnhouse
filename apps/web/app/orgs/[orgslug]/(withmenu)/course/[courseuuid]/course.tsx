@@ -21,13 +21,13 @@ import { queryKeys } from '@/lib/query/keys'
 import { getActivityWithAuthHeader } from '@services/courses/activities'
 import { useTranslation } from 'react-i18next'
 import CommunityChannelsCards from '@components/Objects/Communities/CommunityChannelsCards'
-import CourseFAQ from '@components/Pages/Activity/CourseFAQ'
 import WeeklyClassBanner from '@components/Pages/Courses/WeeklyClassBanner'
 import SalaEnDirecto from '@components/Pages/Courses/SalaEnDirecto'
 import EtiquetaCurso from '@components/Pages/Courses/EtiquetaCurso'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import VideoPortada from '@components/Pages/Courses/VideoPortada'
-import SemanasClase, { useSemanasClase } from '@components/Pages/Courses/SemanasClase'
+import { useSemanasClase } from '@components/Pages/Courses/SemanasClase'
+import PestanasClase from '@components/Pages/Courses/PestanasClase'
 import { CURSO_CLASE_SEMANAL_UUID, CURSO_FORMACION_UUID, ajustesDirecto, conGrabadas, esCursoEnDirecto, uuidDeCurso } from '@/lib/nawar/cursos'
 import { sesionesVisibles } from '@/lib/course/weeklyClass'
 import { getLessonIcon } from '@components/Pages/Activity/CourseLessonsSidebar'
@@ -528,7 +528,13 @@ const CourseClient = (props: any) => {
                 {/* Las semanas: «Esta semana» con su presentación, grabación,
                     ejercicios y tarea (28/10). */}
                 {enDirecto ? (
-                  <SemanasClase courseUuid={course.course_uuid} courseuuid={courseuuid} orgslug={orgslug} curso={course} conGrabadas={grabadas} />
+                  <PestanasClase
+                    course={course}
+                    courseuuid={courseuuid}
+                    orgslug={orgslug}
+                    grabadas={grabadas}
+                    conSala={ajustesDirecto(org?.config?.config, course.course_uuid).activo}
+                  />
                 ) : null}
 
                 {/* La descripción no sale en las clases en directo nuevas (Spreekclub,
@@ -748,19 +754,7 @@ const CourseClient = (props: any) => {
             </div>
             ) : null}
 
-            {enDirecto ? (
-              // Session courses: communities are in the right rail, so here we
-              // surface the FAQ (its own heading matches "Sesiones grabadas").
-              <div className="mt-8">
-                <CourseFAQ
-                  courseUuid={course.course_uuid}
-                  enDirecto={enDirecto}
-                  conSala={ajustesDirecto(org?.config?.config, course.course_uuid).activo}
-                  conGrabadas={grabadas}
-                  nombreCurso={course.name}
-                />
-              </div>
-            ) : (
+            {enDirecto ? null : (
               /* Community channels — quick access to the chats */
               <div className="mt-8">
                 <CommunityChannelsCards orgslug={orgslug} />

@@ -154,7 +154,7 @@ const CommunityAdminEditsArea = (props: any) => {
             <DropdownMenuItem asChild>
               <Link
                 href={getUriWithOrg(props.orgslug, `/dash/communities/${removeCommunityPrefix(props.community_uuid)}/general`)}
-                className="flex items-center px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition-colors"
+                className="flex items-center px-2 py-1.5 text-sm text-gray-700 rounded-md transition-colors"
               >
                 <ExternalLink className="mr-2 h-4 w-4" /> {t('dashboard.courses.communities.card.open_settings')}
               </Link>
@@ -163,7 +163,7 @@ const CommunityAdminEditsArea = (props: any) => {
               <DropdownMenuItem asChild>
                 <button
                   onClick={props.onEdit}
-                  className="w-full text-left flex items-center px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-50 rounded-md transition-colors"
+                  className="w-full text-left flex items-center px-2 py-1.5 text-sm text-gray-700 rounded-md transition-colors"
                 >
                   <Edit className="mr-2 h-4 w-4" /> {t('dashboard.courses.communities.card.quick_edit')}
                 </button>

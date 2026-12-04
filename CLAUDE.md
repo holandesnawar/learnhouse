@@ -9860,4 +9860,17 @@ leerla), rutas `/api/v1/novedades/…`, tablas nuevas `novedad`,
   su hora (`yaTermino`, `lib/nawar/claseTermino.ts`, con test). La Masterclass
   y el Spreek Club ya no salen ahí nunca (antes, después de la sesión). La
   grabación y la tarea siguen en la página de la clase y en la campana.
+- **Pestañas en la clase en directo, con la página de siempre** (misma noche:
+  "lo de dividir en páginas de esta semana o clases anteriores está guay"):
+  `PestanasClase.tsx` debajo de la franja: Esta semana · Clases anteriores ·
+  Preguntas (las preguntas ya no van al final). En la pestaña, sin el título
+  repetido, sin «5 clases» y sin el mes encima: el día de cada línea basta.
+  Cada semana: «Esta semana» (sin mayúsculas), el tema y debajo el día; fuera
+  la palabra «¿Vienes?» junto a «Asistiré / No puedo».
+- **Sin fondo al pasar el ratón en las listas del alumno** ("muy de software
+  barato… se corta el fondo"): quitado en 19 pantallas (semana, Mis clases,
+  Mi progreso, comunidad, novedades, perfil, consultas, calendario,
+  mensajes…). En los pasos de la semana y Clases anteriores, el título se pone
+  azul y sale una flecha; fuera el «Abrir». Los botones con borde conservan
+  el suyo. Regla para pantallas nuevas: filas sin `hover:bg-…`.
 

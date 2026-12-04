@@ -7,7 +7,7 @@
  */
 import React, { useState } from 'react'
 import Link from 'next/link'
-import { Check, Download, X, FileText, MonitorPlay, Radio, PencilLine, NotebookPen } from 'lucide-react'
+import { Check, ChevronRight, Download, X, FileText, MonitorPlay, Radio, PencilLine, NotebookPen } from 'lucide-react'
 import { diaCorto, type ClaseSemana, type Semana } from '@services/tareas/tareas'
 import { duracionCorta } from '@/lib/nawar/recorte'
 import { claveDeSemana, rutaDeClase, rutaGrabacion } from '@/lib/nawar/verGrabacion'
@@ -188,16 +188,16 @@ export function FilaPaso({ p }: { p: PasoSemana }) {
     <>
       {circulo}
       <span className="flex-1 min-w-0">
-        <span className={`block text-[14.5px] font-medium ${p.estado === 'hecho' ? 'text-[#6B7393]' : p.estado === 'cerrado' ? 'text-[#8A91AD]' : 'text-[#0B1033]'}`}>{p.titulo}</span>
+        <span className={`block text-[14.5px] font-medium transition-colors ${p.estado === 'hecho' ? 'text-[#6B7393]' : p.estado === 'cerrado' ? 'text-[#8A91AD]' : 'text-[#0B1033]'} ${p.href || p.notas ? 'group-hover:text-[#0b2da0]' : ''}`}>{p.titulo}</span>
         {p.detalle ? <span className="block text-[12.5px] text-[#8A91AD] first-letter:uppercase">{p.detalle}</span> : null}
       </span>
-      {p.href || p.notas ? <span className="shrink-0 text-[13px] font-semibold text-[#0b2da0] opacity-0 group-hover:opacity-100 transition-opacity">Abrir</span> : null}
+      {p.href || p.notas ? <ChevronRight size={16} className="shrink-0 text-[#C3C8D6] transition-colors group-hover:text-[#0b2da0]" /> : null}
     </>
   )
   const cls = 'group flex items-center gap-3.5 px-5 py-3'
   if (p.notas) return <FilaNotas semanaId={p.notas.semanaId} cls={cls} dentro={dentro} />
   return p.href ? (
-    <Link href={p.href} className={`${cls} hover:bg-[#F7F9FD]`}>
+    <Link href={p.href} className={`${cls}`}>
       {dentro}
     </Link>
   ) : (
@@ -214,7 +214,7 @@ function FilaNotas({ semanaId, cls, dentro }: { semanaId: number; cls: string; d
   const [abierta, setAbierta] = useState(false)
   return (
     <>
-      <button type="button" onClick={() => setAbierta(true)} className={`${cls} w-full text-left hover:bg-[#F7F9FD]`}>
+      <button type="button" onClick={() => setAbierta(true)} className={`${cls} w-full text-left`}>
         {dentro}
       </button>
       {abierta ? <VisorPresentacionClase semanaId={semanaId} onClose={() => setAbierta(false)} /> : null}
