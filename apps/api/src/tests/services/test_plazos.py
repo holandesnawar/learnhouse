@@ -693,3 +693,39 @@ async def test_no_se_cobra_aparte_un_plan_que_stripe_sigue_cobrando(db, org):
     with pytest.raises(HTTPException) as e:
         await Z.cobrar_lo_que_falta(plan.id, True, "Rida", db)
     assert e.value.status_code == 409
+
+
+@pytest.mark.asyncio
+async def test_mandar_a_mano_un_correo_de_cobro(db, org):
+    """04/12/2026: «quiero poder enviar correo yo a mano… el del día 1 de fallo
+    si no se le envió ninguno»."""
+    from src.services.payments import avisos_cobro as AC
+    from src.services.payments import pausa as PA
+
+    falso = StripeFalso()
+    await _primer_pago(db, falso)
+    plan = (await db.execute(select(PlanPagos))).scalars().one()
+    plan.estado = "fallido"
+    plan.impago = PA.con_impago("", "in_2", "2026-12-01T10:00:00+00:00", 14500, "https://invoice.stripe.com/i/in_2")
+    db.add(plan)
+    await db.commit()
+    mandados = []
+    with patch("src.services.users.emails.send_plazo_fallido_alumno_email", lambda d, x: mandados.append((1, d, x))), patch(
+        "src.services.users.emails.send_recordatorio_cobro_email", lambda d, x: mandados.append((x["paso"], d, x))
+    ):
+        # Prueba: solo a quien lo pide, sin apuntar nada.
+        r = await AC.mandar_a_mano(plan.id, 1, db, a_mi="jefa@x.com")
+        assert r["prueba"] and mandados[-1][1] == "jefa@x.com"
+        await db.refresh(plan)
+        assert plan.fallo_avisado != "in_2"
+        # De verdad: a la persona, con el botón, y queda apuntado.
+        r = await AC.mandar_a_mano(plan.id, 1, db)
+        assert mandados[-1][1] == "ana@x.com" and mandados[-1][2]["pagar_url"].endswith("in_2") and r["con_boton"]
+        assert mandados[-1][2]["numero"] == 2 and mandados[-1][2]["importe_cents"] == 14500
+        await db.refresh(plan)
+        assert plan.fallo_avisado == "in_2"
+        await AC.mandar_a_mano(plan.id, 3, db)
+        await db.refresh(plan)
+        assert AC.leer_avisos(plan.avisos_cobro, "in_2") == [3]
+        with pytest.raises(HTTPException):
+            await AC.mandar_a_mano(plan.id, 7, db)

@@ -134,3 +134,103 @@ def avisos_de(plan: Any) -> list[int]:
 
     imp = PA.leer_impago(getattr(plan, "impago", ""))
     return leer_avisos(getattr(plan, "avisos_cobro", ""), imp["factura"]) if imp["factura"] else []
+
+
+# ── a mano, desde Pagos a plazos (04/12/2026) ──────────────────────────────
+# Pedido del usuario: «quiero poder enviar correo yo a mano también para los
+# que no pagaron… el correo día 1 de fallo con el pago si no se le envió
+# ninguno antes». Los tres correos de siempre, cuando lo decida el equipo:
+#   1 = «No hemos podido cobrar tu pago» (el del día del fallo)
+#   2 = «Recordatorio» (el del día 3)
+#   3 = «Último aviso» (el del día 7)
+# Con `a_mi` se manda SOLO a quien lo pide (una prueba) y no se apunta nada.
+# Mandado de verdad, se apunta como los automáticos (el 1 en `fallo_avisado`,
+# el 2 y el 3 en `avisos_cobro`), así la tarea diaria no lo repite. Sale en
+# «Correos de cobro» del plan porque `send_email` lo deja en `email_log`.
+
+PASOS_A_MANO = (1, 2, 3)
+
+
+def para_el_correo(plan: Any) -> dict:
+    """Qué pagar y con qué enlace. Función pura.
+
+    Primero la cuota que debe de la suscripción (su página de Stripe); si no,
+    un enlace abierto de «Cobrar lo que falta»; si no hay ninguno, sin botón."""
+    from src.services.payments import pausa as PA
+    from src.services.payments.plazos import extras_abiertos
+
+    imp = PA.leer_impago(getattr(plan, "impago", ""))
+    numero = int(getattr(plan, "cuotas_pagadas", 0) or 0) + 1
+    if imp["factura"] and imp["url"]:
+        return {"url": imp["url"], "cents": imp["cents"] or int(plan.cuota_cents or 0), "numero": numero, "factura": imp["factura"]}
+    extras = sorted(extras_abiertos(plan).values(), key=lambda v: str(v.get("at") or ""))
+    for v in extras:
+        if v.get("url"):
+            n = [int(x) for x in (v.get("n") or []) if str(x).isdigit()]
+            return {"url": v["url"], "cents": int(v.get("c") or 0), "numero": n[0] if n else numero, "factura": ""}
+    return {"url": "", "cents": imp["cents"] or int(plan.cuota_cents or 0), "numero": numero, "factura": imp["factura"]}
+
+
+async def mandar_a_mano(plan_id: int, paso: int, db_session: AsyncSession, a_mi: str = "") -> dict:
+    """Manda uno de los tres correos de cobro de un plan. Lanza HTTPException
+    con el motivo si no se puede (sin correo, plan pagado, paso que no existe)."""
+    from fastapi import HTTPException
+
+    from src.db.plan_pagos import PlanPagos
+    from src.services.email.utils import en_hilo
+    from src.services.payments import pausa as PA
+    from src.services.users.emails import send_plazo_fallido_alumno_email, send_recordatorio_cobro_email
+
+    if paso not in PASOS_A_MANO:
+        raise HTTPException(status_code=400, detail="Ese correo no existe")
+    plan = await db_session.get(PlanPagos, plan_id)
+    if plan is None:
+        raise HTTPException(status_code=404, detail="Ese plan no existe")
+    email = (plan.email or "").strip().lower()
+    destino = (a_mi or "").strip().lower() or email
+    if not destino:
+        raise HTTPException(status_code=409, detail="Este plan no tiene correo")
+    if not a_mi and int(plan.cuotas_pagadas or 0) >= int(plan.cuotas or 0):
+        raise HTTPException(status_code=409, detail="Este plan ya está pagado entero: no se le manda nada")
+    que = para_el_correo(plan)
+    nombre = f"{plan.first_name} {plan.last_name}".strip()
+    from src.services.panel.tandas import hoy_nl
+
+    regla = await PA.regla(db_session)
+    try:
+        if paso == 1:
+            await en_hilo(send_plazo_fallido_alumno_email, destino, {
+                "dias_pausa": regla["dias"] if regla.get("activa") and not plan.sin_pausa else 0,
+                "nombre": nombre,
+                "numero": que["numero"],
+                "cuotas": int(plan.cuotas or 0),
+                "importe_cents": que["cents"],
+                "reintento": "",
+                "pagar_url": que["url"],
+            })
+        else:
+            p = PA.pausa_del_plan(regla=regla, estado=plan.estado, impago=plan.impago, sin_pausa=False, hoy=hoy_nl())
+            await en_hilo(send_recordatorio_cobro_email, destino, {
+                "paso": paso,
+                "nombre": nombre,
+                "numero": que["numero"],
+                "cuotas": int(plan.cuotas or 0),
+                "importe_cents": que["cents"],
+                "pagar_url": que["url"],
+                "pausa_el": p.get("pausa_el") if regla.get("activa") and not plan.sin_pausa else "",
+            })
+    except Exception as e:  # noqa: BLE001
+        logger.exception("No se pudo mandar a mano el correo de cobro %s del plan %s", paso, plan_id)
+        raise HTTPException(status_code=502, detail=f"No se ha podido mandar el correo: {e}") from e
+    if not a_mi and que["factura"]:
+        if paso == 1:
+            plan.fallo_avisado = que["factura"]
+        else:
+            imp = PA.leer_impago(plan.impago)
+            if imp["factura"] == que["factura"]:
+                ya = leer_avisos(plan.avisos_cobro, que["factura"])
+                plan.avisos_cobro = con_aviso(que["factura"], ya + [paso])
+        plan.updated_at = datetime.now(timezone.utc).isoformat()
+        db_session.add(plan)
+        await db_session.commit()
+    return {"a": destino, "con_boton": bool(que["url"]), "prueba": bool(a_mi)}

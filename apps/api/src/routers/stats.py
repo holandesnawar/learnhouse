@@ -525,6 +525,31 @@ async def api_plazos_cobrar(
 
 
 @router.post(
+    "/org/{org_id}/plazos/{plan_id}/correo",
+    summary="Manda a mano uno de los tres correos de cobro (1 fallo, 2 recordatorio, 3 último aviso), o una prueba a quien lo pide.",
+)
+async def api_plazos_correo(
+    request: Request,
+    org_id: int,
+    plan_id: int,
+    datos: dict,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.payments.avisos_cobro import mandar_a_mano
+    from src.services.payments.plazos import listar_planes
+
+    await _admin_org(request, org_id, current_user, db_session)
+    try:
+        paso = int((datos or {}).get("paso") or 0)
+    except (TypeError, ValueError):
+        paso = 0
+    a_mi = str(getattr(current_user, "email", "") or "") if (datos or {}).get("prueba") else ""
+    r = await mandar_a_mano(plan_id, paso, db_session, a_mi=a_mi)
+    return {"correo": r, **(await listar_planes(db_session))}
+
+
+@router.post(
     "/org/{org_id}/plazos/{plan_id}/cobrar/anular",
     summary="Anula en Stripe un enlace de «Cobrar lo que falta» aún sin pagar.",
 )

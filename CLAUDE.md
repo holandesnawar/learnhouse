@@ -9632,6 +9632,22 @@ anularlo antes. `cobrar_lo_que_falta`, `anular_cobro` en `plazos.py`; rutas
 De paso: «Puedes verlos en Correos y avisos» es ahora un botón «Ver cómo son
 los correos →» que lleva a `/dash/avisos?tab=automaticos`.
 
+### Mandar a mano un correo de cobro (04/12/2026)
+«Quiero poder enviar correo yo a mano para los que no pagaron… el del día 1 si
+no se le envió ninguno». En Pagos a plazos, cada plan que debe algo (o que
+Stripe cortó) lleva **«Mandar un correo»**: elegir «No hemos podido cobrar»
+(el del día del fallo), «Recordatorio» (día 3) o «Último aviso» (día 7), con
+«ya le llegó uno» al lado si ya salió; «Mandármelo a mí para verlo» (solo al
+administrador, no apunta nada) y «Mandárselo a…» (con «¿seguro?»). Lleva el
+botón para pagar: la cuota que debe de la suscripción o, si Stripe cortó el
+plan, el enlace abierto de «Cobrar lo que falta» (sin ninguno, sale sin botón y
+la ventana lo avisa: crear antes el enlace). Mandado de verdad, se apunta como
+los automáticos (`fallo_avisado` / `avisos_cobro`) y la tarea diaria no lo
+repite; sale en «Correos de cobro» con si llegó. `mandar_a_mano` y
+`para_el_correo` en `avisos_cobro.py`, ruta
+`POST /stats/org/{id}/plazos/{plan}/correo` {paso, prueba} (administradores).
+«Correos de cobro: ninguno todavía» sale ya también en los planes cortados.
+
 ## ⚠️ Lección: los recursos y los ebooks NO se mandan desde el correo de la escuela (03/12/2026)
 Usuario, al cerrar Black Friday: «nunca más enviar un ebook ni recurso a
 través de nuestro mail, hay mucha gente que no lo recibió ni en spam; con
