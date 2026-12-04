@@ -22,6 +22,7 @@ import {
   comprobarTodosLosPlazos,
   getPlazos,
   guardarReglaPlazos,
+  mandarCorreoCobro,
   pagadoFuera,
   type ListaPlazos,
   type PlanEnLista,
@@ -139,7 +140,7 @@ function Correos({ plan, recordatorios }: { plan: PlanEnLista; recordatorios: bo
     if (!tiene('Último aviso') && !tiene('Recordatorio')) siguiente = `Recordatorio el ${dia(masDias(desde, 3))}`
     else if (!tiene('Último aviso')) siguiente = `Último aviso el ${dia(masDias(desde, 7))}`
   }
-  if (!lista.length && !plan.pausa?.debe) return null
+  if (!lista.length && !plan.pausa?.debe && !necesitaAlgo(plan)) return null
   return (
     <div className="text-[13px] text-gray-700">
       <span className="text-[#8A93A3]">Correos de cobro: </span>
@@ -162,6 +163,97 @@ function Correos({ plan, recordatorios }: { plan: PlanEnLista; recordatorios: bo
       )}
       {siguiente ? <span className="text-[#8A93A3]"> · siguiente: {siguiente}</span> : null}
       {plan.pausa?.debe && plan.pausa?.sin_pausa ? <span className="text-[#8A93A3]"> · sin recordatorios (acordado con el equipo)</span> : null}
+    </div>
+  )
+}
+
+const CORREOS_A_MANO: { paso: 1 | 2 | 3; nombre: string; que: string }[] = [
+  { paso: 1, nombre: 'No hemos podido cobrar', que: 'el del día del fallo: «No hemos podido cobrar tu pago»' },
+  { paso: 2, nombre: 'Recordatorio', que: 'el del día 3: «Tu pago sigue pendiente»' },
+  { paso: 3, nombre: 'Último aviso', que: 'el del día 7, más firme' },
+]
+
+/** «Mandar un correo» (04/12/2026): los tres correos de cobro, cuando lo
+ * decida el equipo. Primero «Mandármelo a mí» para verlo; luego a la persona.
+ * Sale en «Correos de cobro» de arriba y la escuela no lo repite sola. */
+function CorreoAMano({ plan, onHecho }: { plan: PlanEnLista; onHecho: (d: ListaPlazos) => void }) {
+  const org = useOrg() as any
+  const session = useLHSession() as any
+  const accessToken = session?.data?.tokens?.access_token
+  const [abierto, setAbierto] = useState(false)
+  const [paso, setPaso] = useState<1 | 2 | 3>(1)
+  const [haciendo, setHaciendo] = useState(false)
+  if (plan.cuotas_pagadas >= plan.cuotas || !plan.email) return null
+  const lista = plan.correos || []
+  const yaMandado = (p: number) => lista.some((c) => c.que.startsWith(CORREOS_A_MANO[p - 1].nombre))
+  const conBoton = !!(plan.pausa?.debe && plan.pausa?.pagar_url) || (plan.cobros || []).some((c) => c.estado === 'abierta' && c.url)
+
+  function abrir() {
+    setPaso(!yaMandado(1) ? 1 : !yaMandado(2) ? 2 : 3)
+    setAbierto(true)
+  }
+
+  async function mandar(prueba: boolean) {
+    const c = CORREOS_A_MANO[paso - 1]
+    if (!prueba) {
+      const ok = await confirmar(
+        `¿Mandar «${c.nombre}» a ${plan.nombre || plan.email} (${plan.email})?${yaMandado(paso) ? ' Ya le llegó uno igual antes.' : ''}`,
+        { boton: 'Mandar el correo' },
+      )
+      if (!ok) return
+    }
+    setHaciendo(true)
+    const r = await mandarCorreoCobro(org?.id, plan.id, paso, prueba, accessToken)
+    setHaciendo(false)
+    if (!r.ok || !r.datos) {
+      toast.error(r.error || 'No se ha podido mandar el correo', { duration: 9000 })
+      return
+    }
+    onHecho(r.datos)
+    if (prueba) toast.success(`Te lo hemos mandado a ti (${r.datos.correo?.a || 'tu correo'}) para que lo veas`)
+    else {
+      setAbierto(false)
+      toast.success(`Correo mandado a ${plan.email}`)
+    }
+  }
+
+  if (!abierto) {
+    return (
+      <button onClick={abrir} className={ENLACE}>
+        Mandar un correo
+      </button>
+    )
+  }
+  return (
+    <div className="w-full rounded-lg border border-[#E6E8EE] bg-[#F7F8FA] p-3 space-y-2.5">
+      <p className="text-[13px] font-semibold text-gray-900">¿Qué correo le mandas?</p>
+      <div className="space-y-1.5">
+        {CORREOS_A_MANO.map((c) => (
+          <label key={c.paso} className="flex items-start gap-2 text-[13px] text-gray-800 cursor-pointer">
+            <input type="radio" name={`correo-${plan.id}`} checked={paso === c.paso} onChange={() => setPaso(c.paso)} className="mt-0.5" />
+            <span>
+              <span className="font-semibold text-gray-900">{c.nombre}</span> · {c.que}
+              {yaMandado(c.paso) ? <span className="text-[#8A93A3]"> · ya le llegó uno</span> : null}
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="text-[12.5px] text-[#4B5565]">
+        {conBoton
+          ? 'Lleva el botón para pagar lo que debe.'
+          : 'Ojo: ahora mismo no hay enlace para pagar, así que el correo sale sin botón. Si Stripe cortó el plan, crea antes el enlace con «Cobrar lo que falta».'}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button onClick={() => mandar(true)} disabled={haciendo} className={`${BOTON} disabled:opacity-50`}>
+          Mandármelo a mí para verlo
+        </button>
+        <button onClick={() => mandar(false)} disabled={haciendo} className={`${BOTON_PRINCIPAL} disabled:opacity-50`}>
+          {haciendo ? 'Mandando…' : `Mandárselo a ${plan.nombre?.split(' ')[0] || 'la persona'}`}
+        </button>
+        <button onClick={() => setAbierto(false)} className={BOTON}>
+          Cancelar
+        </button>
+      </div>
     </div>
   )
 }
@@ -565,6 +657,7 @@ function FilaPlan({
           </a>
         ) : null}
         {necesitaAlgo(plan) ? <PagadoFuera plan={plan} onHecho={onLista} /> : null}
+        {necesitaAlgo(plan) ? <CorreoAMano plan={plan} onHecho={onLista} /> : null}
         <span className={META}>{plan.sincronizado_at ? `Comprobado con Stripe el ${fecha(plan.sincronizado_at)}` : 'Aún sin comprobar con Stripe'}</span>
       </div>
     </div>

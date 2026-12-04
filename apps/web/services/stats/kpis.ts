@@ -221,6 +221,13 @@ export const cobrarLoQueFalta = (orgId: number, planId: number, todas: boolean, 
     `stats/org/${orgId}/plazos/${planId}/cobrar`, 'POST', { todas }, accessToken,
   )
 
+/** Manda a mano un correo de cobro: 1 = «No hemos podido cobrar», 2 = recordatorio, 3 = último aviso.
+ * Con `prueba`, solo a quien lo pide. */
+export const mandarCorreoCobro = (orgId: number, planId: number, paso: 1 | 2 | 3, prueba: boolean, accessToken: string) =>
+  enviar<ListaPlazos & { correo?: { a: string; con_boton: boolean; prueba: boolean } }>(
+    `stats/org/${orgId}/plazos/${planId}/correo`, 'POST', { paso, prueba }, accessToken,
+  )
+
 export const anularCobro = (orgId: number, planId: number, factura: string, accessToken: string) =>
   enviar<ListaPlazos>(`stats/org/${orgId}/plazos/${planId}/cobrar/anular`, 'POST', { factura }, accessToken)
 

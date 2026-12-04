@@ -40,3 +40,21 @@ def test_los_dos_correos():
     assert "Último aviso" in b["subject"] and "martes 8 de diciembre" in b["html"]
     c = send_recordatorio_cobro_email("a@x.com", {"paso": 3, "pagar_url": ""}, preview=True)
     assert "revisar tu acceso" in c["html"] and "te pasamos el enlace" in c["html"]
+
+
+def test_a_mano_que_pagar_y_con_que_enlace():
+    import json
+    from types import SimpleNamespace
+
+    from src.services.payments.avisos_cobro import para_el_correo
+
+    imp = PA.con_impago("", "in_1", "2026-12-01T10:00:00+00:00", 23000, "https://invoice.stripe.com/i/x")
+    p = SimpleNamespace(impago=imp, cuotas_pagadas=1, cuota_cents=23000, cobros_extra="")
+    assert para_el_correo(p) == {"url": "https://invoice.stripe.com/i/x", "cents": 23000, "numero": 2, "factura": "in_1"}
+    # Stripe cortó el plan: sin cuota de la suscripción, el enlace de «Cobrar lo que falta».
+    extra = json.dumps({"in_9": {"n": [3, 4], "c": 46000, "url": "https://invoice.stripe.com/i/y", "estado": "abierta", "at": "2026-12-03"}})
+    p2 = SimpleNamespace(impago="", cuotas_pagadas=2, cuota_cents=23000, cobros_extra=extra)
+    assert para_el_correo(p2) == {"url": "https://invoice.stripe.com/i/y", "cents": 46000, "numero": 3, "factura": ""}
+    # Sin nada abierto: el correo sale sin botón.
+    p3 = SimpleNamespace(impago="", cuotas_pagadas=2, cuota_cents=23000, cobros_extra="")
+    assert para_el_correo(p3)["url"] == ""
