@@ -251,3 +251,20 @@ async def test_un_profe_no_convierte_la_formacion_en_clase_en_directo(db, monkey
     with pytest.raises(HTTPException) as e:
         await RT.api_crear_semana(None, "x", RT.SemanaIn(chapter_uuid="c", tema="t", fecha="2026-11-20"), current_user=Persona(id=21), db_session=db)
     assert e.value.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_el_monitor_ve_la_formacion_sin_candados(monkeypatch):
+    """04/12/2026: el monitor ve todas las lecciones grabadas abiertas."""
+    from src.db.users import PublicUser
+    from src.services.courses import locks
+    from src.services.equipo import monitores
+
+    yo = PublicUser(id=7, username="tom", first_name="Tom", last_name="B", email="t@x.com", user_uuid="user_7")
+    drip = {"enabled": True, "fechas": {"chapter_m9": "2099-01-01"}}
+
+    async def si(*a, **k):
+        return True
+
+    monkeypatch.setattr(monitores, "es_monitor", si)
+    assert await locks.drip_locks_detalle(["chapter_m9"], 1, yo, None, drip=drip) == {}
