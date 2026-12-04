@@ -653,6 +653,7 @@ async def test_cobrar_lo_que_falta_de_un_plan_cortado(db, org):
     db.add(plan)
     await db.commit()
     assert Z.resumen(plan)["sin_enlace"] == [3]
+    falso.suscripcion = {**falso.suscripcion, "status": "canceled"}
 
     creadas, lineas, finalizadas, enviadas = [], [], [], []
     falso.Invoice = SimpleNamespace(
@@ -662,7 +663,14 @@ async def test_cobrar_lo_que_falta_de_un_plan_cortado(db, org):
         send_invoice=lambda fid: enviadas.append(fid),
         delete=lambda fid: None,
         retrieve=lambda fid: {"id": fid, "status": "paid", "status_transitions": {"paid_at": 1792108800}},
-        list=lambda **kw: {"data": []},
+        # Lo que dice Stripe de la suscripción: el pago 1 cobrado y el 2 sin cobrar.
+        list=lambda **kw: {"data": [
+            {"id": "in_1", "status": "paid", "created": 1, "amount_due": 14500, "amount_paid": 14500,
+             "status_transitions": {"paid_at": 1792108800}},
+            {"id": "in_2", "status": "uncollectible", "created": 2, "amount_due": 14500, "amount_paid": 0,
+             "hosted_invoice_url": "https://pagar-2"},
+        ]},
+        void_invoice=lambda fid: None,
     )
     falso.InvoiceItem = SimpleNamespace(create=lambda **kw: lineas.append(kw))
     with _Varios(_con_stripe(falso)):
@@ -729,3 +737,24 @@ async def test_mandar_a_mano_un_correo_de_cobro(db, org):
         assert AC.leer_avisos(plan.avisos_cobro, "in_2") == [3]
         with pytest.raises(HTTPException):
             await AC.mandar_a_mano(plan.id, 7, db)
+
+
+def test_dos_facturas_para_el_mismo_pago():
+    """04/12/2026: la de la suscripción sin cobrar y el enlace suelto, las dos
+    para el pago 3. Si se paga una, la otra se anula."""
+    sub = [
+        {"id": "s1", "status": "paid", "created": 1, "amount_due": 13500, "amount_paid": 13500},
+        {"id": "s2", "status": "paid", "created": 2, "amount_due": 13500, "amount_paid": 13500},
+        {"id": "s3", "status": "uncollectible", "created": 3, "amount_due": 13500, "amount_paid": 0},
+        {"id": "sv", "status": "void", "created": 4, "amount_due": 13500, "amount_paid": 0},
+    ]
+    abierto = {"x": {"n": [3], "estado": "abierta"}}
+    # Nada pagado aún: no se anula nada.
+    assert Z.facturas_repetidas(sub, {"s1": {}, "s2": {}}, abierto) == ([], [])
+    # Pagó el enlace suelto: sobra la de la suscripción.
+    assert Z.facturas_repetidas(sub, {"s1": {}, "s2": {}, "x#3": {}}, {"x": {"n": [3], "estado": "pagada"}}) == (["s3"], [])
+    # Pagó la de la suscripción: sobra el enlace suelto.
+    pagada = [*sub[:2], {**sub[2], "status": "paid", "amount_paid": 13500}]
+    assert Z.facturas_repetidas(pagada, {"s1": {}, "s2": {}, "s3": {}}, abierto) == ([], ["x"])
+    # Un enlace para el pago 4 (que la suscripción ya no factura) no se toca.
+    assert Z.facturas_repetidas(pagada, {}, {"y": {"n": [4], "estado": "abierta"}}) == ([], [])

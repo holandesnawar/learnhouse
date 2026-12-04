@@ -77,6 +77,22 @@ def paso_que_toca(desde: Optional[date], hoy: date, enviados: list[int]) -> Opti
     return None
 
 
+def desde_efectivo(desde: Optional[date], primeros_avisos: list[str]) -> Optional[date]:
+    """El día desde el que se cuentan los recordatorios: el primer intento de
+    Stripe o, si el primer aviso salió más tarde, el día de ese aviso (el
+    último que haya, por si es de otra cuota anterior). Función pura."""
+    if desde is None:
+        return None
+    dias = []
+    for f in primeros_avisos:
+        try:
+            dias.append(datetime.fromisoformat(str(f).replace("Z", "+00:00")).astimezone(timezone.utc).date())
+        except (TypeError, ValueError):
+            continue
+    despues = [d for d in dias if d >= desde]
+    return max([desde] + despues)
+
+
 async def recordar_cobros(db_session: AsyncSession, hoy: Optional[date] = None) -> dict:
     from src.db.plan_pagos import PlanPagos
     from src.services.contactos.metricas import emails_excluidos
@@ -93,6 +109,12 @@ async def recordar_cobros(db_session: AsyncSession, hoy: Optional[date] = None) 
     planes = (
         await db_session.execute(select(PlanPagos).where(PlanPagos.estado.in_(PA.CON_DEUDA)))  # type: ignore[attr-defined]
     ).scalars().all()
+    # Los días se cuentan desde que le llegó el primer aviso, no solo desde el
+    # primer intento de Stripe: si el aviso salió tarde (la tarea estuvo
+    # parada), el «Último aviso» no le llega el mismo día (04/12/2026).
+    from src.services.payments.plazos import correos_de_cobro
+
+    correos = await correos_de_cobro([p.email for p in planes], db_session)
     enviados = {2: 0, 3: 0}
     fallos = 0
     for plan in planes:
@@ -100,7 +122,10 @@ async def recordar_cobros(db_session: AsyncSession, hoy: Optional[date] = None) 
         email = (plan.email or "").strip().lower()
         if not imp["factura"] or not email or plan.sin_pausa or email in fuera:
             continue
-        desde = PA._dia_nl(imp["desde"]) if imp["desde"] else None
+        desde = desde_efectivo(
+            PA._dia_nl(imp["desde"]) if imp["desde"] else None,
+            [c["fecha"] for c in correos.get(email, []) if c.get("que") == "No hemos podido cobrar" and c.get("ok")],
+        )
         ya = leer_avisos(plan.avisos_cobro, imp["factura"])
         paso = paso_que_toca(desde, hoy, ya)
         if paso is None:
@@ -161,9 +186,15 @@ def para_el_correo(plan: Any) -> dict:
 
     imp = PA.leer_impago(getattr(plan, "impago", ""))
     numero = int(getattr(plan, "cuotas_pagadas", 0) or 0) + 1
+    extras = sorted(extras_abiertos(plan).values(), key=lambda v: str(v.get("at") or ""))
+    # Un enlace suelto para el pago que toca gana: es el que ve el equipo en
+    # la pantalla (04/12/2026: nunca dos enlaces para el mismo pago).
+    for v in extras:
+        n = [int(x) for x in (v.get("n") or []) if str(x).isdigit()]
+        if v.get("url") and numero in n:
+            return {"url": v["url"], "cents": int(v.get("c") or 0), "numero": n[0], "factura": imp["factura"]}
     if imp["factura"] and imp["url"]:
         return {"url": imp["url"], "cents": imp["cents"] or int(plan.cuota_cents or 0), "numero": numero, "factura": imp["factura"]}
-    extras = sorted(extras_abiertos(plan).values(), key=lambda v: str(v.get("at") or ""))
     for v in extras:
         if v.get("url"):
             n = [int(x) for x in (v.get("n") or []) if str(x).isdigit()]

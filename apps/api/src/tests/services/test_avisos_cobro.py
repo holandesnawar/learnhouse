@@ -58,3 +58,27 @@ def test_a_mano_que_pagar_y_con_que_enlace():
     # Sin nada abierto: el correo sale sin botón.
     p3 = SimpleNamespace(impago="", cuotas_pagadas=2, cuota_cents=23000, cobros_extra="")
     assert para_el_correo(p3)["url"] == ""
+
+
+def test_el_ultimo_aviso_no_llega_el_mismo_dia_que_el_primero():
+    from src.services.payments.avisos_cobro import desde_efectivo
+
+    # Stripe falló el 20/11 pero el primer aviso salió el 2/12 (tarea parada).
+    d = desde_efectivo(date(2026, 11, 20), ["2026-12-02T09:00:00+00:00"])
+    assert d == date(2026, 12, 2)
+    assert paso_que_toca(d, date(2026, 12, 2), []) is None
+    assert paso_que_toca(d, date(2026, 12, 5), []) == 2
+    # Un aviso de una cuota anterior no cuenta.
+    assert desde_efectivo(date(2026, 11, 20), ["2026-10-01T09:00:00+00:00"]) == date(2026, 11, 20)
+
+
+def test_el_enlace_suelto_del_pago_que_toca_gana():
+    import json
+    from types import SimpleNamespace
+
+    from src.services.payments.avisos_cobro import para_el_correo
+
+    imp = PA.con_impago("", "in_sub3", "2026-11-20T10:00:00+00:00", 13500, "https://invoice.stripe.com/i/sub3")
+    extra = json.dumps({"in_x": {"n": [3], "c": 13500, "url": "https://invoice.stripe.com/i/x", "estado": "abierta", "at": "2026-12-03"}})
+    p = SimpleNamespace(impago=imp, cuotas_pagadas=2, cuota_cents=13500, cobros_extra=extra)
+    assert para_el_correo(p)["url"].endswith("/x")

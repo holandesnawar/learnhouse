@@ -320,20 +320,53 @@ function listaPagos(n: number[]) {
   return `los pagos ${n.slice(0, -1).join(', ')} y ${n[n.length - 1]}`
 }
 
-/** «Cobrar lo que falta» (03/12/2026): Stripe cortó la suscripción y los pagos
- * que faltan ya no se cobran solos. Una factura suelta en Stripe con su página
- * para pagar; Stripe no le manda ningún correo: el enlace se copia o se manda
- * por WhatsApp. El pago que ya debe tiene su propio enlace y no entra. */
-function CobrarLoQueFalta({ plan, onHecho }: { plan: PlanEnLista; onHecho: (d: ListaPlazos) => void }) {
+/** Un paso de «Qué hacer», con su número. */
+function Paso({ n, titulo, children }: { n: number; titulo: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="flex gap-3 px-4 py-3">
+      <span className="mt-0.5 w-6 h-6 shrink-0 rounded-full border border-[#D5DAE3] text-[12.5px] font-semibold text-gray-900 flex items-center justify-center tabular-nums">
+        {n}
+      </span>
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <p className="text-[13.5px] font-semibold text-gray-900">{titulo}</p>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/** «Qué hacer» con un plan que debe algo (04/12/2026: «demasiados botones sin
+ * lógica ni explicación»). Tres pasos en orden: pasarle el enlace para pagar
+ * (UNO por pago: si Stripe dejó una factura sin cobrar y además hay un enlace
+ * suelto para el mismo pago, se enseña el suelto, y cuando paga uno la escuela
+ * anula el otro), avisarle por correo, y qué hacer cuando dice que ya pagó. */
+function QueHacer({
+  plan,
+  recordatorios,
+  comprobar,
+  comprobando,
+  onHecho,
+}: {
+  plan: PlanEnLista
+  recordatorios: boolean
+  comprobar: () => void
+  comprobando: boolean
+  onHecho: (d: ListaPlazos) => void
+}) {
   const org = useOrg() as any
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
-  const [abierto, setAbierto] = useState(false)
   const [haciendo, setHaciendo] = useState(false)
-  const faltan = plan.sin_enlace || []
+  const siguiente = plan.cuotas_pagadas + 1
   const abiertos = (plan.cobros || []).filter((c) => c.estado === 'abierta')
-  if (!plan.cortado || (!faltan.length && !abiertos.length)) return null
+  const sueltoSiguiente = abiertos.find((c) => (c.pagos || []).includes(siguiente))
+  const otrosSueltos = abiertos.filter((c) => c !== sueltoSiguiente)
+  const url = sueltoSiguiente?.url || (plan.pausa?.debe ? plan.pausa.pagar_url || '' : '')
+  const faltan = plan.sin_enlace || []
+  const sinEnlaceSiguiente = !url && faltan.includes(siguiente)
+  const despues = faltan.filter((n) => n !== siguiente)
   const importe = (n: number[]) => n.reduce((t, x) => t + cuotaDel(plan, x), 0)
+  const pagosDe = sueltoSiguiente?.pagos?.length ? sueltoSiguiente.pagos : [siguiente]
 
   async function crear(todas: boolean) {
     setHaciendo(true)
@@ -343,7 +376,6 @@ function CobrarLoQueFalta({ plan, onHecho }: { plan: PlanEnLista; onHecho: (d: L
       toast.error(r.error || 'Stripe no ha dejado crear el enlace', { duration: 9000 })
       return
     }
-    setAbierto(false)
     onHecho(r.datos)
     toast.success('Enlace creado: cópialo o mándaselo por WhatsApp')
   }
@@ -362,47 +394,116 @@ function CobrarLoQueFalta({ plan, onHecho }: { plan: PlanEnLista; onHecho: (d: L
     toast.success('Enlace anulado')
   }
 
+  // Los correos automáticos: qué toca y cuándo, o por qué no le llegan.
+  const lista = plan.correos || []
+  let auto = ''
+  if (plan.pausa?.sin_pausa || plan.sin_pausa)
+    auto = 'Los recordatorios automáticos no le llegan: está marcado «No pausar a esta persona». Mándaselos tú desde aquí.'
+  else if (!recordatorios) auto = 'Los recordatorios automáticos están apagados (abajo, en «Cuando un pago no entra»).'
+  else if (plan.pausa?.debe && plan.pausa?.sin_pagar_desde) {
+    const tiene = (q: string) => lista.some((c) => c.que.startsWith(q))
+    const primero = lista.find((c) => c.que.startsWith('No hemos podido cobrar'))
+    const base = primero ? primero.fecha.slice(0, 10) : plan.pausa.sin_pagar_desde
+    if (!tiene('Recordatorio') && !tiene('Último aviso')) auto = `La escuela le manda sola el recordatorio el ${dia(masDias(base, 3))} y el último aviso el ${dia(masDias(base, 7))}.`
+    else if (!tiene('Último aviso')) auto = `La escuela le manda sola el último aviso el ${dia(masDias(base, 7))}.`
+    else auto = 'Ya le llegaron los tres correos automáticos. A partir de aquí, WhatsApp o una llamada.'
+  } else if (plan.cortado) auto = 'Stripe ya no reintenta este plan: la escuela no le manda más correos sola. Mándaselos tú desde aquí.'
+
   return (
-    <div className="w-full space-y-2">
-      {abiertos.map((c) => (
-        <div key={c.factura} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
-          <span className="text-gray-900">
-            Enlace para {listaPagos(c.pagos)} · {euros(c.importe_cents)}
-            <span className="text-[#8A93A3]"> · sin pagar{c.at ? `, creado el ${fecha(c.at)}` : ''}{c.por ? ` por ${c.por}` : ''}</span>
-          </span>
-          <EnlaceCuota url={c.url} nombre={plan.nombre} telefono={plan.telefono} que={listaPagos(c.pagos)} />
-          <button onClick={() => anular(c.factura)} disabled={haciendo} className={`${ENLACE} disabled:opacity-50`}>
-            Anular
-          </button>
-        </div>
-      ))}
-      {faltan.length ? (
-        abierto ? (
-          <div className="rounded-lg border border-[#E6E8EE] bg-[#F7F8FA] p-3 space-y-2">
-            <p className="text-[13px] text-gray-900 leading-relaxed">
-              Se crea en Stripe un enlace para pagar con tarjeta, iDEAL o Bancontact. Stripe no le manda nada: tú le pasas el enlace.
-              {plan.pausa?.debe ? ' El pago que ya debe tiene su propio enlace (arriba) y no entra aquí.' : ''}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button onClick={() => crear(false)} disabled={haciendo} className={`${BOTON} disabled:opacity-50`}>
-                Solo {listaPagos(faltan.slice(0, 1))} · {euros(importe(faltan.slice(0, 1)))}
+    <div className="rounded-xl border border-[#E6E8EE] divide-y divide-[#EEF0F4]">
+      <div className="px-4 py-2.5 bg-[#F7F8FA] rounded-t-xl text-[12.5px] font-semibold text-[#4B5565]">Qué hacer</div>
+
+      <Paso n={1} titulo={`Pásale el enlace para pagar ${listaPagos(pagosDe)} (${euros(sueltoSiguiente ? sueltoSiguiente.importe_cents : cuotaDel(plan, siguiente))})`}>
+        {url ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <EnlaceCuota url={url} nombre={plan.nombre} telefono={plan.telefono} que={listaPagos(pagosDe)} />
+            {sueltoSiguiente ? (
+              <span className={META}>
+                Enlace creado el {fecha(sueltoSiguiente.at)}
+                {sueltoSiguiente.por ? ` por ${sueltoSiguiente.por}` : ''} ·{' '}
+                <button onClick={() => anular(sueltoSiguiente.factura)} disabled={haciendo} className="underline disabled:opacity-50">
+                  anularlo
+                </button>
+              </span>
+            ) : (
+              <span className={META}>Es la factura de Stripe de ese pago: se paga con tarjeta o iDEAL.</span>
+            )}
+          </div>
+        ) : sinEnlaceSiguiente ? (
+          <div className="space-y-1.5">
+            <p className="text-[13px] text-gray-700">Aún no hay enlace para este pago: créalo y luego cópialo o mándaselo por WhatsApp. Stripe no le escribe nada.</p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <button onClick={() => crear(false)} disabled={haciendo} className={`${BOTON_PRINCIPAL} disabled:opacity-50`}>
+                {haciendo ? 'Creando…' : `Crear el enlace del pago ${siguiente}`}
               </button>
               {faltan.length > 1 ? (
-                <button onClick={() => crear(true)} disabled={haciendo} className={`${BOTON_PRINCIPAL} disabled:opacity-50`}>
-                  Todo de una vez: {listaPagos(faltan)} · {euros(importe(faltan))}
+                <button onClick={() => crear(true)} disabled={haciendo} className={`${ENLACE} disabled:opacity-50`}>
+                  o uno para todo lo que falta ({listaPagos(faltan)} · {euros(importe(faltan))})
                 </button>
               ) : null}
-              <button onClick={() => setAbierto(false)} className={BOTON}>
-                Cancelar
-              </button>
             </div>
           </div>
         ) : (
-          <button onClick={() => setAbierto(true)} className={`${BOTON_PRINCIPAL}`}>
-            Cobrar lo que falta
+          <p className="text-[13px] text-gray-700">
+            Aún no tenemos el enlace de Stripe para este pago.{' '}
+            <button onClick={comprobar} disabled={comprobando} className={`${ENLACE} disabled:opacity-50`}>
+              {comprobando ? 'Preguntando a Stripe…' : 'Traerlo de Stripe'}
+            </button>
+          </p>
+        )}
+        {otrosSueltos.map((c) => (
+          <p key={c.factura} className={META}>
+            Además hay un enlace para {listaPagos(c.pagos)} ({euros(c.importe_cents)}), creado el {fecha(c.at)}.{' '}
+            <EnlaceCuota url={c.url} nombre={plan.nombre} telefono={plan.telefono} que={listaPagos(c.pagos)} />{' '}
+            <button onClick={() => anular(c.factura)} disabled={haciendo} className="underline disabled:opacity-50">
+              anularlo
+            </button>
+          </p>
+        ))}
+        {plan.cortado && despues.length && !sinEnlaceSiguiente ? (
+          <p className={META}>
+            {despues.length === 1 ? `El pago ${despues[0]} no se cobra solo` : `${listaPagos(despues)} no se cobran solos`}: cuando pague este, crea aquí su
+            enlace.{' '}
+            <button onClick={() => crear(true)} disabled={haciendo} className="underline disabled:opacity-50">
+              Crearlo ya ({euros(importe(despues))})
+            </button>
+          </p>
+        ) : null}
+      </Paso>
+
+      <Paso n={2} titulo="Avísale por correo">
+        {lista.length ? (
+          <ul className="space-y-0.5">
+            {lista.map((c, i) => (
+              <li key={i} className="text-[13px] text-gray-800" title={c.asunto}>
+                <span className="tabular-nums text-[#8A93A3]">{diaCorreo(c.fecha)}</span> · {c.que}{' '}
+                {c.entrega_texto ? (
+                  <span className={c.entrega_mala ? 'text-red-700 font-semibold' : c.entrega ? 'text-[#15803D]' : 'text-[#8A93A3]'}>
+                    ({c.entrega_texto.toLowerCase()})
+                  </span>
+                ) : c.ok ? null : (
+                  <span className="text-red-700">(no salió)</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-[13px] text-gray-700">Aún no le ha llegado ningún correo de cobro.</p>
+        )}
+        {auto ? <p className={META}>{auto}</p> : null}
+        <CorreoAMano plan={plan} onHecho={onHecho} />
+      </Paso>
+
+      <Paso n={3} titulo="Cuando te diga que ya ha pagado">
+        <p className="text-[13px] text-gray-700">
+          Si paga con el enlace, aquí se apunta solo. Si no sale, pulsa{' '}
+          <button onClick={comprobar} disabled={comprobando} className={`${ENLACE} disabled:opacity-50`}>
+            {comprobando ? 'Preguntando a Stripe…' : 'Comprobar con Stripe'}
           </button>
-        )
-      ) : null}
+          . Si pagó por transferencia o Tikkie:
+        </p>
+        <PagadoFuera plan={plan} onHecho={onHecho} />
+      </Paso>
     </div>
   )
 }
@@ -636,28 +737,28 @@ function FilaPlan({
       <Meta partes={[plan.email, plan.telefono, `${euros(plan.pagado_cents)} de ${euros(plan.total_cents)}`, plan.creado_por ? `enlace de ${plan.creado_por}` : '']} />
       <Cuotas plan={plan} />
       {frase ? <p className={`text-[13px] ${fraseRoja ? 'text-red-700' : 'text-gray-700'}`}>{frase}</p> : null}
-      <Correos plan={plan} recordatorios={recordatorios} />
+      {necesitaAlgo(plan) ? (
+        <QueHacer plan={plan} recordatorios={recordatorios} comprobar={comprobar} comprobando={comprobando} onHecho={onLista} />
+      ) : (
+        <Correos plan={plan} recordatorios={recordatorios} />
+      )}
       <LineaPausa plan={plan} activa={activa} onCambio={onCambio} />
-      <CobrarLoQueFalta plan={plan} onHecho={onLista} />
       {plan.estado !== 'completado' && plan.estado !== 'cancelado' && !plan.calendario ? (
         <p className="text-[12.5px] text-[#8A6A2A]">
           Stripe aún no tiene el calendario que corta los cobros en el pago {plan.cuotas}. La escuela lo vuelve a poner cada día.
         </p>
       ) : null}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-0.5">
-        {plan.estado !== 'completado' ? (
+        {plan.estado !== 'completado' && !necesitaAlgo(plan) ? (
           <button onClick={comprobar} disabled={comprobando} className={`${ENLACE} disabled:opacity-50`}>
             {comprobando ? 'Preguntando a Stripe…' : 'Comprobar con Stripe'}
           </button>
         ) : null}
-        {plan.pausa?.debe ? <EnlaceCuota url={plan.pausa.pagar_url} nombre={plan.nombre} telefono={plan.telefono} /> : null}
         {num ? (
           <a href={`https://wa.me/${num}`} target="_blank" rel="noreferrer" className={ENLACE}>
-            WhatsApp
+            Escribirle por WhatsApp
           </a>
         ) : null}
-        {necesitaAlgo(plan) ? <PagadoFuera plan={plan} onHecho={onLista} /> : null}
-        {necesitaAlgo(plan) ? <CorreoAMano plan={plan} onHecho={onLista} /> : null}
         <span className={META}>{plan.sincronizado_at ? `Comprobado con Stripe el ${fecha(plan.sincronizado_at)}` : 'Aún sin comprobar con Stripe'}</span>
       </div>
     </div>

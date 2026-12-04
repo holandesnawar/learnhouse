@@ -9648,6 +9648,37 @@ repite; sale en «Correos de cobro» con si llegó. `mandar_a_mano` y
 `POST /stats/org/{id}/plazos/{plan}/correo` {paso, prueba} (administradores).
 «Correos de cobro: ninguno todavía» sale ya también en los planes cortados.
 
+### Pagos a plazos: «Qué hacer» en tres pasos y nunca dos enlaces para el mismo pago (04/12/2026)
+Usuario, con Andrés delante: «¿qué tengo que hacer? ¿le doy a cobrar lo que
+falta?… demasiados botones sin lógica ni explicación». Había DOS enlaces para el
+pago 3 (el de «Cobrar lo que falta», creado cuando la escuela aún no sabía de la
+factura de Stripe sin cobrar, y esa factura), así que podía pagar dos veces.
+- **Cada plan que debe algo lleva un bloque «Qué hacer»** (`QueHacer` en
+  `PlazosPanel.tsx`): 1 «Pásale el enlace para pagar el pago N» (UN enlace: el
+  suelto si cubre ese pago, si no la factura de Stripe; sin ninguno, «Crear el
+  enlace del pago N» y, en pequeño, «o uno para todo lo que falta»; los pagos
+  de después, «cuando pague este, crea aquí su enlace»); 2 «Avísale por correo»
+  (los correos que le llegaron con su día y si llegaron, cuándo sale el
+  siguiente automático o por qué no le llegan, y «Mandar un correo»); 3 «Cuando
+  te diga que ya ha pagado» («Comprobar con Stripe» y «Ya ha pagado por otro
+  sitio»). Fuera el botón negro suelto y la fila de enlaces repetidos.
+- **Factura repetida = se anula sola** (`facturas_repetidas`, pura con test, y
+  `_anular_repetidas` en `plazos.py`): el número de pago de cada factura de la
+  suscripción es su orden por fecha; si un pago se pagó por un camino, la otra
+  factura de ese pago (abierta o incobrable) se anula en Stripe. Corre en cada
+  `sincronizar` y tras los avisos `invoice.paid`. `cobrar_lo_que_falta`
+  pregunta antes a Stripe (`_sincronizar_en_blando`) y `pagos_sin_factura`
+  cuenta por números (no por cantidad). El correo a mano lleva el enlace suelto
+  del pago que toca si lo hay (`para_el_correo`).
+- **El «Último aviso» ya no sale el mismo día que el primero**: los días se
+  cuentan desde el primer intento de Stripe o, si el primer correo salió más
+  tarde (la tarea estuvo parada), desde ese correo (`desde_efectivo` en
+  `avisos_cobro.py`). Le pasó a Andrés el 2 dic.
+- «No pausar a esta persona» apaga también sus recordatorios automáticos: la
+  pantalla ahora lo dice en el paso 2.
+- De paso: el menú «⋯» de la ficha de una tarjeta de los Tableros se salía por
+  la derecha (ahora se abre hacia dentro).
+
 ## ⚠️ Lección: los recursos y los ebooks NO se mandan desde el correo de la escuela (03/12/2026)
 Usuario, al cerrar Black Friday: «nunca más enviar un ebook ni recurso a
 través de nuestro mail, hay mucha gente que no lo recibió ni en spam; con
