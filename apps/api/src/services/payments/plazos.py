@@ -952,6 +952,7 @@ async def atender_factura(inv: dict, pagada: bool, db_session: AsyncSession) -> 
             plan = (await db_session.execute(select(PlanPagos).where(PlanPagos.id == int(suelta)))).scalars().first()
             if plan is not None and _apuntar_extra_pagada(plan, _id(inv), inv):
                 await _guardar(plan, db_session)
+                await _sincronizar_en_blando(plan, db_session)
                 return {"detail": "enlace suelto pagado", "estado": plan.estado, "pagadas": plan.cuotas_pagadas}
         return {"detail": "factura sin plan de pagos"}
     factura = _id(inv)
@@ -987,6 +988,10 @@ async def atender_factura(inv: dict, pagada: bool, db_session: AsyncSession) -> 
             await _avisar_fallo(plan, numero, db_session, inv)
             plan.fallo_avisado = factura
     await _guardar(plan, db_session)
+    if pagada and extras_abiertos(plan):
+        # Pagó por la suscripción con un enlace suelto aún abierto: si era
+        # para el mismo pago, se anula (no se le puede cobrar dos veces).
+        await _sincronizar_en_blando(plan, db_session)
     return {"detail": "plan de pagos actualizado", "estado": plan.estado, "pagadas": plan.cuotas_pagadas}
 
 
@@ -1083,6 +1088,12 @@ async def sincronizar(plan: PlanPagos, db_session: AsyncSession, avisar: bool = 
     plan.facturas = json.dumps(facturas)
     # Los enlaces sueltos de «Cobrar lo que falta».
     await _mirar_extras(plan)
+    # El mismo pago con dos facturas (la de la suscripción y un enlace
+    # suelto): si se pagó una, la otra se anula, y deja de contar como deuda.
+    anuladas = await _anular_repetidas(plan, _lista(lista))
+    if anuladas:
+        sin_pagar = [i for i in sin_pagar if _id(i) not in anuladas]
+        fallidas = [i for i in fallidas if _id(i) not in anuladas]
     pagadas = len(leer_facturas(plan.facturas))
 
     estado_stripe = str(_v(sub, "status", "") or "")
@@ -1225,15 +1236,84 @@ def extras_abiertos(plan: PlanPagos) -> dict:
     return {k: v for k, v in leer_extra(getattr(plan, "cobros_extra", "") or "{}").items() if v.get("estado") == "abierta"}
 
 
+def facturas_repetidas(facturas_sub: list, cobradas: dict, extras: dict) -> tuple[list[str], list[str]]:
+    """Dos facturas para el MISMO pago (04/12/2026, caso Andrés): la de la
+    suscripción que Stripe dejó sin cobrar y el enlace suelto de «Cobrar lo que
+    falta». Cuando una de las dos se paga, la otra sobra y hay que anularla, o
+    la persona podría pagar dos veces el mismo pago. Función pura.
+
+    El número de pago de cada factura de la suscripción es su orden (por fecha)
+    entre las que cuentan (pagadas, abiertas o incobrables): la suscripción
+    factura un pago al mes. Los enlaces sueltos llevan sus números.
+
+    Devuelve (facturas de la suscripción que anular, enlaces sueltos que anular).
+    """
+    validas = []
+    for inv in facturas_sub:
+        estado = str(_v(inv, "status", "") or "")
+        if estado not in ("paid", "open", "uncollectible"):
+            continue
+        if not int(_v(inv, "amount_due", 0) or 0) and not int(_v(inv, "amount_paid", 0) or 0):
+            continue
+        validas.append(inv)
+    validas.sort(key=lambda i: int(_v(i, "created", 0) or 0))
+    por_numero = {n: inv for n, inv in enumerate(validas, start=1)}
+    pagados_suelto = set()
+    for clave in (cobradas or {}):
+        if "#" in str(clave):
+            num = str(clave).rsplit("#", 1)[1]
+            if num.isdigit():
+                pagados_suelto.add(int(num))
+    anular_sub = [
+        _id(inv) for n, inv in por_numero.items()
+        if n in pagados_suelto and str(_v(inv, "status", "")) in ("open", "uncollectible")
+    ]
+    anular_extra = []
+    for fid, dato in (extras or {}).items():
+        if not isinstance(dato, dict) or dato.get("estado") != "abierta":
+            continue
+        nums = [int(x) for x in (dato.get("n") or []) if str(x).isdigit()]
+        if any(str(_v(por_numero.get(n), "status", "")) == "paid" for n in nums if n in por_numero):
+            anular_extra.append(fid)
+    return anular_sub, anular_extra
+
+
+async def _anular_repetidas(plan: PlanPagos, facturas_sub: list) -> set[str]:
+    """Anula en Stripe la factura que sobra cuando el mismo pago se pagó por
+    el otro camino. Devuelve los ids anulados. Nunca lanza."""
+    import stripe
+
+    extras = leer_extra(plan.cobros_extra or "{}")
+    if not extras:
+        return set()
+    anular_sub, anular_extra = facturas_repetidas(facturas_sub, leer_facturas(plan.facturas), extras)
+    hechas: set[str] = set()
+    for fid in anular_sub + anular_extra:
+        try:
+            await asyncio.to_thread(stripe.Invoice.void_invoice, fid)
+            hechas.add(fid)
+        except Exception:  # noqa: BLE001
+            logger.info("No se pudo anular la factura repetida %s del plan %s", fid, plan.id)
+    if any(f in hechas for f in anular_extra):
+        for fid in anular_extra:
+            if fid in hechas:
+                extras[fid] = {**extras[fid], "estado": "anulada", "motivo": "ya pagado por la suscripción"}
+        plan.cobros_extra = json.dumps(extras)
+    return hechas
+
+
 def pagos_sin_factura(plan: PlanPagos) -> list[int]:
     """Los números de pago que no están pagados, ni en la factura que se debe
     de la suscripción, ni en un enlace suelto ya abierto."""
     from src.services.payments import pausa as PA
 
     pagadas = len(leer_facturas(plan.facturas))
-    deuda = 1 if PA.leer_impago(plan.impago)["factura"] else 0
-    cubiertos = sum(len(v.get("n") or []) for v in extras_abiertos(plan).values())
-    return list(range(pagadas + deuda + cubiertos + 1, int(plan.cuotas or 0) + 1))
+    cubiertos: set[int] = set()
+    if PA.leer_impago(plan.impago)["factura"]:
+        cubiertos.add(pagadas + 1)
+    for v in extras_abiertos(plan).values():
+        cubiertos.update(int(x) for x in (v.get("n") or []) if str(x).isdigit())
+    return [n for n in range(pagadas + 1, int(plan.cuotas or 0) + 1) if n not in cubiertos]
 
 
 def importe_de_pago(plan: PlanPagos, numero: int) -> int:
@@ -1311,6 +1391,9 @@ async def cobrar_lo_que_falta(plan_id: int, todas: bool, por: str, db_session: A
         )
     if not plan.stripe_customer_id:
         raise HTTPException(status_code=409, detail="Este plan no tiene cliente de Stripe: cóbralo con «Otro importe».")
+    # Primero, lo que dice Stripe ahora: si la suscripción ya tiene una factura
+    # sin pagar de ese pago, no se crea otra para lo mismo (04/12/2026).
+    await _sincronizar_en_blando(plan, db_session)
     faltan = pagos_sin_factura(plan)
     if not faltan:
         raise HTTPException(
@@ -1396,6 +1479,20 @@ async def _mirar_extras(plan: PlanPagos) -> None:
             _apuntar_extra_pagada(plan, factura, inv)
         except Exception:  # noqa: BLE001
             logger.info("No se pudo leer la factura suelta %s del plan %s", factura, plan.id)
+
+
+async def _sincronizar_en_blando(plan: PlanPagos, db_session: AsyncSession) -> None:
+    """Pone el plan al día con Stripe sin mandar correos (p. ej. para anular la
+    factura repetida en cuanto se paga una). Nunca lanza."""
+    try:
+        from src.services.payments.payments import _usar_stripe
+
+        if not plan.stripe_subscription_id:
+            return
+        _usar_stripe()
+        await sincronizar(plan, db_session, avisar=False)
+    except Exception:  # noqa: BLE001
+        logger.info("No se pudo poner al día el plan %s", plan.id, exc_info=True)
 
 
 async def comprobar_ahora(plan_id: int, db_session: AsyncSession) -> dict:

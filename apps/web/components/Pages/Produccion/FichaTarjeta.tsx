@@ -412,7 +412,7 @@ export default function FichaTarjeta({
                     <button onClick={cerrar} aria-label="Cerrar" className="w-9 h-9 rounded-lg flex items-center justify-center text-[#4A5272] hover:bg-[#F1F4FA]">
                       <X size={20} />
                     </button>
-                    <div className="absolute right-10 top-9">
+                    <div className="absolute right-0 top-9 w-[240px]">
                       <Menu abierto={menuMas} onCerrar={() => setMenuMas(false)} ancho={240}>
                         <button
                           onClick={() => {
