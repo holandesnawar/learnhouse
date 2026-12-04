@@ -335,7 +335,15 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     const susClases: Bloque[] =
       monitor && (itemsClases.length || falloClases) ? [{ titulo: 'Mis clases', items: itemsClases, fallo: falloClases }] : []
     if (monitor) {
-      bloques = [sala, ...susClases, { titulo: 'Formación', items: [verFormacion] }, ...comunidad, ayuda]
+      // Logros (04/12/2026): el monitor también, si el servidor dice que los ve
+      // (está en «Lo ven en pruebas»). Antes su barra no lo llevaba.
+      bloques = [
+        sala,
+        ...susClases,
+        { titulo: 'Formación', items: [verFormacion, ...(verLogros ? [{ key: 'logros', href: '/logros', label: 'Logros', icon: <Trophy size={20} weight="fill" /> }] : [])] },
+        ...comunidad,
+        ayuda,
+      ]
     } else {
       // El profe (16/11/2026, una profe: "lo prefiero como lo estaba viendo
       // antes… así veo quién hace clase cuándo y con qué material"): la barra
