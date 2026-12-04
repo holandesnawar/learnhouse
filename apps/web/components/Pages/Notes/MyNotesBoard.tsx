@@ -26,6 +26,22 @@ export default function MyNotesBoard({ orgslug }: { orgslug: string }) {
     return () => { active = false }
   }, [accessToken])
 
+  // Desde Guardado (04/12/2026): /mis-notas#nota-<clase> baja a esa lección
+  // y la marca un momento.
+  const [marcada, setMarcada] = useState('')
+  useEffect(() => {
+    if (!items || typeof window === 'undefined') return
+    const h = decodeURIComponent(window.location.hash || '')
+    if (!h.startsWith('#nota-')) return
+    const id = h.slice(6)
+    const el = document.getElementById(`nota-${id}`)
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setMarcada(id)
+    const t = setTimeout(() => setMarcada(''), 2500)
+    return () => clearTimeout(t)
+  }, [items])
+
   // Group by lesson (activity_uuid), preserving recency order.
   const groups = useMemo(() => {
     const map = new Map<string, { name: string; courseUuid: string; activityUuid: string; rows: LessonHighlight[] }>()
@@ -67,7 +83,11 @@ export default function MyNotesBoard({ orgslug }: { orgslug: string }) {
           {groups.map((g) => {
             const href = lessonHref(g.courseUuid, g.activityUuid)
             return (
-              <div key={g.activityUuid} className="rounded-2xl border border-[#DDE6F5] bg-white overflow-hidden">
+              <div
+                key={g.activityUuid}
+                id={`nota-${g.activityUuid}`}
+                className={`scroll-mt-20 rounded-2xl border bg-white overflow-hidden transition-shadow ${marcada === g.activityUuid ? 'border-[#0b2da0] ring-2 ring-[#0b2da0]/15' : 'border-[#DDE6F5]'}`}
+              >
                 <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-[#DDE6F5] bg-[#F0F5FF]/50">
                   <h2 className="text-[15px] font-bold text-gray-900 truncate">{g.name}</h2>
                   {href && (

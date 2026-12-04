@@ -22,6 +22,7 @@ import { isWeeklyClassCourse } from '@/lib/course/formacionProgress'
 import { conGrabadas, nombreDeClase } from '@/lib/nawar/cursos'
 import SafeArea from '@components/Objects/StyledElements/Error/SafeArea'
 import { LecturaEnInicio } from '@components/Pages/Recursos/LecturaSemanal'
+import NovedadesEnInicio from '@components/Pages/Novedades/NovedadesEnInicio'
 import { InsigniaNueva } from '@components/Pages/Insignias/Insignias'
 import UltimaConsulta from '@components/Pages/Home/UltimaConsulta'
 import { PlanEnInicio, PlanLateral } from '@components/Pages/Plan/PlanEstudio'
@@ -215,6 +216,10 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
             <span className="block text-[14.5px] font-semibold text-[#0B1033]">Empieza aquí</span>
             <span className="block text-[13px] text-[#6B7393]">Tus primeros pasos en la escuela</span>
           </Link>
+          {/* Novedades de la escuela (04/12/2026, en pruebas). */}
+          <SafeArea nombre="Novedades" fallback={null}>
+            <NovedadesEnInicio orgslug={orgslug} />
+          </SafeArea>
           <SafeArea nombre="Lectura de la semana" fallback={null}>
             <LecturaEnInicio orgslug={orgslug} />
           </SafeArea>

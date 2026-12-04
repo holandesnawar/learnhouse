@@ -1,4 +1,5 @@
 'use client'
+import { useLoNuevo } from '@services/novedades/novedades'
 import InsigniaNivel, { HexIcono } from './InsigniaNivel'
 /**
  * «Logros» (29/11/2026, segunda vuelta; EN PRUEBAS: solo administradores y las
@@ -32,10 +33,10 @@ import { CURSO_FORMACION_UUID } from '@/lib/nawar/cursos'
 import { TusInsignias } from '@components/Pages/Insignias/Insignias'
 import { usePuntos, useRanking } from './TusPuntos'
 
-const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
+export const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
 const AZUL = '#0b2da0'
 /** La tarjeta de toda la página: blanca, borde fino y una sombra muy suave. */
-const CAJA = 'rounded-2xl border border-[#EAECF2] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]'
+export const CAJA = 'rounded-2xl border border-[#EAECF2] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]'
 
 /** Los colores de las medallas: apagados, que no parezcan de feria. */
 const MEDALLA: Record<1 | 2 | 3, { fondo: string; borde: string; texto: string; aro: string }> = {
@@ -105,7 +106,7 @@ export function ConNivel({ nivel, size, children }: { nivel: number; size: numbe
 }
 
 /** La foto con el anillo que se llena hacia el siguiente nivel. */
-function FotoConAnillo({ foto, nombre, nivel, pct, size = 84 }: { foto: string; nombre: string; nivel: number; pct: number; size?: number }) {
+export function FotoConAnillo({ foto, nombre, nivel, pct, size = 84 }: { foto: string; nombre: string; nivel: number; pct: number; size?: number }) {
   const total = size + 16
   const r = total / 2 - 3
   const c = 2 * Math.PI * r
@@ -135,7 +136,7 @@ function FotoConAnillo({ foto, nombre, nivel, pct, size = 84 }: { foto: string; 
 }
 
 
-function pctNivel(p: P): number {
+export function pctNivel(p: P): number {
   const n = p.nivel
   return n.hasta ? Math.min(100, Math.max(3, Math.round(((p.puntos_total - n.desde) / (n.hasta - n.desde)) * 100))) : 100
 }
@@ -153,7 +154,7 @@ function enDias(iso: string): string {
 
 // ── Tu nivel (la tarjeta de la derecha, como la de Circle) ────────────────
 
-function TuNivel({ p }: { p: P }) {
+export function TuNivel({ p }: { p: P }) {
   const session = useLHSession() as any
   const u = session?.data?.user
   const nombre = [u?.first_name, u?.last_name].filter(Boolean).join(' ') || u?.username || ''
@@ -713,6 +714,9 @@ function Actividad({ p }: { p: P }) {
 
 export default function Logros() {
   const p = usePuntos()
+  // Para quien ve lo nuevo (04/12/2026) se llama «Clasificación», como en la
+  // barra de arriba: «Logros» no decía de qué iba.
+  const loNuevo = useLoNuevo()
   const { r, cargando } = useRanking()
   if (!p) {
     return (
@@ -727,7 +731,7 @@ export default function Logros() {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-[26px] font-bold text-[#0B1033] sm:text-[30px]" style={POPPINS}>
-            Logros
+            {loNuevo ? 'Clasificación' : 'Logros'}
           </h1>
           <p className="text-[14px] text-[#6B7280]">Cada clase, tarea y lectura suma. Cada mes empezamos todos de cero.</p>
         </div>

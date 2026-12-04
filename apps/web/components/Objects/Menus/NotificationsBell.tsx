@@ -12,7 +12,11 @@ import {
   type NotificationFeed,
 } from '@services/communities/engagement'
 import { msDeFecha } from '@/lib/nawar/haceCuanto'
-import { Bell, AtSign, Pin, Megaphone, Unlock, Trash2, MessagesSquare, MessageCircle, UserCheck, Mic, ClipboardCheck, PhoneCall, Presentation, PlayCircle, BookOpenText, Award, Flag, ListChecks } from 'lucide-react'
+import { Bell, AtSign, Pin, Megaphone, Unlock, Trash2, MessagesSquare, MessageCircle, UserCheck, Mic, ClipboardCheck, PhoneCall, Presentation, PlayCircle, BookOpenText, Award, Flag, ListChecks, Sparkles } from 'lucide-react'
+import { useLoNuevo, useNovedades } from '@services/novedades/novedades'
+import { getUnreadMessages } from '@services/messages/direct'
+import { ListaConversaciones, useConversaciones } from './MessagesBell'
+import { Pestanas } from './Desplegable'
 
 /**
  * Campana del alumno. Recoge lo que se puede perder si no entra ese día:
@@ -60,6 +64,20 @@ const KIND_STYLE: Record<string, { icon: any; color: string }> = {
   // «Te han asignado una tarea» de la sala de profes (03/12/2026).
   'tarea-equipo': { icon: ListChecks, color: 'text-[#0b2da0]' },
   proceso: { icon: ListChecks, color: 'text-[#0b2da0]' },
+  // Novedades de la escuela (04/12/2026, en pruebas).
+  novedad: { icon: Sparkles, color: 'text-[#0b2da0]' },
+}
+
+/**
+ * Las pestañas de la campana para quien ve lo nuevo (04/12/2026, como en
+ * Circle): Actividad (todo lo demás), Menciones, Mensajes (las
+ * conversaciones) y Novedades (lo que la escuela cuenta como un post).
+ */
+type Pestana = 'actividad' | 'menciones' | 'mensajes' | 'novedades'
+export function pestanaDe(kind: string): Exclude<Pestana, 'mensajes'> {
+  if (kind === 'mention') return 'menciones'
+  if (kind === 'novedad') return 'novedades'
+  return 'actividad'
 }
 
 /** El aviso puede traer una ruta de la escuela o una dirección completa. */
@@ -93,7 +111,19 @@ export default function NotificationsBell(props: { orgslug: string; claro?: bool
   })
 
   const items = (data?.items || []).filter((n) => !hidden.includes(n.id))
-  const lista = items
+  const nuevo = useLoNuevo()
+  const [pestana, setPestana] = useState<Pestana>('actividad')
+  const lista = nuevo ? items.filter((n) => pestanaDe(n.kind) === pestana) : items
+  const nuevasDe = (p: Pestana) => items.filter((n) => n.is_new && pestanaDe(n.kind) === p).length
+  const { data: hilos, isLoading: cargandoHilos } = useConversaciones(accessToken, nuevo && open && pestana === 'mensajes')
+  const { data: sinLeerMensajes } = useQuery<number>({
+    queryKey: ['messages', 'unread'],
+    queryFn: () => getUnreadMessages(accessToken),
+    enabled: !!accessToken && nuevo,
+    staleTime: 20_000,
+  })
+  const { lista: listaNovedades } = useNovedades()
+  const novedades = (listaNovedades?.novedades || []).filter((x) => x.publicada_at)
   const unseen = data?.unseen || 0
 
   /** Debajo de la campana, pegado a su derecha y siempre dentro de la pantalla. */
@@ -195,11 +225,70 @@ export default function NotificationsBell(props: { orgslug: string; claro?: bool
             zIndex: 'var(--z-modal-content, 220)',
           }}
         >
-          <div className="px-4 pt-3.5 pb-2 border-b border-[#EEF1F7]">
-            <p className="text-[15px] font-bold text-[#0B1033]">Notificaciones</p>
-          </div>
+          {nuevo ? (
+            <div className="pt-4">
+              <p className="px-5 pb-1 text-[16px] font-semibold text-[#0B1020]">Notificaciones</p>
+              <Pestanas
+                valor={pestana}
+                onCambio={setPestana}
+                opciones={[
+                  { id: 'actividad', texto: 'Actividad', cifra: nuevasDe('actividad') },
+                  { id: 'menciones', texto: 'Menciones', cifra: nuevasDe('menciones') },
+                  { id: 'mensajes', texto: 'Mensajes', cifra: sinLeerMensajes || 0 },
+                  { id: 'novedades', texto: 'Novedades', cifra: novedades.filter((x) => !x.leida).length },
+                ]}
+              />
+            </div>
+          ) : (
+            <div className="px-4 pt-3.5 pb-2 border-b border-[#EEF1F7]">
+              <p className="text-[15px] font-bold text-[#0B1033]">Notificaciones</p>
+            </div>
+          )}
 
-          {lista.length === 0 ? (
+          {nuevo && pestana === 'novedades' ? (
+            novedades.length ? (
+              <ul className="py-1">
+                {novedades.slice(0, 8).map((x) => (
+                  <li key={x.id}>
+                    <Link href={buildHref(props.orgslug, `/novedades/${x.id}`)} onClick={() => setOpen(false)} className="flex gap-3 px-5 py-3 hover:bg-[#F7F8FB]">
+                      <span className="mt-0.5 w-6 flex justify-center shrink-0 text-[#0b2da0]">
+                        <Sparkles size={19} strokeWidth={1.7} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className={`block text-[13.5px] leading-snug ${x.leida ? 'font-medium text-[#3B4262]' : 'font-semibold text-[#0B1033]'}`}>{x.titulo}</span>
+                        {x.resumen ? <span className="block mt-0.5 text-[13px] text-[#6B7393] leading-snug line-clamp-2">{x.resumen}</span> : null}
+                        <span className="block mt-1 text-[12px] text-[#A3AAC2]">{formatWhen(x.publicada_at)}</span>
+                      </span>
+                      {!x.leida ? <span className="mt-2 w-2 h-2 rounded-full bg-[#0b2da0] shrink-0" aria-label="Sin leer" /> : null}
+                    </Link>
+                  </li>
+                ))}
+                <li className="px-5 py-3 border-t border-[#EEF1F7]">
+                  <Link href={buildHref(props.orgslug, '/novedades')} onClick={() => setOpen(false)} className="text-[13.5px] font-semibold text-[#0b2da0] hover:underline">
+                    Ver todas las novedades
+                  </Link>
+                </li>
+              </ul>
+            ) : (
+              <div className="px-6 py-12 text-center">
+                <p className="text-[15px] font-semibold text-[#0B1020]">Nada por aquí</p>
+                <p className="mt-1 text-[13.5px] text-[#6B7280] leading-relaxed">Aquí te contamos lo nuevo de la escuela.</p>
+              </div>
+            )
+          ) : nuevo && pestana === 'mensajes' ? (
+            <ListaConversaciones orgslug={props.orgslug} hilos={hilos} cargando={cargandoHilos} onElegir={() => setOpen(false)} />
+          ) : lista.length === 0 && nuevo ? (
+            <div className="px-6 py-12 text-center">
+              <p className="text-[15px] font-semibold text-[#0B1020]">Nada por aquí</p>
+              <p className="mt-1 text-[13.5px] text-[#6B7280] leading-relaxed">
+                {pestana === 'menciones'
+                  ? 'Cuando alguien te mencione con @ en la comunidad, saldrá aquí.'
+                  : pestana === 'novedades'
+                    ? 'Aquí te contamos lo nuevo de la escuela.'
+                    : 'Aquí salen los comentarios, las clases, las correcciones y los avisos.'}
+              </p>
+            </div>
+          ) : lista.length === 0 ? (
             <div className="px-4 py-10 text-center">
               <p className="text-[13.5px] text-[#6B7393] leading-relaxed">
                 Todavía no hay nada. Aquí te avisamos de mensajes nuevos, menciones, avisos de la escuela y módulos que se abren.

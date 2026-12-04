@@ -1,5 +1,6 @@
 'use client'
 
+import BotonGuardar from './BotonGuardar'
 import NivelEnFoto from '@components/Pages/Puntos/NivelEnFoto'
 import React, { useEffect, useMemo, useState } from 'react'
 import { useCajaQueCrece } from '@/lib/nawar/cajaQueCrece'
@@ -476,6 +477,12 @@ export default function ChannelPosts({
                     )
                   })}
                   <div className="flex-1" />
+                  <BotonGuardar
+                    refId={d.discussion_uuid}
+                    titulo={d.title}
+                    extracto={body}
+                    url={`/community/${communityUuid.replace('community_', '')}/discussion/${d.discussion_uuid.replace('discussion_', '')}`}
+                  />
                   <Link
                     href={href}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[12.5px] font-medium text-[#5A6480] hover:text-[#0b2da0] hover:bg-[#F0F5FF] transition-colors"

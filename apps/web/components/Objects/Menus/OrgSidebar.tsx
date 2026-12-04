@@ -45,6 +45,8 @@ import PuntosGanados from '@components/Pages/Puntos/PuntosGanados'
 import { claveDeBloque, tipoDeClase } from '@/lib/nawar/visitaGuiada'
 import NotificationsBell from '@components/Objects/Menus/NotificationsBell'
 import MessagesBell from '@components/Objects/Menus/MessagesBell'
+import GuardadoBell from '@components/Objects/Menus/GuardadoBell'
+import { useLoNuevo } from '@services/novedades/novedades'
 import {
   House,
   Compass,
@@ -252,7 +254,11 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   }
   const comunidad: Bloque[] =
     canalesComunidad.length || falloCanales ? [{ titulo: 'Comunidad', items: canalesComunidad.map(itemCanal), fallo: falloCanales }] : []
-  const verLogros = !!usePuntos()
+  const puntosVisibles = !!usePuntos()
+  // Lo nuevo al estilo Circle (04/12/2026, en pruebas): la clasificación va
+  // arriba, en la barra de enlaces, y no se repite en la barra lateral.
+  const loNuevo = useLoNuevo()
+  const verLogros = puntosVisibles && !loNuevo
   const verFormacion: Item = { key: 'formacion', href: `/course/${FORMACION_UUID}`, label: 'Formación A0-A1', icon: <Books size={20} weight="fill" /> }
 
   const barraAlumno = (): Bloque[] => [
@@ -384,6 +390,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     ...(tieneClases ? [{ key: 'clases', href: itemsClases[0]?.href || '/clases', label: 'Clases' }] : []),
     { key: 'comunidad', href: '/communities', label: 'Comunidad' },
     { key: 'calendario', href: '/calendario', label: 'Calendario' },
+    ...(loNuevo && puntosVisibles ? [{ key: 'clasificacion', href: '/logros', label: 'Clasificación' }] : []),
   ]
   const arribaActivo = (it: Item) =>
     it.key === 'comunidad' ? actual.startsWith('/communit') : it.key === 'clases'
@@ -605,6 +612,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         </Link>
         <div className="ml-auto flex items-center gap-0.5 shrink-0">
           <BotonColor claro={azul} />
+          <GuardadoBell orgslug={orgslug} claro={azul} />
           <MessagesBell orgslug={orgslug} claro={azul} />
           <NotificationsBell orgslug={orgslug} claro={azul} />
           <MenuPerfil claro={azul} />
@@ -628,6 +636,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           <nav className="flex-1 flex items-center justify-center gap-2.5">{enlacesArriba(true)}</nav>
           <div className="flex items-center gap-1 shrink-0">
             <BotonColor claro />
+            <GuardadoBell orgslug={orgslug} claro />
             <MessagesBell orgslug={orgslug} claro />
             <NotificationsBell orgslug={orgslug} claro />
             <MenuPerfil claro />
@@ -644,6 +653,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           <nav className="flex-1 flex items-center justify-center gap-2.5">{enlacesArriba(false)}</nav>
           <div className="flex items-center gap-1 shrink-0">
             <BotonColor claro={false} />
+            <GuardadoBell orgslug={orgslug} />
             <MessagesBell orgslug={orgslug} />
             <NotificationsBell orgslug={orgslug} />
             <MenuPerfil />

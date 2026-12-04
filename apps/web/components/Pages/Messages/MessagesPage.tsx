@@ -248,6 +248,19 @@ export default function MessagesPage() {
     refreshBadge()
   }
 
+  // `?hilo=<id>` (04/12/2026): el desplegable de mensajes de la barra de
+  // arriba abre aquí la conversación que se tocó.
+  const hiloPedido = useRef(false)
+  useEffect(() => {
+    if (loading || hiloPedido.current || typeof window === 'undefined') return
+    const id = Number(new URLSearchParams(window.location.search).get('hilo') || 0)
+    if (!id) return
+    hiloPedido.current = true
+    const t = threads.find((x) => x.id === id)
+    if (t) openThread(t.id, t.title, t.title_avatar, t.title_role)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, threads])
+
   // Refresco de la conversación abierta cada 10 s, solo con la pestaña a la
   // vista (16/11/2026: seguía preguntando escondida). Al volver, al momento.
   useEffect(() => {

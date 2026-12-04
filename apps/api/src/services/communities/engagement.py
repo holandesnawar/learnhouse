@@ -1030,6 +1030,14 @@ async def _lectura_items(org_ids: List[int], db_session: AsyncSession) -> List[d
     return out
 
 
+async def _novedad_items(user_id: int, org_ids: List[int], db_session: AsyncSession) -> List[dict]:
+    """«Novedad: título» (04/12/2026, en pruebas): las novedades de la escuela
+    publicadas en los últimos 21 días que aún no ha leído."""
+    from src.services.novedades.novedades import avisos
+
+    return await avisos(user_id, org_ids, db_session)
+
+
 async def list_notifications(
     current_user: PublicUser | AnonymousUser,
     db_session: AsyncSession,
@@ -1077,6 +1085,7 @@ async def list_notifications(
         _nivel_items(user_id, org_ids, db_session),
         _procesos_items(user_id, org_ids, db_session),
         _tareas_equipo_items(user_id, org_ids, db_session),
+        _novedad_items(user_id, org_ids, db_session),
     ):
         try:
             raw.extend(await source)
