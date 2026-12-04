@@ -8,8 +8,8 @@ import { getThreads, getUnreadMessages, mediaSrc, type DirectThread } from '@ser
 import { useLoNuevo } from '@services/novedades/novedades'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
-import { BotonIcono, PanelDesplegable, Pestanas, Vacio, useDesplegable } from './Desplegable'
-import { Mail } from 'lucide-react'
+import { BotonIcono, PanelDesplegable, Pestanas, Vacio, iconoArriba, useDesplegable } from './Desplegable'
+import { MessageCircle } from 'lucide-react'
 
 /**
  * El sobre del menú: mensajes directos sin leer.
@@ -44,9 +44,9 @@ export default function MessagesBell(props: { orgslug: string; claro?: boolean }
       href={getUriWithOrg(props.orgslug, '/mensajes')}
       aria-label="Mensajes"
       title="Mensajes"
-      className={`relative p-1.5 rounded-lg transition-colors inline-flex ${props.claro ? 'text-[#3B4262] hover:text-[#0B1033] hover:bg-[#F2F5FB]' : 'text-white/90 hover:text-white hover:bg-white/10'}`}
+      className={`relative p-1.5 transition-colors duration-100 inline-flex ${iconoArriba(!!props.claro)}`}
     >
-      <Mail size={19} />
+      <MessageCircle size={19} />
       {!!unread && unread > 0 && (
         <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
           {unread > 9 ? '9+' : unread}
@@ -100,15 +100,15 @@ export function ListaConversaciones({
           <Link
             href={getUriWithOrg(orgslug, `/mensajes?hilo=${t.id}`)}
             onClick={onElegir}
-            className="flex items-start gap-3 px-5 py-3 hover:bg-[#F7F8FB] transition-colors"
+            className="group/fila flex items-start gap-3 px-5 py-3"
           >
             <AvatarPersona nombre={t.title} src={t.title_avatar ? mediaSrc(t.title_avatar) : ''} size={40} />
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline gap-2">
-                <span className={`truncate text-[14px] ${t.unread ? 'font-semibold text-[#0B1020]' : 'font-medium text-[#1F2433]'}`}>{t.title}</span>
+                <span className={`truncate text-[14px] transition-colors duration-100 group-hover/fila:text-[#0b2da0] ${t.unread ? 'font-semibold text-[#0B1020]' : 'font-medium text-[#1F2433]'}`}>{t.title}</span>
                 <span className="shrink-0 text-[12px] text-[#9AA1B2]">{haceCuanto(t.last_message_at)}</span>
               </span>
-              <span className={`block truncate text-[13px] ${t.unread ? 'text-[#2B3040]' : 'text-[#6B7280]'}`}>{t.last_message_preview || ' '}</span>
+              <span className={`block truncate text-[13px] transition-colors duration-100 group-hover/fila:text-[#2B3040] ${t.unread ? 'text-[#2B3040]' : 'text-[#6B7280]'}`}>{t.last_message_preview || ' '}</span>
             </span>
             {t.unread ? <span className="mt-2 w-2 h-2 rounded-full bg-[#0b2da0] shrink-0" aria-label="Sin leer" /> : null}
           </Link>
@@ -134,7 +134,7 @@ function MensajesDesplegable({ orgslug, claro, unread, token }: { orgslug: strin
   return (
     <>
       <BotonIcono d={d} etiqueta="Mensajes" claro={claro} cifra={unread}>
-        <Mail size={19} />
+        <MessageCircle size={19} />
       </BotonIcono>
       <PanelDesplegable
         d={d}

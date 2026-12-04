@@ -87,7 +87,7 @@ function formatoDe(src: string): string {
   return m ? m[1].toLowerCase() : '?'
 }
 
-export default function VideoPortada({ src, poster, children }: { src: string; poster?: string; children?: React.ReactNode }) {
+export default function VideoPortada({ src, poster, children, sinMarco = false }: { src: string; poster?: string; children?: React.ReactNode; sinMarco?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [aspecto, setAspecto] = useState('16 / 9')
   const [foto, setFoto] = useState<string | undefined>(poster)
@@ -171,7 +171,7 @@ export default function VideoPortada({ src, poster, children }: { src: string; p
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-black/10 shadow-xl bg-[#F0F5FF] ${parado ? 'cursor-pointer' : ''}`}
+      className={`relative w-full overflow-hidden bg-[#F0F5FF] ${sinMarco ? '' : 'rounded-2xl ring-1 ring-inset ring-black/10 shadow-xl'} ${parado ? 'cursor-pointer' : ''}`}
       style={{ aspectRatio: aspecto }}
       onClick={parado ? arrancar : undefined}
     >

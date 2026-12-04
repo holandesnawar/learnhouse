@@ -1,4 +1,5 @@
 'use client'
+import ColumnaPegajosa from '@components/Objects/Columna/ColumnaPegajosa'
 import React, { useEffect, useState } from 'react'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import CourseThumbnail from '@components/Objects/Thumbnails/CourseThumbnail'
@@ -205,10 +206,9 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
           </SafeArea>
         </div>
 
-        {/* La columna derecha se desplaza sola (29/11/2026, usuario: «que se
-            pueda scrollear dependiendo de dónde esté el ratón»): con el ratón
-            encima baja ella; fuera, la página. */}
-        <aside className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto sin-barra lg:pb-6">
+        {/* Un solo scroll, el de la página (04/12/2026): la columna baja con
+            ella y se queda pegada cuando se ve entera (ColumnaPegajosa). */}
+        <ColumnaPegajosa className="space-y-4">
           <Link
             href={getUriWithOrg(orgslug, '/empieza-aqui')}
             className="block rounded-2xl border border-[#E4E8F2] bg-white px-4 py-3.5 hover:border-[#C9D4EC]"
@@ -257,7 +257,7 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
             <span className="block text-[14.5px] font-semibold text-[#0B1033]">¿Tienes una duda?</span>
             <span className="block text-[13px] text-[#6B7393]">Pregúntala en Consultas y te respondemos.</span>
           </Link>
-        </aside>
+        </ColumnaPegajosa>
       </div>
     </div>
   )

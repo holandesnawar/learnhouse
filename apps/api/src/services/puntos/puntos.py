@@ -63,7 +63,7 @@ PREMIOS_ANTERIORES = {
 PRIMER_SORTEO = "2026-12"
 #: En la clasificación del mes solo salen los primeros: los demás ven SU puesto
 #: y cuánto les falta para subir, no una lista larga en la que están abajo.
-TOP_MES = 10
+TOP_MES = 25  # 04/12/2026: la página de la Clasificación enseña hasta 25; «Mis puntos», 10.
 
 PUNTOS = {"clase": 1, "modulo": 20, "directo": 5, "tarea": 5, "lectura": 3}
 COMO_SE_GANAN = [

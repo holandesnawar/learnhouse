@@ -255,10 +255,11 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const comunidad: Bloque[] =
     canalesComunidad.length || falloCanales ? [{ titulo: 'Comunidad', items: canalesComunidad.map(itemCanal), fallo: falloCanales }] : []
   const puntosVisibles = !!usePuntos()
-  // Lo nuevo al estilo Circle (04/12/2026, en pruebas): la clasificación va
-  // arriba, en la barra de enlaces, y no se repite en la barra lateral.
+  // Lo nuevo al estilo Circle (04/12/2026, en pruebas): la Clasificación (el
+  // podio) va arriba y en la barra lateral queda «Mis puntos» (tu nivel, cómo
+  // sumar y el sorteo), en la misma página de siempre.
   const loNuevo = useLoNuevo()
-  const verLogros = puntosVisibles && !loNuevo
+  const verLogros = puntosVisibles
   const verFormacion: Item = { key: 'formacion', href: `/course/${FORMACION_UUID}`, label: 'Formación A0-A1', icon: <Books size={20} weight="fill" /> }
 
   const barraAlumno = (): Bloque[] => [
@@ -270,7 +271,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           verFormacion,
           { key: 'progreso', href: '/ejercicios/progreso', label: 'Mi progreso', icon: <ChartLineUp size={20} weight="fill" /> },
           // Logros (29/11/2026): solo si el servidor dice que esta cuenta los ve (en pruebas).
-          ...(verLogros ? [{ key: 'logros', href: '/logros', label: 'Logros', icon: <Trophy size={20} weight="fill" /> }] : []),
+          ...(verLogros ? [{ key: 'logros', href: '/logros', label: loNuevo ? 'Mis puntos' : 'Logros', icon: <Trophy size={20} weight="fill" /> }] : []),
           { key: 'notas', href: '/mis-notas', label: 'Mis notas', icon: <NotePencil size={20} weight="fill" /> },
         ],
       },
@@ -317,7 +318,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         ],
       },
       { titulo: 'Clases', items: [...itemsClases, { key: 'calendario', href: '/calendario', label: 'Calendario', icon: <CalendarBlank size={20} weight="fill" /> }], fallo: falloClases },
-      { titulo: 'Formación', items: [verFormacion, ...(verLogros ? [{ key: 'logros', href: '/logros', label: 'Logros', icon: <Trophy size={20} weight="fill" /> }] : [])] },
+      { titulo: 'Formación', items: [verFormacion, ...(verLogros ? [{ key: 'logros', href: '/logros', label: loNuevo ? 'Mis puntos' : 'Logros', icon: <Trophy size={20} weight="fill" /> }] : [])] },
       empieza,
       ...comunidad,
       { titulo: 'Ayuda', items: [{ key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <Envelope size={20} weight="fill" /> }] },
@@ -346,7 +347,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       bloques = [
         sala,
         ...susClases,
-        { titulo: 'Formación', items: [verFormacion, ...(verLogros ? [{ key: 'logros', href: '/logros', label: 'Logros', icon: <Trophy size={20} weight="fill" /> }] : [])] },
+        { titulo: 'Formación', items: [verFormacion, ...(verLogros ? [{ key: 'logros', href: '/logros', label: loNuevo ? 'Mis puntos' : 'Logros', icon: <Trophy size={20} weight="fill" /> }] : [])] },
         ...comunidad,
         ayuda,
       ]
@@ -390,7 +391,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     ...(tieneClases ? [{ key: 'clases', href: itemsClases[0]?.href || '/clases', label: 'Clases' }] : []),
     { key: 'comunidad', href: '/communities', label: 'Comunidad' },
     { key: 'calendario', href: '/calendario', label: 'Calendario' },
-    ...(loNuevo && puntosVisibles ? [{ key: 'clasificacion', href: '/logros', label: 'Clasificación' }] : []),
+    ...(loNuevo && puntosVisibles ? [{ key: 'clasificacion', href: '/clasificacion', label: 'Clasificación' }] : []),
   ]
   const arribaActivo = (it: Item) =>
     it.key === 'comunidad' ? actual.startsWith('/communit') : it.key === 'clases'
@@ -692,7 +693,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               <button
                 onClick={() => setAbierta(false)}
                 aria-label="Cerrar"
-                className={`p-2 rounded-lg ${azul ? 'text-white/80 hover:bg-white/10' : 'text-[#6B7393] hover:bg-[#EEF2FA]'}`}
+                className={`p-2 rounded-lg ${azul ? 'text-white/75 hover:text-white' : 'text-[#6B7393] hover:text-[#0B1033]'}`}
               >
                 <X size={20} weight="bold" />
               </button>

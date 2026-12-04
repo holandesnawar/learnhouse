@@ -30,7 +30,7 @@ export default function GuardadoBell({ orgslug, claro }: { orgslug: string; clar
 function GuardadoDesplegable({ orgslug, claro }: { orgslug: string; claro?: boolean }) {
   const session = useLHSession() as any
   const token = session?.data?.tokens?.access_token as string | undefined
-  const d = useDesplegable({ ancho: 400 })
+  const d = useDesplegable({ ancho: 400, alPasar: true })
   const [pestana, setPestana] = useState<Pestana>('posts')
   const { guardados, cargando } = useGuardados(d.abierto)
   const { data: notas, isLoading: cargandoNotas } = useQuery<LessonHighlight[]>({
@@ -57,10 +57,10 @@ function GuardadoDesplegable({ orgslug, claro }: { orgslug: string; claro?: bool
 
   const fila = (href: string, icono: React.ReactNode, titulo: string, sub: string, cuando: string, key: string | number) => (
     <li key={key}>
-      <Link href={getUriWithOrg(orgslug, href)} onClick={d.cerrar} className="flex items-start gap-3 px-5 py-3 hover:bg-[#F7F8FB] transition-colors">
-        <span className="mt-0.5 w-9 h-9 rounded-xl border border-[#EAECF2] flex items-center justify-center text-[#4B5565] shrink-0">{icono}</span>
+      <Link href={getUriWithOrg(orgslug, href)} onClick={d.cerrar} className="group/fila flex items-start gap-3 px-5 py-3">
+        <span className="mt-0.5 w-6 flex justify-center text-[#6B7280] shrink-0 transition-colors duration-100 group-hover/fila:text-[#0b2da0]">{icono}</span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14px] font-medium text-[#0B1020]">{titulo}</span>
+          <span className="block truncate text-[14px] font-medium text-[#1F2433] transition-colors duration-100 group-hover/fila:text-[#0b2da0]">{titulo}</span>
           {sub ? <span className="block text-[13px] text-[#6B7280] line-clamp-2">{sub}</span> : null}
           {cuando ? <span className="block mt-0.5 text-[12px] text-[#9AA1B2]">{cuando}</span> : null}
         </span>

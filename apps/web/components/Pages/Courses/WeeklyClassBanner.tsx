@@ -32,8 +32,11 @@ export default function WeeklyClassBanner({
   courseUuid,
   grabadas = true,
   nombreCurso,
+  enTarjeta = false,
 }: {
   courseUuid: string
+  /** Dentro de la tarjeta de la cabecera nueva (04/12/2026, lo nuevo): botón a lo ancho. */
+  enTarjeta?: boolean
   /** El nombre del curso: en el Spreek Club se dice «sesión», no «clase» (18/11/2026). */
   nombreCurso?: string
   /** La página enseña las clases grabadas: si no, fuera «Clases anteriores» (27/10). */
@@ -126,9 +129,10 @@ export default function WeeklyClassBanner({
   }
 
   function goToRecordings() {
-    if (typeof document !== 'undefined') {
-      document.getElementById('sesiones-grabadas')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
+    if (typeof document === 'undefined') return
+    // La página nueva por pestañas abre «Clases anteriores» antes de bajar.
+    window.dispatchEvent(new Event('nawar:clases-anteriores'))
+    setTimeout(() => document.getElementById('sesiones-grabadas')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
   }
 
   if (editing) {
@@ -293,12 +297,12 @@ export default function WeeklyClassBanner({
         </p>
       )}
 
-      <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+      <div className={`mt-5 flex flex-col gap-3 ${enTarjeta ? '' : 'sm:flex-row sm:items-center sm:gap-5'}`}>
         {botonEntrar(
-          'inline-flex items-center justify-center gap-2 bg-[#0b2da0] hover:bg-[#0a2690] text-white font-bold py-3.5 px-8 rounded-lg text-[15px] transition-colors',
+          `inline-flex items-center justify-center gap-2 bg-[#0b2da0] hover:bg-[#0a2690] text-white font-bold py-3.5 px-8 rounded-lg text-[15px] transition-colors ${enTarjeta ? 'w-full' : ''}`,
           enDirecto ? 'Entrar ahora' : textosDeClase(nombreCurso)('Entrar a la clase')
         )}
-        <div className="flex items-center justify-center sm:justify-start gap-4">
+        <div className={`flex items-center justify-center gap-4 ${enTarjeta ? '' : 'sm:justify-start'}`}>
           {grabadas ? (
             <button
               onClick={goToRecordings}

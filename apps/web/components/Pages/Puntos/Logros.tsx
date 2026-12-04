@@ -335,7 +335,7 @@ function FilaPuesto({ f, u }: { f: FilaRanking; u: Unidad }) {
 }
 
 /** Una línea, sin caja: dónde vas tú en esta pestaña. */
-function TuPuesto({ t, u, como }: { t: TablaRanking; u: Unidad; como: string }) {
+function TuPuesto({ t, u, como, hrefSumar = '#sumar' }: { t: TablaRanking; u: Unidad; como: string; hrefSumar?: string }) {
   const yo = t.yo
   let texto: React.ReactNode
   if (!yo) texto = <>Aún no estás en esta clasificación. {como}</>
@@ -360,7 +360,7 @@ function TuPuesto({ t, u, como }: { t: TablaRanking; u: Unidad; como: string }) 
   return (
     <div className="mx-4 mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-xl bg-[#F7F8FB] px-4 py-2.5 sm:mx-6">
       <p className="text-[13.5px] text-[#374151]">{texto}</p>
-      <a href="#sumar" className="inline-flex shrink-0 items-center gap-1 text-[13.5px] font-semibold text-[#0b2da0] hover:underline">
+      <a href={hrefSumar} className="inline-flex shrink-0 items-center gap-1 text-[13.5px] font-semibold text-[#0b2da0] hover:underline">
         Cómo sumar <ArrowRight size={14} />
       </a>
     </div>
@@ -389,7 +389,7 @@ function PodioLibre({ texto }: { texto: string }) {
   )
 }
 
-function Clasificacion({ r, cargando, p }: { r: R | null; cargando: boolean; p: P }) {
+export function Clasificacion({ r, cargando, p, limite = 10, hrefSumar }: { r: R | null; cargando: boolean; p: P; limite?: number; hrefSumar?: string }) {
   const mes = mesCorto(r?.mes_nombre || p.mes_nombre)
   const comos: Record<string, string> = {
     puntos: 'Una clase de la formación ya suma.',
@@ -416,7 +416,7 @@ function Clasificacion({ r, cargando, p }: { r: R | null; cargando: boolean; p: 
   const [elegida, setElegida] = useState('puntos')
   const pe = pestanas.find((x) => x.clave === elegida) || pestanas[0]
   const t = pe?.tabla
-  const top = (t?.top || []).slice(0, 10)
+  const top = (t?.top || []).slice(0, limite)
   const [a, b, c] = [top[0], top[1], top[2]]
   const resto = top.slice(3)
   const yoFuera = t?.yo && !top.some((f) => f.yo) ? t.yo : null
@@ -465,7 +465,7 @@ function Clasificacion({ r, cargando, p }: { r: R | null; cargando: boolean; p: 
         </>
       ) : (
         <>
-          {t && top.length ? <TuPuesto t={t} u={pe.u} como={pe.como} /> : null}
+          {t && top.length ? <TuPuesto t={t} u={pe.u} como={pe.como} hrefSumar={hrefSumar} /> : null}
           {!top.length ? (
             <PodioLibre texto={`Aún no hay nadie. ${pe?.como} Lo primero que hagas te pone arriba del todo.`} />
           ) : (
@@ -491,7 +491,7 @@ function Clasificacion({ r, cargando, p }: { r: R | null; cargando: boolean; p: 
   )
 }
 
-function SalonDeLaFama({ r }: { r: R | null }) {
+export function SalonDeLaFama({ r }: { r: R | null }) {
   const fama = r?.fama || []
   if (!fama.length) return null
   const titulos: Record<string, string> = Object.fromEntries((r?.premios || []).map((x) => [x.clave, x.titulo]))
@@ -551,7 +551,7 @@ function MiniPapeleta({ n, apagada }: { n: number; apagada?: boolean }) {
   )
 }
 
-function Sorteo({ p }: { p: P }) {
+export function Sorteo({ p }: { p: P }) {
   const s = p.sorteo
   const mes = mesCorto(s.mes_nombre)
   const hechos = p.por_papeleta - s.para_la_siguiente
@@ -712,17 +712,119 @@ function Actividad({ p }: { p: P }) {
   )
 }
 
+/**
+ * Para quien ve lo nuevo (04/12/2026), «Mis puntos» (la barra lateral) no
+ * lleva el podio: el podio vive en «Clasificación», arriba. Aquí, una
+ * tarjeta con tu puesto del mes y el enlace.
+ */
+function MiPuestoBreve({ r, p }: { r: R | null; p: P }) {
+  const t = r?.premios?.find((x) => x.clave === 'puntos')?.tabla
+  const yo = t?.yo
+  const mes = mesCorto(r?.mes_nombre || p.mes_nombre)
+  return (
+    <section className={`${CAJA} p-5`}>
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 text-[#0b2da0]">
+          <Trophy size={22} strokeWidth={1.8} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[16px] font-bold text-[#0B1033]" style={POPPINS}>
+            Tu puesto en {mes}
+          </h3>
+          <p className="mt-0.5 text-[13.5px] leading-relaxed text-[#4B5563]">
+            {r?.empieza
+              ? `La clasificación empieza el ${diaLargo(r.empieza)}.`
+              : !yo
+                ? 'Aún no estás en la clasificación del mes. Una clase de la formación ya te pone en ella.'
+                : yo.posicion === 1
+                  ? `¡Vas primero con ${yo.puntos} puntos!`
+                  : `Vas ${yo.posicion}.º con ${yo.puntos} puntos${t?.subir ? `. Te faltan ${t.subir.faltan} para el ${t.subir.puesto}.º` : ''}.`}
+          </p>
+        </div>
+      </div>
+      <Link href="/clasificacion" className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#0b2da0] hover:underline">
+        Ver la clasificación <ArrowRight size={14} />
+      </Link>
+    </section>
+  )
+}
+
+function Cargando() {
+  return (
+    <div className="mx-auto w-full max-w-[1240px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="h-[420px] animate-pulse rounded-2xl bg-white" />
+      <div className="h-[260px] animate-pulse rounded-2xl bg-white" />
+    </div>
+  )
+}
+
+/**
+ * La CLASIFICACIÓN entera (04/12/2026, lo nuevo): la que se abre desde la
+ * barra de arriba. El podio del mes con sus tres formas de ganar y la lista
+ * hasta el 25.º; al lado, tu nivel y el sorteo; debajo, el salón de la fama.
+ */
+export function ClasificacionCompleta() {
+  const p = usePuntos()
+  const { r, cargando } = useRanking()
+  if (!p) return <Cargando />
+  return (
+    <div className="mx-auto w-full max-w-[1240px] space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h1 className="text-[26px] font-bold text-[#0B1033] sm:text-[30px]" style={POPPINS}>
+            Clasificación
+          </h1>
+          <p className="text-[14px] text-[#6B7280]">Quién va arriba este mes. Cada mes empezamos todos de cero.</p>
+        </div>
+        <Link href="/logros" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0b2da0] hover:underline">
+          Mis puntos y cómo sumar <ArrowRight size={15} />
+        </Link>
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0 space-y-6">
+          <Clasificacion r={r} cargando={cargando} p={p} limite={25} hrefSumar="/logros#sumar" />
+          <SalonDeLaFama r={r} />
+        </div>
+        <div className="space-y-6">
+          <TuNivel p={p} />
+          <Sorteo p={p} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function Logros() {
   const p = usePuntos()
-  // Para quien ve lo nuevo (04/12/2026) se llama «Clasificación», como en la
-  // barra de arriba: «Logros» no decía de qué iba.
+  // Para quien ve lo nuevo (04/12/2026) esta página es «Mis puntos» (en la
+  // barra lateral) y el podio va en «Clasificación» (barra de arriba).
   const loNuevo = useLoNuevo()
   const { r, cargando } = useRanking()
-  if (!p) {
+  if (!p) return <Cargando />
+  // «Mis puntos» (lo nuevo): tu nivel, cómo sumar, lo sumado, el sorteo y las
+  // insignias. El podio, en Clasificación.
+  if (loNuevo) {
     return (
-      <div className="mx-auto w-full max-w-[1240px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-        <div className="h-[420px] animate-pulse rounded-2xl bg-white" />
-        <div className="h-[260px] animate-pulse rounded-2xl bg-white" />
+      <div className="mx-auto w-full max-w-[1240px] space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div>
+          <h1 className="text-[26px] font-bold text-[#0B1033] sm:text-[30px]" style={POPPINS}>
+            Mis puntos
+          </h1>
+          <p className="text-[14px] text-[#6B7280]">Tu nivel, cómo sumar puntos y el sorteo del mes.</p>
+        </div>
+        <NivelNuevo p={p} />
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="min-w-0 space-y-6">
+            <TuNivel p={p} />
+            <ComoSumar p={p} />
+            <Actividad p={p} />
+            <TusInsignias />
+          </div>
+          <div className="space-y-6">
+            <MiPuestoBreve r={r} p={p} />
+            <Sorteo p={p} />
+          </div>
+        </div>
       </div>
     )
   }
@@ -731,7 +833,7 @@ export default function Logros() {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-[26px] font-bold text-[#0B1033] sm:text-[30px]" style={POPPINS}>
-            {loNuevo ? 'Clasificación' : 'Logros'}
+            Logros
           </h1>
           <p className="text-[14px] text-[#6B7280]">Cada clase, tarea y lectura suma. Cada mes empezamos todos de cero.</p>
         </div>

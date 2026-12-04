@@ -16,7 +16,7 @@ import { Bell, AtSign, Pin, Megaphone, Unlock, Trash2, MessagesSquare, MessageCi
 import { useLoNuevo, useNovedades } from '@services/novedades/novedades'
 import { getUnreadMessages } from '@services/messages/direct'
 import { ListaConversaciones, useConversaciones } from './MessagesBell'
-import { Pestanas } from './Desplegable'
+import { BotonIcono, PanelDesplegable, Pestanas, iconoArriba, useDesplegable } from './Desplegable'
 
 /**
  * Campana del alumno. Recoge lo que se puede perder si no entra ese día:
@@ -115,7 +115,6 @@ export default function NotificationsBell(props: { orgslug: string; claro?: bool
   const [pestana, setPestana] = useState<Pestana>('actividad')
   const lista = nuevo ? items.filter((n) => pestanaDe(n.kind) === pestana) : items
   const nuevasDe = (p: Pestana) => items.filter((n) => n.is_new && pestanaDe(n.kind) === p).length
-  const { data: hilos, isLoading: cargandoHilos } = useConversaciones(accessToken, nuevo && open && pestana === 'mensajes')
   const { data: sinLeerMensajes } = useQuery<number>({
     queryKey: ['messages', 'unread'],
     queryFn: () => getUnreadMessages(accessToken),
@@ -125,6 +124,17 @@ export default function NotificationsBell(props: { orgslug: string; claro?: bool
   const { lista: listaNovedades } = useNovedades()
   const novedades = (listaNovedades?.novedades || []).filter((x) => x.publicada_at)
   const unseen = data?.unseen || 0
+  const d = useDesplegable({
+    ancho: 400,
+    alPasar: true,
+    alAbrir: async () => {
+      if (unseen > 0) {
+        await markNotificationsSeen(accessToken)
+        queryClient.invalidateQueries({ queryKey: ['community', 'notifications'] })
+      }
+    },
+  })
+  const { data: hilos, isLoading: cargandoHilos } = useConversaciones(accessToken, nuevo && (open || d.abierto) && pestana === 'mensajes')
 
   /** Debajo de la campana, pegado a su derecha y siempre dentro de la pantalla. */
   const place = React.useCallback(() => {
@@ -192,6 +202,134 @@ export default function NotificationsBell(props: { orgslug: string; claro?: bool
 
   if (!accessToken) return null
 
+  const cerrarTodo = () => {
+    setOpen(false)
+    d.cerrar()
+  }
+  const cuerpo = (
+    <>
+          {nuevo && pestana === 'novedades' ? (
+        novedades.length ? (
+          <ul className="py-1">
+            {novedades.slice(0, 8).map((x) => (
+              <li key={x.id}>
+                <Link href={buildHref(props.orgslug, `/novedades/${x.id}`)} onClick={cerrarTodo} className="group/fila flex gap-3 px-5 py-3">
+                  <span className="mt-0.5 w-6 flex justify-center shrink-0 text-[#0b2da0]">
+                    <Sparkles size={19} strokeWidth={1.7} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={`block text-[13.5px] leading-snug transition-colors duration-100 group-hover/fila:text-[#0b2da0] ${x.leida ? 'font-medium text-[#3B4262]' : 'font-semibold text-[#0B1033]'}`}>{x.titulo}</span>
+                    {x.resumen ? <span className="block mt-0.5 text-[13px] text-[#6B7393] leading-snug line-clamp-2">{x.resumen}</span> : null}
+                    <span className="block mt-1 text-[12px] text-[#A3AAC2]">{formatWhen(x.publicada_at)}</span>
+                  </span>
+                  {!x.leida ? <span className="mt-2 w-2 h-2 rounded-full bg-[#0b2da0] shrink-0" aria-label="Sin leer" /> : null}
+                </Link>
+              </li>
+            ))}
+            <li className="px-5 py-3 border-t border-[#EEF1F7]">
+              <Link href={buildHref(props.orgslug, '/novedades')} onClick={cerrarTodo} className="text-[13.5px] font-semibold text-[#0b2da0] hover:underline">
+                Ver todas las novedades
+              </Link>
+            </li>
+          </ul>
+        ) : (
+          <div className="px-6 py-12 text-center">
+            <p className="text-[15px] font-semibold text-[#0B1020]">Nada por aquí</p>
+            <p className="mt-1 text-[13.5px] text-[#6B7280] leading-relaxed">Aquí te contamos lo nuevo de la escuela.</p>
+          </div>
+        )
+      ) : nuevo && pestana === 'mensajes' ? (
+        <ListaConversaciones orgslug={props.orgslug} hilos={hilos} cargando={cargandoHilos} onElegir={cerrarTodo} />
+      ) : lista.length === 0 && nuevo ? (
+        <div className="px-6 py-12 text-center">
+          <p className="text-[15px] font-semibold text-[#0B1020]">Nada por aquí</p>
+          <p className="mt-1 text-[13.5px] text-[#6B7280] leading-relaxed">
+            {pestana === 'menciones'
+              ? 'Cuando alguien te mencione con @ en la comunidad, saldrá aquí.'
+              : pestana === 'novedades'
+                ? 'Aquí te contamos lo nuevo de la escuela.'
+                : 'Aquí salen los comentarios, las clases, las correcciones y los avisos.'}
+          </p>
+        </div>
+      ) : lista.length === 0 ? (
+        <div className="px-4 py-10 text-center">
+          <p className="text-[13.5px] text-[#6B7393] leading-relaxed">
+            Todavía no hay nada. Aquí te avisamos de mensajes nuevos, menciones, avisos de la escuela y módulos que se abren.
+          </p>
+        </div>
+      ) : (
+        <ul>
+          {lista.map((n) => {
+            const style = KIND_STYLE[n.kind] || KIND_STYLE.mention
+            const Icon = style.icon
+            return (
+              <li key={n.id} className="group/notif relative border-b border-[#F3F6FC] last:border-0">
+                {/* Papelera: quitar esta novedad de la lista */}
+                <button
+                  type="button"
+                  onClick={(e) => dismiss(e, n.id)}
+                  title="Quitar de las notificaciones"
+                  aria-label="Quitar de las notificaciones"
+                  className="absolute top-2 right-2 z-10 w-7 h-7 inline-flex items-center justify-center rounded-lg text-gray-300 hover:text-rose-500 transition-colors opacity-100 sm:opacity-0 sm:group-hover/notif:opacity-100"
+                >
+                  <Trash2 size={14} />
+                </button>
+                <Link
+                  href={buildHref(props.orgslug, n.url)}
+                  onClick={cerrarTodo}
+                  className={`group/fila flex gap-3 ${nuevo ? 'pl-5' : 'pl-4'} pr-10 py-3`}
+                >
+                  <span className="mt-0.5 w-6 flex justify-center shrink-0 text-[#6B7393]">
+                    <Icon size={20} strokeWidth={1.7} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={`block text-[13.5px] leading-snug transition-colors duration-100 group-hover/fila:text-[#0b2da0] ${n.is_new ? 'font-semibold text-[#0B1033]' : 'font-medium text-[#3B4262]'}`}>
+                      {n.title}
+                    </span>
+                    {n.excerpt && (
+                      <span className="block mt-0.5 text-[13px] text-[#6B7393] leading-snug line-clamp-2">
+                        {n.excerpt}
+                      </span>
+                    )}
+                    <span className="block mt-1 text-[12px] text-[#A3AAC2]">
+                      {formatWhen(n.date)}
+                    </span>
+                  </span>
+                  {n.is_new ? <span className="mt-2 w-2 h-2 rounded-full bg-[#0b2da0] shrink-0" aria-label="Sin leer" /> : null}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </>
+  )
+
+  // Lo nuevo (04/12/2026): la campana se abre como Mensajes y Guardado, al
+  // pasar el ratón y solo una a la vez, con su lista desplazándose por dentro.
+  if (nuevo) {
+    return (
+      <>
+        <BotonIcono d={d} etiqueta="Notificaciones" claro={props.claro} cifra={unseen}>
+          <Bell size={19} />
+        </BotonIcono>
+        <PanelDesplegable d={d} titulo="Notificaciones">
+          <Pestanas
+            valor={pestana}
+            onCambio={setPestana}
+            opciones={[
+              { id: 'actividad', texto: 'Actividad', cifra: nuevasDe('actividad') },
+              { id: 'menciones', texto: 'Menciones', cifra: nuevasDe('menciones') },
+              { id: 'mensajes', texto: 'Mensajes', cifra: sinLeerMensajes || 0 },
+              { id: 'novedades', texto: 'Novedades', cifra: novedades.filter((x) => !x.leida).length },
+            ]}
+          />
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain lh-thin-scroll">{cuerpo}</div>
+        </PanelDesplegable>
+      </>
+    )
+  }
+
   return (
     <div className="relative" ref={boxRef}>
       <button
@@ -199,7 +337,7 @@ export default function NotificationsBell(props: { orgslug: string; claro?: bool
         onClick={toggle}
         aria-label="Notificaciones"
         title="Notificaciones"
-        className={`relative p-1.5 rounded-lg transition-colors ${props.claro ? 'text-[#3B4262] hover:text-[#0B1033]' : 'text-white/90 hover:text-white'}`}
+        className={`relative p-1.5 transition-colors duration-100 ${iconoArriba(!!props.claro, open)}`}
       >
         <Bell size={19} />
         {unseen > 0 && (
@@ -245,100 +383,7 @@ export default function NotificationsBell(props: { orgslug: string; claro?: bool
             </div>
           )}
 
-          {nuevo && pestana === 'novedades' ? (
-            novedades.length ? (
-              <ul className="py-1">
-                {novedades.slice(0, 8).map((x) => (
-                  <li key={x.id}>
-                    <Link href={buildHref(props.orgslug, `/novedades/${x.id}`)} onClick={() => setOpen(false)} className="flex gap-3 px-5 py-3 hover:bg-[#F7F8FB]">
-                      <span className="mt-0.5 w-6 flex justify-center shrink-0 text-[#0b2da0]">
-                        <Sparkles size={19} strokeWidth={1.7} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className={`block text-[13.5px] leading-snug ${x.leida ? 'font-medium text-[#3B4262]' : 'font-semibold text-[#0B1033]'}`}>{x.titulo}</span>
-                        {x.resumen ? <span className="block mt-0.5 text-[13px] text-[#6B7393] leading-snug line-clamp-2">{x.resumen}</span> : null}
-                        <span className="block mt-1 text-[12px] text-[#A3AAC2]">{formatWhen(x.publicada_at)}</span>
-                      </span>
-                      {!x.leida ? <span className="mt-2 w-2 h-2 rounded-full bg-[#0b2da0] shrink-0" aria-label="Sin leer" /> : null}
-                    </Link>
-                  </li>
-                ))}
-                <li className="px-5 py-3 border-t border-[#EEF1F7]">
-                  <Link href={buildHref(props.orgslug, '/novedades')} onClick={() => setOpen(false)} className="text-[13.5px] font-semibold text-[#0b2da0] hover:underline">
-                    Ver todas las novedades
-                  </Link>
-                </li>
-              </ul>
-            ) : (
-              <div className="px-6 py-12 text-center">
-                <p className="text-[15px] font-semibold text-[#0B1020]">Nada por aquí</p>
-                <p className="mt-1 text-[13.5px] text-[#6B7280] leading-relaxed">Aquí te contamos lo nuevo de la escuela.</p>
-              </div>
-            )
-          ) : nuevo && pestana === 'mensajes' ? (
-            <ListaConversaciones orgslug={props.orgslug} hilos={hilos} cargando={cargandoHilos} onElegir={() => setOpen(false)} />
-          ) : lista.length === 0 && nuevo ? (
-            <div className="px-6 py-12 text-center">
-              <p className="text-[15px] font-semibold text-[#0B1020]">Nada por aquí</p>
-              <p className="mt-1 text-[13.5px] text-[#6B7280] leading-relaxed">
-                {pestana === 'menciones'
-                  ? 'Cuando alguien te mencione con @ en la comunidad, saldrá aquí.'
-                  : pestana === 'novedades'
-                    ? 'Aquí te contamos lo nuevo de la escuela.'
-                    : 'Aquí salen los comentarios, las clases, las correcciones y los avisos.'}
-              </p>
-            </div>
-          ) : lista.length === 0 ? (
-            <div className="px-4 py-10 text-center">
-              <p className="text-[13.5px] text-[#6B7393] leading-relaxed">
-                Todavía no hay nada. Aquí te avisamos de mensajes nuevos, menciones, avisos de la escuela y módulos que se abren.
-              </p>
-            </div>
-          ) : (
-            <ul>
-              {lista.map((n) => {
-                const style = KIND_STYLE[n.kind] || KIND_STYLE.mention
-                const Icon = style.icon
-                return (
-                  <li key={n.id} className="group/notif relative border-b border-[#F3F6FC] last:border-0">
-                    {/* Papelera: quitar esta novedad de la lista */}
-                    <button
-                      type="button"
-                      onClick={(e) => dismiss(e, n.id)}
-                      title="Quitar de las notificaciones"
-                      aria-label="Quitar de las notificaciones"
-                      className="absolute top-2 right-2 z-10 w-7 h-7 inline-flex items-center justify-center rounded-lg text-gray-300 hover:text-rose-500 hover:bg-rose-50 transition-colors opacity-100 sm:opacity-0 sm:group-hover/notif:opacity-100"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                    <Link
-                      href={buildHref(props.orgslug, n.url)}
-                      onClick={() => setOpen(false)}
-                      className="flex gap-3 pl-4 pr-10 py-3 transition-colors"
-                    >
-                      <span className="mt-0.5 w-6 flex justify-center shrink-0 text-[#6B7393]">
-                        <Icon size={20} strokeWidth={1.7} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className={`block text-[13.5px] leading-snug ${n.is_new ? 'font-semibold text-[#0B1033]' : 'font-medium text-[#3B4262]'}`}>
-                          {n.title}
-                        </span>
-                        {n.excerpt && (
-                          <span className="block mt-0.5 text-[13px] text-[#6B7393] leading-snug line-clamp-2">
-                            {n.excerpt}
-                          </span>
-                        )}
-                        <span className="block mt-1 text-[12px] text-[#A3AAC2]">
-                          {formatWhen(n.date)}
-                        </span>
-                      </span>
-                      {n.is_new ? <span className="mt-2 w-2 h-2 rounded-full bg-[#0b2da0] shrink-0" aria-label="Sin leer" /> : null}
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
+          {cuerpo}
         </div>,
         document.body
       )}

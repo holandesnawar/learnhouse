@@ -45,7 +45,7 @@ export default function MenuPerfil({ claro = false }: { claro?: boolean }) {
   const u = session?.data?.user || {}
   const nombre = [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || ''
   const ruta = (p: string) => getUriWithOrg(org?.slug || '', p)
-  const item = 'flex items-center gap-2.5 px-2.5 py-2 text-[14px] text-[#2B3150] cursor-pointer'
+  const item = 'flex items-center gap-2.5 px-2.5 py-2 text-[14px] text-[#565D78] cursor-pointer transition-colors duration-100 hover:text-[#0B1033] focus:text-[#0B1033]'
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

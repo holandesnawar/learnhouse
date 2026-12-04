@@ -95,3 +95,32 @@ def test_lista_campana_y_guardado(monkeypatch):
             assert [n["titulo"] for n in (await N.listar(1, 1, db))["novedades"]] == ["Ya hay puntos"]
 
     asyncio.run(prueba())
+
+
+def test_rida_nawar_lo_ve_mientras_nadie_guarde_la_lista(monkeypatch):
+    assert N._sin_acentos("  Rída NAWAR ") == "rida nawar"
+
+    async def prueba():
+        engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+        async with engine.begin() as conn:
+            await conn.run_sync(lambda c: SQLModel.metadata.create_all(c, tables=[OrganizationConfig.__table__]))
+        fabrica = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+
+        async def es_admin(uid, org_id, db):
+            return False
+
+        async def por_defecto(org_id, db):
+            return [5]  # la cuenta llamada «Rida Nawar»
+
+        monkeypatch.setattr(N, "es_admin", es_admin)
+        monkeypatch.setattr(N, "_por_defecto", por_defecto)
+        async with fabrica() as db:
+            db.add(OrganizationConfig(org_id=1, config={}, creation_date="", update_date=""))
+            await db.commit()
+            # Sin lista guardada: entra Rida Nawar, nadie más.
+            assert await N.ve_lo_nuevo(5, 1, db) and not await N.ve_lo_nuevo(6, 1, db)
+            # Guardada la lista, manda lo guardado.
+            await N.guardar_ajuste(1, [6], db)
+            assert not await N.ve_lo_nuevo(5, 1, db) and await N.ve_lo_nuevo(6, 1, db)
+
+    asyncio.run(prueba())
