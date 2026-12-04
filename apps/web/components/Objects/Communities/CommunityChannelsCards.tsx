@@ -43,13 +43,41 @@ export default function CommunityChannelsCards({ orgslug, title = 'Comunidad', s
 
   if (!channels.length) return null
 
+  // En la columna estrecha de la derecha (la página de una clase en directo):
+  // una lista limpia en una sola caja, sin tarjetas con sombra ni la
+  // descripción cortada (04/12/2026, usuario: "el tema comunidades en la
+  // derecha no quedaba bien"). Al pasar el ratón, la letra se oscurece.
+  if (singleColumn)
+    return (
+      <div className="rounded-2xl border border-[#E6E8EE] bg-white">
+        <p className="px-4 pb-1 pt-4 text-[13px] font-semibold text-[#6B7280]">{title}</p>
+        <ul className="pb-2">
+          {channels.map((c) => {
+            const { text } = splitChannelEmoji(c.name)
+            return (
+              <li key={c.community_uuid}>
+                <Link
+                  href={getUriWithOrg(orgslug, `/community/${channelId(c.community_uuid)}`)}
+                  className="group flex items-center gap-3 px-4 py-2 text-[14px] font-medium text-[#3B4256] transition-colors duration-100 hover:text-[#0B1033]"
+                >
+                  <IconoCanal nombre={text} size={18} className="shrink-0 text-[#0b2da0]" />
+                  <span className="min-w-0 flex-1 truncate">{text}</span>
+                  <ChevronRight size={15} className="shrink-0 text-[#C3C8D6] transition-colors group-hover:text-[#0b2da0]" />
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    )
+
   return (
-    <div className={singleColumn ? '' : 'mb-10'}>
+    <div className="mb-10">
       <div className="flex items-center gap-2 mb-4">
         <MessagesSquare size={20} className="text-[#0b2da0]" />
         <h2 className="text-lg font-bold text-gray-900">{title}</h2>
       </div>
-      <div className={singleColumn ? 'flex flex-col gap-3' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {channels.map((c) => {
           const { text } = splitChannelEmoji(c.name)
           return (

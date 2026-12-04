@@ -9841,3 +9841,23 @@ leerla), rutas `/api/v1/novedades/…`, tablas nuevas `novedad`,
   equipo); y pestañas **Esta semana · Clases anteriores · Preguntas**
   (`SemanasClase vista="semana|anteriores"`). «Clases anteriores» de la
   tarjeta abre su pestaña (evento `nawar:clases-anteriores`).
+
+### Tercera vuelta (04/12/2026, noche)
+- **Fuera la página nueva de la clase en directo** (usuario: "banner y eso
+  ponlo como antes"): `ClaseEnDirecto.tsx` borrado; todos ven la página de
+  siempre. Lo único que cambió ahí: la columna de **Comunidades** de la
+  derecha es una lista limpia en una caja (`CommunityChannelsCards
+  singleColumn`: icono, nombre y flecha, sin tarjetas con sombra ni
+  descripción cortada) y se pega a 80 px (no se mete bajo la barra de arriba).
+- **Cada paso de la semana lleva un icono de la marca en vez del círculo**
+  (`ICONO_PASO` en `pasosSemana.tsx`, campo `tipo` del paso): presentación =
+  documento, clase = emisión, grabación = vídeo, ejercicios = lápiz, tarea =
+  cuaderno. Azul si falta, verde con un check pequeño si está hecho, gris si
+  aún no se abre. Para todos (Inicio, página de la clase, Mis clases).
+- **«Lo que te toca esta semana» del Inicio ya no enseña una clase que ya
+  pasó** ("lo lógico es que cuando una clase ya haya pasado no salga más en
+  Inicio"): solo la clase semanal por llegar; la de hoy hasta 2 h después de
+  su hora (`yaTermino`, `lib/nawar/claseTermino.ts`, con test). La Masterclass
+  y el Spreek Club ya no salen ahí nunca (antes, después de la sesión). La
+  grabación y la tarea siguen en la página de la clase y en la campana.
+
