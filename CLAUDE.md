@@ -1004,7 +1004,9 @@ está roto. **Si no hay contenido, la actividad no debe existir en el curso.**
 Lecciones CON Spreken: `les-1-voorstellen`, `m2-les-1-familie`,
 `m2-les-3-kalender`, `m3-les-1-eten-en-drinken`, `extra-kleuren`,
 `extra-landen-talen`, `m4-les-1-werk-beroep`, `m4-les-4-hoe-laat`,
-`m4-les-5-modale-werkwoorden`.
+`m4-les-5-modale-werkwoorden`, y del módulo 5 todas menos la 2 (`m5-les-1-hobbys`,
+`m5-les-3-dit-dat-deze-die`, `m5-les-4-bijvoeglijk`, `m5-les-5-vergelijken`,
+`m5-les-6-u-en-uu`).
 
 ⚠️ **Que el bloque exista no basta: hay que añadir la clase al curso** desde el
 panel (una clase más en el capítulo, eligiendo la parte "Spreken (qué dices)").
@@ -9721,3 +9723,28 @@ barra, con todos los cursos de producción, y nadie le avisaba.
   `test_produccion.py`.
 - Para las clases de YouTube: en Tableros, un curso («Equipo» o «YouTube»)
   con su tablero «Clases de YouTube» y una tarea por vídeo.
+
+## Módulo 5 «Hobby's & vrije tijd» en courseData (04/12/2026)
+Hecho desde las seis presentaciones del usuario (Les 1-3 en PDF, 4-6 en HTML;
+el texto de un HTML de presentación se saca con un script que lee
+`data-label`, `data-speaker-notes` y el texto de cada `<section>`). Módulo
+`vrije-tijd` en `MODULES` (#6d28d9, 🎨) y seis lecciones: `m5-les-1-hobbys`,
+`m5-les-2-meervoud`, `m5-les-3-dit-dat-deze-die`, `m5-les-4-bijvoeglijk`,
+`m5-les-5-vergelijken`, `m5-les-6-u-en-uu`. Cada una: Samenvatting,
+vocabulario (18-29), frases (12-15), Lezen (texto informativo con datos y 8
+preguntas), Luisteren (diálogo de David y Anna o de alguien con ellos, 8
+preguntas), Spreken (menos la 2) y Oefening (30-39, con 5-7 «Escucha y
+traduce»). Las reglas de los repasos, aplicadas: pistas sin la respuesta, una
+sola opción buena (en dit/dat/deze/die las otras dos son de otro género),
+sin perfectum (las frases del profe que lo usaban pasan a presente), sin
+rayas ni één, ninguna línea de diálogo de una palabra, dibujos distintos en
+cada ronda, nada de pair_memory (está apagado). Repasado el neerlandés con la
+skill dutch-content-checker.
+- Cosas de las presentaciones que NO se metieron: «el participio como
+  adjetivo» de la 4 (está en los objetivos y no tiene diapositivas) y el
+  emoji de moneda de «stenen verzamelen» (aquí 🪨).
+- **Falta hacerlo en el panel** (no se puede desde aquí): en el capítulo del
+  módulo 5 de la formación, añadir las clases de cada lección con el
+  selector de ejercicios (Módulo «Hobby's & vrije tijd» → lección → parte). Sin
+  eso, el contenido existe pero el alumno no lo ve. Y la insignia del módulo
+  dice «Bloqueado» hasta que el capítulo tenga 10 clases o más.

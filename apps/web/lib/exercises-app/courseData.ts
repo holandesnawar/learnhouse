@@ -45,6 +45,16 @@ export const MODULES: CourseModule[] = [
     level: 'Módulo 4',
     color: '#b91c1c',
   },
+  {
+    id: 'vrije-tijd',
+    title: "Hobby's & vrije tijd",
+    subtitle: 'Hobbies y tiempo libre',
+    description: 'Cuenta qué haces en tu tiempo libre, señala, describe y compara: el plural, los demostrativos, los adjetivos y los comparativos.',
+    order: 5,
+    emoji: '🎨',
+    level: 'Módulo 5',
+    color: '#6d28d9',
+  },
 ];
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -7091,6 +7101,1651 @@ Carmen Ruiz`,
 };
 
 /* ─────────────────────────────────────────────────────────────────────────────
+   MODULE 5: HOBBY'S & VRIJE TIJD
+───────────────────────────────────────────────────────────────────────────── */
+
+const m5_les1: Lesson = {
+  id: 'm5-les-1-hobbys',
+  moduleId: 'vrije-tijd',
+  title: "Les 1 — Woordenschat | Hobby's & vrije tijd",
+  subtitle: 'Vocabulario de hobbies y tiempo libre',
+  order: 1,
+  learningObjective: 'Contar qué haces en tu tiempo libre y contestar a "Wat doe je in het weekend?"',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: "Hobby's en vrije tijd",
+      intro: 'En esta lección aprendes a contar qué haces cuando no trabajas: los deportes, los hobbies de casa y las actividades con otras personas. Y a contestar a las preguntas que te van a hacer seguro: qué haces, cada cuánto, con quién, dónde y por qué te gusta.',
+      objectives: [
+        'Conocer los nombres de hobbies y actividades de tiempo libre',
+        'Contar qué haces en tu tiempo libre',
+        'Responder a "Wat doe je in het weekend?" y "Wat doe je na het werk?"',
+      ],
+      sections: [
+        {
+          heading: '🛋️ Las palabras clave',
+          body: 'Ojo con el plural: **de hobby → de hobby\'s**, con apóstrofo, porque termina en vocal.',
+          items: [
+            { nl: "de hobby → de hobby's", es: 'el pasatiempo, la afición' },
+            { nl: 'vrij', es: 'libre' },
+            { nl: 'de tijd', es: 'el tiempo' },
+            { nl: 'de vrije tijd', es: 'el tiempo libre' },
+            { nl: 'Wat doe je in je vrije tijd?', es: '¿Qué haces en tu tiempo libre?' },
+          ],
+        },
+        {
+          heading: '🏃 En movimiento',
+          body: 'Con **ik** el verbo pierde la terminación **-en**: sporten → **ik sport**. Si se queda una consonante doble al final, se escribe una sola: rennen → **ik ren**.',
+          items: [
+            { nl: 'sporten · ik sport', es: 'hacer deporte' },
+            { nl: 'fietsen · ik fiets', es: 'ir en bici' },
+            { nl: 'wandelen · ik wandel', es: 'caminar, pasear' },
+            { nl: 'rennen · ik ren', es: 'correr' },
+            { nl: 'hiken · ik hike', es: 'hacer senderismo' },
+          ],
+        },
+        {
+          heading: '⚽ Deportes con balón: dos maneras',
+          body: 'Las dos formas son correctas. Elige la que te salga.',
+          items: [
+            { nl: 'voetballen = voetbal spelen', es: 'jugar al fútbol' },
+            { nl: 'tennissen = tennis spelen', es: 'jugar al tenis' },
+            { nl: 'golfen = golf spelen', es: 'jugar al golf' },
+            { nl: 'basketballen = basketbal spelen', es: 'jugar al baloncesto' },
+          ],
+        },
+        {
+          heading: '🧩 Del sustantivo al verbo',
+          body: 'Muchos verbos de hobbies se forman con el sustantivo **+ -en**.',
+          items: [
+            { nl: 'de fitness → fitnessen', es: 'hacer fitness' },
+            { nl: 'de puzzel → puzzelen', es: 'hacer puzles' },
+            { nl: 'de game → gamen', es: 'jugar a videojuegos' },
+          ],
+        },
+        {
+          heading: '⚠️ Las excepciones: varias palabras',
+          body: 'No todo se convierte en un verbo. Estas actividades se dicen con una **combinación** de palabras.',
+          items: [
+            { nl: 'naar de sportschool gaan', es: 'ir al gimnasio' },
+            { nl: "video's maken", es: 'hacer vídeos' },
+            { nl: 'vogels spotten', es: 'observar aves' },
+            { nl: 'stenen verzamelen', es: 'coleccionar piedras' },
+          ],
+        },
+        {
+          heading: '🎨 Más cosas que hace la gente',
+          items: [
+            { nl: 'Ik werk in de tuin.', es: 'Trabajo en el jardín.' },
+            { nl: 'Ik ga winkelen.', es: 'Voy de compras.' },
+            { nl: 'Ik speel padel.', es: 'Juego al pádel.' },
+            { nl: 'Ik teken.', es: 'Dibujo.' },
+            { nl: 'Ik schrijf in mijn dagboek.', es: 'Escribo en mi diario.' },
+            { nl: 'Ik bezoek musea.', es: 'Visito museos. (musea = plural de museum)' },
+            { nl: 'Ik zing in een koor.', es: 'Canto en un coro.' },
+            { nl: 'Ik ben vrijwilliger.', es: 'Soy voluntario/a.' },
+          ],
+        },
+        {
+          heading: '🗣️ Cuéntalo: el verbo va segundo',
+          body: 'Si la frase empieza por otra cosa (un momento, un sitio), el verbo sigue en la **segunda posición** y **ik** va detrás: **In mijn vrije tijd wandel ik graag.**',
+          items: [
+            { nl: 'In mijn vrije tijd wandel ik graag buiten.', es: 'En mi tiempo libre me gusta pasear al aire libre.' },
+            { nl: "'s Avonds lees ik vaak een boek.", es: 'Por la noche leo a menudo un libro.' },
+            { nl: 'Hoe vaak doe je dat?', es: '¿Con qué frecuencia lo haces?' },
+            { nl: 'Met wie doe je dat?', es: '¿Con quién lo haces?' },
+            { nl: 'Waar doe je dat?', es: '¿Dónde lo haces?' },
+            { nl: 'Waarom vind je dat leuk?', es: '¿Por qué te gusta?' },
+          ],
+        },
+      ],
+      tip: 'Para contestar sin bloquearte, usa siempre el mismo esquema: qué haces, cada cuánto, con quién y dónde. **Ik ga sporten. Drie keer per week, alleen, in de sportschool.**',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'm5l1v-hobby', dutch: 'de hobby', spanish: 'el pasatiempo, la afición', article: 'de', emoji: '🎨', color: '#1D0084', exampleNl: "Ik heb veel hobby's.", exampleEs: 'Tengo muchos hobbies.', category: 'vrije tijd', difficulty: 'A1' },
+        { id: 'm5l1v-vrijetijd', dutch: 'de vrije tijd', spanish: 'el tiempo libre', article: 'de', emoji: '🛋️', color: '#025dc7', exampleNl: 'Wat doe je in je vrije tijd?', exampleEs: '¿Qué haces en tu tiempo libre?', category: 'vrije tijd', difficulty: 'A1' },
+        { id: 'm5l1v-sporten', dutch: 'sporten', spanish: 'hacer deporte', article: null, emoji: '🤸', color: '#4da3ff', exampleNl: 'Ik sport drie keer per week.', exampleEs: 'Hago deporte tres veces por semana.', category: 'sport', difficulty: 'A1' },
+        { id: 'm5l1v-fietsen', dutch: 'fietsen', spanish: 'ir en bici', article: null, emoji: '🚴', color: '#1D0084', exampleNl: 'Op zondag fiets ik met mijn vrienden.', exampleEs: 'Los domingos voy en bici con mis amigos.', category: 'sport', difficulty: 'A1' },
+        { id: 'm5l1v-wandelen', dutch: 'wandelen', spanish: 'caminar, pasear', article: null, emoji: '🚶', color: '#025dc7', exampleNl: 'In mijn vrije tijd wandel ik graag buiten.', exampleEs: 'En mi tiempo libre me gusta pasear al aire libre.', category: 'sport', difficulty: 'A1' },
+        { id: 'm5l1v-rennen', dutch: 'rennen', spanish: 'correr', article: null, emoji: '🏃', color: '#4da3ff', exampleNl: 'Ik ren elke ochtend in het park.', exampleEs: 'Corro todas las mañanas en el parque.', category: 'sport', difficulty: 'A1' },
+        { id: 'm5l1v-hiken', dutch: 'hiken', spanish: 'hacer senderismo', article: null, emoji: '🥾', color: '#1D0084', exampleNl: 'In de zomer hike ik in de bergen.', exampleEs: 'En verano hago senderismo en la montaña.', category: 'sport', difficulty: 'A1' },
+        { id: 'm5l1v-voetballen', dutch: 'voetballen', spanish: 'jugar al fútbol', article: null, emoji: '⚽', color: '#025dc7', exampleNl: 'Op zaterdag voetbal ik met mijn vrienden.', exampleEs: 'Los sábados juego al fútbol con mis amigos.', category: 'sport', difficulty: 'A1' },
+        { id: 'm5l1v-tennissen', dutch: 'tennissen', spanish: 'jugar al tenis', article: null, emoji: '🎾', color: '#4da3ff', exampleNl: 'Mijn vader speelt elke week tennis.', exampleEs: 'Mi padre juega al tenis todas las semanas.', category: 'sport', difficulty: 'A1' },
+        { id: 'm5l1v-golfen', dutch: 'golfen', spanish: 'jugar al golf', article: null, emoji: '⛳', color: '#1D0084', exampleNl: 'Mijn opa golft op vrijdag.', exampleEs: 'Mi abuelo juega al golf los viernes.', category: 'sport', difficulty: 'A1' },
+        { id: 'm5l1v-basketballen', dutch: 'basketballen', spanish: 'jugar al baloncesto', article: null, emoji: '🏀', color: '#025dc7', exampleNl: 'Na school basketballen de kinderen.', exampleEs: 'Después del colegio los niños juegan al baloncesto.', category: 'sport', difficulty: 'A1' },
+        { id: 'm5l1v-padel', dutch: 'padel spelen', spanish: 'jugar al pádel', article: null, emoji: '🏓', color: '#4da3ff', exampleNl: 'Ik speel padel met mijn zus.', exampleEs: 'Juego al pádel con mi hermana.', category: 'sport', difficulty: 'A1' },
+        { id: 'm5l1v-sportschool', dutch: 'naar de sportschool gaan', spanish: 'ir al gimnasio', article: null, emoji: '🏋️', color: '#1D0084', exampleNl: 'Na het werk ga ik naar de sportschool.', exampleEs: 'Después del trabajo voy al gimnasio.', category: 'sport', difficulty: 'A1' },
+        { id: 'm5l1v-fitnessen', dutch: 'fitnessen', spanish: 'hacer fitness', article: null, emoji: '💪', color: '#025dc7', exampleNl: 'Ik fitness twee keer per week.', exampleEs: 'Hago fitness dos veces por semana.', category: 'sport', difficulty: 'A1' },
+        { id: 'm5l1v-puzzelen', dutch: 'puzzelen', spanish: 'hacer puzles', article: null, emoji: '🧩', color: '#4da3ff', exampleNl: 'Mijn oma puzzelt elke avond.', exampleEs: 'Mi abuela hace puzles todas las noches.', category: 'thuis', difficulty: 'A1' },
+        { id: 'm5l1v-gamen', dutch: 'gamen', spanish: 'jugar a videojuegos', article: null, emoji: '🎮', color: '#1D0084', exampleNl: 'Na school game ik soms op mijn computer.', exampleEs: 'Después del colegio a veces juego en el ordenador.', category: 'thuis', difficulty: 'A1' },
+        { id: 'm5l1v-tekenen', dutch: 'tekenen', spanish: 'dibujar', article: null, emoji: '✏️', color: '#025dc7', exampleNl: 'Op woensdag teken ik in het park.', exampleEs: 'Los miércoles dibujo en el parque.', category: 'thuis', difficulty: 'A1' },
+        { id: 'm5l1v-koken', dutch: 'koken', spanish: 'cocinar', article: null, emoji: '🍳', color: '#4da3ff', exampleNl: 'Als ik honger heb, kook ik iets lekkers.', exampleEs: 'Cuando tengo hambre, cocino algo rico.', category: 'thuis', difficulty: 'A1' },
+        { id: 'm5l1v-lezen', dutch: 'lezen', spanish: 'leer', article: null, emoji: '📖', color: '#1D0084', exampleNl: "'s Avonds lees ik vaak een boek.", exampleEs: 'Por la noche leo a menudo un libro.', category: 'thuis', difficulty: 'A1' },
+        { id: 'm5l1v-muziek', dutch: 'naar muziek luisteren', spanish: 'escuchar música', article: null, emoji: '🎧', color: '#025dc7', exampleNl: 'Als ik wil ontspannen, luister ik naar muziek.', exampleEs: 'Cuando quiero relajarme, escucho música.', category: 'thuis', difficulty: 'A1' },
+        { id: 'm5l1v-winkelen', dutch: 'winkelen', spanish: 'ir de compras', article: null, emoji: '🛍️', color: '#4da3ff', exampleNl: 'Op zaterdag ga ik winkelen in de stad.', exampleEs: 'Los sábados me voy de compras al centro.', category: 'buiten', difficulty: 'A1' },
+        { id: 'm5l1v-tuin', dutch: 'in de tuin werken', spanish: 'trabajar en el jardín', article: null, emoji: '🌱', color: '#1D0084', exampleNl: 'In het voorjaar werk ik veel in de tuin.', exampleEs: 'En primavera trabajo mucho en el jardín.', category: 'buiten', difficulty: 'A1' },
+        { id: 'm5l1v-videos', dutch: "video's maken", spanish: 'hacer vídeos', article: null, emoji: '🎥', color: '#025dc7', exampleNl: "Mijn dochter maakt video's over koken.", exampleEs: 'Mi hija hace vídeos de cocina.', category: 'thuis', difficulty: 'A1' },
+        { id: 'm5l1v-vogels', dutch: 'vogels spotten', spanish: 'observar aves', article: null, emoji: '🐦', color: '#4da3ff', exampleNl: 'Op zondag gaat mijn buurman vogels spotten.', exampleEs: 'Los domingos mi vecino va a observar aves.', category: 'buiten', difficulty: 'A1' },
+        { id: 'm5l1v-stenen', dutch: 'stenen verzamelen', spanish: 'coleccionar piedras', article: null, emoji: '🪨', color: '#1D0084', exampleNl: 'Mijn zoon verzamelt stenen op het strand.', exampleEs: 'Mi hijo colecciona piedras en la playa.', category: 'buiten', difficulty: 'A1' },
+        { id: 'm5l1v-dagboek', dutch: 'het dagboek', spanish: 'el diario', article: 'het', emoji: '📓', color: '#025dc7', exampleNl: 'Ik schrijf elke avond in mijn dagboek.', exampleEs: 'Escribo todas las noches en mi diario.', category: 'thuis', difficulty: 'A1' },
+        { id: 'm5l1v-museum', dutch: 'het museum', spanish: 'el museo (plural: musea)', article: 'het', emoji: '🖼️', color: '#4da3ff', exampleNl: 'In het weekend bezoek ik graag musea.', exampleEs: 'El fin de semana me gusta visitar museos.', category: 'buiten', difficulty: 'A1' },
+        { id: 'm5l1v-koor', dutch: 'het koor', spanish: 'el coro', article: 'het', emoji: '🎤', color: '#1D0084', exampleNl: 'Ik zing in een koor.', exampleEs: 'Canto en un coro.', category: 'buiten', difficulty: 'A1' },
+        { id: 'm5l1v-vrijwilliger', dutch: 'de vrijwilliger', spanish: 'el voluntario, la voluntaria', article: 'de', emoji: '🤝', color: '#025dc7', exampleNl: 'Mijn moeder is vrijwilliger in het ziekenhuis.', exampleEs: 'Mi madre es voluntaria en el hospital.', category: 'buiten', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'm5l1f-1', dutch: 'Wat doe je in je vrije tijd?', spanish: '¿Qué haces en tu tiempo libre?' },
+        { id: 'm5l1f-2', dutch: 'Wat doe je in het weekend?', spanish: '¿Qué haces el fin de semana?' },
+        { id: 'm5l1f-3', dutch: 'Wat doe je na het werk?', spanish: '¿Qué haces después del trabajo?' },
+        { id: 'm5l1f-4', dutch: 'In mijn vrije tijd wandel ik graag.', spanish: 'En mi tiempo libre me gusta pasear.' },
+        { id: 'm5l1f-5', dutch: 'Ik sport drie keer per week.', spanish: 'Hago deporte tres veces por semana.' },
+        { id: 'm5l1f-6', dutch: 'Op zaterdag voetbal ik met mijn vrienden.', spanish: 'Los sábados juego al fútbol con mis amigos.' },
+        { id: 'm5l1f-7', dutch: 'Na het werk ga ik naar de sportschool.', spanish: 'Después del trabajo voy al gimnasio.' },
+        { id: 'm5l1f-8', dutch: "'s Avonds lees ik vaak een boek.", spanish: 'Por la noche leo a menudo un libro.' },
+        { id: 'm5l1f-9', dutch: 'Ik zing in een koor.', spanish: 'Canto en un coro.' },
+        { id: 'm5l1f-10', dutch: 'Ik ben vrijwilliger.', spanish: 'Soy voluntario.' },
+        { id: 'm5l1f-11', dutch: 'Hoe vaak doe je dat?', spanish: '¿Con qué frecuencia lo haces?' },
+        { id: 'm5l1f-12', dutch: 'Met wie doe je dat?', spanish: '¿Con quién lo haces?' },
+        { id: 'm5l1f-13', dutch: 'Waar doe je dat?', spanish: '¿Dónde lo haces?' },
+        { id: 'm5l1f-14', dutch: 'Waarom vind je dat leuk?', spanish: '¿Por qué te gusta?' },
+        { id: 'm5l1f-15', dutch: 'Ik ga alleen, in mijn eentje.', spanish: 'Voy solo, por mi cuenta.' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Het programma van het buurthuis',
+      textNl: `Buurthuis De Linde
+
+Buurthuis De Linde in Utrecht heeft deze herfst zes activiteiten voor de buurt. Iedereen mag meedoen.
+
+Wandelen
+Op zaterdag wandelt een groep door het park. De wandeling begint om negen uur bij de ingang van het buurthuis en duurt twee uur. Wandelen is gratis.
+
+Zingen
+Het koor zingt elke dinsdagavond van half acht tot half tien. Ervaring is niet nodig. Een maand zingen kost tien euro.
+
+Tekenen
+Op woensdagmiddag kun je van twee tot vier uur tekenen. Papier en potloden liggen klaar. Een les kost vijf euro.
+
+Gamen
+Op vrijdag gamen jongeren van twaalf tot achttien jaar in de grote zaal. Volwassenen mogen niet meedoen.
+
+Padel
+Het buurthuis heeft geen padelbaan. Daarom fietst de groep op zondag samen naar de sportschool. Daar speelt de groep van tien tot twaalf uur. Een uur padel kost acht euro per persoon.
+
+Vrijwilligers gezocht
+Het buurthuis zoekt nog vrijwilligers voor de koffie en de thee. Wil je helpen? Kom dan op maandag langs.`,
+      textEs: `Centro vecinal De Linde
+
+El centro vecinal De Linde de Utrecht tiene este otoño seis actividades para el barrio. Puede participar todo el mundo.
+
+Pasear
+Los sábados un grupo pasea por el parque. El paseo empieza a las nueve en la entrada del centro y dura dos horas. Pasear es gratis.
+
+Cantar
+El coro canta todos los martes por la noche de siete y media a nueve y media. No hace falta experiencia. Un mes de coro cuesta diez euros.
+
+Dibujar
+Los miércoles por la tarde puedes dibujar de dos a cuatro. El papel y los lápices ya están preparados. Una clase cuesta cinco euros.
+
+Videojuegos
+Los viernes los jóvenes de doce a dieciocho años juegan a videojuegos en la sala grande. Los adultos no pueden participar.
+
+Pádel
+El centro vecinal no tiene pista de pádel. Por eso el grupo va los domingos en bici al gimnasio. Allí el grupo juega de diez a doce. Una hora de pádel cuesta ocho euros por persona.
+
+Se buscan voluntarios
+El centro vecinal todavía busca voluntarios para el café y el té. ¿Quieres ayudar? Pásate entonces el lunes.`,
+      exercises: [
+        { id: 'm5l1lz-1', type: 'multiple_choice', prompt: '¿Qué día es el paseo por el parque?', options: ['El sábado', 'El domingo', 'El martes', 'El miércoles'], correctAnswer: 'El sábado', explanation: '"Op zaterdag wandelt een groep door het park."' },
+        { id: 'm5l1lz-2', type: 'multiple_choice', prompt: '¿A qué hora empieza el paseo?', options: ['A las nueve', 'A las diez', 'A las siete y media', 'A las dos'], correctAnswer: 'A las nueve', explanation: '"De wandeling begint om negen uur."' },
+        { id: 'm5l1lz-3', type: 'multiple_choice', prompt: '¿Cuánto cuesta un mes de coro?', options: ['Diez euros', 'Cinco euros', 'Ocho euros', 'Nada, es gratis'], correctAnswer: 'Diez euros', explanation: '"Een maand zingen kost tien euro." Lo gratis es el paseo.' },
+        { id: 'm5l1lz-4', type: 'true_false', prompt: 'El centro vecinal tiene su propia pista de pádel.', correctAnswer: 'falso', explanation: '"Het buurthuis heeft geen padelbaan." Por eso van en bici al gimnasio.' },
+        { id: 'm5l1lz-5', type: 'multiple_choice', prompt: '¿Quién puede jugar a videojuegos el viernes?', options: ['Los jóvenes de 12 a 18 años', 'Todo el mundo', 'Solo los adultos', 'Los voluntarios'], correctAnswer: 'Los jóvenes de 12 a 18 años', explanation: '"Jongeren van twaalf tot achttien jaar. Volwassenen mogen niet meedoen."' },
+        { id: 'm5l1lz-6', type: 'multiple_choice', prompt: '¿Cómo va el grupo de pádel al gimnasio?', options: ['En bici', 'En autobús', 'Andando', 'En coche'], correctAnswer: 'En bici', explanation: '"De groep fietst op zondag samen naar de sportschool."' },
+        { id: 'm5l1lz-7', type: 'fill_blank', prompt: 'Het koor ___ elke dinsdagavond. (zingen)', correctAnswer: 'zingt', hint: '"het koor" es una sola cosa: como hij/zij', explanation: 'Con hij, zij o una cosa en singular: raíz + t. Het koor zingt.' },
+        { id: 'm5l1lz-8', type: 'multiple_choice', prompt: '¿Para qué busca voluntarios el centro?', options: ['Para el café y el té', 'Para el coro', 'Para el paseo', 'Para limpiar la sala'], correctAnswer: 'Para el café y el té', explanation: '"vrijwilligers voor de koffie en de thee".' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'm5d1',
+        title: 'Gesprek – Wat doe jij dit weekend?',
+        context: 'Es viernes por la tarde. David y su compañera Sara recogen sus cosas en el trabajo y hablan de sus planes para el fin de semana.',
+        lines: [
+          { id: 'm5d1-1', speaker: 'Sara', dutch: 'Hé David, wat doe jij dit weekend?', spanish: 'Oye David, ¿qué haces este fin de semana?' },
+          { id: 'm5d1-2', speaker: 'David', dutch: 'Zaterdag ga ik met Anna fietsen. We fietsen samen naar Haarlem.', spanish: 'El sábado voy en bici con Anna. Vamos juntos en bici hasta Haarlem.' },
+          { id: 'm5d1-3', speaker: 'Sara', dutch: 'Naar Haarlem? Dat is ver!', spanish: '¿Hasta Haarlem? ¡Eso está lejos!' },
+          { id: 'm5d1-4', speaker: 'David', dutch: 'Het is vijfentwintig kilometer. En jij? Wat doe jij in je vrije tijd?', spanish: 'Son veinticinco kilómetros. ¿Y tú? ¿Qué haces en tu tiempo libre?' },
+          { id: 'm5d1-5', speaker: 'Sara', dutch: 'Ik zing in een koor, op dinsdag en op zondag.', spanish: 'Canto en un coro, los martes y los domingos.' },
+          { id: 'm5d1-6', speaker: 'David', dutch: 'Wat leuk! Zing je al lang?', spanish: '¡Qué bien! ¿Llevas mucho tiempo cantando?' },
+          { id: 'm5d1-7', speaker: 'Sara', dutch: 'Al drie jaar. En op zaterdag speel ik padel met mijn zus.', spanish: 'Ya tres años. Y los sábados juego al pádel con mi hermana.' },
+          { id: 'm5d1-8', speaker: 'David', dutch: 'Ik sport bijna nooit. Ik game veel, vooral in de winter.', spanish: 'Yo casi nunca hago deporte. Juego mucho a videojuegos, sobre todo en invierno.' },
+          { id: 'm5d1-9', speaker: 'Sara', dutch: 'Gamen is ook een hobby, hoor!', spanish: '¡Jugar a videojuegos también es un hobby, eh!' },
+          { id: 'm5d1-10', speaker: 'David', dutch: 'Dat is waar. Maar op zondag ga ik ook wandelen in het bos.', spanish: 'Es verdad. Pero el domingo también voy a pasear por el bosque.' },
+          { id: 'm5d1-11', speaker: 'Sara', dutch: 'Fijn weekend, David. Tot maandag!', spanish: 'Buen fin de semana, David. ¡Hasta el lunes!' },
+        ],
+      },
+      exercises: [
+        { id: 'm5d1q-1', type: 'multiple_choice', prompt: '¿Qué hace David el sábado?', options: ['Va en bici con Anna hasta Haarlem', 'Juega al pádel con Sara', 'Canta en un coro', 'Se queda en casa jugando'], correctAnswer: 'Va en bici con Anna hasta Haarlem', explanation: '"Zaterdag ga ik met Anna fietsen. We fietsen samen naar Haarlem."' },
+        { id: 'm5d1q-2', type: 'multiple_choice', prompt: '¿Cuántos kilómetros hay hasta Haarlem?', options: ['25', '52', '15', '35'], correctAnswer: '25', explanation: '"vijfentwintig kilometer": primero la unidad (vijf), luego la decena (twintig).' },
+        { id: 'm5d1q-3', type: 'multiple_choice', prompt: '¿Qué días canta Sara en el coro?', options: ['El martes y el domingo', 'El sábado y el domingo', 'Solo el martes', 'El lunes y el jueves'], correctAnswer: 'El martes y el domingo', explanation: '"op dinsdag en op zondag".' },
+        { id: 'm5d1q-4', type: 'multiple_choice', prompt: '¿Cuánto tiempo lleva Sara cantando?', options: ['Tres años', 'Tres meses', 'Trece años', 'Un año'], correctAnswer: 'Tres años', explanation: '"Al drie jaar."' },
+        { id: 'm5d1q-5', type: 'multiple_choice', prompt: '¿Con quién juega Sara al pádel?', options: ['Con su hermana', 'Con David', 'Con su madre', 'Con el coro'], correctAnswer: 'Con su hermana', explanation: '"met mijn zus".' },
+        { id: 'm5d1q-6', type: 'true_false', prompt: 'David hace mucho deporte.', correctAnswer: 'falso', explanation: '"Ik sport bijna nooit" = casi nunca hago deporte.' },
+        { id: 'm5d1q-7', type: 'multiple_choice', prompt: '¿Qué hace David el domingo?', options: ['Pasea por el bosque', 'Juega al fútbol', 'Va al gimnasio', 'Visita un museo'], correctAnswer: 'Pasea por el bosque', explanation: '"op zondag ga ik ook wandelen in het bos".' },
+        { id: 'm5d1q-8', type: 'fill_blank', prompt: 'Ik ___ in een koor. (zingen)', correctAnswer: 'zing', hint: 'con ik, el verbo pierde la terminación', explanation: 'Ik zing: la raíz del verbo, sin -en.' },
+      ],
+    },
+    {
+      // Spreken: los hobbies se dibujan bien, así que la mayoría van de oído
+      // al dibujo. Cada ronda, cuatro dibujos distintos y del mismo tipo.
+      type: 'spreken',
+      title: 'Wat doe je in je vrije tijd?',
+      intro: 'Escucha la palabra y toca el dibujo. Al final, tres situaciones: elige lo que dirías.',
+      exercises: [
+        { id: 'm5l1sp-1', type: 'listen_choose_image', prompt: 'fietsen (ir en bici)', promptNl: 'fietsen', options: ['fietsen', 'wandelen', 'rennen', 'hiken'], optionImages: ['🚴', '🚶', '🏃', '🥾'], correctAnswer: 'fietsen' },
+        { id: 'm5l1sp-2', type: 'listen_choose_image', prompt: 'tennissen (jugar al tenis)', promptNl: 'tennissen', options: ['tennissen', 'voetballen', 'basketballen', 'golfen'], optionImages: ['🎾', '⚽', '🏀', '⛳'], correctAnswer: 'tennissen' },
+        { id: 'm5l1sp-3', type: 'listen_choose_image', prompt: 'tekenen (dibujar)', promptNl: 'tekenen', options: ['tekenen', 'lezen', 'koken', 'gamen'], optionImages: ['✏️', '📖', '🍳', '🎮'], correctAnswer: 'tekenen' },
+        { id: 'm5l1sp-4', type: 'listen_choose_image', prompt: 'puzzelen (hacer puzles)', promptNl: 'puzzelen', options: ['puzzelen', 'gamen', 'winkelen', 'tekenen'], optionImages: ['🧩', '🎮', '🛍️', '✏️'], correctAnswer: 'puzzelen' },
+        { id: 'm5l1sp-5', type: 'listen_choose_image', prompt: 'naar muziek luisteren (escuchar música)', promptNl: 'naar muziek luisteren', options: ['naar muziek luisteren', 'in een koor zingen', 'lezen', 'koken'], optionImages: ['🎧', '🎤', '📖', '🍳'], correctAnswer: 'naar muziek luisteren' },
+        { id: 'm5l1sp-6', type: 'listen_choose_image', prompt: 'rennen (correr)', promptNl: 'rennen', options: ['rennen', 'wandelen', 'fietsen', 'golfen'], optionImages: ['🏃', '🚶', '🚴', '⛳'], correctAnswer: 'rennen' },
+        { id: 'm5l1sp-7', type: 'listen_choose_image', prompt: 'vogels spotten (observar aves)', promptNl: 'vogels spotten', options: ['vogels spotten', 'stenen verzamelen', "video's maken", 'in de tuin werken'], optionImages: ['🐦', '🪨', '🎥', '🌱'], correctAnswer: 'vogels spotten' },
+        { id: 'm5l1sp-8', type: 'listen_choose_image', prompt: 'winkelen (ir de compras)', promptNl: 'winkelen', options: ['winkelen', 'koken', 'tekenen', 'lezen'], optionImages: ['🛍️', '🍳', '✏️', '📖'], correctAnswer: 'winkelen' },
+        { id: 'm5l1sp-9', type: 'listen_choose_image', prompt: 'basketballen (jugar al baloncesto)', promptNl: 'basketballen', options: ['basketballen', 'voetballen', 'padel spelen', 'golfen'], optionImages: ['🏀', '⚽', '🏓', '⛳'], correctAnswer: 'basketballen' },
+        { id: 'm5l1sp-10', type: 'listen_choose_image', prompt: 'hiken (hacer senderismo)', promptNl: 'hiken', options: ['hiken', 'wandelen', 'fietsen', 'rennen'], optionImages: ['🥾', '🚶', '🚴', '🏃'], correctAnswer: 'hiken' },
+        { id: 'm5l1sp-11', type: 'spreken_choose', promptNl: 'Je collega vraagt wat je in je vrije tijd doet. Je wandelt graag.', prompt: 'Un compañero te pregunta qué haces en tu tiempo libre. A ti te gusta pasear.', options: ['In mijn vrije tijd wandel ik graag.', 'In mijn vrije tijd werk ik graag.', 'In mijn vrije tijd kook ik graag.'], correctAnswer: 'In mijn vrije tijd wandel ik graag.', explanation: 'Wandelen = pasear. Y el verbo va segundo: In mijn vrije tijd WANDEL ik graag.' },
+        { id: 'm5l1sp-12', type: 'spreken_choose', promptNl: 'Hoe vaak ga je naar de sportschool? Je gaat drie keer per week.', prompt: 'Te preguntan cada cuánto vas al gimnasio. Vas tres veces por semana.', options: ['Drie keer per week.', 'Dertien keer per week.', 'Drie keer per maand.'], correctAnswer: 'Drie keer per week.', explanation: 'Drie = tres, dertien = trece. Per week = por semana, per maand = al mes.' },
+        { id: 'm5l1sp-13', type: 'spreken_choose', promptNl: 'Je wilt weten wat je buurvrouw in het weekend doet.', prompt: 'Quieres saber qué hace tu vecina el fin de semana.', options: ['Wat doe je in het weekend?', 'Wat doe je na het werk?', 'Waar woon je?'], correctAnswer: 'Wat doe je in het weekend?', explanation: 'In het weekend = el fin de semana. Na het werk = después del trabajo.' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'm5l1e-1', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "vogels spotten"', options: ['observar aves', 'coleccionar piedras', 'hacer vídeos', 'trabajar en el jardín'], correctAnswer: 'observar aves' },
+        { id: 'm5l1e-2', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "stenen verzamelen"', options: ['coleccionar piedras', 'observar aves', 'ir de compras', 'hacer puzles'], correctAnswer: 'coleccionar piedras' },
+        { id: 'm5l1e-3', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik wandel graag in het park"', options: ['Me', 'gusta', 'pasear', 'en', 'el', 'parque', 'correr', 'jardín'], correctAnswer: 'Me gusta pasear en el parque' },
+        { id: 'm5l1e-4', type: 'listen_translate', prompt: 'Escucha y traduce: "Hij speelt op zaterdag voetbal"', options: ['Él', 'juega', 'al', 'fútbol', 'los', 'sábados', 'tenis', 'domingos'], correctAnswer: 'Él juega al fútbol los sábados' },
+        { id: 'm5l1e-5', type: 'listen_translate', prompt: 'Escucha y traduce: "Wij zingen in een koor"', options: ['Nosotros', 'cantamos', 'en', 'un', 'coro', 'bailamos', 'equipo'], correctAnswer: 'Nosotros cantamos en un coro' },
+        { id: 'm5l1e-6', type: 'listen_translate', prompt: 'Escucha y traduce: "Mijn zus is vrijwilliger"', options: ['Mi', 'hermana', 'es', 'voluntaria', 'hermano', 'profesora'], correctAnswer: 'Mi hermana es voluntaria' },
+        { id: 'm5l1e-7', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik ga niet vaak naar de sportschool"', options: ['No', 'voy', 'a', 'menudo', 'al', 'gimnasio', 'siempre', 'parque'], correctAnswer: 'No voy a menudo al gimnasio' },
+        { id: 'm5l1e-8', type: 'multiple_choice', prompt: '¿Cuál es el plural de "de hobby"?', options: ["de hobby's", 'de hobbies', 'de hobbys', 'de hobbyen'], correctAnswer: "de hobby's", explanation: 'Termina en vocal, así que el plural lleva apóstrofo: hobby\'s.' },
+        { id: 'm5l1e-9', type: 'fill_blank', prompt: 'Ik ___ elke ochtend in het park. (rennen)', correctAnswer: 'ren', hint: 'con ik, el verbo pierde -en; y una consonante doble al final se queda en una', explanation: 'rennen → ik ren. Al final de la palabra nunca se escribe una consonante doble.' },
+        { id: 'm5l1e-10', type: 'fill_blank', prompt: 'Op zondag ___ ik met mijn vrienden. (fietsen)', correctAnswer: 'fiets', hint: 'ik + la raíz del verbo' },
+        { id: 'm5l1e-11', type: 'fill_blank', prompt: 'In mijn vrije tijd ___ ik graag buiten. (wandelen)', correctAnswer: 'wandel', hint: 'el verbo va en segunda posición, conjugado con ik', explanation: 'In mijn vrije tijd WANDEL ik: la frase empieza por otra cosa, así que ik va detrás del verbo.' },
+        { id: 'm5l1e-12', type: 'fill_blank', prompt: "'s Avonds ___ ik vaak een boek. (lezen)", correctAnswer: 'lees', hint: 'con ik; ojo, la vocal suena larga', explanation: 'lezen → ik lees. Para que la e siga sonando larga, se escribe doble.' },
+        { id: 'm5l1e-13', type: 'fill_blank', prompt: 'Als ik honger heb, ___ ik iets lekkers. (koken)', correctAnswer: 'kook', hint: 'con ik; ojo, la vocal suena larga', explanation: 'koken → ik kook.' },
+        { id: 'm5l1e-14', type: 'fill_blank', prompt: 'Na het werk ___ ik soms op mijn computer. (gamen)', correctAnswer: 'game', hint: 'con ik, quita la terminación del verbo', explanation: 'gamen → ik game. Se escribe como en inglés y se pronuncia igual.' },
+        { id: 'm5l1e-15', type: 'multiple_choice', prompt: '"Voetballen" y "voetbal spelen"…', options: ['significan lo mismo', '"voetballen" es ver el fútbol en la tele', 'solo "voetballen" es correcto', 'solo "voetbal spelen" es correcto'], correctAnswer: 'significan lo mismo', explanation: 'Con los deportes de balón valen las dos formas: tennissen = tennis spelen, golfen = golf spelen.' },
+        { id: 'm5l1e-16', type: 'multiple_choice', prompt: '¿Cuál de estas actividades NO se puede decir con un solo verbo?', options: ['naar de sportschool gaan', 'fitnessen', 'puzzelen', 'gamen'], correctAnswer: 'naar de sportschool gaan', explanation: 'Fitnessen, puzzelen y gamen salen del sustantivo + -en. Ir al gimnasio es una combinación de palabras.' },
+        { id: 'm5l1e-17', type: 'odd_one_out', prompt: '¿Cuál no es un deporte?', options: ['puzzelen', 'voetballen', 'tennissen', 'golfen'], correctAnswer: 'puzzelen', explanation: 'Puzzelen = hacer puzles, en casa y sentado.' },
+        { id: 'm5l1e-18', type: 'odd_one_out', prompt: '¿Cuál no se juega con una pelota?', options: ['hiken', 'basketballen', 'voetballen', 'tennissen'], correctAnswer: 'hiken', explanation: 'Hiken = hacer senderismo.' },
+        { id: 'm5l1e-19', type: 'match_pairs', prompt: 'Une cada actividad con su traducción', correctAnswer: '', pairs: [
+          { left: 'wandelen', right: 'pasear' },
+          { left: 'rennen', right: 'correr' },
+          { left: 'hiken', right: 'hacer senderismo' },
+          { left: 'tekenen', right: 'dibujar' },
+          { left: 'zingen', right: 'cantar' },
+        ] },
+        { id: 'm5l1e-20', type: 'match_pairs', prompt: 'Une cada frase con su traducción', correctAnswer: '', pairs: [
+          { left: 'ik werk in de tuin', right: 'trabajo en el jardín' },
+          { left: 'ik ga winkelen', right: 'voy de compras' },
+          { left: 'ik bezoek musea', right: 'visito museos' },
+          { left: 'ik ben vrijwilliger', right: 'soy voluntario' },
+          { left: 'ik schrijf in mijn dagboek', right: 'escribo en mi diario' },
+        ] },
+        { id: 'm5l1e-21', type: 'emoji_choice', prompt: '¿Qué emoji representa "puzzelen"?', options: ['🧩', '🎮', '✏️', '📖'], correctAnswer: '🧩' },
+        { id: 'm5l1e-22', type: 'emoji_choice', prompt: '¿Qué emoji representa "in de tuin werken"?', options: ['🌱', '🛍️', '🐦', '🎥'], correctAnswer: '🌱' },
+        { id: 'm5l1e-23', type: 'emoji_choice', prompt: '¿Qué emoji representa "naar muziek luisteren"?', options: ['🎧', '🎤', '📓', '🎮'], correctAnswer: '🎧', explanation: '🎤 sería zingen (cantar).' },
+        { id: 'm5l1e-24', type: 'letter_dash', prompt: 'Completa: "el voluntario"', correctAnswer: 'vrijwilliger', hint: 'de …' },
+        { id: 'm5l1e-25', type: 'letter_dash', prompt: 'Completa: "el diario (donde escribes)"', correctAnswer: 'dagboek', hint: 'het …' },
+        { id: 'm5l1e-26', type: 'word_scramble', prompt: '¿Cómo se dice "coleccionar"?', correctAnswer: 'verzamelen', hint: 'stenen ___ = coleccionar piedras' },
+        { id: 'm5l1e-27', type: 'word_scramble', prompt: '¿Cómo se dice "hacer deporte"?', correctAnswer: 'sporten', hint: 'lo que haces en la sportschool' },
+        { id: 'm5l1e-28', type: 'order_sentence', prompt: 'Ordena: "En mi tiempo libre me gusta pasear."', options: ['In', 'mijn', 'vrije', 'tijd', 'wandel', 'ik', 'graag'], correctAnswer: 'In mijn vrije tijd wandel ik graag' },
+        { id: 'm5l1e-29', type: 'order_sentence', prompt: 'Ordena: "¿Qué haces el fin de semana?"', options: ['Wat', 'doe', 'je', 'in', 'het', 'weekend'], correctAnswer: 'Wat doe je in het weekend' },
+        { id: 'm5l1e-30', type: 'order_sentence', prompt: 'Ordena: "Los sábados juego al fútbol con mis amigos."', options: ['Op', 'zaterdag', 'voetbal', 'ik', 'met', 'mijn', 'vrienden'], correctAnswer: 'Op zaterdag voetbal ik met mijn vrienden' },
+        { id: 'm5l1e-31', type: 'write_answer', prompt: 'Escribe en neerlandés: "Hago deporte tres veces por semana"', correctAnswer: 'Ik sport drie keer per week', alsoAccept: ['Ik sport 3 keer per week', 'Drie keer per week sport ik'], hint: '"por semana" = per week' },
+        { id: 'm5l1e-32', type: 'write_answer', prompt: 'Escribe en neerlandés: "¿Qué haces en tu tiempo libre?"', correctAnswer: 'Wat doe je in je vrije tijd', alsoAccept: ['Wat doe jij in je vrije tijd', 'Wat doe jij in jouw vrije tijd', 'Wat doe je in jouw vrije tijd'], hint: 'empieza por la palabra de "qué"' },
+        { id: 'm5l1e-33', type: 'true_false', prompt: 'En "In mijn vrije tijd wandel ik graag", el verbo va al final de la frase.', correctAnswer: 'falso', explanation: 'El verbo conjugado va SEGUNDO. Como la frase empieza por "In mijn vrije tijd", ik va detrás del verbo.' },
+        { id: 'm5l1e-34', type: 'true_false', prompt: '"Musea" es el plural de "museum".', correctAnswer: 'verdadero', explanation: 'Het museum → de musea. Ik bezoek graag musea.' },
+        { id: 'm5l1e-35', type: 'multiple_choice', prompt: '¿Qué pregunta significa "¿Con quién lo haces?"?', options: ['Met wie doe je dat?', 'Waar doe je dat?', 'Hoe vaak doe je dat?', 'Waarom vind je dat leuk?'], correctAnswer: 'Met wie doe je dat?', explanation: 'Met wie = con quién. Waar = dónde. Hoe vaak = cada cuánto. Waarom = por qué.' },
+        { id: 'm5l1e-36', type: 'multiple_choice', prompt: 'Te preguntan "Hoe vaak doe je dat?". ¿Qué respuesta encaja?', options: ['Drie keer per week.', 'In de sportschool.', 'Met mijn zus.', 'Omdat het leuk is.'], correctAnswer: 'Drie keer per week.', explanation: 'Hoe vaak pregunta cada cuánto: drie keer per week = tres veces por semana.' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+const m5_les2: Lesson = {
+  id: 'm5-les-2-meervoud',
+  moduleId: 'vrije-tijd',
+  title: 'Les 2 — Meervoud',
+  subtitle: 'El plural: -en, -s y \'s',
+  order: 2,
+  learningObjective: 'Pasar cualquier palabra del singular al plural',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Van enkelvoud naar meervoud',
+      intro: 'Del singular al plural. En neerlandés hay dos terminaciones principales, **-en** y **-s**, y unas pocas reglas para saber cuál toca y qué le pasa a la palabra al añadirla.',
+      objectives: [
+        'Saber cómo se forma el plural en neerlandés',
+        'Reconocer y formar las variantes principales: -en, -s y \'s',
+        'Formar frases cortas sobre hobbies con los plurales',
+      ],
+      sections: [
+        {
+          heading: '🔑 Dos opciones',
+          body: 'La mayoría de las palabras hacen el plural con **-en**; otras, con **-s**. Y en plural el artículo **siempre es de**, también con las palabras de het.',
+          items: [
+            { nl: 'het boek → de boeken', es: 'el libro → los libros' },
+            { nl: 'de film → de films', es: 'la película → las películas' },
+            { nl: 'het huis → de huizen', es: 'la casa → las casas' },
+          ],
+        },
+        {
+          heading: '📚 + -en: la opción más frecuente',
+          body: 'La ortografía cambia para que la vocal **siga sonando igual**. Vocal breve → se dobla la consonante. Vocal larga escrita con dos letras → cae una.',
+          items: [
+            { nl: 'boek → boeken · fiets → fietsen', es: 'normal: sin cambios' },
+            { nl: 'bal → ballen · mes → messen', es: 'vocal breve: se dobla la consonante' },
+            { nl: 'boot → boten · sloot → sloten', es: 'vocal larga: cae una vocal' },
+          ],
+        },
+        {
+          heading: '✉️ Cambio de letra: f → v y s → z',
+          body: 'Solo cambia la letra del final. La v y la z suenan más suaves.',
+          items: [
+            { nl: 'brief → brieven · tarief → tarieven', es: 'f → v' },
+            { nl: 'huis → huizen · kluis → kluizen', es: 's → z' },
+          ],
+        },
+        {
+          heading: '🎵 + -s: ¿qué palabras la llevan?',
+          items: [
+            { nl: 'kopje → kopjes · liedje → liedjes · rondje → rondjes', es: 'diminutivos en -je: siempre -s' },
+            { nl: 'koerier → koeriers · sommelier → sommeliers', es: 'personas en -ier' },
+            { nl: 'secretaresse → secretaresses · verpleegster → verpleegsters', es: 'femeninos en -e y -ster' },
+            { nl: 'broer → broers · kok → koks', es: 'algunos masculinos' },
+            { nl: 'film → films · computer → computers', es: 'palabras de otros idiomas' },
+            { nl: 'tafel → tafels · komkommer → komkommers · bezem → bezems', es: 'terminadas en -el, -en, -er, -em' },
+          ],
+        },
+        {
+          heading: '📷 Termina en vocal → \'s',
+          body: 'Si la palabra termina en **a, i, o, u, y** o **é**, el plural lleva apóstrofo.',
+          items: [
+            { nl: "hobby → hobby's", es: 'el hobby → los hobbies' },
+            { nl: "foto → foto's", es: 'la foto → las fotos' },
+            { nl: "taxi → taxi's", es: 'el taxi → los taxis' },
+            { nl: "video → video's", es: 'el vídeo → los vídeos' },
+          ],
+        },
+        {
+          heading: '⚠️ Irregulares: hay que memorizarlos',
+          items: [
+            { nl: 'dag → dagen · weg → wegen · slot → sloten', es: 'la vocal se alarga' },
+            { nl: 'lid → leden · stad → steden', es: 'la vocal cambia' },
+            { nl: 'kind → kinderen · ei → eieren', es: 'plural en -eren' },
+          ],
+        },
+      ],
+      tip: 'Antes de escribir el plural, **di la palabra en voz alta**. Si la vocal es corta (bal), la consonante se dobla para que siga corta: ballen. Si es larga (boot), basta una vocal: boten.',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'm5l2v-boek', dutch: 'het boek, de boeken', spanish: 'el libro, los libros', article: 'het', emoji: '📚', color: '#1D0084', exampleNl: 'Ik lees veel boeken.', exampleEs: 'Leo muchos libros.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-film', dutch: 'de film, de films', spanish: 'la película, las películas', article: 'de', emoji: '🎬', color: '#025dc7', exampleNl: 'In mijn vrije tijd kijk ik veel films.', exampleEs: 'En mi tiempo libre veo muchas películas.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-fiets', dutch: 'de fiets, de fietsen', spanish: 'la bici, las bicis', article: 'de', emoji: '🚲', color: '#4da3ff', exampleNl: 'Wij hebben drie fietsen.', exampleEs: 'Tenemos tres bicis.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-bal', dutch: 'de bal, de ballen', spanish: 'la pelota, las pelotas', article: 'de', emoji: '⚽', color: '#1D0084', exampleNl: 'De kinderen spelen met twee ballen.', exampleEs: 'Los niños juegan con dos pelotas.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-boot', dutch: 'de boot, de boten', spanish: 'el barco, los barcos', article: 'de', emoji: '⛵', color: '#025dc7', exampleNl: 'In de zomer varen er veel boten op het meer.', exampleEs: 'En verano navegan muchos barcos por el lago.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-brief', dutch: 'de brief, de brieven', spanish: 'la carta, las cartas', article: 'de', emoji: '✉️', color: '#4da3ff', exampleNl: 'Mijn oma schrijft nog brieven.', exampleEs: 'Mi abuela todavía escribe cartas.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-huis', dutch: 'het huis, de huizen', spanish: 'la casa, las casas', article: 'het', emoji: '🏠', color: '#1D0084', exampleNl: 'In deze straat staan oude huizen.', exampleEs: 'En esta calle hay casas antiguas.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-vraag', dutch: 'de vraag, de vragen', spanish: 'la pregunta, las preguntas', article: 'de', emoji: '❓', color: '#025dc7', exampleNl: 'Heb je nog vragen?', exampleEs: '¿Tienes más preguntas?', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-tekening', dutch: 'de tekening, de tekeningen', spanish: 'el dibujo, los dibujos', article: 'de', emoji: '🖍️', color: '#4da3ff', exampleNl: 'Mijn dochter maakt mooie tekeningen.', exampleEs: 'Mi hija hace dibujos bonitos.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-activiteit', dutch: 'de activiteit, de activiteiten', spanish: 'la actividad, las actividades', article: 'de', emoji: '📅', color: '#1D0084', exampleNl: 'Het buurthuis heeft leuke activiteiten.', exampleEs: 'El centro vecinal tiene actividades divertidas.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-wandeling', dutch: 'de wandeling, de wandelingen', spanish: 'el paseo, los paseos', article: 'de', emoji: '🌲', color: '#025dc7', exampleNl: 'Ik maak lange wandelingen in het bos.', exampleEs: 'Doy paseos largos por el bosque.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-puzzel', dutch: 'de puzzel, de puzzels', spanish: 'el puzle, los puzles', article: 'de', emoji: '🧩', color: '#4da3ff', exampleNl: 'Mijn opa maakt graag puzzels.', exampleEs: 'A mi abuelo le gusta hacer puzles.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-liedje', dutch: 'het liedje, de liedjes', spanish: 'la canción, las canciones', article: 'het', emoji: '🎵', color: '#1D0084', exampleNl: 'In het koor zingen we Nederlandse liedjes.', exampleEs: 'En el coro cantamos canciones neerlandesas.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-spelletje', dutch: 'het spelletje, de spelletjes', spanish: 'el juego, los juegos', article: 'het', emoji: '🎲', color: '#025dc7', exampleNl: 'Mijn kinderen spelen graag spelletjes.', exampleEs: 'A mis hijos les gusta jugar a juegos.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-computer', dutch: 'de computer, de computers', spanish: 'el ordenador, los ordenadores', article: 'de', emoji: '💻', color: '#4da3ff', exampleNl: 'In de bibliotheek staan acht computers.', exampleEs: 'En la biblioteca hay ocho ordenadores.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-foto', dutch: "de foto, de foto's", spanish: 'la foto, las fotos', article: 'de', emoji: '📷', color: '#1D0084', exampleNl: "Ik maak vaak leuke foto's.", exampleEs: 'A menudo hago fotos bonitas.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-video', dutch: "de video, de video's", spanish: 'el vídeo, los vídeos', article: 'de', emoji: '🎥', color: '#025dc7', exampleNl: "We maken samen kleine video's.", exampleEs: 'Hacemos juntos vídeos pequeños.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-dag', dutch: 'de dag, de dagen', spanish: 'el día, los días', article: 'de', emoji: '☀️', color: '#4da3ff', exampleNl: 'Ik sport drie dagen per week.', exampleEs: 'Hago deporte tres días por semana.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-stad', dutch: 'de stad, de steden', spanish: 'la ciudad, las ciudades', article: 'de', emoji: '🏙️', color: '#1D0084', exampleNl: 'Amsterdam en Utrecht zijn grote steden.', exampleEs: 'Ámsterdam y Utrecht son ciudades grandes.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-kind', dutch: 'het kind, de kinderen', spanish: 'el niño, los niños', article: 'het', emoji: '🧒', color: '#025dc7', exampleNl: 'De kinderen spelen in het park.', exampleEs: 'Los niños juegan en el parque.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-ei', dutch: 'het ei, de eieren', spanish: 'el huevo, los huevos', article: 'het', emoji: '🥚', color: '#4da3ff', exampleNl: 'Ik koop zes eieren.', exampleEs: 'Compro seis huevos.', category: 'meervoud', difficulty: 'A1' },
+        { id: 'm5l2v-lid', dutch: 'het lid, de leden', spanish: 'el socio, los socios (de un club)', article: 'het', emoji: '🪪', color: '#1D0084', exampleNl: 'Het koor heeft veertig leden.', exampleEs: 'El coro tiene cuarenta miembros.', category: 'meervoud', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'm5l2f-1', dutch: 'In mijn vrije tijd kijk ik veel films.', spanish: 'En mi tiempo libre veo muchas películas.' },
+        { id: 'm5l2f-2', dutch: 'Mijn kinderen spelen graag spelletjes.', spanish: 'A mis hijos les gusta jugar a juegos.' },
+        { id: 'm5l2f-3', dutch: "Ik maak vaak leuke foto's.", spanish: 'A menudo hago fotos bonitas.' },
+        { id: 'm5l2f-4', dutch: "We maken samen kleine video's.", spanish: 'Hacemos juntos vídeos pequeños.' },
+        { id: 'm5l2f-5', dutch: "'s Avonds luister ik naar podcasts.", spanish: 'Por la noche escucho pódcast.' },
+        { id: 'm5l2f-6', dutch: 'Ik maak lange wandelingen in het bos.', spanish: 'Doy paseos largos por el bosque.' },
+        { id: 'm5l2f-7', dutch: 'Wij hebben drie fietsen.', spanish: 'Tenemos tres bicis.' },
+        { id: 'm5l2f-8', dutch: 'In de stad zijn veel musea.', spanish: 'En la ciudad hay muchos museos.' },
+        { id: 'm5l2f-9', dutch: 'Hoeveel boeken lees je per jaar?', spanish: '¿Cuántos libros lees al año?' },
+        { id: 'm5l2f-10', dutch: 'Het koor heeft veertig leden.', spanish: 'El coro tiene cuarenta miembros.' },
+        { id: 'm5l2f-11', dutch: 'Ik koop zes eieren.', spanish: 'Compro seis huevos.' },
+        { id: 'm5l2f-12', dutch: 'Heb je nog vragen?', spanish: '¿Tienes más preguntas?' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'De bibliotheek van Zwolle',
+      textNl: `De bibliotheek van Zwolle
+
+In de bibliotheek van Zwolle staan meer dan honderdduizend boeken. Maar je kunt er nog veel meer lenen.
+
+Boeken en tijdschriften
+Met een pasje leen je tien boeken tegelijk. Je mag de boeken drie weken houden. Tijdschriften mag je maar een week houden.
+
+Films en spellen
+De bibliotheek heeft ook films en bordspellen. Een film leen je voor een week. Een bordspel mag je twee weken houden.
+
+Voor kinderen
+Kinderen tot achttien jaar betalen niets. Op woensdagmiddag leest een vrijwilliger verhalen voor aan kleine kinderen.
+
+Computers
+Op de eerste verdieping staan acht computers. Je mag een uur per dag gratis een computer gebruiken.
+
+Prijs en openingstijden
+Een pasje voor volwassenen kost zesenveertig euro per jaar. De bibliotheek is open van dinsdag tot en met zaterdag, van tien tot vijf uur. Op zondag en maandag is de bibliotheek dicht.`,
+      textEs: `La biblioteca de Zwolle
+
+En la biblioteca de Zwolle hay más de cien mil libros. Pero allí puedes tomar prestadas muchas más cosas.
+
+Libros y revistas
+Con un carné te llevas diez libros a la vez. Puedes quedarte los libros tres semanas. Las revistas solo puedes quedártelas una semana.
+
+Películas y juegos
+La biblioteca también tiene películas y juegos de mesa. Una película te la llevas una semana. Un juego de mesa puedes quedártelo dos semanas.
+
+Para niños
+Los menores de dieciocho años no pagan nada. Los miércoles por la tarde un voluntario lee cuentos a los niños pequeños.
+
+Ordenadores
+En el primer piso hay ocho ordenadores. Puedes usar gratis un ordenador una hora al día.
+
+Precio y horario
+Un carné para adultos cuesta cuarenta y seis euros al año. La biblioteca abre de martes a sábado, de diez a cinco. Los domingos y los lunes está cerrada.`,
+      exercises: [
+        { id: 'm5l2lz-1', type: 'multiple_choice', prompt: '¿Cuántos libros puedes llevarte a la vez?', options: ['Diez', 'Tres', 'Ocho', 'Dos'], correctAnswer: 'Diez', explanation: '"Met een pasje leen je tien boeken tegelijk."' },
+        { id: 'm5l2lz-2', type: 'multiple_choice', prompt: '¿Cuánto tiempo puedes quedarte un libro?', options: ['Tres semanas', 'Una semana', 'Dos semanas', 'Un mes'], correctAnswer: 'Tres semanas', explanation: '"Je mag de boeken drie weken houden." Una semana es para las revistas y las películas.' },
+        { id: 'm5l2lz-3', type: 'multiple_choice', prompt: '¿Cuánto paga un niño de diez años por el carné?', options: ['Nada', 'Cuarenta y seis euros', 'Diez euros', 'Un euro al mes'], correctAnswer: 'Nada', explanation: '"Kinderen tot achttien jaar betalen niets."' },
+        { id: 'm5l2lz-4', type: 'true_false', prompt: 'La biblioteca abre los lunes.', correctAnswer: 'falso', explanation: '"Op zondag en maandag is de bibliotheek dicht."' },
+        { id: 'm5l2lz-5', type: 'multiple_choice', prompt: '¿Cuántos ordenadores hay en el primer piso?', options: ['Ocho', 'Dieciocho', 'Diez', 'Cuatro'], correctAnswer: 'Ocho', explanation: '"Op de eerste verdieping staan acht computers."' },
+        { id: 'm5l2lz-6', type: 'multiple_choice', prompt: '¿Cuánto cuesta al año el carné para adultos?', options: ['46 euros', '64 euros', '16 euros', '40 euros'], correctAnswer: '46 euros', explanation: '"zesenveertig euro": primero zes (6), luego veertig (40).' },
+        { id: 'm5l2lz-7', type: 'multiple_choice', prompt: '¿Qué hace un voluntario los miércoles por la tarde?', options: ['Lee cuentos a niños pequeños', 'Enseña a usar el ordenador', 'Presta juegos de mesa', 'Hace el café'], correctAnswer: 'Lee cuentos a niños pequeños', explanation: '"leest een vrijwilliger verhalen voor aan kleine kinderen".' },
+        { id: 'm5l2lz-8', type: 'fill_blank', prompt: 'In de bibliotheek staan meer dan honderdduizend ___. (boek)', correctAnswer: 'boeken', hint: 'el plural normal, sin cambios en la palabra', explanation: 'het boek → de boeken.' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'm5d2',
+        title: 'Gesprek – Wat verkopen we op de rommelmarkt?',
+        context: 'El sábado hay un mercadillo en el parque. Anna y David miran qué cosas de casa pueden vender.',
+        lines: [
+          { id: 'm5d2-1', speaker: 'Anna', dutch: 'David, zaterdag is de rommelmarkt in het park. Wat verkopen we?', spanish: 'David, el sábado es el mercadillo del parque. ¿Qué vendemos?' },
+          { id: 'm5d2-2', speaker: 'David', dutch: 'Ik heb nog veel boeken. Wel dertig, denk ik.', spanish: 'Todavía tengo muchos libros. Unos treinta, creo.' },
+          { id: 'm5d2-3', speaker: 'Anna', dutch: 'Dertig boeken! Hoeveel kost een boek dan?', spanish: '¡Treinta libros! ¿Y cuánto cuesta cada libro?' },
+          { id: 'm5d2-4', speaker: 'David', dutch: 'Een euro per boek. En ik heb ook vier puzzels en twee spellen.', spanish: 'Un euro por libro. Y también tengo cuatro puzles y dos juegos.' },
+          { id: 'm5d2-5', speaker: 'Anna', dutch: 'Ik verkoop mijn oude fiets. Ik heb nu twee fietsen, en dat is te veel.', spanish: 'Yo vendo mi bici vieja. Ahora tengo dos bicis, y son demasiadas.' },
+          { id: 'm5d2-6', speaker: 'David', dutch: "Goed idee. En je cd's? Luister je daar nog naar?", spanish: 'Buena idea. ¿Y tus CD? ¿Todavía los escuchas?' },
+          { id: 'm5d2-7', speaker: 'Anna', dutch: 'Nee, ik luister alleen nog naar muziek op mijn telefoon.', spanish: 'No, ahora solo escucho música en el móvil.' },
+          { id: 'm5d2-8', speaker: 'David', dutch: "Hoeveel cd's heb je?", spanish: '¿Cuántos CD tienes?' },
+          { id: 'm5d2-9', speaker: 'Anna', dutch: 'Ongeveer vijftig. Twee dozen vol.', spanish: 'Unos cincuenta. Dos cajas llenas.' },
+          { id: 'm5d2-10', speaker: 'David', dutch: 'Dan hebben we drie dozen en een fiets. We hebben een auto nodig!', spanish: 'Entonces tenemos tres cajas y una bici. ¡Necesitamos un coche!' },
+          { id: 'm5d2-11', speaker: 'Anna', dutch: 'Of twee bakfietsen. Dat is echt Nederlands.', spanish: 'O dos bicis de carga. Eso es muy neerlandés.' },
+        ],
+      },
+      exercises: [
+        { id: 'm5d2q-1', type: 'multiple_choice', prompt: '¿Cuándo es el mercadillo?', options: ['El sábado', 'El domingo', 'Hoy', 'El viernes'], correctAnswer: 'El sábado', explanation: '"zaterdag is de rommelmarkt in het park".' },
+        { id: 'm5d2q-2', type: 'multiple_choice', prompt: '¿Cuántos libros tiene David?', options: ['Unos treinta', 'Unos trece', 'Cuatro', 'Cincuenta'], correctAnswer: 'Unos treinta', explanation: '"Wel dertig, denk ik."' },
+        { id: 'm5d2q-3', type: 'multiple_choice', prompt: '¿Cuánto quiere cobrar David por cada libro?', options: ['Un euro', 'Dos euros', 'Cincuenta céntimos', 'Cinco euros'], correctAnswer: 'Un euro', explanation: '"Een euro per boek."' },
+        { id: 'm5d2q-4', type: 'multiple_choice', prompt: '¿Qué vende Anna?', options: ['Su bici vieja y sus CD', 'Sus libros', 'Sus puzles', 'Su coche'], correctAnswer: 'Su bici vieja y sus CD', explanation: '"Ik verkoop mijn oude fiets" y tiene dos cajas de CD que ya no escucha.' },
+        { id: 'm5d2q-5', type: 'true_false', prompt: 'Anna todavía escucha sus CD.', correctAnswer: 'falso', explanation: '"Ik luister alleen nog naar muziek op mijn telefoon."' },
+        { id: 'm5d2q-6', type: 'multiple_choice', prompt: '¿Cuántos CD tiene Anna?', options: ['Unos cincuenta', 'Unos quince', 'Dos', 'Cien'], correctAnswer: 'Unos cincuenta', explanation: '"Ongeveer vijftig."' },
+        { id: 'm5d2q-7', type: 'multiple_choice', prompt: '¿Cómo se escribe el plural de "cd"?', options: ["cd's", 'cds', 'cden', 'cd-en'], correctAnswer: "cd's", explanation: 'Cd es una abreviatura y suena terminada en vocal (cé-dé): plural con apóstrofo, como foto\'s.' },
+        { id: 'm5d2q-8', type: 'fill_blank', prompt: 'Ik heb nu twee ___. (fiets)', correctAnswer: 'fietsen', hint: 'plural normal, sin cambios en la palabra', explanation: 'de fiets → de fietsen.' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'm5l2e-1', type: 'listen_and_choose', prompt: 'Escucha: ¿es singular o plural? "de boten"', options: ['plural', 'singular'], correctAnswer: 'plural', explanation: 'Boten es el plural de boot: cae una o, pero la vocal sigue sonando larga.' },
+        { id: 'm5l2e-2', type: 'listen_and_choose', prompt: 'Escucha: ¿es singular o plural? "het huis"', options: ['singular', 'plural'], correctAnswer: 'singular', explanation: 'Con het siempre es singular. El plural es de huizen.' },
+        { id: 'm5l2e-3', type: 'listen_and_choose', prompt: 'Escucha: ¿es singular o plural? "de steden"', options: ['plural', 'singular'], correctAnswer: 'plural', explanation: 'De stad → de steden: la vocal cambia.' },
+        { id: 'm5l2e-4', type: 'listen_translate', prompt: 'Escucha y traduce: "De kinderen lezen boeken"', options: ['Los', 'niños', 'leen', 'libros', 'El', 'niño', 'lee', 'libro'], correctAnswer: 'Los niños leen libros' },
+        { id: 'm5l2e-5', type: 'listen_translate', prompt: 'Escucha y traduce: "Wij hebben twee fietsen"', options: ['Nosotros', 'tenemos', 'dos', 'bicis', 'bici', 'tres', 'coches'], correctAnswer: 'Nosotros tenemos dos bicis' },
+        { id: 'm5l2e-6', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik maak veel foto\'s"', options: ['Hago', 'muchas', 'fotos', 'pocas', 'foto', 'vídeos'], correctAnswer: 'Hago muchas fotos' },
+        { id: 'm5l2e-7', type: 'listen_translate', prompt: 'Escucha y traduce: "In de stad zijn veel musea"', options: ['En', 'la', 'ciudad', 'hay', 'muchos', 'museos', 'museo', 'parques'], correctAnswer: 'En la ciudad hay muchos museos' },
+        { id: 'm5l2e-8', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik koop zes eieren"', options: ['Compro', 'seis', 'huevos', 'diez', 'huevo', 'Vendo'], correctAnswer: 'Compro seis huevos' },
+        { id: 'm5l2e-9', type: 'fill_blank', prompt: 'het gewicht → de ___', correctAnswer: 'gewichten', hint: 'plural normal: la palabra no cambia', explanation: 'het gewicht → de gewichten. En plural, siempre de.' },
+        { id: 'm5l2e-10', type: 'fill_blank', prompt: 'de vraag → de ___', correctAnswer: 'vragen', hint: 'la vocal es larga: ¿hace falta escribirla doble en el plural?', explanation: 'vraag → vragen. Vra-gen: la sílaba termina en vocal y ya suena larga con una sola a.' },
+        { id: 'm5l2e-11', type: 'fill_blank', prompt: 'de oefening → de ___', correctAnswer: 'oefeningen', hint: 'las palabras en -ing hacen el plural normal', explanation: 'oefening → oefeningen, como tekening → tekeningen.' },
+        { id: 'm5l2e-12', type: 'fill_blank', prompt: 'de tuin → de ___', correctAnswer: 'tuinen', hint: 'plural normal' },
+        { id: 'm5l2e-13', type: 'fill_blank', prompt: 'het project → de ___', correctAnswer: 'projecten', hint: 'plural normal; fíjate en el artículo del plural', explanation: 'het project → de projecten.' },
+        { id: 'm5l2e-14', type: 'fill_blank', prompt: 'het huis → de ___', correctAnswer: 'huizen', hint: 'la última letra cambia', explanation: 's → z: huis → huizen.' },
+        { id: 'm5l2e-15', type: 'fill_blank', prompt: 'In mijn vrije tijd kijk ik veel ___. (film)', correctAnswer: 'films', hint: 'palabra de otro idioma', explanation: 'film → films, como computer → computers.' },
+        { id: 'm5l2e-16', type: 'fill_blank', prompt: 'Mijn kinderen spelen graag ___. (spelletje)', correctAnswer: 'spelletjes', hint: 'termina en -je', explanation: '¿Termina en -je? Siempre -s: spelletje → spelletjes.' },
+        { id: 'm5l2e-17', type: 'fill_blank', prompt: 'Ik maak vaak leuke ___. (foto)', correctAnswer: "foto's", alsoAccept: ['foto’s'], hint: 'termina en vocal', explanation: "Termina en vocal → 's: foto → foto's." },
+        { id: 'm5l2e-18', type: 'fill_blank', prompt: "'s Avonds luister ik naar verschillende ___. (podcast)", correctAnswer: 'podcasts', hint: 'palabra de otro idioma' },
+        { id: 'm5l2e-19', type: 'multiple_choice', prompt: '¿Cuál es el plural de "de bal"?', options: ['ballen', 'balen', 'bals', "bal's"], correctAnswer: 'ballen', explanation: 'Vocal breve → se dobla la consonante para que siga breve: bal → ballen.' },
+        { id: 'm5l2e-20', type: 'multiple_choice', prompt: '¿Cuál es el plural de "de boot"?', options: ['boten', 'booten', 'boots', 'botten'], correctAnswer: 'boten', explanation: 'Vocal larga → cae una vocal: boot → boten. Con "botten" la o sonaría corta.' },
+        { id: 'm5l2e-21', type: 'multiple_choice', prompt: '¿Cuál es el plural de "de brief"?', options: ['brieven', 'briefen', 'briefs', 'brieffen'], correctAnswer: 'brieven', explanation: 'f → v: brief → brieven.' },
+        { id: 'm5l2e-22', type: 'multiple_choice', prompt: '¿Cuál es el plural de "het kind"?', options: ['kinderen', 'kinden', 'kinds', 'kinders'], correctAnswer: 'kinderen', explanation: 'Irregular en -eren, como ei → eieren.' },
+        { id: 'm5l2e-23', type: 'multiple_choice', prompt: '¿Qué artículo lleva el plural de "het huis"?', options: ['de', 'het', 'een', 'ninguno'], correctAnswer: 'de', explanation: 'En plural el artículo siempre es de: de huizen.' },
+        { id: 'm5l2e-24', type: 'odd_one_out', prompt: '¿Cuál NO hace el plural con -s?', options: ['boek', 'liedje', 'computer', 'tafel'], correctAnswer: 'boek', explanation: 'boek → boeken. Liedjes, computers y tafels llevan -s.' },
+        { id: 'm5l2e-25', type: 'odd_one_out', prompt: '¿Cuál hace el plural con apóstrofo?', options: ['taxi', 'film', 'broer', 'kok'], correctAnswer: 'taxi', explanation: "Termina en vocal: taxi → taxi's. Las otras: films, broers, koks." },
+        { id: 'm5l2e-26', type: 'match_pairs', prompt: 'Une cada palabra con su plural', correctAnswer: '', pairs: [
+          { left: 'dag', right: 'dagen' },
+          { left: 'stad', right: 'steden' },
+          { left: 'ei', right: 'eieren' },
+          { left: 'lid', right: 'leden' },
+          { left: 'huis', right: 'huizen' },
+        ] },
+        { id: 'm5l2e-27', type: 'true_false', prompt: 'Si una palabra termina en -je, el plural lleva siempre -s: kopje → kopjes.', correctAnswer: 'verdadero', explanation: 'Liedje → liedjes, rondje → rondjes, spelletje → spelletjes.' },
+        { id: 'm5l2e-28', type: 'true_false', prompt: 'El plural de "het boek" es "het boeken".', correctAnswer: 'falso', explanation: 'En plural el artículo es siempre de: de boeken.' },
+        { id: 'm5l2e-29', type: 'true_false', prompt: 'En "muren" se escribe una sola u, pero suena igual que en "muur".', correctAnswer: 'verdadero', explanation: 'Mu-ren: la sílaba termina en u, así que suena larga con una sola letra. Lo verás también en la lección 6.' },
+        { id: 'm5l2e-30', type: 'write_answer', prompt: 'Escribe el plural de "de wandeling"', correctAnswer: 'wandelingen', alsoAccept: ['de wandelingen'], hint: 'como tekening y oefening' },
+        { id: 'm5l2e-31', type: 'write_answer', prompt: 'Escribe el plural de "de puzzel"', correctAnswer: 'puzzels', alsoAccept: ['de puzzels'], hint: 'termina en -el' },
+        { id: 'm5l2e-32', type: 'order_sentence', prompt: 'Ordena: "Veo muchas películas."', options: ['Ik', 'kijk', 'veel', 'films'], correctAnswer: 'Ik kijk veel films' },
+        { id: 'm5l2e-33', type: 'order_sentence', prompt: 'Ordena: "Hacemos juntos vídeos pequeños."', options: ['We', 'maken', 'samen', 'kleine', "video's"], correctAnswer: "We maken samen kleine video's" },
+        { id: 'm5l2e-34', type: 'order_sentence', prompt: 'Ordena: "Doy paseos largos por el bosque."', options: ['Ik', 'maak', 'lange', 'wandelingen', 'in', 'het', 'bos'], correctAnswer: 'Ik maak lange wandelingen in het bos' },
+        { id: 'm5l2e-35', type: 'word_scramble', prompt: '¿Cómo se dice "los dibujos"?', correctAnswer: 'tekeningen', hint: 'el plural de una palabra en -ing' },
+        { id: 'm5l2e-36', type: 'letter_dash', prompt: 'Completa: "las ciudades"', correctAnswer: 'steden', hint: 'de … (la vocal cambia)' },
+        { id: 'm5l2e-37', type: 'letter_dash', prompt: 'Completa: "los huevos"', correctAnswer: 'eieren', hint: 'de …' },
+        { id: 'm5l2e-38', type: 'emoji_choice', prompt: '¿Qué emoji representa "de boten"?', options: ['⛵', '🚲', '🏠', '✉️'], correctAnswer: '⛵' },
+        { id: 'm5l2e-39', type: 'emoji_choice', prompt: '¿Qué emoji representa "de liedjes"?', options: ['🎵', '🎲', '📚', '🧩'], correctAnswer: '🎵' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+const m5_les3: Lesson = {
+  id: 'm5-les-3-dit-dat-deze-die',
+  moduleId: 'vrije-tijd',
+  title: 'Les 3 — Dit, dat, deze, die',
+  subtitle: 'Los demostrativos: este, ese, estos, esos',
+  order: 3,
+  learningObjective: 'Señalar personas, cosas y lugares con dit, deze, dat y die',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Aanwijzende voornaamwoorden',
+      intro: 'Los demostrativos sirven para señalar: **este** libro, **esa** bici, **estos** museos. Para elegir bien solo tienes que hacerte dos preguntas: ¿está cerca o lejos? y ¿es una palabra de **de** o de **het**?',
+      objectives: [
+        'Conocer la diferencia entre dit, deze, dat y die',
+        'Saber que dit/dat van con palabras de het y deze/die con palabras de de',
+        'Señalar personas, cosas y lugares con los demostrativos',
+      ],
+      sections: [
+        {
+          heading: '👇 Pregunta 1: ¿cerca o lejos?',
+          body: 'Si lo puedes tocar, está cerca: **dit / deze**. Si lo señalas a distancia: **dat / die**.',
+          items: [
+            { nl: 'dit boek', es: 'este libro (cerca)' },
+            { nl: 'deze boeken', es: 'estos libros (cerca)' },
+            { nl: 'dat boek', es: 'ese libro (lejos)' },
+            { nl: 'die boeken', es: 'esos libros (lejos)' },
+          ],
+        },
+        {
+          heading: '🔤 Pregunta 2: ¿de o het?',
+          body: 'Truco: **het** tiene una **t**, y **dit** y **dat** también. **De** no tiene t, y **deze** y **die** tampoco. En plural todas las palabras son de **de**, así que en plural siempre **deze / die**.',
+          items: [
+            { nl: 'de hobby → deze hobby · die hobby', es: 'palabra de de' },
+            { nl: 'het park → dit park · dat park', es: 'palabra de het' },
+            { nl: 'de parken → deze parken · die parken', es: 'plural: siempre deze / die' },
+          ],
+        },
+        {
+          heading: '🚫 El demostrativo sustituye al artículo',
+          body: 'Nunca van los dos juntos: ~~het dit park~~ → **dit park**.',
+          items: [
+            { nl: 'het park → dit park / dat park', es: 'este parque / ese parque' },
+            { nl: 'de sportschool → deze sportschool / die sportschool', es: 'este gimnasio / ese gimnasio' },
+            { nl: 'de sportscholen → deze sportscholen / die sportscholen', es: 'estos gimnasios / esos gimnasios' },
+          ],
+        },
+        {
+          heading: '📍 + hier · + daar',
+          body: 'Para dejar todavía más claro el sitio, se añade **hier** (aquí) o **daar** (allí) detrás de la palabra.',
+          items: [
+            { nl: 'Dit park hier is fijn om te sporten.', es: 'Este parque de aquí es bueno para hacer deporte.' },
+            { nl: 'Die bibliotheek daar is fijn om te studeren.', es: 'Esa biblioteca de allí es buena para estudiar.' },
+          ],
+        },
+        {
+          heading: '👀 Ojo: «Dit is…» para presentar',
+          body: 'Cuando presentas algo o a alguien con **is** o **zijn**, se dice siempre **dit** o **dat**, también con palabras de de y con plurales. Ya lo usaste en el módulo 2.',
+          items: [
+            { nl: 'Dit is mijn moeder.', es: 'Esta es mi madre.' },
+            { nl: 'Dat zijn mijn kinderen.', es: 'Esos son mis hijos.' },
+          ],
+        },
+      ],
+      tip: '¿Dudas del artículo? Búscalo en **woordenlijst.org**: te dice si una palabra es de de o de het, y así sabes si toca deze o dit.',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'm5l3v-dit', dutch: 'dit', spanish: 'este, esta (cerca, palabra de het)', article: null, emoji: '👇', color: '#1D0084', exampleNl: 'Dit park is mooi.', exampleEs: 'Este parque es bonito.', category: 'aanwijzend', difficulty: 'A1' },
+        { id: 'm5l3v-deze', dutch: 'deze', spanish: 'este, esta, estos, estas (cerca, palabra de de y plural)', article: null, emoji: '🫴', color: '#025dc7', exampleNl: 'Deze fiets is duur.', exampleEs: 'Esta bici es cara.', category: 'aanwijzend', difficulty: 'A1' },
+        { id: 'm5l3v-dat', dutch: 'dat', spanish: 'ese, esa, aquel, aquella (lejos, palabra de het)', article: null, emoji: '👉', color: '#4da3ff', exampleNl: 'Dat boek is niet meer te koop.', exampleEs: 'Ese libro ya no está a la venta.', category: 'aanwijzend', difficulty: 'A1' },
+        { id: 'm5l3v-die', dutch: 'die', spanish: 'ese, esa, esos, esas (lejos, palabra de de y plural)', article: null, emoji: '☝️', color: '#1D0084', exampleNl: 'Die camera is nieuw.', exampleEs: 'Esa cámara es nueva.', category: 'aanwijzend', difficulty: 'A1' },
+        { id: 'm5l3v-hier', dutch: 'hier', spanish: 'aquí, acá', article: null, emoji: '📍', color: '#025dc7', exampleNl: 'Dit park hier is fijn om te sporten.', exampleEs: 'Este parque de aquí es bueno para hacer deporte.', category: 'plaats', difficulty: 'A1' },
+        { id: 'm5l3v-daar', dutch: 'daar', spanish: 'allí, allá, ahí', article: null, emoji: '🏞️', color: '#4da3ff', exampleNl: 'Die bibliotheek daar is fijn om te studeren.', exampleEs: 'Esa biblioteca de allí es buena para estudiar.', category: 'plaats', difficulty: 'A1' },
+        { id: 'm5l3v-dichtbij', dutch: 'dichtbij', spanish: 'cerca', article: null, emoji: '🤏', color: '#1D0084', exampleNl: 'De sportschool is dichtbij.', exampleEs: 'El gimnasio está cerca.', category: 'plaats', difficulty: 'A1' },
+        { id: 'm5l3v-ver', dutch: 'ver', spanish: 'lejos', article: null, emoji: '🔭', color: '#025dc7', exampleNl: 'Het museum is ver.', exampleEs: 'El museo está lejos.', category: 'plaats', difficulty: 'A1' },
+        { id: 'm5l3v-park', dutch: 'het park', spanish: 'el parque', article: 'het', emoji: '🌳', color: '#4da3ff', exampleNl: 'Mijn kinderen spelen vaak in dat park.', exampleEs: 'Mis hijos juegan a menudo en ese parque.', category: 'plaats', difficulty: 'A1' },
+        { id: 'm5l3v-pad', dutch: 'het pad', spanish: 'el camino, el sendero', article: 'het', emoji: '🛤️', color: '#1D0084', exampleNl: 'Dit pad is goed om te rennen.', exampleEs: 'Este camino es bueno para correr.', category: 'plaats', difficulty: 'A1' },
+        { id: 'm5l3v-bibliotheek', dutch: 'de bibliotheek', spanish: 'la biblioteca', article: 'de', emoji: '🏛️', color: '#025dc7', exampleNl: 'Ik leen boeken in de bibliotheek.', exampleEs: 'Saco libros de la biblioteca.', category: 'plaats', difficulty: 'A1' },
+        { id: 'm5l3v-tent', dutch: 'de tent', spanish: 'la tienda de campaña', article: 'de', emoji: '⛺', color: '#4da3ff', exampleNl: 'Ik slaap vaak in deze tent.', exampleEs: 'Duermo a menudo en esta tienda de campaña.', category: 'vrije tijd', difficulty: 'A1' },
+        { id: 'm5l3v-spel', dutch: 'het spel', spanish: 'el juego', article: 'het', emoji: '🎲', color: '#1D0084', exampleNl: 'Dit spel is van mij.', exampleEs: 'Este juego es mío.', category: 'vrije tijd', difficulty: 'A1' },
+        { id: 'm5l3v-bordspel', dutch: 'het bordspel', spanish: 'el juego de mesa', article: 'het', emoji: '♟️', color: '#025dc7', exampleNl: 'Dat bordspel is superleuk.', exampleEs: 'Ese juego de mesa es superdivertido.', category: 'vrije tijd', difficulty: 'A1' },
+        { id: 'm5l3v-camera', dutch: 'de camera', spanish: 'la cámara', article: 'de', emoji: '📸', color: '#4da3ff', exampleNl: 'Die camera is nieuw.', exampleEs: 'Esa cámara es nueva.', category: 'vrije tijd', difficulty: 'A1' },
+        { id: 'm5l3v-training', dutch: 'de training', spanish: 'el entrenamiento', article: 'de', emoji: '⏱️', color: '#1D0084', exampleNl: 'Die training is te zwaar.', exampleEs: 'Ese entrenamiento es demasiado duro.', category: 'sport', difficulty: 'A1' },
+        { id: 'm5l3v-wandelroute', dutch: 'de wandelroute', spanish: 'la ruta a pie, la ruta de senderismo', article: 'de', emoji: '🧭', color: '#025dc7', exampleNl: 'Deze wandelroute is vijf kilometer lang.', exampleEs: 'Esta ruta a pie tiene cinco kilómetros.', category: 'sport', difficulty: 'A1' },
+        { id: 'm5l3v-podcast', dutch: 'de podcast', spanish: 'el pódcast', article: 'de', emoji: '🎙️', color: '#4da3ff', exampleNl: "'s Avonds luister ik naar deze podcast.", exampleEs: 'Por la noche escucho este pódcast.', category: 'vrije tijd', difficulty: 'A1' },
+        { id: 'm5l3v-rugzak', dutch: 'de rugzak', spanish: 'la mochila', article: 'de', emoji: '🎒', color: '#1D0084', exampleNl: 'Deze rugzak is voor hiken.', exampleEs: 'Esta mochila es para hacer senderismo.', category: 'vrije tijd', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'm5l3f-1', dutch: 'Dit park hier is fijn om te sporten.', spanish: 'Este parque de aquí es bueno para hacer deporte.' },
+        { id: 'm5l3f-2', dutch: 'Die bibliotheek daar is fijn om te studeren.', spanish: 'Esa biblioteca de allí es buena para estudiar.' },
+        { id: 'm5l3f-3', dutch: 'Deze fiets is duur.', spanish: 'Esta bici es cara.' },
+        { id: 'm5l3f-4', dutch: 'Dat boek is niet meer te koop.', spanish: 'Ese libro ya no está a la venta.' },
+        { id: 'm5l3f-5', dutch: 'Ik vind dit museum interessant.', spanish: 'Este museo me parece interesante.' },
+        { id: 'm5l3f-6', dutch: 'Mijn kinderen spelen vaak in dat park.', spanish: 'Mis hijos juegan a menudo en ese parque.' },
+        { id: 'm5l3f-7', dutch: 'Deze puzzel is moeilijk.', spanish: 'Este puzle es difícil.' },
+        { id: 'm5l3f-8', dutch: "Die foto's zijn mooi.", spanish: 'Esas fotos son bonitas.' },
+        { id: 'm5l3f-9', dutch: 'Wie is die man?', spanish: '¿Quién es ese hombre?' },
+        { id: 'm5l3f-10', dutch: 'Wat kost deze rugzak?', spanish: '¿Cuánto cuesta esta mochila?' },
+        { id: 'm5l3f-11', dutch: 'Ik neem deze.', spanish: 'Me quedo con este. (en una tienda)' },
+        { id: 'm5l3f-12', dutch: 'Dit is mijn hobby.', spanish: 'Este es mi hobby.' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Een wandeling door het Westerpark',
+      textNl: `Wandelroute: rondje Westerpark
+
+Deze wandelroute in Amsterdam is vijf kilometer lang. Je loopt hem in ongeveer een uur. De route is ook goed te doen met een kinderwagen.
+
+Start
+De route begint bij het café aan de ingang van het park. Dit café is elke dag open vanaf acht uur.
+
+De vijver
+Na tien minuten zie je links een grote vijver. Dit is een goede plek om vogels te spotten. Zwemmen in deze vijver mag niet.
+
+Het pad langs het water
+Daarna loop je over een smal pad langs het water. Dit pad is in de herfst vaak nat. Neem dus goede schoenen mee.
+
+De speeltuin
+Na drie kilometer kom je bij een speeltuin. Die speeltuin is gratis en open tot acht uur 's avonds. Er zijn ook toiletten.
+
+Terug
+Het laatste stuk gaat door een rustige straat. Die straat brengt je weer bij het café aan de ingang.`,
+      textEs: `Ruta a pie: vuelta al Westerpark
+
+Esta ruta a pie por Ámsterdam tiene cinco kilómetros. Se hace en una hora más o menos. La ruta se puede hacer también con un carrito de bebé.
+
+Salida
+La ruta empieza en el café de la entrada del parque. Este café abre todos los días desde las ocho.
+
+El estanque
+A los diez minutos ves a la izquierda un estanque grande. Este es un buen sitio para observar aves. En este estanque no se puede nadar.
+
+El camino junto al agua
+Después vas por un camino estrecho junto al agua. En otoño este camino suele estar mojado. Así que llévate buen calzado.
+
+El parque infantil
+A los tres kilómetros llegas a un parque infantil. Ese parque infantil es gratis y abre hasta las ocho de la tarde. También hay baños.
+
+Vuelta
+El último tramo va por una calle tranquila. Esa calle te lleva otra vez al café de la entrada.`,
+      exercises: [
+        { id: 'm5l3lz-1', type: 'multiple_choice', prompt: '¿Cuánto mide la ruta?', options: ['Cinco kilómetros', 'Tres kilómetros', 'Ocho kilómetros', 'Diez kilómetros'], correctAnswer: 'Cinco kilómetros', explanation: '"Deze wandelroute is vijf kilometer lang."' },
+        { id: 'm5l3lz-2', type: 'multiple_choice', prompt: '¿Cuánto se tarda más o menos?', options: ['Una hora', 'Diez minutos', 'Dos horas', 'Media hora'], correctAnswer: 'Una hora', explanation: '"Je loopt hem in ongeveer een uur."' },
+        { id: 'm5l3lz-3', type: 'multiple_choice', prompt: '¿Desde qué hora abre el café de la entrada?', options: ['Desde las ocho', 'Desde las diez', 'Desde las nueve', 'Desde las siete'], correctAnswer: 'Desde las ocho', explanation: '"Dit café is elke dag open vanaf acht uur."' },
+        { id: 'm5l3lz-4', type: 'true_false', prompt: 'Se puede nadar en el estanque.', correctAnswer: 'falso', explanation: '"Zwemmen in deze vijver mag niet."' },
+        { id: 'm5l3lz-5', type: 'multiple_choice', prompt: '¿Para qué es bueno el sitio del estanque?', options: ['Para observar aves', 'Para nadar', 'Para hacer un pícnic', 'Para jugar al fútbol'], correctAnswer: 'Para observar aves', explanation: '"Dit is een goede plek om vogels te spotten."' },
+        { id: 'm5l3lz-6', type: 'multiple_choice', prompt: '¿Qué te recomienda el texto para el camino junto al agua?', options: ['Llevar buen calzado', 'Ir en bici', 'Ir por la mañana', 'Llevar agua'], correctAnswer: 'Llevar buen calzado', explanation: '"Dit pad is in de herfst vaak nat. Neem dus goede schoenen mee."' },
+        { id: 'm5l3lz-7', type: 'multiple_choice', prompt: '¿Hasta qué hora abre el parque infantil?', options: ['Hasta las ocho de la tarde', 'Hasta las ocho de la mañana', 'Hasta las tres', 'Toda la noche'], correctAnswer: 'Hasta las ocho de la tarde', explanation: '"open tot acht uur \'s avonds".' },
+        { id: 'm5l3lz-8', type: 'fill_blank', prompt: '___ pad is in de herfst vaak nat. (het pad, cerca)', correctAnswer: 'Dit', hint: 'palabra de het, y está cerca', explanation: 'Het pad → dit pad (cerca) o dat pad (lejos).' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'm5d3',
+        title: 'Gesprek – Deze of die?',
+        context: 'Anna y David quieren hacer senderismo este verano. En una tienda de deportes buscan una tienda de campaña.',
+        lines: [
+          { id: 'm5d3-1', speaker: 'Verkoper', dutch: 'Goedemiddag, kan ik jullie helpen?', spanish: 'Buenas tardes, ¿puedo ayudaros?' },
+          { id: 'm5d3-2', speaker: 'Anna', dutch: 'Ja, graag. We zoeken een tent voor twee personen.', spanish: 'Sí, por favor. Buscamos una tienda de campaña para dos personas.' },
+          { id: 'm5d3-3', speaker: 'Verkoper', dutch: 'Deze tent hier is voor twee personen. Hij kost negentig euro.', spanish: 'Esta tienda de aquí es para dos personas. Cuesta noventa euros.' },
+          { id: 'm5d3-4', speaker: 'David', dutch: 'En die tent daar, bij het raam?', spanish: '¿Y esa tienda de allí, junto a la ventana?' },
+          { id: 'm5d3-5', speaker: 'Verkoper', dutch: 'Die is voor vier personen. Die kost honderdtwintig euro.', spanish: 'Esa es para cuatro personas. Cuesta ciento veinte euros.' },
+          { id: 'm5d3-6', speaker: 'Anna', dutch: 'Dat is te veel. We nemen deze.', spanish: 'Eso es demasiado. Nos quedamos con esta.' },
+          { id: 'm5d3-7', speaker: 'David', dutch: 'Hebben jullie ook rugzakken?', spanish: '¿Tenéis también mochilas?' },
+          { id: 'm5d3-8', speaker: 'Verkoper', dutch: 'Ja, die staan achter in de winkel.', spanish: 'Sí, están al fondo de la tienda.' },
+          { id: 'm5d3-9', speaker: 'David', dutch: 'Kijk, Anna, deze rugzak is mooi. Wat kost hij?', spanish: 'Mira, Anna, esta mochila es bonita. ¿Cuánto cuesta?' },
+          { id: 'm5d3-10', speaker: 'Verkoper', dutch: 'Die kost vijfenveertig euro.', spanish: 'Esa cuesta cuarenta y cinco euros.' },
+          { id: 'm5d3-11', speaker: 'Anna', dutch: 'David, je hebt thuis al drie rugzakken!', spanish: '¡David, ya tienes tres mochilas en casa!' },
+          { id: 'm5d3-12', speaker: 'David', dutch: 'Ja, maar deze is speciaal voor hiken.', spanish: 'Sí, pero esta es especial para hacer senderismo.' },
+        ],
+      },
+      exercises: [
+        { id: 'm5d3q-1', type: 'multiple_choice', prompt: '¿Qué buscan Anna y David?', options: ['Una tienda de campaña para dos', 'Una mochila para Anna', 'Unas botas de montaña', 'Una tienda de campaña para cuatro'], correctAnswer: 'Una tienda de campaña para dos', explanation: '"We zoeken een tent voor twee personen."' },
+        { id: 'm5d3q-2', type: 'multiple_choice', prompt: '¿Cuánto cuesta la tienda que está junto al vendedor?', options: ['90 euros', '120 euros', '45 euros', '19 euros'], correctAnswer: '90 euros', explanation: '"Deze tent hier… Hij kost negentig euro."' },
+        { id: 'm5d3q-3', type: 'multiple_choice', prompt: '¿Para cuántas personas es la tienda de la ventana?', options: ['Cuatro', 'Dos', 'Tres', 'Seis'], correctAnswer: 'Cuatro', explanation: '"Die is voor vier personen."' },
+        { id: 'm5d3q-4', type: 'multiple_choice', prompt: '¿Qué tienda compran?', options: ['La de dos personas', 'La de cuatro personas', 'Las dos', 'Ninguna'], correctAnswer: 'La de dos personas', explanation: '"Dat is te veel. We nemen deze": la que tienen cerca, la de 90 euros.' },
+        { id: 'm5d3q-5', type: 'multiple_choice', prompt: '¿Dónde están las mochilas?', options: ['Al fondo de la tienda', 'Junto a la ventana', 'En la caja', 'En otra tienda'], correctAnswer: 'Al fondo de la tienda', explanation: '"die staan achter in de winkel".' },
+        { id: 'm5d3q-6', type: 'multiple_choice', prompt: '¿Cuánto cuesta la mochila?', options: ['45 euros', '54 euros', '90 euros', '15 euros'], correctAnswer: '45 euros', explanation: '"vijfenveertig": primero vijf (5), luego veertig (40).' },
+        { id: 'm5d3q-7', type: 'true_false', prompt: 'David no tiene ninguna mochila en casa.', correctAnswer: 'falso', explanation: '"je hebt thuis al drie rugzakken" = ya tienes tres mochilas en casa.' },
+        { id: 'm5d3q-8', type: 'multiple_choice', prompt: 'El vendedor dice "Die kost vijfenveertig euro" de la mochila que tiene David en la mano. ¿Por qué usa "die" y no "deze"?', options: ['Porque para el vendedor la mochila está lejos', 'Porque rugzak es una palabra de het', 'Porque es plural', 'Porque es más cara'], correctAnswer: 'Porque para el vendedor la mochila está lejos', explanation: 'Para David está cerca (deze rugzak); para el vendedor, a distancia (die). Cerca o lejos depende de quién habla.' },
+      ],
+    },
+    {
+      // Spreken: elegir de oído el demostrativo según la situación. Las
+      // opciones falsas son los errores de verdad: el de cerca/lejos y el de
+      // de/het (deze park, dat fiets).
+      type: 'spreken',
+      title: 'Dit, dat, deze of die?',
+      intro: 'Lee o escucha la situación y elige lo que dirías. Piensa en las dos preguntas: ¿cerca o lejos? ¿de o het?',
+      exercises: [
+        { id: 'm5l3sp-1', type: 'spreken_choose', promptNl: 'Je hebt een boek in je hand. Het boek is interessant.', prompt: 'Tienes un libro en la mano y dices que es interesante.', options: ['Dit boek is interessant.', 'Dat boek is interessant.', 'Deze boek is interessant.'], correctAnswer: 'Dit boek is interessant.', explanation: 'Het boek, y lo tienes en la mano: dit.' },
+        { id: 'm5l3sp-2', type: 'spreken_choose', promptNl: 'Aan de andere kant van de straat staat een mooie fiets.', prompt: 'Al otro lado de la calle hay una bici bonita. Lo comentas.', options: ['Die fiets is mooi.', 'Deze fiets is mooi.', 'Dat fiets is mooi.'], correctAnswer: 'Die fiets is mooi.', explanation: 'De fiets, y está lejos: die. "Dat fiets" no existe: fiets es de de.' },
+        { id: 'm5l3sp-3', type: 'spreken_choose', promptNl: 'Je wijst naar een park in de verte.', prompt: 'Señalas un parque a lo lejos y dices que es grande.', options: ['Dat park is groot.', 'Die park is groot.', 'Dit park is groot.'], correctAnswer: 'Dat park is groot.', explanation: 'Het park, y está lejos: dat.' },
+        { id: 'm5l3sp-4', type: 'spreken_choose', promptNl: 'Je staat in de sportschool. Je vindt hem duur.', prompt: 'Estás dentro del gimnasio y comentas que es caro.', options: ['Deze sportschool is duur.', 'Dit sportschool is duur.', 'Dat sportschool is duur.'], correctAnswer: 'Deze sportschool is duur.', explanation: 'De sportschool, y estás en ella: deze.' },
+        { id: 'm5l3sp-5', type: 'spreken_choose', promptNl: "Je laat foto's zien op je telefoon.", prompt: 'Enseñas unas fotos en tu móvil y dices que son de tus vacaciones.', options: ["Deze foto's zijn van mijn vakantie.", "Dit foto's zijn van mijn vakantie.", "Dat foto's zijn van mijn vakantie."], correctAnswer: "Deze foto's zijn van mijn vakantie.", explanation: 'Plural y cerca: deze. En plural nunca dit ni dat.' },
+        { id: 'm5l3sp-6', type: 'spreken_choose', promptNl: 'Achter in de zaal staat een man. Je kent hem niet.', prompt: 'Al fondo de la sala hay un hombre que no conoces. Preguntas quién es.', options: ['Wie is die man?', 'Wie is dat man?', 'Wie is dit man?'], correctAnswer: 'Wie is die man?', explanation: 'De man, y está lejos: die.' },
+        { id: 'm5l3sp-7', type: 'spreken_choose', promptNl: 'In de winkel heb je een rugzak in je hand. Je wilt hem kopen.', prompt: 'En la tienda tienes una mochila en la mano y quieres comprarla.', options: ['Ik neem deze.', 'Ik neem die.', 'Ik neem dat.'], correctAnswer: 'Ik neem deze.', explanation: 'De rugzak, y la tienes tú: deze.' },
+        { id: 'm5l3sp-8', type: 'spreken_choose', promptNl: 'Je vriend heeft een nieuw spel in zijn hand.', prompt: 'Tu amigo tiene un juego en la mano y le preguntas si es nuevo.', options: ['Is dat spel nieuw?', 'Is die spel nieuw?', 'Is deze spel nieuw?'], correctAnswer: 'Is dat spel nieuw?', explanation: 'Het spel, y lo tiene él, no tú: dat. Lo de cerca o lejos se mide desde quien habla.' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'm5l3e-1', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "dichtbij"', options: ['cerca', 'lejos', 'aquí', 'allí'], correctAnswer: 'cerca' },
+        { id: 'm5l3e-2', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "daar"', options: ['allí', 'aquí', 'cerca', 'lejos'], correctAnswer: 'allí' },
+        { id: 'm5l3e-3', type: 'listen_translate', prompt: 'Escucha y traduce: "Dit park is mooi"', options: ['Este', 'Ese', 'parque', 'es', 'bonito', 'grande', 'Esta'], correctAnswer: 'Este parque es bonito' },
+        { id: 'm5l3e-4', type: 'listen_translate', prompt: 'Escucha y traduce: "Die fiets is duur"', options: ['Esa', 'Esta', 'bici', 'es', 'cara', 'barata', 'Ese'], correctAnswer: 'Esa bici es cara' },
+        { id: 'm5l3e-5', type: 'listen_translate', prompt: 'Escucha y traduce: "Deze boeken zijn van mij"', options: ['Estos', 'Esos', 'libros', 'son', 'míos', 'tuyos', 'libro'], correctAnswer: 'Estos libros son míos' },
+        { id: 'm5l3e-6', type: 'listen_translate', prompt: 'Escucha y traduce: "Dat museum is interessant"', options: ['Ese', 'Este', 'museo', 'es', 'interesante', 'aburrido', 'parque'], correctAnswer: 'Ese museo es interesante' },
+        { id: 'm5l3e-7', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik woon in die straat"', options: ['Vivo', 'en', 'esa', 'esta', 'calle', 'casa', 'Trabajo'], correctAnswer: 'Vivo en esa calle' },
+        { id: 'm5l3e-8', type: 'fill_blank', prompt: '___ spel is van mij. (het spel, cerca)', correctAnswer: 'Dit', hint: 'palabra de het, cerca' },
+        { id: 'm5l3e-9', type: 'fill_blank', prompt: '___ fiets is duur. (de fiets, cerca)', correctAnswer: 'Deze', hint: 'palabra de de, cerca' },
+        { id: 'm5l3e-10', type: 'fill_blank', prompt: 'Ik vind ___ museum interessant. (het museum, cerca)', correctAnswer: 'dit', hint: 'palabra de het, cerca' },
+        { id: 'm5l3e-11', type: 'fill_blank', prompt: 'Ik slaap vaak in ___ tent. (de tent, cerca)', correctAnswer: 'deze', hint: 'palabra de de, cerca' },
+        { id: 'm5l3e-12', type: 'fill_blank', prompt: '___ camera is nieuw. (de camera, lejos)', correctAnswer: 'Die', hint: 'palabra de de, lejos' },
+        { id: 'm5l3e-13', type: 'fill_blank', prompt: '___ bordspel is superleuk. (het bordspel, lejos)', correctAnswer: 'Dat', hint: 'palabra de het, lejos' },
+        { id: 'm5l3e-14', type: 'fill_blank', prompt: '___ training is te zwaar. (de training, lejos)', correctAnswer: 'Die', hint: 'palabra de de, lejos' },
+        { id: 'm5l3e-15', type: 'multiple_choice', prompt: 'Mijn kinderen spelen vaak in ___ park.', options: ['dat', 'die', 'deze'], correctAnswer: 'dat', explanation: 'Het park: dit o dat. De las tres, solo cabe dat.' },
+        { id: 'm5l3e-16', type: 'multiple_choice', prompt: "'s Avonds luister ik naar ___ podcast.", options: ['deze', 'dit', 'dat'], correctAnswer: 'deze', explanation: 'De podcast: deze o die. De las tres, solo cabe deze.' },
+        { id: 'm5l3e-17', type: 'multiple_choice', prompt: 'In de vakantie lees ik ___ comics.', options: ['deze', 'dit', 'dat'], correctAnswer: 'deze', explanation: 'Comics es plural: siempre deze o die.' },
+        { id: 'm5l3e-18', type: 'multiple_choice', prompt: "Kijk! ___ foto's zijn van mijn vakantie.", options: ['Die', 'Dat', 'Dit'], correctAnswer: 'Die', explanation: "Foto's es plural: deze o die. De las tres, solo cabe die." },
+        { id: 'm5l3e-19', type: 'multiple_choice', prompt: 'Is ___ film spannend?', options: ['die', 'dat', 'dit'], correctAnswer: 'die', explanation: 'De film: deze o die. De las tres, solo cabe die.' },
+        { id: 'm5l3e-20', type: 'true_false', prompt: 'Con las palabras de het se usa dit o dat.', correctAnswer: 'verdadero', explanation: 'Het tiene una t, y dit y dat también: het park → dit park, dat park.' },
+        { id: 'm5l3e-21', type: 'true_false', prompt: 'En plural, las palabras de het van con dit: "dit boeken".', correctAnswer: 'falso', explanation: 'En plural todas las palabras son de de: deze boeken, die boeken.' },
+        { id: 'm5l3e-22', type: 'true_false', prompt: '"Het dit park" es correcto.', correctAnswer: 'falso', explanation: 'El demostrativo sustituye al artículo: dit park, sin het.' },
+        { id: 'm5l3e-23', type: 'odd_one_out', prompt: '¿Cuál va con dit / dat? (las otras van con deze / die)', options: ['park', 'fiets', 'tent', 'puzzel'], correctAnswer: 'park', explanation: 'Het park. Las otras son de de: de fiets, de tent, de puzzel.' },
+        { id: 'm5l3e-24', type: 'odd_one_out', prompt: '¿Cuál va con deze / die? (las otras van con dit / dat)', options: ['camera', 'boek', 'spel', 'museum'], correctAnswer: 'camera', explanation: 'De camera. Las otras son de het: het boek, het spel, het museum.' },
+        { id: 'm5l3e-25', type: 'match_pairs', prompt: 'Une cada demostrativo con su traducción', correctAnswer: '', pairs: [
+          { left: 'dit boek', right: 'este libro' },
+          { left: 'dat boek', right: 'ese libro' },
+          { left: 'deze boeken', right: 'estos libros' },
+          { left: 'die boeken', right: 'esos libros' },
+          { left: 'hier', right: 'aquí' },
+        ] },
+        { id: 'm5l3e-26', type: 'order_sentence', prompt: 'Ordena: "Este parque de aquí es bueno para hacer deporte."', options: ['Dit', 'park', 'hier', 'is', 'fijn', 'om', 'te', 'sporten'], correctAnswer: 'Dit park hier is fijn om te sporten' },
+        { id: 'm5l3e-27', type: 'order_sentence', prompt: 'Ordena: "Esa biblioteca de allí es buena para estudiar."', options: ['Die', 'bibliotheek', 'daar', 'is', 'fijn', 'om', 'te', 'studeren'], correctAnswer: 'Die bibliotheek daar is fijn om te studeren' },
+        { id: 'm5l3e-28', type: 'write_answer', prompt: 'Escribe en neerlandés: "Esta bici es cara"', correctAnswer: 'Deze fiets is duur', hint: 'de fiets, y está cerca' },
+        { id: 'm5l3e-29', type: 'write_answer', prompt: 'Escribe en neerlandés: "Ese libro es interesante"', correctAnswer: 'Dat boek is interessant', hint: 'het boek, y está lejos' },
+        { id: 'm5l3e-30', type: 'emoji_choice', prompt: '¿Qué emoji representa "de tent"?', options: ['⛺', '🏠', '🎒', '⛵'], correctAnswer: '⛺' },
+        { id: 'm5l3e-31', type: 'emoji_choice', prompt: '¿Qué emoji representa "het bordspel"?', options: ['♟️', '🧩', '🎮', '📸'], correctAnswer: '♟️' },
+        { id: 'm5l3e-32', type: 'letter_dash', prompt: 'Completa: "cerca"', correctAnswer: 'dichtbij', hint: 'lo contrario de ver' },
+        { id: 'm5l3e-33', type: 'letter_dash', prompt: 'Completa: "la biblioteca"', correctAnswer: 'bibliotheek', hint: 'de …' },
+        { id: 'm5l3e-34', type: 'word_scramble', prompt: '¿Cómo se dice "la ruta a pie"?', correctAnswer: 'wandelroute', hint: 'wandelen + route' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+const m5_les4: Lesson = {
+  id: 'm5-les-4-bijvoeglijk',
+  moduleId: 'vrije-tijd',
+  title: 'Les 4 — Bijvoeglijke naamwoorden',
+  subtitle: 'Los adjetivos: con -e, sin -e y con -en',
+  order: 4,
+  learningObjective: 'Describir tus hobbies con adjetivos: een leuke film, een groot museum',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Bijvoeglijke naamwoorden',
+      intro: 'Un adjetivo dice algo de un sustantivo: cómo es o cómo está. En neerlandés lo difícil no es la palabra, es **la -e del final**: unas veces la lleva y otras no. Con dos reglas lo tienes.',
+      objectives: [
+        'Saber qué son los adjetivos y dónde se colocan',
+        'Saber cuándo el adjetivo añade una -e y cuándo no',
+        'Saber cuándo el adjetivo termina en -en (los materiales)',
+        'Describir hobbies y tiempo libre con adjetivos',
+      ],
+      sections: [
+        {
+          heading: '🔤 Qué es y dónde va',
+          body: '**bijvoeglijk naamwoord** = adjetivo · **zelfstandig naamwoord** = sustantivo. El adjetivo va **delante** del sustantivo o **detrás de is / zijn**. Detrás de is / zijn **nunca lleva -e**.',
+          items: [
+            { nl: 'een moeilijke oefening · de oefening is moeilijk', es: 'un ejercicio difícil · el ejercicio es difícil' },
+            { nl: 'een groot museum · het museum is groot', es: 'un museo grande · el museo es grande' },
+            { nl: 'de leuke film · de films zijn leuk', es: 'la película divertida · las películas son divertidas' },
+            { nl: 'het groene park · het park is groen', es: 'el parque verde · el parque es verde' },
+          ],
+        },
+        {
+          heading: '✅ Delante del sustantivo: casi siempre -e',
+          body: 'Con **de**, con **het** y en plural, el adjetivo de delante lleva **-e**.',
+          items: [
+            { nl: 'de leuke activiteit', es: 'la actividad divertida' },
+            { nl: 'het nieuwe project', es: 'el proyecto nuevo' },
+            { nl: 'de mooie tekeningen', es: 'los dibujos bonitos' },
+          ],
+        },
+        {
+          heading: '🅰️ Regla A: sin -e con «een» + palabra de het',
+          body: 'La única vez que el adjetivo de delante **no** lleva -e: la palabra es de **het** y delante va **een**.',
+          items: [
+            { nl: 'het grote museum → een groot museum', es: 'un museo grande' },
+            { nl: 'het groene park → een groen park', es: 'un parque verde' },
+            { nl: 'het lieve huisdier → een lief huisdier', es: 'una mascota cariñosa' },
+            { nl: 'de leuke film → een leuke film', es: 'con de, siempre -e: una película divertida' },
+          ],
+        },
+        {
+          heading: '🅱️ Regla B: materiales con -en',
+          body: 'Si el adjetivo dice **de qué está hecho** algo, termina en **-en**. Excepción: los materiales nuevos (plastic, suède, aluminium, nylon) no cambian.',
+          items: [
+            { nl: 'een medaille van goud → een gouden medaille', es: 'una medalla de oro' },
+            { nl: 'een tafel van hout → een houten tafel', es: 'una mesa de madera' },
+            { nl: 'een muur van steen → een stenen muur', es: 'un muro de piedra' },
+            { nl: 'een bal van leer → een leren bal', es: 'un balón de cuero' },
+            { nl: 'een plastic tas · een nylon tent', es: 'una bolsa de plástico · una tienda de nailon' },
+          ],
+        },
+        {
+          heading: '✏️ La -e cambia la ortografía',
+          body: 'Son las mismas reglas que en el plural (lección 2): la vocal tiene que **seguir sonando igual**.',
+          items: [
+            { nl: 'groot → grote', es: 'vocal larga: cae una vocal' },
+            { nl: 'dik → dikke', es: 'vocal breve: se dobla la consonante' },
+            { nl: 'lief → lieve · vies → vieze', es: 'f → v · s → z' },
+          ],
+        },
+        {
+          heading: '↔️ Los contrarios',
+          body: 'Muchos son palabras distintas. Otros se forman con **on-** delante.',
+          items: [
+            { nl: 'mooi – lelijk · leuk – saai', es: 'bonito – feo · divertido – aburrido' },
+            { nl: 'warm – koud · vroeg – laat', es: 'caliente – frío · temprano – tarde' },
+            { nl: 'groot – klein · licht – zwaar', es: 'grande – pequeño · ligero – pesado' },
+            { nl: 'nieuw – oud · hoog – laag', es: 'nuevo – viejo · alto – bajo' },
+            { nl: 'makkelijk – moeilijk · druk – rustig', es: 'fácil – difícil · concurrido – tranquilo' },
+            { nl: 'vol – leeg · blij – verdrietig', es: 'lleno – vacío · contento – triste' },
+            { nl: 'sterk – zwak · positief – negatief', es: 'fuerte – débil · positivo – negativo' },
+            { nl: 'interessant – oninteressant · vriendelijk – onvriendelijk', es: 'interesante – poco interesante · amable – poco amable' },
+          ],
+        },
+      ],
+      tip: 'Para saber si va la -e, mira lo que hay delante del sustantivo. ¿Hay **een** y la palabra es de **het**? Sin -e. ¿Cualquier otra cosa? Con -e. ¿Va detrás de is? Sin -e.',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'm5l4v-leuk', dutch: 'leuk', spanish: 'divertido, agradable', article: null, emoji: '😄', color: '#1D0084', exampleNl: 'Fietsen is een leuke hobby.', exampleEs: 'Montar en bici es un hobby divertido.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-saai', dutch: 'saai', spanish: 'aburrido', article: null, emoji: '🥱', color: '#025dc7', exampleNl: 'Die film is saai.', exampleEs: 'Esa película es aburrida.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-mooi', dutch: 'mooi', spanish: 'bonito', article: null, emoji: '🌸', color: '#4da3ff', exampleNl: 'Mijn dochter maakt een mooie tekening.', exampleEs: 'Mi hija hace un dibujo bonito.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-lelijk', dutch: 'lelijk', spanish: 'feo', article: null, emoji: '🙈', color: '#1D0084', exampleNl: 'Ik vind die trui lelijk.', exampleEs: 'Ese jersey me parece feo.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-groot', dutch: 'groot', spanish: 'grande', article: null, emoji: '🐘', color: '#025dc7', exampleNl: 'Het Rijksmuseum is een groot museum.', exampleEs: 'El Rijksmuseum es un museo grande.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-klein', dutch: 'klein', spanish: 'pequeño', article: null, emoji: '🐭', color: '#4da3ff', exampleNl: 'We wonen in een klein huis.', exampleEs: 'Vivimos en una casa pequeña.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-warm', dutch: 'warm', spanish: 'caliente, cálido', article: null, emoji: '🔥', color: '#1D0084', exampleNl: 'Het water in het zwembad is warm.', exampleEs: 'El agua de la piscina está templada.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-koud', dutch: 'koud', spanish: 'frío', article: null, emoji: '❄️', color: '#025dc7', exampleNl: 'In januari is het koud buiten.', exampleEs: 'En enero hace frío fuera.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-zwaar', dutch: 'zwaar', spanish: 'pesado, duro', article: null, emoji: '⚓', color: '#4da3ff', exampleNl: 'Hij tilt het zware gewicht.', exampleEs: 'Levanta la pesa pesada.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-licht', dutch: 'licht', spanish: 'ligero', article: null, emoji: '🪶', color: '#1D0084', exampleNl: 'Deze tent is heel licht.', exampleEs: 'Esta tienda de campaña es muy ligera.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-nieuw', dutch: 'nieuw', spanish: 'nuevo', article: null, emoji: '✨', color: '#025dc7', exampleNl: 'De nieuwe bioscoop heeft een fijn café.', exampleEs: 'El cine nuevo tiene una cafetería agradable.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-oud', dutch: 'oud', spanish: 'viejo, antiguo', article: null, emoji: '🏚️', color: '#4da3ff', exampleNl: 'Mijn opa heeft een oude fiets.', exampleEs: 'Mi abuelo tiene una bici vieja.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-makkelijk', dutch: 'makkelijk', spanish: 'fácil', article: null, emoji: '✅', color: '#1D0084', exampleNl: 'Deze puzzel is makkelijk.', exampleEs: 'Este puzle es fácil.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-moeilijk', dutch: 'moeilijk', spanish: 'difícil', article: null, emoji: '🧠', color: '#025dc7', exampleNl: 'Dat is een moeilijke oefening.', exampleEs: 'Ese es un ejercicio difícil.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-druk', dutch: 'druk', spanish: 'concurrido, ocupado', article: null, emoji: '👥', color: '#4da3ff', exampleNl: 'Om zes uur is de sportschool druk.', exampleEs: 'A las seis el gimnasio está lleno de gente.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-rustig', dutch: 'rustig', spanish: 'tranquilo', article: null, emoji: '🧘', color: '#1D0084', exampleNl: 'We wonen in een rustige straat.', exampleEs: 'Vivimos en una calle tranquila.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-vol', dutch: 'vol', spanish: 'lleno', article: null, emoji: '🥛', color: '#025dc7', exampleNl: 'De bioscoop is helemaal vol.', exampleEs: 'El cine está completamente lleno.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-leeg', dutch: 'leeg', spanish: 'vacío', article: null, emoji: '🫙', color: '#4da3ff', exampleNl: 'Om negen uur is het zwembad leeg.', exampleEs: 'A las nueve la piscina está vacía.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-vroeg', dutch: 'vroeg', spanish: 'temprano', article: null, emoji: '🌅', color: '#1D0084', exampleNl: 'Op zaterdag sta ik vroeg op.', exampleEs: 'Los sábados me levanto temprano.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-laat', dutch: 'laat', spanish: 'tarde', article: null, emoji: '🌙', color: '#025dc7', exampleNl: 'De film begint laat.', exampleEs: 'La película empieza tarde.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-blij', dutch: 'blij', spanish: 'contento', article: null, emoji: '😊', color: '#4da3ff', exampleNl: 'Ik ben blij met mijn nieuwe fiets.', exampleEs: 'Estoy contento con mi bici nueva.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-verdrietig', dutch: 'verdrietig', spanish: 'triste', article: null, emoji: '😢', color: '#1D0084', exampleNl: 'Het is een verdrietige film.', exampleEs: 'Es una película triste.', category: 'adjectief', difficulty: 'A1' },
+        { id: 'm5l4v-gouden', dutch: 'gouden', spanish: 'de oro', article: null, emoji: '🥇', color: '#025dc7', exampleNl: 'Zij wint een gouden medaille.', exampleEs: 'Ella gana una medalla de oro.', category: 'materiaal', difficulty: 'A1' },
+        { id: 'm5l4v-houten', dutch: 'houten', spanish: 'de madera', article: null, emoji: '🪵', color: '#4da3ff', exampleNl: 'We eten aan een houten tafel.', exampleEs: 'Comemos en una mesa de madera.', category: 'materiaal', difficulty: 'A1' },
+        { id: 'm5l4v-stenen', dutch: 'stenen', spanish: 'de piedra', article: null, emoji: '🧱', color: '#1D0084', exampleNl: 'Om de tuin staat een stenen muur.', exampleEs: 'Alrededor del jardín hay un muro de piedra.', category: 'materiaal', difficulty: 'A1' },
+        { id: 'm5l4v-leren', dutch: 'leren', spanish: 'de cuero (se escribe igual que leren, aprender)', article: null, emoji: '👞', color: '#025dc7', exampleNl: 'Mijn opa heeft een oude leren bal.', exampleEs: 'Mi abuelo tiene un balón de cuero viejo.', category: 'materiaal', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'm5l4f-1', dutch: 'Het is een leuke film.', spanish: 'Es una película divertida.' },
+        { id: 'm5l4f-2', dutch: 'Het Rijksmuseum is een groot museum.', spanish: 'El Rijksmuseum es un museo grande.' },
+        { id: 'm5l4f-3', dutch: 'Het museum is groot.', spanish: 'El museo es grande.' },
+        { id: 'm5l4f-4', dutch: 'Fietsen is een leuke hobby.', spanish: 'Montar en bici es un hobby divertido.' },
+        { id: 'm5l4f-5', dutch: 'Schaatsen op ijs is een bijzondere ervaring.', spanish: 'Patinar sobre hielo es una experiencia especial.' },
+        { id: 'm5l4f-6', dutch: 'De nieuwe bioscoop heeft een fijn café.', spanish: 'El cine nuevo tiene una cafetería agradable.' },
+        { id: 'm5l4f-7', dutch: 'De grote sportschool is dichtbij het moderne winkelcentrum.', spanish: 'El gimnasio grande está cerca del centro comercial moderno.' },
+        { id: 'm5l4f-8', dutch: 'We eten aan een houten tafel.', spanish: 'Comemos en una mesa de madera.' },
+        { id: 'm5l4f-9', dutch: 'Zij wint een gouden medaille.', spanish: 'Ella gana una medalla de oro.' },
+        { id: 'm5l4f-10', dutch: 'Ik heb een lief huisdier.', spanish: 'Tengo una mascota cariñosa.' },
+        { id: 'm5l4f-11', dutch: 'Deze oefening is niet moeilijk.', spanish: 'Este ejercicio no es difícil.' },
+        { id: 'm5l4f-12', dutch: 'Om zes uur is de sportschool erg druk.', spanish: 'A las seis el gimnasio está lleno de gente.' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Tweedehands te koop',
+      textNl: `Tweedehands te koop in Leiden
+
+Houten tafel
+Een mooie houten tafel voor zes personen. De tafel is twee meter lang en tien jaar oud. De prijs is tachtig euro. Je kunt de tafel op zaterdag ophalen.
+
+Kinderfiets
+Een kleine rode fiets voor kinderen van vier tot zes jaar. De fiets is bijna nieuw, want onze zoon is er te groot voor. De prijs is vijfenvijftig euro.
+
+Tent
+Een groene tent voor vier personen. De tent is licht, maar hij heeft een klein gat. Daarom kost hij maar twintig euro.
+
+Leren voetbal
+Een oude leren voetbal van mijn opa. Je kunt er niet meer mee spelen, maar hij staat heel mooi in de kast. De prijs is vijftien euro.
+
+Kast
+Een grote, zware kast. De kast is gratis, maar je moet hem zelf ophalen. We wonen op de derde verdieping en er is geen lift.`,
+      textEs: `Cosas de segunda mano en venta en Leiden
+
+Mesa de madera
+Una mesa de madera bonita para seis personas. La mesa mide dos metros y tiene diez años. El precio es de ochenta euros. Puedes recoger la mesa el sábado.
+
+Bici de niño
+Una bici pequeña y roja para niños de cuatro a seis años. La bici está casi nueva, porque a nuestro hijo ya se le ha quedado pequeña. El precio es de cincuenta y cinco euros.
+
+Tienda de campaña
+Una tienda de campaña verde para cuatro personas. La tienda es ligera, pero tiene un agujero pequeño. Por eso solo cuesta veinte euros.
+
+Balón de cuero
+Un balón de fútbol de cuero, viejo, de mi abuelo. Ya no se puede jugar con él, pero queda muy bonito en el armario. El precio es de quince euros.
+
+Armario
+Un armario grande y pesado. El armario es gratis, pero tienes que venir a buscarlo tú. Vivimos en el tercer piso y no hay ascensor.`,
+      exercises: [
+        { id: 'm5l4lz-1', type: 'multiple_choice', prompt: '¿Cuánto cuesta la mesa de madera?', options: ['80 euros', '18 euros', '55 euros', '20 euros'], correctAnswer: '80 euros', explanation: '"De prijs is tachtig euro."' },
+        { id: 'm5l4lz-2', type: 'multiple_choice', prompt: '¿Cuántos años tiene la mesa?', options: ['Diez', 'Dos', 'Seis', 'Cuatro'], correctAnswer: 'Diez', explanation: '"tien jaar oud". Dos son los metros que mide y seis, las personas.' },
+        { id: 'm5l4lz-3', type: 'multiple_choice', prompt: '¿Para qué edad es la bici?', options: ['De 4 a 6 años', 'De 6 a 10 años', 'Para adultos', 'De 2 a 4 años'], correctAnswer: 'De 4 a 6 años', explanation: '"voor kinderen van vier tot zes jaar".' },
+        { id: 'm5l4lz-4', type: 'true_false', prompt: 'La bici de niño está muy usada.', correctAnswer: 'falso', explanation: '"De fiets is bijna nieuw" = está casi nueva.' },
+        { id: 'm5l4lz-5', type: 'multiple_choice', prompt: '¿Por qué es tan barata la tienda de campaña?', options: ['Porque tiene un agujero pequeño', 'Porque es muy vieja', 'Porque es pesada', 'Porque es para dos personas'], correctAnswer: 'Porque tiene un agujero pequeño', explanation: '"maar hij heeft een klein gat. Daarom kost hij maar twintig euro."' },
+        { id: 'm5l4lz-6', type: 'multiple_choice', prompt: '¿Qué cosa no cuesta nada?', options: ['El armario', 'La tienda de campaña', 'El balón', 'La mesa'], correctAnswer: 'El armario', explanation: '"De kast is gratis".' },
+        { id: 'm5l4lz-7', type: 'multiple_choice', prompt: '¿Qué problema tiene recoger el armario?', options: ['Es un tercer piso sin ascensor', 'Solo se puede el sábado', 'Está en otra ciudad', 'Es muy caro'], correctAnswer: 'Es un tercer piso sin ascensor', explanation: '"op de derde verdieping en er is geen lift".' },
+        { id: 'm5l4lz-8', type: 'fill_blank', prompt: 'Een oude ___ voetbal. (leer)', correctAnswer: 'leren', hint: 'el adjetivo dice de qué está hecho', explanation: 'Material → -en: een leren bal.' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'm5d4',
+        title: 'Gesprek – Een proefles in de sportschool',
+        context: 'David quiere apuntarse a un gimnasio nuevo. Una empleada le enseña el gimnasio antes de su clase de prueba.',
+        lines: [
+          { id: 'm5d4-1', speaker: 'Medewerker', dutch: 'Welkom bij Sportschool Fit! Is dit je eerste keer hier?', spanish: '¡Bienvenido a Sportschool Fit! ¿Es tu primera vez aquí?' },
+          { id: 'm5d4-2', speaker: 'David', dutch: 'Ja, ik wil graag een proefles doen.', spanish: 'Sí, me gustaría hacer una clase de prueba.' },
+          { id: 'm5d4-3', speaker: 'Medewerker', dutch: 'Leuk! Dit is de grote zaal. Hier staan de zware gewichten.', spanish: '¡Genial! Esta es la sala grande. Aquí están las pesas pesadas.' },
+          { id: 'm5d4-4', speaker: 'David', dutch: 'Die zijn wel heel zwaar. Hebben jullie ook lichte gewichten?', spanish: 'Esas sí que pesan mucho. ¿Tenéis también pesas ligeras?' },
+          { id: 'm5d4-5', speaker: 'Medewerker', dutch: 'Natuurlijk. Die liggen daar, bij het grote raam.', spanish: 'Claro. Están allí, junto a la ventana grande.' },
+          { id: 'm5d4-6', speaker: 'David', dutch: 'En wat is daar, achter die deur?', spanish: '¿Y qué hay allí, detrás de esa puerta?' },
+          { id: 'm5d4-7', speaker: 'Medewerker', dutch: 'Dat is de kleine zaal. Daar hebben we yogales. Het is een rustige les, heel fijn na het werk.', spanish: 'Esa es la sala pequeña. Allí tenemos clase de yoga. Es una clase tranquila, muy agradable después del trabajo.' },
+          { id: 'm5d4-8', speaker: 'David', dutch: "Is de sportschool 's avonds druk?", spanish: '¿Hay mucha gente en el gimnasio por la noche?' },
+          { id: 'm5d4-9', speaker: 'Medewerker', dutch: 'Om zes uur is het erg druk. Na negen uur is het rustig.', spanish: 'A las seis hay muchísima gente. Después de las nueve está tranquilo.' },
+          { id: 'm5d4-10', speaker: 'David', dutch: 'En hoe duur is een abonnement?', spanish: '¿Y cuánto cuesta una cuota?' },
+          { id: 'm5d4-11', speaker: 'Medewerker', dutch: 'Een maand kost dertig euro. En je krijgt een gratis handdoek.', spanish: 'Un mes cuesta treinta euros. Y te llevas una toalla gratis.' },
+          { id: 'm5d4-12', speaker: 'David', dutch: 'Een gratis handdoek? Dan word ik lid!', spanish: '¿Una toalla gratis? ¡Entonces me apunto!' },
+        ],
+      },
+      exercises: [
+        { id: 'm5d4q-1', type: 'multiple_choice', prompt: '¿Qué quiere hacer David hoy?', options: ['Una clase de prueba', 'Una clase de yoga', 'Comprar pesas', 'Darse de baja'], correctAnswer: 'Una clase de prueba', explanation: '"ik wil graag een proefles doen".' },
+        { id: 'm5d4q-2', type: 'multiple_choice', prompt: '¿Dónde están las pesas ligeras?', options: ['Junto a la ventana grande', 'En la sala pequeña', 'Detrás de la puerta', 'En la entrada'], correctAnswer: 'Junto a la ventana grande', explanation: '"Die liggen daar, bij het grote raam."' },
+        { id: 'm5d4q-3', type: 'multiple_choice', prompt: '¿Qué hay en la sala pequeña?', options: ['Clase de yoga', 'Las pesas pesadas', 'Una cafetería', 'Las duchas'], correctAnswer: 'Clase de yoga', explanation: '"Daar hebben we yogales."' },
+        { id: 'm5d4q-4', type: 'multiple_choice', prompt: '¿A qué hora hay más gente en el gimnasio?', options: ['A las seis', 'Después de las nueve', 'Por la mañana', 'A mediodía'], correctAnswer: 'A las seis', explanation: '"Om zes uur is het erg druk."' },
+        { id: 'm5d4q-5', type: 'multiple_choice', prompt: '¿Cuánto cuesta un mes?', options: ['30 euros', '13 euros', '40 euros', '9 euros'], correctAnswer: '30 euros', explanation: '"Een maand kost dertig euro."' },
+        { id: 'm5d4q-6', type: 'multiple_choice', prompt: '¿Qué le regalan al apuntarse?', options: ['Una toalla', 'Una botella de agua', 'Una clase de yoga', 'Un mes gratis'], correctAnswer: 'Una toalla', explanation: '"je krijgt een gratis handdoek".' },
+        { id: 'm5d4q-7', type: 'true_false', prompt: 'La clase de yoga es una clase muy intensa.', correctAnswer: 'falso', explanation: '"Het is een rustige les" = es una clase tranquila.' },
+        { id: 'm5d4q-8', type: 'fill_blank', prompt: 'Hier staan de ___ gewichten. (zwaar)', correctAnswer: 'zware', hint: 'delante del sustantivo, con de', explanation: 'De gewichten (plural) → zware, con -e. Y zwaar pierde una a: zwa-re.' },
+      ],
+    },
+    {
+      // Spreken: de oído al dibujo con los contrarios (cada ronda con cuatro
+      // dibujos distintos), y tres situaciones donde la -e se oye.
+      type: 'spreken',
+      title: 'Hoe is het?',
+      intro: 'Escucha el adjetivo y toca el dibujo. Al final, tres frases: elige la que suena bien.',
+      exercises: [
+        { id: 'm5l4sp-1', type: 'listen_choose_image', prompt: 'koud (frío)', promptNl: 'koud', options: ['koud', 'warm', 'blij', 'verdrietig'], optionImages: ['❄️', '🔥', '😊', '😢'], correctAnswer: 'koud' },
+        { id: 'm5l4sp-2', type: 'listen_choose_image', prompt: 'verdrietig (triste)', promptNl: 'verdrietig', options: ['verdrietig', 'blij', 'koud', 'oud'], optionImages: ['😢', '😊', '❄️', '🏚️'], correctAnswer: 'verdrietig' },
+        { id: 'm5l4sp-3', type: 'listen_choose_image', prompt: 'zwaar (pesado)', promptNl: 'zwaar', options: ['zwaar', 'licht', 'groot', 'klein'], optionImages: ['⚓', '🪶', '🐘', '🐭'], correctAnswer: 'zwaar' },
+        { id: 'm5l4sp-4', type: 'listen_choose_image', prompt: 'klein (pequeño)', promptNl: 'klein', options: ['klein', 'groot', 'nieuw', 'laat'], optionImages: ['🐭', '🐘', '✨', '🌙'], correctAnswer: 'klein' },
+        { id: 'm5l4sp-5', type: 'listen_choose_image', prompt: 'vroeg (temprano)', promptNl: 'vroeg', options: ['vroeg', 'laat', 'warm', 'druk'], optionImages: ['🌅', '🌙', '🔥', '👥'], correctAnswer: 'vroeg' },
+        { id: 'm5l4sp-6', type: 'listen_choose_image', prompt: 'rustig (tranquilo)', promptNl: 'rustig', options: ['rustig', 'druk', 'saai', 'vol'], optionImages: ['🧘', '👥', '🥱', '🥛'], correctAnswer: 'rustig' },
+        { id: 'm5l4sp-7', type: 'listen_choose_image', prompt: 'leeg (vacío)', promptNl: 'leeg', options: ['leeg', 'vol', 'licht', 'mooi'], optionImages: ['🫙', '🥛', '🪶', '🌸'], correctAnswer: 'leeg' },
+        { id: 'm5l4sp-8', type: 'listen_choose_image', prompt: 'houten (de madera)', promptNl: 'houten', options: ['houten', 'gouden', 'stenen', 'leren'], optionImages: ['🪵', '🥇', '🧱', '👞'], correctAnswer: 'houten' },
+        { id: 'm5l4sp-9', type: 'spreken_choose', promptNl: 'Je vertelt over een film. Hij is leuk.', prompt: 'Le cuentas a alguien que es una película divertida.', options: ['Het is een leuke film.', 'Het is een leuk film.', 'Het is een leuken film.'], correctAnswer: 'Het is een leuke film.', explanation: 'De film es de de: delante del sustantivo, siempre -e.' },
+        { id: 'm5l4sp-10', type: 'spreken_choose', promptNl: 'Je raadt je vriend het Rijksmuseum aan.', prompt: 'Le recomiendas a un amigo el Rijksmuseum: es un museo grande.', options: ['Het is een groot museum.', 'Het is een grote museum.', 'Het is een groten museum.'], correctAnswer: 'Het is een groot museum.', explanation: 'Het museum + een: sin -e. Es la única excepción.' },
+        { id: 'm5l4sp-11', type: 'spreken_choose', promptNl: 'Je tafel is van hout.', prompt: 'Cuentas que tu mesa es de madera.', options: ['Ik heb een houten tafel.', 'Ik heb een hout tafel.', 'Ik heb een houte tafel.'], correctAnswer: 'Ik heb een houten tafel.', explanation: 'Material → -en: houten.' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'm5l4e-1', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "saai"', options: ['aburrido', 'divertido', 'triste', 'tranquilo'], correctAnswer: 'aburrido' },
+        { id: 'm5l4e-2', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "druk"', options: ['concurrido', 'tranquilo', 'lento', 'pesado'], correctAnswer: 'concurrido' },
+        { id: 'm5l4e-3', type: 'listen_translate', prompt: 'Escucha y traduce: "Het is een leuke film"', options: ['Es', 'una', 'película', 'divertida', 'aburrida', 'un', 'libro'], correctAnswer: 'Es una película divertida' },
+        { id: 'm5l4e-4', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik heb een houten tafel"', options: ['Tengo', 'una', 'mesa', 'de', 'madera', 'piedra', 'silla'], correctAnswer: 'Tengo una mesa de madera' },
+        { id: 'm5l4e-5', type: 'listen_translate', prompt: 'Escucha y traduce: "Het museum is groot"', options: ['El', 'museo', 'es', 'grande', 'pequeño', 'parque'], correctAnswer: 'El museo es grande' },
+        { id: 'm5l4e-6', type: 'listen_translate', prompt: 'Escucha y traduce: "Deze oefening is moeilijk"', options: ['Este', 'ejercicio', 'es', 'difícil', 'fácil', 'Ese', 'Esta'], correctAnswer: 'Este ejercicio es difícil' },
+        { id: 'm5l4e-7', type: 'listen_translate', prompt: 'Escucha y traduce: "Mijn oma is altijd blij"', options: ['Mi', 'abuela', 'siempre', 'está', 'contenta', 'triste', 'abuelo'], correctAnswer: 'Mi abuela siempre está contenta', alsoAccept: ['Mi abuela está siempre contenta'] },
+        { id: 'm5l4e-8', type: 'fill_blank', prompt: 'het ___ gewicht (zwaar)', correctAnswer: 'zware', hint: 'con het delante, el adjetivo lleva -e; ojo con la vocal', explanation: 'zwaar → zware: cae una a, como en el plural.' },
+        { id: 'm5l4e-9', type: 'fill_blank', prompt: 'de ___ vraag (interessant)', correctAnswer: 'interessante', hint: 'con de delante' },
+        { id: 'm5l4e-10', type: 'fill_blank', prompt: 'de ___ tekening (mooi)', correctAnswer: 'mooie', hint: 'con de delante' },
+        { id: 'm5l4e-11', type: 'fill_blank', prompt: 'de ___ tuin (groen)', correctAnswer: 'groene', hint: 'con de delante' },
+        { id: 'm5l4e-12', type: 'fill_blank', prompt: 'het ___ huis (hout)', correctAnswer: 'houten', hint: 'el adjetivo dice de qué está hecho', explanation: 'Material → -en: het houten huis.' },
+        { id: 'm5l4e-13', type: 'fill_blank', prompt: 'het ___ project (nieuw)', correctAnswer: 'nieuwe', hint: 'con het delante (sin een)' },
+        { id: 'm5l4e-14', type: 'fill_blank', prompt: 'een ___ museum (groot)', correctAnswer: 'groot', hint: 'het museum, con een delante', explanation: 'Regla A: palabra de het + een → sin -e.' },
+        { id: 'm5l4e-15', type: 'fill_blank', prompt: 'een ___ park (groen)', correctAnswer: 'groen', hint: 'het park, con een delante' },
+        { id: 'm5l4e-16', type: 'fill_blank', prompt: 'een ___ huisdier (lief)', correctAnswer: 'lief', hint: 'het huisdier, con een delante' },
+        { id: 'm5l4e-17', type: 'fill_blank', prompt: 'een ___ film (leuk)', correctAnswer: 'leuke', hint: 'de film: ¿es de de o de het?', explanation: 'La regla A solo vale con palabras de het. De film → een leuke film.' },
+        { id: 'm5l4e-18', type: 'fill_blank', prompt: 'De nieuwe bioscoop heeft een ___ café. (fijn)', correctAnswer: 'fijn', hint: 'het café, con een delante', explanation: 'Het café + een → sin -e: een fijn café.' },
+        { id: 'm5l4e-19', type: 'fill_blank', prompt: 'De grote sportschool is dichtbij het ___ winkelcentrum. (modern)', correctAnswer: 'moderne', hint: 'con het delante, sin een', explanation: 'Con het (y sin een) sí lleva -e: het moderne winkelcentrum.' },
+        { id: 'm5l4e-20', type: 'fill_blank', prompt: 'Schaatsen op ijs is een ___ ervaring. (bijzonder)', correctAnswer: 'bijzondere', hint: 'de ervaring, con een delante' },
+        { id: 'm5l4e-21', type: 'fill_blank', prompt: 'Het museum is ___. (groot)', correctAnswer: 'groot', hint: 'el adjetivo va detrás de is', explanation: 'Detrás de is / zijn, nunca -e.' },
+        { id: 'm5l4e-22', type: 'multiple_choice', prompt: '¿Cuál es correcta?', options: ['een groot museum', 'een grote museum', 'een groten museum', 'een groots museum'], correctAnswer: 'een groot museum', explanation: 'Het museum + een → sin -e.' },
+        { id: 'm5l4e-23', type: 'multiple_choice', prompt: '"Una medalla de oro" se dice…', options: ['een gouden medaille', 'een goud medaille', 'een goude medaille', 'een gouds medaille'], correctAnswer: 'een gouden medaille', explanation: 'Material → -en: gouden.' },
+        { id: 'm5l4e-24', type: 'multiple_choice', prompt: '¿Cuál de estos materiales NO añade -en?', options: ['plastic', 'hout', 'goud', 'steen'], correctAnswer: 'plastic', explanation: 'Los materiales nuevos no cambian: een plastic tas. Los otros: houten, gouden, stenen.' },
+        { id: 'm5l4e-25', type: 'multiple_choice', prompt: 'Lo contrario de "druk" es…', options: ['rustig', 'saai', 'leeg', 'laat'], correctAnswer: 'rustig', explanation: 'Druk (con mucha gente) – rustig (tranquilo).' },
+        { id: 'm5l4e-26', type: 'multiple_choice', prompt: 'Lo contrario de "makkelijk" es…', options: ['moeilijk', 'zwaar', 'lelijk', 'zwak'], correctAnswer: 'moeilijk' },
+        { id: 'm5l4e-27', type: 'match_pairs', prompt: 'Une cada adjetivo con su contrario', correctAnswer: '', pairs: [
+          { left: 'warm', right: 'koud' },
+          { left: 'vroeg', right: 'laat' },
+          { left: 'vol', right: 'leeg' },
+          { left: 'sterk', right: 'zwak' },
+          { left: 'blij', right: 'verdrietig' },
+        ] },
+        { id: 'm5l4e-28', type: 'match_pairs', prompt: 'Une cada adjetivo con su traducción', correctAnswer: '', pairs: [
+          { left: 'mooi', right: 'bonito' },
+          { left: 'saai', right: 'aburrido' },
+          { left: 'nieuw', right: 'nuevo' },
+          { left: 'licht', right: 'ligero' },
+          { left: 'klein', right: 'pequeño' },
+        ] },
+        { id: 'm5l4e-29', type: 'odd_one_out', prompt: '¿Cuál NO dice de qué está hecho algo?', options: ['groene', 'houten', 'gouden', 'stenen'], correctAnswer: 'groene', explanation: 'Groene es un color. Las otras son materiales: madera, oro, piedra.' },
+        { id: 'm5l4e-30', type: 'true_false', prompt: 'Detrás de "is" el adjetivo no lleva -e: "De film is leuk".', correctAnswer: 'verdadero' },
+        { id: 'm5l4e-31', type: 'true_false', prompt: '"Een groen park" debería llevar -e: "een groene park".', correctAnswer: 'falso', explanation: 'Het park + een: sin -e. Es la regla A.' },
+        { id: 'm5l4e-32', type: 'order_sentence', prompt: 'Ordena: "Montar en bici es un hobby divertido."', options: ['Fietsen', 'is', 'een', 'leuke', 'hobby'], correctAnswer: 'Fietsen is een leuke hobby' },
+        { id: 'm5l4e-33', type: 'order_sentence', prompt: 'Ordena: "El cine nuevo tiene una cafetería agradable."', options: ['De', 'nieuwe', 'bioscoop', 'heeft', 'een', 'fijn', 'café'], correctAnswer: 'De nieuwe bioscoop heeft een fijn café' },
+        { id: 'm5l4e-34', type: 'write_answer', prompt: 'Escribe en neerlandés: "un museo grande"', correctAnswer: 'een groot museum', hint: 'het museum' },
+        { id: 'm5l4e-35', type: 'write_answer', prompt: 'Escribe en neerlandés: "una mesa de madera"', correctAnswer: 'een houten tafel', hint: 'material → -en' },
+        { id: 'm5l4e-36', type: 'emoji_choice', prompt: '¿Qué emoji representa "een gouden medaille"?', options: ['🥇', '🪵', '🧱', '👞'], correctAnswer: '🥇' },
+        { id: 'm5l4e-37', type: 'emoji_choice', prompt: '¿Qué emoji representa "koud"?', options: ['❄️', '🔥', '🌅', '🌙'], correctAnswer: '❄️' },
+        { id: 'm5l4e-38', type: 'letter_dash', prompt: 'Completa: "triste"', correctAnswer: 'verdrietig', hint: 'lo contrario de blij' },
+        { id: 'm5l4e-39', type: 'word_scramble', prompt: '¿Cómo se dice "fácil"?', correctAnswer: 'makkelijk', hint: 'lo contrario de moeilijk' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+const m5_les5: Lesson = {
+  id: 'm5-les-5-vergelijken',
+  moduleId: 'vrije-tijd',
+  title: 'Les 5 — Trappen van vergelijking',
+  subtitle: 'Comparar: net zo … als, -er dan, het -st',
+  order: 5,
+  learningObjective: 'Comparar tus hobbies: net zo leuk als, leuker dan, het leukst',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Trappen van vergelijking',
+      intro: 'Los grados del adjetivo sirven para comparar: **tan** bonito **como**, **más** bonito **que**, **el más** bonito. En neerlandés casi siempre basta con añadir **-er** o **-st** al adjetivo.',
+      objectives: [
+        'Conocer los grados de comparación: igualdad, superioridad e inferioridad',
+        'Saber formar el superlativo',
+        'Formar frases cortas de comparación sobre hobbies y tiempo libre',
+      ],
+      sections: [
+        {
+          heading: '🪜 Los tres grados',
+          items: [
+            { nl: 'groot', es: 'grande (la forma base)' },
+            { nl: 'groter', es: 'más grande' },
+            { nl: 'het grootst', es: 'el más grande' },
+            { nl: 'De groene appel is groter dan de rode appel.', es: 'La manzana verde es más grande que la roja.' },
+          ],
+        },
+        {
+          heading: '🟰 Igualdad: net zo … als',
+          body: '**net zo + adjetivo + als** = tan … como. Aquí el adjetivo **no cambia**.',
+          items: [
+            { nl: 'Dit park is net zo mooi als dat park.', es: 'Este parque es tan bonito como ese parque.' },
+            { nl: 'Padel is net zo leuk als tennis.', es: 'El pádel es tan divertido como el tenis.' },
+          ],
+        },
+        {
+          heading: '⬆️ Más … que: -er dan',
+          body: '**adjetivo + -er + dan**. La ortografía cambia como en el plural: groot → **groter**, sportief → **sportiever**. Si el adjetivo termina en **-r**, se añade **-der**: duur → **duurder**. Si cuesta pronunciarlo, el superlativo se hace con **meest**: logisch, logischer, het meest logisch.',
+          items: [
+            { nl: 'Dit park is mooier dan dat park.', es: 'Este parque es más bonito que ese parque.' },
+            { nl: 'Deze sportschool is groter dan die sportschool.', es: 'Este gimnasio es más grande que ese gimnasio.' },
+            { nl: 'Uit eten gaan is duurder dan naar de bioscoop gaan.', es: 'Salir a comer es más caro que ir al cine.' },
+          ],
+        },
+        {
+          heading: '⬇️ Menos … que: minder … dan',
+          items: [
+            { nl: 'Wandelen is minder zwaar dan rennen.', es: 'Caminar es menos duro que correr.' },
+          ],
+        },
+        {
+          heading: '🏆 El superlativo: het … -st',
+          body: 'Solo, detrás de is: **het mooist**. Delante del sustantivo lleva **-e**: **het mooiste park**, **de grootste auto**. Con palabras largas se usa **meest**: het meest interessant.',
+          items: [
+            { nl: 'Dit park is het mooist.', es: 'Este parque es el más bonito.' },
+            { nl: 'Het is het mooiste park.', es: 'Es el parque más bonito.' },
+            { nl: 'Dit feest is het leukst. Het is het leukste feest.', es: 'Esta fiesta es la más divertida. Es la fiesta más divertida.' },
+            { nl: 'Welke schoenen zijn het meest comfortabel?', es: '¿Qué zapatos son los más cómodos?' },
+          ],
+        },
+        {
+          heading: '⚠️ Las formas irregulares',
+          body: 'No siguen la regla de -er y -st: hay que aprenderlas de memoria.',
+          items: [
+            { nl: 'goed · beter · best', es: 'bueno · mejor · el mejor' },
+            { nl: 'veel · meer · meest', es: 'mucho · más · lo que más' },
+            { nl: 'weinig · minder · minst', es: 'poco · menos · lo que menos' },
+            { nl: 'graag · liever · liefst', es: 'con gusto · preferir · lo que más gusta' },
+          ],
+        },
+      ],
+      tip: 'Para decir lo que prefieres no se usa beter, se usa **liever**: **Ik lees liever een boek** = prefiero leer un libro. Beter es "mejor" de calidad: **Dit boek is beter.**',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'm5l5v-leuk', dutch: 'leuk, leuker, het leukst', spanish: 'divertido, más divertido, el más divertido', article: null, emoji: '😄', color: '#1D0084', exampleNl: 'Voetballen is leuker dan tennissen.', exampleEs: 'Jugar al fútbol es más divertido que jugar al tenis.', category: 'vergelijken', difficulty: 'A1' },
+        { id: 'm5l5v-mooi', dutch: 'mooi, mooier, het mooist', spanish: 'bonito, más bonito, el más bonito', article: null, emoji: '🌸', color: '#025dc7', exampleNl: 'Wat vind jij het mooiste schilderij?', exampleEs: '¿Qué cuadro te parece el más bonito?', category: 'vergelijken', difficulty: 'A1' },
+        { id: 'm5l5v-groot', dutch: 'groot, groter, het grootst', spanish: 'grande, más grande, el más grande', article: null, emoji: '🐘', color: '#4da3ff', exampleNl: 'Deze sportschool is groter dan die sportschool.', exampleEs: 'Este gimnasio es más grande que ese gimnasio.', category: 'vergelijken', difficulty: 'A1' },
+        { id: 'm5l5v-duur', dutch: 'duur, duurder, het duurst', spanish: 'caro, más caro, el más caro', article: null, emoji: '💸', color: '#1D0084', exampleNl: 'Uit eten gaan is duurder dan naar de bioscoop gaan.', exampleEs: 'Salir a comer es más caro que ir al cine.', category: 'vergelijken', difficulty: 'A1' },
+        { id: 'm5l5v-goedkoop', dutch: 'goedkoop, goedkoper, het goedkoopst', spanish: 'barato, más barato, el más barato', article: null, emoji: '🏷️', color: '#025dc7', exampleNl: 'De voetbalclub is het goedkoopst.', exampleEs: 'El club de fútbol es lo más barato.', category: 'vergelijken', difficulty: 'A1' },
+        { id: 'm5l5v-snel', dutch: 'snel, sneller, het snelst', spanish: 'rápido, más rápido, el más rápido', article: null, emoji: '⚡', color: '#4da3ff', exampleNl: 'Mijn broer rent sneller dan ik.', exampleEs: 'Mi hermano corre más rápido que yo.', category: 'vergelijken', difficulty: 'A1' },
+        { id: 'm5l5v-oud', dutch: 'oud, ouder, het oudst', spanish: 'viejo / mayor, más viejo / mayor, el mayor', article: null, emoji: '👴', color: '#1D0084', exampleNl: 'Mijn zus is ouder dan ik.', exampleEs: 'Mi hermana es mayor que yo.', category: 'vergelijken', difficulty: 'A1' },
+        { id: 'm5l5v-sportief', dutch: 'sportief, sportiever, het sportiefst', spanish: 'deportista, más deportista, el más deportista', article: null, emoji: '🏅', color: '#025dc7', exampleNl: 'Anna is sportiever dan David.', exampleEs: 'Anna es más deportista que David.', category: 'vergelijken', difficulty: 'A1' },
+        { id: 'm5l5v-gezellig', dutch: 'gezellig, gezelliger, het gezelligst', spanish: 'acogedor, más acogedor, el más acogedor', article: null, emoji: '🕯️', color: '#4da3ff', exampleNl: 'Dit café is het gezelligst.', exampleEs: 'Este café es el más acogedor.', category: 'vergelijken', difficulty: 'A1' },
+        { id: 'm5l5v-interessant', dutch: 'interessant, interessanter, het meest interessant', spanish: 'interesante, más interesante, el más interesante', article: null, emoji: '🔍', color: '#1D0084', exampleNl: 'Dit boek is interessant, maar dat boek is interessanter.', exampleEs: 'Este libro es interesante, pero ese libro es más interesante.', category: 'vergelijken', difficulty: 'A1' },
+        { id: 'm5l5v-goed', dutch: 'goed, beter, het best', spanish: 'bueno, mejor, el mejor', article: null, emoji: '👍', color: '#025dc7', exampleNl: 'Wie is jouw beste vriendin?', exampleEs: '¿Quién es tu mejor amiga?', category: 'onregelmatig', difficulty: 'A1' },
+        { id: 'm5l5v-veel', dutch: 'veel, meer, het meest', spanish: 'mucho, más, lo que más', article: null, emoji: '➕', color: '#4da3ff', exampleNl: 'Welke hobby doe jij het meest?', exampleEs: '¿Qué hobby haces más?', category: 'onregelmatig', difficulty: 'A1' },
+        { id: 'm5l5v-weinig', dutch: 'weinig, minder, het minst', spanish: 'poco, menos, lo que menos', article: null, emoji: '➖', color: '#1D0084', exampleNl: 'Wandelen is minder zwaar dan rennen.', exampleEs: 'Caminar es menos duro que correr.', category: 'onregelmatig', difficulty: 'A1' },
+        { id: 'm5l5v-graag', dutch: 'graag, liever, het liefst', spanish: 'con gusto, preferir, lo que más me gusta', article: null, emoji: '💙', color: '#025dc7', exampleNl: 'Ik lees liever een boek.', exampleEs: 'Prefiero leer un libro.', category: 'onregelmatig', difficulty: 'A1' },
+        { id: 'm5l5v-netzo', dutch: 'net zo … als', spanish: 'tan … como', article: null, emoji: '🟰', color: '#4da3ff', exampleNl: 'Dit park is net zo mooi als dat park.', exampleEs: 'Este parque es tan bonito como ese parque.', category: 'vergelijken', difficulty: 'A1' },
+        { id: 'm5l5v-dan', dutch: 'dan', spanish: 'que (al comparar)', article: null, emoji: '⚖️', color: '#1D0084', exampleNl: 'Fietsen is leuker dan rennen.', exampleEs: 'Ir en bici es más divertido que correr.', category: 'vergelijken', difficulty: 'A1' },
+        { id: 'm5l5v-schilderij', dutch: 'het schilderij', spanish: 'el cuadro', article: 'het', emoji: '🖼️', color: '#025dc7', exampleNl: 'Dit is het mooiste schilderij van het museum.', exampleEs: 'Este es el cuadro más bonito del museo.', category: 'vrije tijd', difficulty: 'A1' },
+        { id: 'm5l5v-uiteten', dutch: 'uit eten gaan', spanish: 'salir a comer, salir a cenar', article: null, emoji: '🍽️', color: '#4da3ff', exampleNl: 'Op vrijdag gaan we uit eten.', exampleEs: 'Los viernes salimos a cenar.', category: 'vrije tijd', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'm5l5f-1', dutch: 'Voetballen is leuker dan tennissen, maar zwemmen is het leukst.', spanish: 'Jugar al fútbol es más divertido que jugar al tenis, pero nadar es lo más divertido.' },
+        { id: 'm5l5f-2', dutch: 'Dit boek is interessant, maar dat boek is interessanter.', spanish: 'Este libro es interesante, pero ese libro es más interesante.' },
+        { id: 'm5l5f-3', dutch: 'Wat vind jij het mooiste schilderij?', spanish: '¿Qué cuadro te parece el más bonito?' },
+        { id: 'm5l5f-4', dutch: 'Welke schoenen zijn het meest comfortabel?', spanish: '¿Qué zapatos son los más cómodos?' },
+        { id: 'm5l5f-5', dutch: 'Welke hobby doe jij het meest?', spanish: '¿Qué hobby haces más?' },
+        { id: 'm5l5f-6', dutch: 'Wie is jouw beste vriendin?', spanish: '¿Quién es tu mejor amiga?' },
+        { id: 'm5l5f-7', dutch: 'Ik hou van sporten, maar zingen vind ik prettiger.', spanish: 'Me gusta hacer deporte, pero cantar me parece más agradable.' },
+        { id: 'm5l5f-8', dutch: 'Uit eten gaan is duurder dan naar de bioscoop gaan.', spanish: 'Salir a comer es más caro que ir al cine.' },
+        { id: 'm5l5f-9', dutch: 'Dit park is net zo mooi als dat park.', spanish: 'Este parque es tan bonito como ese parque.' },
+        { id: 'm5l5f-10', dutch: 'Ik lees liever een boek.', spanish: 'Prefiero leer un libro.' },
+        { id: 'm5l5f-11', dutch: 'Wat doe je het liefst in het weekend?', spanish: '¿Qué es lo que más te gusta hacer el fin de semana?' },
+        { id: 'm5l5f-12', dutch: 'Wandelen is minder zwaar dan rennen.', spanish: 'Caminar es menos duro que correr.' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Sporten in Eindhoven',
+      textNl: `Sporten in Eindhoven: wat past bij jou?
+
+Wil je meer bewegen? In Eindhoven kun je op veel plekken sporten. We vergelijken vier sporten.
+
+De sportschool
+Een abonnement kost dertig euro per maand. De sportschool is elke dag open, van zeven uur 's ochtends tot elf uur 's avonds. Dat zijn de langste openingstijden van de vier.
+
+Het zwembad
+Een maandkaart voor het zwembad kost twintig euro. Dat is goedkoper dan de sportschool. Het zwembad is wel minder lang open, want het sluit om negen uur 's avonds.
+
+De voetbalclub
+De voetbalclub is het goedkoopst. Je betaalt twaalf euro per maand. Maar je traint twee keer per week en op zaterdag speel je een wedstrijd.
+
+Padel
+Padel is het duurst. Een uur op de baan kost vierentwintig euro voor vier personen. Het is net zo gezellig als voetbal, en je speelt wanneer je wilt.
+
+Wat kies je?
+Wil je zelf bepalen wanneer je sport? Dan is de sportschool het best. Wil je weinig betalen? Kies dan de voetbalclub.`,
+      textEs: `Hacer deporte en Eindhoven: ¿qué te va a ti?
+
+¿Quieres moverte más? En Eindhoven puedes hacer deporte en muchos sitios. Comparamos cuatro deportes.
+
+El gimnasio
+La cuota cuesta treinta euros al mes. El gimnasio abre todos los días, de siete de la mañana a once de la noche. Es el horario más largo de los cuatro.
+
+La piscina
+Un bono mensual para la piscina cuesta veinte euros. Es más barato que el gimnasio. Pero la piscina abre menos horas, porque cierra a las nueve de la noche.
+
+El club de fútbol
+El club de fútbol es lo más barato. Pagas doce euros al mes. Pero entrenas dos veces por semana y los sábados juegas un partido.
+
+Pádel
+El pádel es lo más caro. Una hora de pista cuesta veinticuatro euros para cuatro personas. Es tan ameno como el fútbol, y juegas cuando quieres.
+
+¿Qué eliges?
+¿Quieres decidir tú cuándo haces deporte? Entonces lo mejor es el gimnasio. ¿Quieres pagar poco? Elige entonces el club de fútbol.`,
+      exercises: [
+        { id: 'm5l5lz-1', type: 'multiple_choice', prompt: '¿Qué opción es la más barata?', options: ['El club de fútbol', 'La piscina', 'El gimnasio', 'El pádel'], correctAnswer: 'El club de fútbol', explanation: '"De voetbalclub is het goedkoopst": doce euros al mes.' },
+        { id: 'm5l5lz-2', type: 'multiple_choice', prompt: '¿Qué opción es la más cara?', options: ['El pádel', 'El gimnasio', 'La piscina', 'El club de fútbol'], correctAnswer: 'El pádel', explanation: '"Padel is het duurst."' },
+        { id: 'm5l5lz-3', type: 'multiple_choice', prompt: '¿Cuánto cuesta el bono mensual de la piscina?', options: ['20 euros', '30 euros', '12 euros', '24 euros'], correctAnswer: '20 euros', explanation: '"Een maandkaart voor het zwembad kost twintig euro."' },
+        { id: 'm5l5lz-4', type: 'true_false', prompt: 'La piscina abre más horas que el gimnasio.', correctAnswer: 'falso', explanation: '"Het zwembad is wel minder lang open": cierra a las nueve; el gimnasio, a las once.' },
+        { id: 'm5l5lz-5', type: 'multiple_choice', prompt: '¿A qué hora cierra el gimnasio?', options: ['A las once de la noche', 'A las nueve de la noche', 'A las siete', 'Nunca cierra'], correctAnswer: 'A las once de la noche', explanation: '"tot elf uur \'s avonds".' },
+        { id: 'm5l5lz-6', type: 'multiple_choice', prompt: '¿Qué tienes que hacer en el club de fútbol?', options: ['Entrenar dos veces por semana y jugar el sábado', 'Ir solo cuando quieras', 'Pagar 24 euros la hora', 'Jugar solo los domingos'], correctAnswer: 'Entrenar dos veces por semana y jugar el sábado', explanation: '"je traint twee keer per week en op zaterdag speel je een wedstrijd".' },
+        { id: 'm5l5lz-7', type: 'multiple_choice', prompt: 'Según el texto, ¿qué es lo mejor si quieres decidir tú cuándo haces deporte?', options: ['El gimnasio', 'El club de fútbol', 'La piscina', 'El pádel'], correctAnswer: 'El gimnasio', explanation: '"Dan is de sportschool het best."' },
+        { id: 'm5l5lz-8', type: 'fill_blank', prompt: 'Een maandkaart voor het zwembad is ___ dan de sportschool. (goedkoop)', correctAnswer: 'goedkoper', hint: 'comparativo: más barato', explanation: 'goedkoop → goedkoper: cae una o, como en el plural.' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'm5d5',
+        title: 'Gesprek – Museum of bioscoop?',
+        context: 'Anna y David deciden qué hacer el fin de semana: ¿un museo o el cine?',
+        lines: [
+          { id: 'm5d5-1', speaker: 'Anna', dutch: 'Wat doen we dit weekend? Gaan we naar het museum of naar de bioscoop?', spanish: '¿Qué hacemos este fin de semana? ¿Vamos al museo o al cine?' },
+          { id: 'm5d5-2', speaker: 'David', dutch: 'Hm. Een museum is interessanter, maar een film is leuker.', spanish: 'Mmm. Un museo es más interesante, pero una película es más divertida.' },
+          { id: 'm5d5-3', speaker: 'Anna', dutch: 'Een film is ook duurder. Met mijn museumkaart is het museum gratis.', spanish: 'Una película también es más cara. Con mi tarjeta de museos, el museo es gratis.' },
+          { id: 'm5d5-4', speaker: 'David', dutch: 'Ik heb geen museumkaart. Hoeveel kost een kaartje voor mij?', spanish: 'Yo no tengo tarjeta de museos. ¿Cuánto me cuesta a mí la entrada?' },
+          { id: 'm5d5-5', speaker: 'Anna', dutch: 'Twintig euro. Dan is het museum net zo duur als de bioscoop.', spanish: 'Veinte euros. Entonces el museo es tan caro como el cine.' },
+          { id: 'm5d5-6', speaker: 'David', dutch: 'Oké. Wat vind jij het leukst?', spanish: 'Vale. ¿Qué es lo que más te gusta a ti?' },
+          { id: 'm5d5-7', speaker: 'Anna', dutch: 'Ik ga het liefst naar het Van Gogh Museum. Dat is mijn favoriete museum.', spanish: 'Lo que más me gusta es ir al Museo Van Gogh. Es mi museo favorito.' },
+          { id: 'm5d5-8', speaker: 'David', dutch: 'Is het daar niet heel druk op zondag?', spanish: '¿No hay muchísima gente allí el domingo?' },
+          { id: 'm5d5-9', speaker: 'Anna', dutch: 'Ja, zondag is de drukste dag. Op zaterdag is het rustiger.', spanish: 'Sí, el domingo es el día con más gente. El sábado está más tranquilo.' },
+          { id: 'm5d5-10', speaker: 'David', dutch: 'Dan gaan we liever op zaterdag. En op zondag kijken we een film op de bank.', spanish: 'Entonces mejor vamos el sábado. Y el domingo vemos una película en el sofá.' },
+          { id: 'm5d5-11', speaker: 'Anna', dutch: 'Dat is nog beter. En het goedkoopst!', spanish: 'Eso es todavía mejor. ¡Y lo más barato!' },
+        ],
+      },
+      exercises: [
+        { id: 'm5d5q-1', type: 'multiple_choice', prompt: '¿Entre qué dos planes dudan?', options: ['El museo o el cine', 'El gimnasio o la piscina', 'Un concierto o el teatro', 'Pasear o ir en bici'], correctAnswer: 'El museo o el cine', explanation: '"Gaan we naar het museum of naar de bioscoop?"' },
+        { id: 'm5d5q-2', type: 'multiple_choice', prompt: 'Para David, ¿qué es más divertido?', options: ['Una película', 'Un museo', 'Los dos igual', 'Ninguno'], correctAnswer: 'Una película', explanation: '"Een museum is interessanter, maar een film is leuker."' },
+        { id: 'm5d5q-3', type: 'multiple_choice', prompt: '¿Por qué el museo es gratis para Anna?', options: ['Porque tiene tarjeta de museos', 'Porque es domingo', 'Porque trabaja allí', 'Porque es estudiante'], correctAnswer: 'Porque tiene tarjeta de museos', explanation: '"Met mijn museumkaart is het museum gratis."' },
+        { id: 'm5d5q-4', type: 'multiple_choice', prompt: '¿Cuánto le cuesta a David la entrada del museo?', options: ['20 euros', '12 euros', 'Nada', '30 euros'], correctAnswer: '20 euros', explanation: '"Twintig euro."' },
+        { id: 'm5d5q-5', type: 'true_false', prompt: 'Para David, el museo es más caro que el cine.', correctAnswer: 'falso', explanation: '"het museum net zo duur als de bioscoop" = tan caro como el cine.' },
+        { id: 'm5d5q-6', type: 'multiple_choice', prompt: '¿Qué día hay más gente en el museo?', options: ['El domingo', 'El sábado', 'El lunes', 'El viernes'], correctAnswer: 'El domingo', explanation: '"zondag is de drukste dag".' },
+        { id: 'm5d5q-7', type: 'multiple_choice', prompt: '¿Qué deciden al final?', options: ['Museo el sábado y película en casa el domingo', 'Cine el sábado y museo el domingo', 'Solo el museo el domingo', 'Quedarse en casa los dos días'], correctAnswer: 'Museo el sábado y película en casa el domingo', explanation: '"Dan gaan we liever op zaterdag. En op zondag kijken we een film op de bank."' },
+        { id: 'm5d5q-8', type: 'fill_blank', prompt: 'Op zaterdag is het ___. (rustig, más)', correctAnswer: 'rustiger', hint: 'comparativo: + -er', explanation: 'rustig → rustiger: más tranquilo.' },
+      ],
+    },
+    {
+      // Spreken: comparar en voz alta. Las opciones falsas son las
+      // confusiones típicas: beter por liever, "goedste" por beste, meer por
+      // het meest.
+      type: 'spreken',
+      title: 'Wat vind je leuker?',
+      intro: 'Lee o escucha la situación y elige lo que dirías.',
+      exercises: [
+        { id: 'm5l5sp-1', type: 'spreken_choose', promptNl: 'Jouw fiets is twee jaar oud. De fiets van je vriend is tien jaar oud.', prompt: 'Tu bici tiene dos años y la de tu amigo, diez. Dices que la tuya es más nueva.', options: ['Mijn fiets is nieuwer.', 'Mijn fiets is ouder.', 'Mijn fiets is net zo nieuw.'], correctAnswer: 'Mijn fiets is nieuwer.', explanation: 'Más nueva → nieuwer. Ouder sería más vieja.' },
+        { id: 'm5l5sp-2', type: 'spreken_choose', promptNl: 'Je vindt padel en tennis allebei even leuk.', prompt: 'El pádel y el tenis te gustan igual.', options: ['Padel is net zo leuk als tennis.', 'Padel is leuker dan tennis.', 'Padel is minder leuk dan tennis.'], correctAnswer: 'Padel is net zo leuk als tennis.', explanation: 'Igual → net zo … als, y el adjetivo no cambia.' },
+        { id: 'm5l5sp-3', type: 'spreken_choose', promptNl: 'Je vriend vraagt of je wilt gamen. Je wilt liever lezen.', prompt: 'Tu amigo te propone jugar a videojuegos. Tú prefieres leer.', options: ['Ik lees liever een boek.', 'Ik lees beter een boek.', 'Ik lees meer een boek.'], correctAnswer: 'Ik lees liever een boek.', explanation: 'Preferir → liever (de graag). Beter es "mejor" de calidad.' },
+        { id: 'm5l5sp-4', type: 'spreken_choose', promptNl: 'Je stelt je beste vriendin voor.', prompt: 'Presentas a tu mejor amiga.', options: ['Dit is mijn beste vriendin.', 'Dit is mijn goedste vriendin.', 'Dit is mijn meest goede vriendin.'], correctAnswer: 'Dit is mijn beste vriendin.', explanation: 'Goed es irregular: goed, beter, best. Y delante del sustantivo, con -e: beste.' },
+        { id: 'm5l5sp-5', type: 'spreken_choose', promptNl: 'Een etentje in een restaurant kost meer dan een film.', prompt: 'Comentas que salir a cenar cuesta más que ir al cine.', options: ['Uit eten gaan is duurder dan naar de bioscoop gaan.', 'Uit eten gaan is goedkoper dan naar de bioscoop gaan.', 'Uit eten gaan is net zo duur als naar de bioscoop gaan.'], correctAnswer: 'Uit eten gaan is duurder dan naar de bioscoop gaan.', explanation: 'Más caro → duurder (duur termina en -r: + -der).' },
+        { id: 'm5l5sp-6', type: 'spreken_choose', promptNl: 'Je wandelt vaker dan je fietst of zwemt.', prompt: 'De todos tus hobbies, pasear es el que más haces.', options: ['Ik wandel het meest.', 'Ik wandel meer.', 'Ik wandel het best.'], correctAnswer: 'Ik wandel het meest.', explanation: 'Lo que más → het meest. "Meer" necesita un "dan": más que algo.' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'm5l5e-1', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "net zo groot als"', options: ['tan grande como', 'más grande que', 'el más grande', 'menos grande que'], correctAnswer: 'tan grande como' },
+        { id: 'm5l5e-2', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "het leukst"', options: ['lo más divertido', 'más divertido que', 'tan divertido como', 'divertido'], correctAnswer: 'lo más divertido' },
+        { id: 'm5l5e-3', type: 'listen_translate', prompt: 'Escucha y traduce: "Fietsen is leuker dan rennen"', options: ['Ir', 'en', 'bici', 'es', 'más', 'divertido', 'que', 'correr', 'menos', 'caminar'], correctAnswer: 'Ir en bici es más divertido que correr' },
+        { id: 'm5l5e-4', type: 'listen_translate', prompt: 'Escucha y traduce: "Mijn zus is ouder dan ik"', options: ['Mi', 'hermana', 'es', 'mayor', 'menor', 'que', 'yo', 'tú'], correctAnswer: 'Mi hermana es mayor que yo' },
+        { id: 'm5l5e-5', type: 'listen_translate', prompt: 'Escucha y traduce: "Dit is het mooiste park"', options: ['Este', 'es', 'el', 'parque', 'más', 'bonito', 'menos', 'feo'], correctAnswer: 'Este es el parque más bonito' },
+        { id: 'm5l5e-6', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik lees liever een boek"', options: ['Prefiero', 'leer', 'un', 'libro', 'Leo', 'mejor', 'película'], correctAnswer: 'Prefiero leer un libro' },
+        { id: 'm5l5e-7', type: 'listen_translate', prompt: 'Escucha y traduce: "Wie is jouw beste vriend?"', options: ['Quién', 'es', 'tu', 'mejor', 'amigo', 'peor', 'novio'], correctAnswer: 'Quién es tu mejor amigo' },
+        { id: 'm5l5e-8', type: 'fill_blank', prompt: 'nieuw → ___ (más nuevo)', correctAnswer: 'nieuwer', hint: 'comparativo: + -er' },
+        { id: 'm5l5e-9', type: 'fill_blank', prompt: 'groot → ___ (más grande)', correctAnswer: 'groter', hint: 'comparativo; ojo con la vocal', explanation: 'groot → groter: cae una o, como en el plural (boot → boten).' },
+        { id: 'm5l5e-10', type: 'fill_blank', prompt: 'groot → het ___ (el más grande)', correctAnswer: 'grootst', hint: 'superlativo: + -st' },
+        { id: 'm5l5e-11', type: 'fill_blank', prompt: 'sportief → ___ (más deportista)', correctAnswer: 'sportiever', hint: 'comparativo; ojo con la f', explanation: 'f → v, como en el plural: sportief → sportiever.' },
+        { id: 'm5l5e-12', type: 'fill_blank', prompt: 'gezellig → het ___ (el más acogedor)', correctAnswer: 'gezelligst', hint: 'superlativo: + -st' },
+        { id: 'm5l5e-13', type: 'fill_blank', prompt: 'Voetballen is ___ dan tennissen. (leuk)', correctAnswer: 'leuker', hint: 'más … que' },
+        { id: 'm5l5e-14', type: 'fill_blank', prompt: 'Voetballen is leuk, maar zwemmen is het ___. (leuk)', correctAnswer: 'leukst', hint: 'lo más…, solo detrás de is' },
+        { id: 'm5l5e-15', type: 'fill_blank', prompt: 'Wat vind jij het ___ schilderij? (mooi)', correctAnswer: 'mooiste', hint: 'superlativo delante del sustantivo', explanation: 'Delante del sustantivo, el superlativo lleva -e: het mooiste schilderij.' },
+        { id: 'm5l5e-16', type: 'fill_blank', prompt: 'Welke hobby doe jij het ___? (veel)', correctAnswer: 'meest', hint: 'veel es irregular' },
+        { id: 'm5l5e-17', type: 'fill_blank', prompt: 'Wie is jouw ___ vriendin? (goed)', correctAnswer: 'beste', hint: 'goed es irregular, y va delante del sustantivo', explanation: 'goed – beter – best, y delante del sustantivo, con -e: jouw beste vriendin.' },
+        { id: 'm5l5e-18', type: 'fill_blank', prompt: 'Uit eten gaan is ___ dan naar de bioscoop gaan. (duur)', correctAnswer: 'duurder', hint: 'termina en -r', explanation: 'Si el adjetivo termina en -r, el comparativo lleva -der: duur → duurder.' },
+        { id: 'm5l5e-19', type: 'fill_blank', prompt: 'Dit park is net zo ___ als dat park. (mooi)', correctAnswer: 'mooi', hint: 'con net zo … als', explanation: 'Con net zo … als, el adjetivo no cambia.' },
+        { id: 'm5l5e-20', type: 'multiple_choice', prompt: 'goed · beter · …', options: ['best', 'goedst', 'beterst', 'meest goed'], correctAnswer: 'best', explanation: 'Irregular: goed, beter, best.' },
+        { id: 'm5l5e-21', type: 'multiple_choice', prompt: 'veel · … · meest', options: ['meer', 'veeler', 'minder', 'veelst'], correctAnswer: 'meer', explanation: 'Irregular: veel, meer, meest.' },
+        { id: 'm5l5e-22', type: 'multiple_choice', prompt: 'graag · liever · …', options: ['liefst', 'graagst', 'leukst', 'meest graag'], correctAnswer: 'liefst', explanation: 'Irregular: graag, liever, liefst.' },
+        { id: 'm5l5e-23', type: 'multiple_choice', prompt: 'Welke schoenen zijn het ___ comfortabel?', options: ['meest', 'meer', 'best', 'liefst'], correctAnswer: 'meest', explanation: 'Con palabras largas el superlativo se hace con meest: het meest comfortabel.' },
+        { id: 'm5l5e-24', type: 'match_pairs', prompt: 'Une cada adjetivo con su comparativo', correctAnswer: '', pairs: [
+          { left: 'goed', right: 'beter' },
+          { left: 'veel', right: 'meer' },
+          { left: 'weinig', right: 'minder' },
+          { left: 'graag', right: 'liever' },
+          { left: 'groot', right: 'groter' },
+        ] },
+        { id: 'm5l5e-25', type: 'odd_one_out', prompt: '¿Cuál NO es un comparativo?', options: ['lekker', 'groter', 'leuker', 'mooier'], correctAnswer: 'lekker', explanation: 'Lekker (rico) es la forma base: termina en -er, pero no compara. El comparativo es lekkerder.' },
+        { id: 'm5l5e-26', type: 'true_false', prompt: 'Con "net zo … als" el adjetivo no cambia.', correctAnswer: 'verdadero', explanation: 'Dit park is net zo mooi als dat park.' },
+        { id: 'm5l5e-27', type: 'true_false', prompt: 'El comparativo de "goed" es "goeder".', correctAnswer: 'falso', explanation: 'Es irregular: goed, beter, best.' },
+        { id: 'm5l5e-28', type: 'true_false', prompt: 'Delante del sustantivo el superlativo lleva -e: "het mooiste park".', correctAnswer: 'verdadero', explanation: 'Solo, detrás de is, va sin -e: het park is het mooist.' },
+        { id: 'm5l5e-29', type: 'order_sentence', prompt: 'Ordena: "Este parque es tan bonito como ese parque."', options: ['Dit', 'park', 'is', 'net', 'zo', 'mooi', 'als', 'dat', 'park'], correctAnswer: 'Dit park is net zo mooi als dat park' },
+        { id: 'm5l5e-30', type: 'order_sentence', prompt: 'Ordena: "Salir a comer es más caro que ir al cine."', options: ['Uit', 'eten', 'gaan', 'is', 'duurder', 'dan', 'naar', 'de', 'bioscoop', 'gaan'], correctAnswer: 'Uit eten gaan is duurder dan naar de bioscoop gaan' },
+        { id: 'm5l5e-31', type: 'write_answer', prompt: 'Escribe en neerlandés: "más grande que"', correctAnswer: 'groter dan', hint: 'el comparativo + la palabra de "que"' },
+        { id: 'm5l5e-32', type: 'write_answer', prompt: 'Escribe en neerlandés: "tan divertido como"', correctAnswer: 'net zo leuk als', alsoAccept: ['even leuk als', 'zo leuk als'], hint: 'divertido = leuk' },
+        { id: 'm5l5e-33', type: 'emoji_choice', prompt: '¿Qué animal es "het grootst"?', options: ['🐘', '🐭', '🐈', '🐕'], correctAnswer: '🐘', explanation: 'Het grootst = el más grande.' },
+        { id: 'm5l5e-34', type: 'letter_dash', prompt: 'Completa: "mejor" (el comparativo de goed)', correctAnswer: 'beter', hint: 'irregular' },
+        { id: 'm5l5e-35', type: 'word_scramble', prompt: '¿Cómo se dice "lo que más me gusta" (el superlativo de graag)?', correctAnswer: 'liefst', hint: 'graag · liever · …' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+const m5_les6: Lesson = {
+  id: 'm5-les-6-u-en-uu',
+  moduleId: 'vrije-tijd',
+  title: 'Les 6 — Uitspraak: u en uu',
+  subtitle: 'La u de brug y la uu de muur',
+  order: 6,
+  learningObjective: 'Distinguir y pronunciar la u corta (brug) y la uu larga (muur)',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Uitspraak: u – uu',
+      intro: 'La **u** y la **uu** no existen en español, y por eso cuesta oírlas. El reto de esta lección: que se oiga la diferencia entre **brug** (puente) y **muur** (pared).',
+      objectives: [
+        'Reconocer la diferencia entre la u y la uu',
+        'Practicar la pronunciación de los dos sonidos',
+        'Aprender palabras con u y uu',
+      ],
+      sections: [
+        {
+          heading: '🇪🇸 La u española no sirve aquí',
+          body: 'La **u** de "unión" suena como la **oe** neerlandesa. Por eso "gurú" en neerlandés se escribe **goeroe**. La u y la uu neerlandesas son otros sonidos, parecidos a la u del francés.',
+          items: [
+            { nl: 'goeroe', es: 'gurú (oe = la u española)' },
+            { nl: 'boek · bus · buurt', es: 'oe · u · uu: tres sonidos distintos' },
+          ],
+        },
+        {
+          heading: '👄 Cómo se hace la /u/ corta (brug)',
+          body: 'Sale de la **i** de tip o kip. Di "i" y **redondea la boca** sin mover la lengua: la lengua va baja y toca los dientes de abajo.',
+          items: [
+            { nl: 'de bus', es: 'el autobús' },
+            { nl: 'de brug', es: 'el puente' },
+            { nl: 'de puzzel', es: 'el puzle' },
+            { nl: 'augustus', es: 'agosto' },
+            { nl: 'de hut', es: 'la cabaña' },
+          ],
+        },
+        {
+          heading: '😗 Cómo se hace la /uu/ larga (muur)',
+          body: 'Sale de la **ie** de tien o zien. Di "ie" y **redondea todavía más la boca**: la lengua toca los dientes de abajo, pero está más tensa.',
+          items: [
+            { nl: 'de buurt', es: 'el barrio' },
+            { nl: 'de muur', es: 'la pared' },
+            { nl: 'de schuur', es: 'el cobertizo' },
+            { nl: 'de natuur', es: 'la naturaleza' },
+            { nl: 'de cultuur', es: 'la cultura' },
+          ],
+        },
+        {
+          heading: '✍️ Una sola u que suena /uu/',
+          body: 'Si la **sílaba termina en u**, se escribe una sola u pero suena larga: **mu-ren**, **stu-de-ren**, **du-re**. Es la misma regla del plural (lección 2). Si detrás vienen dos consonantes, se queda uu: **buurt → buurten**.',
+          items: [
+            { nl: 'de muur → de muren', es: 'la pared → las paredes (los dos con /uu/)' },
+            { nl: 'de schuur → de schuren', es: 'el cobertizo → los cobertizos' },
+            { nl: 'duur → een dure tas', es: 'caro → un bolso caro' },
+            { nl: 'studeren · ik studeer', es: 'estudiar · yo estudio' },
+            { nl: 'de buurt → de buurten', es: 'el barrio → los barrios (se queda uu)' },
+          ],
+        },
+        {
+          heading: '👂 ¿/u/ o /uu/?',
+          items: [
+            { nl: 'dun · stuk · de mug, de muggen', es: '/u/ corta: delgado · roto · el mosquito' },
+            { nl: 'sturen · duur · het uur', es: '/uu/ larga: enviar · caro · la hora' },
+          ],
+        },
+      ],
+      tip: 'Practica así: di **kip** y redondea la boca sin mover la lengua: ese es el sonido de **bus**. Di **zien** y redondea todavía más: ese es el de **muur**.',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'm5l6v-bus', dutch: 'de bus', spanish: 'el autobús', article: 'de', emoji: '🚌', color: '#1D0084', exampleNl: 'De bus komt elk uur.', exampleEs: 'El autobús pasa cada hora.', category: 'u', difficulty: 'A1' },
+        { id: 'm5l6v-brug', dutch: 'de brug', spanish: 'el puente', article: 'de', emoji: '🌉', color: '#025dc7', exampleNl: 'De bus stopt bij de brug.', exampleEs: 'El autobús para en el puente.', category: 'u', difficulty: 'A1' },
+        { id: 'm5l6v-hut', dutch: 'de hut', spanish: 'la cabaña', article: 'de', emoji: '🛖', color: '#4da3ff', exampleNl: 'We huren een hut in de natuur.', exampleEs: 'Alquilamos una cabaña en plena naturaleza.', category: 'u', difficulty: 'A1' },
+        { id: 'm5l6v-mug', dutch: 'de mug', spanish: 'el mosquito', article: 'de', emoji: '🦟', color: '#1D0084', exampleNl: 'In de zomer zijn er veel muggen.', exampleEs: 'En verano hay muchos mosquitos.', category: 'u', difficulty: 'A1' },
+        { id: 'm5l6v-dun', dutch: 'dun', spanish: 'delgado, fino', article: null, emoji: '🪡', color: '#025dc7', exampleNl: 'Dit boek is heel dun.', exampleEs: 'Este libro es muy fino.', category: 'u', difficulty: 'A1' },
+        { id: 'm5l6v-stuk', dutch: 'stuk', spanish: 'roto', article: null, emoji: '💔', color: '#4da3ff', exampleNl: 'Mijn fiets is stuk.', exampleEs: 'Mi bici está rota.', category: 'u', difficulty: 'A1' },
+        { id: 'm5l6v-zus', dutch: 'de zus', spanish: 'la hermana', article: 'de', emoji: '👧', color: '#1D0084', exampleNl: 'Mijn zus speelt padel.', exampleEs: 'Mi hermana juega al pádel.', category: 'u', difficulty: 'A1' },
+        { id: 'm5l6v-buurt', dutch: 'de buurt', spanish: 'el barrio', article: 'de', emoji: '🏘️', color: '#025dc7', exampleNl: 'Ik woon in een rustige buurt.', exampleEs: 'Vivo en un barrio tranquilo.', category: 'uu', difficulty: 'A1' },
+        { id: 'm5l6v-muur', dutch: 'de muur', spanish: 'la pared, el muro', article: 'de', emoji: '🧱', color: '#4da3ff', exampleNl: 'Er hangt een schilderij aan de muur.', exampleEs: 'Hay un cuadro colgado en la pared.', category: 'uu', difficulty: 'A1' },
+        { id: 'm5l6v-schuur', dutch: 'de schuur', spanish: 'el cobertizo', article: 'de', emoji: '🧰', color: '#1D0084', exampleNl: 'De fietsen staan in de schuur.', exampleEs: 'Las bicis están en el cobertizo.', category: 'uu', difficulty: 'A1' },
+        { id: 'm5l6v-natuur', dutch: 'de natuur', spanish: 'la naturaleza', article: 'de', emoji: '🌿', color: '#025dc7', exampleNl: 'In het weekend wandel ik graag in de natuur.', exampleEs: 'El fin de semana me gusta pasear por la naturaleza.', category: 'uu', difficulty: 'A1' },
+        { id: 'm5l6v-cultuur', dutch: 'de cultuur', spanish: 'la cultura', article: 'de', emoji: '🎭', color: '#4da3ff', exampleNl: 'Amsterdam heeft veel cultuur.', exampleEs: 'Ámsterdam tiene mucha cultura.', category: 'uu', difficulty: 'A1' },
+        { id: 'm5l6v-duur', dutch: 'duur', spanish: 'caro', article: null, emoji: '💸', color: '#1D0084', exampleNl: 'Dat is een dure tas.', exampleEs: 'Ese es un bolso caro.', category: 'uu', difficulty: 'A1' },
+        { id: 'm5l6v-uur', dutch: 'het uur', spanish: 'la hora', article: 'het', emoji: '⏰', color: '#025dc7', exampleNl: 'Ik sport een uur per dag.', exampleEs: 'Hago deporte una hora al día.', category: 'uu', difficulty: 'A1' },
+        { id: 'm5l6v-huur', dutch: 'de huur', spanish: 'el alquiler', article: 'de', emoji: '🔑', color: '#4da3ff', exampleNl: 'De huur is te duur.', exampleEs: 'El alquiler es demasiado caro.', category: 'uu', difficulty: 'A1' },
+        { id: 'm5l6v-studeren', dutch: 'studeren', spanish: 'estudiar', article: null, emoji: '🎓', color: '#1D0084', exampleNl: 'Ik studeer twee uur per dag.', exampleEs: 'Estudio dos horas al día.', category: 'uu', difficulty: 'A1' },
+        { id: 'm5l6v-sturen', dutch: 'sturen', spanish: 'enviar, mandar', article: null, emoji: '📨', color: '#025dc7', exampleNl: 'Ik stuur je een bericht.', exampleEs: 'Te mando un mensaje.', category: 'uu', difficulty: 'A1' },
+        { id: 'm5l6v-zuur', dutch: 'zuur', spanish: 'ácido, agrio', article: null, emoji: '🍋', color: '#4da3ff', exampleNl: 'Deze citroen is zuur.', exampleEs: 'Este limón es ácido.', category: 'uu', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'm5l6f-1', dutch: 'De bus stopt bij de brug.', spanish: 'El autobús para en el puente.' },
+        { id: 'm5l6f-2', dutch: 'De bus komt elk uur.', spanish: 'El autobús pasa cada hora.' },
+        { id: 'm5l6f-3', dutch: 'Ik woon in een rustige buurt.', spanish: 'Vivo en un barrio tranquilo.' },
+        { id: 'm5l6f-4', dutch: 'In het weekend wandel ik graag in de natuur.', spanish: 'El fin de semana me gusta pasear por la naturaleza.' },
+        { id: 'm5l6f-5', dutch: 'Er hangt een schilderij aan de muur.', spanish: 'Hay un cuadro colgado en la pared.' },
+        { id: 'm5l6f-6', dutch: 'De fietsen staan in de schuur.', spanish: 'Las bicis están en el cobertizo.' },
+        { id: 'm5l6f-7', dutch: 'Mijn fiets is stuk.', spanish: 'Mi bici está rota.' },
+        { id: 'm5l6f-8', dutch: 'De huur is te duur.', spanish: 'El alquiler es demasiado caro.' },
+        { id: 'm5l6f-9', dutch: 'Ik studeer twee uur per dag.', spanish: 'Estudio dos horas al día.' },
+        { id: 'm5l6f-10', dutch: 'In augustus zijn er veel muggen.', spanish: 'En agosto hay muchos mosquitos.' },
+        { id: 'm5l6f-11', dutch: 'Ik stuur je een bericht.', spanish: 'Te mando un mensaje.' },
+        { id: 'm5l6f-12', dutch: 'Mijn zus doet graag puzzels.', spanish: 'A mi hermana le gusta hacer puzles.' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Een weekend in de natuur',
+      textNl: `Een hut in de natuur
+
+Op de Veluwe kun je een houten hut huren, midden in de natuur. Een hut is voor twee tot vier personen.
+
+De prijs
+De huur is vijfenzestig euro per nacht. In juli en augustus betaal je vijfentachtig euro per nacht.
+
+Aankomen en vertrekken
+Je kunt vanaf drie uur 's middags in je hut. Op de laatste dag moet de hut om elf uur 's ochtends leeg zijn.
+
+Met de bus
+De bushalte is bij de brug, tien minuten lopen van het park. De bus naar het station komt elk uur.
+
+In de buurt
+Achter de hutten staat een schuur met fietsen. Een fiets huren kost tien euro per dag. In de buurt is ook een oude stenen muur van een kasteel.
+
+Let op
+In de zomer zijn er veel muggen bij het water. Neem dus muggenspray mee.`,
+      textEs: `Una cabaña en plena naturaleza
+
+En la Veluwe puedes alquilar una cabaña de madera en plena naturaleza. Cada cabaña es para entre dos y cuatro personas.
+
+El precio
+El alquiler cuesta sesenta y cinco euros por noche. En julio y agosto pagas ochenta y cinco euros por noche.
+
+Llegada y salida
+Puedes entrar en la cabaña desde las tres de la tarde. El último día la cabaña tiene que estar vacía a las once de la mañana.
+
+En autobús
+La parada del autobús está en el puente, a diez minutos andando del parque. El autobús a la estación pasa cada hora.
+
+Por la zona
+Detrás de las cabañas hay un cobertizo con bicis. Alquilar una bici cuesta diez euros al día. Por la zona también hay un viejo muro de piedra de un castillo.
+
+Cuidado
+En verano hay muchos mosquitos junto al agua. Así que llévate un espray contra mosquitos.`,
+      exercises: [
+        { id: 'm5l6lz-1', type: 'multiple_choice', prompt: '¿Cuánto cuesta una noche en octubre?', options: ['65 euros', '85 euros', '56 euros', '10 euros'], correctAnswer: '65 euros', explanation: '"De huur is vijfenzestig euro per nacht." Los 85 euros son solo en julio y agosto.' },
+        { id: 'm5l6lz-2', type: 'multiple_choice', prompt: '¿Cuánto cuesta una noche en agosto?', options: ['85 euros', '65 euros', '58 euros', '75 euros'], correctAnswer: '85 euros', explanation: '"In juli en augustus betaal je vijfentachtig euro".' },
+        { id: 'm5l6lz-3', type: 'multiple_choice', prompt: '¿Desde qué hora puedes entrar en la cabaña?', options: ['Desde las tres de la tarde', 'Desde las once', 'Desde las diez', 'Desde las doce'], correctAnswer: 'Desde las tres de la tarde', explanation: '"vanaf drie uur \'s middags".' },
+        { id: 'm5l6lz-4', type: 'multiple_choice', prompt: '¿Dónde está la parada del autobús?', options: ['En el puente', 'Delante de la cabaña', 'En la estación', 'Junto al cobertizo'], correctAnswer: 'En el puente', explanation: '"De bushalte is bij de brug".' },
+        { id: 'm5l6lz-5', type: 'multiple_choice', prompt: '¿Cada cuánto pasa el autobús?', options: ['Cada hora', 'Cada diez minutos', 'Dos veces al día', 'Cada media hora'], correctAnswer: 'Cada hora', explanation: '"De bus naar het station komt elk uur." Los diez minutos son lo que se tarda andando.' },
+        { id: 'm5l6lz-6', type: 'multiple_choice', prompt: '¿Dónde están las bicis de alquiler?', options: ['En un cobertizo detrás de las cabañas', 'En la estación', 'En el castillo', 'En el puente'], correctAnswer: 'En un cobertizo detrás de las cabañas', explanation: '"Achter de hutten staat een schuur met fietsen."' },
+        { id: 'm5l6lz-7', type: 'true_false', prompt: 'En verano no hay mosquitos junto al agua.', correctAnswer: 'falso', explanation: '"In de zomer zijn er veel muggen bij het water."' },
+        { id: 'm5l6lz-8', type: 'fill_blank', prompt: 'In de zomer zijn er veel ___ bij het water. (de mug)', correctAnswer: 'muggen', hint: 'plural; la u es corta', explanation: 'mug → muggen: vocal corta, se dobla la consonante (como bal → ballen).' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'm5d6',
+        title: 'Gesprek – Een hut huren',
+        context: 'David llama por teléfono a un parque de vacaciones porque quiere alquilar una cabaña para un fin de semana con Anna.',
+        lines: [
+          { id: 'm5d6-1', speaker: 'Medewerker', dutch: 'Vakantiepark De Veluwe, goedemiddag.', spanish: 'Parque de vacaciones De Veluwe, buenas tardes.' },
+          { id: 'm5d6-2', speaker: 'David', dutch: 'Goedemiddag. Ik wil graag een hut huren in augustus.', spanish: 'Buenas tardes. Quería alquilar una cabaña en agosto.' },
+          { id: 'm5d6-3', speaker: 'Medewerker', dutch: 'Dat kan. Voor hoeveel personen?', spanish: 'Muy bien. ¿Para cuántas personas?' },
+          { id: 'm5d6-4', speaker: 'David', dutch: 'Voor twee personen, van vrijdag tot zondag.', spanish: 'Para dos personas, de viernes a domingo.' },
+          { id: 'm5d6-5', speaker: 'Medewerker', dutch: 'In augustus kost een hut vijfentachtig euro per nacht.', spanish: 'En agosto una cabaña cuesta ochenta y cinco euros la noche.' },
+          { id: 'm5d6-6', speaker: 'David', dutch: 'Dat is wel duur. Is het in september goedkoper?', spanish: 'Eso es bastante caro. ¿En septiembre es más barato?' },
+          { id: 'm5d6-7', speaker: 'Medewerker', dutch: 'Ja, dan betaalt u vijfenzestig euro. En het is rustiger in de natuur.', spanish: 'Sí, entonces paga sesenta y cinco euros. Y hay más tranquilidad en la naturaleza.' },
+          { id: 'm5d6-8', speaker: 'David', dutch: 'Dan kies ik september. Kunnen we met de bus komen?', spanish: 'Entonces elijo septiembre. ¿Podemos ir en autobús?' },
+          { id: 'm5d6-9', speaker: 'Medewerker', dutch: 'Ja, de bus stopt bij de brug, tien minuten lopen van het park.', spanish: 'Sí, el autobús para en el puente, a diez minutos andando del parque.' },
+          { id: 'm5d6-10', speaker: 'David', dutch: 'En hoe laat kunnen we in de hut?', spanish: '¿Y a qué hora podemos entrar en la cabaña?' },
+          { id: 'm5d6-11', speaker: 'Medewerker', dutch: 'Vanaf drie uur. U kunt ook fietsen huren in de schuur.', spanish: 'Desde las tres. También puede alquilar bicis en el cobertizo.' },
+          { id: 'm5d6-12', speaker: 'David', dutch: 'Perfect, dan huur ik twee fietsen. Dank u wel!', spanish: 'Perfecto, entonces alquilo dos bicis. ¡Muchas gracias!' },
+        ],
+      },
+      exercises: [
+        { id: 'm5d6q-1', type: 'multiple_choice', prompt: '¿Qué quiere hacer David?', options: ['Alquilar una cabaña', 'Comprar una bici', 'Reservar un autobús', 'Visitar un museo'], correctAnswer: 'Alquilar una cabaña', explanation: '"Ik wil graag een hut huren".' },
+        { id: 'm5d6q-2', type: 'multiple_choice', prompt: '¿Para cuántas personas?', options: ['Dos', 'Cuatro', 'Tres', 'Una'], correctAnswer: 'Dos', explanation: '"Voor twee personen".' },
+        { id: 'm5d6q-3', type: 'multiple_choice', prompt: '¿Cuánto cuesta una noche en agosto?', options: ['85 euros', '65 euros', '58 euros', '95 euros'], correctAnswer: '85 euros', explanation: '"vijfentachtig euro per nacht".' },
+        { id: 'm5d6q-4', type: 'multiple_choice', prompt: '¿Por qué elige David septiembre?', options: ['Es más barato y más tranquilo', 'Hace mejor tiempo', 'Anna tiene vacaciones', 'En agosto está cerrado'], correctAnswer: 'Es más barato y más tranquilo', explanation: '"dan betaalt u vijfenzestig euro. En het is rustiger".' },
+        { id: 'm5d6q-5', type: 'multiple_choice', prompt: '¿Dónde para el autobús?', options: ['En el puente', 'En la puerta del parque', 'En el cobertizo', 'En la estación'], correctAnswer: 'En el puente', explanation: '"de bus stopt bij de brug".' },
+        { id: 'm5d6q-6', type: 'multiple_choice', prompt: '¿A qué hora pueden entrar en la cabaña?', options: ['A las tres', 'A las diez', 'A las dos', 'A las once'], correctAnswer: 'A las tres', explanation: '"Vanaf drie uur."' },
+        { id: 'm5d6q-7', type: 'true_false', prompt: 'David va a alquilar también dos bicis.', correctAnswer: 'verdadero', explanation: '"dan huur ik twee fietsen".' },
+        { id: 'm5d6q-8', type: 'fill_blank', prompt: 'Dat is wel ___. (caro)', correctAnswer: 'duur', hint: 'con /uu/ larga', explanation: 'Duur = caro. Delante de un sustantivo: een dure hut, con una sola u.' },
+      ],
+    },
+    {
+      // Spreken: de oído al dibujo, siempre mezclando /u/ y /uu/ en la misma
+      // ronda (brug y muur juntos), que es justo la diferencia que hay que oír.
+      type: 'spreken',
+      title: 'Hoor je /u/ of /uu/?',
+      intro: 'Escucha la palabra y toca el dibujo. En cada ronda hay palabras con u y con uu: fíjate en el sonido.',
+      exercises: [
+        { id: 'm5l6sp-1', type: 'listen_choose_image', prompt: 'de muur (la pared)', promptNl: 'de muur', options: ['de muur', 'de brug', 'de bus', 'de mug'], optionImages: ['🧱', '🌉', '🚌', '🦟'], correctAnswer: 'de muur' },
+        { id: 'm5l6sp-2', type: 'listen_choose_image', prompt: 'de brug (el puente)', promptNl: 'de brug', options: ['de brug', 'de muur', 'de hut', 'het uur'], optionImages: ['🌉', '🧱', '🛖', '⏰'], correctAnswer: 'de brug' },
+        { id: 'm5l6sp-3', type: 'listen_choose_image', prompt: 'de mug (el mosquito)', promptNl: 'de mug', options: ['de mug', 'de muur', 'de bus', 'de puzzel'], optionImages: ['🦟', '🧱', '🚌', '🧩'], correctAnswer: 'de mug' },
+        { id: 'm5l6sp-4', type: 'listen_choose_image', prompt: 'het uur (la hora)', promptNl: 'het uur', options: ['het uur', 'de hut', 'de bus', 'de natuur'], optionImages: ['⏰', '🛖', '🚌', '🌿'], correctAnswer: 'het uur' },
+        { id: 'm5l6sp-5', type: 'listen_choose_image', prompt: 'de hut (la cabaña)', promptNl: 'de hut', options: ['de hut', 'de huur', 'het uur', 'de mug'], optionImages: ['🛖', '🔑', '⏰', '🦟'], correctAnswer: 'de hut' },
+        { id: 'm5l6sp-6', type: 'listen_choose_image', prompt: 'de natuur (la naturaleza)', promptNl: 'de natuur', options: ['de natuur', 'de cultuur', 'de puzzel', 'de bus'], optionImages: ['🌿', '🎭', '🧩', '🚌'], correctAnswer: 'de natuur' },
+        { id: 'm5l6sp-7', type: 'listen_choose_image', prompt: 'de bus (el autobús)', promptNl: 'de bus', options: ['de bus', 'de buurt', 'de brug', 'de muur'], optionImages: ['🚌', '🏘️', '🌉', '🧱'], correctAnswer: 'de bus' },
+        { id: 'm5l6sp-8', type: 'listen_choose_image', prompt: 'duur (caro)', promptNl: 'duur', options: ['duur', 'dun', 'zuur', 'stuk'], optionImages: ['💸', '🪡', '🍋', '💔'], correctAnswer: 'duur' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'm5l6e-1', type: 'listen_and_choose', prompt: 'Escucha: ¿/u/ como en brug o /uu/ como en muur? "studeren"', options: ['/uu/ como en muur', '/u/ como en brug'], correctAnswer: '/uu/ como en muur', explanation: 'Stu-de-ren: la sílaba termina en u, así que suena larga aunque se escriba una sola.' },
+        { id: 'm5l6e-2', type: 'listen_and_choose', prompt: 'Escucha: ¿/u/ como en brug o /uu/ como en muur? "sturen"', options: ['/uu/ como en muur', '/u/ como en brug'], correctAnswer: '/uu/ como en muur', explanation: 'Stu-ren, y con ik: ik stuur.' },
+        { id: 'm5l6e-3', type: 'listen_and_choose', prompt: 'Escucha: ¿/u/ como en brug o /uu/ como en muur? "dun"', options: ['/u/ como en brug', '/uu/ como en muur'], correctAnswer: '/u/ como en brug', explanation: 'Una u con una consonante detrás en la misma sílaba: corta.' },
+        { id: 'm5l6e-4', type: 'listen_and_choose', prompt: 'Escucha: ¿/u/ como en brug o /uu/ como en muur? "stuk"', options: ['/u/ como en brug', '/uu/ como en muur'], correctAnswer: '/u/ como en brug' },
+        { id: 'm5l6e-5', type: 'listen_and_choose', prompt: 'Escucha: ¿/u/ como en brug o /uu/ como en muur? "muren"', options: ['/uu/ como en muur', '/u/ como en brug'], correctAnswer: '/uu/ como en muur', explanation: 'Mu-ren: una sola u, pero suena igual que en muur.' },
+        { id: 'm5l6e-6', type: 'listen_and_choose', prompt: 'Escucha: ¿/u/ como en brug o /uu/ como en muur? "muggen"', options: ['/u/ como en brug', '/uu/ como en muur'], correctAnswer: '/u/ como en brug', explanation: 'Mug-gen: la consonante doble mantiene la u corta.' },
+        { id: 'm5l6e-7', type: 'listen_and_choose', prompt: 'Escucha: ¿/u/ como en brug o /uu/ como en muur? "een dure tas"', options: ['/uu/ como en muur', '/u/ como en brug'], correctAnswer: '/uu/ como en muur', explanation: 'Du-re: la sílaba termina en u → larga. Viene de duur.' },
+        { id: 'm5l6e-8', type: 'listen_and_choose', prompt: 'Escucha: ¿/u/ como en brug o /uu/ como en muur? "de buurt"', options: ['/uu/ como en muur', '/u/ como en brug'], correctAnswer: '/uu/ como en muur' },
+        { id: 'm5l6e-9', type: 'listen_and_choose', prompt: 'Escucha y elige la palabra que oyes: "buur"', options: ['buur', 'boer', 'bus'], correctAnswer: 'buur', explanation: 'Buur (vecino) con /uu/; boer (granjero) con oe, que es la u española.' },
+        { id: 'm5l6e-10', type: 'listen_and_choose', prompt: 'Escucha y elige la palabra que oyes: "boer"', options: ['boer', 'buur', 'bus'], correctAnswer: 'boer', explanation: 'Oe suena como la u española: boer = granjero.' },
+        { id: 'm5l6e-11', type: 'listen_and_choose', prompt: 'Escucha y elige la palabra que oyes: "hut"', options: ['hut', 'huur', 'hoed'], correctAnswer: 'hut', explanation: 'Hut (cabaña) con /u/ corta; huur (alquiler) con /uu/; hoed (sombrero) con oe.' },
+        { id: 'm5l6e-12', type: 'listen_translate', prompt: 'Escucha y traduce: "De bus stopt bij de brug"', options: ['El', 'autobús', 'para', 'en', 'el', 'puente', 'tren', 'pared'], correctAnswer: 'El autobús para en el puente' },
+        { id: 'm5l6e-13', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik woon in een rustige buurt"', options: ['Vivo', 'en', 'un', 'barrio', 'tranquilo', 'ruidoso', 'pueblo'], correctAnswer: 'Vivo en un barrio tranquilo' },
+        { id: 'm5l6e-14', type: 'listen_translate', prompt: 'Escucha y traduce: "De huur is te duur"', options: ['El', 'alquiler', 'es', 'demasiado', 'caro', 'barato', 'precio'], correctAnswer: 'El alquiler es demasiado caro' },
+        { id: 'm5l6e-15', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik studeer twee uur per dag"', options: ['Estudio', 'dos', 'horas', 'al', 'día', 'tres', 'semana'], correctAnswer: 'Estudio dos horas al día' },
+        { id: 'm5l6e-16', type: 'multiple_choice', prompt: 'La u española (la de "unión") suena como…', options: ['la oe neerlandesa', 'la u neerlandesa', 'la uu neerlandesa', 'la eu neerlandesa'], correctAnswer: 'la oe neerlandesa', explanation: 'Por eso "gurú" en neerlandés se escribe goeroe.' },
+        { id: 'm5l6e-17', type: 'multiple_choice', prompt: '¿Desde qué sonido sale la /uu/ larga de muur?', options: ['Desde la ie de tien, redondeando más la boca', 'Desde la a de man', 'Desde la oe de boek', 'Desde la e de bed'], correctAnswer: 'Desde la ie de tien, redondeando más la boca', explanation: 'La /u/ corta sale de la i de kip; la /uu/ larga, de la ie de tien.' },
+        { id: 'm5l6e-18', type: 'fill_blank', prompt: 'de muur → de ___', correctAnswer: 'muren', hint: 'plural; la sílaba termina en u', explanation: 'Mu-ren: se escribe una u, pero suena /uu/ como en muur.' },
+        { id: 'm5l6e-19', type: 'fill_blank', prompt: 'de schuur → de ___', correctAnswer: 'schuren', hint: 'como muur → muren' },
+        { id: 'm5l6e-20', type: 'fill_blank', prompt: 'de brug → de ___', correctAnswer: 'bruggen', hint: 'vocal corta: ¿qué le pasa a la consonante?', explanation: 'Vocal corta → se dobla la consonante: brug → bruggen.' },
+        { id: 'm5l6e-21', type: 'fill_blank', prompt: 'de buurt → de ___', correctAnswer: 'buurten', hint: 'detrás de uu van dos consonantes', explanation: 'Con dos consonantes detrás, la sílaba no termina en u: se queda uu. Buur-ten.' },
+        { id: 'm5l6e-22', type: 'odd_one_out', prompt: '¿Cuál suena con /u/ corta? (las otras con /uu/)', options: ['dun', 'muur', 'natuur', 'studeren'], correctAnswer: 'dun', explanation: 'Dun es corta. Muur y natuur llevan uu; studeren, una u al final de sílaba.' },
+        { id: 'm5l6e-23', type: 'odd_one_out', prompt: '¿Cuál suena con /uu/ larga? (las otras con /u/)', options: ['dure', 'bus', 'stuk', 'mug'], correctAnswer: 'dure', explanation: 'Du-re: la sílaba termina en u → larga.' },
+        { id: 'm5l6e-24', type: 'match_pairs', prompt: 'Une cada palabra con su traducción', correctAnswer: '', pairs: [
+          { left: 'de bus', right: 'el autobús' },
+          { left: 'de brug', right: 'el puente' },
+          { left: 'de muur', right: 'la pared' },
+          { left: 'de buurt', right: 'el barrio' },
+          { left: 'de natuur', right: 'la naturaleza' },
+        ] },
+        { id: 'm5l6e-25', type: 'true_false', prompt: '"Gurú" en neerlandés se escribe "guru".', correctAnswer: 'falso', explanation: 'Se escribe goeroe: la u española es la oe neerlandesa.' },
+        { id: 'm5l6e-26', type: 'true_false', prompt: '"Muren" lleva una sola u, pero suena igual que "muur".', correctAnswer: 'verdadero', explanation: 'Mu-ren: la sílaba termina en u, y así ya suena larga.' },
+        { id: 'm5l6e-27', type: 'order_sentence', prompt: 'Ordena: "El autobús pasa cada hora."', options: ['De', 'bus', 'komt', 'elk', 'uur'], correctAnswer: 'De bus komt elk uur' },
+        { id: 'm5l6e-28', type: 'order_sentence', prompt: 'Ordena: "Mi bici está rota."', options: ['Mijn', 'fiets', 'is', 'stuk'], correctAnswer: 'Mijn fiets is stuk' },
+        { id: 'm5l6e-29', type: 'write_answer', prompt: 'Escribe en neerlandés: "la pared"', correctAnswer: 'de muur', alsoAccept: ['muur'], hint: 'con uu' },
+        { id: 'm5l6e-30', type: 'emoji_choice', prompt: '¿Qué emoji representa "de mug"?', options: ['🦟', '🧱', '🌉', '🚌'], correctAnswer: '🦟' },
+        { id: 'm5l6e-31', type: 'emoji_choice', prompt: '¿Qué emoji representa "de brug"?', options: ['🌉', '🧱', '🛖', '🏘️'], correctAnswer: '🌉' },
+        { id: 'm5l6e-32', type: 'letter_dash', prompt: 'Completa: "la naturaleza"', correctAnswer: 'natuur', hint: 'de …' },
+        { id: 'm5l6e-33', type: 'letter_dash', prompt: 'Completa: "el barrio"', correctAnswer: 'buurt', hint: 'de …' },
+        { id: 'm5l6e-34', type: 'word_scramble', prompt: '¿Cómo se dice "el cobertizo"?', correctAnswer: 'schuur', hint: 'ahí se guardan las bicis y las herramientas' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+/* ─────────────────────────────────────────────────────────────────────────────
    EXPORT
 ───────────────────────────────────────────────────────────────────────────── */
 
@@ -7106,4 +8761,6 @@ export const LESSONS: Lesson[] = [
   // Module 4
   m4_les1, m4_les2, m4_les3, m4_les4, m4_les5, m4_les6,
   m4_extra1,
+  // Module 5
+  m5_les1, m5_les2, m5_les3, m5_les4, m5_les5, m5_les6,
 ];
