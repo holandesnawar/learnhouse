@@ -84,9 +84,46 @@ async def _config(org_id: int, db: AsyncSession) -> tuple[Any, dict]:
     return fila, (cfg if isinstance(cfg, dict) else {})
 
 
+# Mientras nadie haya guardado la lista (04/12/2026): entra sola la cuenta de
+# pruebas del dueño, «Rida Nawar» (pedido: «ponle todo lo nuevo a Rida Nawar,
+# que es mi cuenta de pruebas»). En cuanto se guarda la lista en Novedades →
+# «Quién ve lo nuevo ahora», manda lo guardado.
+NOMBRES_POR_DEFECTO = ("rida nawar",)
+
+
+def _sin_acentos(t: str) -> str:
+    import unicodedata
+
+    return "".join(c for c in unicodedata.normalize("NFD", t or "") if unicodedata.category(c) != "Mn").lower().strip()
+
+
+async def _por_defecto(org_id: int, db: AsyncSession) -> list[int]:
+    from src.db.users import User
+    from src.db.user_organizations import UserOrganization
+
+    try:
+        filas = (
+            await db.execute(
+                select(User.id, User.first_name, User.last_name)
+                .join(UserOrganization, UserOrganization.user_id == User.id)
+                .where(UserOrganization.org_id == org_id)
+            )
+        ).all()
+    except Exception:
+        return []
+    ids: list[int] = []
+    for uid, nombre, apellido in filas:
+        if _sin_acentos(" ".join(x for x in (nombre, apellido) if x)) in NOMBRES_POR_DEFECTO:
+            ids.append(int(uid))
+    return ids
+
+
 async def ajuste(org_id: int, db: AsyncSession) -> dict:
     _, cfg = await _config(org_id, db)
-    return leer_ajuste(cfg)
+    leido = leer_ajuste(cfg)
+    if not isinstance(cfg.get(CLAVE), dict):
+        leido["pruebas"] = await _por_defecto(org_id, db)
+    return leido
 
 
 async def guardar_ajuste(org_id: int, pruebas: Iterable[Any], db: AsyncSession) -> dict:

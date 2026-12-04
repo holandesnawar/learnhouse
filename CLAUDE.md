@@ -9799,6 +9799,40 @@ leerla), rutas `/api/v1/novedades/…`, tablas nuevas `novedad`,
   publicación (`Objects/Communities/BotonGuardar.tsx`) y en cada novedad.
 - **Sin hacer, a decidir**: la barra lateral (Formación con dentro las clases
   en directo y un nombre para las lecciones grabadas: el usuario pidió
-  pensarlo antes), rediseñar las páginas de las clases en directo (las que
-  menos le gustan; la que más, la clasificación), el perfil de OTRAS personas
-  (al tocar un nombre en la comunidad), guardar comentarios y lecciones.
+  pensarlo antes), el perfil de OTRAS personas (al tocar un nombre en la
+  comunidad), guardar comentarios y lecciones.
+
+### Segunda vuelta (04/12/2026, misma tarde)
+- **Rida Nawar ve lo nuevo sola**: mientras nadie haya guardado la lista
+  `estilo_nuevo`, entran las cuentas de la escuela llamadas «Rida Nawar»
+  (`_por_defecto` en `novedades.py`, sin acentos ni mayúsculas). Guardada la
+  lista en Novedades → «Quién ve lo nuevo ahora», manda lo guardado.
+- **Barra de arriba** (`Objects/Menus/Desplegable.tsx`): solo UN panel abierto
+  a la vez (pasar de Mensajes a la campana cierra uno y abre el otro en el
+  mismo instante); al salir del icono y del panel se cierra a los 90 ms, con
+  un puente invisible sobre el hueco de 8 px. La campana usa ya el mismo
+  desplegable. Cabecera y pestañas con `shrink-0` (en el móvil se aplastaban).
+  Mensajes con el icono de **burbuja** (`MessageCircle`), para todos.
+- **Al pasar el ratón, sin fondo: el texto se oscurece (o el icono se pone más
+  blanco)** (usuario: "nada de fondo detrás del icono… queda antiguo"):
+  iconos de arriba (`iconoArriba`), filas de los desplegables, menú del
+  perfil y, en toda la escuela, `DropdownMenuItem` de `components/ui/
+  dropdown-menu.tsx` (antes `focus:bg-accent`).
+- **Inicio: un solo scroll**. La columna derecha ya no tiene scroll propio:
+  `Objects/Columna/ColumnaPegajosa.tsx` (pegada arriba si cabe; si es más
+  alta, baja con la página y se queda pegada al verse su final). Para todos.
+- **Clasificación arriba, «Mis puntos» en la barra lateral**: `/clasificacion`
+  (`ClasificacionPage` → `ClasificacionCompleta` en `Logros.tsx`: podio del
+  mes con sus pestañas y lista hasta el 25.º, `TOP_MES = 25` en
+  `puntos.py`; al lado tu nivel y el sorteo; debajo el salón de la fama).
+  `/logros` se llama «Mis puntos» para quien ve lo nuevo: tu nivel, cómo
+  sumar, lo sumado, insignias, «Tu puesto en diciembre» y el sorteo. A los
+  demás, `/logros` sigue como estaba.
+- **La página de la clase en directo, nueva** (`Pages/Courses/
+  ClaseEnDirecto.tsx`, solo quien ve lo nuevo): qué es la clase y su nombre;
+  una tarjeta con la portada (vídeo o foto, `VideoPortada sinMarco`) a la
+  izquierda y la próxima clase con «Entrar» a la derecha
+  (`WeeklyClassBanner enTarjeta`); los ajustes de la sala plegados (solo el
+  equipo); y pestañas **Esta semana · Clases anteriores · Preguntas**
+  (`SemanasClase vista="semana|anteriores"`). «Clases anteriores» de la
+  tarjeta abre su pestaña (evento `nawar:clases-anteriores`).

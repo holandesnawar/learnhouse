@@ -6,6 +6,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { diaLargo, misPuntos, rankingPuntos, type MisPuntos, type Ranking } from '@services/puntos/puntos'
 import { ArrowRight, Sparkles, Ticket } from 'lucide-react'
+import { useLoNuevo } from '@services/novedades/novedades'
 
 /**
  * Los puntos del alumno (29/11/2026, en pruebas: solo lo ven los
@@ -65,6 +66,7 @@ function BarraNivel({ p }: { p: Extract<MisPuntos, { ve: true }> }) {
 
 /** La tarjeta del Inicio (29/11/2026, segunda vuelta: «más alegre»). */
 export function TarjetaPuntos({ orgslug }: { orgslug?: string }) {
+  const loNuevo = useLoNuevo()
   const p = usePuntos()
   const { r } = useRanking()
   if (!p) return null
@@ -124,7 +126,7 @@ export function TarjetaPuntos({ orgslug }: { orgslug?: string }) {
           </span>
         </span>
         <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-white group-hover:underline">
-          Ver mis logros <ArrowRight size={14} />
+          {loNuevo ? 'Ver mis puntos' : 'Ver mis logros'} <ArrowRight size={14} />
         </span>
       </span>
     </a>

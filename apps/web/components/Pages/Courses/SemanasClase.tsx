@@ -492,6 +492,7 @@ export default function SemanasClase({
   orgslug,
   curso,
   conGrabadas = true,
+  vista = 'todo',
 }: {
   courseUuid: string
   courseuuid: string
@@ -499,6 +500,12 @@ export default function SemanasClase({
   curso: any
   /** Si la clase enseña sus grabaciones de antes (Spreekclub y Masterclass, no). */
   conGrabadas?: boolean
+  /**
+   * La página nueva por pestañas (04/12/2026, lo nuevo): «semana» = esta
+   * semana y la próxima; «anteriores» = solo «Clases anteriores». Sin decir
+   * nada, todo junto, como siempre.
+   */
+  vista?: 'todo' | 'semana' | 'anteriores'
 }) {
   const { data, isLoading } = useSemanasClase(courseUuid)
   const queryClient = useQueryClient()
@@ -794,7 +801,7 @@ export default function SemanasClase({
   return (
     <Palabra.Provider value={t}>
     <div className="w-full">
-      {equipo ? (
+      {equipo && vista !== 'anteriores' ? (
         <div className="flex flex-wrap items-center justify-between gap-3 mt-6 rounded-xl border border-dashed border-[#9cc7ff] px-4 py-3">
           <p className="text-[13px] text-[#3F4A61]">
             {sencilla
@@ -812,6 +819,7 @@ export default function SemanasClase({
         </div>
       ) : null}
 
+      {vista === 'anteriores' ? null : (<>
       {semanaActual && seVe(semanaActual) ? bloque('Esta semana', semanaActual) : null}
       {semanaProxima && seVe(semanaProxima) ? bloque(semanaActual && seVe(semanaActual) ? 'La semana que viene' : t('Próxima clase'), semanaProxima) : null}
       {/* La Masterclass y el Spreek Club esconden la sesión hasta que se da
@@ -838,8 +846,21 @@ export default function SemanasClase({
           </div>
         </section>
       ) : null}
-      {anterioresBloque}
-      {equipo ? plegables('Más adelante', masAdelante) : null}
+      {vista === 'semana' && !equipo && !(semanaActual && seVe(semanaActual)) && !(semanaProxima && seVe(semanaProxima)) && !proximaOculta ? (
+        <div className="mt-6 rounded-2xl border border-[#EAECF2] bg-white px-6 py-12 text-center">
+          <p className="text-[15px] font-semibold text-[#0B1033]">{t('Aún no hay nada esta semana')}</p>
+          <p className="mt-1 text-[13.5px] text-[#6B7280]">{t('Cuando el profe prepare la próxima clase, la verás aquí.')}</p>
+        </div>
+      ) : null}
+      </>)}
+      {vista !== 'semana' ? anterioresBloque : null}
+      {vista === 'anteriores' && !anterioresBloque ? (
+        <div className="mt-6 rounded-2xl border border-[#EAECF2] bg-white px-6 py-12 text-center">
+          <p className="text-[15px] font-semibold text-[#0B1033]">{t('Aún no hay clases anteriores')}</p>
+          <p className="mt-1 text-[13.5px] text-[#6B7280]">{t('Después de cada clase, aquí tendrás su grabación y su presentación.')}</p>
+        </div>
+      ) : null}
+      {equipo && vista !== 'anteriores' ? plegables('Más adelante', masAdelante) : null}
 
       {nueva ? (
         <NuevaSemana
