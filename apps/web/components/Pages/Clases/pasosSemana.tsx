@@ -7,7 +7,7 @@
  */
 import React, { useState } from 'react'
 import Link from 'next/link'
-import { Check, Download, X } from 'lucide-react'
+import { Check, Download, X, FileText, MonitorPlay, Radio, PencilLine, NotebookPen } from 'lucide-react'
 import { diaCorto, type ClaseSemana, type Semana } from '@services/tareas/tareas'
 import { duracionCorta } from '@/lib/nawar/recorte'
 import { claveDeSemana, rutaDeClase, rutaGrabacion } from '@/lib/nawar/verGrabacion'
@@ -35,6 +35,8 @@ export type PasoSemana = {
   detalle?: string
   href?: string
   estado: 'hecho' | 'pendiente' | 'cerrado'
+  /** Qué es, para su icono (04/12/2026: un icono de la marca en vez del círculo). */
+  tipo?: 'presentacion' | 'clase' | 'grabacion' | 'ejercicios' | 'tarea'
   /** La presentación con las notas de la clase (10/11/2026, la pizarra): un PDF que se abre con la sesión. */
   notas?: { semanaId: number }
 }
@@ -68,6 +70,7 @@ function pasosSinPalabra(semana: Semana, courseUuid: string, ruta: (p: string) =
   if (notas)
     out.push({
       key: 'notas-clase',
+      tipo: 'presentacion',
       titulo: 'Repasa la presentación de la clase',
       detalle: `La de tu clase, con lo que se escribió en ella${notas.limpia ? ' (y también sin notas)' : ''}${notas.paginas ? ` · ${notas.paginas} páginas` : ''}`,
       estado: 'pendiente',
@@ -76,7 +79,7 @@ function pasosSinPalabra(semana: Semana, courseUuid: string, ruta: (p: string) =
     })
   else
     for (const c of pres)
-      out.push({ key: c.activity_uuid, titulo: NOMBRE.presentacion, detalle: 'Antes de la clase, para llegar con el tema visto', href: ruta(`/presentacion/${semana.id}`), estado: c.hecha ? 'hecho' : 'pendiente' })
+      out.push({ key: c.activity_uuid, tipo: 'presentacion', titulo: NOMBRE.presentacion, detalle: 'Antes de la clase, para llegar con el tema visto', href: ruta(`/presentacion/${semana.id}`), estado: c.hecha ? 'hecho' : 'pendiente' })
   // Si esa semana va a la clase del otro grupo (08/11/2026), su día y su sala.
   const fechaClase = semana.cambio?.fecha || semana.fecha
   const pasada = !!fechaClase && fechaClase < hoy
@@ -87,6 +90,7 @@ function pasosSinPalabra(semana: Semana, courseUuid: string, ruta: (p: string) =
   if (fechaClase && !pasada) {
     out.push({
       key: 'clase',
+      tipo: 'clase',
       titulo: fechaClase === hoy ? 'Ven a la clase, es hoy' : 'Ven a la clase en directo',
       detalle:
         `${DIAS[dia(fechaClase).getDay()]} ${diaCorto(fechaClase).replace(/^\S+\s/, '')}` + (semana.cambio ? ' · con el otro grupo' : ''),
@@ -94,13 +98,14 @@ function pasosSinPalabra(semana: Semana, courseUuid: string, ruta: (p: string) =
       estado: 'pendiente',
     })
   }
-  for (const c of grab) out.push({ key: c.activity_uuid, titulo: NOMBRE.grabacion, detalle: 'Por si no pudiste venir o quieres repasar', href: ruta(rutaDeClase(courseUuid, c)), estado: c.hecha ? 'hecho' : 'pendiente' })
+  for (const c of grab) out.push({ key: c.activity_uuid, tipo: 'grabacion', titulo: NOMBRE.grabacion, detalle: 'Por si no pudiste venir o quieres repasar', href: ruta(rutaDeClase(courseUuid, c)), estado: c.hecha ? 'hecho' : 'pendiente' })
   // La grabación que hizo la sala, publicada en esta semana (10/11/2026). Si ya
   // hay una subida a mano, se enseña esa y no las dos.
   const sala = semana.grabacion_sala
   if (sala && !grab.length)
     out.push({
       key: 'grabacion-sala',
+      tipo: 'grabacion',
       titulo: NOMBRE.grabacion,
       detalle: `${sala.titulo || 'Por si no pudiste venir o quieres repasar'}${sala.segundos ? ` · ${duracionCorta(sala.segundos)}` : ''}`,
       estado: sala.vista ? 'hecho' : 'pendiente',
@@ -110,6 +115,7 @@ function pasosSinPalabra(semana: Semana, courseUuid: string, ruta: (p: string) =
   if (pasada && !grab.length && !sala)
     out.push({
       key: 'grabacion-pendiente',
+      tipo: 'grabacion',
       titulo: 'La grabación de la clase',
       detalle: 'Aún no está publicada: te sale aquí en cuanto lo esté',
       estado: 'cerrado',
@@ -118,17 +124,19 @@ function pasosSinPalabra(semana: Semana, courseUuid: string, ruta: (p: string) =
     const n = ejercicios.filter((c) => c.hecha).length
     out.push({
       key: 'ejercicios',
+      tipo: 'ejercicios',
       titulo: NOMBRE.ejercicios,
       detalle: `${n} de ${ejercicios.length} hechos`,
       href: actividad(ejercicios.find((c) => !c.hecha) || ejercicios[0]),
       estado: n === ejercicios.length ? 'hecho' : 'pendiente',
     })
   }
-  if (semana.ocultas) out.push({ key: 'ocultas', titulo: 'Ejercicios', detalle: 'Se abren el día de la clase', estado: 'cerrado' })
+  if (semana.ocultas) out.push({ key: 'ocultas', tipo: 'ejercicios', titulo: 'Ejercicios', detalle: 'Se abren el día de la clase', estado: 'cerrado' })
   if (semana.tiene_tarea) {
     const t = semana.tarea?.estado
     out.push({
       key: 'tarea',
+      tipo: 'tarea',
       titulo: t === 'corregida' ? 'Escucha la corrección de tu tarea' : 'Entrega la tarea',
       detalle:
         t === 'corregida'
@@ -147,18 +155,35 @@ function pasosSinPalabra(semana: Semana, courseUuid: string, ruta: (p: string) =
   return out
 }
 
-/** Una línea de la lista: un círculo (vacío, con check o gris), el texto y «Abrir». */
+const ICONO_PASO: Record<string, React.ComponentType<any>> = {
+  presentacion: FileText,
+  clase: Radio,
+  grabacion: MonitorPlay,
+  ejercicios: PencilLine,
+  tarea: NotebookPen,
+}
+
+/** Una línea de la lista: un icono (vacío, con check o gris), el texto y «Abrir». */
 export function FilaPaso({ p }: { p: PasoSemana }) {
-  // Círculo fino: verde con su marca al hacerlo, gris si falta, punteado si
-  // aún no se abre. Sin rellenos (08/11: «los checks se ven IA»).
-  const circulo =
-    p.estado === 'hecho' ? (
-      <span className="w-[22px] h-[22px] rounded-full border-2 border-[#16A34A] text-[#16A34A] flex items-center justify-center shrink-0">
-        <Check size={13} strokeWidth={3.4} />
-      </span>
-    ) : (
-      <span className={`w-[22px] h-[22px] rounded-full border-2 shrink-0 ${p.estado === 'cerrado' ? 'border-dashed border-[#C9CFDE]' : 'border-[#B8C2DA]'}`} />
-    )
+  // Un icono de la marca según lo que es (04/12/2026, usuario: "en vez de
+  // los puntos, un icono branding: un documento para la presentación, un
+  // vídeo para la grabación…"). Sin fondo detrás: azul de la escuela si falta,
+  // verde con su check pequeño si ya está hecho, gris si aún no se abre.
+  const Icono = ICONO_PASO[p.tipo || ''] || FileText
+  const circulo = (
+    <span className="relative flex h-[26px] w-[26px] shrink-0 items-center justify-center">
+      <Icono
+        size={24}
+        strokeWidth={1.7}
+        className={p.estado === 'hecho' ? 'text-[#16A34A]' : p.estado === 'cerrado' ? 'text-[#B4BBCF]' : 'text-[#0b2da0]'}
+      />
+      {p.estado === 'hecho' ? (
+        <span className="absolute -bottom-1 -right-1 flex h-[14px] w-[14px] items-center justify-center rounded-full bg-[#16A34A] text-white ring-2 ring-white">
+          <Check size={9} strokeWidth={4} />
+        </span>
+      ) : null}
+    </span>
+  )
   const dentro = (
     <>
       {circulo}

@@ -23,8 +23,6 @@ import { useTranslation } from 'react-i18next'
 import CommunityChannelsCards from '@components/Objects/Communities/CommunityChannelsCards'
 import CourseFAQ from '@components/Pages/Activity/CourseFAQ'
 import WeeklyClassBanner from '@components/Pages/Courses/WeeklyClassBanner'
-import ClaseEnDirecto from '@components/Pages/Courses/ClaseEnDirecto'
-import { useLoNuevo } from '@services/novedades/novedades'
 import SalaEnDirecto from '@components/Pages/Courses/SalaEnDirecto'
 import EtiquetaCurso from '@components/Pages/Courses/EtiquetaCurso'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
@@ -77,7 +75,6 @@ const CourseClient = (props: any) => {
   const enDirecto = esCursoEnDirecto(course?.course_uuid, org?.config?.config)
   const { isAdmin: esAdministrador, isStaff: esDelEquipo } = useAdminStatus()
   // Lo nuevo (04/12/2026, en pruebas): la clase en directo con su página nueva.
-  const loNuevo = useLoNuevo()
   // Spreekclub y Masterclass, sin clases grabadas (27/10): ni la sección ni
   // «Clases anteriores». Lo cambia el administrador en esta misma página.
   const grabadas = !enDirecto || conGrabadas(org?.config?.config, course?.course_uuid)
@@ -346,9 +343,7 @@ const CourseClient = (props: any) => {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       )}
-      {!course || !org ? null : enDirecto && loNuevo ? (
-        <ClaseEnDirecto course={course} courseuuid={courseuuid} orgslug={orgslug} grabadas={grabadas} />
-      ) : (
+      {!course || !org ? null : (
         <>
           <GeneralWrapperStyled>
             {/* Cabecera estándar de la escuela: icono azul + título en negro,
@@ -547,7 +542,7 @@ const CourseClient = (props: any) => {
                 )}
               </div>
 
-              <div className={`course_metadata_right w-full md:w-1/4 ${enDirecto ? 'md:self-start md:sticky md:top-6' : 'space-y-4'}`}>
+              <div className={`course_metadata_right w-full md:w-1/4 ${enDirecto ? 'md:self-start md:sticky md:top-20' : 'space-y-4'}`}>
                 {enDirecto ? (
                   // Session-library courses: no enrolment/progress — surface the
                   // community channel cards in the right rail, stacked one per row.

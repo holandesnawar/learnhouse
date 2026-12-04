@@ -27,6 +27,7 @@ import { getUserAvatarMediaDirectory } from '@services/media/media'
 import { splitChannelEmoji } from '@/lib/communities/channelEmoji'
 import { esCanalEsencial } from '@/lib/nawar/empiezaAqui'
 import { ajustesDirecto, CURSO_CLASE_SEMANAL_UUID } from '@/lib/nawar/cursos'
+import { yaTermino } from '@/lib/nawar/claseTermino'
 import { Vienes, pasosDeSemana, FilaPaso } from '@components/Pages/Clases/MisClasesAlumno'
 import { useSemanasClase } from '@components/Pages/Courses/SemanasClase'
 import { useCursosEnDirecto } from '@/hooks/queries/useCursosEnDirecto'
@@ -177,9 +178,23 @@ export function ProximaClase({ orgslug }: { orgslug: string }) {
   // nada que hacer («la presentación no la tienen que ver antes»): la fecha y
   // «Entrar» ya salen arriba, en «Tu próxima clase». Su semana sale aquí cuando
   // ya se ha dado (la grabación, la presentación de la sesión).
-  const clases = (data?.clases || []).filter((c) => tipoDeClase(c.curso || '') === 'semanal' || !(c.semana.fecha && c.semana.fecha >= hoy))
-  if (!data || !clases.length) return null
+  //
+  // Desde el 04/12/2026, una clase que ya ha pasado NO sale aquí como «esta
+  // semana» (usuario: "lo lógico es que cuando una clase ya haya pasado no
+  // salga más en Inicio"): solo la clase semanal que aún está por llegar, hoy
+  // incluido hasta que termina (su hora del recuadro + 2 h). Lo de después
+  // (grabación, tarea) sigue en la página de la clase y en la campana.
   const config = org?.config?.config
+  const ahora = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date())
+  const clases = (data?.clases || []).filter((c) => {
+    if (tipoDeClase(c.curso || '') !== 'semanal') return false
+    const f = c.semana.cambio?.fecha || c.semana.fecha
+    if (!f || f < hoy) return false
+    if (f > hoy) return true
+    const r: any = ajustesDirecto(config, c.course_uuid).banner || (c.course_uuid.replace(/^course_/, '') === CURSO_CLASE_SEMANAL_UUID ? config?.weekly_class_banner : null) || {}
+    return !yaTermino(String(r.schedule || ''), ahora)
+  })
+  if (!data || !clases.length) return null
   const ruta = (p: string) => getUriWithOrg(orgslug, p)
   return (
     <section className={TARJETA}>
