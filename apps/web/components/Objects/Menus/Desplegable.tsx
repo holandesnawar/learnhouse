@@ -15,6 +15,17 @@ import { createPortal } from 'react-dom'
 // el de Mensajes se cierra en el mismo instante en que se abre el otro.
 let cerrarElAbierto: (() => void) | null = null
 
+/** La barra de arriba en la que vive el icono: el primer padre fijo o pegado. */
+function barraDe(el: HTMLElement): HTMLElement | null {
+  let n: HTMLElement | null = el.parentElement
+  while (n && n !== document.body) {
+    const p = getComputedStyle(n).position
+    if (p === 'fixed' || p === 'sticky') return n
+    n = n.parentElement
+  }
+  return null
+}
+
 export function useDesplegable({
   ancho = 380,
   alPasar = false,
@@ -23,18 +34,26 @@ export function useDesplegable({
   const [abierto, setAbierto] = useState(false)
   const btnRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const [pos, setPos] = useState<{ top: number; left: number; width: number; maxHeight: number } | null>(null)
+  const [pos, setPos] = useState<{ top: number; left: number; width: number; maxHeight: number; movil: boolean } | null>(null)
   const cierre = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const colocar = useCallback(() => {
     const b = btnRef.current
     if (!b) return
     const r = b.getBoundingClientRect()
+    const alto = window.visualViewport?.height || window.innerHeight
+    // En el móvil (05/12/2026, usuario: "no entran bien… toca la barra de
+    // arriba, no se ve clean"): el panel ocupa la pantalla entera JUSTO debajo
+    // de la barra de arriba, sin pisarla, con su propio scroll.
+    if (window.innerWidth < 640) {
+      const top = Math.round(barraDe(b)?.getBoundingClientRect().bottom ?? r.bottom + 8)
+      setPos({ top, left: 0, width: window.innerWidth, maxHeight: Math.max(200, alto - top), movil: true })
+      return
+    }
     const m = 12
     const width = Math.min(ancho, window.innerWidth - m * 2)
     const left = Math.min(Math.max(m, r.right - width), window.innerWidth - width - m)
-    const alto = window.visualViewport?.height || window.innerHeight
-    setPos({ top: r.bottom + 8, left, width, maxHeight: Math.max(200, Math.min(560, alto - (r.bottom + 8) - 16)) })
+    setPos({ top: r.bottom + 8, left, width, maxHeight: Math.max(200, Math.min(560, alto - (r.bottom + 8) - 16)), movil: false })
   }, [ancho])
 
   const yo = useRef<() => void>(() => setAbierto(false))
@@ -57,6 +76,16 @@ export function useDesplegable({
     if (cerrarElAbierto === yo.current) cerrarElAbierto = null
   }, [])
   const alternar = useCallback(() => (abierto ? cerrar() : abrir()), [abierto, abrir, cerrar])
+
+  // En el móvil el panel tapa la página: la página no se mueve debajo.
+  useEffect(() => {
+    if (!abierto || !pos?.movil) return
+    const antes = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = antes
+    }
+  }, [abierto, pos?.movil])
 
   useEffect(() => {
     if (!abierto) return
@@ -119,18 +148,41 @@ export function PanelDesplegable({
       ref={d.panelRef}
       onMouseEnter={d.entrar}
       onMouseLeave={d.salir}
-      className="fixed flex flex-col bg-white rounded-2xl overflow-visible border border-[#E6E9F0] shadow-[0_16px_48px_rgba(16,24,40,0.14)]"
-      style={{ top: d.pos.top, left: d.pos.left, width: d.pos.width, maxHeight: d.pos.maxHeight, zIndex: 'var(--z-modal-content, 220)' as any }}
+      className={`fixed flex flex-col bg-white ${
+        d.pos.movil
+          ? 'border-t border-[#E6E9F0]'
+          : 'rounded-2xl overflow-visible border border-[#E6E9F0] shadow-[0_16px_48px_rgba(16,24,40,0.14)]'
+      }`}
+      style={{
+        top: d.pos.top,
+        left: d.pos.left,
+        width: d.pos.width,
+        ...(d.pos.movil ? { height: d.pos.maxHeight } : { maxHeight: d.pos.maxHeight }),
+        zIndex: 'var(--z-modal-content, 220)' as any,
+      }}
     >
       {/* Puente invisible sobre el hueco entre el icono y el panel: así el
           ratón no «sale» al bajar y el panel no se cierra. */}
-      <span aria-hidden className="absolute -top-3 left-0 right-0 h-3" />
-      <div className="shrink-0 flex items-center justify-between px-5 pt-4 pb-1">
+      {d.pos.movil ? null : <span aria-hidden className="absolute -top-3 left-0 right-0 h-3" />}
+      <div className={`shrink-0 flex items-center justify-between gap-3 ${d.pos.movil ? 'px-4 pt-4 pb-1' : 'px-5 pt-4 pb-1'}`}>
         <p className="text-[16px] font-semibold text-[#0B1020]">{titulo}</p>
-        {accion}
+        <div className="flex items-center gap-3">
+          {accion}
+          {d.pos.movil ? (
+            <button type="button" onClick={d.cerrar} aria-label="Cerrar" className="-mr-1 p-1 text-[#6B7280] hover:text-[#0B1020]">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+            </button>
+          ) : null}
+        </div>
       </div>
-      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">{children}</div>
-      {pie ? <div className="shrink-0 border-t border-[#EEF0F4] px-5 py-3">{pie}</div> : null}
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden" style={d.pos.movil && !pie ? { paddingBottom: 'env(safe-area-inset-bottom)' } : undefined}>
+        {children}
+      </div>
+      {pie ? (
+        <div className="shrink-0 border-t border-[#EEF0F4] px-5 py-3" style={d.pos.movil ? { paddingBottom: 'calc(12px + env(safe-area-inset-bottom))' } : undefined}>
+          {pie}
+        </div>
+      ) : null}
     </div>,
     document.body
   )
@@ -147,7 +199,7 @@ export function Pestanas<T extends string>({
   onCambio: (v: T) => void
 }) {
   return (
-    <div className="shrink-0 flex items-center gap-5 px-5 border-b border-[#EEF0F4] overflow-x-auto sin-barra">
+    <div className="shrink-0 flex items-center gap-4 sm:gap-5 px-4 sm:px-5 border-b border-[#EEF0F4] overflow-x-auto sin-barra after:block after:w-1 after:shrink-0 after:content-['']">
       {opciones.map((o) => {
         const on = o.id === valor
         return (

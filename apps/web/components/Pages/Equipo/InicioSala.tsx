@@ -76,8 +76,10 @@ function Hero({
     <section className={`${TARJETA} overflow-hidden`}>
       <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-[#EEF1F7]">
         <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#0b2da0]">{primera ? (mia ? 'Tu próxima clase' : 'Próxima clase') : 'Preparar esta clase'}</p>
-        <div className="mt-2 flex flex-wrap items-start gap-x-6 gap-y-3">
-          <div className="min-w-0 flex-1">
+        {/* En el móvil, los botones DEBAJO (05/12/2026: al lado aplastaban el
+            texto y salía «Lunes / 7 / dic» en cuatro líneas). */}
+        <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-6">
+          <div className="min-w-0 sm:flex-1">
             <p className="text-[24px] sm:text-[28px] font-bold text-[#0B1033] leading-tight tracking-tight" style={POPPINS}>
               {mayus(esHoy ? 'hoy' : cuando(s.fecha, hoy).replace(/^el /, ''))}
               {item.hora ? <span className="text-[#5B6382] font-semibold"> · {item.hora}</span> : null}
@@ -88,20 +90,20 @@ function Hero({
                 <span className="w-2.5 h-2.5 rounded-full" style={{ background: s.color }} />
                 <span className="font-semibold text-[#3B4262]">{s.curso}</span>
               </span>
-              <span>·</span>
-              <span>{mia ? 'La das tú' : item.profe ? `La da ${item.profe}` : 'Sin profe puesto'}</span>
+              <span className="hidden sm:inline">·</span>
+              <span className="w-full sm:w-auto">{mia ? 'La das tú' : item.profe ? `La da ${item.profe}` : 'Sin profe puesto'}</span>
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 sm:shrink-0 sm:flex-nowrap">
             {esHoy ? (
-              <Link href={ruta(`/sala/${uuid}`)} className={BOTON_AZUL}>
+              <Link href={ruta(`/sala/${uuid}`)} className={`${BOTON_AZUL} w-full justify-center sm:w-auto`}>
                 Entrar a la sala
               </Link>
             ) : null}
-            <button onClick={() => onEditar(s)} className={BOTON}>
+            <button onClick={() => onEditar(s)} className={`${BOTON} flex-1 justify-center sm:flex-none`}>
               <Pencil size={14} /> Abrir la ficha
             </button>
-            <Link href={ruta(curso)} className={BOTON}>
+            <Link href={ruta(curso)} className={`${BOTON} flex-1 justify-center sm:flex-none`}>
               Abrir la clase
             </Link>
           </div>
