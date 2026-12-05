@@ -152,6 +152,15 @@ export function splitActivityName(name: string): { number: string; code: string;
   return { number: m[1], code, label: label || raw }
 }
 
+/**
+ * «1 - Video | Jezelf voorstellen» → "1": el vídeo de la lección 1. Vacío si
+ * el nombre no es el de un vídeo de lección.
+ */
+export function videoDeLeccion(name: string): string {
+  const m = (name || '').trim().match(/^(\d+)\s*[-–—.:]\s*v[ií]deo\b/i)
+  return m ? m[1] : ''
+}
+
 function avg(values: number[]): number | null {
   if (!values.length) return null
   return Math.round(values.reduce((a, b) => a + b, 0) / values.length)
@@ -183,7 +192,11 @@ export function buildFormacionProgress(
     // Agrupar por número de clase conservando el orden del curso.
     const groups = new Map<string, ClassRow>()
     for (const [ai, activity] of activities.entries()) {
-      const { number, code, label } = splitActivityName(activity.name)
+      // El vídeo de cada lección («1 - Video | Jezelf voorstellen») va DENTRO
+      // de su lección (05/12/2026, usuario: "en Mi progreso salen las
+      // lecciones dobles… que se quede en Lección 1 y al abrir esté todo").
+      const video = videoDeLeccion(activity.name)
+      const { number, code, label } = video ? { number: video, code: '', label: 'Vídeo' } : splitActivityName(activity.name)
       // Las sueltas (sin "N.M") van cada una en su propia fila: son cosas como
       // "Bienvenid@" o "Guía de estudio", que no pertenecen a ninguna clase.
       const groupKey = number || `solo-${ai}`

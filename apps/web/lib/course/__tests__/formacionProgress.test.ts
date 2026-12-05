@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'bun:test'
+import { describe, expect, it, test } from 'bun:test'
 import {
   attemptKeyOf,
   buildFormacionProgress,
@@ -7,6 +7,7 @@ import {
   isPracticeActivity,
   splitActivityName,
   summarize,
+  videoDeLeccion,
   type ChapterLike,
 } from '../formacionProgress'
 
@@ -187,5 +188,33 @@ describe('summarize', () => {
 
   it('no divide por cero sin módulos', () => {
     expect(summarize([])).toEqual({ done: 0, total: 0, pct: 0, avgPct: null, fails: 0 })
+  })
+})
+
+describe('el vídeo de cada lección va dentro de su lección (05/12/2026)', () => {
+  test('«1 - Video | …» se junta con la lección 1', () => {
+    expect(videoDeLeccion('1 - Video | Jezelf voorstellen')).toBe('1')
+    expect(videoDeLeccion('12 – Vídeo | De nummers')).toBe('12')
+    expect(videoDeLeccion('Extra 1 | Echt Nederlands')).toBe('')
+    expect(videoDeLeccion('1.4 Lezen')).toBe('')
+    const chapters = [
+      {
+        name: 'Over jou',
+        chapter_uuid: 'c1',
+        activities: [
+          { id: 1, name: '1 - Video | Jezelf voorstellen', activity_uuid: 'a1', content: {} },
+          { id: 2, name: '1.1 Samenvatting', activity_uuid: 'a2', content: { embed_url: 'nawar:m1/les-1/samenvatting' } },
+          { id: 3, name: '1.2 Flashcards', activity_uuid: 'a3', content: { embed_url: 'nawar:m1/les-1/flashcards' } },
+          { id: 4, name: '2 - Video | Pers. Voornaamwoorden', activity_uuid: 'a4', content: {} },
+          { id: 5, name: '2.1 Samenvatting', activity_uuid: 'a5', content: { embed_url: 'nawar:m1/les-2/samenvatting' } },
+          { id: 6, name: 'Extra 1 | Echt Nederlands', activity_uuid: 'a6', content: {} },
+        ],
+      },
+    ] as any
+    const [m] = buildFormacionProgress(chapters, new Set([1]), {})
+    expect(m.classes.map((c) => c.title)).toEqual(['Lección 1', 'Lección 2', 'Extra 1 | Echt Nederlands'])
+    expect(m.classes[0].sections.map((s) => s.label)).toEqual(['Vídeo', 'Samenvatting', 'Flashcards'])
+    expect(m.classes[0].leccion).toEqual({ moduleId: 'm1', lessonId: 'les-1' })
+    expect(m.classes[0].done).toBe(1)
   })
 })

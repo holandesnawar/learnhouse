@@ -62,7 +62,6 @@ import {
   CalendarBlank,
   Question,
   ChatCircleDots,
-  Envelope,
   FolderSimple,
   List,
   CaretDown,
@@ -262,7 +261,43 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const verLogros = puntosVisibles
   const verFormacion: Item = { key: 'formacion', href: `/course/${FORMACION_UUID}`, label: 'Formación A0-A1', icon: <Books size={20} weight="fill" /> }
 
-  const barraAlumno = (): Bloque[] => [
+  // La barra ordenada por lo que hace el alumno (05/12/2026, en pruebas con
+  // «lo nuevo»; usuario: "empieza aquí, Formación A0-A1 con Lecciones,
+  // Masterclass y clases y Recursos; luego Comunidad; y debajo Mi espacio,
+  // mis puntos, mis notas… y de última mensajes con el icono de chatear y
+  // consultas"). Las clases en directo van DENTRO de la formación, debajo de
+  // las lecciones grabadas: así no se entra solo a «Clases». El Calendario ya
+  // está arriba.
+  const itemPuntos: Item[] = verLogros ? [{ key: 'logros', href: '/logros', label: 'Mis puntos', icon: <Trophy size={20} weight="fill" /> }] : []
+  const formacionNueva: Bloque = {
+    titulo: 'Formación A0-A1',
+    fallo: falloClases,
+    items: [
+      { ...verFormacion, label: 'Lecciones' },
+      ...itemsClases,
+      { key: 'recursos', href: '/recursos', label: 'Recursos', icon: <FolderSimple size={20} weight="fill" /> },
+    ],
+  }
+  const empiezaNuevo: Bloque = { ...empieza, items: empieza.items.filter((i) => i.key !== 'recursos') }
+  const barraNueva = (): Bloque[] => [
+    inicio,
+    empiezaNuevo,
+    formacionNueva,
+    ...comunidad,
+    {
+      titulo: 'Mi espacio',
+      items: [
+        { key: 'progreso', href: '/ejercicios/progreso', label: 'Mi progreso', icon: <ChartLineUp size={20} weight="fill" /> },
+        ...itemPuntos,
+        { key: 'notas', href: '/mis-notas', label: 'Mis notas', icon: <NotePencil size={20} weight="fill" /> },
+        { key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> },
+        { key: 'consultas', href: '/consultas', label: 'Consultas', icon: <Question size={20} weight="fill" /> },
+      ],
+    },
+  ]
+
+  const barraAlumno = (): Bloque[] => loNuevo ? barraNueva() : barraVieja()
+  const barraVieja = (): Bloque[] => [
       inicio,
       empieza,
       {
@@ -295,7 +330,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         titulo: 'Ayuda',
         items: [
           { key: 'consultas', href: '/consultas', label: 'Consultas', icon: <Question size={20} weight="fill" /> },
-          { key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <Envelope size={20} weight="fill" /> },
+          { key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> },
         ],
       },
   ]
@@ -317,11 +352,20 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           { key: 'usuarios', href: '/dash/users/settings/users', label: 'Usuarios', icon: <UsersThree size={20} weight="fill" />, fuera: true },
         ],
       },
-      { titulo: 'Clases', items: [...itemsClases, { key: 'calendario', href: '/calendario', label: 'Calendario', icon: <CalendarBlank size={20} weight="fill" /> }], fallo: falloClases },
-      { titulo: 'Formación', items: [verFormacion, ...(verLogros ? [{ key: 'logros', href: '/logros', label: loNuevo ? 'Mis puntos' : 'Logros', icon: <Trophy size={20} weight="fill" /> }] : [])] },
-      empieza,
-      ...comunidad,
-      { titulo: 'Ayuda', items: [{ key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <Envelope size={20} weight="fill" /> }] },
+      ...(loNuevo
+        ? [
+            empiezaNuevo,
+            formacionNueva,
+            ...comunidad,
+            { titulo: 'Mi espacio', items: [...itemPuntos, { key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> }] },
+          ]
+        : [
+            { titulo: 'Clases', items: [...itemsClases, { key: 'calendario', href: '/calendario', label: 'Calendario', icon: <CalendarBlank size={20} weight="fill" /> }], fallo: falloClases },
+            { titulo: 'Formación', items: [verFormacion, ...(verLogros ? [{ key: 'logros', href: '/logros', label: 'Logros', icon: <Trophy size={20} weight="fill" /> }] : [])] },
+            empieza,
+            ...comunidad,
+            { titulo: 'Ayuda', items: [{ key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> }] },
+          ]),
     ]
   } else if (esProfe) {
     // Profes y monitores (08/11/2026, segunda vuelta: "quita que vean tantos
@@ -336,7 +380,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         ...(monitor ? [] : [{ key: 'tableros', href: '/tableros', label: 'Tableros', icon: <Kanban size={20} weight="fill" /> }]),
       ],
     }
-    const ayuda: Bloque = { titulo: 'Ayuda', items: [{ key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <Envelope size={20} weight="fill" /> }] }
+    const ayuda: Bloque = { titulo: 'Ayuda', items: [{ key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> }] }
     // El monitor (10/11/2026, "no puede ver nada… no es así el monitor"):
     // como un profe, más su Spreekclub a la vista.
     const susClases: Bloque[] =
@@ -362,8 +406,14 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         ...resto.map((b) =>
           b.titulo === 'Formación'
             ? { ...b, items: b.items.filter((i) => i.key !== 'progreso' && i.key !== 'notas') }
-            : b.titulo === 'Ayuda'
-              ? { ...b, items: [{ key: 'responder', href: '/responder-consultas', label: 'Responder consultas', icon: <Question size={20} weight="fill" /> }, ...b.items.filter((i) => i.key !== 'consultas')] }
+            : b.titulo === 'Ayuda' || b.titulo === 'Mi espacio'
+              ? {
+                  ...b,
+                  items: [
+                    ...b.items.filter((i) => i.key !== 'consultas' && i.key !== 'progreso' && i.key !== 'notas'),
+                    { key: 'responder', href: '/responder-consultas', label: 'Responder consultas', icon: <Question size={20} weight="fill" /> },
+                  ],
+                }
               : b
         ),
       ]

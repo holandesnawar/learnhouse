@@ -9874,3 +9874,23 @@ leerla), rutas `/api/v1/novedades/…`, tablas nuevas `novedad`,
   azul y sale una flecha; fuera el «Abrir». Los botones con borde conservan
   el suyo. Regla para pantallas nuevas: filas sin `hover:bg-…`.
 
+### Cuarta vuelta: la barra lateral ordenada (05/12/2026, solo quien ve «lo nuevo»)
+Usuario: «empieza aquí, Formación A0-A1 con Lecciones, Masterclass y clases y
+Recursos; luego Comunidad; y debajo Mi espacio, mis puntos, mis notas… y de
+última Mensajes con el icono de chatear y Consultas».
+- `barraNueva` en `OrgSidebar.tsx` (alumno, closer y profe la heredan; el
+  administrador tiene la suya con Gestión arriba): Inicio · **Empieza aquí**
+  (Bienvenida y sus canales, sin Recursos) · **Formación A0-A1** (Lecciones =
+  la formación grabada, cada clase en directo con su número de novedades,
+  Recursos) · Comunidad · **Mi espacio** (Mi progreso, Mis puntos, Mis notas,
+  Mensajes, Consultas). Fuera «Mis clases», «Ayuda» y el Calendario (está
+  arriba). A los demás, la barra de antes (`barraVieja`).
+- Mensajes con la burbuja de chat (`ChatCircleDots`) en TODAS las barras.
+- **Mi progreso sin lecciones dobles** (para todos): el vídeo de cada lección
+  («1 - Video | Jezelf voorstellen») va dentro de su lección como la parte
+  «Vídeo» (`videoDeLeccion` en `lib/course/formacionProgress.ts`, con test).
+  Vale también para el índice del curso (`CourseIndex`).
+- **Sala de profes en el móvil**: en «Tu próxima clase», los botones van
+  debajo del texto (al lado lo aplastaban: «Lunes / 7 / dic» en cuatro
+  líneas) y «La da …» en su propia línea (`InicioSala.tsx`).
+
