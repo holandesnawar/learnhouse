@@ -9893,4 +9893,11 @@ Recursos; luego Comunidad; y debajo Mi espacio, mis puntos, mis notas… y de
 - **Sala de profes en el móvil**: en «Tu próxima clase», los botones van
   debajo del texto (al lado lo aplastaban: «Lunes / 7 / dic» en cuatro
   líneas) y «La da …» en su propia línea (`InicioSala.tsx`).
+- **Los paneles de arriba en el móvil** (Notificaciones, Mensajes, Guardado;
+  usuario: "no entran bien… toca la barra de arriba, no se ve clean"): por
+  debajo de 640 px el panel ocupa la pantalla entera JUSTO debajo de la barra
+  de arriba (la busca como el primer padre fijo del icono, `barraDe` en
+  `Desplegable.tsx`), sin esquinas ni sombra, con su propio scroll, una X para
+  cerrar, el espacio del iPhone abajo y la página quieta debajo. Las pestañas,
+  un poco más juntas para que quepan. En el ordenador, igual que antes.
 
