@@ -175,6 +175,7 @@ export default function EditorDescripcion({
   placeholder,
   clase,
   subirImagen,
+  alEmpezar,
 }: {
   /** Cambia al abrir otra tarjeta: el editor empieza de nuevo. */
   id: number | string
@@ -187,6 +188,8 @@ export default function EditorDescripcion({
   clase?: string
   /** Novedades (04/12/2026): con esto la barra deja meter fotos y vídeos. */
   subirImagen?: (f: File) => Promise<string | null>
+  /** Procesos (05/12/2026): avisa con el texto de partida (la plantilla), aunque no se toque. */
+  alEmpezar?: (json: string) => void
 }) {
   const cambio = useRef(onCambio)
   cambio.current = onCambio
@@ -207,6 +210,9 @@ export default function EditorDescripcion({
       content: contenidoInicial(inicial),
       editorProps: { attributes: { class: `prod-descripcion outline-none ${soloLeer ? '' : 'min-h-[180px] py-3'} ${clase || 'text-[15px] leading-relaxed text-[#1A2040]'}` } },
       onUpdate: ({ editor: e }) => cambio.current(JSON.stringify(e.getJSON())),
+      onCreate: ({ editor: e }) => {
+        if (alEmpezar && !e.isEmpty) alEmpezar(JSON.stringify(e.getJSON()))
+      },
     },
     [id]
   )
