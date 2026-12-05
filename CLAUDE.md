@@ -9900,4 +9900,11 @@ Recursos; luego Comunidad; y debajo Mi espacio, mis puntos, mis notas… y de
   `Desplegable.tsx`), sin esquinas ni sombra, con su propio scroll, una X para
   cerrar, el espacio del iPhone abajo y la página quieta debajo. Las pestañas,
   un poco más juntas para que quepan. En el ordenador, igual que antes.
+  ⚠️ **Deshecho el mismo día** (usuario: "no pantalla completa, molesta…
+  como Circle, que encaje con la barra"): en el móvil el panel es una
+  TARJETA que cuelga de la barra de arriba (8 px por debajo y a los lados,
+  esquinas redondeadas, sombra), con una flechita que apunta al icono, el
+  alto de lo que lleva dentro (hasta el 74 % de la pantalla) y la página
+  oscurecida por debajo de la barra (la barra no se oscurece). Sin X: se
+  cierra tocando fuera. `colocar` y `PanelDesplegable` en `Desplegable.tsx`.
 
