@@ -201,6 +201,11 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
           ) : (
             <HomeSkeleton className="h-[188px]" />
           )}
+          {/* La última novedad sin leer, grande y con portada (06/12/2026: en
+              lugar del bloque de la columna derecha). */}
+          <SafeArea nombre="Novedades" fallback={null}>
+            <NovedadesEnInicio orgslug={orgslug} destacada />
+          </SafeArea>
           <SafeArea nombre="Consulta respondida" fallback={null}>
             <UltimaConsulta orgslug={orgslug} />
           </SafeArea>
@@ -222,10 +227,6 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
             <span className="block text-[14.5px] font-semibold text-[#0B1033]">Empieza aquí</span>
             <span className="block text-[13px] text-[#6B7393]">Tus primeros pasos en la escuela</span>
           </Link>
-          {/* Novedades de la escuela (04/12/2026, en pruebas). */}
-          <SafeArea nombre="Novedades" fallback={null}>
-            <NovedadesEnInicio orgslug={orgslug} />
-          </SafeArea>
           <SafeArea nombre="Lectura de la semana" fallback={null}>
             <LecturaEnInicio orgslug={orgslug} />
           </SafeArea>

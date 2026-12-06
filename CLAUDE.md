@@ -9937,3 +9937,24 @@ siguen con `InicioEquipo`). La sala va en su barra, en Gestión, como
 Inicio no le sale «¿Para qué quieres el neerlandés?» (`PlanEnInicio` solo si no
 es del equipo). Y en Gestión, «Novedades» (`/novedades`, si ve lo nuevo):
 antes solo estaba en el menú de la foto.
+
+## La próxima clase del Inicio, la novedad en grande y novedades por correo (06/12/2026)
+- **«Tu próxima clase»** (`UnaSiguiente` en `FeedInicio.tsx`, usuario: "se ve
+  poco moderno"): ficha de calendario con el día (azul de la marca el día de la
+  clase, «HOY»), el nombre de la clase, «lunes · 19:00 · con Bas» y el tema.
+  «Asistiré / No puedo» son pastillas (`Vienes segmento`): la elegida, rellena
+  (azul o gris) con su icono. Vale también en la página de la clase.
+- **La novedad en el Inicio**: ya no es la lista de la columna derecha. La
+  última SIN LEER de los últimos 30 días sale grande en la columna principal
+  (`NovedadesEnInicio destacada`), con su portada o, sin foto, una portada de
+  marca con el título escrito. «Leer» o «Ahora no» la dan por leída y se va.
+  Las demás, en la campana (pestaña Novedades) y en `/novedades`.
+- **Enviar una novedad por correo** (`/novedades/<id>`, solo administradores):
+  «Mandármela a mí (prueba)», las veces que se quiera, y «Enviar a todos los
+  alumnos», UNA vez y solo si está publicada para toda la escuela. Alumnos =
+  `list_org_recipients` (rol 4, sin Testers). El correo es la plantilla de los
+  avisos: título, portada, el texto del editor pasado a HTML de correo
+  (`cuerpo_a_html`: un vídeo pasa a enlace «Ver el vídeo en la escuela») y
+  «Leer en la escuela». Columnas `novedad.correo_at/correo_n/correo_por`
+  (`_ADDED_COLUMNS`). Ruta `POST /novedades/org/{id}/una/{nid}/correo`
+  {prueba}. Test en `test_novedades.py`.

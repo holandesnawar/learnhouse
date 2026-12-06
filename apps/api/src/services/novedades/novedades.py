@@ -36,6 +36,7 @@ Perfil
 
 from __future__ import annotations
 
+import html
 import json
 import logging
 from datetime import datetime, timedelta, timezone
@@ -209,6 +210,9 @@ def _a_dict(n: Novedad, leida: bool = False, con_cuerpo: bool = False) -> dict:
         "creada_at": n.creada_at,
         "cambiada_at": n.cambiada_at,
         "leida": leida,
+        "correo_at": getattr(n, "correo_at", "") or "",
+        "correo_n": getattr(n, "correo_n", 0) or 0,
+        "correo_por": getattr(n, "correo_por", "") or "",
     }
     if con_cuerpo:
         d["cuerpo"] = n.cuerpo or ""
@@ -572,3 +576,167 @@ async def perfil(user_id: int, org_id: int, db: AsyncSession) -> dict:
             "clases": clases,
         },
     }
+
+
+# ── Enviar una novedad por correo (06/12/2026) ─────────────────────────────
+# Usuario: «al crear una novedad quiero el botón de enviar por mail, para todos
+# y para mí como prueba». La prueba sale solo a quien la pulsa, las veces que
+# quiera. «A todos» = los alumnos (rol 4, sin Testers: la misma lista que los
+# avisos del panel), una sola vez por novedad, y solo si está publicada para
+# toda la escuela (si no, el enlace llevaría a algo que no pueden ver). El
+# correo es la plantilla de los avisos: título, «Hola X,», la portada, el texto
+# y el botón «Leer en la escuela».
+
+
+def url_absoluta(src: str, base: str) -> str:
+    """/content/… → dirección completa de la escuela. Pura."""
+    s = (src or "").strip()
+    if s.startswith("https://"):
+        return s
+    if s.startswith("/content/") or s.startswith("content/"):
+        return base.rstrip("/") + "/" + s.lstrip("/")
+    return ""
+
+
+def cuerpo_a_html(cuerpo: str, base: str, enlace: str) -> str:
+    """El texto del editor (JSON de Tiptap) en HTML sencillo para un correo:
+    párrafos, títulos, listas, citas, negrita, cursiva, enlaces y fotos. Un
+    vídeo pasa a ser un enlace a la novedad (los correos no reproducen vídeo).
+    Lo que no se entiende se salta. Pura, con test."""
+    t = (cuerpo or "").strip()
+    if not t:
+        return ""
+    if not t.startswith("{"):
+        return "".join(f"<p>{html.escape(p)}</p>" for p in t.split("\n\n") if p.strip())
+    try:
+        doc = json.loads(t)
+    except ValueError:
+        return ""
+
+    def marcas(texto: str, ms: list) -> str:
+        out = html.escape(texto)
+        for m in ms or []:
+            tipo = (m or {}).get("type")
+            if tipo == "bold":
+                out = f"<strong>{out}</strong>"
+            elif tipo == "italic":
+                out = f"<em>{out}</em>"
+            elif tipo == "underline":
+                out = f"<u>{out}</u>"
+            elif tipo == "link":
+                href = str(((m or {}).get("attrs") or {}).get("href") or "")
+                if href.startswith("http"):
+                    out = f'<a href="{html.escape(href, quote=True)}">{out}</a>'
+        return out
+
+    def dentro(n: dict) -> str:
+        return "".join(nodo(h) for h in (n.get("content") or []))
+
+    def nodo(n: Any) -> str:
+        if not isinstance(n, dict):
+            return ""
+        tipo = n.get("type")
+        attrs = n.get("attrs") or {}
+        if tipo == "text":
+            return marcas(str(n.get("text") or ""), n.get("marks") or [])
+        if tipo == "hardBreak":
+            return "<br>"
+        if tipo == "paragraph":
+            c = dentro(n)
+            return f"<p>{c}</p>" if c.strip() else ""
+        if tipo == "heading":
+            nivel = 2 if int(attrs.get("level") or 2) <= 2 else 3
+            return f"<h{nivel}>{dentro(n)}</h{nivel}>"
+        if tipo in ("bulletList", "orderedList"):
+            tag = "ul" if tipo == "bulletList" else "ol"
+            return f"<{tag}>{dentro(n)}</{tag}>"
+        if tipo == "listItem":
+            # Sin <p> dentro del <li>: en los correos sale con aire de más.
+            c = dentro(n).replace("<p>", "").replace("</p>", " ").strip()
+            return f"<li>{c}</li>"
+        if tipo == "blockquote":
+            return f"<blockquote>{dentro(n)}</blockquote>"
+        if tipo == "horizontalRule":
+            return "<hr>"
+        if tipo in ("media", "image"):
+            if tipo == "media" and attrs.get("tipo") == "video":
+                return f'<p><a href="{html.escape(enlace, quote=True)}">▶ Ver el vídeo en la escuela</a></p>'
+            src = url_absoluta(str(attrs.get("src") or ""), base)
+            return f'<img src="{html.escape(src, quote=True)}" alt="">' if src else ""
+        return dentro(n)
+
+    return nodo(doc)
+
+
+def correo_de(n: Novedad, base: str) -> dict:
+    """Lo que lleva el correo de una novedad. Pura."""
+    enlace = f"{base.rstrip('/')}/novedades/{n.id}"
+    partes = []
+    portada = url_absoluta(n.portada or "", base)
+    if portada:
+        partes.append(f'<img src="{html.escape(portada, quote=True)}" alt="">')
+    cuerpo = cuerpo_a_html(n.cuerpo or "", base, enlace)
+    if cuerpo:
+        partes.append(cuerpo)
+    elif n.resumen:
+        partes.append(f"<p>{html.escape(n.resumen)}</p>")
+    return {
+        "title": n.titulo,
+        "body_html": "".join(partes),
+        "cta_label": "Leer en la escuela",
+        "cta_url": enlace,
+    }
+
+
+async def enviar_correo(org_id: int, novedad_id: int, prueba: bool, user: Any, db: AsyncSession) -> dict:
+    """La prueba la manda ya (en un hilo) a quien la pide. «A todos» devuelve
+    la lista y lo que lleva el correo; el router lo manda en segundo plano."""
+    from src.services.notifications.broadcast import list_org_recipients
+    from src.services.users.emails import ACADEMY_URL
+
+    n = await _una(org_id, novedad_id, db)
+    datos = correo_de(n, ACADEMY_URL)
+    if prueba:
+        from src.services.email.utils import en_hilo
+        from src.services.orgs.orgs import get_org_email_texts
+        from src.services.email.textos import usar_textos
+        from src.services.users.emails import send_news_email
+
+        correo = getattr(user, "email", "") or ""
+        if not correo:
+            raise HTTPException(status_code=400, detail="Tu cuenta no tiene correo")
+        textos = await get_org_email_texts(org_id, db)
+
+        def mandar():
+            with usar_textos(textos):
+                return send_news_email(
+                    email=correo,
+                    name=getattr(user, "first_name", "") or "prueba",
+                    title=datos["title"],
+                    body_html=datos["body_html"],
+                    cta_label=datos["cta_label"],
+                    cta_url=datos["cta_url"],
+                )
+
+        try:
+            await en_hilo(mandar)
+        except Exception as e:  # noqa: BLE001
+            raise HTTPException(status_code=502, detail=f"No se ha podido mandar: {e}")
+        return {"ok": True, "prueba": True, "a": correo}
+
+    if not n.publicada_at or n.para != "todos":
+        raise HTTPException(
+            status_code=409,
+            detail="Antes de mandarla a todos, publícala para toda la escuela: si no, el enlace del correo llevaría a algo que los alumnos no pueden ver.",
+        )
+    if n.correo_at:
+        raise HTTPException(status_code=409, detail=f"Esta novedad ya se envió por correo a {n.correo_n} alumnos.")
+    destinatarios = await list_org_recipients(org_id, db)
+    n.correo_at = ahora_iso()
+    n.correo_n = len(destinatarios)
+    n.correo_por = " ".join(
+        x for x in [getattr(user, "first_name", ""), getattr(user, "last_name", "")] if x
+    ).strip()[:160]
+    db.add(n)
+    await db.commit()
+    return {"ok": True, "prueba": False, "destinatarios": destinatarios, "datos": datos, "n": len(destinatarios)}

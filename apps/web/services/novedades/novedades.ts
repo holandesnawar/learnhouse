@@ -25,6 +25,10 @@ export type Novedad = {
   creada_at: string
   cambiada_at: string
   leida: boolean
+  /** Enviada por correo a todos (06/12/2026). */
+  correo_at?: string
+  correo_n?: number
+  correo_por?: string
   cuerpo?: string
   guardada?: boolean
   admin?: boolean

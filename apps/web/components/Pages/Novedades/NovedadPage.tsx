@@ -21,7 +21,7 @@ import { CAJA, POPPINS } from '@components/Pages/Puntos/Logros'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
 import { confirmar } from '@/lib/nawar/confirmar'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
-import { ArrowLeft, BookmarkSimple, PencilSimple, Trash, ImageSquare, X, Sparkle } from '@phosphor-icons/react'
+import { ArrowLeft, BookmarkSimple, PencilSimple, Trash, ImageSquare, X, Sparkle, EnvelopeSimple, PaperPlaneTilt } from '@phosphor-icons/react'
 
 export default function NovedadPage({ id }: { id: string }) {
   const session = useLHSession() as any
@@ -105,6 +105,24 @@ function Lectura({ n, org, token, onEditar, onCambio }: { n: Novedad; org: any; 
     if (!r.ok) return toast.error(r.error || 'No se ha podido')
     onCambio()
   }
+  // Mandarla por correo (06/12/2026): una prueba a mí, o a todos los alumnos
+  // una sola vez (el servidor exige que esté publicada para toda la escuela).
+  const [enviando, setEnviando] = useState(false)
+  const correo = async (prueba: boolean) => {
+    if (!token || enviando) return
+    if (!prueba) {
+      if (!n.publicada_at || n.para !== 'todos') {
+        return toast.error('Primero publícala y pulsa «Para toda la escuela»: si no, el enlace del correo llevaría a algo que los alumnos no ven.')
+      }
+      if (!(await confirmar('¿Mandar esta novedad por correo a todos los alumnos? Solo se puede mandar una vez.', { boton: 'Sí, mandarla' }))) return
+    }
+    setEnviando(true)
+    const r = await pedir<{ a?: string; n?: number }>(`/org/${org.id}/una/${n.id}/correo`, 'POST', { prueba }, token)
+    setEnviando(false)
+    if (!r.ok) return toast.error(r.error || 'No se ha podido mandar')
+    toast.success(prueba ? `Te la he mandado a ${r.datos?.a || 'tu correo'}` : `Enviándola a ${r.datos?.n ?? 0} alumnos`)
+    if (!prueba) onCambio()
+  }
   const borrar = async () => {
     if (!token) return
     if (!(await confirmar('¿Borrar esta novedad? No se puede deshacer.', { boton: 'Borrar', peligro: true }))) return
@@ -140,6 +158,33 @@ function Lectura({ n, org, token, onEditar, onCambio }: { n: Novedad; org: any; 
           <button onClick={borrar} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#F3D4D4] bg-white px-3 font-medium text-[#B42323] hover:bg-[#FDF3F3]">
             <Trash size={15} /> Borrar
           </button>
+          <div className="basis-full flex flex-wrap items-center gap-2 border-t border-[#EAECF2] pt-3 mt-1">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#1F2433]">
+              <EnvelopeSimple size={16} /> Por correo
+            </span>
+            <span className="text-[#6B7280]">
+              {n.correo_at
+                ? `· Enviada el ${new Date(n.correo_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })} a ${n.correo_n || 0} alumnos${n.correo_por ? ` (${n.correo_por})` : ''}`
+                : '· Aún no se ha enviado'}
+            </span>
+            <span className="flex-1" />
+            <button
+              onClick={() => correo(true)}
+              disabled={enviando}
+              className="inline-flex h-8 items-center rounded-full border border-[#E2E5EC] bg-white px-3 font-medium text-[#1F2433] hover:bg-[#F7F8FB] disabled:opacity-50"
+            >
+              Mandármela a mí (prueba)
+            </button>
+            {!n.correo_at ? (
+              <button
+                onClick={() => correo(false)}
+                disabled={enviando}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#0b2da0] px-3 font-semibold text-white hover:bg-[#0a2690] disabled:opacity-50"
+              >
+                <PaperPlaneTilt size={15} weight="fill" /> Enviar a todos los alumnos
+              </button>
+            ) : null}
+          </div>
         </div>
       ) : null}
 

@@ -33,6 +33,10 @@ class Novedad(SQLModel, table=True):
     autor_nombre: str = Field(default="", max_length=160)
     creada_at: str = Field(default="", max_length=40)
     cambiada_at: str = Field(default="", max_length=40)
+    # Enviada por correo a todos (06/12/2026): cuándo, a cuántos y quién.
+    correo_at: str = Field(default="", max_length=40)
+    correo_n: int = 0
+    correo_por: str = Field(default="", max_length=160)
 
 
 class NovedadLeida(SQLModel, table=True):

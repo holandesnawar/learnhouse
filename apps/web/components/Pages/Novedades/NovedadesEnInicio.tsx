@@ -6,19 +6,90 @@
  *
  * `franja`: una línea para el Inicio del equipo (la sala de profes), solo si
  * hay alguna sin leer.
+ *
+ * `destacada` (06/12/2026, usuario: "no me gusta del todo este bloque… ¿con
+ * miniatura?"): en la columna principal, la última novedad SIN LEER de los
+ * últimos 30 días, grande, con su portada. Sin portada, una portada de marca
+ * con el título escrito (así una novedad como «avisos en el móvil», que no
+ * tiene foto, sale igual de bien). Al abrirla o pulsar «Ahora no» se da por
+ * leída y desaparece; las demás siguen en la campana y en /novedades.
  */
 import React from 'react'
 import Link from 'next/link'
 import { getUriWithOrg } from '@services/config/config'
-import { useNovedades } from '@services/novedades/novedades'
+import { useNovedades, pedir } from '@services/novedades/novedades'
+import { srcDeImagen } from '@components/Pages/Produccion/MediaNode'
+import { useLHSession } from '@components/Contexts/LHSessionContext'
+import { useOrg } from '@components/Contexts/OrgContext'
+import { mutate as mutar } from 'swr'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
 import { Sparkle, ArrowRight } from '@phosphor-icons/react'
 
-export default function NovedadesEnInicio({ orgslug, franja = false }: { orgslug: string; franja?: boolean }) {
+export default function NovedadesEnInicio({ orgslug, franja = false, destacada = false }: { orgslug: string; franja?: boolean; destacada?: boolean }) {
   const { lista } = useNovedades()
+  const session = useLHSession() as any
+  const org = useOrg() as any
   const pub = (lista?.novedades || []).filter((n) => n.publicada_at)
   if (!pub.length) return null
   const ruta = (p: string) => getUriWithOrg(orgslug, p)
+
+  if (destacada) {
+    const hace30 = Date.now() - 30 * 86400_000
+    const n = pub.find((x) => !x.leida && new Date(x.publicada_at).getTime() >= hace30)
+    if (!n) return null
+    const token: string = session?.data?.tokens?.access_token || ''
+    const ahoraNo = async () => {
+      if (!token || !org?.id) return
+      await pedir(`/org/${org.id}/una/${n.id}`, 'GET', null, token)
+      mutar(['novedades', org.id])
+    }
+    const foto = n.portada ? srcDeImagen(n.portada) : ''
+    return (
+      <section className="overflow-hidden rounded-2xl border border-[#E4E8F2] bg-white sm:flex">
+        <Link href={ruta(`/novedades/${n.id}`)} className="relative block aspect-[16/9] sm:aspect-auto sm:w-[300px] sm:shrink-0 overflow-hidden">
+          {foto ? (
+            <img src={foto} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          ) : (
+            <span
+              className="absolute inset-0 flex flex-col justify-end p-5 text-white"
+              style={{
+                backgroundColor: '#1D0084',
+                backgroundImage:
+                  'radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1px), radial-gradient(circle 260px at 100% 0%, rgba(77,163,255,0.55) 0%, transparent 70%), radial-gradient(circle 220px at 0% 100%, rgba(11,45,160,0.9) 0%, transparent 70%)',
+                backgroundSize: '22px 22px, auto, auto',
+              }}
+            >
+              <Sparkle size={26} weight="fill" className="mb-auto text-[#4da3ff]" />
+              <span className="line-clamp-3 text-[19px] font-semibold leading-snug" style={{ fontFamily: 'Poppins, Inter, sans-serif' }}>
+                {n.titulo}
+              </span>
+            </span>
+          )}
+        </Link>
+        <div className="flex min-w-0 flex-1 flex-col p-5">
+          <p className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#0b2da0]">
+            <Sparkle size={14} weight="fill" /> Novedad en la escuela · <span className="font-normal text-[#6B7393]">{haceCuanto(n.publicada_at)}</span>
+          </p>
+          <Link href={ruta(`/novedades/${n.id}`)} className="mt-1.5 block text-[18px] font-semibold leading-snug text-[#0B1033] hover:text-[#0b2da0]">
+            {n.titulo}
+          </Link>
+          {n.resumen ? <p className="mt-1.5 line-clamp-3 text-[14px] leading-relaxed text-[#4B5370]">{n.resumen}</p> : null}
+          <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+            <Link href={ruta(`/novedades/${n.id}`)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0b2da0] px-4 text-[13.5px] font-semibold text-white hover:bg-[#0a2690]">
+              Leer <ArrowRight size={15} />
+            </Link>
+            <button onClick={ahoraNo} className="inline-flex h-9 items-center rounded-full px-3 text-[13.5px] font-medium text-[#6B7393] hover:text-[#0B1033]">
+              Ahora no
+            </button>
+            <span className="flex-1" />
+            <Link href={ruta('/novedades')} className="text-[13px] font-medium text-[#6B7393] hover:text-[#0b2da0]">
+              Todas las novedades
+            </Link>
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   if (franja) {
     const sin = pub.filter((n) => !n.leida)

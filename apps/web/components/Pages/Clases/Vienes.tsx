@@ -67,6 +67,8 @@ export function Vienes({
     )
   }
   if (segmento) {
+    // Pastillas (06/12/2026, antes dos mitades pegadas: "poco moderno"): la
+    // elegida se rellena (Asistiré en azul, No puedo en gris) con su icono.
     const parte = (va: boolean, texto: string) => {
       const on = voy === va
       return (
@@ -75,16 +77,21 @@ export function Vienes({
           onClick={() => elegir(va)}
           disabled={guardando}
           aria-pressed={on}
-          className={`h-9 px-4 text-[13.5px] font-semibold transition-colors ${
-            on ? (va ? 'bg-[#0b2da0] text-white' : 'bg-[#EEF1F7] text-[#0B1033]') : 'bg-white text-[#3B4262] hover:bg-[#F5F7FC]'
+          className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold transition-colors ${
+            on
+              ? va
+                ? 'bg-[#0b2da0] text-white'
+                : 'bg-[#EEF1F7] text-[#2B3150]'
+              : 'border border-[#DDE3F0] bg-white text-[#2B3150] hover:border-[#0b2da0]/40 hover:text-[#0b2da0]'
           }`}
         >
+          {va ? <Check size={15} strokeWidth={2.6} /> : <X size={15} strokeWidth={2.6} />}
           {texto}
         </button>
       )
     }
     return (
-      <div className="inline-flex rounded-lg border border-[#DDE3F0] overflow-hidden divide-x divide-[#DDE3F0]">
+      <div className="inline-flex items-center gap-2">
         {parte(true, textos[0])}
         {parte(false, textos[1])}
       </div>
