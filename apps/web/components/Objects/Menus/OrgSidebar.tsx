@@ -52,6 +52,7 @@ import {
   Compass,
   Phone,
   UsersThree,
+  Student,
   Books,
   ChartLineUp,
   Trophy,
@@ -391,6 +392,10 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       bloques = [
         sala,
         ...susClases,
+        // Las notas de seguimiento de cada alumno (06/12/2026: "que le salga en
+        // la barra lateral Alumnos y vea lo de seguimientos"). Solo leerlas:
+        // nada de la ficha general del alumno.
+        { titulo: 'Alumnos', items: [{ key: 'seguimiento', href: '/equipo?vista=alumnos', label: 'Seguimiento', icon: <Student size={20} weight="fill" /> }] },
         { titulo: 'Formación', items: [verFormacion, ...(verLogros ? [{ key: 'logros', href: '/logros', label: loNuevo ? 'Mis puntos' : 'Logros', icon: <Trophy size={20} weight="fill" /> }] : [])] },
         ...comunidad,
         ayuda,
