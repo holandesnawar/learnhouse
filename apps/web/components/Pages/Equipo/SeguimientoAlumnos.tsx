@@ -6,7 +6,9 @@
  * lo debe ver Miguel el monitor para enfocarse en ellos».
  *
  * La misma pieza en dos sitios: Panel → Alumnos → Seguimiento (el
- * administrador escribe) y la sala de profesores → «Alumnos» (el monitor lee).
+ * administrador escribe) y la sala de profesores → «Alumnos» (el monitor).
+ * Desde el 06/12/2026 el monitor añade también SU nota de cada alumno y
+ * semana, con su nombre y su fecha; la de la dirección no la toca.
  * El servidor decide quién la ve y quién escribe
  * (apps/api/src/services/equipo/seguimiento_alumnos.py).
  */
@@ -33,6 +35,25 @@ const ESTADOS: { id: EstadoSeguimiento; nombre: string; color: string }[] = [
 const colorEstado = (e: EstadoSeguimiento) => ESTADOS.find((x) => x.id === e)?.color || '#C5CBD8'
 const nombreEstado = (e: EstadoSeguimiento) => ESTADOS.find((x) => x.id === e)?.nombre || ''
 const ORDEN: Record<string, number> = { atencion: 0, regular: 1, bien: 2, '': 3 }
+type Soy = { id: number; admin: boolean; monitor: boolean }
+/** El estado de esa semana: el peor de todas sus notas (dirección y monitores). */
+const peorEstado = (notas: NotaSeguimiento[]): EstadoSeguimiento =>
+  notas.reduce<EstadoSeguimiento>((peor, n) => (ORDEN[n.estado || ''] < ORDEN[peor] ? n.estado : peor), '')
+const esMia = (n: NotaSeguimiento, soy: Soy) => (soy.admin ? !n.tipo : n.tipo === 'monitor' && n.por_id === soy.id)
+/** La dirección primero; luego las de los monitores, la más vieja antes. */
+const enOrden = (notas: NotaSeguimiento[]) =>
+  [...notas].sort((a, b) => (a.tipo ? 1 : 0) - (b.tipo ? 1 : 0) || String(a.creado_at || '').localeCompare(String(b.creado_at || '')))
+
+function NotaConQuien({ nota }: { nota: NotaSeguimiento }) {
+  return (
+    <div>
+      {nota.tipo === 'monitor' ? (
+        <p className="mb-1 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0b2da0]">Nota del monitor</p>
+      ) : null}
+      <Lineas nota={nota} />
+    </div>
+  )
+}
 
 const masSemanas = (lunes: string, n: number) => {
   const [a, m, d] = lunes.split('-').map(Number)
@@ -69,7 +90,9 @@ function Lineas({ nota }: { nota: NotaSeguimiento }) {
         ))}
       <p className="text-[12px] text-[#8A93A3]">
         {nota.por ? `${nota.por} · ` : ''}
-        {diaCorto(nota.cambiado_at)}
+        {nota.creado_at && diaCorto(nota.creado_at) !== diaCorto(nota.cambiado_at)
+          ? `escrita el ${diaCorto(nota.creado_at)} · cambiada el ${diaCorto(nota.cambiado_at)}`
+          : `escrita el ${diaCorto(nota.cambiado_at)}`}
       </p>
     </div>
   )
@@ -133,7 +156,7 @@ function Editor({
         <button type="button" onClick={onCerrar} className="h-9 px-3 text-[13.5px] font-semibold text-[#5B6382] hover:text-[#0B1033]">
           Cancelar
         </button>
-        <span className="text-[12.5px] text-[#6B7393]">Dejarlo todo vacío borra la nota de esta semana.</span>
+        <span className="text-[12.5px] text-[#6B7393]">Dejarlo todo vacío borra tu nota de esta semana.</span>
       </div>
     </div>
   )
@@ -144,21 +167,25 @@ function FilaAlumno({
   notas,
   semana,
   esta,
-  puedeEscribir,
+  soy,
   onGuardar,
 }: {
   alumno: AlumnoSeguimiento
   notas: NotaSeguimiento[]
   semana: string
   esta: string
-  puedeEscribir: boolean
+  soy: Soy
   onGuardar: (semana: string, d: Pick<NotaSeguimiento, 'estado' | 'como_va' | 'necesita' | 'preocupa'>) => Promise<void>
 }) {
   const [editando, setEditando] = useState(false)
   const [historial, setHistorial] = useState(false)
-  const nota = notas.find((n) => n.semana === semana)
+  const deEsta = enOrden(notas.filter((n) => n.semana === semana))
+  const mia = deEsta.find((n) => esMia(n, soy))
+  const estado = peorEstado(deEsta)
   const antes = notas.filter((n) => n.semana < semana)
-  const ultima = !nota ? antes[0] : undefined
+  const semanasAntes = Array.from(new Set(antes.map((n) => n.semana))).sort((a, b) => (a < b ? 1 : -1))
+  const ultima = !deEsta.length ? semanasAntes[0] : undefined
+  const textoBoton = mia ? (soy.admin ? 'Cambiar' : 'Cambiar mi nota') : soy.admin ? 'Escribir' : 'Añadir mi nota'
 
   return (
     <li className="py-4">
@@ -167,23 +194,26 @@ function FilaAlumno({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <p className="text-[15px] font-semibold text-[#0B1033]">{alumno.nombre}</p>
-            {nota?.estado ? <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: colorEstado(nota.estado) }} title={nombreEstado(nota.estado)} /> : null}
+            {estado ? <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: colorEstado(estado) }} title={nombreEstado(estado)} /> : null}
           </div>
           <p className="text-[12.5px] text-[#6B7393]">
             {[alumno.grupos.join(' · '), alumno.ultima_vez ? `entró el ${diaCorto(alumno.ultima_vez)}` : 'aún no ha entrado'].filter(Boolean).join(' · ')}
           </p>
-          <div className="mt-2">
-            {nota && !editando ? (
-              <Lineas nota={nota} />
-            ) : !editando ? (
+          <div className="mt-2 space-y-3">
+            {deEsta
+              .filter((n) => !(editando && n === mia))
+              .map((n) => (
+                <NotaConQuien key={`${n.tipo || 'd'}-${n.por_id || 0}`} nota={n} />
+              ))}
+            {!deEsta.length && !editando ? (
               <p className="text-[13.5px] text-[#8A93A3]">
                 Sin nota {semana === esta ? 'esta semana' : 'esa semana'}.
-                {ultima ? ` La última, del ${rangoSemana(ultima.semana)}.` : ''}
+                {ultima ? ` La última, del ${rangoSemana(ultima)}.` : ''}
               </p>
             ) : null}
             {editando ? (
               <Editor
-                nota={nota}
+                nota={mia}
                 onCerrar={() => setEditando(false)}
                 onGuardar={async (d) => {
                   await onGuardar(semana, d)
@@ -192,29 +222,31 @@ function FilaAlumno({
               />
             ) : null}
           </div>
-          {antes.length ? (
+          {semanasAntes.length ? (
             <button type="button" onClick={() => setHistorial(!historial)} className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#0b2da0] hover:underline">
-              <History size={13} /> {historial ? 'Esconder' : `Semanas anteriores (${antes.length})`}
+              <History size={13} /> {historial ? 'Esconder' : `Semanas anteriores (${semanasAntes.length})`}
             </button>
           ) : null}
           {historial ? (
             <ul className="mt-2 space-y-3 border-l-2 border-[#E4E8F2] pl-3">
-              {antes.map((n) => (
-                <li key={n.semana}>
-                  <p className="text-[12.5px] font-semibold text-[#5B6382]">{rangoSemana(n.semana)}</p>
-                  <Lineas nota={n} />
+              {semanasAntes.map((sem) => (
+                <li key={sem} className="space-y-2">
+                  <p className="text-[12.5px] font-semibold text-[#5B6382]">{rangoSemana(sem)}</p>
+                  {enOrden(antes.filter((n) => n.semana === sem)).map((n) => (
+                    <NotaConQuien key={`${n.tipo || 'd'}-${n.por_id || 0}`} nota={n} />
+                  ))}
                 </li>
               ))}
             </ul>
           ) : null}
         </div>
-        {puedeEscribir && !editando ? (
+        {!editando ? (
           <button
             type="button"
             onClick={() => setEditando(true)}
             className="shrink-0 inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#DDE3EF] bg-white px-2.5 text-[12.5px] font-semibold text-[#0b2da0] hover:border-[#0b2da0]"
           >
-            <Pencil size={13} /> {nota ? 'Cambiar' : 'Escribir'}
+            <Pencil size={13} /> {textoBoton}
           </button>
         ) : null}
       </div>
@@ -249,23 +281,25 @@ export default function SeguimientoAlumnos({ orgId, token }: { orgId: number; to
   if (error) return <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700">{error}</p>
   if (!datos) return <p className="text-[14px] text-[#6B7393]">Cargando los alumnos…</p>
 
+  const soy: Soy = datos.soy || { id: 0, admin: !!datos.puede_escribir, monitor: !datos.puede_escribir }
   const notasDe = (id: number) => datos.notas[String(id)] || []
-  const notaDe = (id: number) => notasDe(id).find((n) => n.semana === semana)
+  const deLaSemana = (id: number) => notasDe(id).filter((n) => n.semana === semana)
+  const estadoDe = (id: number) => peorEstado(deLaSemana(id))
   const q = buscar.trim().toLowerCase()
   const lista = datos.alumnos
     .filter((a) => !q || a.nombre.toLowerCase().includes(q))
     .filter((a) => !grupo || a.grupos.includes(grupo))
-    .filter((a) => (filtro === 'atencion' ? notaDe(a.user_id)?.estado === 'atencion' : filtro === 'sin' ? !notaDe(a.user_id) : true))
-    .sort((a, b) => ORDEN[notaDe(a.user_id)?.estado ?? ''] - ORDEN[notaDe(b.user_id)?.estado ?? ''] || a.nombre.localeCompare(b.nombre))
-  const conNota = datos.alumnos.filter((a) => notaDe(a.user_id)).length
-  const atencion = datos.alumnos.filter((a) => notaDe(a.user_id)?.estado === 'atencion').length
+    .filter((a) => (filtro === 'atencion' ? estadoDe(a.user_id) === 'atencion' : filtro === 'sin' ? !deLaSemana(a.user_id).length : true))
+    .sort((a, b) => ORDEN[estadoDe(a.user_id)] - ORDEN[estadoDe(b.user_id)] || a.nombre.localeCompare(b.nombre))
+  const conNota = datos.alumnos.filter((a) => deLaSemana(a.user_id).length).length
+  const atencion = datos.alumnos.filter((a) => estadoDe(a.user_id) === 'atencion').length
 
   const guardar = async (userId: number, sem: string, d: Pick<NotaSeguimiento, 'estado' | 'como_va' | 'necesita' | 'preocupa'>) => {
     try {
       const { nota } = await guardarNotaSeguimiento(orgId, userId, sem, d, token)
       setDatos((prev) => {
         if (!prev) return prev
-        const otras = (prev.notas[String(userId)] || []).filter((n) => n.semana !== sem)
+        const otras = (prev.notas[String(userId)] || []).filter((n) => !(n.semana === sem && esMia(n, soy)))
         const nuevas = (nota ? [...otras, nota] : otras).sort((x, y) => (x.semana < y.semana ? 1 : -1))
         return { ...prev, notas: { ...prev.notas, [String(userId)]: nuevas } }
       })
@@ -282,9 +316,9 @@ export default function SeguimientoAlumnos({ orgId, token }: { orgId: number; to
   return (
     <div>
       <p className="text-[13.5px] text-[#5B6382]">
-        {datos.puede_escribir
-          ? 'Tus notas internas de cada alumno, semana a semana. Solo las ven los administradores y el monitor; los alumnos nunca.'
-          : 'Las notas del equipo sobre cada alumno, semana a semana: cómo va, qué necesita y qué le preocupa. Son internas: los alumnos no las ven.'}
+        {soy.admin
+          ? 'Tus notas internas de cada alumno, semana a semana, y las que añade el monitor. Solo las ven los administradores y el monitor; los alumnos nunca.'
+          : 'Las notas del equipo sobre cada alumno, semana a semana: cómo va, qué necesita y qué le preocupa. Añade la tuya en cada alumno: sale con tu nombre y la fecha. Son internas: los alumnos no las ven.'}
       </p>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -353,7 +387,7 @@ export default function SeguimientoAlumnos({ orgId, token }: { orgId: number; to
               notas={notasDe(a.user_id)}
               semana={semana}
               esta={datos.esta_semana}
-              puedeEscribir={datos.puede_escribir}
+              soy={soy}
               onGuardar={(sem, d) => guardar(a.user_id, sem, d)}
             />
           ))}

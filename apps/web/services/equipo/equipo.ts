@@ -155,7 +155,11 @@ export type NotaSeguimiento = {
   como_va: string
   necesita: string
   preocupa: string
+  /** '' = la de la dirección · 'monitor' = la propia de un monitor (06/12/2026). */
+  tipo?: '' | 'monitor'
   por: string
+  por_id?: number
+  creado_at?: string
   cambiado_at: string
 }
 export type AlumnoSeguimiento = {
@@ -172,6 +176,8 @@ export type DatosSeguimiento = {
   esta_semana: string
   hoy: string
   puede_escribir: boolean
+  /** Quién mira: el administrador escribe la de la dirección; el monitor, la suya. */
+  soy?: { id: number; admin: boolean; monitor: boolean }
 }
 export const getSeguimientoAlumnos = (orgId: number, token: string) =>
   pedir<DatosSeguimiento>(`${base()}/org/${orgId}/seguimiento`, token)

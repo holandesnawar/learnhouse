@@ -132,7 +132,7 @@ const SECCIONES: Record<string, { titulo: string; icono: React.ReactNode; que: s
   gastos: { titulo: 'Gastos', icono: <Wallet {...ICONO} />, que: 'Lo que gastas cada mes, el margen y el coste por matrícula.' },
   campanas: { titulo: 'Campañas', icono: <Megaphone {...ICONO} />, que: 'El cierre de cada campaña: qué se gastó y en qué, qué entró, qué queda en caja, quién se quedó fuera y los números que importan.' },
   progreso: { titulo: 'Progreso de los alumnos', icono: <GraduationCap {...ICONO} />, que: 'Por dónde va cada alumno y cuándo entró por última vez.' },
-  notas: { titulo: 'Seguimiento de cada alumno', icono: <NotebookPen {...ICONO} />, que: 'Tus notas internas semana a semana: cómo ves a cada alumno, qué necesita y qué le preocupa. Las lee también el monitor en la sala de profesores.' },
+  notas: { titulo: 'Seguimiento de cada alumno', icono: <NotebookPen {...ICONO} />, que: 'Tus notas internas semana a semana: cómo ves a cada alumno, qué necesita y qué le preocupa. El monitor las lee y añade la suya desde la sala de profesores.' },
   seguimiento: { titulo: 'Seguimiento semanal', icono: <ClipboardCheck {...ICONO} />, que: 'Cada semana de las clases: quién va al día y qué hay por corregir.' },
   camino: { titulo: 'Camino de 16 semanas', icono: <Route {...ICONO} />, que: 'Las 16 semanas de cada alumno y las clases en directo a las que fue.' },
   tandas: { titulo: 'Grupos', icono: <Tags {...ICONO} />, que: 'En qué grupo está cada alumno y quién ve cada clase y canal. Los nuevos entran solos en «Programa nuevo»: aquí solo hay que mirar si alguien espera grupo o si algo se ve donde no debe.' },

@@ -9537,8 +9537,15 @@ preocupa; esto solo lo debe ver Miguel el monitor para enfocarse en ellos».
   pestaña «Alumnos». Ningún otro profe, ni closers, ni alumnos (403).
 - Tabla nueva `seguimiento_alumno` (una fila por alumno y lunes, hora NL);
 - **En la barra lateral del monitor** (06/12/2026): bloque «Alumnos → Seguimiento»
-  (`/equipo?vista=alumnos`), que abre esas notas. Solo las lee: sin la ficha
-  general del alumno.
+  (`/equipo?vista=alumnos`), que abre esas notas, sin la ficha general del alumno.
+- **El monitor añade la suya** (06/12/2026, «que pueda meter algo suyo desde su
+  cuenta y salga la fecha»): columna `seguimiento_alumno.tipo` (en
+  `_ADDED_COLUMNS`; '' = la de la dirección, 'monitor' = la de un monitor, una
+  por monitor y semana por `por_id`). «Añadir mi nota» / «Cambiar mi nota»; sale
+  como «Nota del monitor» con su nombre y «escrita el 6 dic» (y «cambiada el…»).
+  La de la dirección no la toca; el administrador ve la del monitor. El estado de
+  la semana (punto, «Necesitan atención») es el peor de todas sus notas. El PUT
+  decide por quién llama (`como_monitor`); el GET da `soy`.
   todo vacío borra la nota. `services/equipo/seguimiento_alumnos.py`, rutas
   `GET /equipo/org/{id}/seguimiento` y
   `PUT /equipo/org/{id}/seguimiento/{user_id}/{semana}` (routers/equipo.py),
@@ -9910,4 +9917,7 @@ Recursos; luego Comunidad; y debajo Mi espacio, mis puntos, mis notas… y de
   alto de lo que lleva dentro (hasta el 74 % de la pantalla) y la página
   oscurecida por debajo de la barra (la barra no se oscurece). Sin X: se
   cierra tocando fuera. `colocar` y `PanelDesplegable` en `Desplegable.tsx`.
+- **«Clasificación» en el menú del móvil** (06/12/2026): en el móvil no hay barra
+  de arriba, así que va en «Mi espacio», debajo de «Mis puntos» (`soloMovil` en
+  el `Item` de `OrgSidebar.tsx`, `md:hidden`). En el ordenador sigue arriba.
 

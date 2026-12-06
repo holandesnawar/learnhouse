@@ -19,6 +19,13 @@ enfocarse en ellos ahí».
   números) ni Testers.
 - Tabla `seguimiento_alumno` (`src/db/seguimiento_alumno.py`). Dejar las tres
   partes vacías y sin estado borra la nota de esa semana.
+- **Desde el 06/12/2026 el monitor escribe también** («que el monitor pueda
+  añadir cosas en el seguimiento, algo suyo desde su cuenta, y salga la fecha
+  en la que lo hizo»): su PROPIA nota de cada alumno y semana (`tipo` =
+  'monitor', una por monitor y semana, la de `por_id`), con su nombre y su
+  fecha. No toca la de la dirección (`tipo` = ''), que siguen escribiendo los
+  administradores; los administradores leen la del monitor, el monitor la de
+  la dirección. Las notas de antes son todas de la dirección.
 """
 
 from __future__ import annotations
@@ -26,7 +33,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 
-from sqlmodel import func, select
+from sqlmodel import func, or_, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.seguimiento_alumno import SeguimientoAlumno
@@ -73,7 +80,10 @@ def como_dict(n: SeguimientoAlumno) -> dict:
         "como_va": n.como_va,
         "necesita": n.necesita,
         "preocupa": n.preocupa,
+        "tipo": n.tipo or "",
         "por": n.por,
+        "por_id": int(n.por_id or 0),
+        "creado_at": n.creado_at,
         "cambiado_at": n.cambiado_at or n.creado_at,
     }
 
@@ -170,8 +180,10 @@ async def guardar(
     por: str,
     por_id: int,
     db_session: AsyncSession,
+    como_monitor: bool = False,
 ) -> Optional[dict]:
-    """Pone (o quita, si llega vacía) la nota de ese alumno esa semana."""
+    """Pone (o quita, si llega vacía) la nota de ese alumno esa semana: la de
+    la dirección o, con `como_monitor`, la propia de ese monitor."""
     lunes = lunes_de(semana)
     if not lunes:
         raise SeguimientoError("Esa semana no vale")
@@ -192,15 +204,17 @@ async def guardar(
     if not es_alumno:
         raise SeguimientoError("No es un alumno de la escuela", 404)
 
-    fila = (
-        await db_session.execute(
-            select(SeguimientoAlumno).where(
-                SeguimientoAlumno.org_id == org_id,
-                SeguimientoAlumno.user_id == int(user_id),
-                SeguimientoAlumno.semana == lunes,
-            )
-        )
-    ).scalars().first()
+    tipo = "monitor" if como_monitor else ""
+    consulta = select(SeguimientoAlumno).where(
+        SeguimientoAlumno.org_id == org_id,
+        SeguimientoAlumno.user_id == int(user_id),
+        SeguimientoAlumno.semana == lunes,
+    )
+    if como_monitor:
+        consulta = consulta.where(SeguimientoAlumno.tipo == "monitor", SeguimientoAlumno.por_id == int(por_id or 0))
+    else:
+        consulta = consulta.where(or_(SeguimientoAlumno.tipo == "", SeguimientoAlumno.tipo.is_(None)))  # type: ignore[union-attr]
+    fila = (await db_session.execute(consulta)).scalars().first()
     ahora = datetime.now(timezone.utc).isoformat()
 
     if vacia(como_va, necesita, preocupa, estado):
@@ -210,7 +224,7 @@ async def guardar(
         return None
 
     if fila is None:
-        fila = SeguimientoAlumno(org_id=org_id, user_id=int(user_id), semana=lunes, creado_at=ahora)
+        fila = SeguimientoAlumno(org_id=org_id, user_id=int(user_id), semana=lunes, tipo=tipo, creado_at=ahora)
     fila.estado, fila.como_va, fila.necesita, fila.preocupa = estado, como_va, necesita, preocupa
     fila.por, fila.por_id, fila.cambiado_at = por, int(por_id or 0), ahora
     db_session.add(fila)
