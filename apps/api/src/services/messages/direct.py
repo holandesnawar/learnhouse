@@ -333,77 +333,158 @@ async def _unread_for_staff(thread: DirectThread, db_session: AsyncSession) -> i
     return sum(1 for m in rows if (m.created_at or "") > last)
 
 
+def _vista_previa(last: Optional[DirectMessage]) -> str:
+    """Lo que se lee en la bandeja: el último mensaje, en una línea."""
+    if not last:
+        return ""
+    preview = (last.body or "").strip()
+    if not preview and last.audio_file:
+        preview = "🎤 Nota de voz"
+    if not preview:
+        # Una foto sin texto tiene que decir algo en la bandeja; si no, la
+        # conversación parece vacía desde fuera.
+        files = _attachments_of(last)
+        if files:
+            kinds = {f.kind for f in files}
+            if kinds == {"image"}:
+                preview = "📷 Foto" if len(files) == 1 else f"📷 {len(files)} fotos"
+            elif kinds == {"audio"}:
+                preview = "🎤 Nota de voz"
+            else:
+                preview = "📎 Archivo" if len(files) == 1 else f"📎 {len(files)} archivos"
+    # Los asteriscos de la negrita (*así*) no se ven en la bandeja.
+    preview = _sin_asteriscos(preview)
+    if len(preview) > 90:
+        preview = preview[:87].rstrip() + "…"
+    return preview
+
+
+def _sin_asteriscos(texto: str) -> str:
+    """«*hola* qué tal» → «hola qué tal», como hace WhatsApp en su lista."""
+    import re
+
+    return re.sub(r"(^|[^\w*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?=$|[^\w*])", r"\1\2", texto)
+
+
+async def _thread_rows(
+    threads: List[DirectThread], for_staff: bool, db_session: AsyncSession
+) -> List[DirectThreadRead]:
+    """Las filas de la bandeja, todas de una vez (06/12/2026).
+
+    Antes cada conversación hacía unas siete consultas (sus personas, su último
+    mensaje, la cuenta de la escuela, los sin leer cargando TODOS sus
+    mensajes…), así que una bandeja de 60 alumnos eran más de 400 viajes a la
+    base de datos y Mensajes tardaba en abrir. Ahora son seis consultas, haya
+    las conversaciones que haya."""
+    from sqlalchemy import func
+
+    if not threads:
+        return []
+    org_id = threads[0].org_id
+    ids = [t.id for t in threads if t.id is not None]
+    titles = await staff_titles(org_id, db_session)
+
+    gente_ids = {t.student_id for t in threads} | {t.staff_id for t in threads if t.staff_id}
+    gente = {
+        u.id: u
+        for u in (
+            await db_session.execute(select(User).where(User.id.in_(gente_ids)))  # type: ignore[union-attr]
+        ).scalars().all()
+    }
+
+    # El último mensaje de cada conversación, en una consulta.
+    ultimos_ids = (
+        await db_session.execute(
+            select(func.max(DirectMessage.id))
+            .where(DirectMessage.thread_id.in_(ids))  # type: ignore[union-attr]
+            .group_by(DirectMessage.thread_id)
+        )
+    ).scalars().all()
+    ultimos: dict = {}
+    if ultimos_ids:
+        for m in (
+            await db_session.execute(
+                select(DirectMessage).where(DirectMessage.id.in_([i for i in ultimos_ids if i]))  # type: ignore[union-attr]
+            )
+        ).scalars().all():
+            ultimos[m.thread_id] = m
+
+    # Sin leer por conversación, contados en la base de datos.
+    if for_staff:
+        cond = [
+            DirectMessage.author_id == DirectThread.student_id,
+            func.coalesce(DirectMessage.created_at, "") > func.coalesce(DirectThread.staff_read_at, ""),
+        ]
+    else:
+        cond = [
+            # OJO: `author_id != X` deja fuera los NULL, y la bienvenida
+            # automática no tiene autor (ver `_unread_for_student`).
+            (DirectMessage.author_id.is_(None))  # type: ignore[union-attr]
+            | (DirectMessage.author_id != DirectThread.student_id),
+            func.coalesce(DirectMessage.created_at, "") > func.coalesce(DirectThread.student_read_at, ""),
+        ]
+    sin_leer = {
+        tid: int(n)
+        for tid, n in (
+            await db_session.execute(
+                select(DirectMessage.thread_id, func.count())
+                .join(DirectThread, DirectThread.id == DirectMessage.thread_id)  # type: ignore[arg-type]
+                .where(DirectMessage.thread_id.in_(ids), *cond)  # type: ignore[union-attr]
+                .group_by(DirectMessage.thread_id)
+            )
+        ).all()
+    }
+
+    # La cara del equipo (la cuenta de la escuela), solo si hace falta.
+    team = None
+    team_avatar = ""
+    if any(not t.staff_id for t in threads):
+        team = await _org_admin(org_id, db_session)
+        team_avatar = _avatar_path(team) if team else ""
+        if not team_avatar and not for_staff:
+            team_avatar = await _org_logo(org_id, db_session)
+
+    filas: List[DirectThreadRead] = []
+    for thread in threads:
+        student = gente.get(thread.student_id)
+        staff = gente.get(thread.staff_id) if thread.staff_id else None
+        # El título es "con quién hablo yo": el equipo ve el nombre del
+        # alumno; el alumno ve el equipo (la cuenta de la escuela, con su
+        # nombre y su foto) o el moderador que eligió.
+        quien = staff or (None if thread.staff_id else team)
+        staff_name = _display_name(staff) if staff else (_display_name(team) if team else "Equipo Nawar")
+        title = _display_name(student) if for_staff else staff_name
+        if for_staff:
+            title_avatar = _avatar_path(student)
+        elif staff:
+            title_avatar = _avatar_path(staff)
+        else:
+            title_avatar = team_avatar
+        filas.append(
+            DirectThreadRead(
+                id=thread.id or 0,
+                student_id=thread.student_id,
+                student_name=_display_name(student),
+                student_avatar=_avatar_path(student),
+                last_message_at=thread.last_message_at or "",
+                last_message_preview=_vista_previa(ultimos.get(thread.id)),
+                unread=sin_leer.get(thread.id, 0),
+                title=title,
+                title_avatar=title_avatar,
+                # El alumno ve el cargo de quien le atiende; el equipo no
+                # necesita cargo del alumno.
+                title_role="" if for_staff else _title_of(quien, titles),
+                staff_id=thread.staff_id,
+                staff_name=staff_name,
+            )
+        )
+    return filas
+
+
 async def _thread_row(
     thread: DirectThread, for_staff: bool, db_session: AsyncSession
 ) -> DirectThreadRead:
-    titles = await staff_titles(thread.org_id, db_session)
-    student = await _user(thread.student_id, db_session)
-    staff = await _user(thread.staff_id, db_session) if thread.staff_id else None
-    last = (
-        await db_session.execute(
-            select(DirectMessage)
-            .where(DirectMessage.thread_id == thread.id)
-            .order_by(DirectMessage.created_at.desc())  # type: ignore
-            .limit(1)
-        )
-    ).scalars().first()
-
-    preview = ""
-    if last:
-        preview = last.body.strip()
-        if not preview and last.audio_file:
-            preview = "🎤 Nota de voz"
-        if not preview:
-            # Una foto sin texto tiene que decir algo en la bandeja; si no, la
-            # conversación parece vacía desde fuera.
-            files = _attachments_of(last)
-            if files:
-                kinds = {f.kind for f in files}
-                if kinds == {"image"}:
-                    preview = "📷 Foto" if len(files) == 1 else f"📷 {len(files)} fotos"
-                elif kinds == {"audio"}:
-                    preview = "🎤 Nota de voz"
-                else:
-                    preview = "📎 Archivo" if len(files) == 1 else f"📎 {len(files)} archivos"
-        if len(preview) > 90:
-            preview = preview[:87].rstrip() + "…"
-
-    # El título es "con quién hablo yo": el equipo ve el nombre del alumno; el
-    # alumno ve "Equipo Nawar" o el nombre del moderador que eligió.
-    # Con quién habla el alumno cuando el hilo es "con el equipo": la cuenta
-    # admin de la escuela, con su nombre y su foto de la plataforma.
-    team = None if staff else await _org_admin(thread.org_id, db_session)
-    staff_name = _display_name(staff) if staff else (_display_name(team) if team else "Equipo Nawar")
-    title = _display_name(student) if for_staff else staff_name
-    if for_staff:
-        title_avatar = _avatar_path(student)
-    elif staff:
-        title_avatar = _avatar_path(staff)
-    else:
-        title_avatar = _avatar_path(team) or await _org_logo(thread.org_id, db_session)
-
-    # El alumno ve el cargo de quien le atiende; el equipo no necesita cargo del
-    # alumno.
-    title_role = "" if for_staff else _title_of(staff or team, titles)
-
-    return DirectThreadRead(
-        id=thread.id or 0,
-        student_id=thread.student_id,
-        student_name=_display_name(student),
-        student_avatar=_avatar_path(student),
-        last_message_at=thread.last_message_at or "",
-        last_message_preview=preview,
-        unread=(
-            await _unread_for_staff(thread, db_session)
-            if for_staff
-            else await _unread_for_student(thread, db_session)
-        ),
-        title=title,
-        title_avatar=title_avatar,
-        title_role=title_role,
-        staff_id=thread.staff_id,
-        staff_name=staff_name,
-    )
+    return (await _thread_rows([thread], for_staff, db_session))[0]
 
 
 async def list_threads(
@@ -427,7 +508,7 @@ async def list_threads(
                 .order_by(DirectThread.last_message_at.desc())  # type: ignore
             )
         ).scalars().all()
-        return [await _thread_row(t, False, db_session) for t in mine]
+        return await _thread_rows(list(mine), False, db_session)
 
     admin = await is_admin_user(user_id, org_id, db_session)
     statement = select(DirectThread).where(DirectThread.org_id == org_id)
@@ -442,7 +523,7 @@ async def list_threads(
             statement.order_by(DirectThread.last_message_at.desc())  # type: ignore
         )
     ).scalars().all()
-    return [await _thread_row(t, True, db_session) for t in threads]
+    return await _thread_rows(list(threads), True, db_session)
 
 
 async def _thread_for_user(
@@ -475,6 +556,7 @@ async def get_thread(
     thread_id: Optional[int],
     current_user: PublicUser | AnonymousUser,
     db_session: AsyncSession,
+    marcar: bool = True,
 ) -> DirectThreadDetail:
     user_id = _uid(current_user)
     org_id = await _default_org_id(user_id, db_session)
@@ -497,10 +579,25 @@ async def get_thread(
         await db_session.execute(
             select(DirectMessage)
             .where(DirectMessage.thread_id == thread.id)
-            .order_by(DirectMessage.created_at.asc())  # type: ignore
+            # Los 300 ÚLTIMOS (antes eran los 300 primeros: en una
+            # conversación larga no se veía lo nuevo).
+            .order_by(DirectMessage.created_at.desc())  # type: ignore
             .limit(300)
         )
     ).scalars().all()
+    rows = list(reversed(rows))
+    # Quién escribió cada mensaje, en UNA consulta (antes una por mensaje).
+    autores_ids = {m.author_id for m in rows if m.author_id}
+    autores = (
+        {
+            u.id: u
+            for u in (
+                await db_session.execute(select(User).where(User.id.in_(autores_ids)))  # type: ignore[union-attr]
+            ).scalars().all()
+        }
+        if autores_ids
+        else {}
+    )
 
     # Identidad de respaldo para los mensajes automáticos antiguos (los que se
     # guardaron sin autor): la cuenta admin de la escuela. Se pide una sola vez.
@@ -534,7 +631,7 @@ async def get_thread(
 
     messages: List[DirectMessageRead] = []
     for m in rows:
-        author = await _user(m.author_id, db_session)
+        author = autores.get(m.author_id) if m.author_id else None
         from_staff = m.author_id != thread.student_id
         audio_url = ""
         if m.audio_file:
@@ -588,13 +685,15 @@ async def get_thread(
             )
         )
 
-    # Abrir el hilo cuenta como leerlo.
-    if staff:
-        thread.staff_read_at = _now()
-    else:
-        thread.student_read_at = _now()
-    db_session.add(thread)
-    await db_session.commit()
+    # Abrir el hilo cuenta como leerlo. Pedirlo por adelantado (al pasar el
+    # ratón por la conversación, `marcar=False`) no.
+    if marcar:
+        if staff:
+            thread.staff_read_at = _now()
+        else:
+            thread.student_read_at = _now()
+        db_session.add(thread)
+        await db_session.commit()
 
     return DirectThreadDetail(
         thread=await _thread_row(thread, staff, db_session),

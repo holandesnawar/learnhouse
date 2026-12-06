@@ -125,21 +125,44 @@ export async function getMyThread(
   }
 }
 
+/**
+ * Las conversaciones ya abiertas, guardadas en memoria mientras la escuela
+ * está abierta (06/12/2026): al volver a una, o al abrirla desde el
+ * desplegable de arriba, sale al momento y se pone al día por detrás.
+ */
+export const memoriaHilos = new Map<number, { detalle: DirectThreadDetail; at: number }>()
+
 export async function getThread(
   threadId: number,
-  accessToken: string | undefined
+  accessToken: string | undefined,
+  marcar: boolean = true
 ): Promise<DirectThreadDetail | null> {
   if (!accessToken) return null
   try {
     const r = await fetch(
-      `${base()}/thread/${threadId}`,
+      `${base()}/thread/${threadId}${marcar ? '' : '?marcar=false'}`,
       RequestBodyWithAuthHeader('GET', null, null, accessToken)
     )
     if (!r.ok) return null
-    return await r.json()
+    const detalle = (await r.json()) as DirectThreadDetail
+    if (detalle?.thread?.id) memoriaHilos.set(threadId, { detalle, at: Date.now() })
+    return detalle
   } catch {
     return null
   }
+}
+
+const pidiendo = new Set<number>()
+/**
+ * Pide una conversación por adelantado (al pasar el ratón por ella), sin
+ * darla por leída. Si ya está en memoria de hace menos de 30 s, no pide nada.
+ */
+export function precargarHilo(threadId: number, accessToken: string | undefined) {
+  if (!accessToken || !threadId || pidiendo.has(threadId)) return
+  const ya = memoriaHilos.get(threadId)
+  if (ya && Date.now() - ya.at < 30_000) return
+  pidiendo.add(threadId)
+  getThread(threadId, accessToken, false).finally(() => pidiendo.delete(threadId))
 }
 
 export async function getUnreadMessages(accessToken: string | undefined): Promise<number> {

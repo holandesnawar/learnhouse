@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getUriWithOrg } from '@services/config/config'
-import { getThreads, getUnreadMessages, mediaSrc, type DirectThread } from '@services/messages/direct'
+import { getThreads, getUnreadMessages, mediaSrc, precargarHilo, type DirectThread } from '@services/messages/direct'
 import { useLoNuevo } from '@services/novedades/novedades'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
@@ -63,12 +63,15 @@ export function ListaConversaciones({
   cargando,
   soloSinLeer,
   onElegir,
+  token,
 }: {
   orgslug: string
   hilos: DirectThread[] | undefined
   cargando?: boolean
   soloSinLeer?: boolean
   onElegir?: () => void
+  /** Con él, al pasar el ratón la conversación se pide por adelantado. */
+  token?: string
 }) {
   const lista = (hilos || []).filter((t) => !soloSinLeer || t.unread > 0)
   if (cargando && !hilos) {
@@ -100,6 +103,8 @@ export function ListaConversaciones({
           <Link
             href={getUriWithOrg(orgslug, `/mensajes?hilo=${t.id}`)}
             onClick={onElegir}
+            onMouseEnter={() => precargarHilo(t.id, token)}
+            onTouchStart={() => precargarHilo(t.id, token)}
             className="group/fila flex items-start gap-3 px-5 py-3"
           >
             <AvatarPersona nombre={t.title} src={t.title_avatar ? mediaSrc(t.title_avatar) : ''} size={40} />
@@ -154,7 +159,7 @@ function MensajesDesplegable({ orgslug, claro, unread, token }: { orgslug: strin
           ]}
         />
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
-          <ListaConversaciones orgslug={orgslug} hilos={hilos} cargando={isLoading} soloSinLeer={pestana === 'sin'} onElegir={d.cerrar} />
+          <ListaConversaciones orgslug={orgslug} hilos={hilos} cargando={isLoading} soloSinLeer={pestana === 'sin'} onElegir={d.cerrar} token={token} />
         </div>
       </PanelDesplegable>
     </>

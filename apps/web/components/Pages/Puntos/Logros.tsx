@@ -428,11 +428,11 @@ export function Clasificacion({ r, cargando, p, limite = 10, hrefSumar }: { r: R
         <h2 className="text-[22px] font-bold text-[#0B1033]" style={POPPINS}>
           Clasificación de {mes}
         </h2>
-        <p className="mt-0.5 text-[13.5px] text-[#4B5563]">
-          {r?.empieza
-            ? `Empieza el ${diaLargo(r.empieza)}. Tres formas de ganar: no hace falta ser quien más puntos tiene.`
-            : `Tres formas de ganar: no hace falta ser quien más puntos tiene. ${r?.reinicia ? `El ${diaLargo(r.reinicia)} empezamos todos de cero.` : ''}`}
-        </p>
+        {/* Sin subtítulo (06/12/2026, a petición del usuario). Solo se dice
+            cuándo empieza si aún no ha empezado. */}
+        {r?.empieza ? (
+          <p className="mt-0.5 text-[13.5px] text-[#4B5563]">Empieza el {diaLargo(r.empieza)}.</p>
+        ) : null}
       </div>
       <div className="mt-4 flex flex-wrap gap-2 px-4 sm:px-6" role="tablist">
         {pestanas.map((x) => {
