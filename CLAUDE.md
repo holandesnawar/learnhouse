@@ -9536,6 +9536,9 @@ preocupa; esto solo lo debe ver Miguel el monitor para enfocarse en ellos».
   grupo «Monitores», `monitores.es_monitor`), en la sala de profesores →
   pestaña «Alumnos». Ningún otro profe, ni closers, ni alumnos (403).
 - Tabla nueva `seguimiento_alumno` (una fila por alumno y lunes, hora NL);
+- **En la barra lateral del monitor** (06/12/2026): bloque «Alumnos → Seguimiento»
+  (`/equipo?vista=alumnos`), que abre esas notas. Solo las lee: sin la ficha
+  general del alumno.
   todo vacío borra la nota. `services/equipo/seguimiento_alumnos.py`, rutas
   `GET /equipo/org/{id}/seguimiento` y
   `PUT /equipo/org/{id}/seguimiento/{user_id}/{semana}` (routers/equipo.py),
