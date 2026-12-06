@@ -1,4 +1,5 @@
 'use client'
+import ConNegrita from '@components/Objects/Communities/ConNegrita'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
 
 import React, { useMemo, useState } from 'react'
@@ -152,7 +153,7 @@ export default function PinnedFeed({
                   </span>
                 </div>
                 <p className="text-[13px] text-gray-700 leading-relaxed whitespace-pre-wrap break-words line-clamp-6">
-                  {plainText(m)}
+                  <ConNegrita texto={plainText(m)} />
                 </p>
                 </button>
                 {isStaff && (
@@ -228,7 +229,7 @@ export default function PinnedFeed({
                   </span>
                 </div>
                 <p className="text-[14.5px] text-gray-800 leading-relaxed whitespace-pre-wrap break-words">
-                  {plainText(abierto)}
+                  <ConNegrita texto={plainText(abierto)} />
                 </p>
               </div>
             </div>

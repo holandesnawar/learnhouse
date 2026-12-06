@@ -74,7 +74,11 @@ def leer_ajuste(cfg: Any) -> dict:
             continue
         if n > 0 and n not in pruebas:
             pruebas.append(n)
-    return {"pruebas": pruebas}
+    # `todos` (06/12/2026, usuario: "claro, sí, hazlo"): lo nuevo (la barra
+    # nueva, Clasificación arriba, Mis puntos, Mensajes y Guardado arriba,
+    # Mi perfil) para TODA la escuela. Las novedades «en pruebas» siguen
+    # siendo solo de la lista: eso lo decide `en_pruebas`, no esto.
+    return {"pruebas": pruebas, "todos": d.get("todos") is True}
 
 
 async def _config(org_id: int, db: AsyncSession) -> tuple[Any, dict]:
@@ -127,13 +131,17 @@ async def ajuste(org_id: int, db: AsyncSession) -> dict:
     return leido
 
 
-async def guardar_ajuste(org_id: int, pruebas: Iterable[Any], db: AsyncSession) -> dict:
+async def guardar_ajuste(org_id: int, pruebas: Optional[Iterable[Any]], db: AsyncSession, todos: Optional[bool] = None) -> dict:
     from sqlalchemy.orm.attributes import flag_modified
 
     fila, cfg = await _config(org_id, db)
     if fila is None:
         raise HTTPException(status_code=404, detail="La escuela no tiene configuración")
-    nuevo = leer_ajuste({CLAVE: {"pruebas": list(pruebas or [])}})
+    antes = await ajuste(org_id, db)
+    nuevo = leer_ajuste({CLAVE: {
+        "pruebas": list(pruebas) if pruebas is not None else antes["pruebas"],
+        "todos": antes["todos"] if todos is None else bool(todos),
+    }})
     cfg = dict(cfg)
     cfg[CLAVE] = nuevo
     fila.config = cfg
@@ -149,12 +157,22 @@ async def es_admin(user_id: int, org_id: int, db: AsyncSession) -> bool:
     return await _es_admin(user_id, org_id, db)
 
 
-async def ve_lo_nuevo(user_id: int, org_id: int, db: AsyncSession) -> bool:
+async def en_pruebas(user_id: int, org_id: int, db: AsyncSession) -> bool:
+    """¿Está en la lista de pruebas (o es administrador)? Decide quién ve las
+    novedades marcadas «en pruebas»: abrir lo nuevo a todos no las enseña."""
     if not user_id:
         return False
     if user_id in (await ajuste(org_id, db))["pruebas"]:
         return True
     return await es_admin(user_id, org_id, db)
+
+
+async def ve_lo_nuevo(user_id: int, org_id: int, db: AsyncSession) -> bool:
+    if not user_id:
+        return False
+    if (await ajuste(org_id, db))["todos"]:
+        return True
+    return await en_pruebas(user_id, org_id, db)
 
 
 # ── Novedades ───────────────────────────────────────────────────────────────
@@ -231,7 +249,7 @@ async def _leidas(user_id: int, ids: list[int], db: AsyncSession) -> set[int]:
 
 async def listar(user_id: int, org_id: int, db: AsyncSession, limite: int = 50) -> dict:
     admin = await es_admin(user_id, org_id, db)
-    nuevo = admin or await ve_lo_nuevo(user_id, org_id, db)
+    nuevo = admin or await en_pruebas(user_id, org_id, db)
     filas = (await db.execute(select(Novedad).where(Novedad.org_id == org_id))).scalars().all()
     vis = [n for n in filas if la_ve(n, admin, nuevo)]
     # Borradores primero (solo los ve el administrador) y luego lo más nuevo.
@@ -262,7 +280,7 @@ async def _una(org_id: int, novedad_id: int, db: AsyncSession) -> Novedad:
 
 async def obtener(user_id: int, org_id: int, novedad_id: int, db: AsyncSession) -> dict:
     admin = await es_admin(user_id, org_id, db)
-    nuevo = admin or await ve_lo_nuevo(user_id, org_id, db)
+    nuevo = admin or await en_pruebas(user_id, org_id, db)
     n = await _una(org_id, novedad_id, db)
     if not la_ve(n, admin, nuevo):
         raise HTTPException(status_code=404, detail="Esa novedad no existe")
@@ -369,7 +387,7 @@ async def avisos(user_id: int, org_ids: list[int], db: AsyncSession, ahora: Opti
     limite = ((ahora or datetime.now(timezone.utc)) - timedelta(days=DIAS_EN_LA_CAMPANA)).isoformat()
     for org_id in org_ids:
         admin = await es_admin(user_id, org_id, db)
-        nuevo = admin or await ve_lo_nuevo(user_id, org_id, db)
+        nuevo = admin or await en_pruebas(user_id, org_id, db)
         filas = (
             await db.execute(select(Novedad).where(Novedad.org_id == org_id, Novedad.publicada_at != "", Novedad.publicada_at >= limite))  # type: ignore
         ).scalars().all()

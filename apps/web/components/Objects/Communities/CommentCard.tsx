@@ -1,4 +1,5 @@
 'use client'
+import ConNegrita from '@components/Objects/Communities/ConNegrita'
 import NivelEnFoto from '@components/Pages/Puntos/NivelEnFoto'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -200,7 +201,7 @@ export function CommentCard({ comment, canManage = false, onDeleted, onUpdated }
                   <span className="text-[#8A91AD] text-xs">{timeAgo}</span>
                 </div>
                 <p className="text-sm text-gray-700 whitespace-pre-wrap">
-                  {comment.content}
+                  <ConNegrita texto={comment.content} />
                 </p>
               </>
             )}

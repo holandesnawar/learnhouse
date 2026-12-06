@@ -14,8 +14,8 @@ from src.services.novedades import novedades as N
 
 
 def test_ajuste_y_quien_ve():
-    assert N.leer_ajuste({}) == {"pruebas": []}
-    assert N.leer_ajuste({"estilo_nuevo": {"pruebas": ["3", 3, "x", 0, 9]}}) == {"pruebas": [3, 9]}
+    assert N.leer_ajuste({}) == {"pruebas": [], "todos": False}
+    assert N.leer_ajuste({"estilo_nuevo": {"pruebas": ["3", 3, "x", 0, 9]}}) == {"pruebas": [3, 9], "todos": False}
     borrador = Novedad(titulo="a", publicada_at="", para="todos")
     pruebas = Novedad(titulo="b", publicada_at="2026-12-04T10:00:00+00:00", para="pruebas")
     todos = Novedad(titulo="c", publicada_at="2026-12-04T10:00:00+00:00", para="todos")
@@ -151,3 +151,10 @@ def test_el_correo_de_una_novedad():
     assert c["title"] == "Puntos" and c["cta_url"] == base + "/novedades/7"
     assert "content/p.jpg" in c["body_html"] and "<p>r</p>" in c["body_html"]
     assert N.url_absoluta("javascript:alert(1)", base) == ""
+
+
+def test_lo_nuevo_para_toda_la_escuela():
+    """06/12/2026: `todos` abre lo nuevo a todos; sin él, como antes."""
+    assert N.leer_ajuste({N.CLAVE: {"pruebas": [1], "todos": True}}) == {"pruebas": [1], "todos": True}
+    assert N.leer_ajuste({N.CLAVE: {"pruebas": [1]}})["todos"] is False
+    assert N.leer_ajuste({N.CLAVE: {"todos": "si"}})["todos"] is False

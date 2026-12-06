@@ -51,7 +51,9 @@ class NovedadDatos(BaseModel):
 
 
 class Pruebas(BaseModel):
-    pruebas: list[int] = []
+    pruebas: Optional[list[int]] = None
+    # True = lo nuevo para toda la escuela (06/12/2026).
+    todos: Optional[bool] = None
 
 
 class GuardarDatos(BaseModel):
@@ -94,7 +96,7 @@ async def api_ajuste(request: Request, org_id: int, current_user: PublicUser = D
 @router.put("/org/{org_id}/ajuste", summary="Quién prueba lo nuevo (administradores).")
 async def api_guardar_ajuste(request: Request, org_id: int, datos: Pruebas, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
     await _solo_admin(current_user, org_id, db_session)
-    return await N.guardar_ajuste(org_id, datos.pruebas, db_session)
+    return await N.guardar_ajuste(org_id, datos.pruebas, db_session, todos=datos.todos)
 
 
 @router.get("/org/{org_id}", summary="Las novedades que veo.")

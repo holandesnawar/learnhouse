@@ -9210,6 +9210,19 @@ Usuario: «los tres premios no me convencen, se ve feo… ¿cómo explicamos lo 
 - **Icono pequeño de Android**: `public/nawar-badge.png` (una N blanca sobre transparente); el de color salía como un cuadrado.
 - ⚠️ En el iPhone la línea «de Formación Nawar» bajo cada aviso la pone iOS a las webs instaladas y no se puede quitar: dice el nombre del icono. Desde el 29/11 la escuela se instala como «Holandés Nawar»; para cambiarlo, borrar el icono y volver a añadirla.
 
+### Lo nuevo para toda la escuela y la negrita de WhatsApp (06/12/2026)
+- **Novedades → «Quién ve lo nuevo ahora» → «Abrir a toda la escuela»**
+  (org_config `estilo_nuevo.todos`, con «Volver a pruebas»): la barra nueva,
+  Clasificación arriba, Mis puntos, Mensajes y Guardado arriba, la campana por
+  pestañas y Mi perfil para todos. Las novedades marcadas «en pruebas» siguen
+  siendo solo de la lista y los administradores (`en_pruebas`, no
+  `ve_lo_nuevo`). La Clasificación y Mis puntos necesitan además los puntos
+  abiertos (Panel → Alumnos → Puntos).
+- **`*texto*` sale en negrita**, como en WhatsApp, para todos: chat, tablón,
+  comentarios, hilos, fijados, la publicación entera y Mensajes
+  (`lib/nawar/negrita.ts` con test, `ConNegrita.tsx`, `docConNegrita` para el
+  documento del editor). «2*3*4» o un asterisco suelto no se tocan.
+
 ### «Sacar de los puntos» a una cuenta de prueba (06/12/2026)
 Usuario: «sácame de los puntos a Rida Nawar, que es mi cuenta tester». Panel →
 Alumnos → Puntos → en cada persona, «Sacar de los puntos» / «Volver a contar».

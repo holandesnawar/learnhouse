@@ -8,6 +8,7 @@ import React, { useState } from 'react'
 import Link from 'next/link'
 import useSWR from 'swr'
 import toast from 'react-hot-toast'
+import { confirmar } from '@/lib/nawar/confirmar'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getAPIUrl, getUriWithOrg } from '@services/config/config'
@@ -107,8 +108,8 @@ function QuienLoVe() {
   const org = useOrg() as any
   const token = session?.data?.tokens?.access_token as string | undefined
   const { data, mutate } = useSWR(org?.id && token ? ['lo-nuevo-ajuste', org.id] : null, async () => {
-    const r = await pedir<{ pruebas: number[]; personas: { user_id: number; nombre: string; email: string }[] }>(`/org/${org.id}/ajuste`, 'GET', null, token!)
-    return r.ok && r.datos ? r.datos : { pruebas: [], personas: [] }
+    const r = await pedir<{ pruebas: number[]; todos?: boolean; personas: { user_id: number; nombre: string; email: string }[] }>(`/org/${org.id}/ajuste`, 'GET', null, token!)
+    return r.ok && r.datos ? r.datos : { pruebas: [], todos: false, personas: [] }
   })
   const [q, setQ] = useState('')
   const [resultados, setResultados] = useState<{ user_id: number; nombre: string; email: string }[]>([])
@@ -131,14 +132,43 @@ function QuienLoVe() {
     mutate()
   }
   const ids = data?.pruebas || []
+  const todos = !!data?.todos
+  // Abrir lo nuevo a toda la escuela (06/12/2026). Las novedades «en pruebas»
+  // siguen siendo solo de la lista de abajo.
+  const cambiarTodos = async (abrir: boolean) => {
+    if (!token) return
+    const ok = await confirmar(
+      abrir
+        ? 'Todos (alumnos, profes y closers) verán la barra lateral nueva, la Clasificación y Mis puntos, Mensajes y Guardado arriba, la campana por pestañas y Mi perfil. Las novedades «en pruebas» siguen siendo solo para la lista.'
+        : 'Volverá a verlo solo la lista de pruebas y los administradores. No se borra nada.',
+      { boton: abrir ? 'Abrir a toda la escuela' : 'Volver a pruebas' }
+    )
+    if (!ok) return
+    const r = await pedir(`/org/${org.id}/ajuste`, 'PUT', { todos: abrir }, token)
+    if (!r.ok) return toast.error(r.error || 'No se ha podido guardar')
+    toast.success(abrir ? 'Lo nuevo ya lo ve toda la escuela' : 'Vuelve a estar en pruebas')
+    mutate()
+  }
 
   return (
     <aside className={`${CAJA} p-5 h-fit space-y-3`}>
       <div>
         <p className="text-[15px] font-semibold text-[#0B1020]">Quién ve lo nuevo ahora</p>
-        <p className="mt-0.5 text-[13px] leading-relaxed text-[#6B7280]">
-          Los administradores y estas cuentas: la barra de arriba nueva, Mi perfil, Guardado, la campana por pestañas y las novedades en pruebas. El resto de la escuela lo ve como siempre.
-        </p>
+        {todos ? (
+          <p className="mt-0.5 text-[13px] leading-relaxed text-[#6B7280]">
+            <strong className="font-semibold text-[#0B1020]">Toda la escuela</strong> ve la barra nueva, la Clasificación, Mis puntos, Guardado, la campana por pestañas y Mi perfil. Las novedades «en pruebas» solo las ven los administradores y estas cuentas.
+          </p>
+        ) : (
+          <p className="mt-0.5 text-[13px] leading-relaxed text-[#6B7280]">
+            Los administradores y estas cuentas: la barra de arriba nueva, Mi perfil, Guardado, la campana por pestañas y las novedades en pruebas. El resto de la escuela lo ve como siempre.
+          </p>
+        )}
+        <button
+          onClick={() => cambiarTodos(!todos)}
+          className={todos ? 'mt-3 h-9 w-full rounded-lg border border-[#E2E5EC] text-[13.5px] font-medium text-[#4B5565] hover:text-[#0B1020]' : 'mt-3 h-9 w-full rounded-lg bg-[#0b2da0] text-[13.5px] font-semibold text-white hover:bg-[#0a2690]'}
+        >
+          {todos ? 'Volver a pruebas' : 'Abrir a toda la escuela'}
+        </button>
       </div>
       <ul className="space-y-1.5">
         {(data?.personas || []).map((p) => (

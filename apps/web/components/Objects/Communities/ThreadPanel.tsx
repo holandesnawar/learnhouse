@@ -1,5 +1,6 @@
 'use client'
 
+import ConNegrita from '@components/Objects/Communities/ConNegrita'
 import React, { useMemo, useRef, useState } from 'react'
 import { useCajaQueCrece } from '@/lib/nawar/cajaQueCrece'
 import dayjs from 'dayjs'
@@ -161,7 +162,7 @@ function Message({
           </span>
         </div>
         <p className="text-[14px] text-[#3F4A61] leading-relaxed whitespace-pre-wrap break-words">
-          {textOf(m)}
+          <ConNegrita texto={textOf(m)} />
         </p>
         {files.map((f, i) =>
           f.kind === 'image' ? (

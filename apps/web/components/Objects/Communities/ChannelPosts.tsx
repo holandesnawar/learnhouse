@@ -1,5 +1,6 @@
 'use client'
 
+import ConNegrita from '@components/Objects/Communities/ConNegrita'
 import BotonGuardar from './BotonGuardar'
 import NivelEnFoto from '@components/Pages/Puntos/NivelEnFoto'
 import React, { useEffect, useMemo, useState } from 'react'
@@ -122,7 +123,7 @@ function ConMenciones({ texto }: { texto: string }) {
             {t.texto}
           </span>
         ) : (
-          <React.Fragment key={i}>{t.texto}</React.Fragment>
+          <ConNegrita key={i} texto={t.texto} />
         )
       )}
     </>
