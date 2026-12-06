@@ -1,5 +1,6 @@
 'use client'
 
+import CajaNegrita from '@components/Objects/Communities/CajaNegrita'
 import ConNegrita from '@components/Objects/Communities/ConNegrita'
 import React, { useMemo, useRef, useState } from 'react'
 import { useCajaQueCrece } from '@/lib/nawar/cajaQueCrece'
@@ -530,7 +531,7 @@ export default function ThreadPanel({
           {/* La misma caja que abajo en el canal, para que no haya que aprender
               dos compositores distintos. */}
           <div className="rounded-xl border border-[#E3E8EF] bg-white transition-colors focus-within:border-[#0b2da0] focus-within:ring-[3px] focus-within:ring-[#0b2da0]/15">
-            <textarea
+            <CajaNegrita
               ref={cajaRef}
               value={text}
               onChange={(e) => setText(e.target.value)}

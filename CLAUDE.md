@@ -9222,6 +9222,12 @@ Usuario: «los tres premios no me convencen, se ve feo… ¿cómo explicamos lo 
   comentarios, hilos, fijados, la publicación entera y Mensajes
   (`lib/nawar/negrita.ts` con test, `ConNegrita.tsx`, `docConNegrita` para el
   documento del editor). «2*3*4» o un asterisco suelto no se tocan.
+- **Y mientras se escribe** (06/12/2026, noche): la caja de escribir del chat,
+  de Mensajes y de los hilos es `Objects/Communities/CajaNegrita.tsx`: debajo
+  del `<textarea>` (con el texto transparente y el cursor visible) va una copia
+  con las mismas clases que pinta en negrita lo de entre asteriscos con
+  `-webkit-text-stroke` (así las letras miden lo mismo y el cursor no se
+  descoloca). Para usarla en otra caja, cambiar `<textarea` por `<CajaNegrita`.
 
 ### «Sacar de los puntos» a una cuenta de prueba (06/12/2026)
 Usuario: «sácame de los puntos a Rida Nawar, que es mi cuenta tester». Panel →
