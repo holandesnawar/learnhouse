@@ -9210,6 +9210,13 @@ Usuario: «los tres premios no me convencen, se ve feo… ¿cómo explicamos lo 
 - **Icono pequeño de Android**: `public/nawar-badge.png` (una N blanca sobre transparente); el de color salía como un cuadrado.
 - ⚠️ En el iPhone la línea «de Formación Nawar» bajo cada aviso la pone iOS a las webs instaladas y no se puede quitar: dice el nombre del icono. Desde el 29/11 la escuela se instala como «Holandés Nawar»; para cambiarlo, borrar el icono y volver a añadirla.
 
+### «Sacar de los puntos» a una cuenta de prueba (06/12/2026)
+Usuario: «sácame de los puntos a Rida Nawar, que es mi cuenta tester». Panel →
+Alumnos → Puntos → en cada persona, «Sacar de los puntos» / «Volver a contar».
+org_config `puntos.fuera` = [user_id]: no entra en la clasificación, ni en el
+sorteo (de prueba o de verdad), ni en el anuncio de ganadores, sea alumna o esté
+en «Lo ven en pruebas». Sigue viendo sus puntos. Test en `test_puntos.py`.
+
 ### «Logros», cuarta vuelta: podio arriba y al estilo Circle (01/12/2026)
 Usuario: «me sigue pareciendo medio barata… mete el podio arriba, más clean».
 Sin el bloque azul: página blanca con tarjetas finas (`CAJA`). Arriba a la

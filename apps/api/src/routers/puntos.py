@@ -37,6 +37,8 @@ def _nombre(user) -> str:
 
 class Ajuste(BaseModel):
     pruebas: Optional[list[int]] = None
+    # Cuentas que no compiten (clasificación, sorteo, anuncio).
+    fuera: Optional[list[int]] = None
     premio: Optional[str] = None
     # «alumnos» = abierto a todos los alumnos; «pruebas» = solo la lista.
     para: Optional[Literal["pruebas", "alumnos"]] = None

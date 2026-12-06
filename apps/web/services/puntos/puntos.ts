@@ -30,7 +30,7 @@ export type MisPuntos =
       racha?: number
     }
 
-export type Persona = { user_id: number; nombre: string; email: string; pruebas?: boolean; alumno?: boolean; puntos_mes: number; puntos_total: number; papeletas: number; nivel: string }
+export type Persona = { user_id: number; nombre: string; email: string; pruebas?: boolean; fuera?: boolean; alumno?: boolean; puntos_mes: number; puntos_total: number; papeletas: number; nivel: string }
 export type Sorteo = { id: number; mes: string; mes_nombre: string; ganador: string; ganador_id: number; papeletas: number; participantes: number; premio: string; hecho_at: string; por: string; pruebas: boolean }
 export type PanelPuntos = {
   anuncio?: { mes: string; mes_nombre: string; texto: string } | null
@@ -38,7 +38,7 @@ export type PanelPuntos = {
   mes: string
   mes_nombre: string
   sorteo_el: string
-  ajuste: { para: 'pruebas' | 'alumnos'; pruebas: number[]; premio: string; pruebas_personas: { user_id: number; nombre: string; email: string }[] }
+  ajuste: { para: 'pruebas' | 'alumnos'; pruebas: number[]; fuera?: number[]; premio: string; pruebas_personas: { user_id: number; nombre: string; email: string }[] }
   personas: Persona[]
   sorteos: Sorteo[]
   como: { tipo: string; puntos: number; texto: string }[]
@@ -107,7 +107,7 @@ export const misPuntos = (org: number, t: string) => pedir<MisPuntos>(`puntos/or
 export const panelPuntos = (org: number, t: string) => pedir<PanelPuntos>(`puntos/org/${org}/panel`, 'GET', null, t)
 export const buscarCuentas = (org: number, q: string, t: string) =>
   pedir<{ cuentas: { user_id: number; nombre: string; email: string }[] }>(`puntos/org/${org}/buscar?q=${encodeURIComponent(q)}`, 'GET', null, t)
-export const guardarAjustePuntos = (org: number, datos: { pruebas?: number[]; premio?: string; para?: 'pruebas' | 'alumnos' }, t: string) =>
+export const guardarAjustePuntos = (org: number, datos: { pruebas?: number[]; fuera?: number[]; premio?: string; para?: 'pruebas' | 'alumnos' }, t: string) =>
   pedir<any>(`puntos/org/${org}/ajuste`, 'PUT', datos, t)
 export const hacerSorteo = (org: number, mes: string, t: string) => pedir<Sorteo>(`puntos/org/${org}/sorteo`, 'POST', { mes }, t)
 

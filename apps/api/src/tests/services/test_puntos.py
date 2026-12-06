@@ -166,3 +166,14 @@ def test_el_anuncio_para_victorias():
     assert "Sorteo: Carla M." in t and "En enero empezamos" in t
     assert "nadie ha sumado" in P.texto_anuncio("diciembre 2026", {"puntos": [], "dias": [], "directos": []})
     assert P._mes_anterior("2027-01") == "2026-12" and P._mes_anterior("2026-12") == "2026-11"
+
+
+def test_fuera_no_compite():
+    """06/12/2026: una cuenta de prueba fuera de los puntos se lee bien y no
+    se repite, y guardar la lista no toca el resto del ajuste."""
+    from src.services.puntos.puntos import leer_ajuste, CLAVE
+
+    a = leer_ajuste({CLAVE: {"para": "alumnos", "pruebas": [3], "fuera": [7, "7", "x", 0, 9]}})
+    assert a["fuera"] == [7, 9]
+    assert a["pruebas"] == [3] and a["para"] == "alumnos"
+    assert leer_ajuste({})["fuera"] == []
