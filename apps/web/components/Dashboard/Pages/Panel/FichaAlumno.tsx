@@ -627,6 +627,7 @@ export default function FichaAlumno({
               email={ficha.email}
               nombre={ficha.nombre}
               telefono={ficha.telefono}
+              userId={alumno?.user_id}
               onCancelar={() => setEditando(false)}
               onGuardado={() => {
                 setEditando(false)

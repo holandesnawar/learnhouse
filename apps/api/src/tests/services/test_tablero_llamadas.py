@@ -312,3 +312,16 @@ async def test_corregir_el_nombre_cambia_tambien_su_cuenta_de_alumno(db, org):
     profe = (await db.execute(select(User).where(User.id == 72))).scalars().first()
     await db.refresh(profe)
     assert profe.first_name == "Profe"
+
+    # 06/12/2026: desde la ficha del alumno llega su cuenta, aunque el correo
+    # del contacto sea otro.
+    db.add(ContactEvent(email="otro@x.com", kind="pago", first_name="Djcl", created_at=_hace(5)))
+    await db.commit()
+    r = await corregir_datos("otro@x.com", "Claudio Pérez", "", "", "Diego", db, org_id=org.id, user_id=71)
+    assert r["cuenta"] is True
+    await db.refresh(alumno)
+    assert alumno.first_name == "Claudio Pérez"
+    # Con el id de una cuenta del equipo, tampoco.
+    await corregir_datos("profe@x.com", "Otro", "", "", "Diego", db, org_id=org.id, user_id=72)
+    await db.refresh(profe)
+    assert profe.first_name == "Profe"

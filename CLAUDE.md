@@ -2221,6 +2221,12 @@ Ruta `PUT /contactos/org/{id}/contacto/datos` → `corregir_datos` en
   solo cuentas con rol de alumno en la escuela (nunca una del equipo). Quien se
   corrigió antes: volver a pulsar «Editar» → «Guardar» y la cuenta se pone al
   día. Test en `test_tablero_llamadas.py`.
+- ⚠️ **Segunda vez (06/12/2026, el mismo Claudio)**: seguía «Djcl». Desde la
+  ficha del ALUMNO ahora se manda su cuenta (`user_id` en
+  `PUT /contactos/org/{id}/contacto/datos`, `EditarDatos userId`), así el
+  nombre de la cuenta cambia aunque el correo del contacto no sea el de la
+  cuenta. Sigue siendo solo para cuentas con rol de alumno. Al guardar, el
+  aviso verde dice «también en su cuenta de la escuela» si la cambió.
 
 ## Fotos en Mensajes y en el chat: «File type not allowed» (08/11/2026)
 Una alumna (Chrome en el iPhone) no podía mandar fotos de sus ejercicios en

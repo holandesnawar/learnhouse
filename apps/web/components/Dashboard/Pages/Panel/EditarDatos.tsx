@@ -22,12 +22,15 @@ export default function EditarDatos({
   email,
   nombre,
   telefono,
+  userId,
   onGuardado,
   onCancelar,
 }: {
   email: string
   nombre: string
   telefono: string
+  /** Su cuenta, desde la ficha del alumno: el nombre cambia también ahí. */
+  userId?: number
   onGuardado: () => void
   onCancelar: () => void
 }) {
@@ -44,7 +47,7 @@ export default function EditarDatos({
     if (!org?.id || !accessToken || guardando) return
     setGuardando(true)
     setError('')
-    const r = await corregirDatos(org.id, { email, nombre: n, telefono: t }, accessToken)
+    const r = await corregirDatos(org.id, { email, nombre: n, telefono: t, userId }, accessToken)
     setGuardando(false)
     if (!r.ok) {
       setError(r.error || 'No se ha podido guardar')
