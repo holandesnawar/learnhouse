@@ -1,4 +1,5 @@
 'use client'
+import CajaNegrita from '@components/Objects/Communities/CajaNegrita'
 import ConNegrita from '@components/Objects/Communities/ConNegrita'
 import NivelEnFoto from '@components/Pages/Puntos/NivelEnFoto'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
@@ -1490,7 +1491,7 @@ export function ChannelChat({
           {/* La caja: el texto arriba, los iconos debajo — como en Circle.
               Borde suave que no compite con el contenido y foco en azul. */}
           <div className="rounded-xl border border-[#E3E8EF] bg-white transition-colors focus-within:border-[#0b2da0] focus-within:ring-[3px] focus-within:ring-[#0b2da0]/15">
-            <textarea
+            <CajaNegrita
               ref={cajaRef}
               value={text}
               onChange={(e) => onComposerChange(e.target.value)}
