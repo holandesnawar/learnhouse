@@ -13,7 +13,6 @@ import UpcomingEvents from '@components/Pages/Home/UpcomingEvents'
 import { SiguienteClase, ProximaClase, FeedComunidad, DestacadosComunidad } from '@components/Pages/Home/FeedInicio'
 import { getUriWithOrg } from '@services/config/config'
 import CommunityChannelsCards from '@components/Objects/Communities/CommunityChannelsCards'
-import StreakBadge from '@components/Pages/Home/StreakBadge'
 import dynamic from 'next/dynamic'
 import { useQueryClient } from '@tanstack/react-query'
 import { registerVisit, type StudentVisit } from '@services/student/progress'
@@ -150,11 +149,8 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
           </h1>
           <p className="text-[14.5px] text-[#5B6382] mt-1">Esto es lo que tienes esta semana en la escuela.</p>
         </div>
-        {visit && (
-          <div className="shrink-0">
-            <StreakBadge current={visit.current_streak} longest={visit.longest_streak} />
-          </div>
-        )}
+        {/* Fuera la pastilla de la racha de arriba (06/12/2026, usuario: "quita
+            esto"): la racha sigue en la columna derecha. */}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">

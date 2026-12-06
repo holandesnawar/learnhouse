@@ -13,6 +13,7 @@ import React from 'react'
 import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Heart, MessageCircle, Video, ArrowRight } from 'lucide-react'
+import { ChalkboardTeacher, PresentationChart, ChatsCircle } from '@phosphor-icons/react'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getUriWithOrg } from '@services/config/config'
@@ -107,28 +108,25 @@ function UnaSiguiente({ uuid, nombre, orgslug }: { uuid: string; nombre: string;
   const hora = String(r.schedule || '').trim()
   const esHoy = semana.fecha === hoy
   const t = textosDeClase(nombre)
-  // Rediseño (06/12/2026, usuario: "se ve poco moderno y profesional"): ficha
-  // de calendario con el día, el nombre de la clase en grande, hora y profe
-  // debajo, y «Asistiré / No puedo» como pastillas.
+  // Rediseño (06/12/2026): sin la ficha de calendario con fondo (usuario: "el
+  // símbolo de fecha no me convence, no es como usábamos antes"). El icono de
+  // cada clase, sin fondo, el mismo de la barra lateral (pizarra, masterclass,
+  // conversación), y la fecha escrita: «Lunes 7 dic · 19:00 · con Bas».
   const [, mes, dia] = semana.fecha.split('-')
   const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
   const diaSemana = new Date(`${semana.fecha}T12:00:00`).toLocaleDateString('es-ES', { weekday: 'long' })
-  const linea = [esHoy ? 'Hoy' : diaSemana, hora, r.teacher ? `con ${r.teacher}` : ''].filter(Boolean).join(' · ')
+  const cuando = esHoy ? 'Hoy' : `${diaSemana} ${Number(dia)} ${MESES[Number(mes) - 1]}`
+  const linea = [cuando, hora, r.teacher ? `con ${r.teacher}` : ''].filter(Boolean).join(' · ')
+  const tipo = tipoDeClase(nombre)
+  const Icono = tipo === 'masterclass' ? PresentationChart : tipo === 'conversacion' ? ChatsCircle : ChalkboardTeacher
   return (
     <div className="flex flex-col sm:flex-row sm:items-center gap-4 px-4 sm:px-5 py-4">
-      <Link href={getUriWithOrg(orgslug, `/course/${uuid.replace(/^course_/, '')}`)} className="group flex min-w-0 flex-1 items-center gap-4">
-        <span
-          className={`flex h-[60px] w-[56px] shrink-0 flex-col items-center justify-center rounded-xl ${
-            esHoy ? 'bg-[#0b2da0] text-white' : 'bg-[#EEF3FF] text-[#0b2da0]'
-          }`}
-        >
-          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] leading-none">{esHoy ? 'Hoy' : MESES[Number(mes) - 1]}</span>
-          <span className={`mt-1 text-[22px] font-semibold leading-none ${esHoy ? 'text-white' : 'text-[#0B1033]'}`}>{Number(dia)}</span>
-        </span>
+      <Link href={getUriWithOrg(orgslug, `/course/${uuid.replace(/^course_/, '')}`)} className="group flex min-w-0 flex-1 items-center gap-3.5">
+        <Icono size={30} weight="duotone" className="shrink-0 text-[#0b2da0]" />
         <span className="min-w-0">
           <span className="block text-[12.5px] text-[#6B7393]">{t('Tu próxima clase')}</span>
           <span className="block truncate text-[16.5px] font-semibold text-[#0B1033] group-hover:text-[#0b2da0]">{nombre}</span>
-          <span className="block truncate text-[13.5px] text-[#4B5370] first-letter:uppercase">{linea}</span>
+          <span className={`block truncate text-[13.5px] first-letter:uppercase ${esHoy ? 'font-semibold text-[#0b2da0]' : 'text-[#4B5370]'}`}>{linea}</span>
           {semana.tema ? <span className="block truncate text-[13px] text-[#6B7393]">Tema: {semana.tema}</span> : null}
         </span>
       </Link>
