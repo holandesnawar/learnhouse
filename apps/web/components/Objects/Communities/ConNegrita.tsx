@@ -9,7 +9,7 @@ export default function ConNegrita({ texto }: { texto: string | null | undefined
     <>
       {partirNegrita(texto).map((t, i) =>
         t.negrita ? (
-          <strong key={i} className="font-semibold">
+          <strong key={i} className="font-bold">
             {t.texto}
           </strong>
         ) : (
