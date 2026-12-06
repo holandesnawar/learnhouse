@@ -38,8 +38,10 @@ export default function ComposerButton({
         onClick={onClick}
         disabled={disabled}
         aria-label={label}
-        className={`inline-flex items-center justify-center w-9 h-9 rounded-lg transition-colors disabled:opacity-40 [&_svg]:stroke-[1.75] ${
-          active ? 'bg-[#EAF0FE] text-[#0b2da0]' : 'text-[#6B7393] hover:bg-[#F2F5FB] hover:text-[#0B1033]'
+        // Sin fondo al pasar el ratón ni al estar encendido (06/12/2026: «queda
+        // antiguo»): solo cambia el color del icono.
+        className={`inline-flex items-center justify-center w-9 h-9 transition-colors disabled:opacity-40 [&_svg]:stroke-[1.75] ${
+          active ? 'text-[#0b2da0]' : 'text-[#6B7393] hover:text-[#0B1033]'
         }`}
       >
         {children}

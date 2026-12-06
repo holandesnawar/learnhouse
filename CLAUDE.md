@@ -9229,6 +9229,32 @@ Usuario: «los tres premios no me convencen, se ve feo… ¿cómo explicamos lo 
   `-webkit-text-stroke` (así las letras miden lo mismo y el cursor no se
   descoloca). Para usarla en otra caja, cambiar `<textarea` por `<CajaNegrita`.
 
+## Mis mensajes, rediseño y más rápido (06/12/2026)
+Usuario: «los colores del mensaje propio y del otro son feos y el oscuro ni se
+puede leer… iconos con fondo al pasar el ratón… y la velocidad desde que le das
+a mensajes hasta que carga».
+- **Burbujas** (`Bubble` en `MessagesPage.tsx`): las dos con letra casi negra;
+  las tuyas sobre azul muy claro `#E9EFFE` a la derecha, las del otro sobre gris
+  `#F3F5F9` a la izquierda con su foto. Fuera el azul oscuro relleno. Los
+  seguidos de la misma persona (menos de 5 min) van juntos, sin repetir foto ni
+  nombre, con la hora una vez al final; cada día, una raya con «Hoy», «Ayer» o la
+  fecha (`grupoDe`). Al pasar el ratón, la fecha completa.
+- **Barra de escribir**: `ComposerButton` sin fondo al pasar el ratón ni
+  encendido, solo cambia el color (vale también en la comunidad). Enviar: círculo
+  azul de la marca; vacío, solo el icono en gris, sin caja.
+- **Velocidad**: la bandeja se calcula de una vez (`_thread_rows` en
+  `services/messages/direct.py`: unas seis consultas en total; antes ~7 por
+  conversación) y abrir una conversación lee los autores en una consulta (antes
+  una por mensaje). Además devuelve los 300 ÚLTIMOS mensajes (antes los 300
+  primeros). En el navegador, las conversaciones abiertas se guardan en memoria
+  (`memoriaHilos` en `services/messages/direct.ts`) y se piden por adelantado al
+  pasar el ratón, en la bandeja y en el desplegable de arriba
+  (`precargarHilo` → `GET /messages/thread/{id}?marcar=false`, que NO la da por
+  leída). `?hilo=` abre la conversación sin esperar a la bandeja. Mientras carga,
+  huecos grises en vez de «Aquí no hay nada todavía».
+- La vista previa de la bandeja quita los asteriscos de la negrita
+  (`_sin_asteriscos`). Test `test_bandeja_mensajes.py`.
+
 ### «Sacar de los puntos» a una cuenta de prueba (06/12/2026)
 Usuario: «sácame de los puntos a Rida Nawar, que es mi cuenta tester». Panel →
 Alumnos → Puntos → en cada persona, «Sacar de los puntos» / «Volver a contar».

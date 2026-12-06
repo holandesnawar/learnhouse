@@ -58,10 +58,12 @@ async def api_my_thread(
 @router.get("/thread/{thread_id}", summary="Una conversación concreta.")
 async def api_thread(
     thread_id: int,
+    marcar: bool = True,
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ) -> DirectThreadDetail:
-    return await get_thread(thread_id, current_user, db_session)
+    """`marcar=false`: pedirla por adelantado sin darla por leída."""
+    return await get_thread(thread_id, current_user, db_session, marcar=marcar)
 
 
 @router.post("/thread/{thread_id}/read", summary="Marcar la conversación como leída.")

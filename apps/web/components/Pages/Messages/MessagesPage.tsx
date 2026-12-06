@@ -17,7 +17,9 @@ import {
   getThread,
   getThreads,
   mediaSrc,
+  memoriaHilos,
   openThreadWith,
+  precargarHilo,
   sendDirectMessage,
   editDirectMessage,
   deleteDirectMessage,
@@ -113,6 +115,11 @@ export default function MessagesPage() {
   const [notify, setNotify] = useState(false)
   const [messages, setMessages] = useState<DirectMessage[]>([])
   const [loading, setLoading] = useState(true)
+  // La conversación se está pidiendo y no había nada guardado que enseñar.
+  const [cargandoHilo, setCargandoHilo] = useState(false)
+  // La que está abierta ahora: para no pintar una respuesta que llega tarde
+  // de otra conversación que ya se dejó.
+  const activoRef = useRef<number | null>(null)
   const [text, setText] = useState('')
   const cajaRef = useRef<HTMLTextAreaElement>(null)
   useCajaQueCrece(cajaRef, text)
@@ -143,30 +150,33 @@ export default function MessagesPage() {
     return list
   }, [accessToken])
 
-  // Carga inicial: quién soy y mis conversaciones.
+  // Carga inicial: quién soy y mis conversaciones, a la vez (06/12/2026:
+  // antes una detrás de otra, y la conversación pedida desde el desplegable
+  // de arriba esperaba a las dos). Con `?hilo=` la conversación se abre YA.
   useEffect(() => {
     if (!accessToken) return
     let alive = true
+    const pedido =
+      typeof window !== 'undefined'
+        ? Number(new URLSearchParams(window.location.search).get('hilo') || 0)
+        : 0
+    if (pedido) openThread(pedido)
     ;(async () => {
-      const detail = await getMyThread(accessToken)
+      const [detail, list] = await Promise.all([getMyThread(accessToken), loadThreads()])
       if (!alive) return
       const staff = !!detail?.is_staff
       setIsStaff(staff)
-      const list = await loadThreads()
-      if (!alive) return
       // El alumno entra directo a su conversación con el equipo; en escritorio
       // el equipo ve la bandeja y elige.
-      if (!staff && detail?.thread?.id) {
+      if (!pedido && !staff && detail?.thread?.id) {
+        activoRef.current = detail.thread.id
         setActiveId(detail.thread.id)
         setActiveTitle(detail.thread.title || 'Equipo Nawar')
         setActiveAvatar(detail.thread.title_avatar || '')
         setActiveRole(detail.thread.title_role || '')
         setMessages(detail.messages)
-      } else if (!staff && list.length) {
-        setActiveId(list[0].id)
-        setActiveTitle(list[0].title)
-        setActiveAvatar(list[0].title_avatar || '')
-        setActiveRole(list[0].title_role || '')
+      } else if (!pedido && !staff && list.length) {
+        openThread(list[0].id, list[0].title, list[0].title_avatar, list[0].title_role)
       }
       setLoading(false)
       refreshBadge()
@@ -174,6 +184,7 @@ export default function MessagesPage() {
     return () => {
       alive = false
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accessToken, loadThreads, refreshBadge])
 
   /** Las mismas 12 h que en la comunidad. El servidor manda igualmente. */
@@ -235,33 +246,43 @@ export default function MessagesPage() {
     toast.success('Conversación borrada.')
   }
 
-  const openThread = async (id: number, title: string, avatar = '', role = '') => {
+  const openThread = async (id: number, title = '', avatar = '', role = '') => {
+    activoRef.current = id
+    // Lo que ya teníamos de esta conversación sale al momento; lo nuevo llega
+    // por detrás.
+    const ya = memoriaHilos.get(id)?.detalle
     setActiveId(id)
-    setActiveTitle(title)
-    setActiveAvatar(avatar)
-    setActiveRole(role)
-    setMessages([])
+    setActiveTitle(title || ya?.thread?.title || '')
+    setActiveAvatar(avatar || ya?.thread?.title_avatar || '')
+    setActiveRole(role || ya?.thread?.title_role || '')
+    setMessages(ya?.messages || [])
+    setCargandoHilo(!ya)
+    setEditandoId(null)
+    setCitando(null)
     // Lo que estuviera preparado era para la otra conversación.
     setPending([])
     setMobileView('chat')
     const detail = await getThread(id, accessToken)
-    if (detail) setMessages(detail.messages)
+    if (activoRef.current !== id) return
+    setCargandoHilo(false)
+    if (detail) {
+      setMessages(detail.messages)
+      if (!title && detail.thread) {
+        setActiveTitle(detail.thread.title || '')
+        setActiveAvatar(detail.thread.title_avatar || '')
+        setActiveRole(detail.thread.title_role || '')
+      }
+    }
     setThreads((cur) => cur.map((t) => (t.id === id ? { ...t, unread: 0 } : t)))
     refreshBadge()
   }
 
-  // `?hilo=<id>` (04/12/2026): el desplegable de mensajes de la barra de
-  // arriba abre aquí la conversación que se tocó.
-  const hiloPedido = useRef(false)
+  // La memoria de esta conversación, al día con lo que se ve.
   useEffect(() => {
-    if (loading || hiloPedido.current || typeof window === 'undefined') return
-    const id = Number(new URLSearchParams(window.location.search).get('hilo') || 0)
-    if (!id) return
-    hiloPedido.current = true
-    const t = threads.find((x) => x.id === id)
-    if (t) openThread(t.id, t.title, t.title_avatar, t.title_role)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, threads])
+    if (!activeId) return
+    const ya = memoriaHilos.get(activeId)
+    if (ya) memoriaHilos.set(activeId, { detalle: { ...ya.detalle, messages }, at: ya.at })
+  }, [activeId, messages])
 
   // Refresco de la conversación abierta cada 10 s, solo con la pestaña a la
   // vista (16/11/2026: seguía preguntando escondida). Al volver, al momento.
@@ -271,7 +292,7 @@ export default function MessagesPage() {
     const pedir = async () => {
       if (typeof document !== 'undefined' && document.hidden) return
       const detail = await getThread(activeId, accessToken)
-      if (vivo && detail) setMessages(detail.messages)
+      if (vivo && detail && activoRef.current === activeId) setMessages(detail.messages)
     }
     const id = setInterval(pedir, 10_000)
     const alVolver = () => {
@@ -316,6 +337,7 @@ export default function MessagesPage() {
     setPickerOpen(false)
     setQuery('')
     await loadThreads()
+    activoRef.current = detail.thread.id
     setActiveId(detail.thread.id)
     setActiveTitle(detail.thread.title || person.name)
     setActiveAvatar(detail.thread.title_avatar || person.avatar || '')
@@ -399,13 +421,9 @@ export default function MessagesPage() {
     return <p className="p-8 text-sm text-gray-500">Entra a tu cuenta para ver tus mensajes.</p>
   }
 
-  if (loading) {
-    return (
-      <div className={`${pageHeight} flex items-center justify-center text-gray-500 gap-2`}>
-        <Loader2 size={18} className="animate-spin" /> Cargando tus mensajes…
-      </div>
-    )
-  }
+  // Mientras llega la bandeja se pinta ya la pantalla, con huecos grises en
+  // lugar de un «Cargando…» en medio de la nada.
+  const bandejaCargando = loading && threads.length === 0
 
   /* ── Bandeja (columna izquierda en escritorio, pantalla entera en móvil) ── */
   const inbox = (
@@ -450,7 +468,9 @@ export default function MessagesPage() {
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden lh-thin-scroll px-3 py-3 space-y-1.5">
-        {threads.length === 0 ? (
+        {bandejaCargando ? (
+          <EsqueletoBandeja />
+        ) : threads.length === 0 ? (
           <p className="text-sm text-gray-500 px-1 py-3">
             {isStaff
               ? 'Todavía no hay conversaciones. Usa el botón de arriba para escribir a un alumno.'
@@ -501,16 +521,16 @@ export default function MessagesPage() {
             )}
             <button
               onClick={() => openThread(t.id, t.title, t.title_avatar, t.title_role)}
-              className={`w-full text-left rounded-xl border px-3 py-2.5 transition-colors ${
-                activeId === t.id
-                  ? 'bg-[#EAF0FE] border-transparent'
-                  : 'bg-white border-transparent'
+              onMouseEnter={() => precargarHilo(t.id, accessToken)}
+              onTouchStart={() => precargarHilo(t.id, accessToken)}
+              className={`group/fila w-full text-left rounded-xl px-3 py-2.5 transition-colors ${
+                activeId === t.id ? 'bg-[#EEF3FF]' : 'bg-white'
               }`}
             >
               <span className="flex items-center gap-2.5">
                 <Avatar src={t.title_avatar} name={t.title || t.student_name} size={34} />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13.5px] font-bold text-[#0a1656] truncate leading-tight">
+                  <span className="block text-[13.5px] font-semibold text-[#0B1020] truncate leading-tight transition-colors group-hover/fila:text-[#0b2da0]">
                     {t.title || t.student_name}
                   </span>
                   {t.title_role && (
@@ -520,13 +540,13 @@ export default function MessagesPage() {
                   )}
                 </span>
                 {t.unread > 0 && (
-                  <span className="shrink-0 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">
+                  <span className="shrink-0 min-w-[18px] h-[18px] px-1 rounded-full bg-[#0b2da0] text-white text-[10px] font-bold flex items-center justify-center">
                     {t.unread}
                   </span>
                 )}
               </span>
               {t.last_message_preview && (
-                <span className="block mt-1 ml-[44px] text-[12.5px] text-gray-500 truncate">
+                <span className={`block mt-1 ml-[44px] text-[12.5px] truncate ${t.unread > 0 ? 'text-[#2B3040] font-medium' : 'text-[#6B7280]'}`}>
                   {t.last_message_preview}
                 </span>
               )}
@@ -566,16 +586,20 @@ export default function MessagesPage() {
 
       <div
         ref={scrollRef}
-        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden lh-thin-scroll px-3 sm:px-4 py-4 space-y-3"
+        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden lh-thin-scroll px-3 sm:px-6 py-5"
       >
-        {messages.length === 0 ? (
+        {cargandoHilo && messages.length === 0 ? (
+          <EsqueletoConversacion />
+        ) : messages.length === 0 ? (
           <p className="text-center text-sm text-gray-400 py-10">
             Aquí no hay nada todavía. Escribe lo que necesites.
           </p>
         ) : (
-          messages.map((m) =>
+          messages.map((m, i) => {
+            const g = grupoDe(messages, i)
+            const fila =
             editandoId === m.id ? (
-              <div key={m.id} className="px-1">
+              <div className="px-1 mt-3">
                 <textarea
                   value={textoEdicion}
                   onChange={(e) => {
@@ -609,10 +633,7 @@ export default function MessagesPage() {
                 </div>
               </div>
             ) : borrandoMsg === m.id ? (
-              <div
-                key={m.id}
-                className="mx-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5"
-              >
+              <div className="mx-1 mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5">
                 <p className="text-[13px] text-rose-800">¿Retirar este mensaje?</p>
                 <div className="flex items-center gap-2 mt-1.5">
                   <button
@@ -633,8 +654,9 @@ export default function MessagesPage() {
               </div>
             ) : (
               <Bubble
-                key={m.id}
                 m={m}
+                seguido={g.seguido}
+                ultimo={g.ultimo}
                 mine={isStaff ? m.from_staff : !m.from_staff}
                 peerName={activeTitle}
                 puedeEditar={puedoEditar(m)}
@@ -644,7 +666,19 @@ export default function MessagesPage() {
                 onBorrar={() => setBorrandoMsg(m.id)}
               />
             )
-          )
+            return (
+              <React.Fragment key={m.id}>
+                {g.dia && (
+                  <div className="flex items-center gap-3 my-5 first:mt-0">
+                    <span className="h-px flex-1 bg-[#EEF1F6]" />
+                    <span className="text-[12px] font-medium text-[#8A93A3]">{g.dia}</span>
+                    <span className="h-px flex-1 bg-[#EEF1F6]" />
+                  </div>
+                )}
+                {fila}
+              </React.Fragment>
+            )
+          })
         )}
       </div>
 
@@ -842,9 +876,9 @@ export default function MessagesPage() {
               disabled={(!text.trim() && !pending.length) || sending || uploading}
               aria-label="Enviar"
               title="Enviar"
-              className="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-lg transition-colors bg-[#0b2da0] text-white hover:bg-[#0a2690] disabled:bg-[#EFF1F6] disabled:text-[#B6BECC] disabled:cursor-not-allowed"
+              className="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors bg-[#0b2da0] text-white hover:bg-[#08217a] disabled:bg-transparent disabled:text-[#C3C9D6] disabled:cursor-default"
             >
-              {sending ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
+              {sending ? <Loader2 size={17} className="animate-spin" /> : <Send size={17} className="-ml-0.5 mt-px" />}
             </button>
           </div>
         </div>
@@ -1082,9 +1116,111 @@ function Avatar({ src, name, size = 32 }: { src?: string; name: string; size?: n
   )
 }
 
+/** Hora de Países Bajos de un mensaje («22:09»). */
+function horaDe(fecha: string): string {
+  const d = fecha ? new Date(fecha) : null
+  if (!d || Number.isNaN(d.getTime())) return ''
+  return d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+}
+
+function diaDe(fecha: string): string {
+  const d = fecha ? new Date(fecha) : null
+  if (!d || Number.isNaN(d.getTime())) return ''
+  return d.toDateString()
+}
+
+/** «Hoy», «Ayer» o «lunes 1 dic». */
+function nombreDelDia(fecha: string): string {
+  const d = new Date(fecha)
+  if (Number.isNaN(d.getTime())) return ''
+  const hoy = new Date()
+  const ayer = new Date()
+  ayer.setDate(hoy.getDate() - 1)
+  if (d.toDateString() === hoy.toDateString()) return 'Hoy'
+  if (d.toDateString() === ayer.toDateString()) return 'Ayer'
+  const txt = d.toLocaleDateString('es-ES', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+    ...(d.getFullYear() !== hoy.getFullYear() ? { year: 'numeric' } : {}),
+  })
+  return txt.replace('.', '').replace(',', '')
+}
+
+/**
+ * Cómo se agrupa un mensaje con los de alrededor, como en WhatsApp o Circle:
+ * los seguidos de la misma persona (menos de 5 minutos entre uno y otro) van
+ * juntos, sin repetir foto ni nombre, y la hora sale una vez al final. Cada
+ * día nuevo lleva su raya con «Hoy», «Ayer» o la fecha.
+ */
+function grupoDe(msgs: DirectMessage[], i: number) {
+  const m = msgs[i]
+  const antes = msgs[i - 1]
+  const despues = msgs[i + 1]
+  const junto = (a?: DirectMessage, b?: DirectMessage) => {
+    if (!a || !b) return false
+    if (a.from_staff !== b.from_staff || a.author_id !== b.author_id) return false
+    if (diaDe(a.created_at) !== diaDe(b.created_at)) return false
+    const ta = new Date(a.created_at).getTime()
+    const tb = new Date(b.created_at).getTime()
+    return Number.isFinite(ta) && Number.isFinite(tb) && Math.abs(tb - ta) < 5 * 60 * 1000
+  }
+  const diaNuevo = !antes || diaDe(antes.created_at) !== diaDe(m.created_at)
+  return {
+    dia: diaNuevo ? nombreDelDia(m.created_at) : '',
+    seguido: !diaNuevo && junto(antes, m),
+    ultimo: !junto(m, despues),
+  }
+}
+
+/** Huecos grises de la bandeja mientras llega. */
+function EsqueletoBandeja() {
+  return (
+    <div className="space-y-1" aria-label="Cargando tus conversaciones">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="flex items-center gap-2.5 px-3 py-2.5 animate-pulse">
+          <span className="w-[34px] h-[34px] rounded-full bg-[#EEF1F6] shrink-0" />
+          <span className="flex-1 space-y-2">
+            <span className="block h-3 w-2/5 rounded bg-[#EEF1F6]" />
+            <span className="block h-3 w-4/5 rounded bg-[#F3F5F9]" />
+          </span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Huecos grises de la conversación mientras llega (no «aquí no hay nada»). */
+function EsqueletoConversacion() {
+  const filas: Array<{ mio: boolean; w: string }> = [
+    { mio: false, w: 'w-64' },
+    { mio: false, w: 'w-44' },
+    { mio: true, w: 'w-56' },
+    { mio: false, w: 'w-72' },
+  ]
+  return (
+    <div className="space-y-4 animate-pulse" aria-label="Cargando la conversación">
+      {filas.map((f, i) => (
+        <div key={i} className={`flex items-end gap-2.5 ${f.mio ? 'justify-end' : ''}`}>
+          {!f.mio && <span className="w-8 h-8 rounded-full bg-[#EEF1F6] shrink-0" />}
+          <span className={`block h-10 max-w-[70%] ${f.w} rounded-2xl ${f.mio ? 'bg-[#E9EFFE]' : 'bg-[#F3F5F9]'}`} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * Un mensaje (rediseño del 06/12/2026, «los dos son feos y el oscuro ni se
+ * puede leer»). Los dos con letra casi negra: los tuyos sobre azul muy claro
+ * de la marca, a la derecha; los del otro sobre gris claro, a la izquierda,
+ * con su foto. Sin el azul oscuro relleno de antes.
+ */
 function Bubble({
   m,
   mine,
+  seguido = false,
+  ultimo = true,
   peerName,
   puedeEditar,
   puedeBorrar,
@@ -1094,6 +1230,10 @@ function Bubble({
 }: {
   m: DirectMessage
   mine: boolean
+  /** Va pegado al anterior de la misma persona: sin foto ni nombre. */
+  seguido?: boolean
+  /** Último del grupo: lleva la hora debajo. */
+  ultimo?: boolean
   peerName: string
   puedeEditar: boolean
   puedeBorrar: boolean
@@ -1104,37 +1244,44 @@ function Bubble({
   // El nombre solo si NO es el de la cabecera: repetir "Team Nawar" en cada
   // burbuja de una conversación con Team Nawar es ruido. Si contesta otra
   // persona del equipo, entonces sí se enseña.
-  const showName = !mine && !!m.author_name && m.author_name !== peerName
-  // Quién lo escribió de verdad.
-  //
-  // En el hilo "con el equipo" TODAS las respuestas salen firmadas igual, para
-  // que el alumno vea una sola voz. El efecto secundario es que, mirándolo desde
-  // el equipo, todas las burbujas azules son iguales y no hay forma de saber si
-  // contestó Paul o contestaste tú. El backend ya manda el autor real (solo al
-  // equipo, nunca al alumno); esto es pintarlo.
-  //
-  // Va vacío en los mensajes automáticos, que no tienen a nadie detrás.
+  const showName = !mine && !seguido && !!m.author_name && m.author_name !== peerName
+  // Quién lo escribió de verdad. En el hilo "con el equipo" todas las
+  // respuestas salen firmadas igual para el alumno; el equipo ve aquí quién
+  // contestó (el servidor solo se lo manda al equipo). Vacío en los
+  // automáticos.
   const realAuthor = m.real_author_name || ''
   const when = m.created_at ? new Date(m.created_at) : null
-  const time =
+  const completa =
     when && !Number.isNaN(when.getTime())
-      ? when.toLocaleString('es-ES', {
-          day: 'numeric',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit',
-        })
+      ? when.toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
       : ''
+  const esquina = mine
+    ? ultimo ? 'rounded-2xl rounded-br-md' : 'rounded-2xl'
+    : ultimo ? 'rounded-2xl rounded-bl-md' : 'rounded-2xl'
   return (
-    <div className={`group/msg flex gap-2 ${mine ? 'justify-end' : 'justify-start'}`}>
-      {/* La foto solo en los mensajes del otro: los tuyos ya sabes quién eres */}
-      {!mine && <Avatar src={m.author_avatar} name={m.author_name} />}
-      <div className="relative max-w-[85%] sm:max-w-[70%]">
-        {/* La barra se apoya ENCIMA del globo, no sobre él: en un mensaje de
-            una línea, montada a media altura, taparía justo el texto que vas a
-            leer o a editar. Mismo criterio que en la comunidad. */}
+    <div
+      className={`group/msg flex gap-2.5 ${mine ? 'justify-end' : 'justify-start'} ${
+        seguido ? 'mt-1' : 'mt-4 first:mt-0'
+      }`}
+    >
+      {/* La foto solo en los mensajes del otro y solo en el primero del grupo;
+          en los seguidos queda el hueco para que el texto no baile. */}
+      {!mine && (seguido ? <span className="w-8 shrink-0" /> : <Avatar src={m.author_avatar} name={m.author_name} />)}
+      <div className={`relative min-w-0 max-w-[85%] sm:max-w-[68%] flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
+        {showName && (
+          <p className="mb-1 px-1 text-[12.5px] font-semibold text-[#0B1020]">
+            {m.author_name}
+            {m.author_title && <span className="ml-1.5 font-normal text-[#8A93A3]">{m.author_title}</span>}
+          </p>
+        )}
+        {mine && !!realAuthor && !seguido && (
+          <p className="mb-1 px-1 text-[11.5px] font-medium text-[#8A93A3]">{realAuthor}</p>
+        )}
+        {/* Las acciones se apoyan ENCIMA del mensaje, no sobre él: en uno de
+            una línea taparían el texto que vas a leer o a editar. Iconos
+            sueltos, sin fondo al pasar el ratón: solo cambian de color. */}
         <div
-          className={`absolute bottom-full mb-1 z-10 flex items-center gap-0.5 rounded-lg border border-[#E3E8EF] bg-white px-0.5 py-0.5 shadow-sm opacity-0 group-hover/msg:opacity-100 focus-within:opacity-100 transition-opacity ${
+          className={`absolute -top-7 z-10 flex items-center gap-0.5 rounded-lg border border-[#E6E8EE] bg-white px-1 py-0.5 opacity-0 group-hover/msg:opacity-100 focus-within:opacity-100 transition-opacity ${
             mine ? 'right-0' : 'left-0'
           }`}
         >
@@ -1142,8 +1289,8 @@ function Bubble({
             type="button"
             onClick={onCitar}
             aria-label="Responder a este mensaje"
-            title="Responder a este mensaje"
-            className="p-1.5 rounded-md text-[#8A96AB] hover:text-[#0b2da0] transition-colors"
+            title="Responder"
+            className="p-1.5 text-[#8A93A3] hover:text-[#0b2da0] transition-colors"
           >
             <Reply size={14} />
           </button>
@@ -1153,7 +1300,7 @@ function Bubble({
               onClick={onEditar}
               aria-label="Editar"
               title="Editar"
-              className="p-1.5 rounded-md text-[#8A96AB] hover:text-[#0b2da0] transition-colors"
+              className="p-1.5 text-[#8A93A3] hover:text-[#0b2da0] transition-colors"
             >
               <Pencil size={14} />
             </button>
@@ -1164,61 +1311,35 @@ function Bubble({
               onClick={onBorrar}
               aria-label="Retirar"
               title="Retirar"
-              className="p-1.5 rounded-md text-[#8A96AB] hover:text-rose-600 hover:bg-rose-50 transition-colors"
+              className="p-1.5 text-[#8A93A3] hover:text-rose-600 transition-colors"
             >
               <Trash2 size={14} />
             </button>
           )}
         </div>
         <div
-          className={`rounded-2xl px-3.5 py-2.5 ${
-            mine
-              ? 'bg-[#0b2da0] text-white rounded-tr-sm'
-              : 'bg-[#F0F5FF] text-gray-800 rounded-tl-sm'
-          }`}
+          title={completa}
+          className={`${esquina} px-4 py-2.5 text-[#0B1020] ${mine ? 'bg-[#E9EFFE]' : 'bg-[#F3F5F9]'}`}
         >
-          {showName && (
-            <p className="text-[11.5px] font-bold mb-0.5 text-[#0b2da0]">
-              {m.author_name}
-              {m.author_title && (
-                <span className="ml-1.5 font-semibold text-[#0a1656]/55">· {m.author_title}</span>
-              )}
-            </p>
-          )}
-          {mine && !!realAuthor && (
-            <p className="text-[11px] font-semibold mb-0.5 text-white/70">{realAuthor}</p>
-          )}
           {!!m.attachments?.length && (
             <div className="space-y-1.5 mb-1.5">
               {m.attachments.map((f, i) => {
                 if (f.kind === 'image') {
                   return (
-                    <a
-                      key={i}
-                      href={mediaSrc(f.url)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block"
-                    >
+                    <a key={i} href={mediaSrc(f.url)} target="_blank" rel="noopener noreferrer" className="block">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={mediaSrc(f.url)}
                         alt={f.name}
                         loading="lazy"
-                        className="rounded-lg max-h-72 w-auto max-w-full object-cover"
+                        className="rounded-xl max-h-72 w-auto max-w-full object-cover"
                       />
                     </a>
                   )
                 }
                 if (f.kind === 'audio') {
                   return (
-                    <audio
-                      key={i}
-                      src={mediaSrc(f.url)}
-                      controls
-                      preload="none"
-                      className="w-full max-w-[280px] h-9"
-                    />
+                    <audio key={i} src={mediaSrc(f.url)} controls preload="none" className="w-full max-w-[280px] h-9" />
                   )
                 }
                 return (
@@ -1229,55 +1350,33 @@ function Bubble({
                     rel="noopener noreferrer"
                     // `max-w-full` + `min-w-0`: un nombre largo se corta con
                     // puntos suspensivos en vez de sacar el texto de la pantalla.
-                    className={`inline-flex max-w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] transition-colors ${
-                      mine
-                        ? 'bg-white/15 hover:bg-white/25 text-white'
-                        : 'bg-white hover:bg-[#e3edff] text-[#0b2da0]'
-                    }`}
+                    className="inline-flex max-w-full items-center gap-2 rounded-lg border border-[#E1E6F0] bg-white px-2.5 py-1.5 text-[12.5px] font-medium text-[#0b2da0] transition-colors hover:text-[#08217a]"
                   >
                     <FileText size={14} className="shrink-0" />
                     <span className="truncate min-w-0">{f.name}</span>
-                    {!!f.size && (
-                      <span className="shrink-0 opacity-70 tabular-nums">{prettySize(f.size)}</span>
-                    )}
+                    {!!f.size && <span className="shrink-0 text-[#8A93A3] tabular-nums">{prettySize(f.size)}</span>}
                   </a>
                 )
               })}
             </div>
           )}
           {m.reply_to_text && (
-            <div
-              className={`mb-1.5 border-l-2 pl-2 py-0.5 ${
-                mine ? 'border-white/50' : 'border-[#0b2da0]'
-              }`}
-            >
-              <p className={`text-[11px] font-bold ${mine ? 'text-white/80' : 'text-[#0b2da0]'}`}>
-                {m.reply_to_author}
-              </p>
-              <p className={`text-[12px] line-clamp-2 ${mine ? 'text-white/70' : 'text-gray-500'}`}>
-                {m.reply_to_text}
-              </p>
+            <div className="mb-1.5 border-l-2 border-[#0b2da0]/35 pl-2.5 py-0.5">
+              <p className="text-[11.5px] font-semibold text-[#0b2da0]">{m.reply_to_author}</p>
+              <p className="text-[12.5px] line-clamp-2 text-[#4B5565]">{m.reply_to_text}</p>
             </div>
           )}
           {m.body && (
-            <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">
+            <p className="text-[14.5px] whitespace-pre-wrap break-words leading-relaxed">
               <ConNegrita texto={m.body} />
-              {m.edited_at && (
-                <span className={`ml-1.5 text-[10px] ${mine ? 'text-white/60' : 'text-gray-400'}`}>
-                  · editado
-                </span>
-              )}
+              {m.edited_at && <span className="ml-1.5 text-[11px] text-[#8A93A3]">· editado</span>}
             </p>
           )}
           {m.audio_url && (
-            <audio
-              src={mediaSrc(m.audio_url)}
-              controls
-              className="mt-1.5 h-9 w-[240px] max-w-full"
-            />
+            <audio src={mediaSrc(m.audio_url)} controls className="mt-1.5 h-9 w-[240px] max-w-full" />
           )}
         </div>
-        <p className={`mt-0.5 text-[11px] text-gray-400 ${mine ? 'text-right' : ''}`}>{time}</p>
+        {ultimo && <p className="mt-1 px-1 text-[11px] text-[#9AA1B2] tabular-nums">{horaDe(m.created_at)}</p>}
       </div>
     </div>
   )
