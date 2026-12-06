@@ -1212,6 +1212,8 @@ class DatosContacto(BaseModel):
     nombre: str = ""
     apellidos: str = ""
     telefono: str = ""
+    # La cuenta del alumno, si se corrige desde su ficha de alumno (06/12/2026).
+    user_id: Optional[int] = None
 
 
 @router.put("/org/{org_id}/contacto/datos", summary="Corrige el nombre y el teléfono de una persona (closer y administradores).")
@@ -1232,7 +1234,7 @@ async def api_corregir_datos(
 
     try:
         return await corregir_datos(
-            data.email, data.nombre, data.apellidos, data.telefono, _nombre(current_user), db_session, org_id=org_id
+            data.email, data.nombre, data.apellidos, data.telefono, _nombre(current_user), db_session, org_id=org_id, user_id=data.user_id
         )
     except LookupError as e:
         raise HTTPException(status_code=404, detail=str(e))

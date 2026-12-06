@@ -875,7 +875,12 @@ def limpiar_telefono(texto: str) -> str:
 
 
 async def _nombre_en_la_cuenta(
-    clave: str, nombre: str, apellidos: str, org_id: Optional[int], db_session: AsyncSession
+    clave: str,
+    nombre: str,
+    apellidos: str,
+    org_id: Optional[int],
+    db_session: AsyncSession,
+    user_id: Optional[int] = None,
 ) -> bool:
     """Si esa persona ya tiene cuenta de ALUMNO en la escuela, le pone también
     el nombre bueno a la cuenta (30/11/2026, «le cambiamos el nombre a Claudio
@@ -884,9 +889,16 @@ async def _nombre_en_la_cuenta(
     Solo alumnos: una cuenta del equipo no se toca desde la ficha de un lead."""
     if not nombre or not org_id:
         return False
-    usuario = (
-        await db_session.execute(select(User).where(func.lower(User.email) == clave))
-    ).scalars().first()
+    # Desde la ficha del ALUMNO llega su cuenta (06/12/2026, «le cambié el
+    # nombre a Claudio y me sigue saliendo Djcl»): así no depende de que el
+    # correo del contacto sea el mismo que el de la cuenta.
+    usuario = None
+    if user_id:
+        usuario = (await db_session.execute(select(User).where(User.id == user_id))).scalars().first()
+    if not usuario:
+        usuario = (
+            await db_session.execute(select(User).where(func.lower(User.email) == clave))
+        ).scalars().first()
     if not usuario:
         return False
     alumno = (
@@ -915,6 +927,7 @@ async def corregir_datos(
     autor: str,
     db_session: AsyncSession,
     org_id: Optional[int] = None,
+    user_id: Optional[int] = None,
 ) -> dict:
     """
     Corrige el nombre y el teléfono de una persona desde su ficha.
@@ -940,7 +953,7 @@ async def corregir_datos(
     if tel and len("".join(ch for ch in tel if ch.isdigit())) < 6:
         raise ValueError("Ese teléfono es demasiado corto. Ponlo con el prefijo del país, por ejemplo +31 6 12345678")
 
-    cuenta = await _nombre_en_la_cuenta(clave, nombre, apellidos, org_id, db_session)
+    cuenta = await _nombre_en_la_cuenta(clave, nombre, apellidos, org_id, db_session, user_id=user_id)
     eventos = [e for e in await _todos_los_eventos(db_session, clave) if (e.get("email") or "").strip().lower() == clave]
     fichas = fusionar_contactos(eventos, set())
     if not fichas:

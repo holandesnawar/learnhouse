@@ -647,13 +647,13 @@ export async function getSeguimiento(orgId: number, email: string, accessToken: 
  */
 export async function corregirDatos(
   orgId: number,
-  datos: { email: string; nombre: string; telefono: string },
+  datos: { email: string; nombre: string; telefono: string; userId?: number },
   accessToken: string
 ) {
   return pedir<{ ok: boolean; cambios: string[]; cuenta?: boolean; nombre: string; telefono: string }>(
     `contactos/org/${orgId}/contacto/datos`,
     'PUT',
-    { email: datos.email, nombre: datos.nombre, apellidos: '', telefono: datos.telefono },
+    { email: datos.email, nombre: datos.nombre, apellidos: '', telefono: datos.telefono, user_id: datos.userId || null },
     accessToken
   )
 }
