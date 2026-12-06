@@ -9944,6 +9944,11 @@ antes solo estaba en el menú de la foto.
   clase, «HOY»), el nombre de la clase, «lunes · 19:00 · con Bas» y el tema.
   «Asistiré / No puedo» son pastillas (`Vienes segmento`): la elegida, rellena
   (azul o gris) con su icono. Vale también en la página de la clase.
+- **Desde la noche del 06/12**: sin la ficha de calendario con fondo («no es
+  como usábamos antes»): el icono de cada clase, sin fondo, el mismo de la
+  barra lateral (pizarra, masterclass, conversación) y la fecha escrita,
+  «Lunes 7 dic · 19:00 · con Bas». Y fuera la pastilla de la racha («🔥 1 día»)
+  de arriba a la derecha del Inicio: la racha sigue en la columna derecha.
 - **La novedad en el Inicio**: ya no es la lista de la columna derecha. La
   última SIN LEER de los últimos 30 días sale grande en la columna principal
   (`NovedadesEnInicio destacada`), con su portada o, sin foto, una portada de
