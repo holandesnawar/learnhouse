@@ -52,6 +52,7 @@ import {
   Compass,
   Phone,
   UsersThree,
+  Ranking,
   Student,
   Books,
   ChartLineUp,
@@ -90,6 +91,9 @@ type Item = {
   exacta?: boolean
   /** Dirección entera (el panel), sin pasar por la escuela. */
   fuera?: boolean
+  /** Solo en el menú del móvil (06/12/2026: la Clasificación, que en el
+   *  ordenador va en la barra de arriba y en el móvil no hay barra de arriba). */
+  soloMovil?: boolean
 }
 
 // `fallo`: la lista de ese bloque no se pudo cargar (16/11/2026). En vez de
@@ -269,7 +273,13 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   // consultas"). Las clases en directo van DENTRO de la formación, debajo de
   // las lecciones grabadas: así no se entra solo a «Clases». El Calendario ya
   // está arriba.
-  const itemPuntos: Item[] = verLogros ? [{ key: 'logros', href: '/logros', label: 'Mis puntos', icon: <Trophy size={20} weight="fill" /> }] : []
+  // En el móvil no hay barra de arriba: la Clasificación va aquí, debajo de
+  // «Mis puntos» (06/12/2026). En el ordenador sigue arriba.
+  const itemClasificacion: Item[] =
+    loNuevo && verLogros ? [{ key: 'clasificacion', href: '/clasificacion', label: 'Clasificación', icon: <Ranking size={20} weight="fill" />, soloMovil: true }] : []
+  const itemPuntos: Item[] = verLogros
+    ? [{ key: 'logros', href: '/logros', label: 'Mis puntos', icon: <Trophy size={20} weight="fill" /> }, ...itemClasificacion]
+    : []
   const formacionNueva: Bloque = {
     titulo: 'Formación A0-A1',
     fallo: falloClases,
@@ -307,7 +317,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           verFormacion,
           { key: 'progreso', href: '/ejercicios/progreso', label: 'Mi progreso', icon: <ChartLineUp size={20} weight="fill" /> },
           // Logros (29/11/2026): solo si el servidor dice que esta cuenta los ve (en pruebas).
-          ...(verLogros ? [{ key: 'logros', href: '/logros', label: loNuevo ? 'Mis puntos' : 'Logros', icon: <Trophy size={20} weight="fill" /> }] : []),
+          ...(verLogros ? [{ key: 'logros', href: '/logros', label: loNuevo ? 'Mis puntos' : 'Logros', icon: <Trophy size={20} weight="fill" /> }, ...itemClasificacion] : []),
           { key: 'notas', href: '/mis-notas', label: 'Mis notas', icon: <NotePencil size={20} weight="fill" /> },
         ],
       },
@@ -396,7 +406,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         // la barra lateral Alumnos y vea lo de seguimientos"). Solo leerlas:
         // nada de la ficha general del alumno.
         { titulo: 'Alumnos', items: [{ key: 'seguimiento', href: '/equipo?vista=alumnos', label: 'Seguimiento', icon: <Student size={20} weight="fill" /> }] },
-        { titulo: 'Formación', items: [verFormacion, ...(verLogros ? [{ key: 'logros', href: '/logros', label: loNuevo ? 'Mis puntos' : 'Logros', icon: <Trophy size={20} weight="fill" /> }] : [])] },
+        { titulo: 'Formación', items: [verFormacion, ...(verLogros ? [{ key: 'logros', href: '/logros', label: loNuevo ? 'Mis puntos' : 'Logros', icon: <Trophy size={20} weight="fill" /> }, ...itemClasificacion] : [])] },
         ...comunidad,
         ayuda,
       ]
@@ -541,7 +551,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const Fila = ({ it }: { it: Item }) => {
     const on = activo(it)
     return (
-      <Link href={it.fuera ? it.href : ruta(it.href)} className={filaCls(on)} style={filaStyle(on)} data-visita={it.key}>
+      <Link href={it.fuera ? it.href : ruta(it.href)} className={`${filaCls(on)}${it.soloMovil ? ' md:hidden' : ''}`} style={filaStyle(on)} data-visita={it.key}>
         <span className={iconoCls(on)}>{it.emoji ? <span className="text-[16px] leading-none">{it.emoji}</span> : it.icon}</span>
         <span className="truncate flex-1">{it.label}</span>
         {it.badge ? (

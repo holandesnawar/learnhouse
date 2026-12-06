@@ -165,11 +165,14 @@ async def api_seguimiento(
     from src.services.equipo import seguimiento_alumnos as SA
 
     datos = await SA.para_ver(org_id, db_session)
-    datos["puede_escribir"] = admin
+    # Desde el 06/12/2026 escriben los dos: el administrador la nota de la
+    # dirección y el monitor la suya propia.
+    datos["puede_escribir"] = True
+    datos["soy"] = {"id": int(current_user.id), "admin": admin, "monitor": not admin}
     return datos
 
 
-@router.put("/org/{org_id}/seguimiento/{user_id}/{semana}", summary="Poner o quitar la nota de un alumno esa semana (administradores).")
+@router.put("/org/{org_id}/seguimiento/{user_id}/{semana}", summary="Poner o quitar la nota de un alumno esa semana (la de la dirección, administradores; la suya, el monitor).")
 async def api_guardar_seguimiento(
     org_id: int,
     user_id: int,
@@ -178,12 +181,13 @@ async def api_guardar_seguimiento(
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ):
-    if not await _ve_seguimiento(current_user, org_id, db_session):
-        raise HTTPException(status_code=403, detail="Las notas de seguimiento las escriben los administradores")
+    admin = await _ve_seguimiento(current_user, org_id, db_session)
     from src.services.equipo import seguimiento_alumnos as SA
 
     try:
-        nota = await SA.guardar(org_id, user_id, semana, datos.model_dump(), E.nombre_de(current_user), current_user.id, db_session)
+        nota = await SA.guardar(
+            org_id, user_id, semana, datos.model_dump(), E.nombre_de(current_user), current_user.id, db_session, como_monitor=not admin
+        )
     except SA.SeguimientoError as exc:
         raise HTTPException(status_code=exc.status, detail=exc.mensaje)
     return {"nota": nota}

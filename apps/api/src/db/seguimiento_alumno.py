@@ -24,6 +24,10 @@ class SeguimientoAlumno(SQLModel, table=True):
     como_va: str = Field(default="", sa_column=Column(Text, default=""))
     necesita: str = Field(default="", sa_column=Column(Text, default=""))
     preocupa: str = Field(default="", sa_column=Column(Text, default=""))
+    # '' = la nota de la dirección (la escriben los administradores, una por
+    # semana) · 'monitor' = la nota propia de un monitor (una por monitor y
+    # semana, la de `por_id`). 06/12/2026.
+    tipo: str = Field(default="", max_length=12)
     por: str = Field(default="", max_length=160)
     por_id: int = 0
     creado_at: str = Field(default="", max_length=40)
