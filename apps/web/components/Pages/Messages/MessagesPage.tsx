@@ -1,4 +1,5 @@
 'use client'
+import ConNegrita from '@components/Objects/Communities/ConNegrita'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useCajaQueCrece } from '@/lib/nawar/cajaQueCrece'
 import { useQueryClient } from '@tanstack/react-query'
@@ -1259,7 +1260,7 @@ function Bubble({
           )}
           {m.body && (
             <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">
-              {m.body}
+              <ConNegrita texto={m.body} />
               {m.edited_at && (
                 <span className={`ml-1.5 text-[10px] ${mine ? 'text-white/60' : 'text-gray-400'}`}>
                   · editado

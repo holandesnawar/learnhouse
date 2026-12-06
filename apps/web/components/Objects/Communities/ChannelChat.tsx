@@ -1,4 +1,5 @@
 'use client'
+import ConNegrita from '@components/Objects/Communities/ConNegrita'
 import NivelEnFoto from '@components/Pages/Puntos/NivelEnFoto'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useCajaQueCrece } from '@/lib/nawar/cajaQueCrece'
@@ -229,7 +230,7 @@ function renderMessageBody(text: string, isOwn: boolean): React.ReactNode[] {
         </a>
       )
     }
-    return <React.Fragment key={i}>{part}</React.Fragment>
+    return <ConNegrita key={i} texto={part} />
   })
 }
 

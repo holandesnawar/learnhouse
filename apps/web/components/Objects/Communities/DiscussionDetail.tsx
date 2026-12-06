@@ -1,4 +1,5 @@
 'use client'
+import ConNegrita from '@components/Objects/Communities/ConNegrita'
 import NivelEnFoto from '@components/Pages/Puntos/NivelEnFoto'
 import BotonGuardar from './BotonGuardar'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
@@ -159,7 +160,7 @@ function RespuestasDelChat({
                   <span className="text-[#8A91AD]">· {haceCuanto(r.creation_date)}</span>
                 </p>
                 <p className="text-[14.5px] text-[#2B3150] leading-relaxed whitespace-pre-wrap">
-                  {sinTituloRepetido('', textoDe(r.content as any))}
+                  <ConNegrita texto={sinTituloRepetido('', textoDe(r.content as any))} />
                 </p>
                 <Adjuntos content={r.content as any} />
               </div>

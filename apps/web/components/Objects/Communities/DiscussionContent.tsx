@@ -1,4 +1,6 @@
 'use client'
+import ConNegrita from '@components/Objects/Communities/ConNegrita'
+import { docConNegrita } from '@/lib/nawar/negrita'
 import React from 'react'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
@@ -17,7 +19,7 @@ export function DiscussionContent({ content }: DiscussionContentProps) {
   if (typeof content === 'string') {
     return (
       <p className="text-gray-700 whitespace-pre-wrap leading-relaxed">
-        {content}
+        <ConNegrita texto={content} />
       </p>
     )
   }
@@ -27,7 +29,7 @@ export function DiscussionContent({ content }: DiscussionContentProps) {
     return null
   }
 
-  return <DiscussionContentEditor content={content} />
+  return <DiscussionContentEditor content={docConNegrita(content)} />
 }
 
 function DiscussionContentEditor({ content }: { content: any }) {
