@@ -75,6 +75,7 @@ import {
   PresentationChart,
   ChatsCircle,
   Kanban,
+  Sparkle,
 } from '@phosphor-icons/react'
 
 import { FONDO_MARCA, ACTIVO_SOBRE_MARCA } from '@/lib/nawar/marca'
@@ -355,12 +356,17 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         items: [
           // Solo lo de cada día (10/11/2026, usuario: "en mi barra de admin,
           // déjalo como Panel, Llamadas y Usuarios"). Lo demás, dentro del panel
-          // o en la sala de profesores (su Inicio).
+          // o en la sala de profesores. Desde el 06/12/2026 su Inicio es el de
+          // todos y la sala va aquí, como un apartado más.
+          { key: 'sala', href: '/equipo', label: 'Sala de profesores', icon: <ChalkboardTeacher size={20} weight="fill" /> },
           { key: 'panel', href: '/dash', label: 'Panel', icon: <Gauge size={20} weight="fill" />, fuera: true },
           { key: 'llamadas', href: '/dash/estadisticas?tab=llamadas', label: 'Llamadas', icon: <Phone size={20} weight="fill" />, fuera: true },
           // Los tableros de producción de la formación (19/11/2026).
           { key: 'tableros', href: '/tableros', label: 'Tableros', icon: <Kanban size={20} weight="fill" /> },
           { key: 'usuarios', href: '/dash/users/settings/users', label: 'Usuarios', icon: <UsersThree size={20} weight="fill" />, fuera: true },
+          // Las novedades de la escuela (06/12/2026: "¿cómo creo esto?"): antes
+          // solo estaban en el menú de la foto.
+          ...(loNuevo ? [{ key: 'novedades', href: '/novedades', label: 'Novedades', icon: <Sparkle size={20} weight="fill" /> }] : []),
         ],
       },
       ...(loNuevo

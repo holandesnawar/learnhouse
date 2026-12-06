@@ -9921,3 +9921,13 @@ Recursos; luego Comunidad; y debajo Mi espacio, mis puntos, mis notas… y de
   de arriba, así que va en «Mi espacio», debajo de «Mis puntos» (`soloMovil` en
   el `Item` de `OrgSidebar.tsx`, `md:hidden`). En el ordenador sigue arriba.
 
+
+## El Inicio del administrador es el de todos; la sala de profesores, aparte (06/12/2026)
+Usuario: «me molesta que en mi cuenta admin el Inicio sea la sala de
+profesores; debe ser otro apartado». El administrador ve ahora en `/` el
+Inicio de todos (`StudentHome`; `home-client.tsx`: solo profes y monitores
+siguen con `InicioEquipo`). La sala va en su barra, en Gestión, como
+«Sala de profesores» (`/equipo`, la misma de siempre con sus pestañas). En ese
+Inicio no le sale «¿Para qué quieres el neerlandés?» (`PlanEnInicio` solo si no
+es del equipo). Y en Gestión, «Novedades» (`/novedades`, si ve lo nuevo):
+antes solo estaba en el menú de la foto.

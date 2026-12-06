@@ -22,6 +22,7 @@ import { fechasDeClases, semanaConClases } from '@services/student/insights'
 import { isWeeklyClassCourse } from '@/lib/course/formacionProgress'
 import { conGrabadas, nombreDeClase } from '@/lib/nawar/cursos'
 import SafeArea from '@components/Objects/StyledElements/Error/SafeArea'
+import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { LecturaEnInicio } from '@components/Pages/Recursos/LecturaSemanal'
 import NovedadesEnInicio from '@components/Pages/Novedades/NovedadesEnInicio'
 import { InsigniaNueva } from '@components/Pages/Insignias/Insignias'
@@ -54,6 +55,7 @@ function HomeSkeleton({ className = '' }: { className?: string }) {
 
 export default function StudentHome({ orgslug }: { orgslug: string }) {
   const org = useOrg() as any
+  const { isStaff } = useAdminStatus() as any
   const session = useLHSession() as any
   const accessToken: string | undefined = session?.data?.tokens?.access_token
   const { data: courses } = useCourses(orgslug)
@@ -171,9 +173,13 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
           <SafeArea nombre="Insignia nueva" fallback={null}>
             <InsigniaNueva orgslug={orgslug} />
           </SafeArea>
-          <SafeArea nombre="Tu plan" fallback={null}>
-            <PlanEnInicio />
-          </SafeArea>
+          {/* «¿Para qué quieres el neerlandés?» es del alumno: al administrador,
+              que ve este Inicio desde el 06/12/2026, no le sale. */}
+          {!isStaff && (
+            <SafeArea nombre="Tu plan" fallback={null}>
+              <PlanEnInicio />
+            </SafeArea>
+          )}
           {/* Avisos en el móvil (30/11/2026): la ventana «¿Te avisamos?», solo
               a alumnos en el móvil, como mucho tres veces. */}
           <SafeArea nombre="Avisos en el móvil" fallback={null}>

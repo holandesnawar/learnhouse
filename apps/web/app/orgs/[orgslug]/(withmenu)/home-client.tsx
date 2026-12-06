@@ -12,8 +12,11 @@ import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/Ge
 
 export default function HomeClient({ orgslug }: { orgslug: string }) {
   const org = useOrg() as any
-  // El equipo (profes y administradores) tiene su propio Inicio (08/11/2026).
-  const { isStaff } = useAdminStatus() as any
+  // Los profes y monitores tienen la sala de profesores como Inicio
+  // (08/11/2026). El administrador, desde el 06/12/2026, el Inicio de todos
+  // ("me molesta que mi Inicio sea la sala de profesores, debe ser otro
+  // apartado"): la sala la tiene en su barra, en Gestión (/equipo).
+  const { isStaff, isAdmin } = useAdminStatus() as any
 
   const landingConfig = org?.config?.config?.customization?.landing || org?.config?.config?.landing
   const hasCustomLanding = landingConfig?.enabled
@@ -62,7 +65,7 @@ export default function HomeClient({ orgslug }: { orgslug: string }) {
       {orgJsonLd && <JsonLd data={orgJsonLd} />}
       {hasCustomLanding ? (
         <LandingCustom landing={landingConfig} orgslug={orgslug} />
-      ) : isStaff ? (
+      ) : isStaff && !isAdmin ? (
         <InicioEquipo orgslug={orgslug} />
       ) : (
         <StudentHome orgslug={orgslug} />
