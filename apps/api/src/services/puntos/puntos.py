@@ -365,20 +365,29 @@ def nivel_alcanzado(eventos: list[dict]) -> list[dict]:
     return out
 
 
-def leer_ajuste(cfg: Any) -> dict:
-    d = cfg.get(CLAVE) if isinstance(cfg, dict) else None
-    d = d if isinstance(d, dict) else {}
-    pruebas = []
-    for x in d.get("pruebas") or []:
+def _ids(lista: Any) -> list[int]:
+    out: list[int] = []
+    for x in lista or []:
         try:
             n = int(x)
         except (TypeError, ValueError):
             continue
-        if n > 0 and n not in pruebas:
-            pruebas.append(n)
+        if n > 0 and n not in out:
+            out.append(n)
+    return out
+
+
+def leer_ajuste(cfg: Any) -> dict:
+    """`fuera` (06/12/2026, usuario: "sácame de los puntos a Rida Nawar, que es
+    mi cuenta tester"): cuentas que no entran en la clasificación, ni en el
+    sorteo ni en el anuncio de ganadores, aunque sean alumnas o estén en la
+    lista de pruebas. Siguen viendo sus puntos; solo no compiten."""
+    d = cfg.get(CLAVE) if isinstance(cfg, dict) else None
+    d = d if isinstance(d, dict) else {}
     return {
         "para": "alumnos" if d.get("para") == "alumnos" else "pruebas",
-        "pruebas": pruebas,
+        "pruebas": _ids(d.get("pruebas")),
+        "fuera": _ids(d.get("fuera")),
         "premio": _premio(d.get("premio")),
     }
 
@@ -412,7 +421,9 @@ async def guardar_ajuste(org_id: int, datos: dict, db: AsyncSession) -> dict:
     actual = leer_ajuste(cfg)
     nuevo = {**actual}
     if "pruebas" in datos:
-        nuevo["pruebas"] = leer_ajuste({CLAVE: {"pruebas": datos.get("pruebas")}})["pruebas"]
+        nuevo["pruebas"] = _ids(datos.get("pruebas"))
+    if "fuera" in datos:
+        nuevo["fuera"] = _ids(datos.get("fuera"))
     if "premio" in datos:
         nuevo["premio"] = str(datos.get("premio") or "").strip()[:160] or PREMIO_DE_SERIE
     # Abrirlo a los alumnos solo si se pide explícitamente con "alumnos".
@@ -617,7 +628,8 @@ async def _participantes(org_id: int, a: dict, db: AsyncSession) -> dict[int, di
 
     ids = [x["user_id"] for x in await alumnos_de(org_id, db)]
     ids += [u for u in a["pruebas"] if u not in ids]
-    return await _fichas(ids, db)
+    fuera = set(a.get("fuera") or [])
+    return await _fichas([u for u in ids if u not in fuera], db)
 
 
 async def _fichas(ids: list[int], db: AsyncSession) -> dict[int, dict]:
@@ -829,6 +841,7 @@ async def panel(org_id: int, db: AsyncSession, ahora: Optional[datetime] = None)
             "nombre": p.get("nombre") or "",
             "email": p.get("email") or "",
             "pruebas": uid in a["pruebas"],
+            "fuera": uid in (a.get("fuera") or []),
             "alumno": uid in alumnos,
             "puntos_mes": r["puntos_mes"],
             "puntos_total": r["puntos_total"],
@@ -842,7 +855,7 @@ async def panel(org_id: int, db: AsyncSession, ahora: Optional[datetime] = None)
     anuncio = None
     anterior = _mes_anterior(mes_actual(ahora))
     if anterior >= PRIMER_SORTEO:
-        st = {uid: stats_del_mes(eventos.get(uid, []), anterior) for uid in alumnos}
+        st = {uid: stats_del_mes(eventos.get(uid, []), anterior) for uid in alumnos if uid not in (a.get("fuera") or [])}
         g = ganadores(st)
         sort_mes = next((x for x in hechos if x["mes"] == anterior and not x.get("pruebas")), None)
         anuncio = {
@@ -926,6 +939,7 @@ async def hacer_sorteo(org_id: int, mes: str, autor: str, db: AsyncSession, azar
         ids = [x["user_id"] for x in await alumnos_de(org_id, db)]
     else:
         ids = list(a["pruebas"])
+    ids = [u for u in ids if u not in (a.get("fuera") or [])]
     eventos = await eventos_de(ids, org_id, db)
     papeletas = {u: resumen(eventos.get(u, []), mes)["papeletas"] for u in ids}
     ganador = elegir_ganador(papeletas, azar)

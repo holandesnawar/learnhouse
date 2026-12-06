@@ -82,6 +82,20 @@ export default function PuntosPanel() {
     await cargar()
   }
 
+  // «Sacar de los puntos» (06/12/2026): cuentas de prueba que no compiten
+  // (clasificación, sorteo y anuncio de ganadores). Siguen viendo sus puntos.
+  async function cambiarFuera(id: number, sacar: boolean) {
+    if (!datos) return
+    const ahora = datos.ajuste.fuera || []
+    const lista = sacar ? [...ahora.filter((x) => x !== id), id] : ahora.filter((x) => x !== id)
+    setOcupado(true)
+    const r = await guardarAjustePuntos(org.id, { fuera: lista }, token)
+    setOcupado(false)
+    if (!r.ok) return toast.error('No se ha podido guardar')
+    toast.success(sacar ? 'Fuera de la clasificación y del sorteo' : 'Vuelve a contar')
+    cargar()
+  }
+
   async function cambiarPara(para: 'pruebas' | 'alumnos') {
     if (!org?.id || !token) return
     const ok = await confirmar(
@@ -276,7 +290,8 @@ export default function PuntosPanel() {
                 <th className="py-2 pr-3 text-right font-normal">Este mes</th>
                 <th className="py-2 pr-3 text-right font-normal">Papeletas ({datos.mes_nombre.split(" ")[0]})</th>
                 <th className="py-2 pr-3 text-right font-normal">Desde el inicio</th>
-                <th className="py-2 font-normal">Nivel</th>
+                <th className="py-2 pr-3 font-normal">Nivel</th>
+                <th className="py-2 font-normal" />
               </tr>
             </thead>
             <tbody>
@@ -285,11 +300,21 @@ export default function PuntosPanel() {
                   <td className="py-2 pr-3">
                     <span className="text-[#0B1020]">{p.nombre}</span>
                     {p.pruebas ? <span className="ml-1.5 text-[12px] text-[#9A6B12]">en pruebas</span> : null}
+                    {p.fuera ? <span className="ml-1.5 text-[12px] text-[#8A93A3]">no compite</span> : null}
                   </td>
                   <td className="py-2 pr-3 text-right tabular-nums text-[#0B1020]">{p.puntos_mes}</td>
                   <td className="py-2 pr-3 text-right tabular-nums">{p.papeletas}</td>
                   <td className="py-2 pr-3 text-right tabular-nums text-[#4B5565]">{p.puntos_total}</td>
-                  <td className="py-2 text-[#4B5565]">{p.nivel}</td>
+                  <td className="py-2 pr-3 text-[#4B5565]">{p.nivel}</td>
+                  <td className="py-2 text-right">
+                    <button
+                      className="text-[12.5px] text-[#4B5565] hover:text-[#0B1020] disabled:opacity-50 whitespace-nowrap"
+                      disabled={ocupado}
+                      onClick={() => cambiarFuera(p.user_id, !p.fuera)}
+                    >
+                      {p.fuera ? 'Volver a contar' : 'Sacar de los puntos'}
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
