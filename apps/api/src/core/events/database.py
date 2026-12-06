@@ -348,6 +348,10 @@ if not is_testing:
 _ADDED_COLUMNS = [
     # Seguimiento de alumnos: la nota propia del monitor (06/12/2026).
     "ALTER TABLE IF EXISTS seguimiento_alumno ADD COLUMN IF NOT EXISTS tipo VARCHAR(12) DEFAULT ''",
+    # Novedad enviada por correo (06/12/2026).
+    "ALTER TABLE IF EXISTS novedad ADD COLUMN IF NOT EXISTS correo_at VARCHAR(40) DEFAULT ''",
+    "ALTER TABLE IF EXISTS novedad ADD COLUMN IF NOT EXISTS correo_n INTEGER DEFAULT 0",
+    "ALTER TABLE IF EXISTS novedad ADD COLUMN IF NOT EXISTS correo_por VARCHAR(160) DEFAULT ''",
     # Reseñas por escrito, con foto (25/11/2026).
     "ALTER TABLE IF EXISTS resena ADD COLUMN IF NOT EXISTS escrita TEXT DEFAULT ''",
     "ALTER TABLE IF EXISTS resena ADD COLUMN IF NOT EXISTS foto VARCHAR(300) DEFAULT ''",

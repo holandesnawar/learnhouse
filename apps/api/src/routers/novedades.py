@@ -6,7 +6,7 @@ perfil. Todo lo que importa está en `services/novedades/novedades.py`.
 import logging
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -125,6 +125,33 @@ async def api_cambiar(request: Request, org_id: int, novedad_id: int, datos: Nov
 async def api_borrar(request: Request, org_id: int, novedad_id: int, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
     await _solo_admin(current_user, org_id, db_session)
     return await N.borrar(org_id, novedad_id, db_session)
+
+
+class CorreoDatos(BaseModel):
+    prueba: bool = True
+
+
+@router.post("/org/{org_id}/una/{novedad_id}/correo", summary="Mandar una novedad por correo: prueba a mí o a todos los alumnos (administradores).")
+async def api_correo(
+    request: Request,
+    org_id: int,
+    novedad_id: int,
+    datos: CorreoDatos,
+    background_tasks: BackgroundTasks,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _solo_admin(current_user, org_id, db_session)
+    r = await N.enviar_correo(org_id, novedad_id, datos.prueba, current_user, db_session)
+    if r.get("prueba"):
+        return r
+    # A todos: en segundo plano (la misma vía que los avisos del panel).
+    from src.services.notifications.broadcast import _send_many
+    from src.services.orgs.orgs import get_org_email_texts
+
+    textos = await get_org_email_texts(org_id, db_session)
+    background_tasks.add_task(_send_many, "news", r["destinatarios"], r["datos"], textos)
+    return {"ok": True, "prueba": False, "n": r["n"]}
 
 
 @router.post("/org/{org_id}/imagen", summary="Subir una foto para una novedad (administradores).")

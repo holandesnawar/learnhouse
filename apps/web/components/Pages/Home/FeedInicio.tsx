@@ -93,13 +93,6 @@ function Avatar({ a, size = 38 }: { a: DiscussionWithAuthor['author']; size?: nu
 
 // ── La siguiente clase, con «¿Vas a asistir?» ──────────────────────────────
 
-const DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
-const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
-
-function fechaLarga(f: string): string {
-  const d = new Date(`${f}T12:00:00`)
-  return `${DIAS_LARGOS[d.getDay()]} ${d.getDate()} de ${MESES_LARGOS[d.getMonth()]}`
-}
 
 function UnaSiguiente({ uuid, nombre, orgslug }: { uuid: string; nombre: string; orgslug: string }) {
   const org = useOrg() as any
@@ -113,33 +106,44 @@ function UnaSiguiente({ uuid, nombre, orgslug }: { uuid: string; nombre: string;
   const r: any = a.banner || (uuid.replace(/^course_/, '') === CURSO_CLASE_SEMANAL_UUID ? org?.config?.config?.weekly_class_banner : null) || {}
   const hora = String(r.schedule || '').trim()
   const esHoy = semana.fecha === hoy
-  const cuando = esHoy ? 'Hoy' : fechaLarga(semana.fecha)
-  const detalle = [semana.tema, r.teacher ? `con ${r.teacher}` : ''].filter(Boolean).join(' · ')
   const t = textosDeClase(nombre)
+  // Rediseño (06/12/2026, usuario: "se ve poco moderno y profesional"): ficha
+  // de calendario con el día, el nombre de la clase en grande, hora y profe
+  // debajo, y «Asistiré / No puedo» como pastillas.
+  const [, mes, dia] = semana.fecha.split('-')
+  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+  const diaSemana = new Date(`${semana.fecha}T12:00:00`).toLocaleDateString('es-ES', { weekday: 'long' })
+  const linea = [esHoy ? 'Hoy' : diaSemana, hora, r.teacher ? `con ${r.teacher}` : ''].filter(Boolean).join(' · ')
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 px-5 py-4">
-      <Link href={getUriWithOrg(orgslug, `/course/${uuid.replace(/^course_/, '')}`)} className="group min-w-0 flex-1">
-        <p className="text-[12.5px] text-[#6B7393]">{t('Tu próxima clase')} · {nombre}</p>
-        <p className="mt-0.5 text-[16.5px] font-semibold text-[#0B1033] first-letter:uppercase group-hover:text-[#0b2da0]">
-          {cuando}
-          {hora ? `, ${hora}` : ''}
-        </p>
-        {detalle ? <p className="text-[13.5px] text-[#5B6382] truncate">{detalle}</p> : null}
+    <div className="flex flex-col sm:flex-row sm:items-center gap-4 px-4 sm:px-5 py-4">
+      <Link href={getUriWithOrg(orgslug, `/course/${uuid.replace(/^course_/, '')}`)} className="group flex min-w-0 flex-1 items-center gap-4">
+        <span
+          className={`flex h-[60px] w-[56px] shrink-0 flex-col items-center justify-center rounded-xl ${
+            esHoy ? 'bg-[#0b2da0] text-white' : 'bg-[#EEF3FF] text-[#0b2da0]'
+          }`}
+        >
+          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] leading-none">{esHoy ? 'Hoy' : MESES[Number(mes) - 1]}</span>
+          <span className={`mt-1 text-[22px] font-semibold leading-none ${esHoy ? 'text-white' : 'text-[#0B1033]'}`}>{Number(dia)}</span>
+        </span>
+        <span className="min-w-0">
+          <span className="block text-[12.5px] text-[#6B7393]">{t('Tu próxima clase')}</span>
+          <span className="block truncate text-[16.5px] font-semibold text-[#0B1033] group-hover:text-[#0b2da0]">{nombre}</span>
+          <span className="block truncate text-[13.5px] text-[#4B5370] first-letter:uppercase">{linea}</span>
+          {semana.tema ? <span className="block truncate text-[13px] text-[#6B7393]">Tema: {semana.tema}</span> : null}
+        </span>
       </Link>
-      <div className="shrink-0 flex flex-wrap items-center gap-3">
+      <div className="shrink-0 flex flex-wrap items-center gap-2 sm:justify-end">
         {esHoy ? (
           // El día de la clase, a la sala (desde el 12/11 «Entrar a la clase»
           // lleva siempre a la sala, aunque aún esté apagada: allí espera).
           // Si esta semana va a la clase del otro grupo, a la sala de esa.
           <Link
             href={getUriWithOrg(orgslug, `/sala/${String(semana.cambio?.course_uuid || uuid).replace(/^course_/, '')}`)}
-            className="inline-flex items-center h-9 px-4 rounded-lg bg-[#0b2da0] text-white text-[13.5px] font-semibold hover:bg-[#0a2690]"
+            className="inline-flex items-center h-9 px-4 rounded-full bg-[#0b2da0] text-white text-[13.5px] font-semibold hover:bg-[#0a2690]"
           >
             {t('Entrar a la clase')}
           </Link>
-        ) : (
-          <span className="text-[13px] text-[#6B7393] hidden md:inline">¿Vienes?</span>
-        )}
+        ) : null}
         <Vienes semana={semana} courseUuid={uuid} segmento textos={['Asistiré', 'No puedo']} />
       </div>
     </div>

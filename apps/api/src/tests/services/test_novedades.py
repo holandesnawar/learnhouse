@@ -124,3 +124,30 @@ def test_rida_nawar_lo_ve_mientras_nadie_guarde_la_lista(monkeypatch):
             assert not await N.ve_lo_nuevo(5, 1, db) and await N.ve_lo_nuevo(6, 1, db)
 
     asyncio.run(prueba())
+
+
+def test_el_correo_de_una_novedad():
+    """06/12/2026: «el botón de enviar por mail, a todos y a mí de prueba»."""
+    doc = {"type": "doc", "content": [
+        {"type": "heading", "attrs": {"level": 2}, "content": [{"type": "text", "text": "Qué cambia"}]},
+        {"type": "paragraph", "content": [
+            {"type": "text", "text": "Ahora hay "},
+            {"type": "text", "text": "puntos", "marks": [{"type": "bold"}]},
+            {"type": "text", "text": " y <niveles>."},
+        ]},
+        {"type": "bulletList", "content": [{"type": "listItem", "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Uno"}]}]}]},
+        {"type": "media", "attrs": {"tipo": "imagen", "src": "/content/orgs/x/foto.jpg"}},
+        {"type": "media", "attrs": {"tipo": "video", "src": "https://www.youtube-nocookie.com/embed/abc"}},
+    ]}
+    base = "https://app.holandesnawar.com"
+    h = N.cuerpo_a_html(json.dumps(doc), base, base + "/novedades/7")
+    assert "<h2>Qué cambia</h2>" in h
+    assert "<strong>puntos</strong>" in h and "&lt;niveles&gt;" in h
+    assert "<li>Uno</li>" in h
+    assert 'src="https://app.holandesnawar.com/content/orgs/x/foto.jpg"' in h
+    assert "Ver el vídeo en la escuela" in h and "/novedades/7" in h
+    n = Novedad(id=7, titulo="Puntos", resumen="r", cuerpo="", portada="/content/p.jpg")
+    c = N.correo_de(n, base)
+    assert c["title"] == "Puntos" and c["cta_url"] == base + "/novedades/7"
+    assert "content/p.jpg" in c["body_html"] and "<p>r</p>" in c["body_html"]
+    assert N.url_absoluta("javascript:alert(1)", base) == ""
