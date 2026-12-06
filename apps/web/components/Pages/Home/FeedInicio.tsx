@@ -34,6 +34,7 @@ import { useSemanasClase } from '@components/Pages/Courses/SemanasClase'
 import { useCursosEnDirecto } from '@/hooks/queries/useCursosEnDirecto'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import EscribirEnComunidad from './EscribirEnComunidad'
+import ConNegrita from '@components/Objects/Communities/ConNegrita'
 import { Cargando, Esqueleto, EsqueletoLineas } from '@components/Objects/Esqueleto'
 
 const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
@@ -365,7 +366,7 @@ export function DestacadosComunidad({ orgslug }: { orgslug: string }) {
                 {text}
               </span>
               <span className="mt-1.5 text-[15px] font-bold text-[#0B1033] leading-snug line-clamp-2">{d.title || textoPlano(d.content).slice(0, 80)}</span>
-              <span className="mt-1 text-[13.5px] text-[#4A5272] line-clamp-2">{sinTituloRepetido(d.title || '', textoPlano(d.content))}</span>
+              <span className="mt-1 text-[13.5px] text-[#4A5272] line-clamp-2"><ConNegrita texto={sinTituloRepetido(d.title || '', textoPlano(d.content))} /></span>
               <span className="mt-auto pt-3 flex items-center gap-2 text-[12.5px] text-[#8A91AD]">
                 <Avatar a={d.author} size={22} />
                 <span className="truncate">{autor}</span>
@@ -468,7 +469,7 @@ export function FeedComunidad({ orgslug }: { orgslug: string }) {
                 </div>
                 <Link href={href} className="block mt-3 group">
                   {d.title ? <h3 className="text-[16.5px] font-bold text-[#0B1033] group-hover:text-[#0b2da0]">{d.title}</h3> : null}
-                  {cuerpo ? <p className="mt-1 text-[14.5px] leading-relaxed text-[#2B3150] line-clamp-3 whitespace-pre-line">{cuerpo}</p> : null}
+                  {cuerpo ? <p className="mt-1 text-[14.5px] leading-relaxed text-[#2B3150] line-clamp-3 whitespace-pre-line"><ConNegrita texto={cuerpo} /></p> : null}
                 </Link>
                 <div className="mt-3 pt-3 border-t border-[#EEF1F7] flex items-center gap-5 text-[13px] text-[#6B7393]">
                   <MeGusta d={d} />
