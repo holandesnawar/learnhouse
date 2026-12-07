@@ -294,7 +294,7 @@ function Editor({ org, token, inicial, onHecho, onCancelar }: { org: any; token?
         </div>
       </div>
 
-      <div className={`${CAJA} overflow-hidden`}>
+      <div className={`${CAJA} overflow-clip`}>
         {portada ? (
           <div className="relative">
             <img src={srcDeImagen(portada)} alt="" className="block w-full max-h-[320px] object-cover" />

@@ -131,6 +131,15 @@ async def pasar_si_toca() -> None:
                         logger.warning("Monitores que pasan a profe: %s", len(subidos))
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudo revisar el grupo Monitores")
+                # La novedad de la app, los puntos y los avisos, en borrador (07/12/2026).
+                try:
+                    from src.services.novedades.borrador_app import crear_si_toca
+
+                    for org_id in await crear_si_toca(db):
+                        hechos.setdefault(org_id, [])
+                        logger.warning("Novedad en borrador creada en la escuela %s", org_id)
+                except Exception:  # noqa: BLE001
+                    logger.exception("No se pudo crear la novedad en borrador")
         finally:
             await motor.dispose()
         try:

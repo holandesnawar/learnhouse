@@ -11,6 +11,9 @@
 import React, { useEffect, useRef } from 'react'
 import { useEditor, EditorContent, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
+import Heading from '@tiptap/extension-heading'
+import { textblockTypeInputRule } from '@tiptap/core'
+import { markdownAHtml, pareceMarkdown } from '@/lib/nawar/markdownPegado'
 import Placeholder from '@tiptap/extension-placeholder'
 import { Table } from '@tiptap/extension-table'
 import TableCell from '@tiptap/extension-table-cell'
@@ -35,6 +38,30 @@ import { getLinkExtension } from '@components/Objects/Editor/EditorConf'
 import MediaNode from './MediaNode'
 import { videoIncrustado } from '@services/lecturas/lecturas'
 import { Image as IconoImagen, VideoCamera } from '@phosphor-icons/react'
+
+/**
+ * Títulos (07/12/2026): «Título» (H1 en la barra) es el nivel 2 y «Subtítulo»
+ * (H2) el 3. Al escribir, `# ` o `## ` → Título y `### ` → Subtítulo.
+ */
+const Titulos = Heading.extend({
+  // Al pegar HTML: h1 y h2 → Título, h3 a h6 → Subtítulo.
+  parseHTML() {
+    return [
+      { tag: 'h1', attrs: { level: 2 } },
+      { tag: 'h2', attrs: { level: 2 } },
+      { tag: 'h3', attrs: { level: 3 } },
+      { tag: 'h4', attrs: { level: 3 } },
+      { tag: 'h5', attrs: { level: 3 } },
+      { tag: 'h6', attrs: { level: 3 } },
+    ]
+  },
+  addInputRules() {
+    return [
+      textblockTypeInputRule({ find: /^#{3,6}\s$/, type: this.type, getAttributes: { level: 3 } }),
+      textblockTypeInputRule({ find: /^#{1,2}\s$/, type: this.type, getAttributes: { level: 2 } }),
+    ]
+  },
+}).configure({ levels: [2, 3] })
 
 export function contenidoInicial(texto: string): any {
   const t = (texto || '').trim()
@@ -100,7 +127,11 @@ function Barra({ editor, subirImagen }: { editor: Editor; subirImagen?: (f: File
     }
   }
   return (
-    <div className="flex items-center gap-0.5 overflow-x-auto py-1.5 border-b border-[#E9EDF5] -mx-1 px-1">
+    <div
+      className="sticky z-20 flex items-center gap-0.5 overflow-x-auto py-1.5 border-b border-[#E9EDF5] -mx-1 px-1 bg-white"
+      // Fija al bajar (07/12/2026), debajo de la barra de arriba de la escuela (56 px).
+      style={{ top: 'var(--editor-barra-top, 56px)' }}
+    >
       <Boton titulo="Deshacer" onClick={() => editor.chain().focus().undo().run()} deshabilitado={!editor.can().undo()}>
         <ArrowArcLeft size={17} />
       </Boton>
@@ -193,12 +224,14 @@ export default function EditorDescripcion({
 }) {
   const cambio = useRef(onCambio)
   cambio.current = onCambio
+  const editorRef = useRef<Editor | null>(null)
   const editor = useEditor(
     {
       immediatelyRender: false,
       editable: !soloLeer,
       extensions: [
-        StarterKit.configure({ codeBlock: false, link: false }),
+        StarterKit.configure({ codeBlock: false, link: false, heading: false }),
+        Titulos,
         getLinkExtension(),
         Table.configure({ resizable: false }),
         TableRow,
@@ -208,7 +241,19 @@ export default function EditorDescripcion({
         Placeholder.configure({ placeholder: placeholder || 'Escribe aquí: de qué va, los objetivos, dónde están los entregables…' }),
       ],
       content: contenidoInicial(inicial),
-      editorProps: { attributes: { class: `prod-descripcion outline-none ${soloLeer ? '' : 'min-h-[180px] py-3'} ${clase || 'text-[15px] leading-relaxed text-[#1A2040]'}` } },
+      editorProps: {
+        attributes: { class: `prod-descripcion outline-none ${soloLeer ? '' : 'min-h-[180px] py-3'} ${clase || 'text-[15px] leading-relaxed text-[#1A2040]'}` },
+        // Pegar un texto con ##, ###, listas o **negrita** (07/12/2026): sale con su formato.
+        handlePaste: (_view, event) => {
+          const datos = event.clipboardData
+          if (!datos || datos.types.includes('text/html')) return false
+          const texto = datos.getData('text/plain')
+          if (!texto || !pareceMarkdown(texto)) return false
+          event.preventDefault()
+          editorRef.current?.chain().focus().insertContent(markdownAHtml(texto)).run()
+          return true
+        },
+      },
       onUpdate: ({ editor: e }) => cambio.current(JSON.stringify(e.getJSON())),
       onCreate: ({ editor: e }) => {
         if (alEmpezar && !e.isEmpty) alEmpezar(JSON.stringify(e.getJSON()))
@@ -216,6 +261,7 @@ export default function EditorDescripcion({
     },
     [id]
   )
+  editorRef.current = editor
   useEffect(() => {
     editor?.setEditable(!soloLeer)
   }, [editor, soloLeer])

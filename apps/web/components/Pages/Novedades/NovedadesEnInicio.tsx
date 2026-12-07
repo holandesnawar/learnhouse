@@ -54,7 +54,7 @@ export default function NovedadesEnInicio({ orgslug, franja = false, destacada =
           <p className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#0b2da0]">
             <Sparkle size={14} weight="fill" /> Novedad en la escuela · <span className="font-normal text-[#6B7393]">{haceCuanto(n.publicada_at)}</span>
           </p>
-          <Link href={ruta(`/novedades/${n.id}`)} className="mt-1.5 block text-[18px] font-semibold leading-snug text-[#0B1033] hover:text-[#0b2da0]">
+          <Link href={ruta(`/novedades/${n.id}`)} className="mt-1.5 block text-[18px] font-bold leading-snug text-[#0B1033] hover:text-[#0b2da0]">
             {n.titulo}
           </Link>
           {n.resumen ? <p className="mt-1.5 line-clamp-3 text-[14px] leading-relaxed text-[#4B5370]">{n.resumen}</p> : null}

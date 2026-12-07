@@ -489,7 +489,7 @@ export default function FichaTarjeta({
                 </nav>
               </div>
 
-              <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-5">
+              <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-5" style={{ ['--editor-barra-top' as any]: '0px' }}>
                 {pestana === 'detalles' ? (
                   <div className="space-y-3">
                     <Fila icono={<Tag size={18} />} titulo="Etiquetas">

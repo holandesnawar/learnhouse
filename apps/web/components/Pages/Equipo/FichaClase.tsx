@@ -156,6 +156,8 @@ function FichaDentro({
   const [encima, setEncima] = useState(false)
   const [lista, setLista] = useState(false)
   const [archivosTocados, setArchivosTocados] = useState(false)
+  // Los archivos extra van escondidos hasta que se piden (07/12/2026).
+  const [verExtra, setVerExtra] = useState(false)
   const entrada = useRef<HTMLInputElement>(null)
   // La misma clase en el otro grupo (10/11/2026): se edita una vez.
   const [gemela, setGemela] = useState<Gemela | null>(null)
@@ -379,6 +381,20 @@ function FichaDentro({
           ) : null}
         </ul>
       </Seccion>
+      <Seccion titulo="Los apuntes de la clase" ayuda="Lo que se escribió en la clase. Guárdalo desde la pizarra o sube aquí el PDF. Los alumnos lo ven desde la hora de la clase.">
+        <LoQueVenLosAlumnos
+          semanaId={semana.semanaId}
+          fecha={semana.fecha}
+          hoy={hoy}
+          lista={pres}
+          token={token}
+          ruta={ruta}
+          onCambio={() => {
+            setVersionPres((v) => v + 1)
+            onCambio()
+          }}
+        />
+      </Seccion>
       <Seccion titulo="La grabación" ayuda="Lo que grabó la sala ese día. Recórtala y publícala, o pega el enlace si se grabó en otro sitio.">
         <GrabacionDeSala semana={{ id: semana.semanaId, tema: semana.tema, fecha: semana.fecha }} courseUuid={uuid} hoy={hoy} />
       </Seccion>
@@ -446,22 +462,9 @@ function FichaDentro({
         ) : null}
       </Seccion>
 
-      <Seccion ancla="presentaciones" titulo="Presentaciones" ayuda="Arriba, lo que ven los alumnos. Debajo, todos los PDF de esta clase: cada uno guarda sus propias notas de la pizarra.">
-        <div className="mb-3">
-          <LoQueVenLosAlumnos
-            semanaId={semana.semanaId}
-            fecha={semana.fecha}
-            hoy={hoy}
-            lista={pres}
-            token={token}
-            ruta={ruta}
-            onCambio={() => {
-              setVersionPres((v) => v + 1)
-              onCambio()
-            }}
-          />
-        </div>
+      <Seccion ancla="presentaciones" titulo="Presentación de la clase" ayuda="Un PDF: lo ven los alumnos antes de la clase y es el que se abre al pulsar «Pizarra» en la sala. Los apuntes de después se suben en «Después de la clase».">
         <ListaPresentaciones
+          sinExtra
           semanaId={semana.semanaId}
           chapterId={semana.chapterId}
           token={token}
@@ -474,9 +477,15 @@ function FichaDentro({
             }
           }}
         />
+        {!otros.length && !verExtra ? (
+          <button onClick={() => setVerExtra(true)} className="mt-2 text-[12.5px] font-medium text-[#6B7393] hover:text-[#0b2da0] hover:underline">
+            + Añadir un archivo extra, solo para el equipo
+          </button>
+        ) : null}
       </Seccion>
 
-      <Seccion titulo="Otros archivos y enlaces" ayuda="Lo que no es un PDF: el PowerPoint original, un audio, un enlace a Canva… Solo lo ve el equipo.">
+      {otros.length || verExtra ? (
+      <Seccion titulo="Archivos extra" ayuda="Para el equipo: el PowerPoint original, un audio, un enlace a Canva… Los alumnos no los ven.">
         {otros.length ? (
           <ul className="mb-2.5 divide-y divide-[#EEF1F6] rounded-xl border border-[#E6EAF2]">
             {otros.map((a) => (
@@ -500,7 +509,7 @@ function FichaDentro({
           ref={entrada}
           type="file"
           multiple
-          accept=".pptx,.ppt,.key,.odp,.docx,.doc,.png,.jpg,.jpeg,.webp,.mp3,.m4a,.mp4"
+          accept=".pdf,.pptx,.ppt,.key,.odp,.docx,.doc,.png,.jpg,.jpeg,.webp,.mp3,.m4a,.mp4"
           className="hidden"
           onChange={(e) => subir(e.target.files)}
         />
@@ -525,7 +534,7 @@ function FichaDentro({
           <UploadCloud size={22} strokeWidth={1.6} className="shrink-0 text-[#0b2da0]" />
           <span className="min-w-0">
             <span className="block text-[14px] font-semibold text-[#0B1033]">{ocupado === 'subir' ? 'Subiendo…' : 'Añadir un archivo'}</span>
-            <span className="block text-[12.5px] text-[#6B7393]">PowerPoint, Keynote, Word, imagen, audio o vídeo, hasta 80 MB. Los PDF van arriba, en Presentaciones.</span>
+            <span className="block text-[12.5px] text-[#6B7393]">Un PDF para el equipo, PowerPoint, Keynote, Word, imagen, audio o vídeo, hasta 80 MB.</span>
           </span>
         </button>
         {conEnlace ? (
@@ -542,6 +551,7 @@ function FichaDentro({
           </button>
         )}
       </Seccion>
+      ) : null}
 
       <Seccion titulo="Notas para quien la da" ayuda="Cómo dar la clase, qué repasar, qué hacer si sobra tiempo. Solo las ve el equipo.">
         <textarea value={notas} onChange={(e) => setNotas(e.target.value)} rows={4} placeholder="Escribe aquí…" className={`${CAMPO} resize-y`} />

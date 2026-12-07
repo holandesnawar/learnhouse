@@ -58,6 +58,8 @@ export interface PropsListaPresentaciones {
   antesDeCambiar?: () => Promise<unknown>
   /** Al cambiar este número, la lista se vuelve a leer (algo cambió fuera). */
   version?: number
+  /** En la ficha de la clase: el «PDF extra» va con los archivos extra, no aquí. */
+  sinExtra?: boolean
   /** Lo que ya se sabe (la pizarra ya lo ha leído): no se vuelve a pedir. */
   inicial?: Lista | null
   /** Tras cada cambio (y al leer la primera vez), con la lista nueva. */
@@ -177,13 +179,16 @@ export default function ListaPresentaciones(p: PropsListaPresentaciones) {
   const [aSesion, setASesion] = useState('')
   const [sesiones, setSesiones] = useState<OtraSesion[] | null>(null)
   const [renombrando, setRenombrando] = useState<{ id: string; nombre: string } | null>(null)
-  const [paraQuien, setParaQuien] = useState<'equipo' | 'alumnos'>('equipo')
+  // En la ficha, lo de serie es LA presentación de la clase (la ven los alumnos y la abre la pizarra).
+  const [paraQuien, setParaQuien] = useState<'equipo' | 'alumnos'>(p.chapterId && !p.compacta ? 'alumnos' : 'equipo')
   const [encima, setEncima] = useState(false)
   const [pendiente, setPendiente] = useState<File | null>(null) // para los alumnos: se confirma antes
   const [gemela, setGemela] = useState<Gemela | null>(null)
   const [tambien, setTambien] = useState(false)
   const [viendo, setViendo] = useState(false)
   const entrada = useRef<HTMLInputElement>(null)
+  // Un PDF extra, solo para el equipo (07/12/2026: «medio escondido»).
+  const entradaExtra = useRef<HTMLInputElement>(null)
   const entradaCambio = useRef<HTMLInputElement>(null)
   const cambiando = useRef('')
   const onCambio = useRef(p.onCambio)
@@ -245,16 +250,17 @@ export default function ListaPresentaciones(p: PropsListaPresentaciones) {
   const deAlumnos = (lista?.presentaciones || []).filter((x) => x.de === 'alumnos')
 
   // ── Subir ───────────────────────────────────────────────────────────────
-  const elegir = (archivos: FileList | File[] | null | undefined) => {
+  const elegir = (archivos: FileList | File[] | null | undefined, para: 'equipo' | 'alumnos' = paraQuien) => {
     const todos = Array.from(archivos || [])
     if (entrada.current) entrada.current.value = ''
+    if (entradaExtra.current) entradaExtra.current.value = ''
     if (!todos.length) return
     const pdfs = todos.filter(esPdf)
     if (!pdfs.length) {
       toast.error('Tiene que ser un PDF. Desde PowerPoint, Keynote, Canva o Claude: «Exportar → PDF».')
       return
     }
-    if (paraQuien === 'alumnos' && p.chapterId) {
+    if (para === 'alumnos' && p.chapterId) {
       setPendiente(pdfs[0])
       // Allí aún no ha habido clase (ni tiene su versión): lo normal es cambiarla también.
       setTambien(!!gemela?.chapter_id && !gemela?.pasada && !gemela?.hoy && !gemela?.con_notas)
@@ -281,8 +287,9 @@ export default function ListaPresentaciones(p: PropsListaPresentaciones) {
     const nueva = await ponerPresentacion(archivo, p.chapterId, viejas, token)
     // Lo escrito sobre la de antes pasa a la nueva (cambia de id: si no, se quedaría suelto).
     await llevarNotas(semanaId, viejas, nueva, token, archivo.name)
-    // Si la pizarra de la clase estaba en blanco, esta pasa a ser la suya.
-    if (lista?.fuente === PIZARRA_EN_BLANCO) await ponerEnPizarra(semanaId, `clase:${nueva}`, token).catch(() => undefined)
+    // Es LA presentación de la clase: la pizarra la abre (salvo que el equipo
+    // haya elegido para la pizarra un PDF suyo, solo del equipo).
+    if (!lista?.fuente || lista.fuente === PIZARRA_EN_BLANCO || lista.fuente.startsWith('clase:')) await ponerEnPizarra(semanaId, `clase:${nueva}`, token).catch(() => undefined)
     if (enLaOtra && gemela?.chapter_id) {
       try {
         const nuevaAlli = await ponerPresentacion(archivo, gemela.chapter_id, gemela.presentaciones || [], token)
@@ -661,7 +668,7 @@ export default function ListaPresentaciones(p: PropsListaPresentaciones) {
     <div>
       {filas.length ? (
         <ul className={compacta ? '' : 'border-y border-[#E3E8F2]'}>{filas.map(fila)}</ul>
-      ) : (
+      ) : !compacta && p.chapterId ? null : (
         <p className={`text-[13.5px] text-[#6B7393] ${compacta ? 'py-2' : 'rounded-xl border border-[#E6EAF2] bg-[#FAFBFD] px-4 py-3.5'}`}>
           Aún no hay ninguna presentación en esta clase.{compacta ? '' : ' Sube el PDF aquí abajo: es lo que se abre al pulsar «Pizarra» en la sala.'}
         </p>
@@ -716,44 +723,54 @@ export default function ListaPresentaciones(p: PropsListaPresentaciones) {
           {ocupado === 'subir' ? 'Subiendo…' : filas.length ? 'Subir otra presentación (PDF)' : 'Subir una presentación (PDF)'}
         </button>
       ) : (
-        <div
-          onDragOver={(e) => {
-            e.preventDefault()
-            setEncima(true)
-          }}
-          onDragLeave={() => setEncima(false)}
-          onDrop={(e) => {
-            e.preventDefault()
-            setEncima(false)
-            elegir(e.dataTransfer.files)
-          }}
-          className={`mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border-[1.5px] border-dashed px-4 py-3.5 transition-colors ${
-            encima ? 'border-[#0b2da0] bg-[#F5F8FF]' : 'border-[#C9D2E6] bg-white'
-          }`}
-        >
-          <button type="button" onClick={() => entrada.current?.click()} disabled={!!ocupado} className="flex min-w-0 flex-1 basis-[230px] items-center gap-3 text-left disabled:opacity-60">
-            {ocupado === 'subir' ? <Loader2 size={21} className="shrink-0 animate-spin text-[#0b2da0]" /> : <UploadCloud size={21} strokeWidth={1.7} className="shrink-0 text-[#0b2da0]" />}
-            <span className="min-w-0">
-              <span className="block text-[14px] font-semibold text-[#0B1033]">{ocupado === 'subir' ? 'Subiendo…' : 'Subir presentación'}</span>
-              <span className="block text-[12.5px] text-[#6B7393]">PDF. Arrástralo aquí o pulsa para elegirlo</span>
-            </span>
-          </button>
-          {p.chapterId ? (
-            <fieldset className="flex shrink-0 flex-col gap-1.5 text-[13px] text-[#2B3150]">
-              <legend className="sr-only">Quién la ve</legend>
-              <label className="flex cursor-pointer items-center gap-2">
-                <input type="radio" name={`quien-${semanaId}`} checked={paraQuien === 'equipo'} onChange={() => setParaQuien('equipo')} className="h-[15px] w-[15px] accent-[#0b2da0]" />
-                Solo el equipo
-              </label>
-              <label className="flex cursor-pointer items-center gap-2">
-                <input type="radio" name={`quien-${semanaId}`} checked={paraQuien === 'alumnos'} onChange={() => setParaQuien('alumnos')} className="h-[15px] w-[15px] accent-[#0b2da0]" />
-                También los alumnos, antes de la clase
-              </label>
-            </fieldset>
+        <>
+          <div
+            onDragOver={(e) => {
+              e.preventDefault()
+              setEncima(true)
+            }}
+            onDragLeave={() => setEncima(false)}
+            onDrop={(e) => {
+              e.preventDefault()
+              setEncima(false)
+              elegir(e.dataTransfer.files, p.chapterId ? 'alumnos' : 'equipo')
+            }}
+            className={`mt-4 rounded-xl border-[1.5px] border-dashed px-4 py-3.5 transition-colors ${encima ? 'border-[#0b2da0] bg-[#F5F8FF]' : 'border-[#C9D2E6] bg-white'}`}
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setParaQuien(p.chapterId ? 'alumnos' : 'equipo')
+                entrada.current?.click()
+              }}
+              disabled={!!ocupado}
+              className="flex w-full min-w-0 items-center gap-3 text-left disabled:opacity-60"
+            >
+              {ocupado === 'subir' ? <Loader2 size={21} className="shrink-0 animate-spin text-[#0b2da0]" /> : <UploadCloud size={21} strokeWidth={1.7} className="shrink-0 text-[#0b2da0]" />}
+              <span className="min-w-0">
+                <span className="block text-[14px] font-semibold text-[#0B1033]">
+                  {ocupado === 'subir' ? 'Subiendo…' : p.chapterId ? (deAlumnos.length ? 'Cambiar la presentación de la clase' : 'Añadir la presentación de la clase') : 'Subir presentación'}
+                </span>
+                <span className="block text-[12.5px] text-[#6B7393]">
+                  {p.chapterId ? 'PDF. La ven los alumnos antes de la clase y es la que se abre en la pizarra.' : 'PDF. Arrástralo aquí o pulsa para elegirlo'}
+                </span>
+              </span>
+            </button>
+          </div>
+          {p.chapterId && !p.sinExtra ? (
+            <button
+              type="button"
+              onClick={() => entradaExtra.current?.click()}
+              disabled={!!ocupado}
+              className="mt-2 text-[12.5px] font-medium text-[#6B7393] hover:text-[#0b2da0] hover:underline disabled:opacity-50"
+            >
+              + Añadir un PDF extra, solo para el equipo
+            </button>
           ) : null}
-        </div>
+        </>
       )}
       <input ref={entrada} type="file" accept="application/pdf,.pdf" multiple={paraQuien === 'equipo'} className="hidden" onChange={(e) => elegir(e.target.files)} />
+      <input ref={entradaExtra} type="file" accept="application/pdf,.pdf" multiple className="hidden" onChange={(e) => elegir(e.target.files, 'equipo')} />
       <input ref={entradaCambio} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => cambiarArchivo(e.target.files)} />
 
       {lista.sueltas.map(suelta)}

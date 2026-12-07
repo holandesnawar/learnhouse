@@ -422,3 +422,14 @@ def test_la_version_final_subida_a_mano(tmp_path, monkeypatch):
     # Volver a guardar desde la pizarra vuelve a mandar la pizarra.
     p2 = PZ.leer({"pizarra": PZ.publicar(1, p, pdf, 5, "Rida", "t2", "profe:buena", "Mijn huis.pdf")})
     assert T._notas_clase(json.dumps({"pizarra": p2}))["final"] is False
+
+
+def test_apuntes_solo_desde_la_hora_de_la_clase():
+    """07/12/2026: subidos por la mañana, no se ven hasta la hora de la clase."""
+    from src.services.tareas.tareas import apuntes_a_la_vista
+
+    assert apuntes_a_la_vista("2026-12-07", "2026-12-07", "10:00", "19:00") is False
+    assert apuntes_a_la_vista("2026-12-07", "2026-12-07", "19:05", "19:00") is True
+    assert apuntes_a_la_vista("2026-12-07", "2026-12-07", "10:00", "") is True
+    assert apuntes_a_la_vista("2026-12-06", "2026-12-07", "08:00", "19:00") is True
+    assert apuntes_a_la_vista("2026-12-08", "2026-12-07", "23:00", "19:00") is False
