@@ -5,7 +5,7 @@ import useSWR from 'swr'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { diaLargo, misPuntos, rankingPuntos, type MisPuntos, type Ranking } from '@services/puntos/puntos'
-import { ArrowRight, Sparkles, Ticket } from 'lucide-react'
+import { ArrowRight, Ticket } from 'lucide-react'
 import { useLoNuevo } from '@services/novedades/novedades'
 
 /**
@@ -75,59 +75,51 @@ export function TarjetaPuntos({ orgslug }: { orgslug?: string }) {
   const yo = r?.mes?.yo
   const subir = r?.mes?.subir
   const s = p.sorteo
+  // 07/12/2026: en blanco, como el resto de la columna («todo azul tan fuerte
+  // no me gusta que destaque tanto»). El color solo en la insignia y la barra.
+  const mes = (r?.mes_nombre || p.mes_nombre).split(' ')[0]
   return (
-    <a href="/logros" className="group relative block overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b2da0] to-[#1D0084] p-4 text-white">
-      <span
-        aria-hidden
-        className="absolute inset-0"
-        style={{ backgroundImage: 'radial-gradient(circle 180px at 100% 0%, rgba(77,163,255,0.45), transparent 70%), radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1px)', backgroundSize: 'auto, 20px 20px' }}
-      />
-      <span className="relative block">
-        <span className="flex items-center gap-3">
-          <InsigniaNivel nivel={n.numero} size={46} />
-          <span className="min-w-0 flex-1">
-            <span className="block text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#9CC9FF]">Nivel {n.numero}</span>
-            <span className="block truncate text-[17px] font-semibold leading-tight" style={POPPINS}>
-              {n.nombre}
-            </span>
-          </span>
-          {p.puntos_semana > 0 ? (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[12px] font-semibold">
-              <Sparkles size={12} className="text-[#9CC9FF]" /> +{p.puntos_semana}
-            </span>
-          ) : null}
+    <a href="/logros" className="group block rounded-2xl border border-[#E4E8F2] bg-white px-4 pt-3.5 pb-3 hover:border-[#C9D4EC]">
+      <span className="flex items-center gap-3">
+        <InsigniaNivel nivel={n.numero} size={38} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[12px] text-[#6B7393]">Nivel {n.numero}</span>
+          <span className="block truncate text-[14.5px] font-semibold leading-tight text-[#0B1033]">{n.nombre}</span>
         </span>
-        <span className="mt-3 block h-2 overflow-hidden rounded-full bg-white/15">
-          <span className="block h-full rounded-full bg-gradient-to-r from-[#4da3ff] to-[#9CC9FF]" style={{ width: `${pct}%` }} />
-        </span>
-        <span className="mt-1.5 block text-[12.5px] text-white/80">
-          {n.siguiente ? `${n.faltan} ${n.faltan === 1 ? 'punto' : 'puntos'} para ${n.siguiente}` : 'Nivel más alto'}
-        </span>
-        <span className="mt-3 block rounded-xl bg-white/10 px-3 py-2.5 text-[13px] leading-snug">
-          {r?.empieza ? (
-            <>La clasificación de {(r.mes_nombre || '').split(' ')[0]} empieza el {diaLargo(r.empieza)}: todos desde cero.</>
-          ) : yo ? (
-            yo.posicion === 1 ? (
-              <>¡Vas en el puesto 1 de {(r?.mes_nombre || p.mes_nombre).split(' ')[0]}!</>
-            ) : (
-              <>
-                Puesto {yo.posicion} de {(r?.mes_nombre || p.mes_nombre).split(' ')[0]}
-                {subir ? ` · a ${subir.faltan} ${subir.faltan === 1 ? 'punto' : 'puntos'} de subir` : ''}
-              </>
-            )
+        {p.puntos_semana > 0 ? (
+          <span className="shrink-0 text-[12.5px] font-semibold text-[#0b2da0]">+{p.puntos_semana} esta semana</span>
+        ) : null}
+      </span>
+      <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-[#EEF2FA]">
+        <span className="block h-full rounded-full bg-[#0b2da0]" style={{ width: `${pct}%` }} />
+      </span>
+      <span className="mt-1.5 block text-[12.5px] text-[#6B7393]">
+        {n.siguiente ? `${n.faltan} ${n.faltan === 1 ? 'punto' : 'puntos'} para ${n.siguiente}` : 'Nivel más alto'}
+      </span>
+      <span className="mt-2.5 block border-t border-[#EEF1F7] pt-2.5 text-[13px] leading-snug text-[#3B4256]">
+        {r?.empieza ? (
+          <>La clasificación de {mes} empieza el {diaLargo(r.empieza)}.</>
+        ) : yo ? (
+          yo.posicion === 1 ? (
+            <>Vas en el puesto 1 de {mes}</>
           ) : (
-            <>Una clase de la formación y entras en la clasificación del mes.</>
-          )}
+            <>
+              Puesto {yo.posicion} de {mes}
+              {subir ? <span className="text-[#6B7393]"> · a {subir.faltan} {subir.faltan === 1 ? 'punto' : 'puntos'} de subir</span> : null}
+            </>
+          )
+        ) : (
+          <>Haz una clase de la formación y entras en la clasificación de {mes}.</>
+        )}
+      </span>
+      <span className="mt-1 flex items-center gap-1.5 text-[12.5px] text-[#6B7393]">
+        <Ticket size={13} className="shrink-0" />
+        <span className="min-w-0 truncate">
+          Sorteo de {s.mes_nombre.split(' ')[0]}: {s.empieza ? `empieza el ${diaLargo(s.empieza)}` : `${s.papeletas} ${s.papeletas === 1 ? 'papeleta' : 'papeletas'}`}
         </span>
-        <span className="mt-2.5 flex items-center gap-1.5 text-[12.5px] text-white/80">
-          <Ticket size={13} className="shrink-0 text-[#9CC9FF]" />
-          <span className="min-w-0 truncate">
-            Sorteo de {s.mes_nombre.split(' ')[0]}: {s.empieza ? `empieza el ${diaLargo(s.empieza)}` : `${s.papeletas} ${s.papeletas === 1 ? 'papeleta' : 'papeletas'}`}
-          </span>
-        </span>
-        <span className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-white group-hover:underline">
-          {loNuevo ? 'Ver mis puntos' : 'Ver mis logros'} <ArrowRight size={14} />
-        </span>
+      </span>
+      <span className="mt-2.5 inline-flex items-center gap-1 text-[13px] font-semibold text-[#0b2da0] group-hover:text-[#0B1033]">
+        {loNuevo ? 'Ver mis puntos' : 'Ver mis logros'} <ArrowRight size={14} />
       </span>
     </a>
   )
