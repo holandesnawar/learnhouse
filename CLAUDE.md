@@ -10077,3 +10077,26 @@ como las demás de la columna: el color solo en la insignia y la barra.
 (lección, y debajo «Vocabulario · 2 fallos»), sin cajitas ni puntos de color, y
 «Ver mi progreso». Al pasar el ratón solo se pone azul el título.
 
+## Los Werkboek del módulo 4, metidos solos en la formación (07/12/2026)
+Usuario: «¿serías capaz de meter esto por mí? Los cuadernos del módulo 4… como
+último en la lección, por ejemplo 1.6 Werkboek, con su PDF». Open Design le dio
+UN solo PDF de 79 páginas (todas imágenes de 794 × 1123, con un marco morado de
+18 px alrededor). Se cortó en siete (seis lecciones + el extra; el extra lleva
+también «Tu turno»), cada uno con su portada propia (HTML renderizado con
+Playwright, Poppins/Inter de nawar-web y el logo `logo-nawar.webp`), sin el
+marco, los números de página rehechos (JetBrains Mono Bold, «02», «03»…) y sus
+soluciones al final; A4 montado con jsPDF. Programas en el scratchpad de esa
+sesión (`wb4/`), no en el repo.
+- Los PDF viven en `apps/api/src/services/courses/werkboek_m4/m4-<n>.pdf` y
+  **los mete el arranque, una vez** (`services/courses/werkboek_m4.py`,
+  llamado desde `presentaciones_posts.pasar_si_toca`; marca
+  `werkboeks_subidos` = ["m4-v1"] en org_config). Busca en la formación las
+  clases `nawar:het-werk/<lección>/…` y pone el Werkboek detrás de la ÚLTIMA
+  de cada lección antes de que empiece la siguiente, con el número siguiente
+  («1.6 Spreken» → «1.7 Werkboek»); las de detrás se corren y los órdenes
+  quedan seguidos. Si detrás ya hay un «…Werkboek», no toca esa lección. Una
+  lección que no está en el curso se salta y lo dice el registro de Railway
+  («Werkboek M4: …»). Clase de PDF publicada: no cuenta para el 80 %.
+- Para otro módulo: lo mismo con su carpeta, su `MODULO`, sus `LECCIONES` y
+  otra marca. Test `test_werkboek_m4.py`.
+

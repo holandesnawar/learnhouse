@@ -140,6 +140,15 @@ async def pasar_si_toca() -> None:
                         logger.warning("Novedad en borrador creada en la escuela %s", org_id)
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudo crear la novedad en borrador")
+                # Los Werkboek del módulo 4, al final de cada lección (07/12/2026).
+                try:
+                    from src.services.courses.werkboek_m4 import meter_si_toca
+
+                    for org_id in await meter_si_toca(db):
+                        hechos.setdefault(org_id, [])
+                        logger.warning("Werkboek del módulo 4 metidos en la escuela %s", org_id)
+                except Exception:  # noqa: BLE001
+                    logger.exception("No se pudieron meter los Werkboek del módulo 4")
         finally:
             await motor.dispose()
         try:
