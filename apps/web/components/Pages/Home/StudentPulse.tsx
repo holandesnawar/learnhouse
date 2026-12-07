@@ -32,8 +32,7 @@ import {
   Flame,
   GraduationCap,
   Play,
-  RotateCcw,
-  Target,
+  ChevronRight,
   TrendingUp,
   Trophy,
 } from 'lucide-react'
@@ -351,50 +350,47 @@ export function RepasoCard({
     return afterPipe.replace(/^Les\s*\d+\s*[—-]\s*/i, '').trim() || t
   }
 
+  // Rehecha el 07/12/2026 («esto puede ser mejor»): la misma tarjeta blanca
+  // que el resto de la columna, una lista sin cajitas ni puntos de color, y
+  // al pasar el ratón solo se oscurece el título.
   return (
-    <div className="rounded-2xl bg-white dark:bg-white/5 border border-[#DDE6F5] dark:border-white/10 nice-shadow p-5">
-      <div className="flex items-center gap-2 mb-3">
-        <Target size={18} className="text-[#0b2da0]" />
-        <h2 className="text-[15px] font-bold text-gray-900 dark:text-white">Tu repaso de hoy</h2>
-      </div>
-
+    <div className="rounded-2xl border border-[#E4E8F2] bg-white px-4 pt-3.5 pb-3 dark:bg-white/5 dark:border-white/10">
+      <p className="text-[14.5px] font-semibold text-[#0B1033] dark:text-white">Para repasar</p>
       {pending.length === 0 ? (
-        <p className="text-[13px] text-gray-500 dark:text-white/60 leading-relaxed">
-          Nada pendiente de repaso. Cuando falles ejercicios, aparecerán aquí para repetirlos.
+        <p className="mt-0.5 text-[13px] leading-relaxed text-[#6B7393] dark:text-white/60">
+          Nada pendiente. Cuando falles algún ejercicio, saldrá aquí para repetirlo.
         </p>
       ) : (
         <>
-          <p className="text-[12px] text-gray-500 dark:text-white/60 mb-2.5">
-            Toca y repites solo lo que fallaste:
-          </p>
-          <div className="space-y-2">
+          <p className="text-[13px] text-[#6B7393] dark:text-white/60">Repite solo lo que fallaste</p>
+          <ul className="mt-2 divide-y divide-[#EEF1F7] dark:divide-white/10">
             {pending.slice(0, 3).map((f) => (
-              <Link
-                key={`${f.lessonId}-${f.secId}`}
-                href={getUriWithOrg(
-                  orgslug,
-                  `/ejercicios/modulo/${f.moduleId}/leccion/${f.lessonId}?seccion=${f.secId}&repaso=1`
-                )}
-                className="flex items-center justify-between gap-2 rounded-xl bg-[#F8FAFF] dark:bg-white/5 border border-[#DDE6F5] dark:border-white/10 px-3 py-2 hover:border-[#0b2da0] transition-colors group"
-              >
-                <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-gray-900 dark:text-white truncate">
-                    {shortTitle(f.title)} · <span className="text-[#0b2da0] dark:text-[#0b2da0]">{f.secLabel}</span>
-                  </p>
-                  <p className="text-[11px] text-[#5A6480] dark:text-white/60 flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#E4B252]" />
-                    {f.fails} {f.fails === 1 ? 'fallo' : 'fallos'} por repasar
-                  </p>
-                </div>
-                <ArrowRight size={14} className="shrink-0 text-[#0b2da0] group-hover:translate-x-0.5 transition-transform" />
-              </Link>
+              <li key={`${f.lessonId}-${f.secId}`}>
+                <Link
+                  href={getUriWithOrg(
+                    orgslug,
+                    `/ejercicios/modulo/${f.moduleId}/leccion/${f.lessonId}?seccion=${f.secId}&repaso=1`
+                  )}
+                  className="group flex items-center gap-3 py-2.5"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13.5px] font-medium text-[#0B1033] group-hover:text-[#0b2da0] dark:text-white">
+                      {shortTitle(f.title)}
+                    </span>
+                    <span className="block text-[12.5px] text-[#6B7393] dark:text-white/60">
+                      {f.secLabel} · {f.fails} {f.fails === 1 ? 'fallo' : 'fallos'}
+                    </span>
+                  </span>
+                  <ChevronRight size={16} className="shrink-0 text-[#A3ABC2] group-hover:text-[#0b2da0]" />
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
           <Link
             href={getUriWithOrg(orgslug, '/ejercicios/progreso')}
-            className="mt-3.5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0b2da0] hover:text-[#0B1033] transition-colors"
+            className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-[#0b2da0] hover:text-[#0B1033]"
           >
-            <RotateCcw size={14} /> Ver todo mi progreso <ArrowRight size={14} />
+            Ver mi progreso <ArrowRight size={14} />
           </Link>
         </>
       )}

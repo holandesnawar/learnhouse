@@ -10066,3 +10066,14 @@ destacada sin foto ya no lleva la portada azul con el título: solo texto.
     (`apuntes_a_la_vista` en `tareas.py`, con la hora del recuadro de la clase,
     `banner.schedule`): antes bastaba con que fuera el día. Sin hora en el
     recuadro, desde el día, como antes.
+
+### El Inicio, más tranquilo: el nivel en blanco y «Para repasar» (07/12/2026)
+Usuario: «esto todo azul tan fuerte no me gusta que destaque tanto» y, de «Tu
+repaso de hoy», «puede ser mejor». La tarjeta del nivel del Inicio
+(`TarjetaPuntos` en `Pages/Puntos/TusPuntos.tsx`) es ahora blanca con borde,
+como las demás de la columna: el color solo en la insignia y la barra.
+«Tu repaso de hoy» pasa a **«Para repasar»** (`RepasoCard` en
+`Home/StudentPulse.tsx`): la misma tarjeta blanca, una lista con rayas finas
+(lección, y debajo «Vocabulario · 2 fallos»), sin cajitas ni puntos de color, y
+«Ver mi progreso». Al pasar el ratón solo se pone azul el título.
+
