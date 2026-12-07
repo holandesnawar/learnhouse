@@ -104,8 +104,8 @@ PERMISO_TEXTO = (
 
 # Las preguntas del vídeo (03/12/2026), las que dio el usuario. La 1, la 6
 # y la 7 son las que no se pueden saltar (`IMPRESCINDIBLES`, números de 1 en
-# adelante). Desde ese día la reseña es SOLO en vídeo: lo escrito que ya se
-# mandó se sigue leyendo en el panel.
+# adelante). Del 03/12 al 07/12/2026 la reseña fue solo en vídeo; desde el
+# 07/12 vuelve también por escrito, con estas mismas preguntas.
 PREGUNTAS = [
     "¿Quién eres, a qué te dedicas y de dónde vienes?",
     "¿Qué te llevó a interesarte por aprender neerlandés, y por este curso en concreto?",
@@ -129,14 +129,31 @@ CONSEJOS = [
 ]
 
 MENSAJE_DE_FABRICA = (
-    "Nos encantaría que nos contaras cómo te está yendo con el neerlandés. Es un vídeo corto contestando "
-    "unas preguntas, que grabas desde la propia escuela."
+    "Nos encantaría que nos contaras cómo te está yendo con el neerlandés, contestando unas preguntas "
+    "desde la propia escuela: en un vídeo corto o por escrito, como prefieras."
 )
 
-# Las preguntas de la reseña por escrito: van del antes al después, y piden
-# cosas CONCRETAS (una situación, un momento), que es lo que hace creíble una
-# opinión. `corta` es el rótulo que ve el equipo.
+# Las preguntas de la reseña por escrito (07/12/2026): las MISMAS siete del
+# vídeo, para que por escrito y en vídeo se cuente lo mismo. Obligatorias la
+# 1, la 6 y la 7 (`IMPRESCINDIBLES`). `corta` es el rótulo que ve el equipo.
+_CORTAS = ["Quién es", "Por qué el neerlandés", "Antes del curso", "Experiencia previa", "Lo ha aplicado", "Su experiencia", "A quien duda"]
+_IDS_NUEVAS = ["quien", "motivo", "antes_curso", "experiencia_previa", "aplicar", "experiencia", "consejo"]
+_AYUDAS = {"aplicar": "En el súper, con el médico, en el trabajo, con tus vecinos, con los profes de tus hijos…"}
 PREGUNTAS_ESCRITA = [
+    {
+        "id": _IDS_NUEVAS[i],
+        "corta": _CORTAS[i],
+        "pregunta": PREGUNTAS[i],
+        "ayuda": _AYUDAS.get(_IDS_NUEVAS[i], ""),
+        "obligatoria": (i + 1) in IMPRESCINDIBLES,
+    }
+    for i in range(len(PREGUNTAS))
+]
+
+# Las de antes (25/11 → 03/12/2026): ya no se preguntan, pero lo que se
+# contestó con ellas se sigue leyendo y copiando en el panel. Van con
+# `vieja` para que el formulario no las enseñe.
+_PREGUNTAS_ESCRITA_ANTES = [
     {
         "id": "antes",
         "corta": "Antes",
@@ -187,7 +204,13 @@ PREGUNTAS_ESCRITA = [
         "obligatoria": False,
     },
 ]
-_IDS_ESCRITA = [p["id"] for p in PREGUNTAS_ESCRITA]
+for _p in _PREGUNTAS_ESCRITA_ANTES:
+    _p["vieja"] = True
+    _p["obligatoria"] = False
+# Lo que reciben las pantallas: primero las de ahora, luego las de antes.
+PREGUNTAS_ESCRITA_TODAS = PREGUNTAS_ESCRITA + _PREGUNTAS_ESCRITA_ANTES
+
+_IDS_ESCRITA = [p["id"] for p in PREGUNTAS_ESCRITA_TODAS]
 
 PERMISO_ESCRITA = (
     "Doy permiso a Holandés Nawar para publicar lo que he escrito aquí, con mi nombre tal y como lo he "
@@ -307,8 +330,8 @@ def texto_whatsapp(nombre: str, regalo: str, enlace: str) -> str:
     lineas = [
         f"{saludo} soy del equipo de Holandés Nawar.",
         "",
-        "Nos encantaría que nos contaras cómo te está yendo con el neerlandés. Es un vídeo corto "
-        "contestando unas preguntas, que grabas desde la propia escuela:",
+        "Nos encantaría que nos contaras cómo te está yendo con el neerlandés, contestando unas "
+        "preguntas desde la propia escuela, en un vídeo corto o por escrito, como prefieras:",
         enlace,
         "",
         "Cuenta lo que piensas de verdad, lo bueno y lo que mejorarías.",
@@ -379,7 +402,7 @@ def texto_para_copiar(escrita: dict) -> str:
     if frase:
         limpia = frase.strip("«»\"' ")
         partes.append("«" + limpia + "»")
-    for p in PREGUNTAS_ESCRITA:
+    for p in PREGUNTAS_ESCRITA_TODAS:
         if p["id"] == "frase":
             continue
         v = (resp.get(p["id"]) or "").strip()
@@ -443,7 +466,7 @@ def guia() -> dict:
         "usos": USOS,
         "plazo_dias": PLAZO_DIAS,
         "max_mb": MAX_BYTES // (1024 * 1024),
-        "preguntas_escrita": PREGUNTAS_ESCRITA,
+        "preguntas_escrita": PREGUNTAS_ESCRITA_TODAS,
         "permiso_escrita": PERMISO_ESCRITA,
         "max_foto_mb": MAX_FOTO // (1024 * 1024),
     }
@@ -596,7 +619,7 @@ async def listar(org_id: int, db_session: AsyncSession) -> dict:
         "mensaje": MENSAJE_DE_FABRICA,
         "enlace": enlace_resena(),
         "usos": USOS,
-        "preguntas_escrita": PREGUNTAS_ESCRITA,
+        "preguntas_escrita": PREGUNTAS_ESCRITA_TODAS,
     }
 
 
@@ -911,7 +934,7 @@ async def avisos_para(user_id: int, org_id: int, db_session: AsyncSession) -> li
                 "id": f"resena:{r.id}:{r.invitada_at}",
                 "kind": "resena",
                 "title": "Nos encantaría tu opinión",
-                "excerpt": "Un vídeo corto contestando unas preguntas, desde la propia escuela." + regalo,
+                "excerpt": "Unas preguntas, en vídeo o por escrito, desde la propia escuela." + regalo,
                 "url": "/testimonio",
                 "date": r.invitada_at or r.created_at or "",
             }

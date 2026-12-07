@@ -9607,6 +9607,17 @@ tope sube a 400 MB. El mensaje de serie de las invitaciones pendientes se
 cambia solo al arrancar (`_DATOS_UNA_VEZ`). Lo escrito ya mandado se sigue
 viendo y aprobando en el panel.
 
+### Testimonio: vuelve también «Por escrito», con las mismas preguntas (07/12/2026)
+«Pon también la opción por escrito». `/testimonio` tiene otra vez dos pestañas,
+«En vídeo» (de serie) y «Por escrito». Por escrito se contestan las MISMAS
+siete preguntas del vídeo (`PREGUNTAS_ESCRITA` sale de `PREGUNTAS`, la 1, la 6
+y la 7 obligatorias), con firma, foto opcional y su permiso. Las preguntas
+escritas de antes (25/11 → 03/12) siguen en `_PREGUNTAS_ESCRITA_ANTES` con
+`vieja: true`: el formulario no las enseña, pero lo ya contestado con ellas se
+sigue viendo y copiando en el panel (`PREGUNTAS_ESCRITA_TODAS`). El mensaje de
+serie, el WhatsApp y la campana dicen «en vídeo o por escrito». Test en
+`test_resenas.py`.
+
 ## Seguimiento de cada alumno: notas internas semana a semana (03/12/2026)
 Usuario: «una nueva pestaña, Seguimiento, donde salga cada alumno y ponga yo
 notas internas semana por semana… cómo los veo, qué necesitan y qué les

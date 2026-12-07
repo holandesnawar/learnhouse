@@ -248,7 +248,7 @@ async def test_avisos_de_la_campana(db):
 
 JPG = b"\xff\xd8\xff\xe0" + b"\x00" * 300
 HEIC = b"\x00\x00\x00\x18ftypheic" + b"\x00" * 200
-RESP = {"antes": "No entendía nada en el médico.", "ahora": "Pedí cita sola por teléfono.", "recomendar": "A quien acaba de llegar.", "frase": "Por fin me atrevo"}
+RESP = {"quien": "Marta, enfermera, de Sevilla.", "aplicar": "Pedí cita sola por teléfono.", "experiencia": "Muy buena.", "consejo": "Que se apunte."}
 
 
 async def test_resena_por_escrito_con_foto(db, _carpeta):
@@ -256,7 +256,7 @@ async def test_resena_por_escrito_con_foto(db, _carpeta):
     await R.invitar(1, [10], "", "Un mes de Spreekclub", "Rida", db)
     # Faltan preguntas obligatorias.
     with pytest.raises(R.ResenaError) as e:
-        await R.escribir(10, {"antes": "algo"}, "Marta G.", "true", "web", None, "", db)
+        await R.escribir(10, {"quien": "algo"}, "Marta G.", "true", "web", None, "", db)
     assert "Contesta también" in e.value.mensaje
     # Sin firma, sin permiso o sin uso: no se guarda.
     for firma, permiso, usos in (("", "true", "web"), ("Marta G.", "", "web"), ("Marta G.", "true", "")):
@@ -278,7 +278,7 @@ async def test_resena_por_escrito_con_foto(db, _carpeta):
     # El panel: se puede aprobar sin vídeo, el texto para copiar y el regalo pendiente.
     lista = await R.listar(1, db)
     fila_panel = lista["resenas"][0]
-    assert fila_panel["para_copiar"].startswith("«Por fin me atrevo»") and fila_panel["para_copiar"].endswith("— Marta G., Rotterdam")
+    assert fila_panel["para_copiar"].startswith("Marta, enfermera, de Sevilla.") and fila_panel["para_copiar"].endswith("— Marta G., Rotterdam")
     assert lista["cifras"]["regalos_por_dar"] == 1 and lista["cifras"]["por_revisar"] == 1
 
     # Cambiarla quitando la foto: la foto se borra del disco.
@@ -289,3 +289,14 @@ async def test_resena_por_escrito_con_foto(db, _carpeta):
     assert aprobada["estado"] == "aprobada"
     with pytest.raises(R.ResenaError):
         await R.escribir(10, RESP, "Marta G.", "true", "web", None, "", db)
+
+
+def test_por_escrito_son_las_mismas_preguntas_del_video():
+    assert [p["pregunta"] for p in R.PREGUNTAS_ESCRITA] == R.PREGUNTAS
+    assert [i + 1 for i, p in enumerate(R.PREGUNTAS_ESCRITA) if p["obligatoria"]] == R.IMPRESCINDIBLES
+    # Lo contestado con las preguntas de antes se sigue leyendo y copiando.
+    viejas = {"antes": "No entendía nada.", "frase": "Por fin me atrevo"}
+    import json as _json
+    assert R.leer_escrita(_json.dumps({"respuestas": viejas}))["respuestas"] == viejas
+    assert R.texto_para_copiar({"respuestas": viejas, "firma": "M."}).startswith("«Por fin me atrevo»")
+    assert R.faltan(viejas)  # con las de antes no basta para mandar una nueva

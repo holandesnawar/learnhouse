@@ -57,6 +57,8 @@ export interface PreguntaEscrita {
   pregunta: string
   ayuda: string
   obligatoria: boolean
+  /** Una de las de antes (25/11 → 03/12): solo para leer lo ya contestado. */
+  vieja?: boolean
 }
 
 /** Lo que además ve el administrador. */
