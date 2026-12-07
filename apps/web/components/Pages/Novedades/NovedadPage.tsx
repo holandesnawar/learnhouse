@@ -21,6 +21,7 @@ import { CAJA, POPPINS } from '@components/Pages/Puntos/Logros'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
 import { confirmar } from '@/lib/nawar/confirmar'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
+import { mediaSrc } from '@services/messages/direct'
 import { ArrowLeft, BookmarkSimple, PencilSimple, Trash, ImageSquare, X, Sparkle, EnvelopeSimple, PaperPlaneTilt } from '@phosphor-icons/react'
 
 export default function NovedadPage({ id }: { id: string }) {
@@ -196,7 +197,7 @@ function Lectura({ n, org, token, onEditar, onCambio }: { n: Novedad; org: any; 
           </p>
           <h1 className="mt-1 text-[26px] sm:text-[32px] font-bold leading-tight text-[#0B1020]" style={POPPINS}>{n.titulo}</h1>
           <div className="mt-4 flex items-center gap-3">
-            <AvatarPersona nombre={n.autor_nombre || 'Holandés Nawar'} size={38} />
+            <AvatarPersona nombre={n.autor_nombre || 'Holandés Nawar'} src={n.autor_avatar ? mediaSrc(n.autor_avatar) : ''} size={38} />
             <span className="min-w-0 flex-1">
               <span className="block text-[14px] font-semibold text-[#0B1020]">{n.autor_nombre || 'Holandés Nawar'}</span>
               <span className="block text-[12.5px] text-[#6B7280]">{n.publicada_at ? haceCuanto(n.publicada_at) : 'Sin publicar'}</span>

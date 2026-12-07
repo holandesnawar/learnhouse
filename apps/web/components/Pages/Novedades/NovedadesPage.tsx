@@ -18,6 +18,7 @@ import { CAJA, POPPINS } from '@components/Pages/Puntos/Logros'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
 import { Plus, X, MagnifyingGlass, ArrowRight } from '@phosphor-icons/react'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
+import { mediaSrc } from '@services/messages/direct'
 import type { Novedad } from '@services/novedades/novedades'
 
 export default function NovedadesPage() {
@@ -86,7 +87,7 @@ function TarjetaNovedad({ n, href, admin }: { n: Novedad; href: string; admin: b
     <Link href={href} className={`${CAJA} group block overflow-hidden hover:border-[#D9DDE6]`}>
       <div className="px-5 pt-5 sm:px-6 sm:pt-6">
         <div className="flex items-center gap-3">
-          <AvatarPersona nombre={n.autor_nombre || 'Holandés Nawar'} size={36} />
+          <AvatarPersona nombre={n.autor_nombre || 'Holandés Nawar'} src={n.autor_avatar ? mediaSrc(n.autor_avatar) : ''} size={36} />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-[14px] font-semibold text-[#0B1020]">{n.autor_nombre || 'Holandés Nawar'}</p>
             <p className="mt-0.5 text-[12.5px] text-[#6B7280]">
@@ -102,7 +103,7 @@ function TarjetaNovedad({ n, href, admin }: { n: Novedad; href: string; admin: b
             <span className="shrink-0 text-[12.5px] font-semibold text-[#8A6A2A]">Borrador</span>
           ) : null}
         </div>
-        <h2 className="mt-4 text-[19px] font-semibold leading-snug text-[#0B1020] sm:text-[21px] group-hover:text-[#0b2da0]" style={POPPINS}>
+        <h2 className="mt-4 text-[19px] font-bold leading-snug text-[#0B1020] sm:text-[21px] group-hover:text-[#0b2da0]" style={POPPINS}>
           {n.titulo}
         </h2>
         {n.resumen ? <p className="mt-1.5 text-[15px] leading-relaxed text-[#4B5565] line-clamp-3">{n.resumen}</p> : null}
