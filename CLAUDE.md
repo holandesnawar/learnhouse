@@ -10015,3 +10015,12 @@ antes solo estaba en el menú de la foto.
   «Leer en la escuela». Columnas `novedad.correo_at/correo_n/correo_por`
   (`_ADDED_COLUMNS`). Ruta `POST /novedades/org/{id}/una/{nid}/correo`
   {prueba}. Test en `test_novedades.py`.
+
+### Novedades como posts, sin miniatura inventada (07/12/2026)
+Usuario: «si hablo de notificaciones y app se hace difícil meterlo en una
+miniatura». En `/novedades` cada novedad es un post (`TarjetaNovedad` en
+`NovedadesPage.tsx`): quién la escribe, cuándo, título, resumen y la foto
+DEBAJO solo si tiene portada de verdad. Fuera el bloque azul con la estrella.
+Sin el panel del administrador, la lista va a 760 px. En el Inicio, la novedad
+destacada sin foto ya no lleva la portada azul con el título: solo texto.
+**Regla: nada de portadas o miniaturas inventadas; la foto solo si es real.**
