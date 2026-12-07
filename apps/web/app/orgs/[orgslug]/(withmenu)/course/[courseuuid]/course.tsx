@@ -676,7 +676,7 @@ const CourseClient = (props: any) => {
                                   <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border-2 border-[#16A34A]">
                                     <Check size={9} className="stroke-[3.4]" />
                                   </span>
-                                  Terminado · {total} clases
+                                  Terminado · {total} lecciones
                                 </div>
                               )
                             }
@@ -690,10 +690,10 @@ const CourseClient = (props: any) => {
                                 <span className="shrink-0 text-[13.5px] text-[#4B5565]">
                                   {hechas > 0 ? (
                                     <>
-                                      <span className="font-semibold text-[#0B1020]">{hechas}</span> de {total} clases
+                                      <span className="font-semibold text-[#0B1020]">{hechas}</span> de {total} lecciones
                                     </>
                                   ) : (
-                                    <>{total} clases</>
+                                    <>{total} lecciones</>
                                   )}
                                 </span>
                               </div>
