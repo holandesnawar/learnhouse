@@ -10024,3 +10024,45 @@ DEBAJO solo si tiene portada de verdad. Fuera el bloque azul con la estrella.
 Sin el panel del administrador, la lista va a 760 px. En el Inicio, la novedad
 destacada sin foto ya no lleva la portada azul con el título: solo texto.
 **Regla: nada de portadas o miniaturas inventadas; la foto solo si es real.**
+
+## La novedad de la app en borrador, el editor y la presentación de la clase (07/12/2026)
+- **La novedad «Nuevo: la escuela en tu móvil, tus puntos y los avisos» se crea
+  sola en BORRADOR al desplegar** (`services/novedades/borrador_app.py`, llamada
+  desde el arranque en `presentaciones_posts.pasar_si_toca`). Las capturas
+  (móvil, con los emojis de Apple puestos al hacer la foto) viven en
+  `services/novedades/borrador_app/*.webp` y se copian a
+  `content/orgs/<org_uuid>/novedades/` (público por /content, así salen en el
+  correo). Una vez por escuela: marca `novedades_borradores` en org_config; si
+  se borra la novedad, no vuelve. Nace en pruebas: publicarla y abrirla a toda
+  la escuela lo hace el administrador. Test `test_novedad_borrador.py`.
+- **Las fotos de las novedades ya no llenan el ancho**: `.nov-media img` con
+  `max-height: 640px` y centradas (una captura de móvil sale como un móvil).
+- **Editor de la escuela** (`EditorDescripcion`, Novedades, Procesos, Tableros):
+  la barra se queda fija arriba al bajar (`sticky`, `top` =
+  `--editor-barra-top`, 56 px en la escuela; 0 en el panel y en los paneles
+  laterales que tienen su propio scroll). Ojo: un padre con `overflow-hidden`
+  rompe el `sticky` (en la novedad pasó a `overflow-clip`). Al escribir, `# ` o
+  `## ` → Título (botón H1, nivel 2) y `### ` → Subtítulo (H2, nivel 3); al
+  PEGAR texto plano con `##`, listas o `**negrita**`, sale con su formato
+  (`lib/nawar/markdownPegado.ts`, con test). Un `<h1>` pegado es Título.
+- **«+5 puntos»**: pastilla más pequeña, sin sombra y con la estrella ⭐ (el
+  emoji del sistema: en el iPhone y el Mac, la de Apple).
+- **Ficha de la clase, presentaciones** (usuario: «una dice lo que se escribió
+  en la clase pero aún no se dio… debe ser un botón para añadir la
+  presentación para la clase, y debajo medio escondido lo de añadir archivo
+  extra; después de la clase se suben los apuntes»):
+  - Pestaña Preparar → **«Presentación de la clase»**: UN botón, «Añadir (o
+    Cambiar) la presentación de la clase»: la ven los alumnos antes y es la que
+    abre la pizarra (`ListaPresentaciones` sube «para los alumnos» de serie y la
+    pone en la pizarra salvo que la pizarra tenga un PDF solo del equipo).
+    Debajo, pequeño, «+ Añadir un archivo extra, solo para el equipo», que abre
+    «Archivos extra» (PDF del equipo, PowerPoint, audio, enlaces). Fuera las
+    casillas «Solo el equipo / También los alumnos».
+  - Pestaña Después de la clase → **«Los apuntes de la clase»**
+    (`LoQueVenLosAlumnos`): «Subir los apuntes de la clase (PDF)» (antes
+    «versión final») solo desde el día de la clase; antes dice que se podrán
+    subir después.
+  - **El alumno no ve los apuntes antes de la HORA de la clase**
+    (`apuntes_a_la_vista` en `tareas.py`, con la hora del recuadro de la clase,
+    `banner.schedule`): antes bastaba con que fuera el día. Sin hora en el
+    recuadro, desde el día, como antes.

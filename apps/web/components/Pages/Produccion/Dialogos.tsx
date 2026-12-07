@@ -51,7 +51,7 @@ export function Ventana({ titulo, onCerrar, children, ancho = 520 }: { titulo: s
               <X size={18} />
             </button>
           </div>
-          <div className="overflow-y-auto px-5 sm:px-6 py-5">{children}</div>
+          <div className="overflow-y-auto px-5 sm:px-6 py-5" style={{ ['--editor-barra-top' as any]: '0px' }}>{children}</div>
         </div>
       </div>
     </EnElCuerpo>

@@ -18,12 +18,12 @@
  * la clase (`subirVersionFinal`, `final=1` en apps/api/src/routers/pizarra.py).
  * Solo en ESTE grupo: el otro sigue con lo suyo.
  */
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
 import { Eye, Loader2, UploadCloud } from 'lucide-react'
 import { confirmar } from '@/lib/nawar/confirmar'
-import { subirVersionFinal, type ListaPresentaciones as Lista } from '@services/pizarra/pizarra'
+import { getPizarra, listaDe, subirVersionFinal, type ListaPresentaciones as Lista } from '@services/pizarra/pizarra'
 
 function fecha(at: string): string {
   if (!at) return ''
@@ -37,7 +37,7 @@ export function queVenDespues(lista: Lista | null): { texto: string; final: bool
   if (!pub) return { texto: '', final: false }
   const cuando = [fecha(pub.at) ? `el ${fecha(pub.at)}` : '', pub.por ? `por ${pub.por.split(' ')[0]}` : ''].filter(Boolean).join(' ')
   if (pub.fuente === 'final')
-    return { texto: `«${pub.nombre || 'Presentación final'}», la versión final${cuando ? ` (subida ${cuando})` : ''}`, final: true }
+    return { texto: `«${pub.nombre || 'Apuntes de la clase'}», los apuntes de la clase${cuando ? ` (subidos ${cuando})` : ''}`, final: true }
   return {
     texto: `«${pub.nombre || 'La presentación'}» con lo escrito en la pizarra${cuando ? ` (guardada ${cuando})` : ''}${pub.limpia ? ', y también sin notas' : ''}`,
     final: false,
@@ -65,6 +65,20 @@ export default function LoQueVenLosAlumnos({
 }) {
   const [subiendo, setSubiendo] = useState(false)
   const entrada = useRef<HTMLInputElement>(null)
+  // Sin la lista de fuera (la ficha abierta en «Después de la clase»), la lee ella.
+  const [propia, setPropia] = useState<Lista | null>(null)
+  const [leer, setLeer] = useState(0)
+  useEffect(() => {
+    if (lista) return
+    let vivo = true
+    getPizarra(semanaId, token)
+      .then((r) => vivo && setPropia(listaDe(r)))
+      .catch(() => undefined)
+    return () => {
+      vivo = false
+    }
+  }, [lista, semanaId, token, leer])
+  lista = lista || propia
   const antes = (lista?.presentaciones || []).find((x) => x.de === 'alumnos')
   const despues = queVenDespues(lista)
   const yaFue = !!diaClase && !!hoy && diaClase <= hoy
@@ -79,15 +93,16 @@ export default function LoQueVenLosAlumnos({
     }
     const ok = await confirmar(
       palabra(
-        `«${f.name}» será lo que ven los alumnos de este grupo desde el día de la clase${despues.texto ? `, en lugar de ${despues.texto}` : ''}. Una sola versión, tal cual. El otro grupo no cambia.`
+        `«${f.name}» serán los apuntes de la clase: lo que ven los alumnos de este grupo después de la clase${despues.texto ? `, en lugar de ${despues.texto}` : ''}. El otro grupo no cambia.`
       ),
-      { boton: 'Subir la versión final', peligro: false }
+      { boton: 'Subir los apuntes', peligro: false }
     )
     if (!ok) return
     setSubiendo(true)
     try {
       await subirVersionFinal(semanaId, f, token)
-      toast.success(yaFue ? 'Listo: los alumnos ya ven la versión final.' : 'Listo: la verán desde el día de la clase.')
+      setLeer((v) => v + 1)
+      toast.success('Listo: los alumnos ya tienen los apuntes de la clase.')
       onCambio()
     } catch (err: any) {
       toast.error(err?.message || 'No se ha podido subir')
@@ -105,9 +120,9 @@ export default function LoQueVenLosAlumnos({
           <dd className={yaFue ? 'text-[#6B7393]' : 'text-[#0B1033]'}>{antes ? `«${antes.nombre}»` : 'Nada todavía'}</dd>
         </div>
         <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
-          <dt className={`w-[168px] shrink-0 ${yaFue ? 'font-semibold text-[#0B1033]' : 'text-[#8A93A3]'}`}>{palabra('Desde el día de la clase')}</dt>
+          <dt className={`w-[168px] shrink-0 ${yaFue ? 'font-semibold text-[#0B1033]' : 'text-[#8A93A3]'}`}>{palabra('Después de la clase')}</dt>
           <dd className={yaFue ? 'text-[#0B1033]' : 'text-[#6B7393]'}>
-            {despues.texto || (antes ? 'La misma de antes (aún no hay versión final ni nada guardado desde la pizarra)' : 'Nada todavía')}
+            {despues.texto || (antes ? 'La misma de antes (aún no hay apuntes de la clase)' : 'Nada todavía')}
           </dd>
         </div>
       </dl>
@@ -119,18 +134,24 @@ export default function LoQueVenLosAlumnos({
         >
           <Eye size={15} /> Ver lo que ven
         </Link>
-        <input ref={entrada} type="file" accept="application/pdf,.pdf" className="hidden" onChange={elegido} />
-        <button
-          onClick={() => entrada.current?.click()}
-          disabled={subiendo}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0b2da0] px-3.5 text-[13.5px] font-semibold text-white hover:bg-[#0a2690] disabled:opacity-60"
-        >
-          {subiendo ? <Loader2 size={15} className="animate-spin" /> : <UploadCloud size={15} />}
-          {despues.final ? 'Cambiar la versión final (PDF)' : 'Subir la versión final (PDF)'}
-        </button>
+        {yaFue ? (
+          <>
+            <input ref={entrada} type="file" accept="application/pdf,.pdf" className="hidden" onChange={elegido} />
+            <button
+              onClick={() => entrada.current?.click()}
+              disabled={subiendo}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0b2da0] px-3.5 text-[13.5px] font-semibold text-white hover:bg-[#0a2690] disabled:opacity-60"
+            >
+              {subiendo ? <Loader2 size={15} className="animate-spin" /> : <UploadCloud size={15} />}
+              {despues.final ? 'Cambiar los apuntes de la clase (PDF)' : 'Subir los apuntes de la clase (PDF)'}
+            </button>
+          </>
+        ) : null}
       </div>
       <p className="mt-2 text-[12px] leading-snug text-[#6B7393]">
-        {palabra('La versión final sustituye a lo de la pizarra para los alumnos de este grupo, desde el día de la clase. Si después guardas otra vez desde la pizarra, vuelve a mandar la pizarra.')}
+        {yaFue
+          ? palabra('Los apuntes los ven los alumnos de este grupo desde la hora de la clase. Si después guardas otra vez desde la pizarra, manda lo de la pizarra.')
+          : palabra('Después de la clase podrás subir aquí los apuntes (o guardarlos desde la pizarra).')}
       </p>
     </div>
   )

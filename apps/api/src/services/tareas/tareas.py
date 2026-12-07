@@ -180,6 +180,19 @@ def abierta(fecha: str, hoy: str) -> bool:
     return not fecha or fecha <= hoy
 
 
+def apuntes_a_la_vista(fecha: str, hoy: str, hora_ahora: str, hora_clase: str) -> bool:
+    """¿Puede ver el alumno los apuntes de la clase (la versión guardada desde
+    la pizarra o subida después)? Desde que empieza la clase: el mismo día,
+    solo pasada su hora si se sabe (07/12/2026: se subió por error a primera
+    hora y los alumnos leían «lo que se escribió en la clase» antes de darla).
+    Sin hora conocida, desde el día, como antes. Pura."""
+    if not fecha or fecha < hoy:
+        return True
+    if fecha > hoy:
+        return False
+    return not hora_clase or hora_ahora >= hora_clase
+
+
 def solo_antes_de_la_clase(semana: dict) -> dict:
     """Lo que ve el alumno de una semana cuya clase aún no ha llegado: las
     presentaciones, cuántas cosas se abrirán ese día (`ocultas`) y la tarea
@@ -776,7 +789,20 @@ async def semanas_para_alumno(
             s["confirmaciones"] = resumen_confirmaciones(confs.get(s["id"]) or {}, nombres_conf)
     if not equipo:
         semanas = [s if s["abierta"] else solo_antes_de_la_clase(s) for s in semanas]
+        # El día de la clase, los apuntes solo desde su hora (07/12/2026).
+        from datetime import datetime as _dt
+        from zoneinfo import ZoneInfo as _Zona
+
+        from src.services.notifications.resumen_semanal import hora_de
+
+        hora_clase = ""
+        if any(s.get("notas_clase") and s.get("fecha") == hoy for s in semanas):
+            banner = _ajustes_sala(await _config(course.org_id, db_session), course.course_uuid).get("banner") or {}
+            hora_clase = hora_de(banner.get("schedule"))
+        hora_ahora = _dt.now(_Zona("Europe/Amsterdam")).strftime("%H:%M")
         for s in semanas:
+            if s.get("notas_clase") and not apuntes_a_la_vista(s.get("fecha") or "", hoy, hora_ahora, hora_clase):
+                s["notas_clase"] = None
             # La clase del otro grupo, a la que fue, ya pasó aunque la suya no.
             n = s.pop("_notas_cambio", None)
             if n:

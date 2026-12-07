@@ -11,7 +11,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Star } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { misPuntos } from '@services/puntos/puntos'
@@ -131,10 +130,10 @@ function Tarjeta({ g, onCerrar }: { g: Ganado; onCerrar: () => void }) {
         href="/logros"
         onClick={onCerrar}
         title={g.motivos[0] || ''}
-        className="pg-anim pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-[#E6E8EE] bg-white py-1.5 pl-2 pr-3 text-[13.5px] font-semibold text-[#1D0084] shadow-[0_6px_18px_-8px_rgba(29,0,132,0.35)]"
+        className="pg-anim pointer-events-auto inline-flex items-center gap-1 rounded-full border border-[#E2E7F0] bg-white py-1 pl-1.5 pr-2.5 text-[12.5px] font-semibold text-[#1D0084]"
         style={{ animation: fuera ? 'pg-sale .3s ease forwards' : 'pg-entra .3s ease-out' }}
       >
-        <Star size={16} className="text-[#F58220]" fill="#F58220" strokeWidth={1.5} style={{ animation: 'pg-star .5s ease .1s both' }} />
+        <span aria-hidden className="inline-block text-[13px] leading-none" style={{ animation: 'pg-star .5s ease .1s both' }}>⭐</span>
         +{g.puntos} {g.puntos === 1 ? 'punto' : 'puntos'}
         {extra ? <span className="font-medium text-[#4B5565]">· {extra}</span> : null}
       </Link>
