@@ -9,9 +9,8 @@
  *
  * `destacada` (06/12/2026, usuario: "no me gusta del todo este bloque… ¿con
  * miniatura?"): en la columna principal, la última novedad SIN LEER de los
- * últimos 30 días, grande, con su portada. Sin portada, una portada de marca
- * con el título escrito (así una novedad como «avisos en el móvil», que no
- * tiene foto, sale igual de bien). Al abrirla o pulsar «Ahora no» se da por
+ * últimos 30 días, con su portada. Sin portada, sin imagen (07/12/2026:
+ * nada de portadas inventadas, la foto solo si es de verdad). Al abrirla o pulsar «Ahora no» se da por
  * leída y desaparece; las demás siguen en la campana y en /novedades.
  */
 import React from 'react'
@@ -46,26 +45,11 @@ export default function NovedadesEnInicio({ orgslug, franja = false, destacada =
     const foto = n.portada ? srcDeImagen(n.portada) : ''
     return (
       <section className="overflow-hidden rounded-2xl border border-[#E4E8F2] bg-white sm:flex">
-        <Link href={ruta(`/novedades/${n.id}`)} className="relative block aspect-[16/9] sm:aspect-auto sm:w-[300px] sm:shrink-0 overflow-hidden">
-          {foto ? (
+        {foto ? (
+          <Link href={ruta(`/novedades/${n.id}`)} className="relative block aspect-[16/9] sm:aspect-auto sm:w-[300px] sm:shrink-0 overflow-hidden">
             <img src={foto} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          ) : (
-            <span
-              className="absolute inset-0 flex flex-col justify-end p-5 text-white"
-              style={{
-                backgroundColor: '#1D0084',
-                backgroundImage:
-                  'radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1px), radial-gradient(circle 260px at 100% 0%, rgba(77,163,255,0.55) 0%, transparent 70%), radial-gradient(circle 220px at 0% 100%, rgba(11,45,160,0.9) 0%, transparent 70%)',
-                backgroundSize: '22px 22px, auto, auto',
-              }}
-            >
-              <Sparkle size={26} weight="fill" className="mb-auto text-[#4da3ff]" />
-              <span className="line-clamp-3 text-[19px] font-semibold leading-snug" style={{ fontFamily: 'Poppins, Inter, sans-serif' }}>
-                {n.titulo}
-              </span>
-            </span>
-          )}
-        </Link>
+          </Link>
+        ) : null}
         <div className="flex min-w-0 flex-1 flex-col p-5">
           <p className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#0b2da0]">
             <Sparkle size={14} weight="fill" /> Novedad en la escuela · <span className="font-normal text-[#6B7393]">{haceCuanto(n.publicada_at)}</span>

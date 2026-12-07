@@ -16,7 +16,9 @@ import { pedir, useLoNuevoEstado, useNovedades } from '@services/novedades/noved
 import { srcDeImagen } from '@components/Pages/Produccion/MediaNode'
 import { CAJA, POPPINS } from '@components/Pages/Puntos/Logros'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
-import { Plus, Sparkle, X, MagnifyingGlass } from '@phosphor-icons/react'
+import { Plus, X, MagnifyingGlass, ArrowRight } from '@phosphor-icons/react'
+import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
+import type { Novedad } from '@services/novedades/novedades'
 
 export default function NovedadesPage() {
   const org = useOrg() as any
@@ -37,7 +39,7 @@ export default function NovedadesPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1100px] px-4 py-6 sm:px-6 sm:py-8 space-y-6">
+    <div className={`mx-auto w-full ${estado?.admin ? 'max-w-[1100px]' : 'max-w-[760px]'} px-4 py-6 sm:px-6 sm:py-8 space-y-6`}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[26px] font-bold text-[#0B1020] sm:text-[30px]" style={POPPINS}>Novedades</h1>
@@ -50,43 +52,12 @@ export default function NovedadesPage() {
         ) : null}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className={estado?.admin ? 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]' : ''}>
         <div className="space-y-4 min-w-0">
           {cargando && !lista ? (
-            [0, 1].map((i) => <div key={i} className="h-[160px] animate-pulse rounded-2xl bg-white" />)
+            [0, 1].map((i) => <div key={i} className="h-[190px] animate-pulse rounded-2xl bg-white" />)
           ) : novedades.length ? (
-            novedades.map((n) => (
-              <Link key={n.id} href={ruta(`/novedades/${n.id}`)} className={`${CAJA} group flex flex-col sm:flex-row overflow-hidden hover:border-[#D9DDE6]`}>
-                {n.portada ? (
-                  <span className="relative block h-44 sm:h-auto sm:w-56 shrink-0 overflow-hidden">
-                    <img src={srcDeImagen(n.portada)} alt="" className="absolute inset-0 h-full w-full object-cover" />
-                  </span>
-                ) : (
-                  <span
-                    className="hidden sm:flex sm:w-56 shrink-0 items-center justify-center bg-[#0b2da0] text-white"
-                    style={{ backgroundImage: 'radial-gradient(circle at 80% 10%, rgba(77,163,255,0.5), transparent 55%), radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px)', backgroundSize: 'auto, 20px 20px' }}
-                  >
-                    <Sparkle size={34} weight="fill" />
-                  </span>
-                )}
-                <span className="flex-1 min-w-0 p-5">
-                  <span className="flex items-center gap-2 text-[12.5px]">
-                    {!n.publicada_at ? (
-                      <span className="font-semibold text-[#8A6A2A]">Borrador</span>
-                    ) : !n.leida ? (
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#0b2da0]">
-                        <span className="h-2 w-2 rounded-full bg-[#0b2da0]" /> Nuevo
-                      </span>
-                    ) : null}
-                    <span className="text-[#6B7280]">{n.publicada_at ? haceCuanto(n.publicada_at) : `Creada ${haceCuanto(n.creada_at)}`}</span>
-                    {estado?.admin && n.para !== 'todos' ? <span className="text-[#9AA1B2]">· en pruebas</span> : null}
-                  </span>
-                  <span className="mt-1 block text-[18px] font-semibold text-[#0B1020] group-hover:underline underline-offset-2" style={POPPINS}>{n.titulo}</span>
-                  {n.resumen ? <span className="mt-1 block text-[14px] text-[#4B5565] line-clamp-2">{n.resumen}</span> : null}
-                  <span className="mt-3 block text-[13px] font-semibold text-[#0b2da0]">Leer</span>
-                </span>
-              </Link>
-            ))
+            novedades.map((n) => <TarjetaNovedad key={n.id} n={n} href={ruta(`/novedades/${n.id}`)} admin={!!estado?.admin} />)
           ) : (
             <div className={`${CAJA} px-6 py-14 text-center`}>
               <p className="text-[15px] font-semibold text-[#0B1020]">Aún no hay novedades</p>
@@ -99,6 +70,54 @@ export default function NovedadesPage() {
         {estado?.admin ? <QuienLoVe /> : null}
       </div>
     </div>
+  )
+}
+
+/**
+ * Cada novedad, como un post de la comunidad (07/12/2026, usuario: «no me
+ * gusta este bloque con miniatura… si hablo de notificaciones y app se hace
+ * difícil meterlo en una miniatura»): quién la escribe y cuándo, el título y
+ * el resumen. La foto solo sale si la novedad tiene una de verdad, debajo y a
+ * lo ancho; sin foto no se inventa ninguna.
+ */
+function TarjetaNovedad({ n, href, admin }: { n: Novedad; href: string; admin: boolean }) {
+  const foto = n.portada ? srcDeImagen(n.portada) : ''
+  return (
+    <Link href={href} className={`${CAJA} group block overflow-hidden hover:border-[#D9DDE6]`}>
+      <div className="px-5 pt-5 sm:px-6 sm:pt-6">
+        <div className="flex items-center gap-3">
+          <AvatarPersona nombre={n.autor_nombre || 'Holandés Nawar'} size={36} />
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="truncate text-[14px] font-semibold text-[#0B1020]">{n.autor_nombre || 'Holandés Nawar'}</p>
+            <p className="mt-0.5 text-[12.5px] text-[#6B7280]">
+              {n.publicada_at ? haceCuanto(n.publicada_at) : `Borrador · creada ${haceCuanto(n.creada_at)}`}
+              {admin && n.publicada_at && n.para !== 'todos' ? ' · en pruebas' : ''}
+            </p>
+          </div>
+          {n.publicada_at && !n.leida ? (
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-semibold text-[#0b2da0]">
+              <span className="h-2 w-2 rounded-full bg-[#0b2da0]" /> Nuevo
+            </span>
+          ) : !n.publicada_at ? (
+            <span className="shrink-0 text-[12.5px] font-semibold text-[#8A6A2A]">Borrador</span>
+          ) : null}
+        </div>
+        <h2 className="mt-4 text-[19px] font-semibold leading-snug text-[#0B1020] sm:text-[21px] group-hover:text-[#0b2da0]" style={POPPINS}>
+          {n.titulo}
+        </h2>
+        {n.resumen ? <p className="mt-1.5 text-[15px] leading-relaxed text-[#4B5565] line-clamp-3">{n.resumen}</p> : null}
+      </div>
+      {foto ? (
+        <div className="mt-4 px-5 sm:px-6">
+          <img src={foto} alt="" className="max-h-[360px] w-full rounded-xl object-cover" />
+        </div>
+      ) : null}
+      <div className="px-5 pb-5 pt-4 sm:px-6">
+        <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0b2da0]">
+          Leer la novedad <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+        </span>
+      </div>
+    </Link>
   )
 }
 
