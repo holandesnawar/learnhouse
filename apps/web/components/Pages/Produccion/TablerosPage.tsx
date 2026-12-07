@@ -15,9 +15,9 @@ import {
   Archive,
   CalendarBlank,
   CaretDown,
-  CaretRight,
   ChatCircle,
   CheckCircle,
+  Circle,
   CloudArrowDown,
   Copy,
   DotsThree,
@@ -95,6 +95,13 @@ function guardarPlegados(l: number[]) {
   }
 }
 
+// ── Estilo (07/12/2026): limpio, sin fondos al pasar el ratón; el color solo
+// donde dice algo (etiquetas, fecha vencida, el punto de cada columna).
+
+/** El punto de color de cada columna, por su sitio en el tablero. */
+const COLOR_COLUMNA = ['#9AA3B5', '#2F6FEB', '#D97706', '#7C3AED', '#16A34A', '#DB2777', '#0891B2']
+export const colorColumna = (i: number) => COLOR_COLUMNA[i % COLOR_COLUMNA.length]
+
 function MenuFlotante({ abierto, onCerrar, children, derecha }: { abierto: boolean; onCerrar: () => void; children: React.ReactNode; derecha?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -112,7 +119,10 @@ function MenuFlotante({ abierto, onCerrar, children, derecha }: { abierto: boole
   }, [abierto, onCerrar])
   if (!abierto) return null
   return (
-    <div ref={ref} className={`absolute z-30 top-full mt-1 ${derecha ? 'right-0' : 'left-0'} min-w-[220px] rounded-xl border border-[#E2E7F0] bg-white shadow-lg p-1.5`}>
+    <div
+      ref={ref}
+      className={`absolute z-30 top-full mt-1.5 ${derecha ? 'right-0' : 'left-0'} min-w-[220px] rounded-xl border border-[#E6E8EE] bg-white p-1.5 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.18)]`}
+    >
       {children}
     </div>
   )
@@ -120,85 +130,111 @@ function MenuFlotante({ abierto, onCerrar, children, derecha }: { abierto: boole
 
 function OpcionMenu({ icono, children, onClick, peligro }: { icono: React.ReactNode; children: React.ReactNode; onClick: () => void; peligro?: boolean }) {
   return (
-    <button onClick={onClick} className={`w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] ${peligro ? 'text-[#B42318] hover:bg-[#FEF3F2]' : 'text-[#1A2040] hover:bg-[#F6F8FC]'}`}>
-      {icono}
+    <button
+      onClick={onClick}
+      className={`w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] ${peligro ? 'text-[#B42318] hover:text-[#7A1A12]' : 'text-[#4B5565] hover:text-[#0B1020]'}`}
+    >
+      <span className="w-4 flex justify-center">{icono}</span>
       {children}
     </button>
   )
 }
 
 const COLOR_FECHA: Record<string, string> = {
-  vencida: 'bg-[#FEE4E2] text-[#B42318]',
-  hoy: 'bg-[#FEF0C7] text-[#93370D]',
-  pronto: 'bg-[#E8EEFC] text-[#0b2da0]',
-  luego: 'bg-[#F1F4FA] text-[#4A5272]',
-  hecha: 'bg-[#DCFAE6] text-[#067647]',
+  vencida: 'bg-[#FEF0EE] text-[#B42318]',
+  hoy: 'bg-[#FFF6E5] text-[#93370D]',
+  pronto: 'text-[#0b2da0]',
+  luego: 'text-[#4B5565]',
+  hecha: 'text-[#15803D]',
 }
 
-function ChipFecha({ vence, hecha, hoy }: { vence: string; hecha: string; hoy: string }) {
+export function ChipFecha({ vence, hecha, hoy }: { vence: string; hecha: string; hoy: string }) {
   const e = estadoFecha(vence, hecha, hoy)
   if (!vence) return null
+  const fondo = e === 'vencida' || e === 'hoy'
   return (
-    <span className={`inline-flex items-center gap-1 h-[22px] px-1.5 rounded-md text-[11.5px] font-semibold ${COLOR_FECHA[e] || COLOR_FECHA.luego}`}>
-      {e === 'hecha' ? <CheckCircle size={13} weight="fill" /> : <CalendarBlank size={13} />}
-      {fechaCorta(vence, hoy)}
+    <span className={`inline-flex items-center gap-1 h-[22px] rounded-md text-[12px] font-medium tabular-nums ${fondo ? 'px-1.5' : ''} ${COLOR_FECHA[e] || COLOR_FECHA.luego}`}>
+      {e === 'hecha' ? <CheckCircle size={14} weight="fill" /> : <CalendarBlank size={14} />}
+      {e === 'hoy' ? 'Hoy' : fechaCorta(vence, hoy)}
     </span>
   )
 }
 
-function Avatares({ personas }: { personas: { id: number; nombre: string }[] }) {
+function Avatares({ personas, tam = 22 }: { personas: { id: number; nombre: string }[]; tam?: number }) {
   if (!personas.length) return null
   const vistos = personas.slice(0, 3)
   return (
     <span className="flex -space-x-1.5" title={personas.map((p) => p.nombre).join(', ')}>
       {vistos.map((p) => (
         <span key={`${p.id}-${p.nombre}`} className="rounded-full ring-2 ring-white">
-          <AvatarPersona nombre={p.nombre} size={24} />
+          <AvatarPersona nombre={p.nombre} size={tam} />
         </span>
       ))}
-      {personas.length > 3 ? <span className="w-6 h-6 rounded-full ring-2 ring-white bg-[#E2E7F0] text-[10.5px] font-semibold text-[#3B4262] flex items-center justify-center">+{personas.length - 3}</span> : null}
+      {personas.length > 3 ? (
+        <span style={{ width: tam, height: tam }} className="rounded-full ring-2 ring-white bg-[#EEF0F4] text-[10.5px] font-semibold text-[#4B5565] flex items-center justify-center">
+          +{personas.length - 3}
+        </span>
+      ) : null}
     </span>
+  )
+}
+
+/** Anillo pequeño con lo hecho de un tablero. */
+function Anillo({ hechas, total, tam = 16 }: { hechas: number; total: number; tam?: number }) {
+  const r = tam / 2 - 2
+  const c = 2 * Math.PI * r
+  const p = total ? hechas / total : 0
+  return (
+    <svg width={tam} height={tam} viewBox={`0 0 ${tam} ${tam}`} className="shrink-0 -rotate-90" aria-hidden>
+      <circle cx={tam / 2} cy={tam / 2} r={r} fill="none" stroke="#E6E8EE" strokeWidth={2} />
+      {p > 0 ? <circle cx={tam / 2} cy={tam / 2} r={r} fill="none" stroke={p >= 1 ? '#16A34A' : '#0b2da0'} strokeWidth={2} strokeDasharray={`${c * p} ${c}`} strokeLinecap="round" /> : null}
+    </svg>
   )
 }
 
 function TarjetaPequena({ t, etiquetas, hoy }: { t: Tarjeta; etiquetas: Map<number, Etiqueta>; hoy: string }) {
   const suyas = t.etiquetas.map((i) => etiquetas.get(i)).filter(Boolean) as Etiqueta[]
-  const hayPie = t.vence || t.tiene_descripcion || t.n_enlaces || t.n_adjuntos || t.n_comentarios || t.asignados.length
+  const iconos = t.tiene_descripcion || t.n_enlaces || t.n_adjuntos || t.n_comentarios
+  const hayPie = t.vence || iconos || t.asignados.length
   return (
     <>
       {suyas.length ? (
-        <div className="flex flex-wrap gap-1 mb-1.5">
+        <div className="flex flex-wrap gap-1 mb-2">
           {suyas.map((e) => (
             <ChipEtiqueta key={e.id} e={e} pequena />
           ))}
         </div>
       ) : null}
-      <p className={`text-[14px] font-medium leading-snug break-words ${t.hecha_at ? 'text-[#6B7393] line-through decoration-[#6B7393]/40' : 'text-[#0B1033]'}`}>{t.titulo}</p>
+      <p className={`flex items-start gap-1.5 text-[14px] font-medium leading-[1.4] break-words ${t.hecha_at ? 'text-[#8A93A3]' : 'text-[#0B1020]'}`}>
+        {t.hecha_at ? <CheckCircle size={16} weight="fill" className="mt-[2px] shrink-0 text-[#16A34A]" /> : null}
+        <span className={t.hecha_at ? 'line-through decoration-[#8A93A3]/50' : ''}>{t.titulo}</span>
+      </p>
       {hayPie ? (
-        <div className="mt-2 flex items-center gap-2 min-h-6">
+        <div className="mt-2.5 flex items-center gap-2.5 min-h-[22px]">
           <ChipFecha vence={t.vence} hecha={t.hecha_at} hoy={hoy} />
-          {!t.vence && t.hecha_at ? <CheckCircle size={16} weight="fill" className="text-[#15803D]" /> : null}
-          <span className="flex items-center gap-2 text-[#6B7393] text-[12px]">
-            {t.tiene_descripcion ? <TextAlignLeft size={15} aria-label="Con descripción" /> : null}
-            {t.n_enlaces ? (
-              <span className="inline-flex items-center gap-0.5">
-                <LinkSimple size={14} />
-                {t.n_enlaces}
-              </span>
-            ) : null}
-            {t.n_adjuntos ? (
-              <span className="inline-flex items-center gap-0.5">
-                <Paperclip size={14} />
-                {t.n_adjuntos}
-              </span>
-            ) : null}
-            {t.n_comentarios ? (
-              <span className="inline-flex items-center gap-0.5">
-                <ChatCircle size={14} />
-                {t.n_comentarios}
-              </span>
-            ) : null}
-          </span>
+          {iconos ? (
+            <span className="flex items-center gap-2 text-[#8A93A3] text-[12px] tabular-nums">
+              {t.tiene_descripcion ? <TextAlignLeft size={14} aria-label="Con descripción" /> : null}
+              {t.n_enlaces ? (
+                <span className="inline-flex items-center gap-0.5" title="Enlaces">
+                  <LinkSimple size={14} />
+                  {t.n_enlaces}
+                </span>
+              ) : null}
+              {t.n_adjuntos ? (
+                <span className="inline-flex items-center gap-0.5" title="Archivos">
+                  <Paperclip size={14} />
+                  {t.n_adjuntos}
+                </span>
+              ) : null}
+              {t.n_comentarios ? (
+                <span className="inline-flex items-center gap-0.5" title="Comentarios">
+                  <ChatCircle size={14} />
+                  {t.n_comentarios}
+                </span>
+              ) : null}
+            </span>
+          ) : null}
           <span className="ml-auto">
             <Avatares personas={t.asignados} />
           </span>
@@ -208,8 +244,26 @@ function TarjetaPequena({ t, etiquetas, hoy }: { t: Tarjeta; etiquetas: Map<numb
   )
 }
 
-function AnadirEnLinea({ texto, placeholder, onCrear, ancho }: { texto: string; placeholder: string; onCrear: (v: string) => Promise<boolean>; ancho?: boolean }) {
-  const [abierto, setAbierto] = useState(false)
+function AnadirEnLinea({
+  texto,
+  placeholder,
+  onCrear,
+  columna,
+  abiertaAlInicio,
+  onCerrar,
+}: {
+  texto: string
+  placeholder: string
+  onCrear: (v: string) => Promise<boolean>
+  columna?: boolean
+  abiertaAlInicio?: boolean
+  onCerrar?: () => void
+}) {
+  const [abierto, setAbiertoBase] = useState(!!abiertaAlInicio)
+  const setAbierto = (v: boolean) => {
+    setAbiertoBase(v)
+    if (!v) onCerrar?.()
+  }
   const [valor, setValor] = useState('')
   const [enviando, setEnviando] = useState(false)
   async function enviar() {
@@ -222,12 +276,19 @@ function AnadirEnLinea({ texto, placeholder, onCrear, ancho }: { texto: string; 
   }
   if (!abierto)
     return (
-      <button onClick={() => setAbierto(true)} className={`flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[13.5px] font-medium text-[#4A5272] hover:bg-[#E9EDF5] hover:text-[#0B1033] ${ancho ? 'w-full' : ''}`}>
-        <Plus size={15} /> {texto}
+      <button
+        onClick={() => setAbierto(true)}
+        className={
+          columna
+            ? 'w-full h-10 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#D5D9E2] text-[13.5px] font-medium text-[#8A93A3] hover:text-[#0B1020] hover:border-[#B7BDCB]'
+            : 'w-full flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-medium text-[#8A93A3] hover:text-[#0B1020]'
+        }
+      >
+        <Plus size={14} weight="bold" /> {texto}
       </button>
     )
   return (
-    <div className="rounded-xl bg-white border border-[#D6DDEC] p-2">
+    <div className="rounded-[10px] bg-white border border-[#0b2da0]/40 ring-[3px] ring-[#0b2da0]/8 p-2.5">
       <textarea
         autoFocus
         value={valor}
@@ -241,15 +302,16 @@ function AnadirEnLinea({ texto, placeholder, onCrear, ancho }: { texto: string; 
         }}
         rows={2}
         placeholder={placeholder}
-        className="w-full resize-none text-[14px] outline-none"
+        className="w-full resize-none text-[14px] text-[#0B1020] placeholder:text-[#A0A7B5] outline-none"
       />
-      <div className="mt-1 flex items-center gap-1.5">
+      <div className="mt-1.5 flex items-center gap-1.5">
         <button onClick={enviar} disabled={!valor.trim() || enviando} className="h-8 px-3 rounded-lg bg-[#0b2da0] text-white text-[12.5px] font-semibold disabled:opacity-40">
           Añadir
         </button>
-        <button onClick={() => setAbierto(false)} aria-label="Cancelar" className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6B7393] hover:bg-[#F1F4FA]">
-          <X size={15} />
+        <button onClick={() => setAbierto(false)} className="h-8 px-2.5 text-[12.5px] font-medium text-[#8A93A3] hover:text-[#0B1020]">
+          Cancelar
         </button>
+        <span className="ml-auto text-[11.5px] text-[#A0A7B5]">Intro para añadir</span>
       </div>
     </div>
   )
@@ -258,24 +320,29 @@ function AnadirEnLinea({ texto, placeholder, onCrear, ancho }: { texto: string; 
 function CabeceraColumna({
   titulo,
   cuenta,
+  color,
   admin,
   arrastre,
   onRenombrar,
   onBorrar,
+  onNueva,
 }: {
   titulo: string
   cuenta: number
+  color: string
   admin: boolean
   arrastre: any
   onRenombrar: (t: string) => void
   onBorrar: () => void
+  onNueva: () => void
 }) {
   const [editando, setEditando] = useState(false)
   const [valor, setValor] = useState(titulo)
   const [menu, setMenu] = useState(false)
   useEffect(() => setValor(titulo), [titulo])
   return (
-    <div className="flex items-center gap-1.5 px-2 pt-2 pb-1.5" {...arrastre}>
+    <div className="flex items-center gap-2 px-1 pb-2.5" {...arrastre}>
+      <span className="w-2 h-2 rounded-full shrink-0" style={{ background: color }} />
       {editando ? (
         <input
           autoFocus
@@ -293,16 +360,20 @@ function CabeceraColumna({
               setEditando(false)
             }
           }}
-          className="flex-1 min-w-0 h-8 rounded-md border border-[#0b2da0] px-2 text-[13px] font-bold uppercase tracking-[0.04em] outline-none"
+          className="flex-1 min-w-0 h-7 rounded-md border border-[#0b2da0] px-2 text-[13.5px] font-semibold outline-none"
         />
       ) : (
-        <button onDoubleClick={() => setEditando(true)} className="flex-1 min-w-0 text-left truncate px-1 text-[12.5px] font-bold uppercase tracking-[0.06em] text-[#3B4262]" title="Doble clic para cambiar el nombre">
+        <button onDoubleClick={() => setEditando(true)} className="min-w-0 text-left truncate text-[13.5px] font-semibold text-[#0B1020]" title="Doble clic para cambiar el nombre">
           {titulo}
         </button>
       )}
-      <span className="shrink-0 min-w-6 h-6 px-1.5 rounded-full bg-[#E4E8F1] text-[11.5px] font-semibold text-[#4A5272] flex items-center justify-center">{cuenta}</span>
+      {!editando ? <span className="shrink-0 text-[12.5px] font-medium text-[#8A93A3] tabular-nums">{cuenta}</span> : null}
+      <span className="flex-1" />
+      <button onClick={onNueva} aria-label="Añadir una tarjeta" title="Añadir una tarjeta" className="w-7 h-7 rounded-md flex items-center justify-center text-[#8A93A3] hover:text-[#0B1020]">
+        <Plus size={15} weight="bold" />
+      </button>
       <div className="relative shrink-0">
-        <button onClick={() => setMenu((v) => !v)} aria-label="Opciones de la columna" className="w-7 h-7 rounded-md flex items-center justify-center text-[#6B7393] hover:bg-[#E4E8F1]">
+        <button onClick={() => setMenu((v) => !v)} aria-label="Opciones de la columna" className="w-7 h-7 rounded-md flex items-center justify-center text-[#8A93A3] hover:text-[#0B1020]">
           <DotsThree size={18} weight="bold" />
         </button>
         <MenuFlotante abierto={menu} onCerrar={() => setMenu(false)} derecha>
@@ -329,6 +400,43 @@ function CabeceraColumna({
           ) : null}
         </MenuFlotante>
       </div>
+    </div>
+  )
+}
+
+/** Una fila de las listas (Próximas, buscar, archivadas): como una tabla limpia. */
+function FilaTarjeta({ t, etiquetas, hoy, onAbrir, donde }: { t: Tarjeta; etiquetas: Map<number, Etiqueta>; hoy: string; onAbrir: () => void; donde?: React.ReactNode }) {
+  const suyas = t.etiquetas.map((i) => etiquetas.get(i)).filter(Boolean) as Etiqueta[]
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={onAbrir}
+      onKeyDown={(e) => e.key === 'Enter' && onAbrir()}
+      className="group grid grid-cols-[18px_minmax(0,1fr)_auto] sm:grid-cols-[18px_minmax(0,1fr)_200px_96px_72px] items-center gap-x-3 gap-y-1 px-4 py-3 cursor-pointer focus:outline-none focus-visible:bg-[#F7F8FB]"
+    >
+      {t.hecha_at ? <CheckCircle size={18} weight="fill" className="text-[#16A34A]" /> : <Circle size={18} className="text-[#C3C8D3]" />}
+      <div className="min-w-0">
+        <p className={`truncate text-[14px] font-medium group-hover:text-[#0b2da0] ${t.hecha_at ? 'text-[#8A93A3] line-through' : 'text-[#0B1020]'}`}>{t.titulo}</p>
+        {suyas.length ? (
+          <div className="mt-1 flex flex-wrap gap-1">
+            {suyas.map((e) => (
+              <ChipEtiqueta key={e.id} e={e} pequena />
+            ))}
+          </div>
+        ) : null}
+      </div>
+      <span className="hidden sm:flex min-w-0 items-center gap-1.5 text-[12.5px] text-[#4B5565]">{donde}</span>
+      <span className="hidden sm:block">
+        <ChipFecha vence={t.vence} hecha={t.hecha_at} hoy={hoy} />
+      </span>
+      <span className="flex justify-end">
+        <Avatares personas={t.asignados} />
+      </span>
+      <span className="sm:hidden col-start-2 flex items-center gap-2 text-[12px] text-[#8A93A3]">
+        <ChipFecha vence={t.vence} hecha={t.hecha_at} hoy={hoy} />
+        {donde}
+      </span>
     </div>
   )
 }
@@ -365,40 +473,48 @@ function ListaTarjetas({
     return g
   }, [tarjetas, hoy])
   return (
-    <div className="max-w-[860px] mx-auto px-4 sm:px-8 py-6">
+    <div className="max-w-[1040px] mx-auto px-4 sm:px-8 py-7">
       {titulo}
-      {!tarjetas.length ? <p className="mt-8 text-center text-[14px] text-[#6B7393]">{vacio}</p> : null}
+      {!tarjetas.length ? (
+        <div className="mt-10 text-center">
+          <CheckCircle size={30} className="mx-auto text-[#C3C8D3]" />
+          <p className="mt-2 text-[14px] text-[#8A93A3]">{vacio}</p>
+        </div>
+      ) : null}
       {grupos.map((g) => (
-        <section key={g.nombre} className="mt-6">
+        <section key={g.nombre} className="mt-7">
           {g.nombre ? (
-            <h3 className={`mb-2 text-[12px] font-semibold uppercase tracking-[0.08em] ${g.nombre === 'Vencidas' ? 'text-[#B42318]' : 'text-[#6B7393]'}`}>
-              {g.nombre} · {g.lista.length}
+            <h3 className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-[#0B1020]">
+              {g.nombre === 'Vencidas' ? <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626]" /> : null}
+              {g.nombre}
+              <span className="font-medium text-[#8A93A3] tabular-nums">{g.lista.length}</span>
             </h3>
           ) : null}
-          <ul className="space-y-2">
+          <div className="rounded-xl border border-[#E6E8EE] bg-white divide-y divide-[#EEF0F4] overflow-hidden">
             {g.lista.map((t) => (
-              <li key={t.id}>
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => onAbrir(t)}
-                  onKeyDown={(e) => e.key === 'Enter' && onAbrir(t)}
-                  className="rounded-xl border border-[#E2E7F0] bg-white px-4 py-3 cursor-pointer hover:border-[#B9C3DA] focus:outline-none focus:ring-2 focus:ring-[#0b2da0]/30"
-                >
-                  <p className="mb-1 flex items-center gap-1.5 text-[12px] text-[#6B7393]">
-                    <span className="w-2 h-2 rounded-full" style={{ background: t.tablero_color }} />
-                    {t.curso} · {t.tablero}
-                  </p>
-                  <TarjetaPequena t={t} etiquetas={etiquetas} hoy={hoy} />
-                </div>
-              </li>
+              <FilaTarjeta
+                key={t.id}
+                t={t}
+                etiquetas={etiquetas}
+                hoy={hoy}
+                onAbrir={() => onAbrir(t)}
+                donde={
+                  <>
+                    <span className="w-2 h-2 rounded-full shrink-0" style={{ background: t.tablero_color }} />
+                    <span className="truncate">
+                      {t.curso} · {t.tablero}
+                    </span>
+                  </>
+                }
+              />
             ))}
-          </ul>
+          </div>
         </section>
       ))}
     </div>
   )
 }
+
 
 export default function TablerosPage() {
   const org = useOrg() as any
@@ -424,6 +540,7 @@ export default function TablerosPage() {
   const [panel, setPanel] = useState(false)
   const [plegados, setPlegados] = useState<number[]>([])
   const [verArchivados, setVerArchivados] = useState(false)
+  const [nuevaEn, setNuevaEn] = useState<number | null>(null)
   const hoy = hoyNL()
   const admin = !!todo?.yo.admin
   const yo = todo?.yo.id || 0
@@ -524,6 +641,7 @@ export default function TablerosPage() {
   const visibles = useMemo(() => (tablero?.tarjetas || []).filter((t) => pasaFiltro(t, filtro, yo)), [tablero, filtro, yo])
   const enColumnas = useMemo(() => porColumna(visibles, columnas), [visibles, columnas])
   const filtrando = hayFiltro(filtro)
+  const vencidasTotal = todosTableros.filter((b) => !b.archivado).reduce((n, b) => n + (b.vencidas || 0), 0)
 
   function irA(v: Vista) {
     setVista(v)
@@ -681,15 +799,27 @@ export default function TablerosPage() {
   if (loading) return null
   if (!isStaff) return <p className="py-16 text-center text-[14px] text-[#6B7280]">Esta página es para el equipo de la escuela.</p>
 
+  const navItem = (activo: boolean) =>
+    `w-full flex items-center gap-2.5 rounded-lg px-2.5 h-9 text-left text-[13.5px] ${activo ? 'bg-[#EEF2FD] text-[#0b2da0] font-semibold' : 'text-[#4B5565] hover:text-[#0B1020]'}`
+
   const panelIzquierdo = (
-    <div className="h-full flex flex-col bg-[#FAFBFD]">
-      <div className="px-4 pt-4 pb-3">
+    <div className="h-full flex flex-col bg-white">
+      <div className="px-4 pt-5 pb-3">
         <div className="flex items-center gap-2">
-          <Kanban size={22} className="text-[#0b2da0]" weight="duotone" />
-          <h1 className="flex-1 text-[18px] font-bold text-[#0B1033]" style={POPPINS}>
+          <h1 className="flex-1 text-[17px] font-semibold text-[#0B1020]" style={POPPINS}>
             Tableros
           </h1>
-          <button onClick={() => setPanel(false)} aria-label="Cerrar" className="md:hidden w-8 h-8 rounded-lg flex items-center justify-center text-[#4A5272] hover:bg-[#EEF1F7]">
+          {admin ? (
+            <button
+              onClick={() => (cursos.length ? setDialogo({ tipo: 'tablero', cursoId: cursoActual?.id || cursos[0].id }) : setDialogo({ tipo: 'curso' }))}
+              aria-label="Nuevo tablero"
+              title="Nuevo tablero"
+              className="w-8 h-8 rounded-lg border border-[#E6E8EE] flex items-center justify-center text-[#4B5565] hover:text-[#0B1020] hover:border-[#C9CFDB]"
+            >
+              <Plus size={15} weight="bold" />
+            </button>
+          ) : null}
+          <button onClick={() => setPanel(false)} aria-label="Cerrar" className="md:hidden w-8 h-8 rounded-lg flex items-center justify-center text-[#4B5565]">
             <X size={18} />
           </button>
         </div>
@@ -698,93 +828,111 @@ export default function TablerosPage() {
             e.preventDefault()
             if (busqueda.trim().length >= 2) irA({ tipo: 'buscar', q: busqueda.trim() })
           }}
-          className="mt-3 relative"
+          className="mt-3.5 relative"
         >
-          <MagnifyingGlass size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8A93B3]" />
+          <MagnifyingGlass size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#A0A7B5]" />
           <input
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Buscar en todas las tarjetas"
-            className="w-full h-9 rounded-lg border border-[#E2E7F0] bg-white pl-8 pr-3 text-[13.5px] outline-none focus:border-[#0b2da0]"
+            placeholder="Buscar tarjetas"
+            className="w-full h-9 rounded-lg bg-[#F4F5F8] pl-8 pr-3 text-[13.5px] text-[#0B1020] placeholder:text-[#A0A7B5] outline-none border border-transparent focus:bg-white focus:border-[#0b2da0]/50 focus:ring-[3px] focus:ring-[#0b2da0]/8"
           />
         </form>
       </div>
-      <nav className="flex-1 overflow-y-auto px-2 pb-3">
-        <button
-          onClick={() => irA({ tipo: 'proximas' })}
-          className={`w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] font-medium ${vista.tipo === 'proximas' ? 'bg-[#E8EEFC] text-[#0b2da0]' : 'text-[#1A2040] hover:bg-[#EEF1F7]'}`}
-        >
-          <CalendarBlank size={18} /> Próximas tarjetas
+      <nav className="flex-1 overflow-y-auto px-2.5 pb-4">
+        <button onClick={() => irA({ tipo: 'proximas' })} className={navItem(vista.tipo === 'proximas')}>
+          <CalendarBlank size={17} weight={vista.tipo === 'proximas' ? 'fill' : 'regular'} />
+          <span className="flex-1">Próximas tarjetas</span>
+          {vencidasTotal ? <span className="text-[11.5px] font-semibold text-[#DC2626] tabular-nums">{vencidasTotal}</span> : null}
         </button>
         {cursos.map((c) => {
           const plegado = plegados.includes(c.id)
           const suyos = c.tableros.filter((b) => verArchivados || !b.archivado)
           return (
-            <div key={c.id} className="mt-3">
-              <div className="group flex items-center gap-1 px-1">
-                <button onClick={() => plegar(c.id)} className="flex-1 min-w-0 flex items-center gap-1.5 rounded-md px-1.5 py-1 text-left hover:bg-[#EEF1F7]">
-                  {plegado ? <CaretRight size={13} className="text-[#8A93B3]" /> : <CaretDown size={13} className="text-[#8A93B3]" />}
-                  <span className="w-2.5 h-2.5 rounded-[3px] shrink-0" style={{ background: c.color }} />
-                  <span className="truncate text-[12.5px] font-bold uppercase tracking-[0.07em] text-[#3B4262]">{c.nombre}</span>
+            <div key={c.id} className="mt-5">
+              <div className="group flex items-center gap-1 pl-2.5 pr-1 mb-1">
+                <button onClick={() => plegar(c.id)} className="flex-1 min-w-0 flex items-center gap-2 text-left h-7">
+                  <span className="w-2 h-2 rounded-[3px] shrink-0" style={{ background: c.color }} />
+                  <span className="truncate text-[12.5px] font-semibold text-[#8A93A3] group-hover:text-[#4B5565]">{c.nombre}</span>
+                  <CaretDown size={11} weight="bold" className={`shrink-0 text-[#A0A7B5] transition-transform ${plegado ? '-rotate-90' : ''}`} />
                 </button>
                 {admin ? (
-                  <>
-                    <button onClick={() => setDialogo({ tipo: 'tablero', cursoId: c.id })} aria-label={`Nuevo tablero en ${c.nombre}`} title="Nuevo tablero" className="w-7 h-7 rounded-md flex items-center justify-center text-[#6B7393] hover:bg-[#EEF1F7]">
-                      <Plus size={15} />
+                  <span className="flex items-center opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                    <button onClick={() => setDialogo({ tipo: 'tablero', cursoId: c.id })} aria-label={`Nuevo tablero en ${c.nombre}`} title="Nuevo tablero" className="w-7 h-7 rounded-md flex items-center justify-center text-[#8A93A3] hover:text-[#0B1020]">
+                      <Plus size={14} weight="bold" />
                     </button>
-                    <button onClick={() => setDialogo({ tipo: 'ajustes', curso: c })} aria-label={`Ajustes de ${c.nombre}`} title="Ajustes del curso" className="w-7 h-7 rounded-md flex items-center justify-center text-[#6B7393] hover:bg-[#EEF1F7]">
-                      <GearSix size={15} />
+                    <button onClick={() => setDialogo({ tipo: 'ajustes', curso: c })} aria-label={`Ajustes de ${c.nombre}`} title="Ajustes del curso" className="w-7 h-7 rounded-md flex items-center justify-center text-[#8A93A3] hover:text-[#0B1020]">
+                      <GearSix size={14} />
                     </button>
-                  </>
+                  </span>
                 ) : null}
               </div>
               {!plegado ? (
-                <ul className="mt-0.5">
+                <ul className="space-y-0.5">
                   {suyos.map((b) => {
                     const activo = vista.tipo === 'tablero' && vista.id === b.id
                     return (
                       <li key={b.id}>
-                        <button
-                          onClick={() => irA({ tipo: 'tablero', id: b.id })}
-                          className={`w-full flex items-center gap-2.5 rounded-lg pl-7 pr-2.5 py-1.5 text-left text-[14px] ${activo ? 'bg-[#E8EEFC] text-[#0b2da0] font-semibold' : 'text-[#1A2040] hover:bg-[#EEF1F7]'} ${b.archivado ? 'opacity-60' : ''}`}
-                        >
-                          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: b.color }} />
+                        <button onClick={() => irA({ tipo: 'tablero', id: b.id })} className={`${navItem(activo)} ${b.archivado ? 'opacity-60' : ''}`} title={b.total ? `${b.hechas} de ${b.total} hechas` : undefined}>
+                          <Anillo hechas={b.hechas} total={b.total} />
                           <span className="flex-1 min-w-0 truncate">{b.titulo}</span>
-                          {b.vencidas ? <span className="text-[11px] font-semibold text-[#B42318]">{b.vencidas}</span> : null}
-                          <span className="text-[11.5px] text-[#8A93B3]">{b.total ? `${b.hechas}/${b.total}` : ''}</span>
+                          {b.vencidas ? (
+                            <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#DC2626] tabular-nums" title={`${b.vencidas} vencida${b.vencidas === 1 ? '' : 's'}`}>
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626]" />
+                              {b.vencidas}
+                            </span>
+                          ) : null}
                         </button>
                       </li>
                     )
                   })}
-                  {!suyos.length ? <li className="pl-7 py-1.5 text-[13px] text-[#8A93B3]">Sin tableros todavía</li> : null}
+                  {!suyos.length ? <li className="px-2.5 py-1.5 text-[13px] text-[#A0A7B5]">Sin tableros todavía</li> : null}
                 </ul>
               ) : null}
             </div>
           )
         })}
       </nav>
-      <div className="border-t border-[#EEF1F7] px-2 py-2">
+      <div className="border-t border-[#EEF0F4] px-2.5 py-2.5 space-y-0.5">
         {admin ? (
           <>
-            <button onClick={() => setDialogo({ tipo: 'curso' })} className="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] text-[#1A2040] hover:bg-[#EEF1F7]">
-              <Plus size={17} /> Nuevo curso
+            <button onClick={() => setDialogo({ tipo: 'curso' })} className={navItem(false)}>
+              <Plus size={16} /> Nuevo curso
             </button>
             <button
               onClick={() => (cursos.length ? setDialogo({ tipo: 'nextcloud' }) : toast('Crea primero un curso (por ejemplo «A0-A1») para poner ahí los tableros'))}
-              className="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] text-[#1A2040] hover:bg-[#EEF1F7]"
+              className={navItem(false)}
             >
-              <CloudArrowDown size={17} /> Traer de Nextcloud
+              <CloudArrowDown size={16} /> Traer de Nextcloud
             </button>
           </>
         ) : null}
         {todosTableros.some((b) => b.archivado) ? (
-          <button onClick={() => setVerArchivados((v) => !v)} className="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] text-[#4A5272] hover:bg-[#EEF1F7]">
-            <Archive size={17} /> {verArchivados ? 'Esconder los archivados' : 'Ver los tableros archivados'}
+          <button onClick={() => setVerArchivados((v) => !v)} className={navItem(false)}>
+            <Archive size={16} /> {verArchivados ? 'Esconder los archivados' : 'Ver los archivados'}
           </button>
         ) : null}
       </div>
     </div>
   )
+
+  const esqueleto = (
+    <div className="px-4 sm:px-8 py-6">
+      <div className="h-6 w-56 rounded-md bg-[#EEF0F4] animate-pulse" />
+      <div className="mt-6 flex gap-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="w-[296px] shrink-0 space-y-2.5">
+            <div className="h-4 w-28 rounded bg-[#EEF0F4] animate-pulse" />
+            {[0, 1, 2].slice(0, 3 - (i % 2)).map((j) => (
+              <div key={j} className="h-[92px] rounded-[10px] border border-[#EEF0F4] bg-white animate-pulse" />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+
+  const segmento = (activo: boolean) => `h-7 px-2.5 rounded-md text-[12.5px] font-medium ${activo ? 'bg-white text-[#0B1020] shadow-[0_1px_2px_rgba(15,23,42,0.08)]' : 'text-[#4B5565] hover:text-[#0B1020]'}`
 
   let principal: React.ReactNode
   if (error && !todo) {
@@ -797,21 +945,21 @@ export default function TablerosPage() {
       </div>
     )
   } else if (!todo) {
-    principal = <div className="p-6 flex gap-3">{[0, 1, 2].map((i) => <div key={i} className="w-[290px] h-[420px] rounded-xl bg-[#EEF1F7] animate-pulse" />)}</div>
+    principal = esqueleto
   } else if (!cursos.length) {
     principal = (
-      <div className="max-w-[560px] mx-auto px-6 py-16 text-center">
-        <Kanban size={44} weight="duotone" className="mx-auto text-[#0b2da0]" />
-        <h2 className="mt-3 text-[22px] font-bold text-[#0B1033]" style={POPPINS}>
+      <div className="max-w-[520px] mx-auto px-6 py-20 text-center">
+        <Kanban size={40} className="mx-auto text-[#0b2da0]" />
+        <h2 className="mt-4 text-[21px] font-semibold text-[#0B1020]" style={POPPINS}>
           Los tableros de la formación
         </h2>
-        <p className="mt-2 text-[14.5px] leading-relaxed text-[#4A5272]">
+        <p className="mt-2 text-[14.5px] leading-relaxed text-[#4B5565]">
           {admin
             ? 'Como el Deck de Nextcloud, pero dentro de la escuela y separado por curso. Crea el primero (por ejemplo «A0-A1») y luego trae tus tableros de Nextcloud o empieza uno nuevo para el «A1-A2».'
             : 'Aún no hay tableros. Los crea el administrador de la escuela.'}
         </p>
         {admin ? (
-          <button onClick={() => setDialogo({ tipo: 'curso' })} className={`mt-5 ${PRIMARIO}`}>
+          <button onClick={() => setDialogo({ tipo: 'curso' })} className={`mt-6 ${PRIMARIO}`}>
             Crear el primer curso
           </button>
         ) : null}
@@ -821,15 +969,18 @@ export default function TablerosPage() {
     principal = lista ? (
       <ListaTarjetas
         titulo={
-          <div className="flex flex-wrap items-center gap-3">
-            <h2 className="flex-1 text-[22px] font-bold text-[#0B1033]" style={POPPINS}>
-              Próximas tarjetas
-            </h2>
-            <div className="inline-flex rounded-lg border border-[#E2E7F0] p-0.5 text-[13px] font-semibold">
-              <button onClick={() => setSoloMias(false)} className={`h-8 px-3 rounded-md ${!soloMias ? 'bg-[#0b2da0] text-white' : 'text-[#4A5272]'}`}>
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="flex-1 min-w-0">
+              <h2 className="text-[22px] font-semibold text-[#0B1020]" style={POPPINS}>
+                Próximas tarjetas
+              </h2>
+              <p className="mt-0.5 text-[13.5px] text-[#8A93A3]">Lo que tiene fecha y aún no está hecho, de todos los tableros.</p>
+            </div>
+            <div className="inline-flex rounded-lg bg-[#F1F2F6] p-0.5">
+              <button onClick={() => setSoloMias(false)} className={segmento(!soloMias)}>
                 Todas
               </button>
-              <button onClick={() => setSoloMias(true)} className={`h-8 px-3 rounded-md ${soloMias ? 'bg-[#0b2da0] text-white' : 'text-[#4A5272]'}`}>
+              <button onClick={() => setSoloMias(true)} className={segmento(soloMias)}>
                 Las mías
               </button>
             </div>
@@ -842,15 +993,20 @@ export default function TablerosPage() {
         onAbrir={abrirDesdeLista}
       />
     ) : (
-      <p className="p-8 text-[14px] text-[#6B7393]">Cargando…</p>
+      <p className="p-8 text-[14px] text-[#8A93A3]">Cargando…</p>
     )
   } else if (vista.tipo === 'buscar') {
     principal = lista ? (
       <ListaTarjetas
         titulo={
-          <h2 className="text-[22px] font-bold text-[#0B1033]" style={POPPINS}>
-            «{vista.q}» · {lista.length} resultado{lista.length === 1 ? '' : 's'}
-          </h2>
+          <div>
+            <h2 className="text-[22px] font-semibold text-[#0B1020]" style={POPPINS}>
+              «{vista.q}»
+            </h2>
+            <p className="mt-0.5 text-[13.5px] text-[#8A93A3]">
+              {lista.length} resultado{lista.length === 1 ? '' : 's'} en el título o la descripción
+            </p>
+          </div>
         }
         vacio="Ninguna tarjeta lleva eso en el título ni en la descripción."
         tarjetas={lista}
@@ -859,172 +1015,222 @@ export default function TablerosPage() {
         onAbrir={abrirDesdeLista}
       />
     ) : (
-      <p className="p-8 text-[14px] text-[#6B7393]">Buscando…</p>
+      <p className="p-8 text-[14px] text-[#8A93A3]">Buscando…</p>
     )
   } else if (vista.tipo === 'tablero' && tableroActual) {
     const personas = todo.miembros
+    const total = tablero.tarjetas.length
+    const hechas = tablero.tarjetas.filter((t) => t.hecha_at).length
+    const vencidas = tablero.tarjetas.filter((t) => estadoFecha(t.vence, t.hecha_at, hoy) === 'vencida').length
+    const enElTablero = personas.filter((m) => tablero.tarjetas.some((t) => t.asignados.some((a) => a.id === m.id)))
+    const nFiltros = filtro.etiquetas.length + filtro.personas.length + (filtro.sinHacer ? 1 : 0)
     principal = (
       <div className="h-full flex flex-col min-w-0">
         {/* Cabecera del tablero */}
-        <div className="shrink-0 flex flex-wrap items-center gap-2 px-4 sm:px-6 pt-4 pb-3 border-b border-[#EEF1F7] bg-white">
-          <div className="flex-1 min-w-[200px] flex items-center gap-2.5">
-            <span className="w-3 h-3 rounded-full shrink-0" style={{ background: tableroActual.color }} />
-            <div className="min-w-0">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#8A93B3]">{cursoActual?.nombre}</p>
-              <h2 className="truncate text-[20px] font-bold text-[#0B1033] leading-tight" style={POPPINS}>
-                {tableroActual.titulo}
-                {tableroActual.archivado ? <span className="ml-2 align-middle text-[12px] font-semibold text-[#8A6A2A]">archivado</span> : null}
+        <div className="shrink-0 px-4 sm:px-8 pt-5 pb-4 bg-white border-b border-[#EEF0F4]">
+          <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
+            <div className="flex-1 min-w-[220px]">
+              <p className="flex items-center gap-1.5 text-[12.5px] text-[#8A93A3]">
+                <span className="w-2 h-2 rounded-[3px]" style={{ background: cursoActual?.color }} />
+                {cursoActual?.nombre}
+              </p>
+              <h2 className="mt-1 flex items-center gap-2.5 text-[22px] font-semibold leading-tight text-[#0B1020]" style={POPPINS}>
+                <span className="truncate">{tableroActual.titulo}</span>
+                {tableroActual.archivado ? <span className="shrink-0 text-[12px] font-medium text-[#8A6A2A]">Archivado</span> : null}
               </h2>
-            </div>
-          </div>
-          <div className="relative">
-            <MagnifyingGlass size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#8A93B3]" />
-            <input
-              value={filtro.texto}
-              onChange={(e) => setFiltro({ ...filtro, texto: e.target.value })}
-              placeholder="Filtrar"
-              className="w-[150px] sm:w-[180px] h-9 rounded-lg border border-[#E2E7F0] pl-8 pr-2 text-[13.5px] outline-none focus:border-[#0b2da0]"
-            />
-          </div>
-          <button
-            onClick={() => setFiltro({ ...filtro, soloMias: !filtro.soloMias })}
-            className={`h-9 px-3 rounded-lg text-[13.5px] font-medium border ${filtro.soloMias ? 'bg-[#0b2da0] border-[#0b2da0] text-white' : 'border-[#E2E7F0] text-[#3B4262] hover:bg-[#F6F8FC]'}`}
-          >
-            Las mías
-          </button>
-          <div className="relative">
-            <button
-              onClick={() => setMenuFiltro((v) => !v)}
-              className={`h-9 px-3 rounded-lg text-[13.5px] font-medium border inline-flex items-center gap-1.5 ${
-                filtro.etiquetas.length || filtro.personas.length || filtro.sinHacer ? 'border-[#0b2da0] text-[#0b2da0] bg-[#F3F6FE]' : 'border-[#E2E7F0] text-[#3B4262] hover:bg-[#F6F8FC]'
-              }`}
-            >
-              <FunnelSimple size={16} /> Filtros
-              {filtro.etiquetas.length + filtro.personas.length + (filtro.sinHacer ? 1 : 0) ? ` · ${filtro.etiquetas.length + filtro.personas.length + (filtro.sinHacer ? 1 : 0)}` : ''}
-            </button>
-            <MenuFlotante abierto={menuFiltro} onCerrar={() => setMenuFiltro(false)} derecha>
-              <div className="w-[260px] max-h-[400px] overflow-y-auto p-1">
-                <label className="flex items-center gap-2 px-1.5 py-1.5 text-[13.5px]">
-                  <input type="checkbox" checked={filtro.sinHacer} onChange={(e) => setFiltro({ ...filtro, sinHacer: e.target.checked })} />
-                  Esconder las hechas
-                </label>
-                {etiquetasCurso.length ? <p className="mt-2 px-1.5 text-[11.5px] font-semibold uppercase tracking-[0.07em] text-[#8A93B3]">Etiquetas</p> : null}
-                {etiquetasCurso.map((e) => (
-                  <label key={e.id} className="flex items-center gap-2 px-1.5 py-1">
-                    <input
-                      type="checkbox"
-                      checked={filtro.etiquetas.includes(e.id)}
-                      onChange={(ev) => setFiltro({ ...filtro, etiquetas: ev.target.checked ? [...filtro.etiquetas, e.id] : filtro.etiquetas.filter((x) => x !== e.id) })}
-                    />
-                    <ChipEtiqueta e={e} pequena />
-                  </label>
-                ))}
-                {personas.length ? <p className="mt-2 px-1.5 text-[11.5px] font-semibold uppercase tracking-[0.07em] text-[#8A93B3]">Personas</p> : null}
-                {personas.map((m) => (
-                  <label key={m.id} className="flex items-center gap-2 px-1.5 py-1 text-[13.5px]">
-                    <input
-                      type="checkbox"
-                      checked={filtro.personas.includes(m.id)}
-                      onChange={(ev) => setFiltro({ ...filtro, personas: ev.target.checked ? [...filtro.personas, m.id] : filtro.personas.filter((x) => x !== m.id) })}
-                    />
-                    <AvatarPersona nombre={m.nombre} size={22} />
-                    <span className="truncate">{m.nombre}</span>
-                  </label>
-                ))}
-                {filtrando ? (
-                  <button onClick={() => setFiltro(FILTRO_VACIO)} className="mt-2 w-full h-8 rounded-lg text-[13px] font-semibold text-[#0b2da0] hover:bg-[#F3F6FE]">
-                    Quitar todos los filtros
-                  </button>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-[#4B5565]">
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-24 h-1.5 rounded-full bg-[#EEF0F4] overflow-hidden">
+                    <span className="block h-full rounded-full bg-[#16A34A]" style={{ width: `${total ? (hechas / total) * 100 : 0}%` }} />
+                  </span>
+                  <span className="tabular-nums">
+                    {hechas} de {total} hechas
+                  </span>
+                </span>
+                {vencidas ? (
+                  <span className="inline-flex items-center gap-1.5 font-medium text-[#B42318]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626]" />
+                    {vencidas} vencida{vencidas === 1 ? '' : 's'}
+                  </span>
                 ) : null}
               </div>
-            </MenuFlotante>
+            </div>
+            <div className="flex items-center gap-2">
+              {enElTablero.length ? (
+                <span className="hidden sm:flex -space-x-1.5 mr-1">
+                  {enElTablero.slice(0, 6).map((m) => {
+                    const on = filtro.personas.includes(m.id)
+                    return (
+                      <button
+                        key={m.id}
+                        onClick={() => setFiltro({ ...filtro, personas: on ? filtro.personas.filter((x) => x !== m.id) : [...filtro.personas, m.id] })}
+                        title={on ? `Quitar el filtro de ${m.nombre}` : `Ver solo las de ${m.nombre}`}
+                        className={`rounded-full ring-2 transition-transform hover:-translate-y-0.5 ${on ? 'ring-[#0b2da0] z-10' : 'ring-white'}`}
+                      >
+                        <AvatarPersona nombre={m.nombre} size={28} />
+                      </button>
+                    )
+                  })}
+                </span>
+              ) : null}
+              {tablero.n_archivadas ? (
+                <button onClick={verLasArchivadas} className="h-8 px-2.5 rounded-lg text-[13px] font-medium text-[#4B5565] hover:text-[#0B1020] inline-flex items-center gap-1.5">
+                  <Archive size={15} /> Archivadas <span className="text-[#8A93A3] tabular-nums">{tablero.n_archivadas}</span>
+                </button>
+              ) : null}
+              {admin ? (
+                <div className="relative">
+                  <button onClick={() => setMenuTablero((v) => !v)} aria-label="Opciones del tablero" className="w-8 h-8 rounded-lg border border-[#E6E8EE] flex items-center justify-center text-[#4B5565] hover:text-[#0B1020] hover:border-[#C9CFDB]">
+                    <DotsThree size={18} weight="bold" />
+                  </button>
+                  <MenuFlotante abierto={menuTablero} onCerrar={() => setMenuTablero(false)} derecha>
+                    <OpcionMenu
+                      icono={<PencilSimple size={16} />}
+                      onClick={() => {
+                        setMenuTablero(false)
+                        setDialogo({ tipo: 'editar-tablero', tablero: tableroActual })
+                      }}
+                    >
+                      Nombre, color y curso
+                    </OpcionMenu>
+                    <OpcionMenu
+                      icono={<Copy size={16} />}
+                      onClick={() => {
+                        setMenuTablero(false)
+                        setDialogo({ tipo: 'duplicar', tablero: tableroActual })
+                      }}
+                    >
+                      Duplicar el tablero
+                    </OpcionMenu>
+                    <OpcionMenu
+                      icono={<Archive size={16} />}
+                      onClick={() => {
+                        setMenuTablero(false)
+                        archivarTablero(tableroActual)
+                      }}
+                    >
+                      {tableroActual.archivado ? 'Sacar del archivo' : 'Archivar el tablero'}
+                    </OpcionMenu>
+                    <div className="my-1 h-px bg-[#EEF0F4]" />
+                    <OpcionMenu
+                      icono={<Trash size={16} />}
+                      peligro
+                      onClick={() => {
+                        setMenuTablero(false)
+                        quitarTablero(tableroActual)
+                      }}
+                    >
+                      Borrar el tablero
+                    </OpcionMenu>
+                  </MenuFlotante>
+                </div>
+              ) : null}
+            </div>
           </div>
-          {tablero.n_archivadas ? (
-            <button onClick={verLasArchivadas} className="h-9 px-3 rounded-lg text-[13.5px] font-medium border border-[#E2E7F0] text-[#3B4262] hover:bg-[#F6F8FC] inline-flex items-center gap-1.5">
-              <Archive size={16} /> Archivadas · {tablero.n_archivadas}
-            </button>
-          ) : null}
-          {admin ? (
+
+          {/* Barra de filtros */}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <div className="relative">
-              <button onClick={() => setMenuTablero((v) => !v)} aria-label="Opciones del tablero" className="w-9 h-9 rounded-lg border border-[#E2E7F0] flex items-center justify-center text-[#3B4262] hover:bg-[#F6F8FC]">
-                <DotsThree size={20} weight="bold" />
+              <MagnifyingGlass size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#A0A7B5]" />
+              <input
+                value={filtro.texto}
+                onChange={(e) => setFiltro({ ...filtro, texto: e.target.value })}
+                placeholder="Filtrar este tablero"
+                className="w-[170px] sm:w-[210px] h-8 rounded-lg bg-[#F4F5F8] pl-8 pr-2 text-[13px] text-[#0B1020] placeholder:text-[#A0A7B5] outline-none border border-transparent focus:bg-white focus:border-[#0b2da0]/50 focus:ring-[3px] focus:ring-[#0b2da0]/8"
+              />
+            </div>
+            <div className="inline-flex rounded-lg bg-[#F1F2F6] p-0.5">
+              <button onClick={() => setFiltro({ ...filtro, soloMias: false })} className={segmento(!filtro.soloMias)}>
+                Todas
               </button>
-              <MenuFlotante abierto={menuTablero} onCerrar={() => setMenuTablero(false)} derecha>
-                <OpcionMenu
-                  icono={<PencilSimple size={16} />}
-                  onClick={() => {
-                    setMenuTablero(false)
-                    setDialogo({ tipo: 'editar-tablero', tablero: tableroActual })
-                  }}
-                >
-                  Nombre, color y curso
-                </OpcionMenu>
-                <OpcionMenu
-                  icono={<Copy size={16} />}
-                  onClick={() => {
-                    setMenuTablero(false)
-                    setDialogo({ tipo: 'duplicar', tablero: tableroActual })
-                  }}
-                >
-                  Duplicar el tablero
-                </OpcionMenu>
-                <OpcionMenu
-                  icono={<Archive size={16} />}
-                  onClick={() => {
-                    setMenuTablero(false)
-                    archivarTablero(tableroActual)
-                  }}
-                >
-                  {tableroActual.archivado ? 'Sacar del archivo' : 'Archivar el tablero'}
-                </OpcionMenu>
-                <OpcionMenu
-                  icono={<Trash size={16} />}
-                  peligro
-                  onClick={() => {
-                    setMenuTablero(false)
-                    quitarTablero(tableroActual)
-                  }}
-                >
-                  Borrar el tablero
-                </OpcionMenu>
+              <button onClick={() => setFiltro({ ...filtro, soloMias: true })} className={segmento(filtro.soloMias)}>
+                Las mías
+              </button>
+            </div>
+            <div className="relative">
+              <button
+                onClick={() => setMenuFiltro((v) => !v)}
+                className={`h-8 px-2.5 rounded-lg text-[13px] font-medium inline-flex items-center gap-1.5 border ${
+                  nFiltros ? 'border-[#0b2da0]/40 text-[#0b2da0] bg-[#F5F7FE]' : 'border-[#E6E8EE] text-[#4B5565] hover:text-[#0B1020] hover:border-[#C9CFDB]'
+                }`}
+              >
+                <FunnelSimple size={15} /> Filtrar
+                {nFiltros ? <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#0b2da0] text-white text-[11px] font-semibold flex items-center justify-center">{nFiltros}</span> : null}
+              </button>
+              <MenuFlotante abierto={menuFiltro} onCerrar={() => setMenuFiltro(false)}>
+                <div className="w-[270px] max-h-[420px] overflow-y-auto p-1.5">
+                  <label className="flex items-center gap-2.5 px-1 py-1.5 text-[13.5px] text-[#0B1020] cursor-pointer">
+                    <input type="checkbox" className="accent-[#0b2da0]" checked={filtro.sinHacer} onChange={(e) => setFiltro({ ...filtro, sinHacer: e.target.checked })} />
+                    Esconder las hechas
+                  </label>
+                  {etiquetasCurso.length ? <p className="mt-3 mb-1 px-1 text-[12px] font-semibold text-[#8A93A3]">Etiquetas</p> : null}
+                  {etiquetasCurso.map((e) => (
+                    <label key={e.id} className="flex items-center gap-2.5 px-1 py-1 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="accent-[#0b2da0]"
+                        checked={filtro.etiquetas.includes(e.id)}
+                        onChange={(ev) => setFiltro({ ...filtro, etiquetas: ev.target.checked ? [...filtro.etiquetas, e.id] : filtro.etiquetas.filter((x) => x !== e.id) })}
+                      />
+                      <ChipEtiqueta e={e} pequena />
+                    </label>
+                  ))}
+                  {personas.length ? <p className="mt-3 mb-1 px-1 text-[12px] font-semibold text-[#8A93A3]">Personas</p> : null}
+                  {personas.map((m) => (
+                    <label key={m.id} className="flex items-center gap-2.5 px-1 py-1 text-[13.5px] text-[#0B1020] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="accent-[#0b2da0]"
+                        checked={filtro.personas.includes(m.id)}
+                        onChange={(ev) => setFiltro({ ...filtro, personas: ev.target.checked ? [...filtro.personas, m.id] : filtro.personas.filter((x) => x !== m.id) })}
+                      />
+                      <AvatarPersona nombre={m.nombre} size={22} />
+                      <span className="truncate">{m.nombre}</span>
+                    </label>
+                  ))}
+                </div>
               </MenuFlotante>
             </div>
-          ) : null}
-        </div>
-        {filtrando ? (
-          <div className="shrink-0 px-4 sm:px-6 py-2 bg-[#F3F6FE] text-[12.5px] text-[#0b2da0] flex items-center gap-2">
-            Con filtros puestos ves {visibles.length} de {tablero.tarjetas.length} tarjetas y no se pueden arrastrar.
-            <button onClick={() => setFiltro(FILTRO_VACIO)} className="font-semibold underline">
-              Quitar los filtros
-            </button>
+            {filtrando ? (
+              <>
+                <span className="text-[12.5px] text-[#8A93A3]">
+                  {visibles.length} de {tablero.tarjetas.length} · sin arrastrar mientras filtras
+                </span>
+                <button onClick={() => setFiltro(FILTRO_VACIO)} className="text-[12.5px] font-semibold text-[#0b2da0] hover:text-[#0a2690]">
+                  Quitar filtros
+                </button>
+              </>
+            ) : null}
           </div>
-        ) : null}
+        </div>
 
         {/* Columnas */}
         <DragDropContext onDragEnd={alSoltar}>
           <Droppable droppableId="tablero" direction="horizontal" type="COLUMNA">
             {(prov) => (
-              <div ref={prov.innerRef} {...prov.droppableProps} className="flex-1 min-h-0 flex items-start gap-3 overflow-x-auto px-4 sm:px-6 py-4 snap-x scroll-pl-4 md:snap-none">
+              <div ref={prov.innerRef} {...prov.droppableProps} className="flex-1 min-h-0 flex items-start gap-4 overflow-x-auto px-4 sm:px-8 pt-5 pb-6 snap-x scroll-pl-4 md:snap-none">
                 {columnas.map((c, i) => {
                   const suyas = enColumnas[c.id] || []
                   return (
                     <Draggable key={c.id} draggableId={`c-${c.id}`} index={i} isDragDisabled={filtrando}>
                       {(pc) => (
-                        <div ref={pc.innerRef} {...pc.draggableProps} className="snap-start shrink-0 w-[84vw] sm:w-[300px] max-h-full flex flex-col rounded-2xl bg-[#F1F4F9]">
+                        <div ref={pc.innerRef} {...pc.draggableProps} className="snap-start shrink-0 w-[84vw] sm:w-[296px] max-h-full flex flex-col">
                           <CabeceraColumna
                             titulo={c.titulo}
                             cuenta={suyas.length}
+                            color={colorColumna(i)}
                             admin={admin}
                             arrastre={pc.dragHandleProps}
                             onRenombrar={(t) => renombrarColumna(c.id, t)}
                             onBorrar={() => quitarColumna(c.id, c.titulo)}
+                            onNueva={() => setNuevaEn(c.id)}
                           />
                           <Droppable droppableId={`c-${c.id}`} type="TARJETA">
                             {(pd, sd) => (
                               <div
                                 ref={pd.innerRef}
                                 {...pd.droppableProps}
-                                className={`flex-1 min-h-[24px] overflow-y-auto px-2 pb-1 space-y-2 rounded-xl transition-colors ${sd.isDraggingOver ? 'bg-[#E6EBF5]' : ''}`}
+                                className={`flex-1 min-h-[56px] overflow-y-auto rounded-xl p-1 -m-1 space-y-2 transition-colors ${sd.isDraggingOver ? 'bg-[#EDF1FA]' : ''}`}
                               >
                                 {suyas.map((t, j) => (
                                   <Draggable key={t.id} draggableId={`t-${t.id}`} index={j} isDragDisabled={filtrando}>
@@ -1037,8 +1243,10 @@ export default function TablerosPage() {
                                         tabIndex={0}
                                         onClick={() => setFicha({ tablero: tableroActual.id, id: t.id })}
                                         onKeyDown={(e) => e.key === 'Enter' && setFicha({ tablero: tableroActual.id, id: t.id })}
-                                        className={`rounded-xl bg-white border px-3 py-2.5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0b2da0]/30 ${
-                                          st.isDragging ? 'border-[#9DB0DD] shadow-lg rotate-[1.5deg]' : 'border-[#E2E7F0] hover:border-[#B9C3DA]'
+                                        className={`rounded-[10px] bg-white border px-3.5 py-3 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0b2da0]/30 transition-[border-color,box-shadow] ${
+                                          st.isDragging
+                                            ? 'border-[#B7C3E3] shadow-[0_16px_32px_-12px_rgba(15,23,42,0.28)] rotate-[1.5deg]'
+                                            : 'border-[#E6E8EE] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-[#C9CFDB] hover:shadow-[0_4px_12px_-4px_rgba(15,23,42,0.10)]'
                                         }`}
                                       >
                                         <TarjetaPequena t={t} etiquetas={etiquetasPorId} hoy={hoy} />
@@ -1047,11 +1255,21 @@ export default function TablerosPage() {
                                   </Draggable>
                                 ))}
                                 {pd.placeholder}
+                                {!suyas.length && !sd.isDraggingOver && nuevaEn !== c.id ? (
+                                  <div className="h-[56px] rounded-[10px] border border-dashed border-[#E1E4EB] flex items-center justify-center text-[12.5px] text-[#A0A7B5]">Sin tarjetas</div>
+                                ) : null}
                               </div>
                             )}
                           </Droppable>
-                          <div className="px-2 pt-1 pb-2">
-                            <AnadirEnLinea texto="Añadir tarjeta" placeholder="Título de la tarjeta (Intro para añadir)" onCrear={(v) => nuevaTarjeta(c.id, v)} ancho />
+                          <div className="pt-2">
+                            <AnadirEnLinea
+                              key={nuevaEn === c.id ? `abierta-${c.id}` : `c-${c.id}`}
+                              abiertaAlInicio={nuevaEn === c.id}
+                              onCerrar={() => setNuevaEn(null)}
+                              texto="Añadir tarjeta"
+                              placeholder="Título de la tarjeta"
+                              onCrear={(v) => nuevaTarjeta(c.id, v)}
+                            />
                           </div>
                         </div>
                       )}
@@ -1059,8 +1277,8 @@ export default function TablerosPage() {
                   )
                 })}
                 {prov.placeholder}
-                <div className="snap-start shrink-0 w-[84vw] sm:w-[280px]">
-                  <AnadirEnLinea texto="Añadir columna" placeholder="Nombre de la columna" onCrear={nuevaColumna} ancho />
+                <div className="snap-start shrink-0 w-[84vw] sm:w-[296px] pt-[34px]">
+                  <AnadirEnLinea texto="Añadir columna" placeholder="Nombre de la columna" onCrear={nuevaColumna} columna />
                 </div>
               </div>
             )}
@@ -1069,18 +1287,19 @@ export default function TablerosPage() {
       </div>
     )
   } else if (vista.tipo === 'tablero' || cargandoTablero) {
-    principal = <div className="p-6 flex gap-3">{[0, 1, 2].map((i) => <div key={i} className="w-[290px] h-[420px] rounded-xl bg-[#EEF1F7] animate-pulse" />)}</div>
+    principal = esqueleto
   } else {
     principal = (
-      <div className="max-w-[520px] mx-auto px-6 py-16 text-center">
-        <p className="text-[14.5px] text-[#4A5272]">Elige un tablero a la izquierda{admin ? ' o crea uno nuevo con el «+» de cada curso' : ''}.</p>
+      <div className="max-w-[520px] mx-auto px-6 py-20 text-center">
+        <Kanban size={36} className="mx-auto text-[#C3C8D3]" />
+        <p className="mt-3 text-[14.5px] text-[#4B5565]">Elige un tablero a la izquierda{admin ? ' o crea uno nuevo con el «+».' : '.'}</p>
       </div>
     )
   }
 
   return (
     <div className="h-[calc(100dvh-3.5rem)] flex bg-white">
-      <aside className="hidden md:block w-[270px] shrink-0 border-r border-[#EEF1F7]">{panelIzquierdo}</aside>
+      <aside className="hidden md:block w-[264px] shrink-0 border-r border-[#EEF0F4]">{panelIzquierdo}</aside>
       {panel ? (
         <div className="md:hidden fixed inset-x-0 bottom-0 top-14 z-[60] flex">
           <div className="w-[86vw] max-w-[320px] h-full shadow-xl">{panelIzquierdo}</div>
@@ -1088,15 +1307,15 @@ export default function TablerosPage() {
         </div>
       ) : null}
       <main className="flex-1 min-w-0 flex flex-col">
-        <div className="md:hidden shrink-0 flex items-center gap-2 px-3 py-2 border-b border-[#EEF1F7]">
-          <button onClick={() => setPanel(true)} className="h-9 px-3 rounded-lg border border-[#E2E7F0] inline-flex items-center gap-2 text-[13.5px] font-medium text-[#1A2040]">
+        <div className="md:hidden shrink-0 flex items-center gap-2 px-3 py-2 border-b border-[#EEF0F4]">
+          <button onClick={() => setPanel(true)} className="h-9 px-3 rounded-lg border border-[#E6E8EE] inline-flex items-center gap-2 text-[13.5px] font-medium text-[#0B1020]">
             <List size={17} /> Tableros
           </button>
-          <span className="min-w-0 truncate text-[13px] text-[#6B7393]">
+          <span className="min-w-0 truncate text-[13px] text-[#8A93A3]">
             {vista.tipo === 'proximas' ? 'Próximas tarjetas' : vista.tipo === 'buscar' ? 'Búsqueda' : cursoActual ? `${cursoActual.nombre} · ${tableroActual?.titulo || ''}` : ''}
           </span>
         </div>
-        <div className={`flex-1 min-h-0 ${vista.tipo === 'tablero' ? 'overflow-hidden bg-[#FAFBFD]' : 'overflow-y-auto bg-[#FAFBFD]'}`}>{principal}</div>
+        <div className={`flex-1 min-h-0 bg-[#F7F8FA] ${vista.tipo === 'tablero' ? 'overflow-hidden' : 'overflow-y-auto'}`}>{principal}</div>
       </main>
 
       {ficha && tablero && tablero.tablero.id === ficha.tablero && todo ? (
@@ -1206,24 +1425,20 @@ export default function TablerosPage() {
           ) : !archivadas.length ? (
             <p className="text-[14px] text-[#6B7393]">No hay tarjetas archivadas.</p>
           ) : (
-            <ul className="space-y-2">
+            <div className="rounded-xl border border-[#E6E8EE] divide-y divide-[#EEF0F4] overflow-hidden">
               {archivadas.map((t) => (
-                <li key={t.id}>
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => tableroActual && setFicha({ tablero: tableroActual.id, id: t.id })}
-                    onKeyDown={(e) => e.key === 'Enter' && tableroActual && setFicha({ tablero: tableroActual.id, id: t.id })}
-                    className="rounded-xl border border-[#E2E7F0] px-3.5 py-2.5 cursor-pointer hover:border-[#B9C3DA]"
-                  >
-                    <p className="text-[12px] text-[#8A93B3]">{columnas.find((c) => c.id === t.columna_id)?.titulo}</p>
-                    <TarjetaPequena t={t} etiquetas={etiquetasPorId} hoy={hoy} />
-                  </div>
-                </li>
+                <FilaTarjeta
+                  key={t.id}
+                  t={t}
+                  etiquetas={etiquetasPorId}
+                  hoy={hoy}
+                  onAbrir={() => tableroActual && setFicha({ tablero: tableroActual.id, id: t.id })}
+                  donde={<span className="truncate">{columnas.find((c) => c.id === t.columna_id)?.titulo}</span>}
+                />
               ))}
-            </ul>
+            </div>
           )}
-          <p className="mt-3 text-[12.5px] text-[#6B7393]">Ábrela y, en sus opciones (⋯), «Sacar del archivo» para devolverla al tablero.</p>
+          <p className="mt-3 text-[12.5px] text-[#8A93A3]">Ábrela y, en sus opciones (⋯), «Sacar del archivo» para devolverla al tablero.</p>
         </Ventana>
       ) : null}
     </div>
