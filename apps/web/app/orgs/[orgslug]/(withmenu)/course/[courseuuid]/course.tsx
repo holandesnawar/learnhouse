@@ -10,7 +10,7 @@ import {
   getCourseBannerMediaDirectory,
   getCourseThumbnailMediaDirectory,
 } from '@services/media/media'
-import { ArrowRight, Backpack, Check, File, StickyNote, Video, Square, Image as ImageIcon, Layers, Lock } from 'lucide-react'
+import { ArrowRight, Backpack, Check, File, StickyNote, Video, Square, Image as ImageIcon, Lock } from 'lucide-react'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useMediaQuery } from 'usehooks-ts'
 import CoursesActions from '@components/Objects/Courses/CourseActions/CoursesActions'
@@ -662,12 +662,43 @@ const CourseClient = (props: any) => {
                             <h3 className={`text-lg font-bold leading-tight truncate min-w-0 sm:text-base md:text-lg ${chapter.is_locked ? 'text-gray-400' : 'text-gray-900'}`} style={{lineHeight: '1.2', fontFamily: 'var(--font-poppins), system-ui, sans-serif, "Apple Color Emoji", var(--font-emoji, "Segoe UI Emoji")'}}>{chapter.name}</h3>
 
                           </div>
-                          {!chapter.is_locked && (
-                            <div className="flex items-center space-x-1 text-sm text-neutral-400 font-normal">
-                              <Layers size={16} className="mr-1" />
-                              <span>{chapter.activities.length} {t('activities.activities')}</span>
-                            </div>
-                          )}
+                          {/* Debajo del nombre del módulo (07/12/2026, usuario: «tanto gris
+                              así no me convence»): cuántas clases tiene y, si ya ha
+                              empezado, cuántas lleva hechas con una barra fina en el azul
+                              de la escuela; terminado, en verde. */}
+                          {!chapter.is_locked && (() => {
+                            const total = chapter.activities.length
+                            const hechas = chapter.activities.filter((a: any) => isActivityDone(a)).length
+                            const pct = total ? Math.round((hechas / total) * 100) : 0
+                            if (total && hechas >= total) {
+                              return (
+                                <div className="mt-1 flex items-center gap-1.5 text-[13.5px] font-medium text-[#15803D]">
+                                  <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border-2 border-[#16A34A]">
+                                    <Check size={9} className="stroke-[3.4]" />
+                                  </span>
+                                  Terminado · {total} clases
+                                </div>
+                              )
+                            }
+                            return (
+                              <div className="mt-1.5 flex w-full max-w-[340px] items-center gap-3">
+                                {hechas > 0 ? (
+                                  <span className="h-1.5 flex-1 rounded-full bg-[#E3E9F6] overflow-hidden">
+                                    <span className="block h-full rounded-full bg-[#0b2da0]" style={{ width: `${Math.max(pct, 4)}%` }} />
+                                  </span>
+                                ) : null}
+                                <span className="shrink-0 text-[13.5px] text-[#4B5565]">
+                                  {hechas > 0 ? (
+                                    <>
+                                      <span className="font-semibold text-[#0B1020]">{hechas}</span> de {total} clases
+                                    </>
+                                  ) : (
+                                    <>{total} clases</>
+                                  )}
+                                </span>
+                              </div>
+                            )
+                          })()}
                           {/* Cerrado por el goteo: cuándo o qué falta para que se abra. */}
                           {chapter.is_locked && (chapter.unlock_reason || chapter.unlock_date) ? (
                             <p className="text-[13px] text-[#5A6480] leading-snug">
