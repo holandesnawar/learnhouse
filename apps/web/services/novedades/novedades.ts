@@ -22,6 +22,8 @@ export type Novedad = {
   para: 'pruebas' | 'todos'
   autor_id: number
   autor_nombre: string
+  /** Foto de quien escribe (o el logo de la escuela), ruta relativa. */
+  autor_avatar?: string
   creada_at: string
   cambiada_at: string
   leida: boolean

@@ -237,6 +237,32 @@ def _a_dict(n: Novedad, leida: bool = False, con_cuerpo: bool = False) -> dict:
     return d
 
 
+async def _caras(org_id: int, autores: Iterable[int], db: AsyncSession) -> dict[int, str]:
+    """
+    La foto de quien escribe cada novedad (07/12/2026, usuario: «¿por qué no
+    sale el logo de mi perfil?»). Su foto de la cuenta si la tiene; si no, el
+    logo de la escuela, como en los mensajes del equipo. Nunca falla: sin foto,
+    la pantalla pinta las iniciales.
+    """
+    caras: dict[int, str] = {}
+    try:
+        from src.db.users import User
+        from src.services.messages.direct import _avatar_path, _org_logo
+
+        ids = sorted({a for a in autores if a})
+        if ids:
+            for u in (await db.execute(select(User).where(User.id.in_(ids)))).scalars().all():  # type: ignore
+                caras[u.id] = _avatar_path(u)
+        if any(not caras.get(a) for a in ids):
+            logo = await _org_logo(org_id, db)
+            for a in ids:
+                if not caras.get(a):
+                    caras[a] = logo
+    except Exception:  # noqa: BLE001
+        logger.exception("Novedades: no se pudo leer la foto de quien escribe")
+    return caras
+
+
 async def _leidas(user_id: int, ids: list[int], db: AsyncSession) -> set[int]:
     if not ids:
         return set()
@@ -256,10 +282,11 @@ async def listar(user_id: int, org_id: int, db: AsyncSession, limite: int = 50) 
     vis.sort(key=lambda n: (0 if not n.publicada_at else 1, -_orden(n.publicada_at or n.creada_at)))
     vis = vis[:limite]
     leidas = await _leidas(user_id, [n.id for n in vis if n.id], db)
+    caras = await _caras(org_id, [n.autor_id for n in vis], db)
     return {
         "ve": nuevo,
         "admin": admin,
-        "novedades": [_a_dict(n, n.id in leidas) for n in vis],
+        "novedades": [{**_a_dict(n, n.id in leidas), "autor_avatar": caras.get(n.autor_id, "")} for n in vis],
         "sin_leer": sum(1 for n in vis if n.publicada_at and n.id not in leidas),
     }
 
@@ -293,7 +320,13 @@ async def obtener(user_id: int, org_id: int, novedad_id: int, db: AsyncSession) 
             select(Guardado.id).where(Guardado.user_id == user_id, Guardado.tipo == "novedad", Guardado.ref == str(novedad_id))
         )
     ).first() is not None
-    return {**_a_dict(n, True, con_cuerpo=True), "guardada": guardada, "admin": admin}
+    caras = await _caras(org_id, [n.autor_id], db)
+    return {
+        **_a_dict(n, True, con_cuerpo=True),
+        "autor_avatar": caras.get(n.autor_id, ""),
+        "guardada": guardada,
+        "admin": admin,
+    }
 
 
 def _limpiar(datos: dict) -> dict:
