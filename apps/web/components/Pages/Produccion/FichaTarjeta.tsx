@@ -402,7 +402,8 @@ export default function FichaTarjeta({
 
   const puedeBorrar = !!t && (yo.admin || t.creado_por_id === yo.id)
   const BTN = 'inline-flex items-center gap-1.5 h-7 px-2 rounded-md text-[12.5px] font-medium text-[#8A93A3] hover:text-[#0B1020]'
-  const SELECT = 'w-full h-9 rounded-lg border border-[#E6E8EE] bg-white px-2.5 text-[13.5px] text-[#0B1020] outline-none focus:border-[#0b2da0]/50 focus:ring-[3px] focus:ring-[#0b2da0]/8'
+  const CAMPO_F = 'h-9 rounded-lg border border-[#E6E8EE] bg-white px-2.5 text-[13.5px] text-[#0B1020] outline-none focus:border-[#0b2da0]/50 focus:ring-[3px] focus:ring-[#0b2da0]/8'
+  const SELECT = `w-full ${CAMPO_F}`
   const miTablero = tableros.find((b) => b.id === t?.tablero_id)
   const miColumna = columnas.find((c) => c.id === t?.columna_id)
   const yoNombre = miembros.find((m) => m.id === yo.id)?.nombre || 'Yo'
@@ -554,8 +555,8 @@ export default function FichaTarjeta({
 
                     <Propiedad titulo="Para cuándo">
                       <div className="flex gap-1.5">
-                        <input type="date" value={fecha} onChange={(e) => ponerFecha(e.target.value, hora)} className={`${SELECT} flex-1 min-w-0`} />
-                        {fecha ? <input type="time" value={hora} onChange={(e) => ponerFecha(fecha, e.target.value)} className={`${SELECT} w-[92px]`} /> : null}
+                        <input type="date" value={fecha} onChange={(e) => ponerFecha(e.target.value, hora)} className={`${CAMPO_F} flex-1 min-w-0`} />
+                        {fecha ? <input type="time" value={hora} onChange={(e) => ponerFecha(fecha, e.target.value)} className={`${CAMPO_F} w-[96px] shrink-0`} /> : null}
                       </div>
                       {fecha ? (
                         <button onClick={() => ponerFecha('', '')} className="mt-1 text-[12px] text-[#8A93A3] hover:text-[#0B1020]">

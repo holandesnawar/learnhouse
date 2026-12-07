@@ -1136,7 +1136,7 @@ export default function TablerosPage() {
                 value={filtro.texto}
                 onChange={(e) => setFiltro({ ...filtro, texto: e.target.value })}
                 placeholder="Filtrar este tablero"
-                className="w-[170px] sm:w-[210px] h-8 rounded-lg bg-[#F4F5F8] pl-8 pr-2 text-[13px] text-[#0B1020] placeholder:text-[#A0A7B5] outline-none border border-transparent focus:bg-white focus:border-[#0b2da0]/50 focus:ring-[3px] focus:ring-[#0b2da0]/8"
+                className="w-[150px] sm:w-[210px] h-8 rounded-lg bg-[#F4F5F8] pl-8 pr-2 text-[13px] text-[#0B1020] placeholder:text-[#A0A7B5] outline-none border border-transparent focus:bg-white focus:border-[#0b2da0]/50 focus:ring-[3px] focus:ring-[#0b2da0]/8"
               />
             </div>
             <div className="inline-flex rounded-lg bg-[#F1F2F6] p-0.5">
