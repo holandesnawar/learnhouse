@@ -9,13 +9,12 @@ import toast from 'react-hot-toast'
 import {
   Archive,
   ArrowSquareOut,
-  CalendarBlank,
-  ChatCircle,
+  CaretRight,
+  Check,
   CheckCircle,
   Circle,
   DotsThree,
   DownloadSimple,
-  House,
   LinkSimple,
   Paperclip,
   Plus,
@@ -28,7 +27,7 @@ import {
 import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
 import { confirmar } from '@/lib/nawar/confirmar'
-import { COLORES, haceCuanto, letraSobre, tamano } from '@/lib/nawar/produccion'
+import { COLORES, haceCuanto, tamano } from '@/lib/nawar/produccion'
 import {
   abrirAdjunto,
   borrarAdjunto,
@@ -51,32 +50,65 @@ import {
 import EditorDescripcion from './EditorDescripcion'
 import { POPPINS } from '@components/Pages/Equipo/estilo'
 
-type Pestana = 'detalles' | 'adjuntos' | 'comentarios'
-
+/** Etiqueta en tinte suave: fondo del color muy claro y letra del color. */
 export function ChipEtiqueta({ e, onQuitar, pequena }: { e: Etiqueta; onQuitar?: () => void; pequena?: boolean }) {
+  const color = /^#[0-9a-f]{6}$/i.test(e.color || '') ? e.color : '#4B5563'
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full font-semibold ${pequena ? 'h-[22px] px-2 text-[11.5px]' : 'h-7 px-2.5 text-[12.5px]'}`}
-      style={{ background: e.color, color: letraSobre(e.color) }}
+      className={`inline-flex items-center gap-1.5 rounded-md font-medium whitespace-nowrap ${pequena ? 'h-5 px-1.5 text-[11px]' : 'h-6 px-2 text-[12.5px]'}`}
+      style={{ background: `${color}14`, color: oscurecer(color), boxShadow: `inset 0 0 0 1px ${color}26` }}
     >
+      <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: color }} />
       {e.nombre}
       {onQuitar ? (
-        <button onClick={onQuitar} aria-label={`Quitar ${e.nombre}`} className="opacity-80 hover:opacity-100">
-          <X size={12} weight="bold" />
+        <button onClick={onQuitar} aria-label={`Quitar ${e.nombre}`} className="-mr-0.5 opacity-60 hover:opacity-100">
+          <X size={11} weight="bold" />
         </button>
       ) : null}
     </span>
   )
 }
 
-function Fila({ icono, titulo, children }: { icono: React.ReactNode; titulo: string; children: React.ReactNode }) {
+/** El color un poco más oscuro, para que la letra se lea sobre su tinte. */
+function oscurecer(hex: string): string {
+  const n = parseInt(hex.slice(1), 16)
+  const f = (v: number) => Math.round(v * 0.72)
+  const r = f((n >> 16) & 255)
+  const g = f((n >> 8) & 255)
+  const b = f(n & 255)
+  return `rgb(${r}, ${g}, ${b})`
+}
+
+function Propiedad({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[28px_minmax(0,1fr)] sm:grid-cols-[28px_120px_minmax(0,1fr)] items-start gap-x-2 gap-y-1">
-      <span className="h-8 flex items-center text-[#6B7393]">{icono}</span>
-      <span className="hidden sm:flex h-8 items-center text-[13px] font-medium text-[#6B7393]">{titulo}</span>
-      <div className="min-w-0 flex flex-wrap items-center gap-1.5 min-h-8">{children}</div>
+    <div>
+      <p className="mb-1.5 text-[12px] font-medium text-[#8A93A3]">{titulo}</p>
+      {children}
     </div>
   )
+}
+
+function Seccion({ titulo, cuenta, children, accion }: { titulo: string; cuenta?: number; children: React.ReactNode; accion?: React.ReactNode }) {
+  return (
+    <section className="pt-7">
+      <div className="mb-2.5 flex items-center gap-2">
+        <h3 className="text-[14px] font-semibold text-[#0B1020]">{titulo}</h3>
+        {cuenta ? <span className="text-[12.5px] font-medium text-[#8A93A3] tabular-nums">{cuenta}</span> : null}
+        <span className="flex-1" />
+        {accion}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+/** «drive.google.com» de una dirección, para ponerlo al lado del nombre. */
+function dominio(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return ''
+  }
 }
 
 function Menu({ abierto, onCerrar, children, ancho = 260 }: { abierto: boolean; onCerrar: () => void; children: React.ReactNode; ancho?: number }) {
@@ -97,7 +129,7 @@ function Menu({ abierto, onCerrar, children, ancho = 260 }: { abierto: boolean; 
   }, [abierto, onCerrar])
   if (!abierto) return null
   return (
-    <div ref={ref} style={{ width: ancho }} className="absolute z-20 mt-1 rounded-xl border border-[#E2E7F0] bg-white shadow-lg p-1.5 max-h-[320px] overflow-y-auto">
+    <div ref={ref} style={{ width: ancho }} className="absolute z-20 mt-1.5 rounded-xl border border-[#E6E8EE] bg-white p-1.5 max-h-[320px] overflow-y-auto shadow-[0_12px_32px_-8px_rgba(15,23,42,0.18)]">
       {children}
     </div>
   )
@@ -134,7 +166,6 @@ export default function FichaTarjeta({
 }) {
   const [t, setT] = useState<TarjetaCompleta | null>(null)
   const [error, setError] = useState('')
-  const [pestana, setPestana] = useState<Pestana>('detalles')
   const [titulo, setTitulo] = useState('')
   const [guardando, setGuardando] = useState<'' | 'guardando' | 'guardado' | 'error'>('')
   const [menuEtiquetas, setMenuEtiquetas] = useState(false)
@@ -370,152 +401,233 @@ export default function FichaTarjeta({
   }
 
   const puedeBorrar = !!t && (yo.admin || t.creado_por_id === yo.id)
-  const BTN = 'inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-[#E2E7F0] text-[13px] font-medium text-[#3B4262] hover:bg-[#F6F8FC]'
+  const BTN = 'inline-flex items-center gap-1.5 h-7 px-2 rounded-md text-[12.5px] font-medium text-[#8A93A3] hover:text-[#0B1020]'
+  const CAMPO_F = 'h-9 rounded-lg border border-[#E6E8EE] bg-white px-2.5 text-[13.5px] text-[#0B1020] outline-none focus:border-[#0b2da0]/50 focus:ring-[3px] focus:ring-[#0b2da0]/8'
+  const SELECT = `w-full ${CAMPO_F}`
+  const miTablero = tableros.find((b) => b.id === t?.tablero_id)
+  const miColumna = columnas.find((c) => c.id === t?.columna_id)
+  const yoNombre = miembros.find((m) => m.id === yo.id)?.nombre || 'Yo'
 
   return (
     <EnElCuerpo>
       <div className="fixed inset-0 z-[1000] flex items-stretch sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true">
-        <button aria-label="Cerrar" onClick={cerrar} className="absolute inset-0 bg-[#0B1033]/40" />
-        <div className="relative w-full sm:max-w-[920px] h-full sm:h-[88vh] bg-white sm:rounded-2xl flex flex-col overflow-hidden">
+        <button aria-label="Cerrar" onClick={cerrar} className="absolute inset-0 bg-[#0B1020]/45" />
+        <div className="relative w-full sm:max-w-[1040px] h-full sm:h-[90vh] bg-white sm:rounded-2xl flex flex-col overflow-hidden shadow-[0_24px_64px_-16px_rgba(15,23,42,0.35)]">
           {!t ? (
-            <div className="p-8 text-[14px] text-[#6B7393]">{error || 'Abriendo la tarjeta…'}</div>
+            <div className="p-8 text-[14px] text-[#8A93A3]">{error || 'Abriendo la tarjeta…'}</div>
           ) : (
             <>
-              {/* Cabecera */}
-              <div className="px-5 sm:px-7 pt-5 pb-0">
-                <div className="flex items-start gap-3">
-                  <button
-                    onClick={() => guardar({ hecha: !t.hecha_at })}
-                    title={t.hecha_at ? 'Hecha · pulsa para deshacer' : 'Marcar como hecha'}
-                    className={`mt-1.5 shrink-0 ${t.hecha_at ? 'text-[#15803D]' : 'text-[#B5BDD3] hover:text-[#15803D]'}`}
-                  >
-                    {t.hecha_at ? <CheckCircle size={26} weight="fill" /> : <Circle size={26} />}
+              {/* Barra de arriba: dónde está y las opciones */}
+              <div className="shrink-0 h-14 flex items-center gap-2 px-4 sm:px-6 border-b border-[#EEF0F4]">
+                <div className="flex-1 min-w-0 flex items-center gap-2 text-[13px] text-[#8A93A3]">
+                  {miTablero ? <span className="w-2 h-2 rounded-full shrink-0" style={{ background: miTablero.color }} /> : null}
+                  <span className="truncate text-[#4B5565] font-medium">{miTablero?.titulo || 'Tablero'}</span>
+                  {miColumna ? (
+                    <>
+                      <CaretRight size={11} className="shrink-0 text-[#C3C8D3]" />
+                      <span className="truncate">{miColumna.titulo}</span>
+                    </>
+                  ) : null}
+                  {t.archivada ? <span className="shrink-0 ml-1 text-[12px] font-semibold text-[#8A6A2A]">Archivada</span> : null}
+                </div>
+                <span className={`hidden sm:inline text-[12px] ${guardando === 'error' ? 'text-[#B42318]' : 'text-[#A0A7B5]'}`}>
+                  {guardando === 'guardando' ? 'Guardando…' : guardando === 'guardado' ? 'Guardado' : guardando === 'error' ? 'No se ha guardado' : ''}
+                </span>
+                <div className="relative shrink-0">
+                  <button onClick={() => setMenuMas((v) => !v)} aria-label="Más" className="w-8 h-8 rounded-lg flex items-center justify-center text-[#4B5565] hover:text-[#0B1020]">
+                    <DotsThree size={20} weight="bold" />
                   </button>
-                  <textarea
-                    value={titulo}
-                    onChange={(e) => setTitulo(e.target.value)}
-                    onBlur={() => titulo.trim() && titulo.trim() !== t.titulo && guardar({ titulo: titulo.trim() })}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault()
-                        ;(e.target as HTMLTextAreaElement).blur()
-                      }
-                    }}
-                    rows={1}
-                    className={`flex-1 min-w-0 resize-none bg-transparent text-[21px] sm:text-[24px] font-bold leading-tight text-[#0B1033] outline-none rounded-md focus:bg-[#F6F8FC] px-1 -mx-1 ${t.hecha_at ? 'line-through decoration-[#15803D]/50' : ''}`}
-                    style={{ ...POPPINS, fieldSizing: 'content' } as React.CSSProperties}
-                  />
-                  <div className="relative shrink-0 flex items-center gap-1">
-                    <button onClick={() => setMenuMas((v) => !v)} aria-label="Más" className="w-9 h-9 rounded-lg flex items-center justify-center text-[#4A5272] hover:bg-[#F1F4FA]">
-                      <DotsThree size={22} weight="bold" />
-                    </button>
-                    <button onClick={cerrar} aria-label="Cerrar" className="w-9 h-9 rounded-lg flex items-center justify-center text-[#4A5272] hover:bg-[#F1F4FA]">
-                      <X size={20} />
-                    </button>
-                    <div className="absolute right-0 top-9 w-[240px]">
-                      <Menu abierto={menuMas} onCerrar={() => setMenuMas(false)} ancho={240}>
-                        <button
-                          onClick={() => {
-                            setMenuMas(false)
-                            guardar({ archivada: !t.archivada }, true)
-                          }}
-                          className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13.5px] text-left hover:bg-[#F6F8FC]"
-                        >
-                          <Archive size={16} /> {t.archivada ? 'Sacar del archivo' : 'Archivar la tarjeta'}
-                        </button>
-                        {mismoCurso.length > 1 ? (
-                          <div className="px-2.5 py-2">
-                            <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#8A93B3]">Mover a otro tablero</p>
-                            <select
-                              value={t.tablero_id}
-                              onChange={async (e) => {
-                                setMenuMas(false)
-                                const r = await guardar({ tablero_id: Number(e.target.value) }, true)
-                                if (r) onCerrar()
-                              }}
-                              className="mt-1 w-full h-8 rounded-lg border border-[#E2E7F0] px-2 text-[13px]"
-                            >
-                              {tableros
-                                .filter((b) => !b.archivado)
-                                .map((b) => (
-                                  <option key={b.id} value={b.id}>
-                                    {b.titulo}
-                                  </option>
-                                ))}
-                            </select>
-                          </div>
-                        ) : null}
-                        {puedeBorrar ? (
+                  <div className="absolute right-0 top-8 w-[240px]">
+                    <Menu abierto={menuMas} onCerrar={() => setMenuMas(false)} ancho={240}>
+                      <button
+                        onClick={() => {
+                          setMenuMas(false)
+                          guardar({ archivada: !t.archivada }, true)
+                        }}
+                        className="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] text-left text-[#4B5565] hover:text-[#0B1020]"
+                      >
+                        <Archive size={16} /> {t.archivada ? 'Sacar del archivo' : 'Archivar la tarjeta'}
+                      </button>
+                      {mismoCurso.length > 1 ? (
+                        <div className="px-2.5 py-2">
+                          <p className="text-[12px] font-medium text-[#8A93A3]">Mover a otro tablero</p>
+                          <select
+                            value={t.tablero_id}
+                            onChange={async (e) => {
+                              setMenuMas(false)
+                              const r = await guardar({ tablero_id: Number(e.target.value) }, true)
+                              if (r) onCerrar()
+                            }}
+                            className="mt-1.5 w-full h-8 rounded-lg border border-[#E6E8EE] px-2 text-[13px]"
+                          >
+                            {tableros
+                              .filter((b) => !b.archivado)
+                              .map((b) => (
+                                <option key={b.id} value={b.id}>
+                                  {b.titulo}
+                                </option>
+                              ))}
+                          </select>
+                        </div>
+                      ) : null}
+                      {puedeBorrar ? (
+                        <>
+                          <div className="my-1 h-px bg-[#EEF0F4]" />
                           <button
                             onClick={() => {
                               setMenuMas(false)
                               borrar()
                             }}
-                            className="w-full flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13.5px] text-left text-[#B42318] hover:bg-[#FEF3F2]"
+                            className="w-full flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] text-left text-[#B42318] hover:text-[#7A1A12]"
                           >
                             <Trash size={16} /> Borrar la tarjeta
                           </button>
-                        ) : null}
-                      </Menu>
-                    </div>
+                        </>
+                      ) : null}
+                    </Menu>
                   </div>
                 </div>
-                <p className="mt-1 pl-[38px] text-[12.5px] text-[#6B7393]">
-                  {t.archivada ? <span className="font-semibold text-[#8A6A2A]">Archivada · </span> : null}
-                  Modificada {haceCuanto(t.updated_at)}
-                  {t.actualizado_por ? ` por ${t.actualizado_por}` : ''} · Creada {haceCuanto(t.created_at)}
-                  {t.creado_por ? ` por ${t.creado_por}` : ''}
-                  {guardando === 'guardando' ? ' · Guardando…' : guardando === 'guardado' ? ' · Guardado' : guardando === 'error' ? ' · No se ha guardado' : ''}
-                </p>
-                <nav className="mt-4 flex gap-1 border-b border-[#E9EDF5] -mx-5 px-5 sm:-mx-7 sm:px-7">
-                  {(
-                    [
-                      ['detalles', 'Detalles', <House key="d" size={16} />],
-                      ['adjuntos', `Adjuntos${t.adjuntos.length ? ` (${t.adjuntos.length})` : ''}`, <Paperclip key="a" size={16} />],
-                      ['comentarios', `Comentarios${t.n_comentarios ? ` (${t.n_comentarios})` : ''}`, <ChatCircle key="c" size={16} />],
-                    ] as [Pestana, string, React.ReactNode][]
-                  ).map(([id, txt, ic]) => (
-                    <button
-                      key={id}
-                      onClick={() => setPestana(id)}
-                      className={`inline-flex items-center gap-1.5 h-10 px-3 text-[14px] font-semibold border-b-2 -mb-px ${
-                        pestana === id ? 'border-[#0b2da0] text-[#0b2da0]' : 'border-transparent text-[#5B6382] hover:text-[#0B1033]'
-                      }`}
-                    >
-                      {ic}
-                      {txt}
-                    </button>
-                  ))}
-                </nav>
+                <button onClick={cerrar} aria-label="Cerrar" className="w-8 h-8 rounded-lg flex items-center justify-center text-[#4B5565] hover:text-[#0B1020]">
+                  <X size={18} />
+                </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-5" style={{ ['--editor-barra-top' as any]: '0px' }}>
-                {pestana === 'detalles' ? (
-                  <div className="space-y-3">
-                    <Fila icono={<Tag size={18} />} titulo="Etiquetas">
-                      {suyasEtiquetas.map((e) => (
-                        <ChipEtiqueta key={e.id} e={e} onQuitar={() => toggleEtiqueta(e.id)} />
-                      ))}
-                      <div className="relative">
-                        <button onClick={() => setMenuEtiquetas((v) => !v)} className={BTN}>
-                          <Plus size={14} /> Etiqueta
+              <div className="flex-1 overflow-y-auto" style={{ ['--editor-barra-top' as any]: '0px' }}>
+                <div className="min-h-full grid md:grid-cols-[minmax(0,1fr)_288px] md:grid-rows-[auto_1fr]">
+                  {/* Título */}
+                  <div className="md:col-start-1 md:row-start-1 px-5 sm:px-8 pt-6">
+                    <div className="flex items-start gap-3">
+                      <button
+                        onClick={() => guardar({ hecha: !t.hecha_at })}
+                        title={t.hecha_at ? 'Hecha · pulsa para deshacer' : 'Marcar como hecha'}
+                        className={`mt-1 shrink-0 ${t.hecha_at ? 'text-[#16A34A]' : 'text-[#C3C8D3] hover:text-[#16A34A]'}`}
+                      >
+                        {t.hecha_at ? <CheckCircle size={26} weight="fill" /> : <Circle size={26} />}
+                      </button>
+                      <textarea
+                        value={titulo}
+                        onChange={(e) => setTitulo(e.target.value)}
+                        onBlur={() => titulo.trim() && titulo.trim() !== t.titulo && guardar({ titulo: titulo.trim() })}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault()
+                            ;(e.target as HTMLTextAreaElement).blur()
+                          }
+                        }}
+                        rows={1}
+                        data-no-crecer
+                        className={`flex-1 min-w-0 resize-none bg-transparent text-[22px] sm:text-[24px] font-semibold leading-tight text-[#0B1020] outline-none rounded-md px-1 -mx-1 focus:ring-[3px] focus:ring-[#0b2da0]/10 ${
+                          t.hecha_at ? 'text-[#8A93A3] line-through decoration-[#8A93A3]/50' : ''
+                        }`}
+                        style={{ ...POPPINS, fieldSizing: 'content' } as React.CSSProperties}
+                      />
+                    </div>
+                    <p className="mt-1.5 pl-[38px] text-[12.5px] text-[#A0A7B5]">
+                      Creada {haceCuanto(t.created_at)}
+                      {t.creado_por ? ` por ${t.creado_por}` : ''} · Modificada {haceCuanto(t.updated_at)}
+                      {t.actualizado_por ? ` por ${t.actualizado_por}` : ''}
+                    </p>
+                  </div>
+
+                  {/* Propiedades (a la derecha; en el móvil, debajo del título) */}
+                  <aside className="md:col-start-2 md:row-start-1 md:row-span-2 md:border-l border-[#EEF0F4] md:bg-[#FAFBFC] px-5 sm:px-8 md:px-5 pt-6 pb-2 md:pb-8 space-y-5">
+                    <Propiedad titulo="Columna">
+                      <select value={t.columna_id} onChange={(e) => guardar({ columna_id: Number(e.target.value) })} className={SELECT}>
+                        {columnas.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.titulo}
+                          </option>
+                        ))}
+                      </select>
+                    </Propiedad>
+
+                    <Propiedad titulo="Estado">
+                      <button
+                        onClick={() => guardar({ hecha: !t.hecha_at })}
+                        className={`w-full h-9 inline-flex items-center gap-2 rounded-lg border px-2.5 text-[13.5px] font-medium ${
+                          t.hecha_at ? 'border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]' : 'border-[#E6E8EE] bg-white text-[#4B5565] hover:text-[#0B1020] hover:border-[#C9CFDB]'
+                        }`}
+                      >
+                        {t.hecha_at ? <CheckCircle size={17} weight="fill" /> : <Circle size={17} />}
+                        {t.hecha_at ? `Hecha ${haceCuanto(t.hecha_at)}` : 'Marcar como hecha'}
+                      </button>
+                    </Propiedad>
+
+                    <Propiedad titulo="Para cuándo">
+                      <div className="flex gap-1.5">
+                        <input type="date" value={fecha} onChange={(e) => ponerFecha(e.target.value, hora)} className={`${CAMPO_F} flex-1 min-w-0`} />
+                        {fecha ? <input type="time" value={hora} onChange={(e) => ponerFecha(fecha, e.target.value)} className={`${CAMPO_F} w-[96px] shrink-0`} /> : null}
+                      </div>
+                      {fecha ? (
+                        <button onClick={() => ponerFecha('', '')} className="mt-1 text-[12px] text-[#8A93A3] hover:text-[#0B1020]">
+                          Quitar la fecha
                         </button>
-                        <Menu abierto={menuEtiquetas} onCerrar={() => setMenuEtiquetas(false)}>
+                      ) : null}
+                    </Propiedad>
+
+                    <Propiedad titulo="Personas">
+                      <div className="space-y-1.5">
+                        {t.asignados.map((a) => (
+                          <div key={`${a.id}-${a.nombre}`} className="group flex items-center gap-2 text-[13.5px] text-[#0B1020]">
+                            <AvatarPersona nombre={a.nombre} size={24} />
+                            <span className="flex-1 min-w-0 truncate">
+                              {a.nombre}
+                              {!a.id ? <span className="ml-1 text-[11px] text-[#A0A7B5]">(Nextcloud)</span> : null}
+                            </span>
+                            <button onClick={() => togglePersona(a)} aria-label={`Quitar a ${a.nombre}`} className="opacity-0 group-hover:opacity-100 text-[#A0A7B5] hover:text-[#B42318]">
+                              <X size={13} weight="bold" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="relative">
+                        <button onClick={() => setMenuPersonas((v) => !v)} className={`${BTN} -ml-2 ${t.asignados.length ? 'mt-1' : ''}`}>
+                          <UserPlus size={15} /> Asignar
+                        </button>
+                        <Menu abierto={menuPersonas} onCerrar={() => setMenuPersonas(false)} ancho={248}>
+                          {miembros.map((m) => {
+                            const ya = t.asignados.some((a) => a.id === m.id)
+                            return (
+                              <button key={m.id} onClick={() => togglePersona({ id: m.id, nombre: m.nombre })} className="w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[#4B5565] hover:text-[#0B1020]">
+                                <AvatarPersona nombre={m.nombre} size={24} />
+                                <span className="flex-1 min-w-0 truncate text-[13.5px]">{m.nombre}</span>
+                                <span className="text-[11.5px] text-[#A0A7B5]">{m.rol}</span>
+                                {ya ? <Check size={15} weight="bold" className="text-[#0b2da0]" /> : null}
+                              </button>
+                            )
+                          })}
+                        </Menu>
+                      </div>
+                    </Propiedad>
+
+                    <Propiedad titulo="Etiquetas">
+                      {suyasEtiquetas.length ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {suyasEtiquetas.map((e) => (
+                            <ChipEtiqueta key={e.id} e={e} onQuitar={() => toggleEtiqueta(e.id)} />
+                          ))}
+                        </div>
+                      ) : null}
+                      <div className="relative">
+                        <button onClick={() => setMenuEtiquetas((v) => !v)} className={`${BTN} -ml-2 ${suyasEtiquetas.length ? 'mt-1' : ''}`}>
+                          <Tag size={15} /> Añadir etiqueta
+                        </button>
+                        <Menu abierto={menuEtiquetas} onCerrar={() => setMenuEtiquetas(false)} ancho={248}>
                           {etiquetas.map((e) => (
-                            <button key={e.id} onClick={() => toggleEtiqueta(e.id)} className="w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-[#F6F8FC]">
-                              <span className={`w-4 h-4 rounded border flex items-center justify-center ${t.etiquetas.includes(e.id) ? 'bg-[#0b2da0] border-[#0b2da0]' : 'border-[#C9D0E0]'}`}>
-                                {t.etiquetas.includes(e.id) ? <span className="w-1.5 h-2.5 border-r-2 border-b-2 border-white rotate-45 -mt-0.5" /> : null}
+                            <button key={e.id} onClick={() => toggleEtiqueta(e.id)} className="w-full flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-left">
+                              <span className={`w-4 h-4 rounded border flex items-center justify-center ${t.etiquetas.includes(e.id) ? 'bg-[#0b2da0] border-[#0b2da0]' : 'border-[#C9CFDB]'}`}>
+                                {t.etiquetas.includes(e.id) ? <Check size={11} weight="bold" className="text-white" /> : null}
                               </span>
                               <ChipEtiqueta e={e} pequena />
                             </button>
                           ))}
-                          <div className="mt-1 pt-1.5 border-t border-[#EEF1F7] flex gap-1">
+                          <div className="mt-1 pt-1.5 border-t border-[#EEF0F4] flex gap-1">
                             <input
                               value={nuevaEtiqueta}
                               onChange={(e) => setNuevaEtiqueta(e.target.value)}
                               onKeyDown={(e) => e.key === 'Enter' && nueva()}
                               placeholder="Etiqueta nueva…"
-                              className="flex-1 min-w-0 h-8 rounded-lg border border-[#E2E7F0] px-2 text-[13px] outline-none focus:border-[#0b2da0]"
+                              className="flex-1 min-w-0 h-8 rounded-lg border border-[#E6E8EE] px-2 text-[13px] outline-none focus:border-[#0b2da0]/50"
                             />
                             <button onClick={nueva} className="h-8 px-2.5 rounded-lg bg-[#0b2da0] text-white text-[12.5px] font-semibold">
                               Crear
@@ -523,250 +635,195 @@ export default function FichaTarjeta({
                           </div>
                         </Menu>
                       </div>
-                    </Fila>
+                    </Propiedad>
+                  </aside>
 
-                    <Fila icono={<UserPlus size={18} />} titulo="Personas">
-                      {t.asignados.map((a) => (
-                        <span key={`${a.id}-${a.nombre}`} className="inline-flex items-center gap-1.5 h-8 pl-1 pr-2 rounded-full bg-[#F1F4FA] text-[13px] text-[#1A2040]">
-                          <AvatarPersona nombre={a.nombre} size={24} />
-                          {a.nombre}
-                          {!a.id ? <span className="text-[11px] text-[#8A93B3]">(Nextcloud)</span> : null}
-                          <button onClick={() => togglePersona(a)} aria-label={`Quitar a ${a.nombre}`} className="text-[#6B7393] hover:text-[#0B1033]">
-                            <X size={12} weight="bold" />
-                          </button>
-                        </span>
-                      ))}
-                      <div className="relative">
-                        <button onClick={() => setMenuPersonas((v) => !v)} className={BTN}>
-                          <Plus size={14} /> Persona
-                        </button>
-                        <Menu abierto={menuPersonas} onCerrar={() => setMenuPersonas(false)}>
-                          {miembros.map((m) => {
-                            const ya = t.asignados.some((a) => a.id === m.id)
-                            return (
-                              <button key={m.id} onClick={() => togglePersona({ id: m.id, nombre: m.nombre })} className="w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-[#F6F8FC]">
-                                <AvatarPersona nombre={m.nombre} size={26} />
-                                <span className="flex-1 min-w-0 truncate text-[13.5px]">{m.nombre}</span>
-                                <span className="text-[11.5px] text-[#8A93B3]">{m.rol}</span>
-                                {ya ? <CheckCircle size={16} weight="fill" className="text-[#0b2da0]" /> : null}
-                              </button>
-                            )
-                          })}
-                        </Menu>
+                  {/* Lo de dentro: descripción, enlaces, archivos y comentarios */}
+                  <div className="md:col-start-1 md:row-start-2 px-5 sm:px-8 pb-10 min-w-0">
+                    <Seccion titulo="Descripción">
+                      <div className="rounded-xl border border-[#EEF0F4] px-1">
+                        <EditorDescripcion id={t.id} inicial={t.descripcion} onCambio={alEscribir} />
                       </div>
-                    </Fila>
+                    </Seccion>
 
-                    <Fila icono={<CalendarBlank size={18} />} titulo="Para cuándo">
-                      <input
-                        type="date"
-                        value={fecha}
-                        onChange={(e) => ponerFecha(e.target.value, hora)}
-                        className="h-8 rounded-lg border border-[#E2E7F0] px-2 text-[13px] outline-none focus:border-[#0b2da0]"
-                      />
-                      {fecha ? (
+                    <Seccion titulo="Enlaces" cuenta={t.enlaces.length}>
+                      {t.enlaces.length ? (
+                        <div className="mb-2 rounded-xl border border-[#E6E8EE] divide-y divide-[#EEF0F4]">
+                          {t.enlaces.map((e) => (
+                            <div key={e.id} className="group flex items-center gap-2.5 px-3 py-2.5">
+                              <LinkSimple size={16} className="shrink-0 text-[#8A93A3]" />
+                              <a href={e.url} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-0 truncate text-[13.5px] font-medium text-[#0B1020] hover:text-[#0b2da0]">
+                                {e.titulo || e.url}
+                                {e.titulo ? <span className="ml-2 font-normal text-[#A0A7B5]">{dominio(e.url)}</span> : null}
+                              </a>
+                              <ArrowSquareOut size={14} className="shrink-0 text-[#A0A7B5]" />
+                              <button
+                                onClick={() => guardar({ enlaces: t.enlaces.filter((x) => x.id !== e.id) })}
+                                aria-label="Quitar el enlace"
+                                className="shrink-0 opacity-0 group-hover:opacity-100 text-[#A0A7B5] hover:text-[#B42318]"
+                              >
+                                <X size={14} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
+                      <div className="flex flex-col sm:flex-row gap-1.5">
                         <input
-                          type="time"
-                          value={hora}
-                          onChange={(e) => ponerFecha(fecha, e.target.value)}
-                          className="h-8 rounded-lg border border-[#E2E7F0] px-2 text-[13px] outline-none focus:border-[#0b2da0]"
+                          value={enlaceUrl}
+                          onChange={(e) => setEnlaceUrl(e.target.value)}
+                          onKeyDown={(e) => e.key === 'Enter' && anadirEnlace()}
+                          placeholder="Pega un enlace: Drive, Bunny, Canva…"
+                          className="flex-1 min-w-0 h-9 rounded-lg bg-[#F4F5F8] border border-transparent px-3 text-[13.5px] placeholder:text-[#A0A7B5] outline-none focus:bg-white focus:border-[#0b2da0]/50"
                         />
-                      ) : null}
-                      {fecha ? (
-                        <button onClick={() => ponerFecha('', '')} className="h-8 px-2 text-[12.5px] text-[#6B7393] hover:text-[#0B1033]">
-                          Quitar la fecha
-                        </button>
-                      ) : null}
-                      <button
-                        onClick={() => guardar({ hecha: !t.hecha_at })}
-                        className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[13px] font-semibold ${
-                          t.hecha_at ? 'bg-[#ECFDF3] text-[#15803D]' : 'border border-[#E2E7F0] text-[#3B4262] hover:bg-[#F6F8FC]'
-                        }`}
-                      >
-                        <CheckCircle size={16} weight={t.hecha_at ? 'fill' : 'regular'} />
-                        {t.hecha_at ? `Hecha ${haceCuanto(t.hecha_at)}` : 'Marcar como hecha'}
-                      </button>
-                    </Fila>
-
-                    <Fila icono={<Archive size={18} />} titulo="Columna">
-                      <select
-                        value={t.columna_id}
-                        onChange={(e) => guardar({ columna_id: Number(e.target.value) })}
-                        className="h-8 rounded-lg border border-[#E2E7F0] px-2 text-[13px] outline-none focus:border-[#0b2da0] max-w-full"
-                      >
-                        {columnas.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.titulo}
-                          </option>
-                        ))}
-                      </select>
-                    </Fila>
-
-                    <Fila icono={<LinkSimple size={18} />} titulo="Enlaces">
-                      <div className="w-full space-y-1.5">
-                        {t.enlaces.map((e) => (
-                          <div key={e.id} className="flex items-center gap-2 rounded-lg border border-[#E9EDF5] px-2.5 py-1.5">
-                            <a href={e.url} target="_blank" rel="noopener noreferrer" className="flex-1 min-w-0 truncate text-[13.5px] text-[#0b2da0] hover:underline">
-                              {e.titulo || e.url}
-                            </a>
-                            <ArrowSquareOut size={14} className="shrink-0 text-[#8A93B3]" />
-                            <button
-                              onClick={() => guardar({ enlaces: t.enlaces.filter((x) => x.id !== e.id) })}
-                              aria-label="Quitar el enlace"
-                              className="shrink-0 text-[#8A93B3] hover:text-[#B42318]"
-                            >
-                              <X size={14} />
-                            </button>
-                          </div>
-                        ))}
-                        <div className="flex flex-col sm:flex-row gap-1.5">
-                          <input
-                            value={enlaceUrl}
-                            onChange={(e) => setEnlaceUrl(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && anadirEnlace()}
-                            placeholder="Pega un enlace: Drive, Bunny, Canva…"
-                            className="flex-1 min-w-0 h-8 rounded-lg border border-[#E2E7F0] px-2.5 text-[13px] outline-none focus:border-[#0b2da0]"
-                          />
-                          <input
-                            value={enlaceTitulo}
-                            onChange={(e) => setEnlaceTitulo(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && anadirEnlace()}
-                            placeholder="Nombre (opcional)"
-                            className="sm:w-[180px] h-8 rounded-lg border border-[#E2E7F0] px-2.5 text-[13px] outline-none focus:border-[#0b2da0]"
-                          />
-                          <button onClick={anadirEnlace} disabled={!enlaceUrl.trim()} className="h-8 px-3 rounded-lg bg-[#0b2da0] text-white text-[12.5px] font-semibold disabled:opacity-40">
+                        <input
+                          value={enlaceTitulo}
+                          onChange={(e) => setEnlaceTitulo(e.target.value)}
+                          onKeyDown={(e) => e.key === 'Enter' && anadirEnlace()}
+                          placeholder="Nombre (opcional)"
+                          className="sm:w-[170px] h-9 rounded-lg bg-[#F4F5F8] border border-transparent px-3 text-[13.5px] placeholder:text-[#A0A7B5] outline-none focus:bg-white focus:border-[#0b2da0]/50"
+                        />
+                        {enlaceUrl.trim() ? (
+                          <button onClick={anadirEnlace} className="h-9 px-3.5 rounded-lg bg-[#0b2da0] text-white text-[13px] font-semibold">
                             Añadir
                           </button>
-                        </div>
+                        ) : null}
                       </div>
-                    </Fila>
+                    </Seccion>
 
-                    <div className="pt-3">
-                      <h3 className="text-[15px] font-semibold text-[#0B1033]" style={POPPINS}>
-                        Descripción
-                      </h3>
-                      <EditorDescripcion id={t.id} inicial={t.descripcion} onCambio={alEscribir} />
-                    </div>
-                  </div>
-                ) : pestana === 'adjuntos' ? (
-                  <div>
-                    <div
-                      onDragOver={(e) => {
-                        e.preventDefault()
-                        setArrastrando(true)
-                      }}
-                      onDragLeave={() => setArrastrando(false)}
-                      onDrop={(e) => {
-                        e.preventDefault()
-                        setArrastrando(false)
-                        subir(e.dataTransfer.files)
-                      }}
-                      className={`rounded-xl border-2 border-dashed px-5 py-8 text-center transition-colors ${arrastrando ? 'border-[#0b2da0] bg-[#F3F6FE]' : 'border-[#D6DDEC]'}`}
+                    <Seccion
+                      titulo="Archivos"
+                      cuenta={t.adjuntos.length}
+                      accion={
+                        <button onClick={() => archivoRef.current?.click()} disabled={subiendo} className={BTN}>
+                          <UploadSimple size={15} /> {subiendo ? 'Subiendo…' : 'Subir'}
+                        </button>
+                      }
                     >
-                      <UploadSimple size={26} className="mx-auto text-[#8A93B3]" />
-                      <p className="mt-2 text-[14px] text-[#3B4262]">Arrastra aquí los archivos (PDF, presentaciones, audio, vídeo…) o</p>
-                      <button onClick={() => archivoRef.current?.click()} disabled={subiendo} className="mt-2 h-9 px-4 rounded-lg bg-[#0b2da0] text-white text-[13.5px] font-semibold disabled:opacity-50">
-                        {subiendo ? 'Subiendo…' : 'Elegir archivos'}
-                      </button>
-                      <p className="mt-2 text-[12px] text-[#8A93B3]">Hasta 50 MB cada uno. Para vídeos grandes, mejor pega su enlace en Detalles.</p>
-                      <input ref={archivoRef} type="file" multiple hidden onChange={(e) => subir(e.target.files)} />
-                    </div>
-                    <ul className="mt-4 divide-y divide-[#EEF1F7]">
-                      {t.adjuntos.map((a) => (
-                        <li key={a.id} className="flex items-center gap-3 py-2.5">
-                          <span className="w-10 h-10 shrink-0 rounded-lg bg-[#F1F4FA] flex items-center justify-center text-[10.5px] font-bold uppercase text-[#4A5272]">{(a.ext || '').replace('.', '')}</span>
-                          <div className="flex-1 min-w-0">
-                            <button onClick={() => abrir(a.id)} className="block max-w-full truncate text-left text-[14px] font-medium text-[#0B1033] hover:text-[#0b2da0]">
-                              {a.nombre}
-                            </button>
-                            <p className="text-[12px] text-[#8A93B3]">
-                              {tamano(a.tamano)} · {a.por ? `${a.por}, ` : ''}
-                              {haceCuanto(a.subido)}
-                            </p>
-                          </div>
-                          <button onClick={() => bajar(a.id, a.nombre)} aria-label="Bajar" className="w-8 h-8 rounded-lg flex items-center justify-center text-[#4A5272] hover:bg-[#F1F4FA]">
-                            <DownloadSimple size={17} />
-                          </button>
-                          <button onClick={() => quitarAdjunto(a.id, a.nombre)} aria-label="Quitar" className="w-8 h-8 rounded-lg flex items-center justify-center text-[#8A93B3] hover:text-[#B42318] hover:bg-[#FEF3F2]">
-                            <Trash size={16} />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                    {!t.adjuntos.length ? <p className="mt-3 text-[13.5px] text-[#8A93B3]">Aún no hay archivos.</p> : null}
-                  </div>
-                ) : (
-                  <div>
-                    <div className="space-y-4">
-                      {(t.comentarios || []).map((c) => (
-                        <div key={c.id} className="flex gap-3">
-                          <AvatarPersona nombre={c.autor} size={32} />
-                          <div className="flex-1 min-w-0">
-                            <p className="text-[13px]">
-                              <span className="font-semibold text-[#0B1033]">{c.autor}</span>
-                              <span className="text-[#8A93B3]">
-                                {' '}
-                                · {haceCuanto(c.created_at)}
-                                {c.editado_at ? ' · editado' : ''}
-                              </span>
-                            </p>
-                            {editando?.id === c.id ? (
-                              <div className="mt-1">
-                                <textarea
-                                  value={editando.texto}
-                                  onChange={(e) => setEditando({ id: c.id, texto: e.target.value })}
-                                  rows={3}
-                                  className="w-full rounded-lg border border-[#E2E7F0] px-3 py-2 text-[14px] outline-none focus:border-[#0b2da0]"
-                                />
-                                <div className="mt-1 flex gap-2">
-                                  <button onClick={guardarEdicion} className="h-8 px-3 rounded-lg bg-[#0b2da0] text-white text-[12.5px] font-semibold">
-                                    Guardar
+                      <div
+                        onDragOver={(e) => {
+                          e.preventDefault()
+                          setArrastrando(true)
+                        }}
+                        onDragLeave={() => setArrastrando(false)}
+                        onDrop={(e) => {
+                          e.preventDefault()
+                          setArrastrando(false)
+                          subir(e.dataTransfer.files)
+                        }}
+                      >
+                        {t.adjuntos.length ? (
+                          <div className={`rounded-xl border divide-y divide-[#EEF0F4] ${arrastrando ? 'border-[#0b2da0] bg-[#F5F7FE]' : 'border-[#E6E8EE]'}`}>
+                            {t.adjuntos.map((a) => (
+                              <div key={a.id} className="group flex items-center gap-3 px-3 py-2.5">
+                                <span className="w-9 h-9 shrink-0 rounded-lg border border-[#E6E8EE] flex items-center justify-center text-[10px] font-bold uppercase text-[#4B5565]">{(a.ext || '').replace('.', '').slice(0, 4)}</span>
+                                <div className="flex-1 min-w-0">
+                                  <button onClick={() => abrir(a.id)} className="block max-w-full truncate text-left text-[13.5px] font-medium text-[#0B1020] hover:text-[#0b2da0]">
+                                    {a.nombre}
                                   </button>
-                                  <button onClick={() => setEditando(null)} className="h-8 px-3 text-[12.5px] text-[#6B7393]">
-                                    Cancelar
-                                  </button>
+                                  <p className="text-[12px] text-[#A0A7B5]">
+                                    {tamano(a.tamano)} · {a.por ? `${a.por}, ` : ''}
+                                    {haceCuanto(a.subido)}
+                                  </p>
                                 </div>
+                                <button onClick={() => bajar(a.id, a.nombre)} aria-label="Bajar" className="w-8 h-8 rounded-lg flex items-center justify-center text-[#8A93A3] hover:text-[#0B1020]">
+                                  <DownloadSimple size={17} />
+                                </button>
+                                <button onClick={() => quitarAdjunto(a.id, a.nombre)} aria-label="Quitar" className="w-8 h-8 rounded-lg flex items-center justify-center text-[#A0A7B5] opacity-0 group-hover:opacity-100 hover:text-[#B42318]">
+                                  <Trash size={16} />
+                                </button>
                               </div>
-                            ) : (
-                              <p className="mt-0.5 whitespace-pre-wrap break-words text-[14px] leading-relaxed text-[#1A2040]">{c.texto}</p>
-                            )}
-                            {editando?.id !== c.id ? (
-                              <div className="mt-0.5 flex gap-3 text-[12px]">
-                                {c.user_id === yo.id ? (
-                                  <button onClick={() => setEditando({ id: c.id, texto: c.texto })} className="text-[#6B7393] hover:text-[#0B1033]">
-                                    Editar
-                                  </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => archivoRef.current?.click()}
+                            className={`w-full rounded-xl border border-dashed px-4 py-5 text-center text-[13px] ${arrastrando ? 'border-[#0b2da0] bg-[#F5F7FE] text-[#0b2da0]' : 'border-[#D5D9E2] text-[#8A93A3] hover:text-[#0B1020] hover:border-[#B7BDCB]'}`}
+                          >
+                            <Paperclip size={18} className="mx-auto mb-1" />
+                            Arrastra aquí PDF, presentaciones o audio, o pulsa para elegir. Hasta 50 MB cada uno; los vídeos grandes, mejor como enlace.
+                          </button>
+                        )}
+                      </div>
+                      <input ref={archivoRef} type="file" multiple hidden onChange={(e) => subir(e.target.files)} />
+                    </Seccion>
+
+                    <Seccion titulo="Comentarios" cuenta={t.n_comentarios}>
+                      <div className="space-y-5">
+                        {(t.comentarios || []).map((c) => (
+                          <div key={c.id} className="group flex gap-3">
+                            <AvatarPersona nombre={c.autor} size={30} />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[13px]">
+                                <span className="font-semibold text-[#0B1020]">{c.autor}</span>
+                                <span className="text-[#A0A7B5]">
+                                  {' '}
+                                  · {haceCuanto(c.created_at)}
+                                  {c.editado_at ? ' · editado' : ''}
+                                </span>
+                                {editando?.id !== c.id ? (
+                                  <span className="ml-2 inline-flex gap-2.5 opacity-0 group-hover:opacity-100 text-[12px]">
+                                    {c.user_id === yo.id ? (
+                                      <button onClick={() => setEditando({ id: c.id, texto: c.texto })} className="text-[#8A93A3] hover:text-[#0B1020]">
+                                        Editar
+                                      </button>
+                                    ) : null}
+                                    {c.user_id === yo.id || yo.admin ? (
+                                      <button onClick={() => quitarComentario(c)} className="text-[#8A93A3] hover:text-[#B42318]">
+                                        Borrar
+                                      </button>
+                                    ) : null}
+                                  </span>
                                 ) : null}
-                                {c.user_id === yo.id || yo.admin ? (
-                                  <button onClick={() => quitarComentario(c)} className="text-[#6B7393] hover:text-[#B42318]">
-                                    Borrar
-                                  </button>
-                                ) : null}
-                              </div>
-                            ) : null}
+                              </p>
+                              {editando?.id === c.id ? (
+                                <div className="mt-1.5">
+                                  <textarea
+                                    value={editando.texto}
+                                    onChange={(e) => setEditando({ id: c.id, texto: e.target.value })}
+                                    rows={3}
+                                    className="w-full rounded-lg border border-[#E6E8EE] px-3 py-2 text-[14px] outline-none focus:border-[#0b2da0]/50"
+                                  />
+                                  <div className="mt-1 flex gap-2">
+                                    <button onClick={guardarEdicion} className="h-8 px-3 rounded-lg bg-[#0b2da0] text-white text-[12.5px] font-semibold">
+                                      Guardar
+                                    </button>
+                                    <button onClick={() => setEditando(null)} className="h-8 px-3 text-[12.5px] text-[#8A93A3] hover:text-[#0B1020]">
+                                      Cancelar
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <p className="mt-0.5 whitespace-pre-wrap break-words text-[14px] leading-relaxed text-[#1F2533]">{c.texto}</p>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                        <div className="flex gap-3">
+                          <AvatarPersona nombre={yoNombre} size={30} />
+                          <div className="flex-1 min-w-0 rounded-xl border border-[#E6E8EE] focus-within:border-[#0b2da0]/50 focus-within:ring-[3px] focus-within:ring-[#0b2da0]/8">
+                            <textarea
+                              value={comentario}
+                              onChange={(e) => setComentario(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) enviarComentario()
+                              }}
+                              rows={2}
+                              placeholder={(t.comentarios || []).length ? 'Escribe un comentario…' : 'Escribe un comentario: aquí podéis hablar de esta tarea sin WhatsApp.'}
+                              className="block w-full resize-none rounded-xl px-3 pt-2.5 text-[14px] text-[#0B1020] placeholder:text-[#A0A7B5] outline-none"
+                            />
+                            <div className="flex items-center justify-end gap-2 px-2 pb-2">
+                              <span className="hidden sm:inline text-[11.5px] text-[#A0A7B5]">Ctrl + Intro</span>
+                              <button onClick={enviarComentario} disabled={!comentario.trim()} className="h-8 px-3.5 rounded-lg bg-[#0b2da0] text-white text-[12.5px] font-semibold disabled:opacity-30">
+                                Comentar
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      ))}
-                      {!(t.comentarios || []).length ? <p className="text-[13.5px] text-[#8A93B3]">Aún no hay comentarios. Aquí podéis hablar de esta lección sin WhatsApp.</p> : null}
-                    </div>
-                    <div className="mt-5">
-                      <textarea
-                        value={comentario}
-                        onChange={(e) => setComentario(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) enviarComentario()
-                        }}
-                        rows={3}
-                        placeholder="Escribe un comentario…"
-                        className="w-full rounded-xl border border-[#E2E7F0] px-3 py-2.5 text-[14px] outline-none focus:border-[#0b2da0]"
-                      />
-                      <div className="mt-1.5 flex justify-end">
-                        <button onClick={enviarComentario} disabled={!comentario.trim()} className="h-9 px-4 rounded-lg bg-[#0b2da0] text-white text-[13.5px] font-semibold disabled:opacity-40">
-                          Comentar
-                        </button>
                       </div>
-                    </div>
+                    </Seccion>
                   </div>
-                )}
+                </div>
               </div>
             </>
           )}

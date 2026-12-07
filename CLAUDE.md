@@ -8192,6 +8192,33 @@ A1-A2; columnas Niet begonnen / Aan het opnemen / Ingeleverd / Revisie nodig).
   (se queda al recargar), ficha con etiqueta, persona, fecha, enlace,
   descripción y comentario, Próximas, ajustes del curso, móvil.
 
+### Los Tableros, rediseñados (07/12/2026)
+Usuario: «la zona Trello… es muy cutre ahora, como beta sirve… diseño más
+limpio, más profesional». Solo pantalla: ni servidor ni datos.
+- **Barra izquierda** blanca: «Tableros» con «+» (nuevo tablero), buscador
+  gris, «Próximas tarjetas» con las vencidas en rojo, cada curso como rótulo
+  pequeño con su color (el «+» y el engranaje salen al pasar el ratón) y cada
+  tablero con un **anillo** de lo hecho y las vencidas.
+- **Cabecera del tablero**: curso, título, barra «N de M hechas», «N vencidas»;
+  a la derecha las caras de quien tiene tarjetas (tocar una = ver solo las
+  suyas), Archivadas y ⋯. Debajo: filtrar, «Todas / Las mías» y «Filtrar».
+- **Columnas sin caja**: punto de color por su sitio (`colorColumna`), título
+  normal (no mayúsculas), cuenta, «+» arriba y «Añadir tarjeta» abajo; vacía,
+  «Sin tarjetas» en discontinuo. Tarjetas blancas con sombra fina.
+- **Etiquetas en tinte** (fondo muy claro de su color, letra del color más
+  oscura y un punto; `ChipEtiqueta`), no rellenas. Fecha en gris; solo
+  «vencida» (rojo) y «Hoy» (ámbar) llevan fondo.
+- **Próximas, buscar y archivadas**: filas de tabla (`FilaTarjeta`), no
+  tarjetas sueltas.
+- **La ficha** (`FichaTarjeta`, también en la sala de profes → Tareas): sin
+  pestañas. Arriba «tablero › columna», guardado y ⋯; a la izquierda título,
+  descripción, enlaces, archivos y comentarios seguidos; a la derecha (en el
+  móvil, debajo del título) Columna, Estado, Para cuándo, Personas y
+  Etiquetas. Sin fondos al pasar el ratón: cambia el color del texto.
+- ⚠️ `Propiedad` y `Seccion` viven FUERA del componente de la ficha: si se
+  definen dentro, cada letra que se escribe vuelve a montar la caja y se pierde
+  el foco.
+
 ### La ficha de la clase enseña lo que vio la sala (19/11/2026)
 Usuario: "antes ya me dijiste que contaba automáticamente quien entraba, ¿me
 debo fiar?". Para que se pueda comprobar, la ficha de cada clase ya dada dice

@@ -28,9 +28,9 @@ import {
 import EditorDescripcion from './EditorDescripcion'
 import { POPPINS } from '@components/Pages/Equipo/estilo'
 
-export const CAMPO = 'w-full h-10 rounded-lg border border-[#E2E7F0] px-3 text-[14px] outline-none focus:border-[#0b2da0] focus:ring-[3px] focus:ring-[#0b2da0]/10'
+export const CAMPO = 'w-full h-10 rounded-lg border border-[#E6E8EE] px-3 text-[14px] text-[#0B1020] placeholder:text-[#A0A7B5] outline-none focus:border-[#0b2da0]/50 focus:ring-[3px] focus:ring-[#0b2da0]/8'
 export const PRIMARIO = 'h-10 px-4 rounded-lg bg-[#0b2da0] text-white text-[14px] font-semibold hover:bg-[#0a2690] disabled:opacity-40'
-export const SECUNDARIO = 'h-10 px-4 rounded-lg border border-[#E2E7F0] text-[14px] font-medium text-[#3B4262] hover:bg-[#F6F8FC]'
+export const SECUNDARIO = 'h-10 px-4 rounded-lg border border-[#E6E8EE] text-[14px] font-medium text-[#4B5565] hover:text-[#0B1020] hover:border-[#C9CFDB]'
 
 export function Ventana({ titulo, onCerrar, children, ancho = 520 }: { titulo: string; onCerrar: () => void; children: React.ReactNode; ancho?: number }) {
   useEffect(() => {
@@ -41,13 +41,13 @@ export function Ventana({ titulo, onCerrar, children, ancho = 520 }: { titulo: s
   return (
     <EnElCuerpo>
       <div className="fixed inset-0 z-[1001] flex items-end sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true">
-        <button aria-label="Cerrar" onClick={onCerrar} className="absolute inset-0 bg-[#0B1033]/40" />
-        <div style={{ maxWidth: ancho }} className="relative w-full max-h-[92vh] bg-white rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-[#EEF1F7]">
-            <h2 className="text-[17px] font-semibold text-[#0B1033]" style={POPPINS}>
+        <button aria-label="Cerrar" onClick={onCerrar} className="absolute inset-0 bg-[#0B1020]/45" />
+        <div style={{ maxWidth: ancho }} className="relative w-full max-h-[92vh] bg-white rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden shadow-[0_24px_64px_-16px_rgba(15,23,42,0.35)]">
+          <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 border-b border-[#EEF0F4]">
+            <h2 className="text-[17px] font-semibold text-[#0B1020]" style={POPPINS}>
               {titulo}
             </h2>
-            <button onClick={onCerrar} aria-label="Cerrar" className="w-9 h-9 -mr-2 rounded-lg flex items-center justify-center text-[#4A5272] hover:bg-[#F1F4FA]">
+            <button onClick={onCerrar} aria-label="Cerrar" className="w-9 h-9 -mr-2 rounded-lg flex items-center justify-center text-[#4B5565] hover:text-[#0B1020]">
               <X size={18} />
             </button>
           </div>
