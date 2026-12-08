@@ -30,6 +30,7 @@ import {
   Paperclip,
   PencilSimple,
   Plus,
+  SidebarSimple,
   TextAlignLeft,
   Trash,
   X,
@@ -37,7 +38,7 @@ import {
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
-import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
+import FotoPersona, { FotosEquipo } from './FotoPersona'
 import { confirmar } from '@/lib/nawar/confirmar'
 import { estadoFecha, fechaCorta, FILTRO_VACIO, hayFiltro, ordenEntre, pasaFiltro, porColumna, type Filtro } from '@/lib/nawar/produccion'
 import {
@@ -167,7 +168,7 @@ function Avatares({ personas, tam = 22 }: { personas: { id: number; nombre: stri
     <span className="flex -space-x-1.5" title={personas.map((p) => p.nombre).join(', ')}>
       {vistos.map((p) => (
         <span key={`${p.id}-${p.nombre}`} className="rounded-full ring-2 ring-white">
-          <AvatarPersona nombre={p.nombre} size={tam} />
+          <FotoPersona id={p.id} nombre={p.nombre} size={tam} />
         </span>
       ))}
       {personas.length > 3 ? (
@@ -538,6 +539,19 @@ export default function TablerosPage() {
   const [menuFiltro, setMenuFiltro] = useState(false)
   const [menuTablero, setMenuTablero] = useState(false)
   const [panel, setPanel] = useState(false)
+  // La barra de los tableros se esconde, como la de la escuela (08/12/2026).
+  const [escondido, setEscondido] = useState(false)
+  useEffect(() => {
+    try {
+      setEscondido(localStorage.getItem('nawar.tableros.panel.cerrado') === '1')
+    } catch {}
+  }, [])
+  function esconderPanel(v: boolean) {
+    setEscondido(v)
+    try {
+      localStorage.setItem('nawar.tableros.panel.cerrado', v ? '1' : '0')
+    } catch {}
+  }
   const [plegados, setPlegados] = useState<number[]>([])
   const [verArchivados, setVerArchivados] = useState(false)
   const [nuevaEn, setNuevaEn] = useState<number | null>(null)
@@ -819,6 +833,14 @@ export default function TablerosPage() {
               <Plus size={15} weight="bold" />
             </button>
           ) : null}
+          <button
+            onClick={() => esconderPanel(true)}
+            aria-label="Esconder la barra"
+            title="Esconder la barra"
+            className="hidden md:flex w-8 h-8 rounded-lg items-center justify-center text-[#8A93A3] hover:text-[#0B1020]"
+          >
+            <SidebarSimple size={18} weight="fill" />
+          </button>
           <button onClick={() => setPanel(false)} aria-label="Cerrar" className="md:hidden w-8 h-8 rounded-lg flex items-center justify-center text-[#4B5565]">
             <X size={18} />
           </button>
@@ -1067,7 +1089,7 @@ export default function TablerosPage() {
                         title={on ? `Quitar el filtro de ${m.nombre}` : `Ver solo las de ${m.nombre}`}
                         className={`rounded-full ring-2 transition-transform hover:-translate-y-0.5 ${on ? 'ring-[#0b2da0] z-10' : 'ring-white'}`}
                       >
-                        <AvatarPersona nombre={m.nombre} size={28} />
+                        <FotoPersona id={m.id} nombre={m.nombre} size={28} />
                       </button>
                     )
                   })}
@@ -1184,7 +1206,7 @@ export default function TablerosPage() {
                         checked={filtro.personas.includes(m.id)}
                         onChange={(ev) => setFiltro({ ...filtro, personas: ev.target.checked ? [...filtro.personas, m.id] : filtro.personas.filter((x) => x !== m.id) })}
                       />
-                      <AvatarPersona nombre={m.nombre} size={22} />
+                      <FotoPersona id={m.id} nombre={m.nombre} size={22} />
                       <span className="truncate">{m.nombre}</span>
                     </label>
                   ))}
@@ -1298,8 +1320,22 @@ export default function TablerosPage() {
   }
 
   return (
+    <FotosEquipo.Provider value={todo?.miembros || []}>
     <div className="h-[calc(100dvh-3.5rem)] flex bg-white">
-      <aside className="hidden md:block w-[264px] shrink-0 border-r border-[#EEF0F4]">{panelIzquierdo}</aside>
+      {escondido ? (
+        <aside className="hidden md:flex w-12 shrink-0 flex-col items-center pt-5 border-r border-[#EEF0F4] bg-white">
+          <button
+            onClick={() => esconderPanel(false)}
+            aria-label="Enseñar la barra"
+            title="Enseñar la barra de los tableros"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#8A93A3] hover:text-[#0B1020]"
+          >
+            <SidebarSimple size={18} weight="fill" />
+          </button>
+        </aside>
+      ) : (
+        <aside className="hidden md:block w-[264px] shrink-0 border-r border-[#EEF0F4]">{panelIzquierdo}</aside>
+      )}
       {panel ? (
         <div className="md:hidden fixed inset-x-0 bottom-0 top-14 z-[60] flex">
           <div className="w-[86vw] max-w-[320px] h-full shadow-xl">{panelIzquierdo}</div>
@@ -1442,6 +1478,7 @@ export default function TablerosPage() {
         </Ventana>
       ) : null}
     </div>
+    </FotosEquipo.Provider>
   )
 }
 

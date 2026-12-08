@@ -10138,3 +10138,20 @@ sesión (`wb4/`), no en el repo.
 - Para otro módulo: lo mismo con su carpeta, su `MODULO`, sus `LECCIONES` y
   otra marca. Test `test_werkboek_m4.py`.
 
+
+## «Sacar de los números» en la ficha y las fotos de los Tableros (08/12/2026)
+- **Ficha del alumno → «Sacar de los números»** (botón a la vista, solo
+  administradores; «Volver a contar» si ya está fuera). Es para las cuentas
+  del equipo (profes, administradores, monitores, closers) y las de prueba que
+  tienen rol de alumno: las mete en `metric_exclusion` con motivo `equipo`, así
+  dejan de contar en Progreso, Seguimiento, Camino, puntos, estadísticas y KPIs.
+  Su cuenta y su acceso no cambian. Antes esa opción vivía escondida en el «⋯».
+  `quitarPersona(..., { equipo: true })` y `quitarDeMetricas(..., 'equipo')`.
+- **Tableros con las fotos de verdad**: las caras (comentarios, la caja de
+  escribir, personas de la tarjeta, filtros) salían con iniciales porque no
+  miraban la foto que ya trae la lista del equipo. `Produccion/FotoPersona.tsx`
+  (`FotosEquipo.Provider` en TablerosPage y FichaTarjeta, también dentro de la
+  sala de profes → Tareas).
+- **La barra de los Tableros se esconde** (icono `SidebarSimple`, como la de la
+  escuela): queda una tira de 48 px con el botón para volver a abrirla; se
+  recuerda en el navegador (`nawar.tableros.panel.cerrado`). Solo ordenador.

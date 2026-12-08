@@ -298,6 +298,18 @@ export default function FichaAlumno({
     onCambio?.()
   }
 
+  // El botón a la vista (08/12/2026): sacar de los números una cuenta del
+  // equipo (profe, administrador, monitor o closer) que sale como alumno.
+  const correoCuenta = ficha?.email || alumno?.email || email || ''
+  async function sacarDeLosNumeros() {
+    if (!correoCuenta) return
+    const r = await quitarPersona(org?.id, token, { email: correoCuenta, nombre: ficha?.nombre || alumno?.nombre || nombre, esAlumno: true, fuera, equipo: true })
+    if (!r) return
+    onCambio?.()
+    if (r === 'fuera') onClose()
+    else if (ficha) setFicha({ ...ficha, fuera_de_metricas: false })
+  }
+
   async function quitar() {
     if (!ficha) return
     if (onQuitar) return onQuitar()
@@ -459,6 +471,15 @@ export default function FichaAlumno({
           <Bell size={14} /> Mandar recordatorio
         </button>
       ) : null}
+      {admin && !onQuitar && correoCuenta ? (
+        <button
+          onClick={sacarDeLosNumeros}
+          className={BOTON}
+          title="Para cuentas del equipo (profes, administradores, monitores y closers) o de prueba: no cuentan como alumno en ningún número."
+        >
+          {fuera ? 'Volver a contar' : 'Sacar de los números'}
+        </button>
+      ) : null}
       <MenuMas onAbierto={setMenu}>
         {(cerrar) => (
           <>
@@ -477,14 +498,16 @@ export default function FichaAlumno({
             {ficha && puedeQuitar ? (
               <>
                 <div className="my-1 border-t border-[#F0F1F5]" />
-                <Opcion
-                  onClick={() => {
-                    cerrar()
-                    quitar()
-                  }}
-                >
-                  {fuera ? 'Volver a contar en los números' : onQuitar && quitarEtiqueta ? quitarEtiqueta : 'Quitar de los números (era una prueba)'}
-                </Opcion>
+                {onQuitar ? (
+                  <Opcion
+                    onClick={() => {
+                      cerrar()
+                      quitar()
+                    }}
+                  >
+                    {fuera ? 'Volver a contar en los números' : quitarEtiqueta || 'Quitar de los números (era una prueba)'}
+                  </Opcion>
+                ) : null}
                 {fuera ? (
                   <Opcion
                     peligro

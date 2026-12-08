@@ -726,8 +726,8 @@ export function cuandoLlamar(fecha: string): string {
 
 // ── Quitar de las métricas (pruebas): sigue pudiendo entrar a la escuela ──
 
-export async function quitarDeMetricas(orgId: number, email: string, accessToken: string) {
-  return pedir<{ ok: boolean }>(`contactos/org/${orgId}/metricas/excluir`, 'POST', { email, motivo: 'prueba' }, accessToken)
+export async function quitarDeMetricas(orgId: number, email: string, accessToken: string, motivo: 'prueba' | 'equipo' = 'prueba') {
+  return pedir<{ ok: boolean }>(`contactos/org/${orgId}/metricas/excluir`, 'POST', { email, motivo }, accessToken)
 }
 
 export async function volverAContar(orgId: number, email: string, accessToken: string) {
