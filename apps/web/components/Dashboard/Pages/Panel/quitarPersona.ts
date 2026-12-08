@@ -20,7 +20,7 @@ export type Resultado = 'borrado' | 'fuera' | 'vuelve' | null
 export async function quitarPersona(
   orgId: number,
   accessToken: string,
-  p: { email: string; nombre?: string; esAlumno: boolean; fuera?: boolean }
+  p: { email: string; nombre?: string; esAlumno: boolean; fuera?: boolean; equipo?: boolean }
 ): Promise<Resultado> {
   const quien = p.nombre || p.email
   if (p.fuera) {
@@ -31,6 +31,23 @@ export async function quitarPersona(
     }
     toast.success('Vuelve a contar en los números')
     return 'vuelve'
+  }
+  // Una cuenta del equipo (profe, administrador, monitor o closer) que sale
+  // como alumno (08/12/2026): fuera de todos los números, sin borrar nada.
+  if (p.equipo) {
+    if (
+      !(await confirmar(
+        `¿Sacar a ${quien} de los números? Es para las cuentas del equipo (profes, administradores, monitores y closers) y las de prueba. Deja de contar como alumno en Progreso, Seguimiento, Camino, puntos, estadísticas y KPIs. Su cuenta y su acceso no cambian, y se puede deshacer.`
+      ))
+    )
+      return null
+    const r = await quitarDeMetricas(orgId, p.email, accessToken, 'equipo')
+    if (!r.ok) {
+      toast.error(r.error || 'No se ha podido guardar')
+      return null
+    }
+    toast.success('Fuera de los números')
+    return 'fuera'
   }
   if (p.esAlumno) {
     if (

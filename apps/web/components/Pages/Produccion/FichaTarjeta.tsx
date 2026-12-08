@@ -25,7 +25,7 @@ import {
   X,
 } from '@phosphor-icons/react'
 import EnElCuerpo from '@components/Objects/EnElCuerpo'
-import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
+import FotoPersona, { FotosEquipo } from './FotoPersona'
 import { confirmar } from '@/lib/nawar/confirmar'
 import { COLORES, haceCuanto, tamano } from '@/lib/nawar/produccion'
 import {
@@ -409,6 +409,7 @@ export default function FichaTarjeta({
   const yoNombre = miembros.find((m) => m.id === yo.id)?.nombre || 'Yo'
 
   return (
+    <FotosEquipo.Provider value={miembros}>
     <EnElCuerpo>
       <div className="fixed inset-0 z-[1000] flex items-stretch sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true">
         <button aria-label="Cerrar" onClick={cerrar} className="absolute inset-0 bg-[#0B1020]/45" />
@@ -569,7 +570,7 @@ export default function FichaTarjeta({
                       <div className="space-y-1.5">
                         {t.asignados.map((a) => (
                           <div key={`${a.id}-${a.nombre}`} className="group flex items-center gap-2 text-[13.5px] text-[#0B1020]">
-                            <AvatarPersona nombre={a.nombre} size={24} />
+                            <FotoPersona id={a.id} nombre={a.nombre} size={24} />
                             <span className="flex-1 min-w-0 truncate">
                               {a.nombre}
                               {!a.id ? <span className="ml-1 text-[11px] text-[#A0A7B5]">(Nextcloud)</span> : null}
@@ -589,7 +590,7 @@ export default function FichaTarjeta({
                             const ya = t.asignados.some((a) => a.id === m.id)
                             return (
                               <button key={m.id} onClick={() => togglePersona({ id: m.id, nombre: m.nombre })} className="w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[#4B5565] hover:text-[#0B1020]">
-                                <AvatarPersona nombre={m.nombre} size={24} />
+                                <FotoPersona id={m.id} nombre={m.nombre} size={24} />
                                 <span className="flex-1 min-w-0 truncate text-[13.5px]">{m.nombre}</span>
                                 <span className="text-[11.5px] text-[#A0A7B5]">{m.rol}</span>
                                 {ya ? <Check size={15} weight="bold" className="text-[#0b2da0]" /> : null}
@@ -752,7 +753,7 @@ export default function FichaTarjeta({
                       <div className="space-y-5">
                         {(t.comentarios || []).map((c) => (
                           <div key={c.id} className="group flex gap-3">
-                            <AvatarPersona nombre={c.autor} size={30} />
+                            <FotoPersona id={c.user_id} nombre={c.autor} size={30} />
                             <div className="flex-1 min-w-0">
                               <p className="text-[13px]">
                                 <span className="font-semibold text-[#0B1020]">{c.autor}</span>
@@ -800,7 +801,7 @@ export default function FichaTarjeta({
                           </div>
                         ))}
                         <div className="flex gap-3">
-                          <AvatarPersona nombre={yoNombre} size={30} />
+                          <FotoPersona id={yo.id} nombre={yoNombre} size={30} />
                           <div className="flex-1 min-w-0 rounded-xl border border-[#E6E8EE] focus-within:border-[#0b2da0]/50 focus-within:ring-[3px] focus-within:ring-[#0b2da0]/8">
                             <textarea
                               value={comentario}
@@ -830,5 +831,6 @@ export default function FichaTarjeta({
         </div>
       </div>
     </EnElCuerpo>
+    </FotosEquipo.Provider>
   )
 }
