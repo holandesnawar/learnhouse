@@ -188,3 +188,62 @@ export const guardarNotaSeguimiento = (
   datos: Pick<NotaSeguimiento, 'estado' | 'como_va' | 'necesita' | 'preocupa'>,
   token: string
 ) => pedir<{ nota: NotaSeguimiento | null }>(`${base()}/org/${orgId}/seguimiento/${userId}/${semana}`, token, 'PUT', datos)
+
+// ── Alumnos para el monitor (09/12/2026): Progreso y Camino, solo mirar ──
+// El servidor solo manda lo que puede ver (sin correo, teléfono ni dinero):
+// apps/api/src/services/equipo/alumnos_monitor.py
+
+export interface ProgresoMonitor {
+  user_id: number
+  nombre: string
+  avatar: string
+  grupos: string[]
+  alta: string
+  ultima_entrada: string
+  donde: { modulo: string; clase: string; cuando: string; como: 'abrio' | 'termino' | 'repaso' } | null
+  siguiente: { modulo: string; clase: string } | null
+  hechas: number
+  total: number
+  pct: number
+  modulos: { nombre: string; hechas: number; total: number }[]
+  dias_que_entro: number
+  entradas_7d: number
+  racha: number
+  estado: { id: 'activo' | 'enfriando' | 'descolgado' | 'sin-empezar' | 'nunca'; texto: string; dias: number | null }
+  bienvenida?: string
+  lecturas?: { id: string; titulo: string; aciertos: number; total: number; mejor?: number; veces?: number }[]
+  por_avance?: boolean
+  aperturas?: any[]
+  sin_avanzar?: { atascado?: boolean; dias?: number | null; desde?: string; sin_empezar?: boolean; en_pausa?: boolean }
+  pausa: { desde: string; hasta: string; dias: number; estado: string } | null
+  plan: {
+    objetivo: string
+    texto: string
+    dias: string
+    hora: string
+    minutos: number
+    conocerte: Record<string, string>
+  } | null
+}
+
+export interface CaminoMonitor {
+  user_id: number
+  nombre: string
+  grupos: string[]
+  entro: string
+  semana: number
+  termina: string
+  estado: 'en-curso' | 'ultimas' | 'terminado' | 'sin-empezar' | 'sin-fecha' | 'en-pausa'
+  dias_quedan: number | null
+  clases_directo: number
+  clases_por_curso: { curso: string; n: number }[]
+  pausa: { desde: string; hasta: string; dias: number; estado: string } | null
+}
+
+export const getProgresoMonitor = (orgId: number, token: string) =>
+  pedir<{ alumnos: ProgresoMonitor[]; total_clases: number }>(`${base()}/org/${orgId}/alumnos/progreso`, token)
+export const getCaminoMonitor = (orgId: number, token: string) =>
+  pedir<{ semanas: number; hoy: string; alumnos: CaminoMonitor[]; minimo_min: number; aviso: string }>(
+    `${base()}/org/${orgId}/alumnos/camino`,
+    token
+  )

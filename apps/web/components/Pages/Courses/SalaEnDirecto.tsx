@@ -239,6 +239,37 @@ export default function SalaEnDirecto({ courseUuid, soloAjustes = false }: { cou
     </div>
   ) : null
 
+  // Profes y monitores (09/12/2026, usuario: "solo botón encender en verde,
+  // sin bloque de sala apagada o encendida, ya que no les aporta nada; apagar
+  // se queda en rojo"): solo el botón. El bloque con los ajustes, solo el
+  // administrador.
+  const botonApagar = (
+    <button
+      onClick={() => cambiar({ activo: false })}
+      disabled={guardando}
+      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#DC2626] bg-white px-3 text-[13px] font-semibold text-[#DC2626] transition-colors hover:bg-[#FEF2F2] disabled:opacity-50"
+    >
+      <Power size={14} /> Apagar la sala
+    </button>
+  )
+  if (!sala.admin && (!sala.activo || soloAjustes)) {
+    return (
+      <div className="w-full flex justify-end">
+        {sala.activo ? (
+          botonApagar
+        ) : (
+          <button
+            onClick={() => cambiar({ activo: true })}
+            disabled={guardando}
+            className="inline-flex items-center justify-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold py-2 px-3.5 rounded-lg text-[13.5px] disabled:opacity-50"
+          >
+            <Power size={15} /> Encender la sala
+          </button>
+        )}
+      </div>
+    )
+  }
+
   // Apagada: solo la ve el administrador, en una línea, para encenderla.
   if (!sala.activo) {
     return (
@@ -259,7 +290,7 @@ export default function SalaEnDirecto({ courseUuid, soloAjustes = false }: { cou
         <button
           onClick={() => cambiar({ activo: true })}
           disabled={guardando}
-          className="shrink-0 inline-flex items-center justify-center gap-2 bg-[#0b2da0] hover:bg-[#0a2690] text-white font-bold py-2 px-3.5 rounded-lg text-[13.5px] disabled:opacity-50"
+          className="shrink-0 inline-flex items-center justify-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold py-2 px-3.5 rounded-lg text-[13.5px] disabled:opacity-50"
         >
           <Power size={15} /> Encender la sala
         </button>
@@ -344,7 +375,8 @@ export default function SalaEnDirecto({ courseUuid, soloAjustes = false }: { cou
         </Link>
       </div>
 
-      {sala.equipo && ajustesAdmin('mt-4 pt-4 border-t border-[#E5E7EB] space-y-3')}
+      {sala.equipo && sala.admin ? ajustesAdmin('mt-4 pt-4 border-t border-[#E5E7EB] space-y-3') : null}
+      {sala.equipo && !sala.admin ? <div className="mt-4 flex justify-end">{botonApagar}</div> : null}
     </div>
   )
 }

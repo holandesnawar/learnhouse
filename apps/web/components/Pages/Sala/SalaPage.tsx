@@ -936,7 +936,7 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
             <button
               onClick={encender}
               disabled={cambiando}
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#0b2da0] px-4 py-2.5 text-[14px] font-semibold text-white disabled:opacity-60"
+              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#16A34A] hover:bg-[#15803D] px-4 py-2.5 text-[14px] font-semibold text-white disabled:opacity-60"
             >
               {cambiando ? <Loader2 size={16} className="animate-spin" /> : <Power size={16} />} Encender la sala y entrar
             </button>
