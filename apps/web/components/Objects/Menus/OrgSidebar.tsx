@@ -76,6 +76,7 @@ import {
   ChatsCircle,
   Kanban,
   Sparkle,
+  Path,
 } from '@phosphor-icons/react'
 
 import { FONDO_MARCA, ACTIVO_SOBRE_MARCA } from '@/lib/nawar/marca'
@@ -95,6 +96,8 @@ type Item = {
   /** Solo en el menú del móvil (06/12/2026: la Clasificación, que en el
    *  ordenador va en la barra de arriba y en el móvil no hay barra de arriba). */
   soloMovil?: boolean
+  /** Activo solo si `?vista=` y `?ver=` coinciden también (el panel del monitor). */
+  porQuery?: boolean
 }
 
 // `fallo`: la lista de ese bloque no se pudo cargar (16/11/2026). En vez de
@@ -195,11 +198,34 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const ruta = (href: string) => getUriWithOrg(orgslug, href)
   const base = ruta('/').replace(/\/$/, '')
   const actual = pathname.replace(base, '') || '/'
+  // La parte `?…` de la dirección (09/12/2026, el panel del monitor: tres
+  // entradas en /equipo que se distinguen por `?vista=` y `?ver=`). La sala
+  // avisa con `nawar-vista` al cambiar de pestaña.
+  const [busqueda, setBusqueda] = useState('')
+  useEffect(() => {
+    const leer = () => setBusqueda(typeof window !== 'undefined' ? window.location.search : '')
+    leer()
+    const t = window.setTimeout(leer, 60)
+    window.addEventListener('nawar-vista', leer)
+    window.addEventListener('popstate', leer)
+    return () => {
+      window.clearTimeout(t)
+      window.removeEventListener('nawar-vista', leer)
+      window.removeEventListener('popstate', leer)
+    }
+  }, [pathname])
   const activo = (it: Item) => {
     if (it.fuera) return !it.href.includes('?') && pathname.includes(it.href)
     const h = it.href.split('#')[0].split('?')[0]
     if (h === '/') return actual === '/'
-    return it.exacta ? actual === h : actual === h || actual.startsWith(h + '/')
+    const ok = it.exacta ? actual === h : actual === h || actual.startsWith(h + '/')
+    if (!ok || !it.porQuery) return ok
+    // Con `porQuery`, además los parámetros: los suyos tienen que estar y
+    // los de otra entrada hermana, no.
+    const pide = new URLSearchParams(it.href.split('?')[1] || '')
+    const hay = new URLSearchParams(busqueda)
+    for (const clave of ['vista', 'ver']) if ((pide.get(clave) || '') !== (hay.get(clave) || '')) return false
+    return true
   }
 
   const sinLeerDe = (uuid: string) => (sinLeer || []).find((r) => r.community_uuid === uuid)
@@ -411,7 +437,19 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         // Las notas de seguimiento de cada alumno (06/12/2026: "que le salga en
         // la barra lateral Alumnos y vea lo de seguimientos"). Solo leerlas:
         // nada de la ficha general del alumno.
-        { titulo: 'Alumnos', items: [{ key: 'seguimiento', href: '/equipo?vista=alumnos', label: 'Seguimiento', icon: <Student size={20} weight="fill" /> }] },
+        // Su panel (09/12/2026, "un panel para el monitor: sala de profesores,
+        // tareas y una página de alumnos con seguimiento, progreso y camino de
+        // 16 semanas… nada que haga una acción con peso"): todo dentro de la
+        // sala de profesores, solo para mirar (y sus notas de seguimiento).
+        { titulo: 'Mi panel', items: [{ key: 'tareas-equipo', href: '/equipo?vista=tareas', label: 'Tareas', icon: <Kanban size={20} weight="fill" />, porQuery: true }] },
+        {
+          titulo: 'Alumnos',
+          items: [
+            { key: 'seguimiento', href: '/equipo?vista=alumnos', label: 'Seguimiento', icon: <Student size={20} weight="fill" />, porQuery: true },
+            { key: 'progreso-alumnos', href: '/equipo?vista=alumnos&ver=progreso', label: 'Progreso', icon: <ChartLineUp size={20} weight="fill" />, porQuery: true },
+            { key: 'camino-alumnos', href: '/equipo?vista=alumnos&ver=camino', label: 'Camino de 16 semanas', icon: <Path size={20} weight="fill" />, porQuery: true },
+          ],
+        },
         { titulo: 'Formación', items: [verFormacion, ...(verLogros ? [{ key: 'logros', href: '/logros', label: loNuevo ? 'Mis puntos' : 'Logros', icon: <Trophy size={20} weight="fill" /> }, ...itemClasificacion] : [])] },
         ...comunidad,
         ayuda,

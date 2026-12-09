@@ -36,7 +36,7 @@ import { getUriWithOrg } from '@services/config/config'
 import { mediaSrc } from '@services/messages/direct'
 import { getSalaProfes, type DocManual, type Miembro, type TemasSala } from '@services/equipo/equipo'
 import TemaSemana from './TemaSemana'
-import SeguimientoAlumnos from './SeguimientoAlumnos'
+import AlumnosMonitor from './AlumnosMonitor'
 import useClasesEquipo from './useClasesEquipo'
 import InicioSala from './InicioSala'
 import CalendarioEquipo from './CalendarioEquipo'
@@ -220,7 +220,7 @@ export default function SalaProfes() {
             <ArchivoClases orgslug={orgslug} semanas={semanas} clases={clases} hoy={hoy} token={token} admin={yo.admin} nombres={nombres} recargar={recargar} />
           )
         ) : vista === 'alumnos' ? (
-          <SeguimientoAlumnos orgId={org?.id} token={token} />
+          <AlumnosMonitor orgId={org?.id} token={token} />
         ) : (
           <ManualEquipo key={docAbrir ?? 'm'} orgId={org?.id} token={token} manual={manual} setManual={setManual} admin={yo.admin} abrir={docAbrir} miembros={todoElEquipo} />
         )}

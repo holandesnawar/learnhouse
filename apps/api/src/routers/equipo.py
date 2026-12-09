@@ -172,6 +172,30 @@ async def api_seguimiento(
     return datos
 
 
+@router.get("/org/{org_id}/alumnos/progreso", summary="Progreso de cada alumno, solo para mirar y sin datos de contacto (administradores y monitor).")
+async def api_alumnos_progreso(
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _ve_seguimiento(current_user, org_id, db_session)
+    from src.services.equipo import alumnos_monitor as AM
+
+    return await AM.progreso(org_id, db_session)
+
+
+@router.get("/org/{org_id}/alumnos/camino", summary="El camino de 16 semanas de cada alumno, solo para mirar (administradores y monitor).")
+async def api_alumnos_camino(
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _ve_seguimiento(current_user, org_id, db_session)
+    from src.services.equipo import alumnos_monitor as AM
+
+    return await AM.camino(org_id, db_session)
+
+
 @router.put("/org/{org_id}/seguimiento/{user_id}/{semana}", summary="Poner o quitar la nota de un alumno esa semana (la de la dirección, administradores; la suya, el monitor).")
 async def api_guardar_seguimiento(
     org_id: int,
