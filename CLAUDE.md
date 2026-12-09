@@ -10155,3 +10155,12 @@ sesión (`wb4/`), no en el repo.
 - **La barra de los Tableros se esconde** (icono `SidebarSimple`, como la de la
   escuela): queda una tira de 48 px con el botón para volver a abrirla; se
   recuerda en el navegador (`nawar.tableros.panel.cerrado`). Solo ordenador.
+
+## «Novedades» encima de «Empieza aquí» en el Inicio (09/12/2026)
+Usuario: «lo de novedades lo quería en la pantalla de inicio, encima de donde
+sale Empieza aquí; con hacer clic que te lleve a la última novedad». En la
+columna derecha del Inicio del alumno, una tarjeta pequeña «Novedades» con el
+título de la última publicada y un punto azul si está sin leer; al tocarla abre
+esa novedad (`NovedadesEnInicio enlace`). Sale siempre que haya alguna
+publicada que esa persona pueda ver. La grande de la columna principal (la
+última sin leer) sigue igual.

@@ -216,6 +216,10 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
         {/* Un solo scroll, el de la página (04/12/2026): la columna baja con
             ella y se queda pegada cuando se ve entera (ColumnaPegajosa). */}
         <ColumnaPegajosa className="space-y-4">
+          {/* La última novedad, a un clic (09/12/2026). */}
+          <SafeArea nombre="Novedades" fallback={null}>
+            <NovedadesEnInicio orgslug={orgslug} enlace />
+          </SafeArea>
           <Link
             href={getUriWithOrg(orgslug, '/empieza-aqui')}
             className="block rounded-2xl border border-[#E4E8F2] bg-white px-4 py-3.5 hover:border-[#C9D4EC]"
