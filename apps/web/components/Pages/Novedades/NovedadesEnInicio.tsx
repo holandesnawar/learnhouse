@@ -12,6 +12,12 @@
  * últimos 30 días, con su portada. Sin portada, sin imagen (07/12/2026:
  * nada de portadas inventadas, la foto solo si es de verdad). Al abrirla o pulsar «Ahora no» se da por
  * leída y desaparece; las demás siguen en la campana y en /novedades.
+ *
+ * `enlace` (09/12/2026, usuario: "en la pantalla de inicio, encima de donde
+ * sale Empieza aquí, con hacer clic que te lleve a la última novedad"): una
+ * tarjeta pequeña en la columna derecha, siempre que haya alguna publicada,
+ * con el título de la última; al tocarla abre ESA novedad. Si está sin leer,
+ * lo dice con un punto azul.
  */
 import React from 'react'
 import Link from 'next/link'
@@ -24,13 +30,31 @@ import { mutate as mutar } from 'swr'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
 import { Sparkle, ArrowRight } from '@phosphor-icons/react'
 
-export default function NovedadesEnInicio({ orgslug, franja = false, destacada = false }: { orgslug: string; franja?: boolean; destacada?: boolean }) {
+export default function NovedadesEnInicio({ orgslug, franja = false, destacada = false, enlace = false }: { orgslug: string; franja?: boolean; destacada?: boolean; enlace?: boolean }) {
   const { lista } = useNovedades()
   const session = useLHSession() as any
   const org = useOrg() as any
   const pub = (lista?.novedades || []).filter((n) => n.publicada_at)
   if (!pub.length) return null
   const ruta = (p: string) => getUriWithOrg(orgslug, p)
+
+  if (enlace) {
+    const n = pub[0]
+    return (
+      <Link
+        href={ruta(`/novedades/${n.id}`)}
+        className="group block rounded-2xl border border-[#E4E8F2] bg-white px-4 py-3.5 hover:border-[#C9D4EC]"
+      >
+        <span className="flex items-center gap-1.5 text-[14.5px] font-semibold text-[#0B1033]">
+          <Sparkle size={15} weight="fill" className="text-[#0b2da0]" />
+          Novedades
+          {!n.leida ? <span className="ml-1 h-2 w-2 rounded-full bg-[#0b2da0]" aria-label="Sin leer" /> : null}
+          <ArrowRight size={14} className="ml-auto text-[#8A93A3] group-hover:text-[#0b2da0]" />
+        </span>
+        <span className="mt-0.5 block truncate text-[13px] text-[#6B7393] group-hover:text-[#0b2da0]">{n.titulo}</span>
+      </Link>
+    )
+  }
 
   if (destacada) {
     const hace30 = Date.now() - 30 * 86400_000
