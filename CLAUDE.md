@@ -10164,3 +10164,29 @@ título de la última publicada y un punto azul si está sin leer; al tocarla ab
 esa novedad (`NovedadesEnInicio enlace`). Sale siempre que haya alguna
 publicada que esa persona pueda ver. La grande de la columna principal (la
 última sin leer) sigue igual.
+
+## La llamada sigue en una esquina al cambiar de página (10/12/2026)
+Usuario: «que al estar en una llamada, si cambias de pestaña no te eche de la
+sala… que se minimice». Antes, irse de `/sala/<curso>` cortaba la llamada (y
+se preguntaba «Vas a salir de la clase»). Ahora:
+- La sala de Daily se pinta en una caja colgada del `<body>`
+  (`lib/nawar/llamadaViva.ts`, cabecera: leerla) que NUNCA cambia de sitio en
+  el DOM (un iframe que se mueve se recarga y la llamada se corta). Cada
+  fotograma se coloca encima de su hueco: el de la página de la sala o el de la
+  ventanita de la esquina (`Objects/LlamadaFlotante/LlamadaFlotante.tsx`,
+  montada en `app/orgs/[orgslug]/layout.tsx`, así sigue también en el panel).
+- La ventanita: nombre de la clase, el vídeo (plegable: se sigue oyendo),
+  «Volver a la clase» y «Salir» (con «¿seguro?»). Al volver a la sala se usa la
+  MISMA llamada y la misma entrada: no se vuelve a entrar.
+- El «sigo en la clase» de cada minuto (asistencia) lo hace ahora
+  `llamadaViva`, así cuenta aunque se esté en otra página.
+- Manos, grabación, pizarra y hoja común siguen en la página de la sala: sus
+  avisos de Daily se quitan al irse y se vuelven a poner al volver. Fuera de
+  la página, la pizarra que se enseñaba deja de enseñarse y, si Daily cortara
+  la grabación, el anfitrión la vuelve a poner al volver a la sala.
+- Ya no se pregunta al pulsar un enlace; cerrar la pestaña o recargar sí lo
+  pregunta el navegador (eso sí corta la llamada).
+- Ir a la sala de OTRA clase cierra la llamada de la primera.
+- Probado con una llamada falsa en el navegador (la caja se mueve sin recargar
+  el iframe, recorte bajo la barra de arriba al bajar, salir cierra todo); NO
+  contra Daily de verdad.
