@@ -78,7 +78,6 @@ import toast from 'react-hot-toast'
 import { conMano, haceCuantoMano, manosLevantadas, sinMano, tieneMano, type ManoLevantada } from '@/lib/nawar/mano'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import {
-  avisarPresencia,
   entrarPizarra,
   entrarSala,
   fotoHojaComun,
@@ -98,6 +97,7 @@ import { ajustesDirecto } from '@/lib/nawar/cursos'
 import { textosDeClase } from '@/lib/nawar/palabraClase'
 import { useCursosEnDirecto } from '@/hooks/queries/useCursosEnDirecto'
 import SafeArea from '@components/Objects/StyledElements/Error/SafeArea'
+import * as LV from '@/lib/nawar/llamadaViva'
 
 // La pizarra solo se carga si el profe la abre (pdf.js pesa).
 const PizarraClase = dynamic(() => import('@components/Pages/Pizarra/PizarraClase'), { ssr: false })
@@ -150,17 +150,14 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
   const [dentro, setDentro] = useState(false)
   // Mientras está dentro, cada minuto: «sigo en la clase» (19/11/2026). Así la
   // escuela sabe quién fue y quién la dio aunque Daily no conteste. En blando.
+  // Desde el 10/12/2026 lo hace lib/nawar/llamadaViva.ts, que sigue aunque
+  // se vaya a otra página con la llamada en la ventanita.
   const tokenRef = useRef('')
   tokenRef.current = token
+  LV.ponerToken(token)
   useEffect(() => {
-    if (!dentro || !curso) return
-    const avisa = () => {
-      if (tokenRef.current) avisarPresencia(curso, tokenRef.current).catch(() => {})
-    }
-    avisa()
-    const id = window.setInterval(avisa, 60_000)
-    return () => window.clearInterval(id)
-  }, [dentro, curso])
+    if (nombreCurso) LV.ponerNombre(nombreCurso)
+  }, [nombreCurso])
   const llamadaRef = useRef<any>(null)
 
   // Levantar la mano (17/11/2026, ver lib/nawar/mano.ts): un botón propio en
@@ -452,48 +449,19 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
   const sesionAbierta = useMemo(() => (semanas || []).find((x) => x.id === semanaId) || null, [semanas, semanaId])
   const otraSesion = useMemo(() => (semanas && hoy ? sesionParaLaSala(semanas, hoy).otra : null), [semanas, hoy])
 
-  // Salir de la página estando en la llamada: se pregunta antes.
+  // Salir de la página estando en la llamada (10/12/2026): ya no se pregunta.
+  // La llamada sigue en una ventanita en la esquina (lib/nawar/llamadaViva.ts)
+  // y se vuelve con «Volver a la clase». Solo cerrar la pestaña o recargar la
+  // corta, y eso lo pregunta el navegador.
   useEffect(() => {
     if (!dentro) return
-    let preguntando = false
-    const alClic = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-      const a = (e.target as HTMLElement | null)?.closest?.('a[href]') as HTMLAnchorElement | null
-      if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return
-      let destino: URL
-      try {
-        destino = new URL(a.href, window.location.href)
-      } catch {
-        return
-      }
-      if (destino.origin !== window.location.origin) return
-      if (destino.pathname === window.location.pathname && destino.search === window.location.search) return
-      e.preventDefault()
-      e.stopPropagation()
-      if (preguntando) return
-      preguntando = true
-      confirmar(t('Vas a salir de la clase.\nSi sales, se corta tu llamada. ¿Quieres salir?'), {
-        boton: t('Sí, salir de la clase'),
-        peligro: true,
-      }).then((ok) => {
-        preguntando = false
-        if (ok) {
-          setDentro(false)
-          router.push(destino.pathname + destino.search + destino.hash)
-        }
-      })
-    }
     const alCerrar = (e: BeforeUnloadEvent) => {
       e.preventDefault()
       e.returnValue = ''
     }
-    document.addEventListener('click', alClic, true)
     window.addEventListener('beforeunload', alCerrar)
-    return () => {
-      document.removeEventListener('click', alClic, true)
-      window.removeEventListener('beforeunload', alCerrar)
-    }
-  }, [dentro, router])
+    return () => window.removeEventListener('beforeunload', alCerrar)
+  }, [dentro])
 
   // Pantalla completa: la caja de la sala a toda la ventana y, si el
   // navegador deja, la pantalla entera. Esc (o salir del modo del navegador)
@@ -573,6 +541,12 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
   }
   useEffect(() => {
     if (!token || !curso || entrada) return
+    // Volviendo a la sala con la llamada en la esquina: la misma entrada.
+    const viva = LV.de(curso)
+    if (viva) {
+      setEntrada(viva.entrada)
+      return
+    }
     let vivo = true
     let t: number | undefined
     const probar = () =>
@@ -605,6 +579,8 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
     if (!entrada || sinLibreria || !contenedor.current) return
     let vivo = true
     let llamada: any = null
+    let reutilizada = false
+    const quitar: (() => void)[] = []
     // Volver a grabar, solo el anfitrión y con freno: como mucho 6 veces por
     // visita y 15 s entre una y otra, para no hacer un bucle si Daily la corta
     // nada más empezar.
@@ -646,9 +622,19 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
       try {
         const { default: DailyIframe } = await import('@daily-co/daily-js')
         if (!vivo || !contenedor.current) return
-        // Una sola sala a la vez: Daily no deja dos en la misma página.
-        if (!emisionRef.current) DailyIframe.getCallInstance()?.destroy()
-        llamada = DailyIframe.createFrame(contenedor.current, {
+        // La llamada de este curso sigue viva en la esquina (10/12/2026): se
+        // vuelve a poner aquí, sin volver a entrar.
+        const viva = LV.de(curso)
+        if (viva) {
+          llamada = viva.llamada
+          reutilizada = true
+        } else {
+          // Otra sala viva (otro curso) se cierra: una sola llamada a la vez.
+          LV.terminar()
+          // Una sola sala a la vez: Daily no deja dos en la misma página.
+          if (!emisionRef.current) DailyIframe.getCallInstance()?.destroy()
+          const host = LV.crearHost()
+          llamada = DailyIframe.createFrame(host, {
           // La pizarra del profe entra como otra instancia (12/11/2026).
           allowMultipleCallInstances: true,
           iframeStyle: { width: '100%', height: '100%', border: '0', borderRadius: '16px' },
@@ -656,25 +642,40 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
           showFullscreenButton: true,
           theme: TEMA_NAWAR,
           customTrayButtons: botonesMano(false),
-        })
-        // El botón de pantalla completa de Daily necesita este permiso en su iframe.
-        try {
-          const marco = llamada.iframe?.()
-          if (marco) {
-            const permisos = marco.getAttribute('allow') || ''
-            if (!permisos.includes('fullscreen')) marco.setAttribute('allow', `${permisos} fullscreen;`.trim())
-            marco.allowFullscreen = true
+          })
+          // El botón de pantalla completa de Daily necesita este permiso en su iframe.
+          try {
+            const marco = llamada.iframe?.()
+            if (marco) {
+              const permisos = marco.getAttribute('allow') || ''
+              if (!permisos.includes('fullscreen')) marco.setAttribute('allow', `${permisos} fullscreen;`.trim())
+              marco.allowFullscreen = true
+            }
+          } catch {
+            /* sin el botón de Daily: queda el nuestro */
           }
-        } catch {
-          /* sin el botón de Daily: queda el nuestro */
+          LV.registrar({ curso, nombre: nombreCurso, entrada, llamada, host })
+        }
+        LV.ponerEn(contenedor.current, true)
+        // Los avisos de Daily de ESTA visita a la página: se quitan al irse
+        // (la llamada sigue en la esquina sin ellos).
+        const escuchar = (ev: string, fn: (...a: any[]) => void) => {
+          llamada.on(ev, fn)
+          quitar.push(() => {
+            try {
+              llamada.off(ev, fn)
+            } catch {
+              /* ya cerrada */
+            }
+          })
         }
         // «Salir» dentro de la llamada = de vuelta al curso. Solo con la sala
         // en pantalla: al irse a otra página por la barra, cerrar la llamada
         // también avisa de «left-meeting», y no hay que mandarle al curso.
         llamadaRef.current = llamada
-        llamada.on('joined-meeting', () => vivo && setDentro(true))
+        escuchar('joined-meeting', () => vivo && setDentro(true))
         // Levantar la mano (17/11/2026).
-        llamada.on('custom-button-click', (ev: any) => {
+        escuchar('custom-button-click', (ev: any) => {
           if (!vivo || ev?.button_id !== 'mano') return
           let arriba = true
           try {
@@ -684,7 +685,7 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
           }
           ponerMiManoRef.current(arriba)
         })
-        llamada.on('app-message', (ev: any) => {
+        escuchar('app-message', (ev: any) => {
           if (!vivo) return
           const d = ev?.data
           if (!d || typeof d !== 'object') return
@@ -707,16 +708,16 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
           }
         })
         for (const ev of ['joined-meeting', 'participant-joined', 'participant-updated', 'participant-left'] as const) {
-          llamada.on(ev, () => vivo && recalcularManos())
+          escuchar(ev, () => vivo && recalcularManos())
         }
-        llamada.on('left-meeting', () => {
+        escuchar('left-meeting', () => {
           if (!vivo) return
           setDentro(false)
           router.push(volver)
         })
         // ¿Se está grabando? (02/11/2026)
-        llamada.on('recording-started', () => vivo && setGrabacion({ estado: 'grabando' }))
-        llamada.on('recording-stopped', () => {
+        escuchar('recording-started', () => vivo && setGrabacion({ estado: 'grabando' }))
+        escuchar('recording-stopped', () => {
           if (!vivo) return
           setGrabacion({ estado: 'parada' })
           // Nadie la para a mano (no hay botón): si se ha parado, es que Daily
@@ -725,7 +726,7 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
           // que dos anfitriones no lo intenten a la vez.
           grabarDeNuevo(3000 + Math.random() * 3000)
         })
-        llamada.on('recording-error', (ev: any) => {
+        escuchar('recording-error', (ev: any) => {
           const motivo = String(ev?.errorMsg || ev?.error || 'Daily no ha podido grabar')
           // Otra persona ya la había empezado: no es un fallo.
           if (/already|in progress|ya/i.test(motivo)) return
@@ -751,10 +752,24 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
         })
         if (entrada.grabar) {
           // Si a los 6 s nadie la ha empezado, la empieza el anfitrión.
-          llamada.on('joined-meeting', () => grabarDeNuevo(6000))
+          escuchar('joined-meeting', () => grabarDeNuevo(6000))
         }
       } catch {
         if (vivo) setSinLibreria(true)
+        return
+      }
+      if (reutilizada) {
+        // De vuelta de la esquina: ya está dentro. Se ponen al día las manos
+        // y, si toca, la grabación (si ya graba, Daily dice «ya está» y nada).
+        let ya = false
+        try {
+          ya = llamada.meetingState() === 'joined-meeting'
+        } catch {
+          /* cerrándose */
+        }
+        setDentro(ya)
+        recalcularManos()
+        if (ya && entrada.grabar) grabarDeNuevo(6000)
         return
       }
       // Si entrar falla (entrada caducada…), Daily lo enseña dentro de la sala.
@@ -764,11 +779,10 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
       vivo = false
       window.clearTimeout(espera)
       llamadaRef.current = null
-      try {
-        llamada?.destroy()
-      } catch {
-        /* ya cerrada */
-      }
+      quitar.forEach((f) => f())
+      // Irse de la página: dentro de la llamada, pasa a la esquina; si no, se
+      // cierra (lib/nawar/llamadaViva.ts).
+      if (llamada) LV.soltar(llamada)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entrada, sinLibreria])

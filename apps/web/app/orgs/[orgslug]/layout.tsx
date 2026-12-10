@@ -5,6 +5,7 @@ import NextTopLoader from 'nextjs-toploader'
 import Toast from '@components/Objects/StyledElements/Toast/Toast'
 import '@styles/globals.css'
 import Footer from '@components/Footer/Footer'
+import LlamadaFlotante from '@components/Objects/LlamadaFlotante/LlamadaFlotante'
 import { getOrganizationContextInfo } from '@services/organizations/orgs'
 import { getOrgFaviconMediaDirectory, getOrgLogoMediaDirectory } from '@services/media/media'
 
@@ -48,6 +49,8 @@ export default async function RootLayout(props: {
         <NextTopLoader color="#2e2e2e" initialPosition={0.3} height={4} easing={'ease'} speed={500} showSpinner={false} />
         <Toast />
         {props.children}
+        {/* La clase sigue en una esquina al salir de la sala (10/12/2026). */}
+        <LlamadaFlotante />
         <Footer />
       </OrgProvider>
     </div>
