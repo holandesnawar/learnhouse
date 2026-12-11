@@ -205,7 +205,7 @@ export default function FichaTarjeta({
       setGuardando('guardando')
       try {
         const r = await cambiarTarjeta(orgId, tarjetaId, d, token)
-        setT((v) => (v ? { ...r, comentarios: v.comentarios } : r))
+        setT((v) => (v ? { ...r, comentarios: v.comentarios, acceso: v.acceso, personas: v.personas } : r))
         onCambio(r)
         setGuardando('guardado')
         if (avisar) toast.success('Guardado')
@@ -318,7 +318,7 @@ export default function FichaTarjeta({
     for (const a of lista) {
       try {
         const r = await subirAdjunto(orgId, t.id, a, token)
-        setT((v) => (v ? { ...r, comentarios: v.comentarios } : r))
+        setT((v) => (v ? { ...r, comentarios: v.comentarios, acceso: v.acceso, personas: v.personas } : r))
         onCambio(r)
       } catch (e: any) {
         toast.error(`${a.name}: ${e?.message || 'no se ha podido subir'}`)
@@ -349,7 +349,7 @@ export default function FichaTarjeta({
     if (!t || !(await confirmar(`¿Quitar «${nombre}»? Se borra el archivo.`, { boton: 'Quitar', peligro: true }))) return
     try {
       const r = await borrarAdjunto(orgId, t.id, id, token)
-      setT((v) => (v ? { ...r, comentarios: v.comentarios } : r))
+      setT((v) => (v ? { ...r, comentarios: v.comentarios, acceso: v.acceso, personas: v.personas } : r))
       onCambio(r)
     } catch (e: any) {
       toast.error(e?.message || 'No se ha podido quitar')
