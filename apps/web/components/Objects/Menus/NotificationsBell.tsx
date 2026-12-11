@@ -63,6 +63,9 @@ const KIND_STYLE: Record<string, { icon: any; color: string }> = {
   checkin: { icon: PhoneCall, color: 'text-[#0b2da0]' },
   // «Te han asignado una tarea» de la sala de profes (03/12/2026).
   'tarea-equipo': { icon: ListChecks, color: 'text-[#0b2da0]' },
+  // Tableros (11/12/2026): te mencionan en un comentario o te comparten uno.
+  'tablero-mencion': { icon: AtSign, color: 'text-[#0b2da0]' },
+  'tablero-compartido': { icon: ListChecks, color: 'text-[#0b2da0]' },
   proceso: { icon: ListChecks, color: 'text-[#0b2da0]' },
   // Novedades de la escuela (04/12/2026, en pruebas).
   novedad: { icon: Sparkles, color: 'text-[#0b2da0]' },
@@ -75,7 +78,7 @@ const KIND_STYLE: Record<string, { icon: any; color: string }> = {
  */
 type Pestana = 'actividad' | 'menciones' | 'mensajes' | 'novedades'
 export function pestanaDe(kind: string): Exclude<Pestana, 'mensajes'> {
-  if (kind === 'mention') return 'menciones'
+  if (kind === 'mention' || kind === 'tablero-mencion') return 'menciones'
   if (kind === 'novedad') return 'novedades'
   return 'actividad'
 }

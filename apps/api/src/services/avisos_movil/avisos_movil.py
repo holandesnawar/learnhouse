@@ -405,6 +405,13 @@ TIPOS: dict[str, dict] = {
         "descripcion": "A mitad de mes, cuántos puntos le faltan para la siguiente papeleta del sorteo.",
         "ejemplo": ("Te faltan 3 puntos para otra papeleta", "Termina una clase o entrega tu tarea y entras más veces en el sorteo de diciembre.", "/logros"),
     },
+    "tablero": {
+        # 11/12/2026: los Tableros. Al equipo (y a quien se le comparte un
+        # tablero): personal, como un mensaje, sale también de noche.
+        "para": "equipo", "personal": True, "nombre": "Tableros: te mencionan o te comparten",
+        "descripcion": "Cuando alguien te menciona con @ en un comentario de un tablero, o te comparte un tablero.",
+        "ejemplo": ("Rida te ha mencionado", "«Lección 3 · Hoe laat is het?»: @Paul ¿puedes revisar el guion?", "/tableros"),
+    },
     "llamada": {
         "para": "admin", "personal": True, "nombre": "Llamada reservada",
         "descripcion": "Cada llamada que se reserva en Calendly o en la web.",
@@ -479,14 +486,17 @@ def leer_apagados(texto: str) -> set[str]:
     return {str(x) for x in v if str(x) in TIPOS} if isinstance(v, list) else set()
 
 
-def tipos_para(es_admin: bool, encendidos: Optional[set[str]] = None) -> list[dict]:
+def tipos_para(es_admin: bool, encendidos: Optional[set[str]] = None, equipo: bool = False) -> list[dict]:
     """Los tipos que se enseñan a esa persona en Mi cuenta. El administrador ve
     también los de alumnos (para probarlos). Con `encendidos`, al alumno solo
-    le salen los que la escuela tiene encendidos."""
+    le salen los que la escuela tiene encendidos. Los del equipo (`tablero`),
+    al equipo y a los administradores."""
     return [
         {"id": k, "nombre": v["nombre"], "descripcion": v["descripcion"], "para": v["para"]}
         for k, v in TIPOS.items()
-        if (v["para"] == "alumno" and (es_admin or encendidos is None or k in encendidos)) or (es_admin and v["para"] != "alumno")
+        if (v["para"] == "alumno" and (es_admin or encendidos is None or k in encendidos))
+        or (v["para"] == "equipo" and (es_admin or equipo))
+        or (es_admin and v["para"] == "admin")
     ]
 
 

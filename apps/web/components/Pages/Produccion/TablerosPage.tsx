@@ -25,6 +25,9 @@ import {
   GearSix,
   Kanban,
   LinkSimple,
+  LockSimple,
+  ShareNetwork,
+  UsersThree,
   List,
   MagnifyingGlass,
   Paperclip,
@@ -66,6 +69,8 @@ import {
 import FichaTarjeta, { ChipEtiqueta } from './FichaTarjeta'
 import { AjustesCurso, CAMPO, Duplicar, ElegirColor, ImportarNextcloud, NuevoCurso, NuevoTablero, PRIMARIO, SECUNDARIO, Ventana } from './Dialogos'
 import { POPPINS } from '@components/Pages/Equipo/estilo'
+import CompartirTablero from './Compartir'
+import { useSearchParams } from 'next/navigation'
 
 const hoyNL = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' })
 
@@ -75,6 +80,7 @@ type Dialogo =
   | { tipo: 'tablero'; cursoId: number }
   | { tipo: 'editar-tablero'; tablero: TableroResumen }
   | { tipo: 'duplicar'; tablero: TableroResumen }
+  | { tipo: 'compartir'; tablero: TableroResumen }
   | { tipo: 'nextcloud' }
   | { tipo: 'archivadas' }
 
@@ -327,11 +333,13 @@ function CabeceraColumna({
   onRenombrar,
   onBorrar,
   onNueva,
+  soloVer = false,
 }: {
   titulo: string
   cuenta: number
   color: string
   admin: boolean
+  soloVer?: boolean
   arrastre: any
   onRenombrar: (t: string) => void
   onBorrar: () => void
@@ -364,12 +372,14 @@ function CabeceraColumna({
           className="flex-1 min-w-0 h-7 rounded-md border border-[#0b2da0] px-2 text-[13.5px] font-semibold outline-none"
         />
       ) : (
-        <button onDoubleClick={() => setEditando(true)} className="min-w-0 text-left truncate text-[13.5px] font-semibold text-[#0B1020]" title="Doble clic para cambiar el nombre">
+        <button onDoubleClick={() => !soloVer && setEditando(true)} className="min-w-0 text-left truncate text-[13.5px] font-semibold text-[#0B1020]" title="Doble clic para cambiar el nombre">
           {titulo}
         </button>
       )}
       {!editando ? <span className="shrink-0 text-[12.5px] font-medium text-[#8A93A3] tabular-nums">{cuenta}</span> : null}
       <span className="flex-1" />
+      {soloVer ? null : (
+      <>
       <button onClick={onNueva} aria-label="Añadir una tarjeta" title="Añadir una tarjeta" className="w-7 h-7 rounded-md flex items-center justify-center text-[#8A93A3] hover:text-[#0B1020]">
         <Plus size={15} weight="bold" />
       </button>
@@ -401,6 +411,8 @@ function CabeceraColumna({
           ) : null}
         </MenuFlotante>
       </div>
+      </>
+      )}
     </div>
   )
 }
@@ -571,9 +583,11 @@ export default function TablerosPage() {
     }
   }, [orgId, token])
 
+  // Desde el 11/12/2026 también entra quien no es del equipo pero tiene un
+  // tablero compartido: la API decide (403 si no ve ninguno).
   useEffect(() => {
-    if (isStaff) cargarTodo()
-  }, [isStaff, cargarTodo])
+    if (!loading && token) cargarTodo()
+  }, [loading, token, cargarTodo])
 
   // Lo que pide la dirección (?t=12, ?ver=proximas) o, si no, el primer tablero.
   useEffect(() => {
@@ -594,12 +608,28 @@ export default function TablerosPage() {
     if (pedido) setVista(pedido)
   }, [todo, vista.tipo])
 
+  // La campana lleva a /tableros?t=3&tarjeta=8 («te han mencionado»): abre
+  // ese tablero y esa tarjeta, también si la página ya estaba abierta.
+  const params = useSearchParams()
+  const pedidoT = Number(params?.get('t') || 0)
+  const pedidaTarjeta = Number(params?.get('tarjeta') || 0)
+  useEffect(() => {
+    if (!todo || !pedidoT) return
+    if (!todo.cursos.some((c) => c.tableros.some((b) => b.id === pedidoT))) return
+    if (vista.tipo !== 'tablero' || vista.id !== pedidoT) setVista({ tipo: 'tablero', id: pedidoT })
+    if (pedidaTarjeta) setFicha({ tablero: pedidoT, id: pedidaTarjeta })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [todo, pedidoT, pedidaTarjeta])
+
   // La dirección sigue a lo que se ve, para poder recargar o compartir.
   useEffect(() => {
+    // Hasta saber qué se abre, la dirección no se toca (si no, se perdía ?t=).
+    if (vista.tipo === 'nada') return
     try {
       const u = new URL(window.location.href)
       u.searchParams.delete('t')
       u.searchParams.delete('ver')
+      u.searchParams.delete('tarjeta')
       if (vista.tipo === 'tablero') u.searchParams.set('t', String(vista.id))
       if (vista.tipo === 'proximas') u.searchParams.set('ver', 'proximas')
       window.history.replaceState(null, '', u.toString())
@@ -811,7 +841,7 @@ export default function TablerosPage() {
 
   // ── Pantallas que no son el tablero ──
   if (loading) return null
-  if (!isStaff) return <p className="py-16 text-center text-[14px] text-[#6B7280]">Esta página es para el equipo de la escuela.</p>
+  if (error && !todo && !isStaff) return <p className="py-16 text-center text-[14px] text-[#6B7280]">{error}</p>
 
   const navItem = (activo: boolean) =>
     `w-full flex items-center gap-2.5 rounded-lg px-2.5 h-9 text-left text-[13.5px] ${activo ? 'bg-[#EEF2FD] text-[#0b2da0] font-semibold' : 'text-[#4B5565] hover:text-[#0B1020]'}`
@@ -898,6 +928,11 @@ export default function TablerosPage() {
                         <button onClick={() => irA({ tipo: 'tablero', id: b.id })} className={`${navItem(activo)} ${b.archivado ? 'opacity-60' : ''}`} title={b.total ? `${b.hechas} de ${b.total} hechas` : undefined}>
                           <Anillo hechas={b.hechas} total={b.total} />
                           <span className="flex-1 min-w-0 truncate">{b.titulo}</span>
+                          {b.visible === 'personas' ? (
+                            <LockSimple size={13} className="shrink-0 text-[#A0A7B5]" aria-label="Solo personas elegidas" />
+                          ) : b.n_compartido ? (
+                            <UsersThree size={14} className="shrink-0 text-[#A0A7B5]" aria-label="Compartido" />
+                          ) : null}
                           {b.vencidas ? (
                             <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#DC2626] tabular-nums" title={`${b.vencidas} vencida${b.vencidas === 1 ? '' : 's'}`}>
                               <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626]" />
@@ -1040,7 +1075,12 @@ export default function TablerosPage() {
       <p className="p-8 text-[14px] text-[#8A93A3]">Buscando…</p>
     )
   } else if (vista.tipo === 'tablero' && tableroActual) {
-    const personas = todo.miembros
+    const personas = (() => {
+      const m = new Map(todo.miembros.map((x) => [x.id, x]))
+      for (const p of tablero.personas || []) if (!m.has(p.id)) m.set(p.id, { id: p.id, nombre: p.nombre, rol: p.rol, avatar: p.avatar })
+      return Array.from(m.values())
+    })()
+    const soloVer = tablero.acceso === 'ver'
     const total = tablero.tarjetas.length
     const hechas = tablero.tarjetas.filter((t) => t.hecha_at).length
     const vencidas = tablero.tarjetas.filter((t) => estadoFecha(t.vence, t.hecha_at, hoy) === 'vencida').length
@@ -1075,6 +1115,7 @@ export default function TablerosPage() {
                     {vencidas} vencida{vencidas === 1 ? '' : 's'}
                   </span>
                 ) : null}
+                {soloVer ? <span className="text-[#8A6A2A]">Puedes verlo y comentar, sin cambiarlo</span> : null}
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -1101,6 +1142,15 @@ export default function TablerosPage() {
                 </button>
               ) : null}
               {admin ? (
+                <button
+                  onClick={() => setDialogo({ tipo: 'compartir', tablero: tableroActual })}
+                  className="h-8 px-2.5 rounded-lg border border-[#E6E8EE] text-[13px] font-medium text-[#4B5565] hover:text-[#0B1020] hover:border-[#C9CFDB] inline-flex items-center gap-1.5"
+                >
+                  {tableroActual.visible === 'personas' ? <LockSimple size={15} /> : <ShareNetwork size={15} />} Compartir
+                  {tableroActual.n_compartido ? <span className="text-[#8A93A3] tabular-nums">{tableroActual.n_compartido}</span> : null}
+                </button>
+              ) : null}
+              {admin ? (
                 <div className="relative">
                   <button onClick={() => setMenuTablero((v) => !v)} aria-label="Opciones del tablero" className="w-8 h-8 rounded-lg border border-[#E6E8EE] flex items-center justify-center text-[#4B5565] hover:text-[#0B1020] hover:border-[#C9CFDB]">
                     <DotsThree size={18} weight="bold" />
@@ -1114,6 +1164,15 @@ export default function TablerosPage() {
                       }}
                     >
                       Nombre, color y curso
+                    </OpcionMenu>
+                    <OpcionMenu
+                      icono={<ShareNetwork size={16} />}
+                      onClick={() => {
+                        setMenuTablero(false)
+                        setDialogo({ tipo: 'compartir', tablero: tableroActual })
+                      }}
+                    >
+                      Compartir el tablero
                     </OpcionMenu>
                     <OpcionMenu
                       icono={<Copy size={16} />}
@@ -1234,7 +1293,7 @@ export default function TablerosPage() {
                 {columnas.map((c, i) => {
                   const suyas = enColumnas[c.id] || []
                   return (
-                    <Draggable key={c.id} draggableId={`c-${c.id}`} index={i} isDragDisabled={filtrando}>
+                    <Draggable key={c.id} draggableId={`c-${c.id}`} index={i} isDragDisabled={filtrando || soloVer}>
                       {(pc) => (
                         <div ref={pc.innerRef} {...pc.draggableProps} className="snap-start shrink-0 w-[84vw] sm:w-[296px] max-h-full flex flex-col">
                           <CabeceraColumna
@@ -1246,6 +1305,7 @@ export default function TablerosPage() {
                             onRenombrar={(t) => renombrarColumna(c.id, t)}
                             onBorrar={() => quitarColumna(c.id, c.titulo)}
                             onNueva={() => setNuevaEn(c.id)}
+                            soloVer={soloVer}
                           />
                           <Droppable droppableId={`c-${c.id}`} type="TARJETA">
                             {(pd, sd) => (
@@ -1255,7 +1315,7 @@ export default function TablerosPage() {
                                 className={`flex-1 min-h-[56px] overflow-y-auto rounded-xl p-1 -m-1 space-y-2 transition-colors ${sd.isDraggingOver ? 'bg-[#EDF1FA]' : ''}`}
                               >
                                 {suyas.map((t, j) => (
-                                  <Draggable key={t.id} draggableId={`t-${t.id}`} index={j} isDragDisabled={filtrando}>
+                                  <Draggable key={t.id} draggableId={`t-${t.id}`} index={j} isDragDisabled={filtrando || soloVer}>
                                     {(pt, st) => (
                                       <div
                                         ref={pt.innerRef}
@@ -1283,7 +1343,7 @@ export default function TablerosPage() {
                               </div>
                             )}
                           </Droppable>
-                          <div className="pt-2">
+                          <div className={`pt-2 ${soloVer ? 'hidden' : ''}`}>
                             <AnadirEnLinea
                               key={nuevaEn === c.id ? `abierta-${c.id}` : `c-${c.id}`}
                               abiertaAlInicio={nuevaEn === c.id}
@@ -1299,7 +1359,7 @@ export default function TablerosPage() {
                   )
                 })}
                 {prov.placeholder}
-                <div className="snap-start shrink-0 w-[84vw] sm:w-[296px] pt-[34px]">
+                <div className={`snap-start shrink-0 w-[84vw] sm:w-[296px] pt-[34px] ${soloVer ? 'hidden' : ''}`}>
                   <AnadirEnLinea texto="Añadir columna" placeholder="Nombre de la columna" onCrear={nuevaColumna} columna />
                 </div>
               </div>
@@ -1320,7 +1380,7 @@ export default function TablerosPage() {
   }
 
   return (
-    <FotosEquipo.Provider value={todo?.miembros || []}>
+    <FotosEquipo.Provider value={[...(todo?.miembros || []), ...(tablero?.personas || []).filter((p) => !(todo?.miembros || []).some((m) => m.id === p.id))]}>
     <div className="h-[calc(100dvh-3.5rem)] flex bg-white">
       {escondido ? (
         <aside className="hidden md:flex w-12 shrink-0 flex-col items-center pt-5 border-r border-[#EEF0F4] bg-white">
@@ -1414,6 +1474,18 @@ export default function TablerosPage() {
           onHecho={async (t) => {
             await cargarTodo()
             setVista({ tipo: 'tablero', id: t.id })
+          }}
+          onCerrar={() => setDialogo(null)}
+        />
+      ) : null}
+      {dialogo?.tipo === 'compartir' ? (
+        <CompartirTablero
+          orgId={orgId}
+          token={token}
+          tablero={dialogo.tablero}
+          onHecho={async () => {
+            await cargarTodo()
+            if (vista.tipo === 'tablero') cargarTablero(vista.id, true)
           }}
           onCerrar={() => setDialogo(null)}
         />

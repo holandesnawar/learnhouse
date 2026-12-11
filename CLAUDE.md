@@ -10190,3 +10190,46 @@ se preguntaba «Vas a salir de la clase»). Ahora:
 - Probado con una llamada falsa en el navegador (la caja se mueve sin recargar
   el iframe, recorte bajo la barra de arriba al bajar, salir cierra todo); NO
   contra Daily de verdad.
+
+## Tableros: compartir con quien se quiera y @menciones (11/12/2026)
+Usuario: «compartir el tablero completo con quien yo quiera, como en Nextcloud,
+y que cuando etiquete a alguien en los comentarios se le notifique, en la app
+del inicio y con la campanita, así los profes saben cuando les escribo».
+Todo en `services/produccion/compartir.py` (cabecera: leerla), test al final
+de `test_produccion.py` y `lib/nawar/__tests__/mencionesTablero.test.ts`.
+- **Quién ve un tablero** (`acceso_de`, puro): los administradores, todos;
+  quien esté en su lista (`prod_tablero.compartido`, cualquier cuenta de la
+  escuela, también un closer o un alumno) con «Puede editar» o «Solo ver y
+  comentar»; y el resto del equipo de clases SOLO si el tablero es «de todo
+  el equipo» (`prod_tablero.visible` = ""; con "personas", solo los
+  administradores y la lista). Los de antes son todos «de todo el equipo»:
+  nada cambió para nadie hasta que se comparta uno.
+- Todas las rutas de un tablero pasan por `_en_tablero` (`routers/produccion.py`):
+  ver (tablero, tarjeta, archivos, comentar) o editar (lo demás). Las listas
+  (vista general, próximas, buscar, tareas de la sala) se filtran con
+  `tableros_visibles`. Quien no es del equipo pero tiene alguno compartido
+  entra a `/tableros` (sin compartidos: 403 «Solo el equipo») y le sale
+  «Tableros» en la barra (`/produccion/org/{id}/compartidos-conmigo`).
+- **Compartir**: solo administradores, botón «Compartir» en la cabecera del
+  tablero y en su «⋯» (`Pages/Produccion/Compartir.tsx`): «Todo el equipo» /
+  «Solo las personas elegidas», buscar por nombre o correo
+  (`/produccion/org/{id}/personas`) y el permiso de cada uno. Un tablero
+  privado lleva un candado en la barra; uno compartido, el icono de personas.
+  A quien se añade: campana «Te han compartido el tablero X» y aviso al móvil.
+- **Solo ver**: la ficha enseña «Este tablero lo puedes ver y comentar, pero
+  no cambiar» y todo lo que cambia va con `inert`/escondido; no se arrastra.
+- **@menciones**: en la caja de comentarios, al escribir @ (o el botón @)
+  salen las personas que ven el tablero; al elegir se escribe «@Nombre
+  Apellido » y al mandar van sus ids (`menciones`). El servidor se queda solo
+  con las que ven el tablero (`menciones_validas`) y las guarda en
+  `prod_comentario.menciones`. A cada una: campana («Rida te ha mencionado en
+  «Les 3»», kind `tablero-mencion`, pestaña Menciones, 14 días, abre
+  `/tableros?t=X&tarjeta=Y`) y móvil (tipo `tablero` de `avisos_movil.py`,
+  para = "equipo": sale también de noche, como un mensaje; se apaga en Mi
+  cuenta). Editar un comentario y añadir a alguien avisa solo a los nuevos.
+  En el comentario, la mención sale en azul y negrita.
+- El aviso al móvil solo llega a quien activó los avisos en ESE móvil (Mi
+  cuenta → «Avisos en el móvil»; los profes no ven la ventana del Inicio, que
+  es para alumnos). La campana llega siempre.
+- Columnas nuevas en `_ADDED_COLUMNS`: `prod_tablero.visible`,
+  `prod_tablero.compartido`, `prod_comentario.menciones`.

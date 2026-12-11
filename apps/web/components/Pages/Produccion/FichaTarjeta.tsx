@@ -48,6 +48,7 @@ import {
   type TarjetaCompleta,
 } from '@services/produccion/produccion'
 import EditorDescripcion from './EditorDescripcion'
+import { idsMencionados, mencionEnCurso, ponerMencion, sugerir, trozos, type PersonaMencion } from '@/lib/nawar/mencionesTablero'
 import { POPPINS } from '@components/Pages/Equipo/estilo'
 
 /** Etiqueta en tinte suave: fondo del color muy claro y letra del color. */
@@ -177,6 +178,9 @@ export default function FichaTarjeta({
   const [comentario, setComentario] = useState('')
   const [editando, setEditando] = useState<{ id: number; texto: string } | null>(null)
   const [subiendo, setSubiendo] = useState(false)
+  // @menciones (11/12/2026): la lista que sale al escribir @ en el comentario.
+  const [sug, setSug] = useState<{ lista: PersonaMencion[]; i: number } | null>(null)
+  const cajaComentario = useRef<HTMLTextAreaElement>(null)
   const [arrastrando, setArrastrando] = useState(false)
   const archivoRef = useRef<HTMLInputElement>(null)
   const descripcionPendiente = useRef<string | null>(null)
@@ -196,12 +200,16 @@ export default function FichaTarjeta({
     }
   }, [orgId, tarjetaId, token])
 
+  // Quien solo ve el tablero no guarda nada (ni lo que el editor ajusta al abrir).
+  const soloVerRef = useRef(false)
+  soloVerRef.current = t?.acceso === 'ver'
   const guardar = useCallback(
     async (d: CambioTarjeta, avisar = false) => {
+      if (soloVerRef.current) return null
       setGuardando('guardando')
       try {
         const r = await cambiarTarjeta(orgId, tarjetaId, d, token)
-        setT((v) => (v ? { ...r, comentarios: v.comentarios } : r))
+        setT((v) => (v ? { ...r, comentarios: v.comentarios, acceso: v.acceso, personas: v.personas } : r))
         onCambio(r)
         setGuardando('guardado')
         if (avisar) toast.success('Guardado')
@@ -226,6 +234,7 @@ export default function FichaTarjeta({
 
   const alEscribir = useCallback(
     (json: string) => {
+      if (soloVerRef.current) return
       descripcionPendiente.current = json
       setGuardando('guardando')
       if (temporizador.current) clearTimeout(temporizador.current)
@@ -314,7 +323,7 @@ export default function FichaTarjeta({
     for (const a of lista) {
       try {
         const r = await subirAdjunto(orgId, t.id, a, token)
-        setT((v) => (v ? { ...r, comentarios: v.comentarios } : r))
+        setT((v) => (v ? { ...r, comentarios: v.comentarios, acceso: v.acceso, personas: v.personas } : r))
         onCambio(r)
       } catch (e: any) {
         toast.error(`${a.name}: ${e?.message || 'no se ha podido subir'}`)
@@ -345,7 +354,7 @@ export default function FichaTarjeta({
     if (!t || !(await confirmar(`¿Quitar «${nombre}»? Se borra el archivo.`, { boton: 'Quitar', peligro: true }))) return
     try {
       const r = await borrarAdjunto(orgId, t.id, id, token)
-      setT((v) => (v ? { ...r, comentarios: v.comentarios } : r))
+      setT((v) => (v ? { ...r, comentarios: v.comentarios, acceso: v.acceso, personas: v.personas } : r))
       onCambio(r)
     } catch (e: any) {
       toast.error(e?.message || 'No se ha podido quitar')
@@ -355,7 +364,7 @@ export default function FichaTarjeta({
   async function enviarComentario() {
     if (!t || !comentario.trim()) return
     try {
-      const c = await comentar(orgId, t.id, comentario.trim(), token)
+      const c = await comentar(orgId, t.id, comentario.trim(), token, idsMencionados(comentario, mencionables))
       const r: TarjetaCompleta = { ...t, comentarios: [...(t.comentarios || []), c], n_comentarios: t.n_comentarios + 1 }
       setT(r)
       onCambio(r)
@@ -368,7 +377,7 @@ export default function FichaTarjeta({
   async function guardarEdicion() {
     if (!t || !editando) return
     try {
-      const c = await cambiarComentario(orgId, editando.id, editando.texto, token)
+      const c = await cambiarComentario(orgId, editando.id, editando.texto, token, idsMencionados(editando.texto, mencionables))
       setT({ ...t, comentarios: (t.comentarios || []).map((x) => (x.id === c.id ? c : x)) })
       setEditando(null)
     } catch (e: any) {
@@ -407,9 +416,53 @@ export default function FichaTarjeta({
   const miTablero = tableros.find((b) => b.id === t?.tablero_id)
   const miColumna = columnas.find((c) => c.id === t?.columna_id)
   const yoNombre = miembros.find((m) => m.id === yo.id)?.nombre || 'Yo'
+  // Compartir (11/12/2026): quien solo puede ver, ve y comenta, sin cambiar nada.
+  const soloVer = t?.acceso === 'ver'
+  const gente: Miembro[] = useMemo(() => {
+    const m = new Map<number, Miembro>()
+    for (const x of miembros) m.set(x.id, x)
+    for (const x of t?.personas || []) if (!m.has(x.id)) m.set(x.id, { id: x.id, nombre: x.nombre, rol: x.rol, avatar: x.avatar })
+    return Array.from(m.values())
+  }, [miembros, t?.personas])
+  const mencionables: PersonaMencion[] = useMemo(() => (t?.personas?.length ? t.personas : miembros).map((p) => ({ id: p.id, nombre: p.nombre })), [t?.personas, miembros])
+  const nombrePorId = useMemo(() => new Map(gente.map((g) => [g.id, g.nombre])), [gente])
+
+  function alEscribirComentario(valor: string, cursor: number) {
+    setComentario(valor)
+    const q = mencionEnCurso(valor.slice(0, cursor))
+    if (q === null) return setSug(null)
+    const lista = sugerir(q, mencionables, yo.id)
+    setSug(lista.length ? { lista, i: 0 } : null)
+  }
+
+  function elegirMencion(p: PersonaMencion) {
+    const caja = cajaComentario.current
+    const cursor = caja ? caja.selectionStart : comentario.length
+    const r = ponerMencion(comentario, cursor, p.nombre)
+    setComentario(r.texto)
+    setSug(null)
+    requestAnimationFrame(() => {
+      if (!caja) return
+      caja.focus()
+      caja.setSelectionRange(r.cursor, r.cursor)
+    })
+  }
+
+  function textoConMenciones(c: Comentario) {
+    const nombres = (c.menciones || []).map((i) => nombrePorId.get(i) || '').filter(Boolean)
+    return trozos(c.texto, nombres).map((x, i) =>
+      x.mencion ? (
+        <span key={i} className="font-semibold text-[#0b2da0]">
+          {x.texto}
+        </span>
+      ) : (
+        <React.Fragment key={i}>{x.texto}</React.Fragment>
+      )
+    )
+  }
 
   return (
-    <FotosEquipo.Provider value={miembros}>
+    <FotosEquipo.Provider value={gente}>
     <EnElCuerpo>
       <div className="fixed inset-0 z-[1000] flex items-stretch sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true">
         <button aria-label="Cerrar" onClick={cerrar} className="absolute inset-0 bg-[#0B1020]/45" />
@@ -434,7 +487,7 @@ export default function FichaTarjeta({
                 <span className={`hidden sm:inline text-[12px] ${guardando === 'error' ? 'text-[#B42318]' : 'text-[#A0A7B5]'}`}>
                   {guardando === 'guardando' ? 'Guardando…' : guardando === 'guardado' ? 'Guardado' : guardando === 'error' ? 'No se ha guardado' : ''}
                 </span>
-                <div className="relative shrink-0">
+                <div className={`relative shrink-0 ${soloVer ? 'hidden' : ''}`}>
                   <button onClick={() => setMenuMas((v) => !v)} aria-label="Más" className="w-8 h-8 rounded-lg flex items-center justify-center text-[#4B5565] hover:text-[#0B1020]">
                     <DotsThree size={20} weight="bold" />
                   </button>
@@ -493,6 +546,11 @@ export default function FichaTarjeta({
                 </button>
               </div>
 
+              {soloVer ? (
+                <div className="shrink-0 px-4 sm:px-6 py-2 border-b border-[#EEF0F4] bg-[#F7F8FA] text-[12.5px] text-[#4B5565]">
+                  Este tablero lo puedes ver y comentar, pero no cambiar.
+                </div>
+              ) : null}
               <div className="flex-1 overflow-y-auto" style={{ ['--editor-barra-top' as any]: '0px' }}>
                 <div className="min-h-full grid md:grid-cols-[minmax(0,1fr)_288px] md:grid-rows-[auto_1fr]">
                   {/* Título */}
@@ -500,12 +558,14 @@ export default function FichaTarjeta({
                     <div className="flex items-start gap-3">
                       <button
                         onClick={() => guardar({ hecha: !t.hecha_at })}
+                        disabled={soloVer}
                         title={t.hecha_at ? 'Hecha · pulsa para deshacer' : 'Marcar como hecha'}
                         className={`mt-1 shrink-0 ${t.hecha_at ? 'text-[#16A34A]' : 'text-[#C3C8D3] hover:text-[#16A34A]'}`}
                       >
                         {t.hecha_at ? <CheckCircle size={26} weight="fill" /> : <Circle size={26} />}
                       </button>
                       <textarea
+                        readOnly={soloVer}
                         value={titulo}
                         onChange={(e) => setTitulo(e.target.value)}
                         onBlur={() => titulo.trim() && titulo.trim() !== t.titulo && guardar({ titulo: titulo.trim() })}
@@ -531,7 +591,7 @@ export default function FichaTarjeta({
                   </div>
 
                   {/* Propiedades (a la derecha; en el móvil, debajo del título) */}
-                  <aside className="md:col-start-2 md:row-start-1 md:row-span-2 md:border-l border-[#EEF0F4] md:bg-[#FAFBFC] px-5 sm:px-8 md:px-5 pt-6 pb-2 md:pb-8 space-y-5">
+                  <aside inert={soloVer} className={`${soloVer ? 'opacity-70' : ''} md:col-start-2 md:row-start-1 md:row-span-2 md:border-l border-[#EEF0F4] md:bg-[#FAFBFC] px-5 sm:px-8 md:px-5 pt-6 pb-2 md:pb-8 space-y-5`}>
                     <Propiedad titulo="Columna">
                       <select value={t.columna_id} onChange={(e) => guardar({ columna_id: Number(e.target.value) })} className={SELECT}>
                         {columnas.map((c) => (
@@ -586,7 +646,7 @@ export default function FichaTarjeta({
                           <UserPlus size={15} /> Asignar
                         </button>
                         <Menu abierto={menuPersonas} onCerrar={() => setMenuPersonas(false)} ancho={248}>
-                          {miembros.map((m) => {
+                          {gente.map((m) => {
                             const ya = t.asignados.some((a) => a.id === m.id)
                             return (
                               <button key={m.id} onClick={() => togglePersona({ id: m.id, nombre: m.nombre })} className="w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[#4B5565] hover:text-[#0B1020]">
@@ -643,7 +703,7 @@ export default function FichaTarjeta({
                   <div className="md:col-start-1 md:row-start-2 px-5 sm:px-8 pb-10 min-w-0">
                     <Seccion titulo="Descripción">
                       <div className="rounded-xl border border-[#EEF0F4] px-1">
-                        <EditorDescripcion id={t.id} inicial={t.descripcion} onCambio={alEscribir} />
+                        <EditorDescripcion id={t.id} inicial={t.descripcion} onCambio={alEscribir} soloLeer={soloVer} />
                       </div>
                     </Seccion>
 
@@ -661,6 +721,7 @@ export default function FichaTarjeta({
                               <button
                                 onClick={() => guardar({ enlaces: t.enlaces.filter((x) => x.id !== e.id) })}
                                 aria-label="Quitar el enlace"
+                                hidden={soloVer}
                                 className="shrink-0 opacity-0 group-hover:opacity-100 text-[#A0A7B5] hover:text-[#B42318]"
                               >
                                 <X size={14} />
@@ -669,7 +730,7 @@ export default function FichaTarjeta({
                           ))}
                         </div>
                       ) : null}
-                      <div className="flex flex-col sm:flex-row gap-1.5">
+                      <div className={`flex flex-col sm:flex-row gap-1.5 ${soloVer ? 'hidden' : ''}`}>
                         <input
                           value={enlaceUrl}
                           onChange={(e) => setEnlaceUrl(e.target.value)}
@@ -696,7 +757,7 @@ export default function FichaTarjeta({
                       titulo="Archivos"
                       cuenta={t.adjuntos.length}
                       accion={
-                        <button onClick={() => archivoRef.current?.click()} disabled={subiendo} className={BTN}>
+                        soloVer ? null : <button onClick={() => archivoRef.current?.click()} disabled={subiendo} className={BTN}>
                           <UploadSimple size={15} /> {subiendo ? 'Subiendo…' : 'Subir'}
                         </button>
                       }
@@ -730,12 +791,14 @@ export default function FichaTarjeta({
                                 <button onClick={() => bajar(a.id, a.nombre)} aria-label="Bajar" className="w-8 h-8 rounded-lg flex items-center justify-center text-[#8A93A3] hover:text-[#0B1020]">
                                   <DownloadSimple size={17} />
                                 </button>
-                                <button onClick={() => quitarAdjunto(a.id, a.nombre)} aria-label="Quitar" className="w-8 h-8 rounded-lg flex items-center justify-center text-[#A0A7B5] opacity-0 group-hover:opacity-100 hover:text-[#B42318]">
+                                <button hidden={soloVer} onClick={() => quitarAdjunto(a.id, a.nombre)} aria-label="Quitar" className="w-8 h-8 rounded-lg flex items-center justify-center text-[#A0A7B5] opacity-0 group-hover:opacity-100 hover:text-[#B42318]">
                                   <Trash size={16} />
                                 </button>
                               </div>
                             ))}
                           </div>
+                        ) : soloVer ? (
+                          <p className="text-[13px] text-[#A0A7B5]">Sin archivos.</p>
                         ) : (
                           <button
                             onClick={() => archivoRef.current?.click()}
@@ -795,25 +858,82 @@ export default function FichaTarjeta({
                                   </div>
                                 </div>
                               ) : (
-                                <p className="mt-0.5 whitespace-pre-wrap break-words text-[14px] leading-relaxed text-[#1F2533]">{c.texto}</p>
+                                <p className="mt-0.5 whitespace-pre-wrap break-words text-[14px] leading-relaxed text-[#1F2533]">{textoConMenciones(c)}</p>
                               )}
                             </div>
                           </div>
                         ))}
                         <div className="flex gap-3">
                           <FotoPersona id={yo.id} nombre={yoNombre} size={30} />
-                          <div className="flex-1 min-w-0 rounded-xl border border-[#E6E8EE] focus-within:border-[#0b2da0]/50 focus-within:ring-[3px] focus-within:ring-[#0b2da0]/8">
+                          <div className="relative flex-1 min-w-0 rounded-xl border border-[#E6E8EE] focus-within:border-[#0b2da0]/50 focus-within:ring-[3px] focus-within:ring-[#0b2da0]/8">
+                            {sug ? (
+                              <div className="absolute left-2 bottom-full mb-1.5 z-30 w-[260px] rounded-xl border border-[#E6E8EE] bg-white p-1.5 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.18)]">
+                                <p className="px-2 pt-0.5 pb-1 text-[11.5px] font-medium text-[#8A93A3]">Mencionar · le llega un aviso</p>
+                                {sug.lista.map((p, i) => (
+                                  <button
+                                    key={p.id}
+                                    onMouseDown={(e) => {
+                                      e.preventDefault()
+                                      elegirMencion(p)
+                                    }}
+                                    className={`w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13.5px] ${i === sug.i ? 'bg-[#F1F4FB] text-[#0B1020]' : 'text-[#4B5565]'}`}
+                                  >
+                                    <FotoPersona id={p.id} nombre={p.nombre} size={22} />
+                                    <span className="truncate">{p.nombre}</span>
+                                  </button>
+                                ))}
+                              </div>
+                            ) : null}
                             <textarea
+                              ref={cajaComentario}
                               value={comentario}
-                              onChange={(e) => setComentario(e.target.value)}
+                              onChange={(e) => alEscribirComentario(e.target.value, e.target.selectionStart)}
+                              onBlur={() => setTimeout(() => setSug(null), 150)}
                               onKeyDown={(e) => {
+                                if (sug) {
+                                  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                                    e.preventDefault()
+                                    const n = sug.lista.length
+                                    setSug({ ...sug, i: (sug.i + (e.key === 'ArrowDown' ? 1 : n - 1)) % n })
+                                    return
+                                  }
+                                  if (e.key === 'Enter' || e.key === 'Tab') {
+                                    e.preventDefault()
+                                    elegirMencion(sug.lista[sug.i])
+                                    return
+                                  }
+                                  if (e.key === 'Escape') {
+                                    e.preventDefault()
+                                    setSug(null)
+                                    return
+                                  }
+                                }
                                 if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) enviarComentario()
                               }}
                               rows={2}
-                              placeholder={(t.comentarios || []).length ? 'Escribe un comentario…' : 'Escribe un comentario: aquí podéis hablar de esta tarea sin WhatsApp.'}
+                              placeholder={(t.comentarios || []).length ? 'Escribe un comentario… Con @ avisas a alguien' : 'Escribe un comentario: con @nombre le llega un aviso a esa persona.'}
                               className="block w-full resize-none rounded-xl px-3 pt-2.5 text-[14px] text-[#0B1020] placeholder:text-[#A0A7B5] outline-none"
                             />
                             <div className="flex items-center justify-end gap-2 px-2 pb-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const caja = cajaComentario.current
+                                  const cur = caja ? caja.selectionStart : comentario.length
+                                  const antes = comentario.slice(0, cur)
+                                  const sep = antes && !/\s$/.test(antes) ? ' ' : ''
+                                  const nuevo = `${antes}${sep}@${comentario.slice(cur)}`
+                                  alEscribirComentario(nuevo, cur + sep.length + 1)
+                                  requestAnimationFrame(() => {
+                                    caja?.focus()
+                                    caja?.setSelectionRange(cur + sep.length + 1, cur + sep.length + 1)
+                                  })
+                                }}
+                                title="Mencionar a alguien"
+                                className="mr-auto h-8 px-2 rounded-lg text-[14px] font-semibold text-[#8A93A3] hover:text-[#0b2da0]"
+                              >
+                                @
+                              </button>
                               <span className="hidden sm:inline text-[11.5px] text-[#A0A7B5]">Ctrl + Intro</span>
                               <button onClick={enviarComentario} disabled={!comentario.trim()} className="h-8 px-3.5 rounded-lg bg-[#0b2da0] text-white text-[12.5px] font-semibold disabled:opacity-30">
                                 Comentar

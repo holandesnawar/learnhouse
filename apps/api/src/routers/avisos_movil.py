@@ -74,7 +74,7 @@ async def api_estado(
         "clave": AM.clave_publica(),
         "apagado": AM.apagado(),
         "moviles": await AM.mios(current_user.id, db_session),
-        "tipos": AM.tipos_para(admin, await AM.encendidos(org_id, db_session)),
+        "tipos": AM.tipos_para(admin, await AM.encendidos(org_id, db_session), equipo=await _es_equipo(current_user.id, org_id, db_session)),
         "apagados": sorted(await AM.apagados_de(current_user.id, db_session)),
     }
 
@@ -207,3 +207,17 @@ async def api_escuela_guardar(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return await _escuela(org_id, db_session)
+
+
+async def _es_equipo(user_id: int, org_id: int, db_session: AsyncSession) -> bool:
+    """Equipo de clases (o con algún tablero compartido): ve el aviso de los Tableros."""
+    try:
+        from src.services.produccion import compartir as CO
+
+        equipo, admin = await CO.roles(user_id, org_id, db_session)
+        if equipo or admin:
+            return True
+        return bool(await CO.tableros_visibles(org_id, user_id, False, False, db_session))
+    except Exception:  # noqa: BLE001
+        await db_session.rollback()
+        return False

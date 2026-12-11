@@ -50,6 +50,13 @@ class ProdTablero(SQLModel, table=True):
     archivado: bool = False
     # De dónde vino («nextcloud:12»), para no traerlo dos veces.
     origen: str = Field(default="", max_length=120)
+    # Quién lo ve (11/12/2026, «compartir el tablero con quien yo quiera, como
+    # en Nextcloud»): "" = todo el equipo (como siempre); "personas" = solo los
+    # administradores y las personas de `compartido`.
+    visible: str = Field(default="", max_length=12)
+    # [{id, nombre, editar, at, por, por_id}]: con quién se ha compartido. Vale
+    # cualquier cuenta de la escuela, también fuera del equipo.
+    compartido: str = Field(default="[]", sa_column=Column(Text, default="[]"))
     created_at: str = ""
     updated_at: str = ""
 
@@ -112,5 +119,8 @@ class ProdComentario(SQLModel, table=True):
     user_id: int = 0
     autor: str = Field(default="", max_length=120)
     texto: str = Field(default="", sa_column=Column(Text, default=""))
+    # [user_id]: a quién se menciona con @ (11/12/2026). Les sale en la
+    # campana y en el móvil.
+    menciones: str = Field(default="[]", sa_column=Column(Text, default="[]"))
     created_at: str = ""
     editado_at: str = ""

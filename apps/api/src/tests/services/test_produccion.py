@@ -295,6 +295,12 @@ def test_aviso_de_tarea_asignada():
 
 @pytest.mark.asyncio
 async def test_tareas_en_la_sala(db):
+    from src.db.user_organizations import UserOrganization
+
+    # Desde el 11/12/2026 la campana mira quién ve el tablero: Rida dirige, Luna es profe.
+    db.add(UserOrganization(user_id=1, org_id=1, role_id=1, creation_date="", update_date=""))
+    db.add(UserOrganization(user_id=2, org_id=1, role_id=5, creation_date="", update_date=""))
+    await db.commit()
     curso = await T.crear_curso(1, "Equipo", "", db)
     tb = await T.crear_tablero(1, curso["id"], "Clases de YouTube", "", db)
     x = await T.crear_tarea(1, tb["id"], "Grabar «de of het»", [2], "2026-12-10", Persona(), EQUIPO, db)
@@ -312,3 +318,86 @@ async def test_tareas_en_la_sala(db):
     assert (await T.tareas_de(1, 2, False, db))["tareas"][0]["estado"] == "por_hacer"
     # El aviso de la campana: Rida se la asignó a Luna.
     assert len(await T.avisos(2, [1], db)) == 1 and await T.avisos(1, [1], db) == []
+
+
+# ── compartir un tablero y las @menciones (11/12/2026) ─────────────────────
+
+
+def test_acceso_de_un_tablero():
+    from types import SimpleNamespace
+
+    from src.services.produccion import compartir as CO
+
+    equipo = SimpleNamespace(visible="", compartido="[]")
+    privado = SimpleNamespace(visible="personas", compartido=json.dumps([{"id": 7, "editar": False}, {"id": 2, "editar": True}]))
+    # El administrador lo ve y lo cambia todo.
+    assert CO.acceso_de(privado, 1, True, True) == "editar"
+    # Un tablero de todo el equipo: el profe lo cambia, un alumno ni lo ve.
+    assert CO.acceso_de(equipo, 2, True, False) == "editar"
+    assert CO.acceso_de(equipo, 9, False, False) == ""
+    # Solo unas personas: el profe que no está, fuera; los de la lista, con su permiso.
+    assert CO.acceso_de(privado, 3, True, False) == ""
+    assert CO.acceso_de(privado, 2, True, False) == "editar"
+    assert CO.acceso_de(privado, 7, False, False) == "ver"
+    # Alguien de fuera del equipo con un tablero de todo el equipo compartido.
+    abierto = SimpleNamespace(visible="", compartido=json.dumps([{"id": 9, "editar": True}]))
+    assert CO.acceso_de(abierto, 9, False, False) == "editar"
+
+
+def test_limpiar_compartido_y_avisos():
+    from datetime import date
+
+    from src.services.produccion import compartir as CO
+
+    antes = [{"id": 2, "nombre": "Luna", "editar": True, "at": "2026-12-01T10:00:00", "por": "Rida", "por_id": 1}]
+    lista = CO.limpiar_compartido(
+        [{"id": 2, "editar": False}, {"id": 7}, {"id": 7}, {"id": 99}, "x"], {2: "Luna", 7: "Tom"}, antes, {"id": 1, "nombre": "Rida"}, "2026-12-11T09:00:00"
+    )
+    assert [(c["id"], c["editar"], c["at"][:10]) for c in lista] == [(2, False, "2026-12-01"), (7, True, "2026-12-11")]
+
+    comentarios = [
+        {"id": 5, "tablero_id": 3, "tarjeta_id": 8, "tarjeta": "Les 3", "autor": "Rida", "user_id": 1, "texto": "@Tom mira esto", "menciones": [7], "created_at": "2026-12-10T10:00:00"},
+        {"id": 6, "tablero_id": 3, "tarjeta_id": 8, "tarjeta": "Les 3", "autor": "Tom", "user_id": 7, "texto": "yo mismo", "menciones": [7], "created_at": "2026-12-10T10:00:00"},
+        {"id": 4, "tablero_id": 3, "tarjeta_id": 8, "tarjeta": "Les 3", "autor": "Rida", "user_id": 1, "texto": "viejo", "menciones": [7], "created_at": "2026-11-01T10:00:00"},
+    ]
+    av = CO.avisos_de(comentarios, {3: ("Module 3", lista)}, 7, date(2026, 12, 11))
+    kinds = [a["kind"] for a in av]
+    assert kinds == ["tablero-mencion", "tablero-compartido"]
+    assert av[0]["url"] == "/tableros?t=3&tarjeta=8" and "Rida te ha mencionado" in av[0]["title"]
+
+
+@pytest.mark.asyncio
+async def test_compartir_y_mencionar(db, monkeypatch):
+    from src.db.user_organizations import UserOrganization
+    from src.db.users import User
+    from src.services.produccion import compartir as CO
+
+    avisados = []
+    monkeypatch.setattr(CO, "_avisar_movil", lambda uid, *a: avisados.append((uid, a[-1])))
+    for uid, nombre, rol in [(1, "Rida", 1), (2, "Luna", 5), (7, "Tom", 4)]:
+        db.add(User(id=uid, username=f"u{uid}", first_name=nombre, last_name="", email=f"{uid}@x.nl", user_uuid=f"u{uid}", creation_date="", update_date=""))
+        db.add(UserOrganization(user_id=uid, org_id=1, role_id=rol, creation_date="", update_date=""))
+    await db.commit()
+    curso = await T.crear_curso(1, "A0-A1", "", db)
+    tb = await T.crear_tablero(1, curso["id"], "Module 3", "", db)
+    # Solo para unas personas: Tom (alumno) puede verlo, Luna (profe) no.
+    r = await CO.compartir(1, tb["id"], "personas", [{"id": 7, "editar": False}, {"id": 404}], Persona(), db)
+    assert [p["id"] for p in r["personas"]] == [7] and r["visible"] == "personas"
+    assert avisados and avisados[0][0] == 7
+    assert await CO.tableros_visibles(1, 7, False, False, db) == {tb["id"]}
+    assert await CO.tableros_visibles(1, 2, True, False, db) == set()
+    assert await CO.tableros_visibles(1, 1, True, True, db) is None
+    vista = await T.vista_general(1, db, await CO.tableros_visibles(1, 2, True, False, db))
+    assert vista["cursos"] == []
+    # Menciones: solo cuentan quienes ven el tablero, y nunca uno mismo.
+    t = await T._tablero(1, tb["id"], db)
+    assert await CO.menciones_validas(1, t, [2, 7, 1, "x"], 1, db) == [7]
+    col = (await T.ver_tablero(1, tb["id"], db))["columnas"][0]["id"]
+    x = await T.crear_tarjeta(1, tb["id"], col, "Les 3", Persona(), db)
+    c = await T.comentar(1, x["id"], "@Tom mira esto", Persona(), db, [7])
+    assert c["menciones"] == [7]
+    from datetime import date as _d
+
+    tableros = {t.id: t}
+    av = await CO.avisos(1, 7, tableros, db, _d.today())
+    assert {a["kind"] for a in av} == {"tablero-mencion", "tablero-compartido"}
