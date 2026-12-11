@@ -346,6 +346,10 @@ if not is_testing:
 # así que da igual ejecutarlo mil veces o que la tabla acabe de nacer con la
 # forma nueva.
 _ADDED_COLUMNS = [
+    # Tableros: compartir con quien se quiera y @menciones (11/12/2026).
+    "ALTER TABLE IF EXISTS prod_tablero ADD COLUMN IF NOT EXISTS visible VARCHAR(12) DEFAULT ''",
+    "ALTER TABLE IF EXISTS prod_tablero ADD COLUMN IF NOT EXISTS compartido TEXT DEFAULT '[]'",
+    "ALTER TABLE IF EXISTS prod_comentario ADD COLUMN IF NOT EXISTS menciones TEXT DEFAULT '[]'",
     # Seguimiento de alumnos: la nota propia del monitor (06/12/2026).
     "ALTER TABLE IF EXISTS seguimiento_alumno ADD COLUMN IF NOT EXISTS tipo VARCHAR(12) DEFAULT ''",
     # Novedad enviada por correo (06/12/2026).

@@ -22,6 +22,9 @@ export interface TableroResumen {
   orden: number
   archivado: boolean
   origen: string
+  /** '' = todo el equipo; 'personas' = solo administradores y la lista (11/12/2026). */
+  visible?: string
+  n_compartido?: number
   updated_at: string
   total: number
   hechas: number
@@ -97,6 +100,8 @@ export interface Comentario {
   user_id: number
   autor: string
   texto: string
+  /** A quién menciona con @ (11/12/2026). */
+  menciones?: number[]
   created_at: string
   editado_at: string
 }
@@ -110,6 +115,28 @@ export interface TarjetaCompleta extends Tarjeta {
   actualizado_por: string
   origen: string
   comentarios?: Comentario[]
+  /** 'ver' (solo ver y comentar) o 'editar'. */
+  acceso?: Acceso
+  /** Quién ve el tablero: para la @ y para asignar. */
+  personas?: PersonaTablero[]
+}
+
+export type Acceso = 'ver' | 'editar'
+
+export interface PersonaTablero {
+  id: number
+  nombre: string
+  rol: string
+  avatar: string
+  equipo?: boolean
+  admin?: boolean
+  compartido?: boolean
+  editar?: boolean
+}
+
+export interface Compartido {
+  visible: string
+  personas: (PersonaTablero & { at?: string; por?: string })[]
 }
 
 export interface TarjetaEnLista extends Tarjeta {
@@ -124,7 +151,7 @@ export interface TarjetaEnLista extends Tarjeta {
 export interface Todo {
   cursos: Curso[]
   miembros: Miembro[]
-  yo: { id: number; admin: boolean }
+  yo: { id: number; admin: boolean; equipo?: boolean }
 }
 
 export interface VistaTablero {
@@ -132,6 +159,8 @@ export interface VistaTablero {
   columnas: Columna[]
   tarjetas: Tarjeta[]
   n_archivadas: number
+  acceso?: Acceso
+  personas?: PersonaTablero[]
 }
 
 export interface TableroNextcloud {
@@ -240,10 +269,17 @@ export async function abrirAdjunto(org: number, id: number, adjunto: string, t: 
 export const borrarAdjunto = (org: number, id: number, adjunto: string, t: string) =>
   pedir<TarjetaCompleta>(`${base()}/${org}/tarjetas/${id}/adjuntos/${adjunto}`, t, 'DELETE')
 
-export const comentar = (org: number, id: number, texto: string, t: string) =>
-  pedir<Comentario>(`${base()}/${org}/tarjetas/${id}/comentarios`, t, 'POST', { texto })
-export const cambiarComentario = (org: number, id: number, texto: string, t: string) =>
-  pedir<Comentario>(`${base()}/${org}/comentarios/${id}`, t, 'PUT', { texto })
+export const comentar = (org: number, id: number, texto: string, t: string, menciones: number[] = []) =>
+  pedir<Comentario>(`${base()}/${org}/tarjetas/${id}/comentarios`, t, 'POST', { texto, menciones })
+export const cambiarComentario = (org: number, id: number, texto: string, t: string, menciones?: number[]) =>
+  pedir<Comentario>(`${base()}/${org}/comentarios/${id}`, t, 'PUT', menciones ? { texto, menciones } : { texto })
+
+// ── compartir un tablero (11/12/2026) ──────────────────────────────────────
+export const getCompartido = (org: number, tablero: number, t: string) => pedir<Compartido>(`${base()}/${org}/tableros/${tablero}/compartir`, t)
+export const compartirTablero = (org: number, tablero: number, d: { visible?: string; personas?: { id: number; editar: boolean }[] }, t: string) =>
+  pedir<Compartido>(`${base()}/${org}/tableros/${tablero}/compartir`, t, 'PUT', d)
+export const buscarPersonas = (org: number, q: string, t: string) =>
+  pedir<(PersonaTablero & { email?: string })[]>(`${base()}/${org}/personas?q=${encodeURIComponent(q)}`, t)
 export const borrarComentario = (org: number, id: number, t: string) => pedir<{ ok: boolean }>(`${base()}/${org}/comentarios/${id}`, t, 'DELETE')
 
 export interface DatosNextcloud {

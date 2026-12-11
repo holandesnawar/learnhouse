@@ -205,6 +205,8 @@ def tablero_dict(t: ProdTablero) -> dict:
         "orden": t.orden,
         "archivado": bool(t.archivado),
         "origen": t.origen,
+        "visible": t.visible or "",
+        "n_compartido": len([c for c in _lista(t.compartido) if isinstance(c, dict)]),
         "updated_at": t.updated_at,
     }
 
@@ -256,7 +258,8 @@ def tarjeta_completa(t: ProdTarjeta) -> dict:
 
 
 def comentario_dict(c: ProdComentario) -> dict:
-    return {"id": c.id, "user_id": c.user_id, "autor": c.autor, "texto": c.texto, "created_at": c.created_at, "editado_at": c.editado_at}
+    menciones = [int(x) for x in _lista(getattr(c, "menciones", "[]")) if str(x).isdigit()]
+    return {"id": c.id, "user_id": c.user_id, "autor": c.autor, "texto": c.texto, "menciones": menciones, "created_at": c.created_at, "editado_at": c.editado_at}
 
 
 def _nombre(u: Any) -> str:
@@ -299,12 +302,12 @@ async def _todas(db: AsyncSession, modelo, *condiciones) -> list:
     return list((await db.execute(select(modelo).where(*condiciones))).scalars().all())
 
 
-async def vista_general(org_id: int, db: AsyncSession) -> dict:
+async def vista_general(org_id: int, db: AsyncSession, ve: Optional[set] = None) -> dict:
     """Los cursos con sus etiquetas y sus tableros, y cuántas tarjetas tiene
     cada tablero (por hacer, hechas, vencidas)."""
     cursos = sorted(await _todas(db, ProdCurso, ProdCurso.org_id == org_id), key=lambda c: (c.orden, c.id))
     etiquetas = await _todas(db, ProdEtiqueta, ProdEtiqueta.org_id == org_id)
-    tableros = await _todas(db, ProdTablero, ProdTablero.org_id == org_id)
+    tableros = [t for t in await _todas(db, ProdTablero, ProdTablero.org_id == org_id) if ve is None or t.id in ve]
     tarjetas = await _todas(db, ProdTarjeta, ProdTarjeta.org_id == org_id, ProdTarjeta.archivada == False)  # noqa: E712
     hoy = date.today().isoformat()
     cuentas: dict[int, dict] = {}
@@ -316,7 +319,11 @@ async def vista_general(org_id: int, db: AsyncSession) -> dict:
         elif t.vence and t.vence[:10] < hoy:
             c["vencidas"] += 1
     salida = []
+    con_tableros = {t.curso_id for t in tableros}
     for c in cursos:
+        # Quien solo ve tableros compartidos no ve los cursos vacíos para él.
+        if ve is not None and c.id not in con_tableros:
+            continue
         d = curso_dict(c)
         d["etiquetas"] = [etiqueta_dict(e) for e in sorted((e for e in etiquetas if e.curso_id == c.id), key=lambda e: (e.orden, e.id))]
         d["tableros"] = [
@@ -366,8 +373,8 @@ def proximas_de(tarjetas: list[dict], user_id: int, hoy: str, solo_mias: bool = 
     return sorted(salida, key=lambda t: (t["vence"], t["id"]))
 
 
-async def proximas(org_id: int, user_id: int, solo_mias: bool, db: AsyncSession) -> list[dict]:
-    tableros = {t.id: t for t in await _todas(db, ProdTablero, ProdTablero.org_id == org_id) if not t.archivado}
+async def proximas(org_id: int, user_id: int, solo_mias: bool, db: AsyncSession, ve: Optional[set] = None) -> list[dict]:
+    tableros = {t.id: t for t in await _todas(db, ProdTablero, ProdTablero.org_id == org_id) if not t.archivado and (ve is None or t.id in ve)}
     cursos = {c.id: c for c in await _todas(db, ProdCurso, ProdCurso.org_id == org_id) if not c.archivado}
     filas = await _todas(db, ProdTarjeta, ProdTarjeta.org_id == org_id, ProdTarjeta.archivada == False)  # noqa: E712
     resumen = [tarjeta_resumen(x) for x in filas if x.tablero_id in tableros and tableros[x.tablero_id].curso_id in cursos]
@@ -382,11 +389,11 @@ async def proximas(org_id: int, user_id: int, solo_mias: bool, db: AsyncSession)
     return salida[:200]
 
 
-async def buscar(org_id: int, q: str, db: AsyncSession) -> list[dict]:
+async def buscar(org_id: int, q: str, db: AsyncSession, ve: Optional[set] = None) -> list[dict]:
     q = _sin_acentos((q or "").strip())
     if len(q) < 2:
         return []
-    tableros = {t.id: t for t in await _todas(db, ProdTablero, ProdTablero.org_id == org_id)}
+    tableros = {t.id: t for t in await _todas(db, ProdTablero, ProdTablero.org_id == org_id) if ve is None or t.id in ve}
     cursos = {c.id: c for c in await _todas(db, ProdCurso, ProdCurso.org_id == org_id)}
     salida = []
     for x in await _todas(db, ProdTarjeta, ProdTarjeta.org_id == org_id):
@@ -930,12 +937,17 @@ async def _contar_comentarios(db: AsyncSession, x: ProdTarjeta) -> None:
     db.add(x)
 
 
-async def comentar(org_id: int, tarjeta_id: int, texto: str, autor: Any, db: AsyncSession) -> dict:
+async def comentar(org_id: int, tarjeta_id: int, texto: str, autor: Any, db: AsyncSession, menciones: Optional[list[int]] = None) -> dict:
+    """`menciones`: las personas a las que se menciona con @, ya comprobadas
+    (las que pueden ver el tablero; lo hace `compartir.menciones_validas`)."""
     x = await _tarjeta(org_id, tarjeta_id, db)
     texto = (texto or "").strip()[:8000]
     if not texto:
         raise ProduccionError("Escribe algo")
-    c = ProdComentario(org_id=org_id, tarjeta_id=x.id, user_id=int(getattr(autor, "id", 0) or 0), autor=_nombre(autor), texto=texto, created_at=_ahora())
+    c = ProdComentario(
+        org_id=org_id, tarjeta_id=x.id, user_id=int(getattr(autor, "id", 0) or 0), autor=_nombre(autor), texto=texto,
+        menciones=_json(sorted(set(menciones or []))), created_at=_ahora(),
+    )
     db.add(c)
     await db.flush()
     await _contar_comentarios(db, x)
@@ -944,7 +956,7 @@ async def comentar(org_id: int, tarjeta_id: int, texto: str, autor: Any, db: Asy
     return comentario_dict(c)
 
 
-async def cambiar_comentario(org_id: int, comentario_id: int, texto: str, user_id: int, db: AsyncSession) -> dict:
+async def cambiar_comentario(org_id: int, comentario_id: int, texto: str, user_id: int, db: AsyncSession, menciones: Optional[list[int]] = None) -> dict:
     c = await db.get(ProdComentario, comentario_id)
     if c is None or c.org_id != org_id:
         raise ProduccionError("Ese comentario no existe", 404)
@@ -954,6 +966,9 @@ async def cambiar_comentario(org_id: int, comentario_id: int, texto: str, user_i
     if not texto:
         raise ProduccionError("Escribe algo")
     c.texto = texto
+    if menciones is not None:
+        antes = {int(x) for x in _lista(c.menciones) if str(x).isdigit()}
+        c.menciones = _json(sorted(antes | set(menciones)))
     c.editado_at = _ahora()
     db.add(c)
     await db.commit()
@@ -1029,11 +1044,11 @@ def es_mia(tarjeta: dict, user_id: int) -> bool:
     return any(int(a.get("id") or 0) == user_id for a in tarjeta.get("asignados") or [])
 
 
-async def tareas_de(org_id: int, user_id: int, todas: bool, db: AsyncSession) -> dict:
+async def tareas_de(org_id: int, user_id: int, todas: bool, db: AsyncSession, ve: Optional[set] = None) -> dict:
     """Las tarjetas de quien pregunta (o las de todo el equipo, `todas`), sin
     archivar, sin las hechas hace más de 14 días, con su estado de la sala."""
     cursos = {c.id: c for c in await _todas(db, ProdCurso, ProdCurso.org_id == org_id) if not c.archivado}
-    tableros = {t.id: t for t in await _todas(db, ProdTablero, ProdTablero.org_id == org_id) if not t.archivado and t.curso_id in cursos}
+    tableros = {t.id: t for t in await _todas(db, ProdTablero, ProdTablero.org_id == org_id) if not t.archivado and t.curso_id in cursos and (ve is None or t.id in ve)}
     columnas: dict[int, list[dict]] = {}
     for c in await _todas(db, ProdColumna, ProdColumna.org_id == org_id):
         columnas.setdefault(c.tablero_id, []).append(columna_dict(c))
@@ -1139,10 +1154,16 @@ def avisos_de_tareas(tarjetas: list[dict], user_id: int, hoy: date, dias: int = 
 
 
 async def avisos(user_id: int, org_ids: list[int], db: AsyncSession) -> list[dict]:
+    from src.services.produccion import compartir as CO
+
     out: list[dict] = []
     hoy = datetime.now(timezone.utc).date()
     for org_id in org_ids:
-        tableros = {t.id: t for t in await _todas(db, ProdTablero, ProdTablero.org_id == org_id) if not t.archivado}
+        equipo, admin = await CO.roles(user_id, org_id, db)
+        todos = await _todas(db, ProdTablero, ProdTablero.org_id == org_id)
+        tableros = {t.id: t for t in todos if not t.archivado and CO.acceso_de(t, user_id, equipo, admin)}
+        # «Te han mencionado» y «Te han compartido un tablero» (11/12/2026).
+        out.extend(await CO.avisos(org_id, user_id, tableros, db, hoy))
         filas = await _todas(db, ProdTarjeta, ProdTarjeta.org_id == org_id, ProdTarjeta.archivada == False)  # noqa: E712
         lista = []
         for x in filas:

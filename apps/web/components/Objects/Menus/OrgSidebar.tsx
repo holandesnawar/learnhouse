@@ -154,6 +154,21 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     }
   }, [autenticado, isStaff, org?.id, tokenSesion])
   const isAdmin = autenticado && puedeEntrarAlPanel
+  // Tableros compartidos con esta persona (11/12/2026): a quien no es profe
+  // (closer, alumno, monitor) le sale «Tableros» si alguien le compartió uno.
+  const [tablerosMios, setTablerosMios] = useState(0)
+  useEffect(() => {
+    if (!autenticado || isAdmin || (isStaff && !monitor) || !org?.id || !tokenSesion) return
+    let vivo = true
+    fetch(`${getAPIUrl()}produccion/org/${org.id}/compartidos-conmigo`, { headers: { Authorization: `Bearer ${tokenSesion}` }, credentials: 'include' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => vivo && setTablerosMios(Number(d?.n) || 0))
+      .catch(() => {})
+    return () => {
+      vivo = false
+    }
+  }, [autenticado, isAdmin, isStaff, monitor, org?.id, tokenSesion])
+  const itemTablerosCompartidos = tablerosMios ? [{ key: 'tableros', href: '/tableros', label: 'Tableros', icon: <Kanban size={20} weight="fill" /> }] : []
 
   // El «1» junto a la clase con presentación o grabación nueva (01/12/2026).
   // Los mismos avisos que la campana (misma consulta, se comparte).
@@ -441,7 +456,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         // tareas y una página de alumnos con seguimiento, progreso y camino de
         // 16 semanas… nada que haga una acción con peso"): todo dentro de la
         // sala de profesores, solo para mirar (y sus notas de seguimiento).
-        { titulo: 'Mi panel', items: [{ key: 'tareas-equipo', href: '/equipo?vista=tareas', label: 'Tareas', icon: <Kanban size={20} weight="fill" />, porQuery: true }] },
+        { titulo: 'Mi panel', items: [{ key: 'tareas-equipo', href: '/equipo?vista=tareas', label: 'Tareas', icon: <Kanban size={20} weight="fill" />, porQuery: true }, ...itemTablerosCompartidos] },
         {
           titulo: 'Alumnos',
           items: [
@@ -486,11 +501,12 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     const [primero, ...resto] = barraAlumno()
     bloques = [
       primero,
-      { items: [{ key: 'panel', href: '/dash', label: 'Panel', icon: <Gauge size={20} weight="fill" />, fuera: true }] },
+      { items: [{ key: 'panel', href: '/dash', label: 'Panel', icon: <Gauge size={20} weight="fill" />, fuera: true }, ...itemTablerosCompartidos] },
       ...resto,
     ]
   } else {
     bloques = barraAlumno()
+    if (itemTablerosCompartidos.length) bloques = [bloques[0], { items: itemTablerosCompartidos }, ...bloques.slice(1)]
   }
 
   // Las secciones de arriba: lo mismo que la barra, en grande.
