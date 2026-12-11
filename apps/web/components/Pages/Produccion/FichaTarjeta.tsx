@@ -200,8 +200,12 @@ export default function FichaTarjeta({
     }
   }, [orgId, tarjetaId, token])
 
+  // Quien solo ve el tablero no guarda nada (ni lo que el editor ajusta al abrir).
+  const soloVerRef = useRef(false)
+  soloVerRef.current = t?.acceso === 'ver'
   const guardar = useCallback(
     async (d: CambioTarjeta, avisar = false) => {
+      if (soloVerRef.current) return null
       setGuardando('guardando')
       try {
         const r = await cambiarTarjeta(orgId, tarjetaId, d, token)
@@ -230,6 +234,7 @@ export default function FichaTarjeta({
 
   const alEscribir = useCallback(
     (json: string) => {
+      if (soloVerRef.current) return
       descripcionPendiente.current = json
       setGuardando('guardando')
       if (temporizador.current) clearTimeout(temporizador.current)
@@ -586,7 +591,7 @@ export default function FichaTarjeta({
                   </div>
 
                   {/* Propiedades (a la derecha; en el móvil, debajo del título) */}
-                  <aside inert={soloVer} className="md:col-start-2 md:row-start-1 md:row-span-2 md:border-l border-[#EEF0F4] md:bg-[#FAFBFC] px-5 sm:px-8 md:px-5 pt-6 pb-2 md:pb-8 space-y-5">
+                  <aside inert={soloVer} className={`${soloVer ? 'opacity-70' : ''} md:col-start-2 md:row-start-1 md:row-span-2 md:border-l border-[#EEF0F4] md:bg-[#FAFBFC] px-5 sm:px-8 md:px-5 pt-6 pb-2 md:pb-8 space-y-5`}>
                     <Propiedad titulo="Columna">
                       <select value={t.columna_id} onChange={(e) => guardar({ columna_id: Number(e.target.value) })} className={SELECT}>
                         {columnas.map((c) => (
