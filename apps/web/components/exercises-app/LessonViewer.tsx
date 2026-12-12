@@ -18,7 +18,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext';
 import useAdminStatus from '@components/Hooks/useAdminStatus';
 import { saveItemResult } from '@/lib/exercises/exercises';
 import { saveLastAttempt, getLastAttempt, type LastAttempt } from '@/lib/exercises-app/lastAttempts';
-import { aciertaEnEspanol, aciertaEscrito } from '@/lib/exercises-app/answerCheck';
+import { aciertaEnEspanol, aciertaEscrito, respuestaValida } from '@/lib/exercises-app/answerCheck';
 import { barajar, barajarSinCoincidir, barajarSinResolver } from '@/lib/exercises-app/barajar';
 import { markLessonCompletedRemote, patchStudentProgress, listLessonCompletions } from '@services/student/progress';
 import { audioListo, precargarVoz, siguientes } from '@/lib/nawar/vozPrecarga';
@@ -858,16 +858,24 @@ export function ExerciseRunner({ exercises, onDone, onBack, hasBackStep, onSubPr
   });
   const [exKey, setExKey] = useState(0);
 
+  // Lo que dijo CADA ejercicio al contestar (acierto o fallo). Manda sobre
+  // cualquier comparación: el ejercicio sabe de `alsoAccept`, de la puntuación
+  // final y de los pronombres que el español deja caer. Antes la barra y la
+  // cuenta volvían a comparar solo con `correctAnswer` y pintaban en rojo una
+  // respuesta que el ejercicio había dado por buena (aviso de un alumno con
+  // «alstublieft» e «Ik ga op vakantie in juli», 12/12/2026).
+  const [aciertos, setAciertos] = useState<Record<number, boolean>>({});
+  const esAcierto = (i: number): boolean => {
+    if (i in aciertos) return aciertos[i];
+    const a = answers[i];
+    return a !== undefined && respuestaValida(exercises[i], a);
+  };
+
   // Computed score from answers map — single source of truth.
   // Filtra índices fuera del rango actual (cache obsoleto de seeds antiguos).
   const score = useMemo(() => {
-    return exercises.reduce((acc, ex, i) => {
-      const a = answers[i];
-      if (!a) return acc;
-      const ca = (ex.correctAnswer ?? '').trim().toLowerCase();
-      return a.trim().toLowerCase() === ca ? acc + 1 : acc;
-    }, 0);
-  }, [answers, exercises]);
+    return exercises.reduce((acc, _ex, i) => (answers[i] && esAcierto(i) ? acc + 1 : acc), 0);
+  }, [answers, exercises, aciertos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Solo cuenta respuestas dentro del rango actual del step
   const answeredCount = Object.keys(answers).filter(k => {
@@ -903,6 +911,7 @@ export function ExerciseRunner({ exercises, onDone, onBack, hasBackStep, onSubPr
       }
       return next;
     });
+    setAciertos(prev => ({ ...prev, [index]: correct }));
     if (correct) setAvanzarDesde(index);
   }
 
@@ -965,12 +974,11 @@ export function ExerciseRunner({ exercises, onDone, onBack, hasBackStep, onSubPr
       <div className="space-y-2">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1 flex-1">
-            {exercises.map((ex, i) => {
+            {exercises.map((_ex, i) => {
               const a = answers[i];
               let segCls = 'bg-[#DDE6F5] hover:bg-[#9CA3AF]/40';
               if (a !== undefined) {
-                const correct = a.trim().toLowerCase() === (ex.correctAnswer ?? '').trim().toLowerCase();
-                segCls = correct
+                segCls = esAcierto(i)
                   ? 'bg-green-500 hover:bg-green-600'
                   : 'bg-red-400 hover:bg-red-500';
               }
