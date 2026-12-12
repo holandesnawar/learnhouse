@@ -1,0 +1,44 @@
+name: Leer fallos avisados (temporal)
+
+# Temporal: lee la tabla ejercicio_aviso (solo SELECT) y deja el resultado
+# CIFRADO con una clave pública como artefacto. El registro solo dice cifras.
+on:
+  push:
+    branches: [claude/leer-fallos-tmp]
+
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Leer y cifrar
+        env:
+          DB: ${{ secrets.RAILWAY_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          cat > pub.pem <<'KEY'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA0xXs4wqIGUbhkRI+c5Qq
+          zIwevESFAjVzt5mPPvTPWZ6zC/EK2NVFuCIfiZVGKA8grPmkeml2Zuu0EbYhDhBa
+          rcqAQjA5dzmH/HGHukYfl3TjEtA8my4QyIjcZk1qS0E/arwaoIk1jQL72yLKUGY9
+          NnRx+0fA8K91JX8fzKI+G7FktIalfSH2LXNl+/cg1xewehezdXz3c9Bj+4QA3+28
+          ncF/gYyEJWAokiH00cVCcHGbYeiOpZfnB4eofhs//AiIanaZLeG6Xk8YmZMA0e6X
+          ajVmzQcFL46lzGz8X4ATWHvgaEsSiG35ywOKaLz/4vAwZpbCPB5wC2Dc68iXGsoF
+          89wVKExVfegJrLLvLlTarEkrzqFVQR7zaR+52hVDg6bF7yt6SCVYAn0p/vYfuVso
+          5hTExc6fDRXhCCDdBroHnAphRNohUR/QssET4qTBKB2yJb+kQwhMQCBRXFidw5rM
+          XqoCjQ9OYSv8Lqtmz820eBrzBKUV5FB8XzBhT8/Eewy9AgMBAAE=
+          -----END PUBLIC KEY-----
+          KEY
+          psql "$DB" -At -v ON_ERROR_STOP=1 -c "select coalesce(json_agg(t order by t.id), '[]') from (select id, lesson_id, exercise_id, motivo, comentario, datos, estado, created_at, cerrado_at from ejercicio_aviso) t" > fallos.json
+          echo "Avisos leídos: $(python3 -c 'import json;print(len(json.load(open("fallos.json"))))')"
+          openssl rand -out clave.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in fallos.json -out fallos.enc -pass file:clave.bin
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -in clave.bin -out clave.enc
+          rm -f fallos.json clave.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fallos-cifrados
+          path: |
+            fallos.enc
+            clave.enc
+          retention-days: 1
