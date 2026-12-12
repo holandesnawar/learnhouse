@@ -85,3 +85,18 @@ export function aciertaEscrito(escrito: string, correcta: string, otras: string[
   if (!dado) return false
   return [correcta, ...otras].some((r) => normalizarEscrito(r) === dado)
 }
+
+/**
+ * ¿Vale esta respuesta para este ejercicio? Para cuando NO se tiene lo que dijo
+ * el propio ejercicio al contestar (respuestas guardadas de otra visita).
+ * Acepta `alsoAccept` igual que los ejercicios.
+ */
+export function respuestaValida(
+  ejercicio: { type?: string; correctAnswer?: string; alsoAccept?: string[] } | undefined,
+  respuesta: string,
+): boolean {
+  if (!ejercicio || !ejercicio.correctAnswer) return false
+  const otras = ejercicio.alsoAccept ?? []
+  if (ejercicio.type === 'listen_translate') return aciertaEnEspanol(respuesta, ejercicio.correctAnswer, otras)
+  return aciertaEscrito(respuesta, ejercicio.correctAnswer, otras)
+}
