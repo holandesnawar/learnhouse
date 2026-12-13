@@ -10265,3 +10265,41 @@ propósito).
   `REVISION` pasó a 3 para que las ya copiadas lo cojan (40 por vuelta).
   Las de Google Meet (Belén) siguen siendo a mano.
 - Test `test_archivo_llamadas.py`.
+
+### Notas del equipo en cada grabación, con preguntas (13/12/2026)
+Usuario: «que entre ellos, en cada grabación, puedan dejar notas, pero con
+preguntas ya estándar: ¿por qué no se cerró?, alguna objeción… con la fecha,
+en su llamada o en la del otro, para aportarse valor». En Grabaciones, cada
+llamada lleva «Dejar una nota» / «3 notas · Diego, Belén»: se abre debajo con
+las notas de todos (quién, «13 dic · 18:40», «cambiada») y «Añadir mi nota».
+- **Preguntas fijas** (`PREGUNTAS` en `services/contactos/notas_llamada.py`,
+  la pantalla las pinta; todas opcionales): qué objeciones salieron (botones:
+  precio, tiempo, lo tiene que hablar con alguien, lo quiere pensar, dudas del
+  método, miedo o cree que no puede, horarios, no es buen momento, otra,
+  ninguna), por qué no se cerró, cómo se respondió a la objeción, lo que salió
+  bien, lo que harías distinto, un minuto para escuchar y «Algo más».
+- Varias notas por llamada, de cualquiera de ventas (closers y
+  administradores). La cambia o borra quien la escribió o un administrador.
+- Arriba, **«Objeciones que más salen»** (en cuántas llamadas, con los
+  filtros puestos) y la cifra «Con notas del equipo».
+- **Campana** «Diego ha dejado una nota en tu llamada con Ana» (kind
+  `llamada-nota`, 14 días): a quien lleva la llamada y a quien ya escribió en
+  ella. Abre `?tab=grabaciones&cita=<id>` con las notas abiertas.
+- Tabla nueva `llamada_nota` (`db/archivo_llamadas.py`), rutas
+  `POST/PUT/DELETE /contactos/org/{id}/grabaciones/{cita_id}/notas[/{nid}]`.
+  Pantalla `Estadisticas/NotasLlamada.tsx`. Tests en `test_archivo_llamadas.py`.
+
+## Spreek Club: la próxima sesión sale sola (13/12/2026)
+«Cuando se termina la del lunes sale que la siguiente es el lunes que viene,
+cuando debería ser el viernes… sin yo tener que cambiarlo». «Próxima emisión»
+(`proximaFecha` en `lib/course/weeklyClass.ts`, con test):
+- Acabada la clase de hoy (2 h después de la hora del recuadro), ya cuenta
+  desde mañana.
+- Aprende los días de las sesiones creadas (`diasAprendidos`): un día que sale
+  2 veces o más en 5 semanas y alguna en las 2 últimas, solo si la clase se da
+  más de un día a la semana (una clase de un día no aprende: un cambio de día
+  no se queda pegado). La próxima = la más cercana entre las sesiones creadas
+  y esos días.
+- El recuadro («Editar») deja marcar varios días («1,5»); sin sesiones por
+  delante, cuentan también. Organizar y «la clase del otro grupo» leen el
+  primero.

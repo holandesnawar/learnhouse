@@ -81,3 +81,42 @@ async def test_el_archivo_se_hace_solo(db, monkeypatch):
 
     with pytest.raises(AL.ArchivoError):
         await AL.poner_url("nada", "https://x.com", "Belén", 7, db)
+
+
+# --- Notas del equipo en cada llamada (13/12/2026) ---
+
+from src.services.contactos import notas_llamada as NL  # noqa: E402
+from src.db.archivo_llamadas import LlamadaArchivo as _LA, LlamadaNota as _LN  # noqa: E402
+
+
+def test_limpiar_y_resumen():
+    r, t = NL.limpiar({"objeciones": ["precio", "precio", "nada", "ninguna", "pareja"], "por_que": "  caro  ", "rara": "x"}, "  ")
+    assert r == {"objeciones": ["precio"], "por_que": "caro"} and t == ""
+    r, _ = NL.limpiar({"objeciones": ["ninguna"]}, "")
+    assert r == {"objeciones": ["ninguna"]}
+    notas = [
+        {"cita_id": "a", "respuestas": {"objeciones": ["precio", "tiempo"]}},
+        {"cita_id": "a", "respuestas": {"objeciones": ["precio"]}},
+        {"cita_id": "b", "respuestas": {"objeciones": ["precio", "ninguna"]}},
+    ]
+    res = NL.resumen(notas)
+    assert res[0] == {"id": "precio", "nombre": "El precio", "llamadas": 2}
+    assert [x["id"] for x in res] == ["precio", "tiempo"]
+
+
+def test_avisos_a_quien_lleva_la_llamada_y_a_quien_ya_escribio():
+    llamadas = {"c1": _LA(cita_id="c1", nombre="Ana", closer_id=14)}
+    notas = [
+        _LN(id=1, cita_id="c1", autor_id=14, autor="Belén", respuestas="{}", texto="mía", created_at="2026-12-10"),
+        _LN(id=2, cita_id="c1", autor_id=7, autor="Diego", respuestas='{"por_que":"precio"}', created_at="2026-12-11"),
+        _LN(id=3, cita_id="c1", autor_id=9, autor="Rida", respuestas="{}", texto="ojo", created_at="2026-12-12"),
+    ]
+    a = NL.avisos_de(notas, llamadas, 14, "2026-12-01")
+    assert [x["id"] for x in a] == ["llamada-nota:2", "llamada-nota:3"]
+    assert "tu llamada con Ana" in a[0]["title"] and a[0]["excerpt"] == "precio"
+    # Diego escribió: le avisa la nota de Rida, no la suya ni (siendo antigua) nada más.
+    d = NL.avisos_de(notas, llamadas, 7, "2026-12-01")
+    assert [x["id"] for x in d] == ["llamada-nota:1", "llamada-nota:3"]
+    assert "la llamada con Ana" in d[0]["title"]
+    # Alguien ajeno, nada.
+    assert NL.avisos_de(notas, llamadas, 99, "2026-12-01") == []

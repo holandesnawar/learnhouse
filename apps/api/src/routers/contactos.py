@@ -1531,6 +1531,68 @@ async def api_grabaciones(
     return {**(await listar(db_session)), "yo": current_user.id}
 
 
+class NotaLlamadaIn(BaseModel):
+    respuestas: dict = {}
+    texto: str = ""
+
+
+@router.post("/org/{org_id}/grabaciones/{cita_id}/notas", summary="Deja una nota (con sus preguntas) en una llamada grabada.")
+async def api_nota_llamada(
+    request: Request,
+    org_id: int,
+    cita_id: str,
+    data: NotaLlamadaIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await exigir_acceso(request, org_id, current_user, "contactos", db_session)
+    from src.services.contactos.notas_llamada import NotaError, crear
+
+    try:
+        return await crear(cita_id, data.respuestas, data.texto, _nombre(current_user), current_user.id, db_session)
+    except NotaError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje)
+
+
+@router.put("/org/{org_id}/grabaciones/{cita_id}/notas/{nota_id}", summary="Cambia una nota de una llamada (quien la escribió o un administrador).")
+async def api_cambiar_nota_llamada(
+    request: Request,
+    org_id: int,
+    cita_id: str,
+    nota_id: int,
+    data: NotaLlamadaIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await exigir_acceso(request, org_id, current_user, "contactos", db_session)
+    from src.services.contactos.notas_llamada import NotaError, cambiar
+
+    admin = await _es_admin(current_user, org_id, db_session)
+    try:
+        return await cambiar(cita_id, nota_id, data.respuestas, data.texto, current_user.id, admin, db_session)
+    except NotaError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje)
+
+
+@router.delete("/org/{org_id}/grabaciones/{cita_id}/notas/{nota_id}", summary="Borra una nota de una llamada (quien la escribió o un administrador).")
+async def api_borrar_nota_llamada(
+    request: Request,
+    org_id: int,
+    cita_id: str,
+    nota_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await exigir_acceso(request, org_id, current_user, "contactos", db_session)
+    from src.services.contactos.notas_llamada import NotaError, borrar
+
+    admin = await _es_admin(current_user, org_id, db_session)
+    try:
+        return await borrar(cita_id, nota_id, current_user.id, admin, db_session)
+    except NotaError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje)
+
+
 @router.put("/org/{org_id}/grabaciones/{cita_id}", summary="Pega (o quita) el enlace de la grabación de una llamada.")
 async def api_poner_grabacion(
     request: Request,

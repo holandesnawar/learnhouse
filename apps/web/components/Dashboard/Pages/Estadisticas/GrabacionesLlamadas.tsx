@@ -11,11 +11,13 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Copy, ExternalLink, Link2, Pencil, Search, X } from 'lucide-react'
+import { Check, ChevronDown, Copy, ExternalLink, Link2, MessageSquare, Pencil, Search, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
-import { getGrabaciones, ponerGrabacion, type LlamadaGrabada } from '@services/stats/contactos'
+import { getGrabaciones, ponerGrabacion, type LlamadaGrabada, type NotaLlamada, type PreguntaLlamada } from '@services/stats/contactos'
+import useAdminStatus from '@components/Hooks/useAdminStatus'
+import NotasLlamada, { objecionesMas, type Objecion } from './NotasLlamada'
 import {
   FILTROS_DE_SERIE,
   type Filtros,
@@ -59,12 +61,48 @@ export default function GrabacionesLlamadas() {
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
   const reparto = useReparto()
-  const [datos, setDatos] = useState<{ llamadas: LlamadaGrabada[]; sin_apuntar: LlamadaGrabada[]; aviso: string } | null>(null)
+  const { isAdmin } = useAdminStatus()
+  const [datos, setDatos] = useState<{
+    llamadas: LlamadaGrabada[]
+    sin_apuntar: LlamadaGrabada[]
+    aviso: string
+    yo?: number
+    preguntas?: PreguntaLlamada[]
+    objeciones?: Objecion[]
+  } | null>(null)
+  // Las notas abiertas (13/12/2026). `?cita=` (la campana) abre esa.
+  const [abiertas, setAbiertas] = useState<Set<string>>(new Set())
+  const [irA, setIrA] = useState('')
   const [error, setError] = useState('')
   const [f, setF] = useState<Filtros>(FILTROS_DE_SERIE)
   const [ficha, setFicha] = useState<string | null>(null)
 
-  useEffect(() => setF(leerFiltros()), [])
+  useEffect(() => {
+    const leidos = leerFiltros()
+    let cita = ''
+    try {
+      cita = new URLSearchParams(window.location.search).get('cita') || ''
+    } catch {}
+    if (cita) {
+      // Que se vea aunque sea de otra semana.
+      setF({ ...leidos, periodo: 'todo', closer: 0, grabacion: 'todas' })
+      setAbiertas(new Set([cita]))
+      setIrA(cita)
+    } else setF(leidos)
+  }, [])
+  useEffect(() => {
+    if (!irA || !datos) return
+    const el = document.getElementById(`llamada-${irA}`)
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setIrA('')
+  }, [irA, datos])
+  const alternarNotas = (cita: string) =>
+    setAbiertas((prev) => {
+      const n = new Set(prev)
+      if (n.has(cita)) n.delete(cita)
+      else n.add(cita)
+      return n
+    })
   const cambiar = (c: Partial<Filtros>) =>
     setF((prev) => {
       const n = { ...prev, ...c }
@@ -102,6 +140,9 @@ export default function GrabacionesLlamadas() {
     return Array.from(m.entries())
   }, [todas])
   const color = (id: number, nombre: string) => colorCloser(id, reparto.equipo, nombre)
+  const objeciones = datos?.objeciones || []
+  const masRepetidas = useMemo(() => objecionesMas(base.flatMap((l) => l.notas || []), objeciones), [base, objeciones])
+  const conNotas = base.filter((l) => (l.notas || []).length).length
 
   return (
     <div className="space-y-6">
@@ -204,7 +245,26 @@ export default function GrabacionesLlamadas() {
           />
           <Cifra rotulo="Sin grabación" valor={base.length - con} color={base.length - con ? '#C8322B' : undefined} />
           <Cifra rotulo="Acabaron en venta" valor={ventas} />
+          <Cifra rotulo="Con notas del equipo" valor={conNotas} sufijo={base.length ? `de ${base.length}` : undefined} />
         </Tira>
+      ) : null}
+
+      {/* Lo que más sale en las llamadas (las notas del equipo, con los filtros puestos) */}
+      {masRepetidas.length ? (
+        <section>
+          <h3 className="text-[13px] font-semibold text-[#0B1020] mb-2">Objeciones que más salen</h3>
+          <ul className="space-y-1.5 max-w-[560px]">
+            {masRepetidas.slice(0, 6).map((o) => (
+              <li key={o.id} className="grid grid-cols-[minmax(0,180px)_minmax(0,1fr)_auto] items-center gap-3 text-[13px]">
+                <span className="text-[#0B1020] truncate">{o.nombre}</span>
+                <span className="h-2 rounded-full bg-[#F0F1F5] overflow-hidden">
+                  <span className="block h-full rounded-full bg-[#1D0084]" style={{ width: `${Math.max(6, Math.round((100 * o.llamadas) / masRepetidas[0].llamadas))}%` }} />
+                </span>
+                <span className="tabular-nums text-[#4B5565]">{o.llamadas === 1 ? '1 llamada' : `${o.llamadas} llamadas`}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       {/* Falta apuntar qué pasó */}
@@ -257,6 +317,21 @@ export default function GrabacionesLlamadas() {
                     l={l}
                     color={color(l.closer_id, l.closer)}
                     onFicha={() => setFicha(l.email)}
+                    abierta={abiertas.has(l.cita_id)}
+                    onNotas={() => alternarNotas(l.cita_id)}
+                    notas={
+                      <NotasLlamada
+                        orgId={org.id}
+                        token={accessToken}
+                        citaId={l.cita_id}
+                        notas={l.notas || []}
+                        preguntas={datos?.preguntas || []}
+                        objeciones={objeciones}
+                        yo={datos?.yo || 0}
+                        admin={!!isAdmin}
+                        onCambio={(ns: NotaLlamada[]) => actualizar(l.cita_id, { notas: ns })}
+                      />
+                    }
                     onGuardar={async (url) => {
                       const r = await ponerGrabacion(org.id, l.cita_id, url, accessToken)
                       if (!r.ok || !r.datos) {
@@ -291,12 +366,20 @@ function FilaLlamada({
   color,
   onFicha,
   onGuardar,
+  abierta,
+  onNotas,
+  notas,
 }: {
   l: LlamadaGrabada
   color: string
   onFicha: () => void
   onGuardar: (url: string) => Promise<boolean>
+  abierta: boolean
+  onNotas: () => void
+  notas: React.ReactNode
 }) {
+  const lasNotas = l.notas || []
+  const autores = Array.from(new Set(lasNotas.map((n) => (n.autor || '').split(' ')[0]).filter(Boolean)))
   const [editando, setEditando] = useState(false)
   const [texto, setTexto] = useState('')
   const [guardando, setGuardando] = useState(false)
@@ -319,7 +402,10 @@ function FilaLlamada({
   }
 
   return (
-    <li className="grid grid-cols-[52px_minmax(0,1fr)] md:grid-cols-[56px_minmax(0,1.3fr)_minmax(0,1fr)] gap-x-3 gap-y-2 py-3 border-b border-[#F0F1F5] items-start">
+    <li
+      id={`llamada-${l.cita_id}`}
+      className="grid grid-cols-[52px_minmax(0,1fr)] md:grid-cols-[56px_minmax(0,1.3fr)_minmax(0,1fr)] gap-x-3 gap-y-2 py-3 border-b border-[#F0F1F5] items-start scroll-mt-24"
+    >
       <span className="text-[13px] tabular-nums text-[#4B5565] pt-0.5">{horaNL(l.inicio)}</span>
 
       <div className="min-w-0">
@@ -337,6 +423,17 @@ function FilaLlamada({
             {l.apuntado_por ? <span className="text-[#A3AAB8]"> · {l.apuntado_por}</span> : null}
           </p>
         ) : null}
+        <button
+          type="button"
+          onClick={onNotas}
+          className={`mt-1.5 inline-flex items-center gap-1.5 text-[12.5px] font-medium ${lasNotas.length ? 'text-[#1D0084]' : 'text-[#6B7384]'} hover:text-[#0B1020]`}
+        >
+          <MessageSquare size={13} />
+          {lasNotas.length
+            ? `${lasNotas.length === 1 ? '1 nota' : `${lasNotas.length} notas`} · ${autores.join(', ')}`
+            : 'Dejar una nota'}
+          <ChevronDown size={13} className={`transition-transform ${abierta ? 'rotate-180' : ''}`} />
+        </button>
       </div>
 
       <div className="col-start-2 md:col-start-auto min-w-0">
@@ -411,6 +508,7 @@ function FilaLlamada({
           </button>
         ) : null}
       </div>
+      {abierta ? <div className="col-span-2 md:col-span-3 md:pl-[68px]">{notas}</div> : null}
     </li>
   )
 }

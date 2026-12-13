@@ -332,7 +332,21 @@ async def listar(db_session: AsyncSession) -> dict:
     ]
     llamadas.sort(key=lambda x: x["inicio"], reverse=True)
     pendientes.sort(key=lambda x: x["inicio"], reverse=True)
-    return {"llamadas": llamadas, "sin_apuntar": pendientes[:50], "aviso": aviso}
+    # Las notas del equipo con sus preguntas (13/12/2026, notas_llamada.py).
+    from src.services.contactos import notas_llamada as NL
+
+    notas = await NL.todas(db_session)
+    vistas = {x["cita_id"] for x in llamadas}
+    for x in llamadas:
+        x["notas"] = notas.get(x["cita_id"], [])
+    return {
+        "llamadas": llamadas,
+        "sin_apuntar": pendientes[:50],
+        "aviso": aviso,
+        "preguntas": NL.PREGUNTAS,
+        "objeciones": NL.OBJECIONES,
+        "objeciones_mas": NL.resumen([n for c, ns in notas.items() if c in vistas for n in ns]),
+    }
 
 
 async def poner_url(cita_id: str, texto: str, quien: str, quien_id: int, db_session: AsyncSession) -> dict:

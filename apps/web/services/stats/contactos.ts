@@ -919,10 +919,36 @@ export interface LlamadaGrabada {
   url_donde: string
   url_por: string
   url_at: string
+  notas?: NotaLlamada[]
+}
+
+export interface NotaLlamada {
+  id: number
+  cita_id: string
+  autor_id: number
+  autor: string
+  respuestas: Record<string, string | string[]>
+  texto: string
+  created_at: string
+  updated_at: string
+}
+
+export interface PreguntaLlamada {
+  id: string
+  tipo: 'elegir' | 'texto' | 'corto'
+  titulo: string
 }
 
 export const getGrabaciones = (orgId: number, accessToken: string) =>
-  pedir<{ llamadas: LlamadaGrabada[]; sin_apuntar: LlamadaGrabada[]; aviso: string; yo: number }>(
+  pedir<{
+    llamadas: LlamadaGrabada[]
+    sin_apuntar: LlamadaGrabada[]
+    aviso: string
+    yo: number
+    preguntas?: PreguntaLlamada[]
+    objeciones?: { id: string; nombre: string }[]
+    objeciones_mas?: { id: string; nombre: string; llamadas: number }[]
+  }>(
     `contactos/org/${orgId}/grabaciones`,
     'GET',
     null,
@@ -934,5 +960,28 @@ export const ponerGrabacion = (orgId: number, citaId: string, url: string, acces
     `contactos/org/${orgId}/grabaciones/${encodeURIComponent(citaId)}`,
     'PUT',
     { url },
+    accessToken
+  )
+
+/** Notas del equipo en una llamada grabada (13/12/2026). Sin id = nueva. */
+export const guardarNotaLlamada = (
+  orgId: number,
+  citaId: string,
+  datos: { respuestas: Record<string, string | string[]>; texto: string },
+  accessToken: string,
+  notaId?: number
+) =>
+  pedir<NotaLlamada>(
+    `contactos/org/${orgId}/grabaciones/${encodeURIComponent(citaId)}/notas${notaId ? `/${notaId}` : ''}`,
+    notaId ? 'PUT' : 'POST',
+    datos,
+    accessToken
+  )
+
+export const borrarNotaLlamada = (orgId: number, citaId: string, notaId: number, accessToken: string) =>
+  pedir<{ ok: boolean }>(
+    `contactos/org/${orgId}/grabaciones/${encodeURIComponent(citaId)}/notas/${notaId}`,
+    'DELETE',
+    null,
     accessToken
   )
