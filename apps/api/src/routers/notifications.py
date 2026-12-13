@@ -302,6 +302,33 @@ async def api_llamadas_grabadas(
     return await clasificar(datos.llamadas, db_session)
 
 
+class EnlacesDriveIn(BaseModel):
+    #: [{cita_id, url}]: la carpeta de Drive de cada llamada identificada.
+    enlaces: list[dict] = []
+
+
+@router.post(
+    "/llamadas-grabadas/enlaces",
+    summary="La copia de Zoom a Drive manda el enlace de la carpeta de cada llamada al archivo de llamadas.",
+)
+async def api_llamadas_grabadas_enlaces(
+    request: Request,
+    datos: EnlacesDriveIn,
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    """Misma puerta que `/llamadas-grabadas`. Nunca pisa un enlace pegado a
+    mano (`services/contactos/archivo_llamadas.py::desde_drive`)."""
+    esperado = (os.environ.get("LEARNHOUSE_CRON_TOKEN") or "").strip()
+    if not esperado:
+        raise HTTPException(status_code=503, detail="Cron token not configured")
+    recibido = (request.headers.get(CABECERA_SECRETO) or "").strip()
+    if not recibido or not _mismo_secreto(recibido, esperado):
+        raise HTTPException(status_code=401, detail="Bad cron token")
+    from src.services.contactos.archivo_llamadas import desde_drive
+
+    return await desde_drive(datos.enlaces[:300], db_session)
+
+
 
 # ── El resumen semanal (23/11/2026, services/notifications/resumen_semanal.py) ──
 

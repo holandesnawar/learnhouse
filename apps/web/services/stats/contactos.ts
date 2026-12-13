@@ -897,3 +897,42 @@ export const cambiarTotalReserva = (orgId: number, id: number, total_cents: numb
 
 export const cancelarReserva = (orgId: number, id: number, accessToken: string) =>
   pedir<Reserva>(`contactos/org/${orgId}/reserva/${id}`, 'DELETE', null, accessToken)
+
+// ── Grabaciones de llamadas (13/12/2026) ──────────────────────────────────
+
+export interface LlamadaGrabada {
+  cita_id: string
+  email: string
+  nombre: string
+  inicio: string
+  evento: string
+  plataforma: string
+  closer_id: number
+  closer: string
+  resultado: string
+  resultado_nombre: string
+  nota: string
+  apuntado_por: string
+  alumno: boolean
+  url: string
+  url_origen: string
+  url_donde: string
+  url_por: string
+  url_at: string
+}
+
+export const getGrabaciones = (orgId: number, accessToken: string) =>
+  pedir<{ llamadas: LlamadaGrabada[]; sin_apuntar: LlamadaGrabada[]; aviso: string; yo: number }>(
+    `contactos/org/${orgId}/grabaciones`,
+    'GET',
+    null,
+    accessToken
+  )
+
+export const ponerGrabacion = (orgId: number, citaId: string, url: string, accessToken: string) =>
+  pedir<{ ok: boolean; url: string; url_donde: string; url_por: string; url_at: string; url_origen: string }>(
+    `contactos/org/${orgId}/grabaciones/${encodeURIComponent(citaId)}`,
+    'PUT',
+    { url },
+    accessToken
+  )

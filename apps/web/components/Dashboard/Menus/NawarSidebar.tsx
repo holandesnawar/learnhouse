@@ -128,7 +128,7 @@ const VENTAS: Item = {
   href: '/dash/estadisticas?tab=matriculas',
   label: 'Ventas',
   icon: I(Kanban),
-  tambien: ['llamadas', 'contactos', 'tareas', 'guion', 'enfoque', 'recursos'].map((t) => `/dash/estadisticas?tab=${t}`),
+  tambien: ['llamadas', 'grabaciones', 'contactos', 'tareas', 'guion', 'enfoque', 'recursos'].map((t) => `/dash/estadisticas?tab=${t}`),
   claves: 'matriculas llamadas calendly agenda whatsapp contactos leads tareas guion enfoque recursos material de venta crm tablero',
 }
 const NUMEROS: Item = {

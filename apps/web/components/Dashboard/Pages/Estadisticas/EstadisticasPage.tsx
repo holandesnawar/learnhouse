@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import ContactosPanel from './ContactosPanel'
 import LlamadasPanel from './LlamadasPanel'
+import GrabacionesLlamadas from './GrabacionesLlamadas'
 import CampanasPanel from '../Panel/CampanasPanel'
 import GastosPanel from './GastosPanel'
 import GuionPanel from './GuionPanel'
@@ -121,6 +122,7 @@ const SECCIONES: Record<string, { titulo: string; icono: React.ReactNode; que: s
   anuncios: { titulo: 'Anuncios', icono: <Megaphone {...ICONO} />, que: 'Qué trae cada campaña y cuánto cuesta cada lead y cada venta.' },
   matriculas: { titulo: 'Matrículas', icono: <KanbanSquare {...ICONO} />, que: 'Cada persona interesada, de Nuevo a Alumno. Arrastra la tarjeta para moverla.' },
   llamadas: { titulo: 'Llamadas', icono: <PhoneCall {...ICONO} />, que: 'La agenda de Calendly, los WhatsApp de cada llamada y a quién toca llamar.' },
+  grabaciones: { titulo: 'Grabaciones', icono: <Video {...ICONO} />, que: 'Todas las llamadas hechas, con su grabación: la tiene todo el equipo.' },
   contactos: { titulo: 'Contactos', icono: <Users {...ICONO} />, que: 'Todo el que ha dejado sus datos, con lo que ha visto y hecho.' },
   tareas: { titulo: 'Tareas', icono: <ListChecks {...ICONO} />, que: 'Lo tuyo y lo del equipo, con su fecha.' },
   guion: { titulo: 'Guion', icono: <ScrollText {...ICONO} />, que: 'El guion de la llamada de admisión.' },
@@ -156,7 +158,7 @@ const SECCIONES: Record<string, { titulo: string; icono: React.ReactNode; que: s
  */
 export const PAQUETES: { tabs: string[]; titulo: string; que: string; nombres?: Record<string, string> }[] = [
   {
-    tabs: ['matriculas', 'llamadas', 'contactos', 'tareas', 'guion', 'enfoque', 'recursos'],
+    tabs: ['matriculas', 'llamadas', 'grabaciones', 'contactos', 'tareas', 'guion', 'enfoque', 'recursos'],
     titulo: 'Ventas',
     que: 'Las matrículas, las llamadas, los contactos y el material para la llamada.',
   },
@@ -184,7 +186,7 @@ export const PAQUETES: { tabs: string[]; titulo: string; que: string; nombres?: 
 ]
 /** Lo que puede abrir un closer de esta página (el resto le devuelve a Matrículas). */
 export function closerPuede(tab: string, veNumeros: boolean): boolean {
-  if (['contactos', 'llamadas', 'guion', 'enfoque', 'recursos', 'paginas', 'matriculas', 'tareas', 'kpis', 'estudio', 'procesos'].includes(tab)) return true
+  if (['contactos', 'llamadas', 'grabaciones', 'guion', 'enfoque', 'recursos', 'paginas', 'matriculas', 'tareas', 'kpis', 'estudio', 'procesos'].includes(tab)) return true
   return tab === 'numeros' && veNumeros
 }
 const paqueteDe = (t: string) => PAQUETES.find((p) => p.tabs.includes(t))
@@ -306,7 +308,7 @@ export default function EstadisticasPage() {
   // ?tab= va a Matrículas, no a Números, o saltaría de una a otra sin parar.
   const esCloserRef = React.useRef(false)
   esCloserRef.current = isCloser
-  const [tab, setTab] = useState<'numeros' | 'contactos' | 'llamadas' | 'facturas' | 'gastos' | 'guion' | 'paginas' | 'utm' | 'matriculas' | 'tareas' | 'clientes' | 'anuncios' | 'progreso' | 'recursos' | 'vision' | 'kpis' | 'plazos' | 'tandas' | 'fallos' | 'enfoque' | 'camino' | 'notas' | 'seguimiento' | 'correos' | 'profes' | 'estudio' | 'procesos' | 'resenas' | 'puntos' | 'estado' | 'campanas'>('numeros')
+  const [tab, setTab] = useState<'numeros' | 'contactos' | 'llamadas' | 'grabaciones' | 'facturas' | 'gastos' | 'guion' | 'paginas' | 'utm' | 'matriculas' | 'tareas' | 'clientes' | 'anuncios' | 'progreso' | 'recursos' | 'vision' | 'kpis' | 'plazos' | 'tandas' | 'fallos' | 'enfoque' | 'camino' | 'notas' | 'seguimiento' | 'correos' | 'profes' | 'estudio' | 'procesos' | 'resenas' | 'puntos' | 'estado' | 'campanas'>('numeros')
   // El closer arranca en Matrículas, que es lo suyo. Contactos también lo ve
   // desde el 03/11 (del 08/10 al 03/11 era solo del administrador).
   useEffect(() => {
@@ -318,7 +320,7 @@ export default function EstadisticasPage() {
   useEffect(() => {
     const leer = () => {
       const pedida = new URLSearchParams(window.location.search).get('tab')
-      if (pedida === 'numeros' || pedida === 'contactos' || pedida === 'llamadas' || pedida === 'facturas' || pedida === 'gastos' || pedida === 'guion' || pedida === 'paginas' || pedida === 'utm' || pedida === 'matriculas' || pedida === 'tareas' || pedida === 'clientes' || pedida === 'anuncios' || pedida === 'progreso' || pedida === 'recursos' || pedida === 'vision' || pedida === 'kpis' || pedida === 'plazos' || pedida === 'tandas' || pedida === 'fallos' || pedida === 'enfoque' || pedida === 'camino' || pedida === 'notas' || pedida === 'seguimiento' || pedida === 'correos' || pedida === 'profes' || pedida === 'estudio' || pedida === 'procesos' || pedida === 'resenas' || pedida === 'puntos' || pedida === 'estado' || pedida === 'campanas') setTab(pedida)
+      if (pedida === 'numeros' || pedida === 'contactos' || pedida === 'llamadas' || pedida === 'grabaciones' || pedida === 'facturas' || pedida === 'gastos' || pedida === 'guion' || pedida === 'paginas' || pedida === 'utm' || pedida === 'matriculas' || pedida === 'tareas' || pedida === 'clientes' || pedida === 'anuncios' || pedida === 'progreso' || pedida === 'recursos' || pedida === 'vision' || pedida === 'kpis' || pedida === 'plazos' || pedida === 'tandas' || pedida === 'fallos' || pedida === 'enfoque' || pedida === 'camino' || pedida === 'notas' || pedida === 'seguimiento' || pedida === 'correos' || pedida === 'profes' || pedida === 'estudio' || pedida === 'procesos' || pedida === 'resenas' || pedida === 'puntos' || pedida === 'estado' || pedida === 'campanas') setTab(pedida)
       // Sin ?tab= (el enlace «Estadísticas» de la barra) = los números.
       else if (!pedida) setTab(esCloserRef.current ? 'matriculas' : 'numeros')
     }
@@ -431,6 +433,8 @@ export default function EstadisticasPage() {
         </>
       ) : tab === 'llamadas' ? (
         <LlamadasPanel key={vuelta} />
+      ) : tab === 'grabaciones' ? (
+        <GrabacionesLlamadas key={vuelta} />
       ) : tab === 'facturas' ? (
         <FacturasDosPartes key={vuelta} />
       ) : tab === 'gastos' ? (

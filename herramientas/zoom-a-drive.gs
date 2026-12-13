@@ -42,6 +42,8 @@
  * «cloud_recording:delete:recording_file:admin»). Sin él no borra nada y el
  * estado lo dice.
  *
+ * Versión 13/12/2026: manda a la escuela el enlace de la carpeta de cada
+ * llamada, y sale solo en Panel → Ventas → «Grabaciones de llamadas».
  * Versión 25/11/2026 (b): los trozos ya no se pasan por la memoria del script
  * (daba «Error de falta de memoria»).
  * Versión 25/11/2026: los vídeos de las llamadas de venta van antes que los de
@@ -52,7 +54,7 @@
 const CARPETA_NOMBRE = 'Llamadas de Zoom';
 const REGISTRO_NOMBRE = '_registro (no borrar).json';
 const ESTADO_NOMBRE = '_estado (léelo).txt';
-const REVISION = 2;                      // Sube si hay que volver a mirar quién era cada llamada.
+const REVISION = 3;                      // Sube si hay que volver a mirar quién era cada llamada.
 const ZONA = 'Europe/Amsterdam';
 const LIMITE_MS = 3.5 * 60 * 1000;       // Google corta a los 6 min y da 90 min al día: se sigue en la siguiente hora.
 const MAX_BYTES = 24 * 1024 * 1024;      // Hasta aquí, de una vez; más grande, a trozos.
@@ -143,6 +145,7 @@ function ejecutar_(prueba) {
       if (!q || !aRevisar[u]) return;
       if (prueba) { if ((q.email || '') !== (e.email || '')) c.corregidas = (c.corregidas || 0) + 1; return; }
       try {
+        if ((q.cita_id || '') !== (e.cita_id || '')) { e.cita_id = q.cita_id || ''; e.enlace = ''; }
         if ((q.email || '') !== (e.email || '') || !!q.identificada !== !!e.identificada) {
           e.identificada = !!q.identificada; e.nombre = q.nombre || ''; e.email = q.email || '';
           e.closer = q.closer || ''; e.pagado_eur = q.pagado_eur || 0;
@@ -198,6 +201,7 @@ function ejecutar_(prueba) {
           closer: q.closer || '', pagado_eur: q.pagado_eur || 0,
           resultado: q.resultado || '', nota: q.nota || '',
           compro: q.identificada ? (q.compro ? 'si' : 'no') : '?',
+          cita_id: q.cita_id || '',
           audio_bytes: 0, video_borrado: false, revisada: REVISION,
           audio: { zoom_id: audio.id || '', bytes: audio.file_size || 0, estado: 'pendiente' },
           video: video ? { zoom_id: video.id, tipo: video.recording_type || '', bytes: video.file_size || 0, estado: 'pendiente' }
@@ -314,6 +318,13 @@ function ejecutar_(prueba) {
       if (todos) { e.video_borrado = true; e.borrar = ''; }
     });
     if (!prueba) guardarRegistro_(raiz, reg);
+
+    // El enlace de la carpeta de cada llamada, a «Grabaciones de llamadas» de
+    // la escuela (13/12/2026). Una vez por llamada; nunca pisa uno pegado a mano.
+    if (!prueba) {
+      try { c.enlaces_a_la_escuela = enviarEnlaces_(reg); guardarRegistro_(raiz, reg); }
+      catch (err) { c.errores++; Logger.log('No se pudieron mandar los enlaces a la escuela: ' + err); }
+    }
 
     ['gb_liberados', 'gb_subidos', 'gb_por_subir'].forEach(function (k) { c[k] = Math.round(c[k] * 100) / 100; });
     Logger.log((prueba ? 'PRUEBA (no se ha subido ni borrado nada): ' : 'Hecho: ') + JSON.stringify(c, null, 1));
@@ -601,6 +612,26 @@ function clasificar_(items) {
     Object.assign(salen, d.llamadas || {});
   }
   return salen;
+}
+
+function enviarEnlaces_(reg) {
+  const pendientes = Object.keys(reg.llamadas).filter(function (u) {
+    const e = reg.llamadas[u];
+    return e.carpeta && e.cita_id && e.enlace !== e.cita_id;
+  }).slice(0, 300);
+  if (!pendientes.length) return 0;
+  const url = (ajuste_('SCHOOL_URL') || 'https://app.holandesnawar.com').replace(/\/+$/, '') + '/api/v1/notifications/llamadas-grabadas/enlaces';
+  const enlaces = pendientes.map(function (u) {
+    return { cita_id: reg.llamadas[u].cita_id, url: 'https://drive.google.com/drive/folders/' + reg.llamadas[u].carpeta };
+  });
+  const r = UrlFetchApp.fetch(url, {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { 'X-Cron-Token': ajuste_('SCHOOL_CRON_TOKEN') },
+    payload: JSON.stringify({ enlaces: enlaces }),
+  });
+  if (r.getResponseCode() !== 200) throw new Error('La escuela respondió ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
+  pendientes.forEach(function (u) { reg.llamadas[u].enlace = reg.llamadas[u].cita_id; });
+  return pendientes.length;
 }
 
 // ── Drive ─────────────────────────────────────────────────────────────────────

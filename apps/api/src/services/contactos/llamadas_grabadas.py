@@ -254,5 +254,8 @@ async def clasificar(items: list[dict], db_session: AsyncSession) -> dict:
             "evento": e.get("evento", ""),
             "resultado": r.get("resultado", ""),
             "nota": r.get("nota", ""),
+            # Para mandar luego el enlace de su carpeta al archivo de llamadas
+            # (13/12/2026, `archivo_llamadas.desde_drive`).
+            "cita_id": e.get("cita_id", ""),
         }
     return {"llamadas": salen, "aviso": aviso}
