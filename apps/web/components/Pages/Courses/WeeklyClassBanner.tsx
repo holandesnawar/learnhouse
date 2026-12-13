@@ -7,7 +7,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { CalendarDays, User, Timer, Radio, ListVideo, Pencil, Check, X, Circle } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { WEEKDAYS, nextBroadcastLabel } from '@/lib/course/weeklyClass'
+import { WEEKDAYS, nextBroadcastLabel, diasDelRecuadro } from '@/lib/course/weeklyClass'
 import { CURSO_CLASE_SEMANAL_UUID, ajustesDirecto } from '@/lib/nawar/cursos'
 import { getSala, guardarRecuadro, rutaSala } from '@services/salas/salas'
 import { useSemanasClase } from './SemanasClase'
@@ -107,7 +107,8 @@ export default function WeeklyClassBanner({
   // decía un día distinto del de las semanas o una fecha ya pasada.
   const { data: datosSemanas } = useSemanasClase(curso)
   const diasSemanas = (datosSemanas?.semanas || []).map((s) => s.fecha).filter(Boolean)
-  const proxima = nextBroadcastLabel(data.next_weekday, data.next_date, data.next_day.trim() || POR_CONFIRMAR, new Date(), diasSemanas)
+  // Con la hora: acabada la de hoy, ya sale la siguiente (13/12/2026).
+  const proxima = nextBroadcastLabel(data.next_weekday, data.next_date, data.next_day.trim() || POR_CONFIRMAR, new Date(), diasSemanas, data.schedule)
 
   function startEdit() {
     setDraft(data)
@@ -178,20 +179,30 @@ export default function WeeklyClassBanner({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="block text-[11px] font-semibold text-[#5A6480] uppercase tracking-wide mb-1">
-              Día de la semana
+              Días de la semana
             </label>
-            <select
-              value={draft.next_weekday}
-              onChange={(e) => setDraft({ ...draft, next_weekday: e.target.value })}
-              className="w-full text-[13px] rounded-lg border border-[#DDE6F5] px-3 py-2 text-gray-800 focus:outline-none focus:border-[#0b2da0] bg-white"
-            >
-              <option value="">Sin día fijo</option>
-              {WEEKDAYS.map((d) => (
-                <option key={d.value} value={d.value}>
-                  {d.label}
-                </option>
-              ))}
-            </select>
+            {/* Varios días (13/12/2026): el Spreek Club es lunes y viernes. */}
+            <div className="flex flex-wrap gap-1.5">
+              {WEEKDAYS.map((d) => {
+                const elegidos = diasDelRecuadro(draft.next_weekday).map(String)
+                const on = elegidos.includes(d.value)
+                return (
+                  <button
+                    key={d.value}
+                    type="button"
+                    onClick={() => {
+                      const otros = on ? elegidos.filter((x) => x !== d.value) : [...elegidos, d.value]
+                      setDraft({ ...draft, next_weekday: otros.join(',') })
+                    }}
+                    className={`px-2.5 py-1.5 rounded-lg text-[12px] font-semibold border transition-colors ${
+                      on ? 'bg-[#0b2da0] border-[#0b2da0] text-white' : 'bg-white border-[#DDE6F5] text-gray-700 hover:text-[#0b2da0]'
+                    }`}
+                  >
+                    {d.label.slice(0, 3)}
+                  </button>
+                )
+              })}
+            </div>
           </div>
           <div>
             <label className="block text-[11px] font-semibold text-[#5A6480] uppercase tracking-wide mb-1">
@@ -206,9 +217,9 @@ export default function WeeklyClassBanner({
           </div>
         </div>
         <p className="text-[12px] text-[#5A6480] leading-relaxed">
-          Con el día de la semana basta: el banner enseña solo la fecha de la
-          próxima ({nextBroadcastLabel(draft.next_weekday, draft.next_date, '—')})
-          y se actualiza cada semana. La fecha concreta manda por encima — úsala
+          Con los días de la semana basta (uno o varios): el banner enseña solo la
+          fecha de la próxima ({nextBroadcastLabel(draft.next_weekday, draft.next_date, '—', new Date(), diasSemanas, draft.schedule)})
+          y, cuando acaba la clase de hoy, ya la siguiente. La fecha concreta manda por encima — úsala
           para una clase suelta o si un día cambia.
         </p>
 
