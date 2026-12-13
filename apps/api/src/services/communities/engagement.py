@@ -1006,6 +1006,14 @@ async def _tareas_equipo_items(user_id: int, org_ids: List[int], db_session: Asy
     return await avisos(user_id, org_ids, db_session)
 
 
+async def _notas_llamada_items(user_id: int, db_session: AsyncSession) -> List[dict]:
+    """«Diego ha dejado una nota en tu llamada con Ana» (13/12/2026): notas
+    del equipo de ventas en Grabaciones (contactos/notas_llamada.py)."""
+    from src.services.contactos.notas_llamada import avisos
+
+    return await avisos(user_id, db_session)
+
+
 async def _insignia_items(user_id: int, db_session: AsyncSession) -> List[dict]:
     """«Has superado el módulo 1»: la insignia de la formación (13/11/2026)."""
     from src.services.insignias.insignias import avisos
@@ -1085,6 +1093,7 @@ async def list_notifications(
         _nivel_items(user_id, org_ids, db_session),
         _procesos_items(user_id, org_ids, db_session),
         _tareas_equipo_items(user_id, org_ids, db_session),
+        _notas_llamada_items(user_id, db_session),
         _novedad_items(user_id, org_ids, db_session),
     ):
         try:

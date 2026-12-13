@@ -39,3 +39,22 @@ class LlamadaArchivo(SQLModel, table=True):
     url_origen: str = Field(default="", max_length=12)
     created_at: str = ""
     updated_at: str = ""
+
+
+class LlamadaNota(SQLModel, table=True):
+    """Lo que el equipo de ventas apunta de una llamada grabada (13/12/2026):
+    respuestas a unas preguntas fijas (`services/contactos/notas_llamada.py`)
+    y una nota libre. Cualquiera, en su llamada o en la de otro. Tabla nueva:
+    la crea `create_all`."""
+
+    __tablename__ = "llamada_nota"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    cita_id: str = Field(default="", index=True, max_length=200)
+    autor_id: int = Field(default=0, index=True)
+    autor: str = Field(default="", max_length=120)
+    # JSON {pregunta: respuesta}; las de elegir, lista de ids.
+    respuestas: str = ""
+    texto: str = ""
+    created_at: str = ""
+    updated_at: str = ""
