@@ -10233,3 +10233,35 @@ de `test_produccion.py` y `lib/nawar/__tests__/mencionesTablero.test.ts`.
   es para alumnos). La campana llega siempre.
 - Columnas nuevas en `_ADDED_COLUMNS`: `prod_tablero.visible`,
   `prod_tablero.compartido`, `prod_comentario.menciones`.
+
+## Grabaciones de llamadas: el archivo de todas las llamadas de venta (13/12/2026)
+Usuario: «se acabó eso de pedir llamadas unos a otros… una página donde salgan
+solas las llamadas de la semana y, si se señaló algo que no sea no show, fecha,
+nombre del lead y un espacio para pegar el link de la llamada grabada… que se
+pueda filtrar por nombre y por fechas». Panel → Ventas → pestaña
+**«Grabaciones»** (`?tab=grabaciones`, `Estadisticas/GrabacionesLlamadas.tsx`;
+filtros puros en `lib/nawar/grabacionesLlamadas.ts`, con test). Closers y
+administradores; TODOS ven las de TODOS (no pasa por «Qué ven los closers», a
+propósito).
+- **La lista se hace sola** (`services/contactos/archivo_llamadas.py`, cabecera:
+  leerla): al abrir la página se lee la agenda de Calendly y cada llamada que
+  ya empezó se guarda en la tabla nueva **`llamada_archivo`** (una por
+  `cita_id`, el de `call_outcome`). Así no desaparecen a los 45 días de la
+  agenda. Las de antes salen de lo apuntado en «¿Qué pasó?» (que guarda el día).
+- **Qué sale**: «¿Qué pasó?» apuntado y distinto de «No vino» / «Quitar del
+  calendario», o la persona ya pagó (sale «Pagó»). Nunca canceladas ni pruebas
+  (fuera de los números). Las que aún no tienen «¿Qué pasó?», en un aviso arriba
+  con enlace a Llamadas.
+- El closer de cada fila se apunta la primera vez (tarjeta o, si no, anfitrión de
+  Calendly) y ya no cambia: es quien hizo la llamada.
+- **El enlace**: se pega en la fila (pegar ya guarda), «Ver grabación», copiar,
+  cambiar y quitar. Ruta `PUT /contactos/org/{id}/grabaciones/{cita_id}`. Dice
+  dónde está (Zoom, Drive, Loom…) y quién lo puso.
+- **Las de Zoom, solas**: la copia de Zoom a Drive (`herramientas/zoom-a-drive.gs`,
+  versión 13/12, HAY QUE VOLVER A PEGARLA en script.google.com) manda el enlace
+  de la carpeta de cada llamada identificada a
+  `POST /notifications/llamadas-grabadas/enlaces` (secreto de las tareas).
+  Nunca pisa un enlace pegado a mano. `clasificar` devuelve ahora `cita_id`, y
+  `REVISION` pasó a 3 para que las ya copiadas lo cojan (40 por vuelta).
+  Las de Google Meet (Belén) siguen siendo a mano.
+- Test `test_archivo_llamadas.py`.

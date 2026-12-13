@@ -1508,3 +1508,42 @@ async def api_contacto(
     if ficha is None:
         raise HTTPException(status_code=404, detail="No hay nada de ese correo")
     return ficha
+
+
+# ── Grabaciones de llamadas (13/12/2026, services/contactos/archivo_llamadas.py) ──
+
+
+class GrabacionIn(BaseModel):
+    #: El enlace de la grabación (vacío = quitarlo).
+    url: str = ""
+
+
+@router.get("/org/{org_id}/grabaciones", summary="Todas las llamadas de venta hechas, con su grabación (closer y administradores).")
+async def api_grabaciones(
+    request: Request,
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await exigir_acceso(request, org_id, current_user, "contactos", db_session)
+    from src.services.contactos.archivo_llamadas import listar
+
+    return {**(await listar(db_session)), "yo": current_user.id}
+
+
+@router.put("/org/{org_id}/grabaciones/{cita_id}", summary="Pega (o quita) el enlace de la grabación de una llamada.")
+async def api_poner_grabacion(
+    request: Request,
+    org_id: int,
+    cita_id: str,
+    data: GrabacionIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await exigir_acceso(request, org_id, current_user, "contactos", db_session)
+    from src.services.contactos.archivo_llamadas import ArchivoError, poner_url
+
+    try:
+        return await poner_url(cita_id, data.url, _nombre(current_user), current_user.id, db_session)
+    except ArchivoError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje)
