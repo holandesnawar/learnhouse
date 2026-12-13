@@ -5,6 +5,8 @@
  * donde se cuelan los fallos tontos (el "hoy mismo", el cambio de mes).
  */
 
+import { yaTermino } from '@/lib/nawar/claseTermino'
+
 export const WEEKDAYS = [
   { value: '1', label: 'Lunes' },
   { value: '2', label: 'Martes' },
@@ -29,47 +31,118 @@ function isoLocal(d: Date): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
+/** Los días de la semana del recuadro: «4» (jueves) o «1,5» (lunes y
+ *  viernes). Números del 0 (domingo) al 6, sin repetir. */
+export function diasDelRecuadro(weekday: string | null | undefined): number[] {
+  const dias = String(weekday ?? '')
+    .split(/[,\s]+/)
+    .filter((x) => /^[0-6]$/.test(x))
+    .map(Number)
+  return Array.from(new Set(dias))
+}
+
+/** «Lunes», «Lunes y viernes», «Lunes, miércoles y viernes». */
+export function nombreDeDias(weekday: string | null | undefined): string {
+  const orden = (d: number) => (d + 6) % 7
+  const nombres = diasDelRecuadro(weekday)
+    .sort((a, b) => orden(a) - orden(b))
+    .map((d) => WEEKDAYS.find((w) => w.value === String(d))!.label)
+  if (nombres.length <= 1) return nombres[0] || ''
+  const ultimo = nombres.pop()!.toLowerCase()
+  return `${nombres.map((n, i) => (i ? n.toLowerCase() : n)).join(', ')} y ${ultimo}`
+}
+
+function sumarDias(iso: string, n: number): string {
+  const d = new Date(`${iso}T12:00:00`)
+  d.setDate(d.getDate() + n)
+  return isoLocal(d)
+}
+
+const esFecha = (f: string) => /^\d{4}-\d{2}-\d{2}$/.test(f || '')
+
 /**
- * - Si la clase tiene semanas creadas (`semanas`: sus días, AAAA-MM-DD), manda
- *   la primera de hoy en adelante (16/11/2026: la franja decía un día distinto
- *   del de las semanas, o uno que ya había pasado).
- * - Si hay una fecha concreta puesta a mano y aún no ha pasado, manda esa
- *   (sirve para cambios). Una ya pasada no se enseña: cae a lo siguiente.
- * - Si solo hay día de la semana, se calcula la siguiente vez que cae: así el
- *   banner se actualiza solo cada semana y nadie tiene que tocarlo.
- * - Si no hay ni una cosa ni otra, se queda el texto libre de siempre.
+ * Los días en que se da la clase, sacados de las sesiones ya creadas
+ * (13/12/2026, Spreek Club: "cuando se termina la del lunes sale que la
+ * siguiente es el lunes que viene, cuando debería ser el viernes… sin yo
+ * tener que cambiarlo"). Solo cuenta si la clase se da MÁS de un día a la
+ * semana: un día que sale 2 veces o más en las últimas 5 semanas y alguna en
+ * las 2 últimas. Una clase de un día a la semana no aprende nada (así un
+ * cambio de día no deja la franja diciendo el día viejo).
  */
+export function diasAprendidos(semanas: string[], desde: string): number[] {
+  const hace35 = sumarDias(desde, -35)
+  const hace14 = sumarDias(desde, -14)
+  const cuenta = new Map<number, { n: number; reciente: boolean }>()
+  for (const f of semanas) {
+    if (!esFecha(f) || f < hace35 || f >= desde) continue
+    const dia = new Date(`${f}T12:00:00`).getDay()
+    const c = cuenta.get(dia) || { n: 0, reciente: false }
+    c.n += 1
+    if (f >= hace14) c.reciente = true
+    cuenta.set(dia, c)
+  }
+  const dias = Array.from(cuenta.entries())
+    .filter(([, c]) => c.n >= 2 && c.reciente)
+    .map(([d]) => d)
+  return dias.length >= 2 ? dias : []
+}
+
+/** La próxima vez (AAAA-MM-DD) que cae alguno de esos días, desde `desde`. */
+function proximoDia(dias: number[], desde: string): string {
+  if (!dias.length) return ''
+  const base = new Date(`${desde}T12:00:00`).getDay()
+  const salto = Math.min(...dias.map((d) => (d - base + 7) % 7))
+  return sumarDias(desde, salto)
+}
+
+function horaLocal(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
+/**
+ * La fecha (AAAA-MM-DD) de la próxima clase, o '' si no se sabe.
+ * - Si la de hoy ya ha terminado (2 h después de su hora, `horario`), se
+ *   cuenta desde mañana: al acabar la del lunes ya sale la siguiente.
+ * - Una fecha concreta puesta a mano (y no pasada) manda sobre los días de la
+ *   semana; una sesión creada antes que ella, también.
+ * - Si no, la más cercana entre las sesiones creadas y los días de la clase:
+ *   los que se ven en las sesiones de las últimas semanas (`diasAprendidos`)
+ *   y, si no hay ninguna sesión creada por delante, los del recuadro («1,5»).
+ */
+export function proximaFecha(
+  weekday: string,
+  exactDate: string,
+  today: Date = new Date(),
+  semanas: string[] = [],
+  horario: string = ''
+): string {
+  const hoy = isoLocal(today)
+  const desde = horario && yaTermino(horario, horaLocal(today)) ? sumarDias(hoy, 1) : hoy
+  const siguienteSesion = semanas.filter((f) => esFecha(f) && f >= desde).sort()[0] || ''
+  const exacta = exactDate ? exactDate.slice(0, 10) : ''
+  if (esFecha(exacta) && exacta >= desde) {
+    return [exacta, siguienteSesion].filter(Boolean).sort()[0]
+  }
+  // Con sesiones creadas por delante, el día del recuadro no cuenta (16/11:
+  // decía un día distinto del de las sesiones); los aprendidos, sí.
+  const delRecuadro = siguienteSesion ? [] : diasDelRecuadro(weekday)
+  const dias = Array.from(new Set([...delRecuadro, ...diasAprendidos(semanas, desde)]))
+  return [siguienteSesion, proximoDia(dias, desde)].filter(Boolean).sort()[0] || ''
+}
+
+/** Cuándo es la próxima clase, dicho como una persona («Viernes 18 de
+ *  diciembre»), o `fallback` si no se sabe. Ver `proximaFecha`. */
 export function nextBroadcastLabel(
   weekday: string,
   exactDate: string,
   fallback: string,
   today: Date = new Date(),
-  semanas: string[] = []
+  semanas: string[] = [],
+  horario: string = ''
 ): string {
-  const hoy = isoLocal(today)
-  const siguiente = semanas
-    .filter((f) => /^\d{4}-\d{2}-\d{2}$/.test(f || '') && f >= hoy)
-    .sort()[0]
-  if (siguiente) return humanDate(new Date(`${siguiente}T12:00:00`))
-
-  if (exactDate && exactDate.slice(0, 10) >= hoy) {
-    // Mediodía a propósito: evita que el huso horario mueva la fecha un día.
-    const d = new Date(`${exactDate}T12:00:00`)
-    if (!Number.isNaN(d.getTime())) return humanDate(d)
-  }
-
-  if (weekday !== '' && weekday !== undefined && weekday !== null) {
-    const target = Number(weekday)
-    if (Number.isInteger(target) && target >= 0 && target <= 6) {
-      const d = new Date(today)
-      d.setHours(12, 0, 0, 0)
-      // 0 días = hoy mismo si hoy es ese día; si no, los que falten.
-      d.setDate(d.getDate() + ((target - d.getDay() + 7) % 7))
-      return humanDate(d)
-    }
-  }
-
-  return fallback
+  const f = proximaFecha(weekday, exactDate, today, semanas, horario)
+  return f ? humanDate(new Date(`${f}T12:00:00`)) : fallback
 }
 
 const MESES: Record<string, number> = {

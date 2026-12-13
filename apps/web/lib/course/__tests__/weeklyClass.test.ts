@@ -83,3 +83,36 @@ describe('sesiones grabadas: los meses vacíos que ya pasaron no salen', () => {
     expect(sesionesVisibles([cap('DICIEMBRE - 2025')], new Date('2026-01-05T10:00:00'))).toEqual([])
   })
 })
+
+import { proximaFecha, diasAprendidos, diasDelRecuadro, nombreDeDias } from '../weeklyClass'
+
+describe('Spreek Club: dos sesiones a la semana (13/12/2026)', () => {
+  // Lunes y viernes de las últimas semanas; el próximo viernes NO está creado.
+  const pasadas = ['2026-11-23', '2026-11-27', '2026-11-30', '2026-12-04', '2026-12-07', '2026-12-11', '2026-12-14']
+  const MARTES = new Date('2026-12-15T10:00:00')
+
+  test('tras la del lunes sale el viernes, no el lunes siguiente', () => {
+    expect(proximaFecha('1', '', MARTES, [...pasadas, '2026-12-21'])).toBe('2026-12-18')
+  })
+
+  test('el mismo lunes, acabada la sesión, ya sale el viernes', () => {
+    const lunesNoche = new Date('2026-12-14T21:30:00')
+    expect(proximaFecha('1', '', lunesNoche, pasadas, '19:00')).toBe('2026-12-18')
+    // Antes de acabar, hoy.
+    expect(proximaFecha('1', '', new Date('2026-12-14T18:00:00'), pasadas, '19:00')).toBe('2026-12-14')
+  })
+
+  test('aprende los dos días, pero no de una clase de un día a la semana', () => {
+    expect(diasAprendidos(pasadas, '2026-12-15').sort()).toEqual([1, 5])
+    expect(diasAprendidos(['2026-11-26', '2026-12-03', '2026-12-10'], '2026-12-15')).toEqual([])
+    // Un cambio suelto no cuenta.
+    expect(diasAprendidos(['2026-11-26', '2026-12-03', '2026-12-09', '2026-12-10'], '2026-12-15')).toEqual([])
+  })
+
+  test('varios días en el recuadro', () => {
+    expect(diasDelRecuadro('1,5')).toEqual([1, 5])
+    expect(nombreDeDias('5,1')).toBe('Lunes y viernes')
+    expect(proximaFecha('1,5', '', MARTES)).toBe('2026-12-18')
+    expect(nextBroadcastLabel('1,5', '', '—', MARTES)).toBe('Viernes 18 de diciembre')
+  })
+})

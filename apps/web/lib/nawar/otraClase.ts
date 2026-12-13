@@ -20,7 +20,7 @@ export function diaEnLaOtraClase(dia: string, h: { dia?: string; weekday?: strin
   const destino = h.dia
     ? DIAS.indexOf(h.dia.toLowerCase())
     : h.weekday !== '' && h.weekday !== undefined
-      ? Number(h.weekday)
+      ? Number(String(h.weekday).split(',')[0])
       : -1
   if (!Number.isInteger(destino) || destino < 0 || destino > 6) return dia
   const [a, m, d] = dia.split('-').map(Number)

@@ -168,7 +168,7 @@ function TarjetaClase({ c, datos, recargar }: { c: Clase; datos: Datos; recargar
   const ponerGrupos = (ids: number[]) => guardar(() => llamar(`/clase/${c.uuid}/grupos`, 'PUT', { grupos: ids }), 'Guardado: ya la ven esos grupos')
   const ponerProfe = (profe: string) => guardar(() => llamar(`/clase/${c.uuid}/profe`, 'PUT', { profe }), profe ? `La da ${profe}` : 'Sin asignar')
   const cf = c.cifras
-  const cuando = [DIAS[Number(c.dia)] || '', c.hora].filter(Boolean).join(' · ')
+  const cuando = [String(c.dia || '').split(',').map((d) => DIAS[Number(d)] || '').filter(Boolean).join(' y '), c.hora].filter(Boolean).join(' · ')
 
   return (
     <div className="rounded-xl border border-[#E4E8F2] p-4 sm:p-5 flex flex-col gap-4">
