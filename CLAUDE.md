@@ -10519,3 +10519,15 @@ otra versión si cambia algo de `apps/movil` (icono, permisos, complementos).
   (`contentInset`, SystemBars), cámara y micro de Daily dentro de la app, los
   avisos de punta a punta y los enlaces universales.
 
+
+## El correo de Rida al reservar, con urgencia (14/12/2026)
+Usuario: «meter urgencia, que es una oportunidad, que están seleccionados, que
+si no asiste avise y le damos la plaza a otro; ahora hay demasiado toque
+personal y no tanto lo importante, mejorar asistencia y no shows». Texto de
+fábrica nuevo en `DE_FABRICA` de `services/contactos/correo_reserva.py`:
+asunto «Tu plaza para la llamada del {dia} está reservada», «hemos mirado tus
+respuestas y no todo el mundo pasa», pocos huecos, «si no vas a poder venir,
+avísanos y le daremos tu plaza a otra persona», confirmar o se libera el hueco,
+conectarse a la hora. El de antes, si estaba guardado TAL CUAL en el panel, se
+cambia solo (`de_ahora`, `ASUNTOS_ANTERIORES`/`TEXTOS_ANTERIORES`); uno
+retocado a mano se respeta (cambiarlo en Avisos → «Al reservar»).
