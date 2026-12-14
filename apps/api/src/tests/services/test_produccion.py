@@ -409,3 +409,32 @@ async def test_compartir_y_mencionar(db, monkeypatch):
     av = await CO.avisos(1, 7, tableros, db, _d.today())
     # Desde el 14/12/2026 compartir no avisa: solo las menciones.
     assert {a["kind"] for a in av} == {"tablero-mencion"}
+
+
+@pytest.mark.asyncio
+async def test_persona_oculta_en_un_tablero(db):
+    """14/12/2026: el administrador comparte con alguien «oculto» (una
+    revisión extra): lo ve, pero no sale en la lista del tablero, ni en el
+    color del título, ni en la cuenta."""
+    from src.db.user_organizations import UserOrganization
+    from src.db.users import User
+    from src.services.produccion import compartir as CO
+
+    for uid, nombre, rol in [(1, "Rida", 1), (2, "Miguel", 5), (3, "Luna", 5)]:
+        db.add(User(id=uid, username=f"u{uid}", first_name=nombre, last_name="", email=f"{uid}@x.nl", user_uuid=f"u{uid}", creation_date="", update_date=""))
+        db.add(UserOrganization(user_id=uid, org_id=1, role_id=rol, creation_date="", update_date=""))
+    await db.commit()
+    curso = await T.crear_curso(1, "A0-A1", "", db)
+    tb = await T.crear_tablero(1, curso["id"], "Module 4", "", db)
+    r = await CO.compartir(1, tb["id"], "personas", [{"id": 2}, {"id": 3, "oculto": True, "editar": False}], Persona(), db)
+    assert [(p["id"], p["oculto"]) for p in r["personas"]] == [(2, False), (3, True)]
+    t = await T._tablero(1, tb["id"], db)
+    assert CO.acceso_de(t, 3, True, False) == "ver"
+    ids = lambda ps: sorted(p["id"] for p in ps)
+    assert 3 not in ids(await CO.personas_del_tablero(1, t, db, False, 2))
+    assert 3 in ids(await CO.personas_del_tablero(1, t, db, False, 3))
+    assert 3 in ids(await CO.personas_del_tablero(1, t, db, True, 1))
+    toda = await T.vista_general(1, db)
+    tab = toda["cursos"][0]["tableros"][0]
+    assert [p["id"] for p in tab["compartido_con"]] == [2] and tab["n_compartido"] == 1
+    assert [p["id"] for p in toda["personas_compartidas"]] == [2]

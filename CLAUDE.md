@@ -10326,3 +10326,15 @@ una tarjeta ya no mandan nada (ni campana ni móvil), y como la campana se
 calcula, los avisos de antes («Te han compartido el tablero…», «Te han
 asignado una tarea») desaparecieron también. Las @menciones siguen igual.
 Para volver a encenderlo, ponerlo a `True` (vale para los dos).
+
+### Tableros: compartir «oculta», una revisión extra sin que lo sepa el encargado (14/12/2026)
+Usuario: «que un profe pueda ver el módulo de Miguel sin que a él le salga con
+quién está compartido… solo es una revisión extra humana; obvio no cambia el
+color». En «Compartir» (solo administradores), cada persona lleva el botón
+**«Oculta»** (campo `oculto` en `prod_tablero.compartido`, sin columna nueva).
+Esa persona ve el tablero con su permiso (editar o solo ver), pero NO sale:
+en la lista de personas del tablero (@ y asignar; `personas_del_tablero` solo
+la enseña a un administrador o a ella misma), en el color del título ni en
+«Compartidos con» (`_con_quien`), ni en la cuenta del botón Compartir
+(`n_compartido`). Si comenta o se le asigna una tarjeta, eso sí se ve. Test
+`test_persona_oculta_en_un_tablero`.

@@ -210,7 +210,7 @@ def tablero_dict(t: ProdTablero) -> dict:
         "archivado": bool(t.archivado),
         "origen": t.origen,
         "visible": t.visible or "",
-        "n_compartido": len([c for c in _lista(t.compartido) if isinstance(c, dict)]),
+        "n_compartido": len([c for c in _lista(t.compartido) if isinstance(c, dict) and not c.get("oculto")]),
         "updated_at": t.updated_at,
     }
 
@@ -352,7 +352,7 @@ async def _con_quien(cursos: list[dict], db: AsyncSession) -> list[dict]:
         ids: set[int] = set()
         for c in cursos:
             for t in c.get("tableros") or []:
-                t["_ids"] = [int(x["id"]) for x in _lista(t.pop("_compartido", "")) if isinstance(x, dict) and str(x.get("id", "")).isdigit()]
+                t["_ids"] = [int(x["id"]) for x in _lista(t.pop("_compartido", "")) if isinstance(x, dict) and str(x.get("id", "")).isdigit() and not x.get("oculto")]
                 ids.update(t["_ids"])
         nombres: dict[int, str] = {}
         if ids:

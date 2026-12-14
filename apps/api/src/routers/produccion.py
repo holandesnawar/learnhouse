@@ -79,9 +79,10 @@ async def _en_tablero(current_user, org_id: int, tablero_id: int, db_session: As
 
 
 async def _asignables(org_id: int, t, db_session: AsyncSession) -> list[dict]:
-    """A quién se puede poner en una tarjeta: el equipo y quien vea el tablero."""
+    """A quién se puede poner en una tarjeta: el equipo y quien vea el tablero.
+    Las ocultas cuentan (solo valida; no se enseña a nadie)."""
     todos = {m["id"]: m for m in await miembros(org_id, db_session)}
-    for p in await CO.personas_del_tablero(org_id, t, db_session):
+    for p in await CO.personas_del_tablero(org_id, t, db_session, True):
         todos.setdefault(p["id"], p)
     return list(todos.values())
 
@@ -332,7 +333,7 @@ async def api_tablero(org_id: int, tablero_id: int, current_user: PublicUser = D
         datos = await T.ver_tablero(org_id, tablero_id, db_session)
     except T.ProduccionError as exc:
         raise _error(exc)
-    return {**datos, "acceso": acceso, "personas": await CO.personas_del_tablero(org_id, t, db_session)}
+    return {**datos, "acceso": acceso, "personas": await CO.personas_del_tablero(org_id, t, db_session, admin, current_user.id)}
 
 
 @router.get("/org/{org_id}/tableros/{tablero_id}/archivadas", summary="Las tarjetas archivadas de un tablero.")
@@ -441,12 +442,12 @@ async def api_crear_tarjeta(org_id: int, tablero_id: int, body: TarjetaNuevaIn, 
 
 @router.get("/org/{org_id}/tarjetas/{tarjeta_id}", summary="Una tarjeta entera, con sus comentarios.")
 async def api_tarjeta(org_id: int, tarjeta_id: int, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
-    t, _, acceso = await _en_tablero(current_user, org_id, await _de_tarjeta(org_id, tarjeta_id, db_session), db_session)
+    t, admin, acceso = await _en_tablero(current_user, org_id, await _de_tarjeta(org_id, tarjeta_id, db_session), db_session)
     try:
         datos = await T.ver_tarjeta(org_id, tarjeta_id, db_session)
     except T.ProduccionError as exc:
         raise _error(exc)
-    return {**datos, "acceso": acceso, "personas": await CO.personas_del_tablero(org_id, t, db_session)}
+    return {**datos, "acceso": acceso, "personas": await CO.personas_del_tablero(org_id, t, db_session, admin, current_user.id)}
 
 
 @router.put("/org/{org_id}/tarjetas/{tarjeta_id}", summary="Cambiar una tarjeta (el equipo).")
