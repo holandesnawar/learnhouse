@@ -30,6 +30,12 @@ import {
   type ConsultaAdmin, type StatusFilter,
 } from '@/lib/consultas/consultas'
 import { confirmar } from '@lib/nawar/confirmar'
+import { useSearchParams } from 'next/navigation'
+import HiloConsulta from '@components/Pages/Consultas/HiloConsulta'
+import SoportePanel from '@components/Dashboard/Pages/Panel/SoportePanel'
+import { getHilos, type ResumenHilo } from '@services/consultas/hilo'
+import { getSoporteEquipo } from '@services/soporte/soporte'
+import { Lock } from 'lucide-react'
 
 const TABS: { id: StatusFilter; label: string }[] = [
   { id: 'pending', label: 'Pendientes' },
@@ -78,6 +84,25 @@ export default function ConsultasAdminPage() {
   const [draft, setDraft] = useState('')
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
+  // Del tablón o privadas (14/12/2026): las privadas son tickets que solo ve
+  // el equipo (services/soporte/soporte.py).
+  const params = useSearchParams()
+  const [vista, setVista] = useState<'tablon' | 'privadas'>(params.get('vista') === 'privadas' ? 'privadas' : 'tablon')
+  const [hilos, setHilos] = useState<Record<string, ResumenHilo>>({})
+  const [privadasAbiertas, setPrivadasAbiertas] = useState<number | null>(null)
+  const cargarHilos = useCallback(async () => {
+    if (!orgId || !accessToken) return
+    const r = await getHilos(orgId, accessToken)
+    if (r.ok && r.datos) setHilos(r.datos.hilos)
+  }, [orgId, accessToken])
+  useEffect(() => {
+    cargarHilos()
+    if (!orgId || !accessToken) return
+    getSoporteEquipo(orgId, accessToken).then((r) => {
+      if (r.ok && r.datos) setPrivadasAbiertas(r.datos.metricas.abiertas)
+    })
+  }, [cargarHilos, orgId, accessToken])
+  const espera = useCallback((c: ConsultaAdmin) => !c.resolved || !!hilos[String(c.id)]?.espera_equipo, [hilos])
 
   const load = useCallback(async () => {
     if (!orgId || !accessToken) return
@@ -99,23 +124,32 @@ export default function ConsultasAdminPage() {
 
   const counts = useMemo(
     () => ({
-      pending: items.filter((c) => !c.resolved).length,
-      resolved: items.filter((c) => c.resolved).length,
+      pending: items.filter((c) => espera(c)).length,
+      resolved: items.filter((c) => !espera(c)).length,
       all: items.length,
     }),
-    [items]
+    [items, espera]
   )
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
     return items.filter((c) => {
-      if (tab === 'pending' && c.resolved) return false
-      if (tab === 'resolved' && !c.resolved) return false
+      if (tab === 'pending' && !espera(c)) return false
+      if (tab === 'resolved' && espera(c)) return false
       if (!q) return true
       return [c.title, htmlToText(c.content), c.author_name, c.author_email]
         .some((campo) => (campo || '').toLowerCase().includes(q))
     })
-  }, [items, tab, query])
+  }, [items, tab, query, espera])
+
+  // ?id= (el enlace del aviso al móvil): abre esa consulta.
+  useEffect(() => {
+    const id = params.get('id')
+    if (!id || !items.length || selectedId) return
+    const c = items.find((x) => String(x.id) === id)
+    if (c) abrir(c)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items])
 
   const selected = useMemo(
     () => items.find((c) => c.id === selectedId) || null,
@@ -189,9 +223,43 @@ export default function ConsultasAdminPage() {
           </button>
         </div>
         <p className="text-[13px] text-gray-500 mt-1">
-          Lo que preguntan los alumnos. Al responder, la consulta se marca como resuelta y le llega un correo.
+          Lo que preguntan los alumnos. Al responder, la consulta se marca como resuelta y le llega un correo. Después podéis seguir
+          escribiéndoos debajo, como un ticket.
         </p>
+        <div className="mt-4 inline-flex rounded-lg border border-[#DDE6F5] bg-white p-1">
+          {(
+            [
+              ['tablon', 'Del tablón'],
+              ['privadas', 'Privadas'],
+            ] as const
+          ).map(([k, t]) => (
+            <button
+              key={k}
+              onClick={() => setVista(k)}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-semibold ${
+                vista === k ? 'bg-[#1D0084] text-white' : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              {k === 'privadas' ? <Lock size={13} /> : null}
+              {t}
+              {k === 'privadas' && privadasAbiertas ? (
+                <span className={`tabular-nums ${vista === k ? 'text-white/70' : 'text-[#8A6A2A]'}`}>{privadasAbiertas}</span>
+              ) : null}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {vista === 'privadas' ? (
+        <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-9 pb-8">
+          <p className="text-[13px] text-gray-500 mb-5">
+            Las que el alumno marcó «No quiero que mi duda se comparta». Solo las ve el equipo; se responden aquí y le llega un correo. Arriba, los
+            tiempos de respuesta de todas las consultas.
+          </p>
+          <SoportePanel />
+        </div>
+      ) : (
+      <>
 
       {/* Pestañas + buscador */}
       <div className={`px-4 sm:px-9 pb-4 shrink-0 ${selectedId ? 'hidden lg:block' : ''}`}>
@@ -272,7 +340,11 @@ export default function ConsultasAdminPage() {
                     <span className="text-[12px] text-gray-500 truncate">
                       {c.author_name || 'Anónimo'}
                     </span>
-                    {!c.resolved && <span className="w-2 h-2 rounded-full bg-[#E4B252] shrink-0" />}
+                    {c.resolved && hilos[String(c.id)]?.espera_equipo ? (
+                      <span className="text-[11px] font-semibold text-[#8A6A2A] shrink-0">Ha contestado</span>
+                    ) : !c.resolved ? (
+                      <span className="w-2 h-2 rounded-full bg-[#E4B252] shrink-0" />
+                    ) : null}
                   </div>
                 </button>
               )
@@ -353,6 +425,9 @@ export default function ConsultasAdminPage() {
                         {selected.resolved_at ? ` · ${formatConsultaDate(selected.resolved_at)}` : ''}
                       </p>
                     )}
+                    <div className="mt-5">
+                      <HiloConsulta consultaId={String(selected.id)} respondida alEscribir={() => cargarHilos()} />
+                    </div>
                     <div className="flex flex-wrap gap-2 mt-4">
                       <button
                         onClick={() => {
@@ -425,6 +500,8 @@ export default function ConsultasAdminPage() {
           )}
         </div>
       </div>
+      </>
+      )}
     </div>
   )
 }

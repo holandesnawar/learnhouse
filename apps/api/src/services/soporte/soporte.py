@@ -57,6 +57,13 @@ TIPOS: dict[str, str] = {
     "formacion": "Lecciones y ejercicios",
     "pago": "Pagos y facturas",
     "otro": "Otra cosa",
+    # Las categorías de las consultas (14/12/2026): una consulta privada es
+    # una solicitud con su categoría (services/consultas/hilo.py).
+    "gramatica": "Gramática",
+    "comunidad": "Comunidad",
+    "recursos": "Recursos",
+    "tecnico": "Problemas técnicos",
+    "metodo": "Método y estudio",
 }
 ESTADOS = ("abierta", "respondida", "resuelta")
 
@@ -458,7 +465,27 @@ async def visto(org_id: int, sid: int, user: Any, db_session: AsyncSession) -> d
     return {"ok": True}
 
 
-async def para_el_equipo(org_id: int, db_session: AsyncSession, estado: str = "") -> dict:
+def planas_de_publicas(publicas: list[dict], hilos: dict[str, dict]) -> list[dict]:
+    """Las consultas del tablón, para contar los tiempos junto a las privadas
+    (14/12/2026). La primera respuesta es la de Supabase (`resolved_at`); si
+    después el alumno ha vuelto a escribir y espera, cuenta como abierta. Pura."""
+    out = []
+    for c in publicas or []:
+        resuelta = bool(c.get("resolved"))
+        espera = bool((hilos.get(str(c.get("id"))) or {}).get("espera_equipo"))
+        out.append(
+            {
+                "estado": "abierta" if (not resuelta or espera) else "resuelta",
+                "created_at": c.get("created_at") or "",
+                "primera_respuesta_at": (c.get("resolved_at") or "") if resuelta else "",
+                "resuelta_at": (c.get("resolved_at") or "") if resuelta and not espera else "",
+                "valoracion": 0,
+            }
+        )
+    return out
+
+
+async def para_el_equipo(org_id: int, db_session: AsyncSession, estado: str = "", publicas: list[dict] | None = None) -> dict:
     filas = (
         await db_session.execute(
             select(SoporteSolicitud)
@@ -486,6 +513,8 @@ async def para_el_equipo(org_id: int, db_session: AsyncSession, estado: str = ""
     return {
         "solicitudes": lista,
         "metricas": metricas(planas, horario, ahora),
+        # Las de privadas y del tablón juntas, para la auditoría (14/12/2026).
+        "metricas_todas": metricas(planas + (publicas or []), horario, ahora) if publicas is not None else None,
         "horario": horario,
         "tipos": TIPOS,
     }
@@ -512,8 +541,8 @@ async def avisos_campana(user_id: int, org_id: int, admin: bool, db_session: Asy
                     "id": f"soporte:{f.id}:{f.ultimo_equipo_at}",
                     "kind": "soporte",
                     "title": f"Te hemos respondido: «{f.asunto}»",
-                    "excerpt": "Tu solicitud de ayuda tiene respuesta.",
-                    "url": f"/soporte?s={f.id}",
+                    "excerpt": "Tu consulta privada tiene respuesta.",
+                    "url": f"/consultas?privada={f.id}",
                     "date": f.ultimo_equipo_at,
                 }
             )
@@ -530,9 +559,9 @@ async def avisos_campana(user_id: int, org_id: int, admin: bool, db_session: Asy
                 {
                     "id": f"soporte-equipo:{org_id}:{ultima.updated_at}",
                     "kind": "soporte",
-                    "title": "1 solicitud de ayuda sin responder" if n == 1 else f"{n} solicitudes de ayuda sin responder",
+                    "title": "1 consulta privada sin responder" if n == 1 else f"{n} consultas privadas sin responder",
                     "excerpt": f"La última: «{ultima.asunto}», de {ultima.nombre or 'un alumno'}.",
-                    "url": "/dash/estadisticas?tab=soporte",
+                    "url": "/dash/consultas?vista=privadas",
                     "date": ultima.updated_at,
                 }
             )
@@ -543,14 +572,14 @@ async def avisos_campana(user_id: int, org_id: int, admin: bool, db_session: Asy
 
 
 def _avisar_al_equipo(fila: SoporteSolicitud, texto: str, nueva: bool) -> None:
-    titulo = f"🛟 {'Solicitud de ayuda' if nueva else 'Respuesta en una solicitud'}: {fila.asunto}"
+    titulo = f"🔒 {'Consulta privada' if nueva else 'Respuesta en una consulta privada'}: {fila.asunto}"
     try:
         from src.services.avisos_movil.avisos_movil import avisar_admins_sin_esperar
 
         avisar_admins_sin_esperar(
             titulo[:120],
             f"{fila.nombre or 'Un alumno'} · {texto[:120]}",
-            "/dash/estadisticas?tab=soporte",
+            "/dash/consultas?vista=privadas",
             clave=f"soporte:{fila.id}:{fila.updated_at}",
         )
     except Exception:  # noqa: BLE001
@@ -567,7 +596,7 @@ def _avisar_al_alumno(fila: SoporteSolicitud, por: str, texto: str) -> None:
             "ayuda",
             "Te hemos respondido",
             f"«{fila.asunto}»: {texto[:120]}",
-            f"/soporte?s={fila.id}",
+            f"/consultas?privada={fila.id}",
             clave=f"ayuda:{fila.id}:{fila.ultimo_equipo_at}",
         )
     except Exception:  # noqa: BLE001
@@ -595,10 +624,10 @@ def correo_nuevo_al_equipo(fila: dict, nueva: bool) -> tuple[str, str]:
 
     mensajes = fila.get("mensajes") or []
     ultimo = mensajes[-1]["texto"] if mensajes else ""
-    asunto = f"{'Solicitud de ayuda' if nueva else 'Respuesta del alumno'}: {fila.get('asunto') or ''}"[:140]
+    asunto = f"{'Consulta privada' if nueva else 'Respuesta en una consulta privada'}: {fila.get('asunto') or ''}"[:140]
     cuerpo = (
         f"<p><b>{_html.escape(fila.get('nombre') or 'Un alumno')}</b> ({_html.escape(fila.get('email') or '')}) "
-        + ("ha abierto una solicitud de ayuda" if nueva else "ha contestado en su solicitud")
+        + ("ha dejado una consulta privada" if nueva else "ha contestado en su consulta privada")
         + f" · <b>{_html.escape(TIPOS.get(fila.get('tipo') or '', 'Otra cosa'))}</b></p>"
         + f"<p><b>{_html.escape(fila.get('asunto') or '')}</b></p>"
         + "".join(f"<p>{_html.escape(l)}</p>" for l in str(ultimo).split("\n") if l.strip())
@@ -635,7 +664,7 @@ async def _correo_al_equipo(sid: int, nueva: bool) -> None:
                     title=asunto,
                     body_html=cuerpo,
                     cta_label="Responder en el panel",
-                    cta_url=f"{ACADEMY_URL}/dash/estadisticas?tab=soporte",
+                    cta_url=f"{ACADEMY_URL}/dash/consultas?vista=privadas",
                 )
             except Exception:  # noqa: BLE001
                 logger.warning("Soporte: no se pudo avisar por correo a un administrador")
@@ -657,7 +686,7 @@ async def _correo_al_alumno(sid: int, por: str, texto: str) -> None:
                 return
             email, nombre, asunto = fila.email, (fila.nombre or "").split(" ")[0] or "alumno/a", fila.asunto
         cuerpo = (
-            f"<p>{_html.escape(por)} ha respondido tu solicitud de ayuda <b>«{_html.escape(asunto)}»</b>:</p>"
+            f"<p>{_html.escape(por)} ha respondido tu consulta privada <b>«{_html.escape(asunto)}»</b>:</p>"
             + "".join(f"<p>{_html.escape(l)}</p>" for l in texto.split("\n") if l.strip())
             + "<p>Si aún no está resuelto, contesta desde la escuela y seguimos.</p>"
         )
@@ -668,7 +697,7 @@ async def _correo_al_alumno(sid: int, por: str, texto: str) -> None:
             title="Te hemos respondido",
             body_html=cuerpo,
             cta_label="Ver la respuesta",
-            cta_url=f"{ACADEMY_URL}/soporte?s={sid}",
+            cta_url=f"{ACADEMY_URL}/consultas?privada={sid}",
         )
     except Exception as e:  # noqa: BLE001
         logger.warning("Soporte: aviso al alumno: %s", e)

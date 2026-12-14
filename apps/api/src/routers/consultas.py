@@ -206,3 +206,75 @@ async def api_ultima_respondida(
         return {"consulta": await ultima_respondida()}
     except HTTPException:
         return {"consulta": None}
+
+
+# ── La conversación de cada consulta (14/12/2026, services/consultas/hilo.py) ──
+
+
+class HiloBody(BaseModel):
+    texto: str = Field(..., min_length=1, max_length=8000)
+
+
+async def _es_del_equipo(org_id: int, current_user, db_session: AsyncSession) -> bool:
+    try:
+        await _staff_or_403(org_id, current_user, db_session)
+        return True
+    except HTTPException:
+        return False
+
+
+@router.get(
+    "/org/{org_id}/hilos",
+    summary="Qué consultas tienen conversación y si esperan al equipo. Equipo de la escuela.",
+)
+async def api_hilos(
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _staff_or_403(org_id, current_user, db_session)
+    from src.services.consultas.hilo import resumenes
+
+    return {"hilos": await resumenes(org_id, db_session)}
+
+
+@router.get(
+    "/org/{org_id}/{consulta_id}/hilo",
+    summary="La conversación de una consulta, y si quien mira puede contestar.",
+)
+async def api_hilo(
+    org_id: int,
+    consulta_id: str,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _de_la_escuela_or_403(org_id, current_user, db_session)
+    from src.services.consultas.admin import una_consulta
+    from src.services.consultas.hilo import es_autor, hilo
+
+    equipo = await _es_del_equipo(org_id, current_user, db_session)
+    puedo = equipo
+    if not puedo:
+        try:
+            puedo = es_autor(await una_consulta(consulta_id), getattr(current_user, "email", ""))
+        except HTTPException:
+            puedo = False
+    return {"mensajes": await hilo(org_id, consulta_id, db_session), "puedo_escribir": puedo, "equipo": equipo}
+
+
+@router.post(
+    "/org/{org_id}/{consulta_id}/hilo",
+    summary="Escribe en la conversación de una consulta: el equipo o quien la hizo.",
+)
+async def api_escribir_hilo(
+    org_id: int,
+    consulta_id: str,
+    body: HiloBody,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _de_la_escuela_or_403(org_id, current_user, db_session)
+    from src.services.consultas.hilo import escribir
+
+    equipo = await _es_del_equipo(org_id, current_user, db_session)
+    return await escribir(org_id, consulta_id, current_user, equipo, body.texto, db_session)

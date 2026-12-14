@@ -63,7 +63,6 @@ import {
   PlayCircle,
   CalendarBlank,
   Question,
-  Lifebuoy,
   ChatCircleDots,
   FolderSimple,
   List,
@@ -352,7 +351,6 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         { key: 'notas', href: '/mis-notas', label: 'Mis notas', icon: <NotePencil size={20} weight="fill" /> },
         { key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> },
         { key: 'consultas', href: '/consultas', label: 'Consultas', icon: <Question size={20} weight="fill" /> },
-        { key: 'soporte', href: '/soporte', label: 'Ayuda y soporte', icon: <Lifebuoy size={20} weight="fill" /> },
       ],
     },
   ]
@@ -392,7 +390,6 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         items: [
           { key: 'consultas', href: '/consultas', label: 'Consultas', icon: <Question size={20} weight="fill" /> },
           { key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> },
-          { key: 'soporte', href: '/soporte', label: 'Ayuda y soporte', icon: <Lifebuoy size={20} weight="fill" /> },
         ],
       },
   ]

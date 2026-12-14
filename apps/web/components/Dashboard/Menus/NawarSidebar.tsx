@@ -76,7 +76,6 @@ import {
   BookOpenText,
   Pulse,
   ShieldCheck,
-  Lifebuoy,
 } from '@phosphor-icons/react'
 
 export type Item = {
@@ -179,8 +178,7 @@ export const GRUPOS_DEL_PANEL: Grupo[] = [
     titulo: 'Comunicación',
     items: [
       { href: '/dash/communities', label: 'Comunidad', icon: I(ChatsCircle), claves: 'canales chat' },
-      { href: '/dash/consultas', label: 'Consultas', icon: I(Question), claves: 'dudas responder' },
-      { href: '/dash/estadisticas?tab=soporte', label: 'Soporte', icon: I(Lifebuoy), claves: 'ayuda solicitudes tecnico problema acceso tiempos de respuesta' },
+      { href: '/dash/consultas', label: 'Consultas', icon: I(Question), claves: 'dudas responder privadas soporte ayuda tiempos de respuesta' },
       {
         href: '/dash/avisos',
         label: 'Correos y avisos',

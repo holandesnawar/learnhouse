@@ -133,6 +133,30 @@ async def es_auditor(user_id: int, org_id: int, db_session: AsyncSession) -> boo
         return False
 
 
+def ocultas_al_auditor(config_org, en_directo: set[str], del_programa: set[str]) -> set[str]:
+    """Las clases en directo que el auditor NO ve (14/12/2026): las que no son
+    del programa nuevo (las Conversatieles de la primera convocatoria, Groep
+    rood / blauw). El auditor ve lo mismo que un alumno que entra hoy. Pura."""
+    return {u for u in en_directo if u not in del_programa}
+
+
+async def cursos_ocultos(org_id: int, db_session: AsyncSession) -> set[str]:
+    """Lo mismo, leyendo la escuela. Si algo falla, nada oculto."""
+    try:
+        from src.db.courses.courses import Course
+        from src.services.panel.tandas import _fila_config, clases_del_closer_de
+        from src.services.salas.salas import es_clase_en_directo
+
+        fila = await _fila_config(db_session, org_id)
+        datos = fila.config if fila and isinstance(fila.config, dict) else {}
+        uuids = (await db_session.execute(select(Course.course_uuid).where(Course.org_id == org_id))).scalars().all()
+        en_directo = {str(u) for u in uuids if es_clase_en_directo(datos, str(u))}
+        return ocultas_al_auditor(datos, en_directo, await clases_del_closer_de(org_id, db_session))
+    except Exception:  # noqa: BLE001
+        logger.exception("No se pudieron leer las clases que no ve el auditor")
+        return set()
+
+
 async def _grupo(org_id: int, db_session: AsyncSession):
     """El grupo de auditores; si no existe, se crea."""
     from src.db.usergroups import UserGroup

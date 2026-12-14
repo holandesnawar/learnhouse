@@ -48,7 +48,7 @@ export type MetricasSoporte = {
   bien: number
   pct_bien: number | null
 }
-export type SoporteEquipo = MisSolicitudes & { metricas: MetricasSoporte }
+export type SoporteEquipo = MisSolicitudes & { metricas: MetricasSoporte; metricas_todas?: MetricasSoporte | null }
 
 type Resp<T> = { ok: boolean; datos?: T; error?: string }
 

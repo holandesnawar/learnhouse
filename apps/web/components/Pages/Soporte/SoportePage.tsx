@@ -78,7 +78,7 @@ function Burbuja({ m }: { m: Solicitud['mensajes'][number] }) {
   )
 }
 
-function UnaSolicitud({
+export function UnaSolicitud({
   s,
   abierta,
   alAbrir,

@@ -10388,3 +10388,74 @@ del canal de soporte dentro de la escuela».
 - Tabla nueva `soporte_solicitud` (`src/db/soporte.py`),
   `services/soporte/soporte.py` (cabecera: leerla), `routers/soporte.py`
   (`/api/v1/soporte/…`). Test `test_soporte.py`.
+
+## Consultas privadas y como ticket; la ventana de la llamada nueva (14/12/2026)
+Usuario: «ya contamos con las consultas, ¿no es lo mismo? Una casilla de "no
+quiero que mi duda se comparta" para que se quede privado + que cada consulta
+sea como un ticket y podamos seguir escribiendo nosotros y el cliente… meter
+otro canal de soporte nuevo no aporta mucho». Y la ventana de cada llamada de
+Ventas, «como la de una empresa grande» (con capturas de su CRM).
+
+### Consultas = el canal de ayuda (sustituye a «Ayuda y soporte»)
+- **En el formulario de «Nueva consulta», la casilla «No quiero que mi duda se
+  comparta»**. Marcada, NO va a Supabase: es una solicitud de
+  `soporte_solicitud` (el ticket de la mañana, `services/soporte/soporte.py`)
+  con la categoría de la consulta como `tipo` (TIPOS lleva ahora gramatica,
+  comunidad, recursos, tecnico, metodo). Solo la ven el alumno y el equipo,
+  con estados, «vence en…», «Ya está resuelto» y «¿Te ha servido?».
+- El alumno las ve arriba de `/consultas`, «Tus consultas privadas»
+  (`UnaSolicitud`, exportada de `Pages/Soporte/SoportePage.tsx`).
+  `?privada=<id>` abre una (los correos, la campana y el móvil llevan ahí).
+- **Las del tablón también son un ticket**: debajo de la primera respuesta,
+  la conversación (`Pages/Consultas/HiloConsulta.tsx`, tabla nueva
+  `consulta_mensaje`, `services/consultas/hilo.py`, cabecera: leerla). Escribe
+  el equipo (`STAFF_ROLE_IDS`) y quien hizo la consulta (por su
+  `author_email` = el correo de su cuenta). Rutas
+  `GET/POST /consultas/org/{id}/{cid}/hilo`, `GET /consultas/org/{id}/hilos`.
+  Alumno que contesta → correo y móvil a los administradores; equipo que
+  contesta → correo al alumno. Una consulta respondida en la que el alumno ha
+  vuelto a escribir sale en «Pendientes» con «Ha contestado».
+- **Panel → Consultas** (y `/responder-consultas` del profe): «Del tablón» ·
+  «Privadas N» (`?vista=privadas`, el `SoportePanel` de siempre dentro). Las
+  privadas las responde ya TODO el equipo (antes, solo administradores).
+- **Las cifras de tiempos de respuesta (para la auditoría ARP) son de todas**:
+  `metricas_todas` en `GET /soporte/org/{id}/equipo` junta las privadas con
+  las del tablón (`planas_de_publicas`: primera respuesta = `resolved_at` de
+  Supabase). Si Supabase no contesta, solo las privadas.
+- Fuera de las barras «Ayuda y soporte» (alumno) y «Soporte» (panel).
+  `/soporte` redirige a `/consultas` (con `?s=` → `?privada=`);
+  `?tab=soporte` del panel sigue funcionando.
+- Tests `test_consulta_hilo.py`.
+
+### La cuenta de auditoría, sin las Conversatieles
+«Quita lo de que vean Conversatieles, eso era solo para primeros alumnos».
+El auditor ve lo que ve un alumno que entra hoy: la formación, la Masterclass
+y el Spreekclub (las clases en directo del grupo «Programa nuevo»). Las demás
+clases en directo (Groep rood / blauw) no le salen ni se abren
+(`cursos_ocultos` / `ocultas_al_auditor` en `services/equipo/auditores.py`,
+usadas en `courses.py` y `resource_access.py`).
+
+### Ventas → Llamadas: la ventana «Detalle de la llamada»
+`CitaDialogo` en `Estadisticas/LlamadasPanel.tsx`, rehecha, con las mismas
+funciones de antes:
+- Arriba: **WhatsApp ⌄** (menú por momentos), entrar a la llamada (Google Meet
+  / Zoom) y «Ver ficha».
+- Dos columnas. **Datos de la sesión**: lead, teléfono, correo, fecha y hora,
+  closer asignado (se cambia tocándolo, `EtiquetaCloser`), fuente del lead
+  (Ads/Orgánico con el detalle, de la ficha), estado, resultado y de qué evento
+  es. **Cualificación**: sus respuestas de admisión (`ficha.admision`, que la
+  ventana pide con `getFichaCliente`).
+- Debajo: **Cobrar** (los enlaces de pago), **Precall** (los tres WhatsApp de
+  siempre) y, si ya pasó, **Resultado de la llamada** (el «¿Qué pasó?»).
+- Abajo: «Editar / Reasignar» (cambiar hora, cancelar, agendar otra),
+  «Rellenar resultado», «Marcar como confirmada» / «Resetear confirmación»,
+  «Borrar llamada» (= quitar del calendario, solo administradores) y «Cerrar».
+- **El menú de WhatsApp** (`MenuWhatsApp` en `Panel/SecuenciaWhatsApp.tsx`,
+  textos en `lib/nawar/plantillasLlamada.ts`): Contacto inicial (Saludo y
+  confirmación, Detalles de la reunión, Nutrición, Testimonios 1 y 2),
+  Recordatorios (Asegurar la nutrición, Noche / día anterior, Día de la
+  llamada, 1-2 horas antes) y Si no contesta (Primer y segundo mensaje,
+  Cancelar llamada). Saludo, Nutrición y 1-2 horas antes SON los tres de
+  siempre (texto del equipo en «Mensajes», se apuntan como enviados). Los
+  demás son **textos de partida escritos en el código**, a revisar con el
+  equipo; los Testimonios salen «Por configurar» hasta tener cuáles mandar.
