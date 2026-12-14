@@ -2,18 +2,20 @@
 /**
  * «Compartir el tablero» (11/12/2026), como en el Deck de Nextcloud: quién lo
  * ve (todo el equipo, o solo unas personas) y con quién se comparte, con
- * «Puede editar» o solo ver y comentar. Solo administradores. A quien se le
- * comparte le llega un aviso en la campana y en el móvil.
+ * «Puede editar» o solo ver y comentar. Solo administradores. Desde el
+ * 14/12/2026 compartir no avisa a nadie, y cada persona se puede marcar
+ * «Oculta»: lo ve, pero no sale ni en la lista del tablero ni en el color
+ * del título (una revisión extra sin que lo sepa el encargado).
  * El servidor: apps/api/src/services/produccion/compartir.py.
  */
 import React, { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
-import { Globe, LockSimple, MagnifyingGlass, X } from '@phosphor-icons/react'
+import { EyeSlash, Globe, LockSimple, MagnifyingGlass, X } from '@phosphor-icons/react'
 import { buscarPersonas, compartirTablero, getCompartido, type PersonaTablero, type TableroResumen } from '@services/produccion/produccion'
 import FotoPersona from './FotoPersona'
 import { PRIMARIO, SECUNDARIO, Ventana } from './Dialogos'
 
-type Elegida = PersonaTablero & { editar: boolean }
+type Elegida = PersonaTablero & { editar: boolean; oculto: boolean }
 
 export default function CompartirTablero({
   orgId,
@@ -40,7 +42,7 @@ export default function CompartirTablero({
     getCompartido(orgId, tablero.id, token)
       .then((d) => {
         setVisible(d.visible || '')
-        setPersonas(d.personas.map((p) => ({ ...p, editar: p.editar !== false })))
+        setPersonas(d.personas.map((p) => ({ ...p, editar: p.editar !== false, oculto: !!p.oculto })))
       })
       .catch((e) => toast.error(e?.message || 'No se ha podido abrir'))
       .finally(() => setCargando(false))
@@ -60,7 +62,7 @@ export default function CompartirTablero({
   }, [q, orgId, token])
 
   function anadir(p: PersonaTablero) {
-    if (!personas.some((x) => x.id === p.id)) setPersonas([...personas, { ...p, editar: true }])
+    if (!personas.some((x) => x.id === p.id)) setPersonas([...personas, { ...p, editar: true, oculto: false }])
     setQ('')
     setResultados([])
   }
@@ -68,7 +70,7 @@ export default function CompartirTablero({
   async function guardar() {
     setGuardando(true)
     try {
-      await compartirTablero(orgId, tablero.id, { visible, personas: personas.map((p) => ({ id: p.id, editar: p.editar })) }, token)
+      await compartirTablero(orgId, tablero.id, { visible, personas: personas.map((p) => ({ id: p.id, editar: p.editar, oculto: p.oculto })) }, token)
       toast.success('Guardado')
       onHecho()
       onCerrar()
@@ -141,8 +143,20 @@ export default function CompartirTablero({
                     <FotoPersona id={p.id} nombre={p.nombre} size={28} />
                     <span className="flex-1 min-w-0">
                       <span className="block truncate text-[13.5px] font-medium text-[#0B1020]">{p.nombre}</span>
-                      <span className="block text-[12px] text-[#8A93A3]">{p.rol}</span>
+                      <span className="block text-[12px] text-[#8A93A3]">
+                        {p.oculto ? 'Oculta · solo lo sabes tú' : p.rol}
+                      </span>
                     </span>
+                    <button
+                      onClick={() => setPersonas(personas.map((x) => (x.id === p.id ? { ...x, oculto: !x.oculto } : x)))}
+                      title={p.oculto ? 'Oculta: los demás no ven que lo tiene' : 'Ocultar: que no salga en la lista del tablero ni en el color del título'}
+                      aria-pressed={p.oculto}
+                      className={`h-8 px-2 rounded-lg inline-flex items-center gap-1 text-[12.5px] border ${
+                        p.oculto ? 'border-[#1D0084] text-[#1D0084] font-medium' : 'border-[#E6E8EE] text-[#8A93A3] hover:text-[#0B1020]'
+                      }`}
+                    >
+                      <EyeSlash size={14} /> Oculta
+                    </button>
                     <select
                       value={p.editar ? 'editar' : 'ver'}
                       onChange={(e) => setPersonas(personas.map((x) => (x.id === p.id ? { ...x, editar: e.target.value === 'editar' } : x)))}
@@ -162,7 +176,7 @@ export default function CompartirTablero({
                 </p>
               )}
             </div>
-            <p className="mt-2 text-[12.5px] text-[#8A93A3]">A quien añadas le llega un aviso en la campana y, si los tiene activados, en el móvil.</p>
+            <p className="mt-2 text-[12.5px] text-[#8A93A3]">«Oculta»: la persona lo ve, pero el encargado y los demás no ven que lo tiene (ni en la lista del tablero ni en el color del título). Compartir no manda ningún aviso.</p>
           </div>
 
           <div className="flex justify-end gap-2">

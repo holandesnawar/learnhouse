@@ -134,6 +134,8 @@ export interface PersonaTablero {
   admin?: boolean
   compartido?: boolean
   editar?: boolean
+  /** Compartido «en oculto» (14/12/2026): solo lo ven los administradores. */
+  oculto?: boolean
 }
 
 export interface Compartido {
@@ -280,7 +282,7 @@ export const cambiarComentario = (org: number, id: number, texto: string, t: str
 
 // ── compartir un tablero (11/12/2026) ──────────────────────────────────────
 export const getCompartido = (org: number, tablero: number, t: string) => pedir<Compartido>(`${base()}/${org}/tableros/${tablero}/compartir`, t)
-export const compartirTablero = (org: number, tablero: number, d: { visible?: string; personas?: { id: number; editar: boolean }[] }, t: string) =>
+export const compartirTablero = (org: number, tablero: number, d: { visible?: string; personas?: { id: number; editar: boolean; oculto?: boolean }[] }, t: string) =>
   pedir<Compartido>(`${base()}/${org}/tableros/${tablero}/compartir`, t, 'PUT', d)
 export const buscarPersonas = (org: number, q: string, t: string) =>
   pedir<(PersonaTablero & { email?: string })[]>(`${base()}/${org}/personas?q=${encodeURIComponent(q)}`, t)

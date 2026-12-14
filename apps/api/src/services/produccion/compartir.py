@@ -75,6 +75,15 @@ def compartidos(t: Any) -> list[dict]:
     return [c for c in _lista(getattr(t, "compartido", "[]")) if isinstance(c, dict) and str(c.get("id") or "").isdigit()]
 
 
+def a_la_vista(t: Any) -> list[dict]:
+    """Las personas con las que se ve que está compartido (14/12/2026): sin las
+    «ocultas», que el administrador añade como revisión extra sin que lo sepa
+    el encargado del tablero. Las ocultas no salen en la lista de personas del
+    tablero (ni al escribir @ ni al asignar), ni en el color del título, ni en
+    la cuenta; solo en «Compartir», que es de administradores."""
+    return [c for c in compartidos(t) if not c.get("oculto")]
+
+
 # ── lo puro ────────────────────────────────────────────────────────────────
 
 
@@ -106,12 +115,14 @@ def limpiar_compartido(pedido: Iterable[Any], validos: dict[int, str], antes: li
             continue
         vistos.add(uid)
         editar = bool(p.get("editar", True)) if isinstance(p, dict) else True
+        oculto = bool(p.get("oculto")) if isinstance(p, dict) else False
         v = previos.get(uid)
         out.append(
             {
                 "id": uid,
                 "nombre": validos[uid],
                 "editar": editar,
+                "oculto": oculto,
                 "at": (v or {}).get("at") or ahora,
                 "por": (v or {}).get("por") or por.get("nombre", ""),
                 "por_id": (v or {}).get("por_id") or int(por.get("id") or 0),
@@ -236,9 +247,10 @@ async def buscar_personas(org_id: int, q: str, db: AsyncSession) -> list[dict]:
     return out[:20]
 
 
-async def personas_del_tablero(org_id: int, t: ProdTablero, db: AsyncSession) -> list[dict]:
-    """Quién ve el tablero: para proponer al escribir @ y para asignar."""
-    compartida = compartidos(t)
+async def personas_del_tablero(org_id: int, t: ProdTablero, db: AsyncSession, ver_ocultos: bool = False, yo: int = 0) -> list[dict]:
+    """Quién ve el tablero: para proponer al escribir @ y para asignar. Las
+    personas ocultas solo las ve un administrador (`ver_ocultos`) y ella misma."""
+    compartida = [c for c in compartidos(t) if ver_ocultos or not c.get("oculto") or int(c["id"]) == int(yo or 0)]
     por_id = {int(c["id"]): c for c in compartida}
     if (t.visible or "") == "personas":
         todos = await _personas_escuela(org_id, db)
@@ -266,7 +278,7 @@ async def ver_compartido(org_id: int, tablero_id: int, db: AsyncSession) -> dict
         p = info.get(int(c["id"]))
         if p is None:
             continue
-        personas.append({**p, "editar": bool(c.get("editar", True)), "at": c.get("at", ""), "por": c.get("por", "")})
+        personas.append({**p, "editar": bool(c.get("editar", True)), "oculto": bool(c.get("oculto")), "at": c.get("at", ""), "por": c.get("por", "")})
     return {"visible": t.visible or "", "personas": personas}
 
 
