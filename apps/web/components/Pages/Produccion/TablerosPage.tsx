@@ -86,6 +86,9 @@ type Dialogo =
 
 type Vista = { tipo: 'tablero'; id: number } | { tipo: 'proximas' } | { tipo: 'buscar'; q: string } | { tipo: 'nada' }
 
+/** Un color por persona con quien se comparte un tablero: rojo, azul, verde… */
+const COLORES_COMPARTIDO = ['#DC2626', '#025dc7', '#15803D', '#7C3AED', '#C2410C', '#0E7490', '#BE185D', '#4338CA']
+
 function leerPlegados(): number[] {
   try {
     return JSON.parse(localStorage.getItem('nawar.tableros.plegados') || '[]')
@@ -843,6 +846,15 @@ export default function TablerosPage() {
   if (loading) return null
   if (error && !todo && !isStaff) return <p className="py-16 text-center text-[14px] text-[#6B7280]">{error}</p>
 
+  // El color de cada persona con tableros compartidos (14/12/2026, usuario:
+  // "si está compartido con Miguel, que el título salga en rojo; con otro
+  // profe, azul; otro, verde"). Por su orden (id) entre todas ellas.
+  const personasCompartidas = todo?.personas_compartidas || []
+  const colorDe = (id: number) => {
+    const i = personasCompartidas.findIndex((p) => p.id === id)
+    return COLORES_COMPARTIDO[(i < 0 ? 0 : i) % COLORES_COMPARTIDO.length]
+  }
+
   const navItem = (activo: boolean) =>
     `w-full flex items-center gap-2.5 rounded-lg px-2.5 h-9 text-left text-[13.5px] ${activo ? 'bg-[#EEF2FD] text-[#0b2da0] font-semibold' : 'text-[#4B5565] hover:text-[#0B1020]'}`
 
@@ -897,6 +909,19 @@ export default function TablerosPage() {
           <span className="flex-1">Próximas tarjetas</span>
           {vencidasTotal ? <span className="text-[11.5px] font-semibold text-[#DC2626] tabular-nums">{vencidasTotal}</span> : null}
         </button>
+        {personasCompartidas.length ? (
+          <div className="mt-4 px-2.5">
+            <p className="text-[12px] font-semibold text-[#8A93A3] mb-1.5">Compartidos con</p>
+            <div className="flex flex-wrap gap-x-3 gap-y-1">
+              {personasCompartidas.map((p) => (
+                <span key={p.id} className="inline-flex items-center gap-1.5 text-[12.5px] font-medium" style={{ color: colorDe(p.id) }}>
+                  <span className="w-2 h-2 rounded-full" style={{ background: colorDe(p.id) }} />
+                  {p.nombre.split(' ')[0]}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
         {cursos.map((c) => {
           const plegado = plegados.includes(c.id)
           const suyos = c.tableros.filter((b) => verArchivados || !b.archivado)
@@ -927,7 +952,20 @@ export default function TablerosPage() {
                       <li key={b.id}>
                         <button onClick={() => irA({ tipo: 'tablero', id: b.id })} className={`${navItem(activo)} ${b.archivado ? 'opacity-60' : ''}`} title={b.total ? `${b.hechas} de ${b.total} hechas` : undefined}>
                           <Anillo hechas={b.hechas} total={b.total} />
-                          <span className="flex-1 min-w-0 truncate">{b.titulo}</span>
+                          <span
+                            className={`flex-1 min-w-0 truncate ${b.compartido_con?.length ? 'font-semibold' : ''}`}
+                            style={b.compartido_con?.length ? { color: colorDe(b.compartido_con[0].id) } : undefined}
+                            title={b.compartido_con?.length ? `Compartido con ${b.compartido_con.map((p) => p.nombre).join(', ')}` : undefined}
+                          >
+                            {b.titulo}
+                          </span>
+                          {(b.compartido_con?.length || 0) > 1 ? (
+                            <span className="flex items-center gap-0.5 shrink-0" aria-hidden>
+                              {b.compartido_con!.slice(1, 4).map((p) => (
+                                <span key={p.id} className="w-1.5 h-1.5 rounded-full" style={{ background: colorDe(p.id) }} />
+                              ))}
+                            </span>
+                          ) : null}
                           {b.visible === 'personas' ? (
                             <LockSimple size={13} className="shrink-0 text-[#A0A7B5]" aria-label="Solo personas elegidas" />
                           ) : b.n_compartido ? (

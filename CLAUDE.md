@@ -10303,3 +10303,17 @@ cuando debería ser el viernes… sin yo tener que cambiarlo». «Próxima emisi
 - El recuadro («Editar») deja marcar varios días («1,5»); sin sesiones por
   delante, cuentan también. Organizar y «la clase del otro grupo» leen el
   primero.
+
+### El título del tablero en el color de la persona (14/12/2026)
+Usuario: «si comparto con cada profe, que el título se ponga de un color: con
+Miguel rojo, con otro azul, otro verde, así me hago una idea de quién tiene
+qué». En la barra de `/tableros`, un tablero compartido con alguien lleva el
+título en negrita y en el color de esa persona (con varias, el de la primera
+y un punto por cada una de las demás; al pasar el ratón, «Compartido con…»).
+Arriba de la barra, «Compartidos con» con cada nombre en su color.
+- Servidor: `vista_general` (`services/produccion/tableros.py`) da
+  `compartido_con` [{id, nombre}] en cada tablero y `personas_compartidas`
+  (todas, por id); en blando (`_con_quien`). Test en `test_produccion.py`.
+- El color sale del orden de la persona en esa lista (`COLORES_COMPARTIDO` en
+  `TablerosPage.tsx`: rojo, azul, verde, violeta…). Si se comparte con alguien
+  de id más bajo, los colores se corren.

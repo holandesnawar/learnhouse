@@ -389,6 +389,12 @@ async def test_compartir_y_mencionar(db, monkeypatch):
     assert await CO.tableros_visibles(1, 1, True, True, db) is None
     vista = await T.vista_general(1, db, await CO.tableros_visibles(1, 2, True, False, db))
     assert vista["cursos"] == []
+    # Con quién está compartido, con su nombre (el color del título, 14/12/2026).
+    toda = await T.vista_general(1, db)
+    tab = next(x for c in toda["cursos"] for x in c["tableros"] if x["id"] == tb["id"])
+    assert [p["id"] for p in tab["compartido_con"]] == [7] and tab["compartido_con"][0]["nombre"]
+    assert [p["id"] for p in toda["personas_compartidas"]] == [7]
+    assert "_compartido" not in tab and "_ids" not in tab
     # Menciones: solo cuentan quienes ven el tablero, y nunca uno mismo.
     t = await T._tablero(1, tb["id"], db)
     assert await CO.menciones_validas(1, t, [2, 7, 1, "x"], 1, db) == [7]
