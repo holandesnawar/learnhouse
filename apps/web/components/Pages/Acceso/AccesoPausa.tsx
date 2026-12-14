@@ -16,6 +16,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getUriWithOrg } from '@services/config/config'
 import { comprobarMiPago, eurosDe, getAcceso, type Acceso } from '@services/student/acceso'
+import { useEsApp } from '@/lib/nawar/app'
 
 const CLAVE = ['student', 'acceso']
 
@@ -43,6 +44,7 @@ function Acciones({ acceso, orgslug }: { acceso: Acceso; orgslug: string }) {
   const cliente = useQueryClient()
   const [comprobando, setComprobando] = useState(false)
   const [mensaje, setMensaje] = useState('')
+  const enApp = useEsApp()
 
   async function comprobar() {
     setComprobando(true)
@@ -65,7 +67,8 @@ function Acciones({ acceso, orgslug }: { acceso: Acceso; orgslug: string }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        {acceso.pagar_url ? (
+        {/* Dentro de la app no se enseña nada para pagar (Apple y Google). */}
+        {acceso.pagar_url && !enApp ? (
           <a
             href={acceso.pagar_url}
             target="_blank"

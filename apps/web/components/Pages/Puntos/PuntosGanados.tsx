@@ -9,6 +9,7 @@
  * `?puntos=demo` (o `?puntos=demo2`, con papeleta y nivel nuevos).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { vibrar } from '@/lib/nawar/app'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -65,7 +66,11 @@ export default function PuntosGanados() {
       const clave = `nawar.puntos.foto.${uid}`
       const g = ganado(leerFoto(clave), d)
       guardarFoto(clave, fotoDe(d))
-      if (g) setAviso(g)
+      if (g) {
+        setAviso(g)
+        // En la app, una vibración corta al ganar puntos.
+        vibrar()
+      }
     },
     [org?.id, token, uid]
   )

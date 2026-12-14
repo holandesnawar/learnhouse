@@ -6,6 +6,7 @@ import Toast from '@components/Objects/StyledElements/Toast/Toast'
 import '@styles/globals.css'
 import Footer from '@components/Footer/Footer'
 import LlamadaFlotante from '@components/Objects/LlamadaFlotante/LlamadaFlotante'
+import AvisosEnLaApp from '@components/Objects/App/AvisosEnLaApp'
 import { getOrganizationContextInfo } from '@services/organizations/orgs'
 import { getOrgFaviconMediaDirectory, getOrgLogoMediaDirectory } from '@services/media/media'
 
@@ -51,6 +52,7 @@ export default async function RootLayout(props: {
         {props.children}
         {/* La clase sigue en una esquina al salir de la sala (10/12/2026). */}
         <LlamadaFlotante />
+        <AvisosEnLaApp />
         <Footer />
       </OrgProvider>
     </div>

@@ -1,0 +1,206 @@
+'use client'
+import { useEffect, useState } from 'react'
+import { Capacitor, registerPlugin } from '@capacitor/core'
+
+/**
+ * La APP de la escuela (14/12/2026). La app (`apps/movil`, Capacitor) abre la
+ * escuela de siempre dentro de un marco nativo: el código es el mismo y esto
+ * es lo único que cambia cuando la escuela se ve DENTRO de la app.
+ *
+ * Los complementos nativos se llaman por su nombre (`registerPlugin`) sin
+ * meter sus paquetes en la web: dentro de la app los pone el marco nativo y
+ * fuera de ella estas funciones no hacen nada.
+ *
+ * Lo que hace la escuela distinto dentro de la app:
+ * - Avisos al móvil por Firebase (no por el «Web Push» del navegador).
+ * - Las descargas (PDF, Werkboek, CSV…) se guardan con la hoja de compartir del
+ *   móvil: dentro de una app no hay carpeta de Descargas ni pestañas.
+ * - Los enlaces de fuera se abren en el navegador del móvil, sin salir de la
+ *   app; WhatsApp, el correo y el teléfono, en su app.
+ * - No se enseña nada para pagar (Apple y Google no dejan cobrar fuera de su
+ *   sistema dentro de una app; aquí no se vende nada).
+ * - «Borrar mi cuenta» en Mi cuenta (Apple lo exige).
+ */
+
+export function esApp(): boolean {
+  try {
+    return typeof window !== 'undefined' && Capacitor.isNativePlatform()
+  } catch {
+    return false
+  }
+}
+
+/** Para pintar distinto dentro de la app sin que el servidor y el navegador
+ *  pinten cosas distintas (el servidor nunca sabe que es la app). */
+export function useEsApp(): boolean {
+  const [enApp, setEnApp] = useState(false)
+  useEffect(() => setEnApp(esApp()), [])
+  return enApp
+}
+
+export function plataformaApp(): 'ios' | 'android' | '' {
+  if (!esApp()) return ''
+  const p = Capacitor.getPlatform()
+  return p === 'ios' || p === 'android' ? p : ''
+}
+
+type Escucha = { remove: () => Promise<void> }
+
+export interface FirebaseMessagingPlugin {
+  checkPermissions(): Promise<{ receive: 'granted' | 'denied' | 'prompt' | 'prompt-with-rationale' }>
+  requestPermissions(): Promise<{ receive: 'granted' | 'denied' | 'prompt' | 'prompt-with-rationale' }>
+  getToken(opciones?: Record<string, unknown>): Promise<{ token: string }>
+  deleteToken(): Promise<void>
+  createChannel(opciones: { id: string; name: string; description?: string; importance?: number; lightColor?: string; vibration?: boolean }): Promise<void>
+  removeAllDeliveredNotifications(): Promise<void>
+  addListener(evento: 'notificationActionPerformed', f: (e: { actionId: string; notification: { data?: Record<string, any> } }) => void): Promise<Escucha>
+  addListener(evento: 'tokenReceived', f: (e: { token: string }) => void): Promise<Escucha>
+}
+
+export const FirebaseMessaging = registerPlugin<FirebaseMessagingPlugin>('FirebaseMessaging')
+export const SplashScreen = registerPlugin<{ hide(o?: { fadeOutDuration?: number }): Promise<void> }>('SplashScreen')
+export const StatusBar = registerPlugin<{
+  setStyle(o: { style: 'DARK' | 'LIGHT' | 'DEFAULT' }): Promise<void>
+  setBackgroundColor(o: { color: string }): Promise<void>
+}>('StatusBar')
+export const AppNativa = registerPlugin<{
+  addListener(evento: 'appUrlOpen', f: (e: { url: string }) => void): Promise<Escucha>
+  addListener(evento: 'resume', f: () => void): Promise<Escucha>
+  getInfo(): Promise<{ version: string; build: string }>
+}>('App')
+export const Navegador = registerPlugin<{ open(o: { url: string; toolbarColor?: string; presentationStyle?: 'fullscreen' | 'popover' }): Promise<void> }>('Browser')
+export const Compartir = registerPlugin<{ share(o: { title?: string; text?: string; url?: string; files?: string[]; dialogTitle?: string }): Promise<unknown> }>('Share')
+export const Archivos = registerPlugin<{
+  writeFile(o: { path: string; data: string; directory: 'CACHE' | 'DOCUMENTS' | 'DATA'; recursive?: boolean }): Promise<{ uri: string }>
+}>('Filesystem')
+export const Vibrar = registerPlugin<{ impact(o: { style: 'LIGHT' | 'MEDIUM' | 'HEAVY' }): Promise<void> }>('Haptics')
+
+/** Una vibración corta (al ganar puntos, al marcar algo hecho). Fuera de la app, nada. */
+export function vibrar(fuerte = false): void {
+  if (!esApp()) return
+  Vibrar.impact({ style: fuerte ? 'MEDIUM' : 'LIGHT' }).catch(() => {})
+}
+
+// ── Enlaces ─────────────────────────────────────────────────────────────────
+
+/** Lo que se abre en su propia app del móvil (WhatsApp, correo, teléfono…). */
+export function esDeOtraApp(url: string): boolean {
+  return /^(mailto:|tel:|sms:|whatsapp:|intent:|itms|market:)/i.test(url) || /^https?:\/\/(wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)\//i.test(url)
+}
+
+/** ¿Este enlace descarga un archivo (y no abre una página)? Puro, con test. */
+export function pareceDescarga(url: string, conAtributoDownload: boolean): boolean {
+  if (conAtributoDownload) return true
+  if (/^(blob:|data:)/i.test(url)) return true
+  try {
+    const u = new URL(url, 'https://app.holandesnawar.com')
+    const ruta = u.pathname.toLowerCase()
+    if (/\.(pdf|csv|zip|docx?|xlsx?|pptx?|mp3|m4a|wav|webm|mp4|jpe?g|png)$/.test(ruta)) return true
+    if (/\/(descarga|archivo|audio|pdf)(\/|$)/.test(ruta) && ruta.startsWith('/api/')) return true
+  } catch {
+    return false
+  }
+  return false
+}
+
+/** El nombre del archivo: el que diga el enlace, el del servidor o el final de la dirección. */
+export function nombreDeArchivo(url: string, sugerido = '', cabecera = ''): string {
+  const limpio = (s: string) => s.replace(/[\\/:*?"<>|]+/g, '-').trim()
+  if (sugerido) return limpio(sugerido)
+  const m = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(cabecera || '')
+  if (m) {
+    try {
+      return limpio(decodeURIComponent(m[1]))
+    } catch {
+      return limpio(m[1])
+    }
+  }
+  try {
+    const u = new URL(url, 'https://app.holandesnawar.com')
+    const ultimo = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || '')
+    if (ultimo && /\.\w{2,5}$/.test(ultimo)) return limpio(ultimo)
+  } catch {
+    /* nada */
+  }
+  return 'archivo'
+}
+
+function aBase64(blob: Blob): Promise<string> {
+  return new Promise((ok, mal) => {
+    const lector = new FileReader()
+    lector.onload = () => ok(String(lector.result || '').split(',')[1] || '')
+    lector.onerror = () => mal(lector.error)
+    lector.readAsDataURL(blob)
+  })
+}
+
+const EXTENSION: Record<string, string> = {
+  'application/pdf': 'pdf',
+  'text/csv': 'csv',
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'audio/mpeg': 'mp3',
+  'audio/mp4': 'm4a',
+  'video/mp4': 'mp4',
+}
+
+// Muchas descargas de la escuela se hacen con un `blob:` que se tira justo
+// después de pulsar (`URL.revokeObjectURL`). Dentro de la app la descarga
+// llega un instante tarde, así que se guardan aquí los últimos.
+const blobs = new Map<string, Blob>()
+let blobsInstalado = false
+
+export function capturarBlobs(): void {
+  if (blobsInstalado || typeof URL === 'undefined') return
+  blobsInstalado = true
+  const crear = URL.createObjectURL.bind(URL)
+  URL.createObjectURL = (obj: Blob | MediaSource) => {
+    const url = crear(obj)
+    if (obj instanceof Blob) {
+      blobs.set(url, obj)
+      while (blobs.size > 20) blobs.delete(blobs.keys().next().value as string)
+    }
+    return url
+  }
+}
+
+/**
+ * Dentro de la app: baja el archivo (con la sesión de la escuela), lo deja en
+ * la caché del móvil y abre la hoja de compartir (Guardar en Archivos,
+ * Imprimir, WhatsApp…). Devuelve false si no ha podido (y entonces se abre
+ * como siempre).
+ */
+export async function descargarEnApp(url: string, sugerido = ''): Promise<boolean> {
+  if (!esApp()) return false
+  try {
+    let blob = blobs.get(url)
+    let cabecera = ''
+    if (blob) blobs.delete(url)
+    else {
+      const r = await fetch(url, { credentials: 'include' })
+      if (!r.ok) return false
+      blob = await r.blob()
+      cabecera = r.headers.get('content-disposition') || ''
+    }
+    let nombre = nombreDeArchivo(url, sugerido, cabecera)
+    if (!/\.\w{2,5}$/.test(nombre) && EXTENSION[blob.type]) nombre += '.' + EXTENSION[blob.type]
+    const { uri } = await Archivos.writeFile({ path: nombre, data: await aBase64(blob), directory: 'CACHE', recursive: true })
+    await Compartir.share({ title: nombre, files: [uri], dialogTitle: 'Guardar o compartir' })
+    return true
+  } catch (e: any) {
+    // Cerrar la hoja de compartir sin elegir nada también «falla»: no es un error.
+    return /cancel/i.test(String(e?.message || e || ''))
+  }
+}
+
+/** Abre un enlace de fuera: en su app (WhatsApp…) o en el navegador del móvil, sin salir de la app. */
+export function abrirFuera(url: string): void {
+  if (esDeOtraApp(url)) {
+    // La app nativa manda a su app lo que no es de la escuela.
+    window.location.href = url
+    return
+  }
+  Navegador.open({ url, toolbarColor: '#1D0084', presentationStyle: 'popover' }).catch(() => {
+    window.location.href = url
+  })
+}

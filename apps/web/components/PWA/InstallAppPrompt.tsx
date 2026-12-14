@@ -46,7 +46,9 @@ function yaInstalada(): boolean {
   const comoApp = window.matchMedia?.('(display-mode: standalone)')?.matches
   // Safari en iOS no implementa display-mode y usa su propia propiedad.
   const enIOS = (window.navigator as any).standalone === true
-  return Boolean(comoApp || enIOS)
+  // Dentro de la app de la escuela (14/12/2026) ya está «instalada».
+  const enLaApp = !!(window as any).Capacitor?.isNativePlatform?.()
+  return Boolean(comoApp || enIOS || enLaApp)
 }
 
 function detectarPlataforma(): Plataforma {

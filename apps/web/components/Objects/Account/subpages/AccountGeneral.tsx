@@ -1,5 +1,6 @@
 'use client';
 import AvisosEnCuenta from '@components/Objects/AvisosMovil/AvisosEnCuenta'
+import BorrarCuenta from '@components/Objects/App/BorrarCuenta'
 import { updateProfile } from '@services/settings/profile'
 import { getUser } from '@services/users/users'
 import React, { useEffect, useState, useCallback } from 'react'
@@ -647,6 +648,7 @@ function AccountGeneral() {
       </Formik>
     </div>
     <AvisosEnCuenta />
+    <BorrarCuenta />
     </>
   );
 }

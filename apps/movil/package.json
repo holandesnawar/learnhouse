@@ -1,0 +1,32 @@
+{
+  "name": "holandes-nawar-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "La app de la escuela Holandés Nawar (iPhone y Android). Abre app.holandesnawar.com dentro de un marco nativo. Ver README.md.",
+  "scripts": {
+    "sync": "cap sync",
+    "ios": "cap open ios",
+    "android": "cap open android",
+    "iconos": "capacitor-assets generate --iconBackgroundColor '#1D0084' --iconBackgroundColorDark '#1D0084' --splashBackgroundColor '#1D0084' --splashBackgroundColorDark '#1D0084' && node recursos/comprimir.cjs"
+  },
+  "dependencies": {
+    "@capacitor-firebase/messaging": "9.0.0",
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/browser": "9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/ios": "9.2.0",
+    "@capacitor/keyboard": "9.0.0",
+    "@capacitor/share": "9.0.2",
+    "@capacitor/splash-screen": "9.0.2",
+    "@capacitor/status-bar": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.2.0",
+    "sharp": "^0.34.5",
+    "typescript": "5.6.3"
+  }
+}

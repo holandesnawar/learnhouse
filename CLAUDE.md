@@ -669,7 +669,9 @@ systeme.io con la etiqueta de lista de espera y guarda de dónde vino.
 - **Embedded checkout Nawar** (`checkout.tsx`): el alumno NO sale del dominio. Logo arriba-izquierda, card blanca con resumen del curso a la derecha (imagen 16:9, features con checks `#4da3ff`, total dinámico tirando del Stripe Price vía URL params), tabs de pago Tarjeta/iDEAL/Klarna/Bancontact con Appearance API Nawar (`#F0F5FF` inputs, `#4da3ff` focus, texto pinned a `#1D0084` en cualquier estado del tab para no quedarse en blanco-sobre-blanco), banner "Pagando como X · email" con botón Cambiar que vuelve al form, mobile-friendly (`overflow-x-hidden`, `min-w-0`, paddings reducidos en sm).
 - **Middleware proxy.ts arreglado**: ya pasa cualquier `/auth/<x>` directamente a su ruta (antes 404aba todas las nuevas).
 
-- **Instalar la escuela como app (sept 2026)**. No hay app nativa ni la va a
+- **Instalar la escuela como app (sept 2026)**. ⚠️ **Desde el 14/12/2026 SÍ hay app nativa**
+  (ver «La app de la escuela en las tiendas» al final); esto es la versión web
+  instalable, que sigue. Lo de antes decía: no hay app nativa ni la va a
   haber: la escuela se añade a la pantalla de inicio y se abre a pantalla
   completa. `public/manifest.webmanifest` + iconos + las etiquetas de
   `app/layout.tsx`, y el botón en la pantalla de entrar
@@ -10459,3 +10461,61 @@ funciones de antes:
   siempre (texto del equipo en «Mensajes», se apuntan como enviados). Los
   demás son **textos de partida escritos en el código**, a revisar con el
   equipo; los Testimonios salen «Por configurar» hasta tener cuáles mandar.
+
+## La app de la escuela en las tiendas (14/12/2026, EN MARCHA)
+Usuario: «vamos con todo… apple y android a la vez… pantallas de carga diseño
+de marca… no vendemos dentro nada, es solo para clientes». Es la escuela de
+siempre dentro de un marco nativo (Capacitor 9): **lo que se cambia en la web
+sale también en la app sin pasar por Apple ni Google**. Solo hace falta subir
+otra versión si cambia algo de `apps/movil` (icono, permisos, complementos).
+- **`apps/movil`** (README para compilar en el Mac): `capacitor.config.ts`
+  (`server.url` = app.holandesnawar.com, `errorPath` = `www/offline.html`,
+  `appendUserAgent` NawarApp/1.0, iOS `contentInset: always`, todo en #1D0084),
+  proyectos `ios/` (SPM, sin CocoaPods) y `android/`. Id
+  `com.holandesnawar.escuela`; en la tienda «Holandés Nawar», bajo el icono del
+  iPhone «Nawar». Capacitor 9 pide **Node 24**. Desde aquí no se puede compilar
+  (dl.google.com bloqueado, sin Xcode): se compila en el Mac del usuario.
+- Icono y pantalla de carga: `recursos/generar.cjs` (fondo azul de la marca con
+  luz y puntos, el logo, «Tu escuela de neerlandés») → `npm run iconos`
+  (`capacitor-assets` + `recursos/comprimir.cjs`, PNG a 256 colores; el
+  AppIcon no se toca). ⚠️ El logo es el de 360 px agrandado: pedir el logo en
+  grande y volver a generar.
+- **Avisos por Firebase para los dos** (`services/avisos_movil/fcm.py`): la
+  app usa `@capacitor-firebase/messaging`; el móvil es una fila más de
+  `aviso_movil` con `endpoint = "fcm:<token>"`, así valen todas las reglas de
+  siempre. Ruta `POST /avisos-movil/org/{id}/suscribir-app`. Secreto
+  `LEARNHOUSE_FCM_CUENTA` (JSON de la cuenta de servicio, o en base64); sin él
+  no sale nada a la app y la pantalla lo dice. En iOS, Firebase entrega a
+  Apple con la clave .p8 subida en Firebase. Canal de Android `avisos`, icono
+  `ic_stat_nawar`. Tests `test_avisos_app.py`.
+- **Lo que cambia en la web dentro de la app** (`lib/nawar/app.ts`,
+  `components/Objects/App/PuenteApp.tsx` en el layout raíz,
+  `AvisosEnLaApp.tsx` en el de la escuela): quita la pantalla de carga, al tocar
+  un aviso va a su `url`, enlaces de fuera al navegador del móvil
+  (`Browser.open`) y WhatsApp/correo/teléfono a su app, las descargas
+  (`a[download]`, blob, PDF, audio) a la hoja de compartir (los `blob:` se
+  guardan al crearse porque se tiran al momento), `window.open` igual.
+  `useEsApp()` para pintar distinto sin desajuste con el servidor. **Nada para
+  pagar** («Pagar ahora» de la pausa por plazos, «← Volver al inicio» del
+  login). El paso «Ponla en la pantalla de inicio» sale hecho. Vibración al
+  ganar puntos.
+- **Borrar mi cuenta** (Apple lo exige), solo en la app, en Mi cuenta:
+  contraseña + escribir BORRAR → `POST /api/v1/app/borrar-cuenta`
+  (`services/app_movil/app_movil.py`): borra lo mismo que el panel (cuenta y
+  enlace con la escuela) y sus móviles; pagos y facturas se quedan; correo a
+  los administradores (por si paga a plazos). Las cuentas del equipo no se
+  borran así. Test `test_app_movil.py`.
+- **Enlaces que abren la app**: nginx pasa `/.well-known/apple-app-site-association`
+  y `/.well-known/assetlinks.json` a `/api/v1/app/…`, que salen de
+  `LEARNHOUSE_APPLE_TEAM_ID` y `LEARNHOUSE_ANDROID_SHA256` (sin ellas, 404).
+  iOS: `App.entitlements` (applinks + aps-environment); Android: intent-filter
+  con autoVerify.
+- Lo que hace el usuario (lista que se le mandó): cuentas de Apple Developer y
+  Google Play (mejor de empresa, con D-U-N-S; una cuenta personal de Google
+  pide 14 días de prueba con 12 personas), Firebase con las dos apps, la .p8,
+  `LEARNHOUSE_FCM_CUENTA` en Railway. Para la revisión de Apple, una cuenta de
+  prueba con Panel → Ajustes → Auditoría.
+- Sin probar en un móvil de verdad: la barra de estado y los márgenes
+  (`contentInset`, SystemBars), cámara y micro de Daily dentro de la app, los
+  avisos de punta a punta y los enlaces universales.
+

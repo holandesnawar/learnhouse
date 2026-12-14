@@ -15,7 +15,9 @@ export type EstadoAvisos = {
   para?: 'admins' | 'todos'
   clave: string
   apagado: boolean
-  moviles: { id: number; dispositivo: string; endpoint: string; ultimo_ok: string }[]
+  /** La escuela tiene la clave de Firebase (sin ella, la app no recibe avisos). */
+  firebase?: boolean
+  moviles: { id: number; dispositivo: string; endpoint: string; ultimo_ok: string; app?: boolean }[]
   tipos?: TipoAviso[]
   apagados?: string[]
 }
@@ -41,6 +43,9 @@ async function pedir<T>(ruta: string, metodo: string, cuerpo: unknown, t: string
 export const estadoAvisos = (org: number, t: string) => pedir<EstadoAvisos>(`avisos-movil/org/${org}`, 'GET', null, t)
 export const guardarSuscripcion = (org: number, s: { endpoint: string; p256dh: string; auth: string; dispositivo: string }, t: string) =>
   pedir<{ ok: boolean }>(`avisos-movil/org/${org}/suscribir`, 'POST', s, t)
+/** La app de la escuela (14/12/2026): su token de Firebase. */
+export const guardarSuscripcionApp = (org: number, s: { token: string; plataforma: string; dispositivo?: string }, t: string) =>
+  pedir<{ ok: boolean; endpoint: string; firebase: boolean }>(`avisos-movil/org/${org}/suscribir-app`, 'POST', s, t)
 export const quitarSuscripcion = (org: number, endpoint: string, t: string) => pedir<{ quitados: number }>(`avisos-movil/org/${org}/quitar`, 'POST', { endpoint }, t)
 export const avisoDePrueba = (org: number, endpoint: string, t: string, tipo = '') =>
   pedir<{ enviados: number; fallidos: number; motivos: string[] }>(
@@ -62,6 +67,8 @@ export function claveComoBytes(b64: string): Uint8Array {
 /** Por qué este navegador no puede recibir avisos, o '' si puede. */
 export function motivoSinAvisos(): string {
   if (typeof window === 'undefined') return 'cargando'
+  // Dentro de la app de la escuela, siempre se puede (avisos por Firebase).
+  if ((window as any).Capacitor?.isNativePlatform?.()) return ''
   const ua = navigator.userAgent || ''
   const iphone = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   const instalada = window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone === true
