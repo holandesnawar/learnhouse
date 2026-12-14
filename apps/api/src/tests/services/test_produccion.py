@@ -317,7 +317,8 @@ async def test_tareas_en_la_sala(db):
     await T.mover_tarea(1, x["id"], "por_hacer", Persona(2, "Luna", "Zegers"), db)
     assert (await T.tareas_de(1, 2, False, db))["tareas"][0]["estado"] == "por_hacer"
     # El aviso de la campana: Rida se la asignó a Luna.
-    assert len(await T.avisos(2, [1], db)) == 1 and await T.avisos(1, [1], db) == []
+    # Desde el 14/12/2026 asignar una tarjeta no avisa: solo las menciones.
+    assert await T.avisos(2, [1], db) == [] and await T.avisos(1, [1], db) == []
 
 
 # ── compartir un tablero y las @menciones (11/12/2026) ─────────────────────
@@ -383,7 +384,7 @@ async def test_compartir_y_mencionar(db, monkeypatch):
     # Solo para unas personas: Tom (alumno) puede verlo, Luna (profe) no.
     r = await CO.compartir(1, tb["id"], "personas", [{"id": 7, "editar": False}, {"id": 404}], Persona(), db)
     assert [p["id"] for p in r["personas"]] == [7] and r["visible"] == "personas"
-    assert avisados and avisados[0][0] == 7
+    assert avisados == []  # desde el 14/12/2026 compartir no avisa
     assert await CO.tableros_visibles(1, 7, False, False, db) == {tb["id"]}
     assert await CO.tableros_visibles(1, 2, True, False, db) == set()
     assert await CO.tableros_visibles(1, 1, True, True, db) is None
@@ -406,4 +407,5 @@ async def test_compartir_y_mencionar(db, monkeypatch):
 
     tableros = {t.id: t}
     av = await CO.avisos(1, 7, tableros, db, _d.today())
-    assert {a["kind"] for a in av} == {"tablero-mencion", "tablero-compartido"}
+    # Desde el 14/12/2026 compartir no avisa: solo las menciones.
+    assert {a["kind"] for a in av} == {"tablero-mencion"}

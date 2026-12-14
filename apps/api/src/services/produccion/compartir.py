@@ -17,8 +17,11 @@ campanita, así los profes saben cuando les escribo».
   (`visible` = "", como eran todos hasta ahora). Con `visible` = "personas",
   solo los administradores y quienes estén en la lista.
 
-Compartir lo hace un administrador (`compartir`). A quien se le comparte le
-sale en la campana «Te han compartido el tablero X» y un aviso en el móvil.
+Compartir lo hace un administrador (`compartir`). ⚠️ Desde el 14/12/2026 NO
+se avisa a quien se le comparte (ni campana ni móvil): el usuario quiere
+tocar sin llenar de avisos al equipo. Solo avisan las menciones. Se vuelve a
+encender con `AVISAR_ASIGNACIONES = True` (también las tarjetas asignadas,
+en tableros.py).
 
 **Menciones**: la caja de comentarios propone, al escribir @, a las personas
 que ven el tablero (`personas_del_tablero`), y manda sus ids con el
@@ -39,6 +42,7 @@ import json
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Iterable, Optional
 
+
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -48,6 +52,9 @@ from src.db.users import User
 from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS, STAFF_ROLE_IDS
 
 DIAS_AVISO = 14
+# 14/12/2026: compartir un tablero o asignar una tarjeta ya no avisa a nadie
+# (ni campana ni móvil, tampoco lo de antes). Solo avisan las @menciones.
+AVISAR_ASIGNACIONES = False
 
 
 def _lista(texto: Any) -> list:
@@ -289,7 +296,7 @@ async def compartir(org_id: int, tablero_id: int, visible: Optional[str], person
     t.updated_at = _ahora()
     db.add(t)
     await db.commit()
-    for c in nuevos:
+    for c in nuevos if AVISAR_ASIGNACIONES else []:
         _avisar_movil(
             c["id"],
             f"Te han compartido el tablero «{t.titulo}»",
@@ -363,5 +370,5 @@ async def avisos(org_id: int, user_id: int, tableros: dict[int, ProdTablero], db
                 "user_id": c.user_id, "texto": c.texto, "menciones": _lista(c.menciones), "created_at": c.created_at,
             }
         )
-    comp = {tid: (t.titulo, compartidos(t)) for tid, t in tableros.items() if compartidos(t)}
+    comp = {tid: (t.titulo, compartidos(t)) for tid, t in tableros.items() if compartidos(t)} if AVISAR_ASIGNACIONES else {}
     return avisos_de(lista, comp, user_id, hoy)
