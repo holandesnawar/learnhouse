@@ -15,6 +15,7 @@ import { resendVerificationEmail } from '@services/auth/auth'
 import { getOrgLogoMediaDirectory } from '@services/media/media'
 import AuthShell from '@components/Auth/AuthShell'
 import InstallAppPrompt from '@components/PWA/InstallAppPrompt'
+import { useEsApp } from '@/lib/nawar/app'
 import { rutaParaVolver } from '@/lib/auth/volver'
 
 /** El puente de después de entrar, con la ruta a la que volver si la hay. */
@@ -34,6 +35,7 @@ const LoginClient = (props: LoginClientProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [ssoEnabled, setSsoEnabled] = useState(false)
   const [ssoLoading, setSsoLoading] = useState(false)
+  const enApp = useEsApp()
   const router = useRouter();
   const session = useLHSession() as any;
 
@@ -443,12 +445,15 @@ const LoginClient = (props: LoginClientProps) => {
           </FormLayout>
           </div>
 
-          <a
-            href="https://www.holandesnawar.com"
-            className="text-[13px] text-white/55 hover:text-white/90 transition-colors"
-          >
-            ← Volver al inicio
-          </a>
+          {/* Dentro de la app no se lleva a la web (allí se vende la formación). */}
+          {!enApp ? (
+            <a
+              href="https://www.holandesnawar.com"
+              className="text-[13px] text-white/55 hover:text-white/90 transition-colors"
+            >
+              ← Volver al inicio
+            </a>
+          ) : null}
         </div>
     </AuthShell>
   )

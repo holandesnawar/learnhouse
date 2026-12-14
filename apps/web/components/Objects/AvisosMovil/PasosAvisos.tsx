@@ -20,7 +20,12 @@ type Avisos = ReturnType<typeof useAvisosMovil>
 
 export function estaInstalada(): boolean {
   if (typeof window === 'undefined') return false
+  if ((window as any).Capacitor?.isNativePlatform?.()) return true
   return !!(window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone === true)
+}
+
+function enLaApp(): boolean {
+  return typeof window !== 'undefined' && !!(window as any).Capacitor?.isNativePlatform?.()
 }
 
 export function esIphone(): boolean {
@@ -67,7 +72,7 @@ export default function PasosAvisos({ a }: { a: Avisos }) {
   return (
     <>
       <ol className="divide-y divide-[#EEF1F7]">
-        <Paso n={1} hecho={instalada} titulo={instalada ? 'Ya la tienes en tu pantalla de inicio' : 'Pon la escuela en tu pantalla de inicio'}>
+        <Paso n={1} hecho={instalada} titulo={instalada ? (enLaApp() ? 'Ya tienes la app de la escuela' : 'Ya la tienes en tu pantalla de inicio') : 'Pon la escuela en tu pantalla de inicio'}>
           {instalada ? (
             'Así se abre como una app, sin buscarla en el navegador.'
           ) : (

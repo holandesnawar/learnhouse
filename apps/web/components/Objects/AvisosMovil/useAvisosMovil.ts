@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
+import { esApp } from '@/lib/nawar/app'
+import { activarEnApp, estadoEnApp, quitarEnApp } from './avisosApp'
 import {
   avisoDePrueba,
   claveComoBytes,
@@ -37,6 +39,7 @@ export function useAvisosMovil() {
   const [permisoBloqueado, setPermisoBloqueado] = useState(false)
   const [ocupado, setOcupado] = useState(false)
   const [aviso, setAviso] = useState('')
+  const [firebase, setFirebase] = useState(true)
 
   const leer = useCallback(async () => {
     const m = motivoSinAvisos()
@@ -53,6 +56,15 @@ export function useAvisosMovil() {
     setApagados(r.datos.apagados || [])
     setMotivo(m)
     if (m) return
+    if (esApp()) {
+      const e = await estadoEnApp()
+      setPermisoBloqueado(e.bloqueado)
+      const ep = e.endpoint
+      setMiEndpoint(ep)
+      setActivo(!!ep && r.datos.moviles.some((x) => x.endpoint === ep))
+      setFirebase(r.datos.firebase !== false)
+      return
+    }
     try {
       setPermisoBloqueado(typeof Notification !== 'undefined' && Notification.permission === 'denied')
       const reg = await navigator.serviceWorker.getRegistration('/')
@@ -74,6 +86,27 @@ export function useAvisosMovil() {
     if (!org?.id || !token || !clave) return false
     setAviso('')
     setOcupado(true)
+    if (esApp()) {
+      try {
+        const r = await activarEnApp(org.id, token)
+        if (!r.ok) {
+          setPermisoBloqueado(!!r.bloqueado)
+          setAviso(r.error || 'No se ha podido activar')
+          return false
+        }
+        setMiEndpoint(r.endpoint)
+        setActivo(true)
+        if (!r.firebase) {
+          setAviso('Activado. La escuela está terminando de conectar los avisos de la app: te llegarán en cuanto esté.')
+          return true
+        }
+        const p = await avisoDePrueba(org.id, r.endpoint, token)
+        setAviso(p.ok && p.datos?.enviados ? 'Listo. Te acabamos de mandar un aviso de prueba.' : 'Activado, pero el aviso de prueba no ha salido: ' + (p.error || p.datos?.motivos?.join(', ') || ''))
+        return true
+      } finally {
+        setOcupado(false)
+      }
+    }
     try {
       const permiso = await Notification.requestPermission()
       if (permiso !== 'granted') {
@@ -126,6 +159,17 @@ export function useAvisosMovil() {
   const desactivar = useCallback(async () => {
     if (!org?.id || !token) return
     setOcupado(true)
+    if (esApp()) {
+      try {
+        await quitarEnApp(org.id, token, miEndpoint)
+        setActivo(false)
+        setMiEndpoint('')
+        setAviso('Avisos quitados de este móvil.')
+      } finally {
+        setOcupado(false)
+      }
+      return
+    }
     try {
       const reg = await navigator.serviceWorker.getRegistration('/')
       const sub = await reg?.pushManager.getSubscription()
@@ -140,7 +184,7 @@ export function useAvisosMovil() {
     } finally {
       setOcupado(false)
     }
-  }, [org?.id, token])
+  }, [org?.id, token, miEndpoint])
 
   /** Enciende o apaga un tipo de aviso (se guarda al momento). */
   const cambiarTipo = useCallback(
@@ -155,5 +199,5 @@ export function useAvisosMovil() {
     [org?.id, token, apagados]
   )
 
-  return { motivo, admin, alumno, activo, ocupado, aviso, tipos, apagados, permisoBloqueado, activar, probar, desactivar, cambiarTipo }
+  return { motivo, admin, alumno, activo, ocupado, aviso, tipos, apagados, permisoBloqueado, firebase, activar, probar, desactivar, cambiarTipo }
 }

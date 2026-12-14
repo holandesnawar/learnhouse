@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
 import Providers from '@components/Providers'
 import CajasQueCrecen from '@components/Objects/CajasQueCrecen/CajasQueCrecen'
+import PuenteApp from '@components/Objects/App/PuenteApp'
 import { Wix_Madefor_Text, Poppins, Inter, Noto_Color_Emoji } from 'next/font/google'
 
 const isDevEnv = getLEARNHOUSE_TOP_DOMAIN_VAL() === 'localhost'
@@ -125,6 +126,7 @@ export default function RootLayout({
         }
         <Providers>
           <CajasQueCrecen />
+          <PuenteApp />
           <main className="animate-fade-in">
             {children}
           </main>

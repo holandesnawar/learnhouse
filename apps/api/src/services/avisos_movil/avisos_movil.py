@@ -217,6 +217,32 @@ async def suscribir(user_id: int, endpoint: str, p256dh: str, auth: str, disposi
     return fila
 
 
+async def suscribir_app(user_id: int, token: str, plataforma: str, dispositivo: str, db_session: AsyncSession) -> AvisoMovil:
+    """Un móvil con la APP de la escuela (14/12/2026, `fcm.py`): su token de
+    Firebase. Si ese token ya era de otra persona (otra cuenta en el mismo
+    móvil), pasa a la de ahora: un móvil, una persona."""
+    from src.services.avisos_movil import fcm
+
+    token = (token or "").strip()
+    if not fcm.token_valido(token):
+        raise ValueError("El móvil no ha dado un token de avisos válido")
+    endpoint = fcm.endpoint_de(token)
+    fila = (await db_session.execute(select(AvisoMovil).where(AvisoMovil.endpoint == endpoint))).scalars().first()
+    if fila is None:
+        fila = AvisoMovil(endpoint=endpoint, created_at=_ahora())
+    plat = (plataforma or "").strip().lower()
+    nombre = {"ios": "App · iPhone", "android": "App · Android"}.get(plat, "App")
+    fila.user_id = user_id
+    fila.p256dh = ""
+    fila.auth = ""
+    fila.dispositivo = (nombre + (" · " + dispositivo.strip() if (dispositivo or "").strip() else ""))[:160]
+    fila.fallos = 0
+    db_session.add(fila)
+    await db_session.commit()
+    await db_session.refresh(fila)
+    return fila
+
+
 async def quitar(user_id: int, endpoint: str, db_session: AsyncSession) -> int:
     filas = (
         await db_session.execute(
@@ -232,7 +258,10 @@ async def quitar(user_id: int, endpoint: str, db_session: AsyncSession) -> int:
 async def mios(user_id: int, db_session: AsyncSession) -> list[dict]:
     filas = (await db_session.execute(select(AvisoMovil).where(AvisoMovil.user_id == user_id))).scalars().all()
     return [
-        {"id": f.id, "dispositivo": f.dispositivo, "desde": f.created_at, "ultimo_ok": f.ultimo_ok, "fallos": f.fallos, "endpoint": f.endpoint}
+        {
+            "id": f.id, "dispositivo": f.dispositivo, "desde": f.created_at, "ultimo_ok": f.ultimo_ok, "fallos": f.fallos, "endpoint": f.endpoint,
+            "app": f.endpoint.startswith("fcm:"),
+        }
         for f in filas
     ]
 
@@ -267,10 +296,18 @@ async def mandar(filas: list[AvisoMovil], aviso: dict, db_session: AsyncSession)
         ensure_ascii=False,
     ).encode("utf-8")
     salida = {"enviados": 0, "borrados": 0, "fallidos": 0, "motivos": []}
+    from src.services.avisos_movil import fcm
+
     async with httpx.AsyncClient(timeout=10) as cliente:
         for fila in filas:
             try:
-                estado = await _mandar_uno(cliente, fila, mensaje)
+                if fcm.es_de_app(fila.endpoint):
+                    # La app (iPhone y Android): por Firebase (`fcm.py`).
+                    estado, motivo = await fcm.mandar_uno(cliente, fila.endpoint, aviso)
+                    if motivo and estado not in (410,):
+                        salida["motivos"].append(motivo)
+                else:
+                    estado = await _mandar_uno(cliente, fila, mensaje)
             except Exception as e:  # noqa: BLE001
                 estado = 0
                 salida["motivos"].append(type(e).__name__)

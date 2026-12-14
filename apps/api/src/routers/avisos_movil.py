@@ -21,6 +21,12 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 
+def _firebase() -> bool:
+    from src.services.avisos_movil import fcm
+
+    return fcm.configurado()
+
+
 def _con_sesion(user) -> None:
     if isinstance(user, AnonymousUser) or not getattr(user, "id", None):
         raise HTTPException(status_code=401, detail="Tienes que entrar en la escuela")
@@ -38,6 +44,12 @@ class Suscripcion(BaseModel):
     endpoint: str
     p256dh: str
     auth: str
+    dispositivo: str = ""
+
+
+class SuscripcionApp(BaseModel):
+    token: str
+    plataforma: str = ""
     dispositivo: str = ""
 
 
@@ -73,6 +85,9 @@ async def api_estado(
         "para": await AM.para_quien(org_id, db_session),
         "clave": AM.clave_publica(),
         "apagado": AM.apagado(),
+        # La app de la escuela manda por Firebase: sin su clave en Railway, no
+        # le llega nada (la pantalla lo dice).
+        "firebase": _firebase(),
         "moviles": await AM.mios(current_user.id, db_session),
         "tipos": AM.tipos_para(admin, await AM.encendidos(org_id, db_session), equipo=await _es_equipo(current_user.id, org_id, db_session)),
         "apagados": sorted(await AM.apagados_de(current_user.id, db_session)),
@@ -105,6 +120,24 @@ async def api_suscribir(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return {"ok": True, "id": fila.id}
+
+
+@router.post("/org/{org_id}/suscribir-app", summary="Este móvil, con la app de la escuela, quiere recibir avisos (Firebase).")
+async def api_suscribir_app(
+    request: Request,
+    org_id: int,
+    datos: SuscripcionApp,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _solo_admin(current_user, org_id, db_session)
+    from src.services.avisos_movil import fcm
+
+    try:
+        fila = await AM.suscribir_app(current_user.id, datos.token, datos.plataforma, datos.dispositivo, db_session)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return {"ok": True, "id": fila.id, "endpoint": fila.endpoint, "firebase": fcm.configurado()}
 
 
 @router.post("/org/{org_id}/quitar", summary="Este móvil ya no quiere avisos.")

@@ -7,7 +7,7 @@ from src.routers import health
 from src.routers import instance
 from src.routers import plans
 from src.routers import usergroups
-from src.routers import dev, trail, users, auth, orgs, roles, search, superadmin, exercise_attempts, student_progress, payments, notifications, community_engagement, messages, stats, consultas, automations, backup, contactos, recursos, webs, panel, vision, salas, tareas, ebook, correos, equipo, estudio, reto, pizarra, resenas, grabaciones, estado, lecturas, produccion, fallos, asistente_ventas, avisos_movil, puntos, novedades, soporte
+from src.routers import dev, trail, users, auth, orgs, roles, search, superadmin, exercise_attempts, student_progress, payments, notifications, community_engagement, messages, stats, consultas, automations, backup, contactos, recursos, webs, panel, vision, salas, tareas, ebook, correos, equipo, estudio, reto, pizarra, resenas, grabaciones, estado, lecturas, produccion, fallos, asistente_ventas, avisos_movil, puntos, novedades, soporte, app_movil
 from src.routers import notifications as notifications_router_module
 from src.routers import stream
 from src.routers import api_tokens
@@ -513,6 +513,14 @@ v1_router.include_router(
 
 # Ayuda y soporte (14/12/2026): las solicitudes de ayuda de los alumnos, con
 # estado y tiempos de respuesta. Cada ruta comprueba quién llama.
+# La app de la escuela (14/12/2026): borrar la cuenta desde dentro y los
+# archivos de los enlaces que abren la app. `services/app_movil/app_movil.py`.
+v1_router.include_router(
+    app_movil.router,
+    prefix="/app",
+    tags=["app"],
+)
+
 v1_router.include_router(
     soporte.router,
     prefix="/soporte",
