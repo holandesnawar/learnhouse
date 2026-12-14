@@ -10338,3 +10338,53 @@ la enseña a un administrador o a ella misma), en el color del título ni en
 «Compartidos con» (`_con_quien`), ni en la cuenta del botón Compartir
 (`n_compartido`). Si comenta o se le asigna una tarjeta, eso sí se ve. Test
 `test_persona_oculta_en_un_tablero`.
+
+## La cuenta de auditoría (ARP) y Ayuda y soporte (14/12/2026)
+Para la certificación de calidad de ARP (formulario: acceso del auditor,
+canales de comunicación, tiempos de respuesta, seguimiento del soporte).
+Usuario: «ellos quieren ver más el ambiente… la cuenta de auditoría y el tema
+del canal de soporte dentro de la escuela».
+
+### La cuenta de auditoría
+- **Panel → Ajustes → Auditoría** (`?tab=auditoria`, `Panel/AuditoriaPanel.tsx`,
+  solo administradores). Correo (de serie `certificaciones@arpcertificate.com`)
+  y nombre → «Crear la cuenta y darme la contraseña»: la contraseña sale UNA vez
+  (con «Copiar las tres líneas para el formulario de ARP»). «Otra contraseña»,
+  «Quitar el acceso» y «Ver como» en cada cuenta.
+- Es una cuenta con **rol de alumno + grupo «Auditores»** (se crea solo; vale
+  «Auditor», «Auditoría»…). `services/equipo/auditores.py` (cabecera: leerla),
+  rutas `/panel/org/{id}/auditoria` (GET/POST), `…/{user}/contrasena` (POST) y
+  `…/{user}` (DELETE). Test `test_auditores.py`.
+- **Ve**: la formación entera sin candados (`locks.py`), todas las clases en
+  directo PUBLICADAS (`courses.py`, `_equipo_en_curso` solo para leer) y todos
+  los canales de la comunidad **solo para leer** (`communities.py`,
+  `engagement.py`, `_check_usergroup_membership`, `closer_solo_mira`).
+- **No**: panel, Progreso, números (`metric_exclusion` motivo `auditor`),
+  correos de alumnos (cuenta como Tester: `testers.ids_testers` incluye a los
+  auditores), entregar tareas (403 en `/tareas/tarea/{id}/entrega`).
+- En la barra, dos clases con el mismo nombre (rood/blauw) llevan su grupo
+  (`nombresRepetidos` en `OrgSidebar.tsx`): un alumno nunca las ve a la vez.
+
+### Ayuda y soporte
+- **`/soporte`** (alumno; «Ayuda y soporte» en Mi espacio / Ayuda de la barra):
+  los canales (Consultas, Mensajes, «Avísanos» de cada ejercicio, info@) y
+  **«Abrir una solicitud»** (tipo, asunto, qué pasa; se apunta la página de la
+  que venía y el navegador). «Tus solicitudes» con la conversación, contestar,
+  «Ya está resuelto» y «¿Te ha servido?» 👍/👎.
+- **Panel → Comunicación → Soporte** (`?tab=soporte`, administradores): tira
+  de cifras de 90 días (sin responder y fuera de plazo, mediana de la primera
+  respuesta, % dentro del plazo, mediana hasta resolverse, % les sirvió), la
+  lista (lo que espera al equipo primero, «vence en…») con «Responder» y
+  «Responder y dar por resuelta», y el compromiso plegado abajo.
+- Estados: `abierta` (le toca al equipo) · `respondida` · `resuelta`; si el
+  alumno contesta, vuelve a `abierta`.
+- **El compromiso es en horas LABORABLES** (de serie 8 h, L-V 9:00-18:00 hora
+  NL; org_config `soporte` = {horas, desde, hasta}). Cuentas puras con test:
+  `horas_habiles`, `vence`, `metricas`.
+- Avisos: solicitud nueva o respuesta del alumno → correo y móvil a los
+  administradores (tipo `soporte`); respuesta del equipo → correo, móvil (tipo
+  `ayuda`) y campana al alumno (kind `soporte`; a los administradores, «N
+  solicitudes de ayuda sin responder»).
+- Tabla nueva `soporte_solicitud` (`src/db/soporte.py`),
+  `services/soporte/soporte.py` (cabecera: leerla), `routers/soporte.py`
+  (`/api/v1/soporte/…`). Test `test_soporte.py`.

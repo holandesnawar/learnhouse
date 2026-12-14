@@ -75,6 +75,8 @@ import {
   Lightbulb,
   BookOpenText,
   Pulse,
+  ShieldCheck,
+  Lifebuoy,
 } from '@phosphor-icons/react'
 
 export type Item = {
@@ -178,6 +180,7 @@ export const GRUPOS_DEL_PANEL: Grupo[] = [
     items: [
       { href: '/dash/communities', label: 'Comunidad', icon: I(ChatsCircle), claves: 'canales chat' },
       { href: '/dash/consultas', label: 'Consultas', icon: I(Question), claves: 'dudas responder' },
+      { href: '/dash/estadisticas?tab=soporte', label: 'Soporte', icon: I(Lifebuoy), claves: 'ayuda solicitudes tecnico problema acceso tiempos de respuesta' },
       {
         href: '/dash/avisos',
         label: 'Correos y avisos',
@@ -203,6 +206,7 @@ export const GRUPOS_DEL_PANEL: Grupo[] = [
       { href: '/dash/users/settings/usergroups', label: 'Equipo y grupos', icon: I(UsersThree), es: (p) => p.includes('/usergroups'), claves: 'profes closers testers' },
       { href: '/dash/workflows', label: 'Automatizaciones', icon: I(Lightning), claves: 'workflows' },
       { href: '/dash/estadisticas?tab=estado', label: 'Estado de la escuela', icon: I(Pulse), claves: 'errores fallos lento caida algo salio mal velocidad' },
+      { href: '/dash/estadisticas?tab=auditoria', label: 'Auditoría', icon: I(ShieldCheck), claves: 'auditor arp certificacion calidad acceso' },
       { href: '/dash/org/settings/general', label: 'Ajustes', icon: I(GearSix), es: (p) => p.includes('/dash/org'), claves: 'logo favicon organizacion' },
     ],
   },

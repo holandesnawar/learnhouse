@@ -139,10 +139,10 @@ def test_el_aviso_de_clase_sale_entre_1_hora_y_10_minutos_antes():
 def test_el_alumno_no_ve_los_tipos_de_ventas():
     alumno = {t["id"] for t in AM.tipos_para(False)}
     admin = {t["id"] for t in AM.tipos_para(True)}
-    assert alumno == {"correccion", "consulta", "mensaje", "plan", "clase", "grabacion", "modulo", "papeleta"}
+    assert alumno == {"correccion", "consulta", "mensaje", "plan", "clase", "grabacion", "modulo", "papeleta", "ayuda"}
     # En la ventana y en Mi cuenta, lo que más importa primero.
     assert [t["id"] for t in AM.tipos_para(False)][:3] == ["plan", "clase", "correccion"]
-    assert {"llamada", "matricula", "pago"} <= admin
+    assert {"llamada", "matricula", "pago", "soporte"} <= admin
     assert AM.leer_apagados('["clase","inventado"]') == {"clase"}
 
 

@@ -63,6 +63,7 @@ import {
   PlayCircle,
   CalendarBlank,
   Question,
+  Lifebuoy,
   ChatCircleDots,
   FolderSimple,
   List,
@@ -274,10 +275,16 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     // «Clase semanal · rood»: entero no cabía en la barra.
     return et ? `${c.nombre} · ${et.replace(/^groep\s+/i, '')}` : c.nombre
   }
+  // Dos clases con el mismo nombre en la barra (las dos «Conversatieles» de
+  // Groep rood y blauw): un alumno nunca las ve a la vez, pero la cuenta de
+  // auditoría (14/12/2026) las ve todas. Entonces llevan su grupo.
+  const nombresRepetidos = new Set(
+    (enDirecto || []).map((c) => c.nombre).filter((n, i, todos) => todos.indexOf(n) !== i),
+  )
   const itemsClases: Item[] = (enDirecto || []).map((c) => ({
     key: `clase-${c.uuid}`,
     href: `/course/${String(c.uuid).replace(/^course_/, '')}`,
-    label: isStaff || isAdmin ? conEtiqueta(c) : c.nombre,
+    label: isStaff || isAdmin || nombresRepetidos.has(c.nombre) ? conEtiqueta(c) : c.nombre,
     // Un icono por tipo de clase (10/11/2026: la Masterclass no lleva el del Spreken Club).
     icon:
       tipoDeClase(c.nombre) === 'masterclass' ? (
@@ -345,6 +352,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         { key: 'notas', href: '/mis-notas', label: 'Mis notas', icon: <NotePencil size={20} weight="fill" /> },
         { key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> },
         { key: 'consultas', href: '/consultas', label: 'Consultas', icon: <Question size={20} weight="fill" /> },
+        { key: 'soporte', href: '/soporte', label: 'Ayuda y soporte', icon: <Lifebuoy size={20} weight="fill" /> },
       ],
     },
   ]
@@ -384,6 +392,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         items: [
           { key: 'consultas', href: '/consultas', label: 'Consultas', icon: <Question size={20} weight="fill" /> },
           { key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> },
+          { key: 'soporte', href: '/soporte', label: 'Ayuda y soporte', icon: <Lifebuoy size={20} weight="fill" /> },
         ],
       },
   ]

@@ -393,6 +393,11 @@ TIPOS: dict[str, dict] = {
         "descripcion": "Cuando alguien del equipo te escribe en Mensajes.",
         "ejemplo": ("Rida", "Hola Ana, ¿qué tal la semana? Te dejo…", "/mensajes"),
     },
+    "ayuda": {
+        "para": "alumno", "personal": True, "nombre": "Respuesta a tu solicitud de ayuda",
+        "descripcion": "Cuando el equipo contesta una solicitud tuya de Ayuda y soporte.",
+        "ejemplo": ("Te hemos respondido", "«No me carga el vídeo»: prueba a recargar la página…", "/soporte"),
+    },
     "grabacion": {
         "para": "alumno", "personal": False, "nombre": "La grabación, si no pudiste venir",
         "descripcion": "Cuando se sube la grabación de una clase a la que no fuiste.",
@@ -421,6 +426,11 @@ TIPOS: dict[str, dict] = {
         "para": "admin", "personal": True, "nombre": "Matrícula nueva",
         "descripcion": "Cada persona nueva que pide plaza.",
         "ejemplo": ("🆕 Matrícula nueva", "Ana López · proceso de admisión", "/dash/estadisticas?tab=matriculas"),
+    },
+    "soporte": {
+        "para": "admin", "personal": True, "nombre": "Solicitud de ayuda",
+        "descripcion": "Cada solicitud de ayuda nueva de un alumno (y cada vez que contesta).",
+        "ejemplo": ("🛟 Solicitud de ayuda: no puedo entrar", "Ana López · desde ayer no me deja entrar…", "/dash/estadisticas?tab=soporte"),
     },
     "pago": {
         "para": "admin", "personal": True, "nombre": "Pago recibido",
@@ -795,7 +805,7 @@ def _en_segundo_plano(corrutina) -> None:
 
 def _tipo_de_clave(clave: str) -> str:
     pref = (clave or "").split(":", 1)[0]
-    return pref if pref in ("llamada", "matricula", "pago") else ""
+    return pref if pref in ("llamada", "matricula", "pago", "soporte") else ""
 
 
 async def avisar_admins(aviso: dict, db_session: AsyncSession, clave: str = "") -> dict:
