@@ -1202,6 +1202,8 @@ async def avisos(user_id: int, org_ids: list[int], db: AsyncSession) -> list[dic
         tableros = {t.id: t for t in todos if not t.archivado and CO.acceso_de(t, user_id, equipo, admin)}
         # «Te han mencionado» y «Te han compartido un tablero» (11/12/2026).
         out.extend(await CO.avisos(org_id, user_id, tableros, db, hoy))
+        if not CO.AVISAR_ASIGNACIONES:  # 14/12/2026: solo las menciones
+            continue
         filas = await _todas(db, ProdTarjeta, ProdTarjeta.org_id == org_id, ProdTarjeta.archivada == False)  # noqa: E712
         lista = []
         for x in filas:

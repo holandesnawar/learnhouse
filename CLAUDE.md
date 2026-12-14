@@ -10317,3 +10317,12 @@ Arriba de la barra, «Compartidos con» con cada nombre en su color.
 - El color sale del orden de la persona en esa lista (`COLORES_COMPARTIDO` en
   `TablerosPage.tsx`: rojo, azul, verde, violeta…). Si se comparte con alguien
   de id más bajo, los colores se corren.
+
+### Tableros: ya no avisa compartir ni asignar, solo las @menciones (14/12/2026)
+Usuario: «quita las notificaciones de tablero cuando asigno a alguien, solo deja
+cuando les etiqueto… y las de hasta ahora». `AVISAR_ASIGNACIONES = False` en
+`services/produccion/compartir.py`: compartir un tablero y poner a alguien en
+una tarjeta ya no mandan nada (ni campana ni móvil), y como la campana se
+calcula, los avisos de antes («Te han compartido el tablero…», «Te han
+asignado una tarea») desaparecieron también. Las @menciones siguen igual.
+Para volver a encenderlo, ponerlo a `True` (vale para los dos).
