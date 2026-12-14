@@ -914,6 +914,10 @@ class ResourceAccessChecker:
                     from src.services.equipo.auditores import es_auditor
 
                     resultado = await es_auditor(user_id, curso.org_id, self.db_session)
+                    if resultado:
+                        from src.services.equipo.auditores import cursos_ocultos
+
+                        resultado = resource_uuid not in await cursos_ocultos(curso.org_id, self.db_session)
                 if resultado and escribir:
                     from src.services.salas.salas import es_clase_en_directo
 

@@ -18,6 +18,10 @@ import { avisarConsultaNueva } from '@services/consultas/aviso'
 import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import { confirmar } from '@lib/nawar/confirmar'
 import toast from 'react-hot-toast'
+import HiloConsulta from './HiloConsulta'
+import { UnaSolicitud } from '@components/Pages/Soporte/SoportePage'
+import { crearSolicitud, getMisSolicitudes, marcarVista, type Solicitud } from '@services/soporte/soporte'
+import { Lock } from 'lucide-react'
 
 function formatDate(iso: string): string {
   try {
@@ -41,10 +45,12 @@ interface FormState {
   content: string
   name: string
   email: string
+  /** «No quiero que mi duda se comparta» (14/12/2026): va como consulta privada. */
+  privada: boolean
 }
 
 const EMPTY_FORM: FormState = {
-  open: false, editingId: null, category: '', title: '', content: '', name: '', email: '',
+  open: false, editingId: null, category: '', title: '', content: '', name: '', email: '', privada: false,
 }
 
 interface ConsultasBoardProps {
@@ -121,6 +127,31 @@ export default function ConsultasBoard({
 
   useEffect(() => { loadFeed() }, [loadFeed])
 
+  // Las consultas privadas de quien mira (14/12/2026): solo las ve él y el
+  // equipo, como un ticket (services/soporte/soporte.py).
+  const [privadas, setPrivadas] = useState<Solicitud[]>([])
+  const [privadaAbierta, setPrivadaAbierta] = useState<number | null>(null)
+  const loadPrivadas = useCallback(async () => {
+    if (!org?.id || !accessToken) return
+    const r = await getMisSolicitudes(org.id, accessToken)
+    if (r.ok && r.datos) setPrivadas(r.datos.solicitudes)
+  }, [org?.id, accessToken])
+  useEffect(() => { loadPrivadas() }, [loadPrivadas])
+  useEffect(() => {
+    const p = Number(searchParams.get('privada') || 0)
+    if (p) setPrivadaAbierta(p)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  function abrirPrivada(id: number) {
+    const abrir = privadaAbierta !== id
+    setPrivadaAbierta(abrir ? id : null)
+    const s = privadas.find((x) => x.id === id)
+    if (abrir && s?.sin_ver && org?.id && accessToken) {
+      marcarVista(org.id, id, accessToken)
+      setPrivadas((l) => l.map((x) => (x.id === id ? { ...x, sin_ver: false } : x)))
+    }
+  }
+
   // Open the "Nueva consulta" modal automatically when arriving via ?new=1.
   // We do this once on mount; subsequent state changes don't trigger it.
   useEffect(() => {
@@ -182,7 +213,7 @@ export default function ConsultasBoard({
     setForm({
       open: true, editingId: c.id, category: c.category,
       title: c.title, content: htmlToText(c.content),
-      name: sessionName, email: sessionEmail,
+      name: sessionName, email: sessionEmail, privada: false,
     })
     setSelected(null)
   }
@@ -203,6 +234,19 @@ export default function ConsultasBoard({
     try {
       if (form.editingId) {
         await updateMyConsulta(form.editingId, { title, content, category: form.category })
+      } else if (form.privada) {
+        // Privada: no va al tablón; la ve solo el equipo.
+        const r = await crearSolicitud(
+          org?.id,
+          { tipo: form.category, asunto: title, texto: content, pagina: typeof window !== 'undefined' ? window.location.pathname : '', navegador: typeof navigator !== 'undefined' ? navigator.userAgent : '' },
+          accessToken
+        )
+        if (!r.ok || !r.datos) throw new Error(r.error || 'No se pudo enviar')
+        toast.success('Enviada. Solo la ve el equipo: te avisamos cuando te respondamos.')
+        setForm(EMPTY_FORM)
+        await loadPrivadas()
+        setPrivadaAbierta(r.datos.id)
+        return
       } else {
         const nuevaId = await createConsulta({
           title, content, category: form.category,
@@ -303,6 +347,25 @@ export default function ConsultasBoard({
           </button>
         ))}
       </div>
+
+      {privadas.length ? (
+        <div className="mb-6 rounded-2xl bg-white nice-shadow px-4 sm:px-5">
+          <p className="flex items-center gap-1.5 pt-4 text-[13px] font-semibold text-[#5A6480]">
+            <Lock size={14} /> Tus consultas privadas · solo las ve el equipo
+          </p>
+          {privadas.map((s) => (
+            <UnaSolicitud
+              key={s.id}
+              s={s}
+              abierta={privadaAbierta === s.id}
+              alAbrir={() => abrirPrivada(s.id)}
+              alCambiar={(n) => setPrivadas((l) => l.map((x) => (x.id === n.id ? n : x)))}
+              orgId={org?.id}
+              token={accessToken}
+            />
+          ))}
+        </div>
+      ) : null}
 
       {/* Feed */}
       {loading ? (
@@ -476,6 +539,23 @@ export default function ConsultasBoard({
                 </div>
               )}
 
+              {!form.editingId && (
+                <label className="flex items-start gap-2.5 rounded-xl bg-[#F7F8FB] px-3.5 py-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.privada}
+                    onChange={(e) => setForm((f) => ({ ...f, privada: e.target.checked }))}
+                    className="mt-0.5 h-4 w-4 accent-[#0b2da0]"
+                  />
+                  <span>
+                    <span className="block text-sm font-semibold text-gray-900">No quiero que mi duda se comparta</span>
+                    <span className="block text-[12.5px] text-[#5A6480] leading-snug">
+                      Solo la verá el equipo, no sale en el tablón. Podréis seguir escribiéndoos hasta que quede resuelta.
+                    </span>
+                  </span>
+                </label>
+              )}
+
               {formError && <p className="text-sm text-red-600">{formError}</p>}
             </div>
             <div className="px-5 py-4 border-t border-[#DDE6F5] flex justify-end gap-2 sticky bottom-0 bg-white rounded-b-2xl">
@@ -491,7 +571,7 @@ export default function ConsultasBoard({
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0b2da0] hover:bg-[#0a2690] text-white text-sm font-bold disabled:opacity-60"
               >
                 {submitting && <Loader2 size={15} className="animate-spin" />}
-                {form.editingId ? 'Guardar cambios' : 'Publicar consulta'}
+                {form.editingId ? 'Guardar cambios' : form.privada ? 'Enviar al equipo' : 'Publicar consulta'}
               </button>
             </div>
           </div>
@@ -599,6 +679,10 @@ function DetailView({
             </div>
           </div>
         )}
+
+        <div className="mt-6">
+          <HiloConsulta consultaId={String(consulta.id)} respondida={!!answer} />
+        </div>
 
         {(own || canModerate) && (
           <div className="flex gap-2 mt-6">

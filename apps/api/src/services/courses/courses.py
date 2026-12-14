@@ -388,6 +388,13 @@ async def get_courses_orgslug(
             )
             if solo_monitor is not None:
                 query = query.where(Course.course_uuid.in_(sorted(solo_monitor) or [""]))
+            if auditor:
+                # Sin las Conversatieles de la primera convocatoria (14/12/2026).
+                from src.services.equipo.auditores import cursos_ocultos
+
+                ocultos = await cursos_ocultos(org.id, db_session)
+                if ocultos:
+                    query = query.where(Course.course_uuid.notin_(sorted(ocultos)))
 
     # Apply ordering and pagination — only use DISTINCT when outerjoins may produce duplicates
     query = query.order_by(Course.creation_date.desc()).offset(offset).limit(limit)

@@ -48,6 +48,24 @@ async def _solo_admin(user, org_id: int, db_session: AsyncSession) -> None:
         raise HTTPException(status_code=403, detail="Solo administradores")
 
 
+async def _del_equipo(user, org_id: int, db_session: AsyncSession) -> None:
+    """El equipo de clases (STAFF_ROLE_IDS): las consultas privadas las
+    contesta quien contesta las consultas (14/12/2026)."""
+    await _de_la_escuela(user, org_id, db_session)
+    from src.security.rbac.constants import STAFF_ROLE_IDS
+    from src.security.superadmin import is_user_superadmin
+
+    if await is_user_superadmin(user.id, db_session):
+        return
+    m = (
+        await db_session.execute(
+            select(UserOrganization).where(UserOrganization.user_id == user.id, UserOrganization.org_id == org_id)
+        )
+    ).scalars().first()
+    if not m or m.role_id not in STAFF_ROLE_IDS:
+        raise HTTPException(status_code=403, detail="Solo el equipo")
+
+
 class Nueva(BaseModel):
     tipo: str = "otro"
     asunto: str = ""
@@ -120,19 +138,28 @@ async def api_visto(org_id: int, sid: int, current_user: PublicUser = Depends(ge
 
 @router.get("/org/{org_id}/equipo", summary="Todas las solicitudes y las cifras (administradores).")
 async def api_equipo(org_id: int, estado: str = "", current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
-    await _solo_admin(current_user, org_id, db_session)
-    return await S.para_el_equipo(org_id, db_session, estado)
+    await _del_equipo(current_user, org_id, db_session)
+    # Las del tablón, para contar los tiempos de todas juntas (en blando).
+    publicas = None
+    try:
+        from src.services.consultas.admin import list_consultas
+        from src.services.consultas.hilo import resumenes
+
+        publicas = S.planas_de_publicas(await list_consultas(None), await resumenes(org_id, db_session))
+    except Exception:  # noqa: BLE001
+        publicas = None
+    return await S.para_el_equipo(org_id, db_session, estado, publicas)
 
 
 @router.post("/org/{org_id}/{sid}/equipo/responder", summary="El equipo contesta (y, si quiere, la da por resuelta).")
 async def api_equipo_responder(org_id: int, sid: int, data: Texto, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
-    await _solo_admin(current_user, org_id, db_session)
+    await _del_equipo(current_user, org_id, db_session)
     return await S.responder_equipo(org_id, sid, current_user, data.texto, data.resolver, db_session)
 
 
 @router.put("/org/{org_id}/{sid}/estado", summary="Cambiar el estado de una solicitud (administradores).")
 async def api_estado(org_id: int, sid: int, data: EstadoIn, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
-    await _solo_admin(current_user, org_id, db_session)
+    await _del_equipo(current_user, org_id, db_session)
     return await S.cambiar_estado(org_id, sid, data.estado, db_session)
 
 

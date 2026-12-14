@@ -145,7 +145,8 @@ export default function SoportePanel() {
       </p>
     )
 
-  const m = datos.metricas
+  // Con las del tablón, las cifras son de todas las consultas (14/12/2026).
+  const m = datos.metricas_todas || datos.metricas
   const todas = datos.solicitudes
   const lista = todas.filter((s) => (ver === 'todas' ? true : ver === 'pendientes' ? s.estado === 'abierta' : s.estado === ver))
   const cuenta = (f: Filtro) => todas.filter((s) => (f === 'todas' ? true : f === 'pendientes' ? s.estado === 'abierta' : s.estado === f)).length
@@ -159,10 +160,13 @@ export default function SoportePanel() {
         <Cifra rotulo="Hasta resolverse" valor={horasEnTexto(m.resolucion_mediana_h)} nota={`mediana · ${m.resueltas} resueltas`} />
         <Cifra rotulo="Les sirvió" valor={m.pct_bien == null ? '—' : `${m.pct_bien} %`} nota={`${m.valoradas} valoraciones`} />
       </Tira>
-      <p className={META}>Cifras de los últimos {m.dias} días. Las horas cuentan solo {textoCompromiso(datos.horario)}.</p>
+      <p className={META}>
+        Cifras de los últimos {m.dias} días{datos.metricas_todas ? ', de todas las consultas (del tablón y privadas)' : ''}. Las horas cuentan solo{' '}
+        {textoCompromiso(datos.horario)}. «Les sirvió» sale de las privadas, que se pueden valorar.
+      </p>
 
       <Seccion
-        titulo="Solicitudes"
+        titulo="Consultas privadas"
         nota="Lo que espera al equipo va primero, lo más antiguo arriba."
         extra={
           <div className="flex flex-wrap gap-1.5">

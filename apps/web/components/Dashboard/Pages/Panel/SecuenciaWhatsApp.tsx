@@ -25,7 +25,8 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react'
-import { Check, Copy, Eye, FileText, Loader2, MessageCircle, Pencil, Upload, Video, X } from 'lucide-react'
+import { Check, ChevronDown, Copy, Eye, FileText, Loader2, MessageCircle, Pencil, Upload, Video, X } from 'lucide-react'
+import { GRUPOS_WHATSAPP, type PlantillaLlamada } from '@/lib/nawar/plantillasLlamada'
 import toast from 'react-hot-toast'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -431,6 +432,124 @@ export function SiguienteWhatsApp({ cita, onCambio }: { cita: CitaWhatsApp; onCa
           <PreguntaEnviado numero={siguiente.numero} si={() => apuntar(siguiente.id)} no={noEnviado} ocupado={ocupado === siguiente.id} />
         </div>
       ) : null}
+    </div>
+  )
+}
+
+/**
+ * «WhatsApp ⌄» (14/12/2026): el menú de la ventana de una llamada con los
+ * mensajes ya escritos, por momentos (`plantillasLlamada.ts`). Los tres de
+ * siempre se apuntan como enviados («¿Has enviado…?»); los demás solo abren
+ * WhatsApp con el texto.
+ */
+export function MenuWhatsApp({ cita, onCambio }: { cita: CitaWhatsApp; onCambio: (w: EnviadosWhatsApp) => void }) {
+  const { mensajes, texto, falta, apuntar, ocupado, numero, pendiente, abierto, noEnviado } = useMandar(cita, onCambio)
+  const { session } = useAcceso()
+  const yo = session?.data?.user?.first_name || ''
+  const [abiertoMenu, setAbiertoMenu] = useState(false)
+  const [editor, setEditor] = useState(false)
+  const caja = useRef<HTMLDivElement>(null)
+  const enviados: EnviadosWhatsApp = cita.whatsapp || {}
+
+  useEffect(() => {
+    if (!abiertoMenu) return
+    const fuera = (ev: MouseEvent) => {
+      if (caja.current && !caja.current.contains(ev.target as Node)) setAbiertoMenu(false)
+    }
+    const esc = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        ev.stopPropagation()
+        setAbiertoMenu(false)
+      }
+    }
+    document.addEventListener('mousedown', fuera)
+    window.addEventListener('keydown', esc, true)
+    return () => {
+      document.removeEventListener('mousedown', fuera)
+      window.removeEventListener('keydown', esc, true)
+    }
+  }, [abiertoMenu])
+
+  function textoDe(p: PlantillaLlamada) {
+    if (p.paso) return texto(p.paso)
+    return mensajeRecordatorio(p.texto || '', { nombre: cita.nombre, inicio: cita.inicio, enlace: cita.enlace, yo, pdf: mensajes?.pdf, plataforma: cita.plataforma })
+  }
+  function motivo(p: PlantillaLlamada) {
+    if (p.porConfigurar) return p.porConfigurar
+    if (p.paso) return falta(p.paso)
+    if ((p.texto || '').includes('{pdf}') && !mensajes?.pdf) return 'Falta el PDF del método: súbelo en «Mensajes».'
+    return ''
+  }
+  const pasoPendiente = PASOS_WHATSAPP.find((x) => x.id === pendiente)
+
+  return (
+    <div ref={caja} className="relative">
+      <button onClick={() => setAbiertoMenu((v) => !v)} className={BOTON} aria-expanded={abiertoMenu}>
+        <MessageCircle size={14} /> WhatsApp <ChevronDown size={13} className={abiertoMenu ? 'rotate-180' : ''} />
+      </button>
+      {abiertoMenu ? (
+        <div className="absolute left-0 top-full mt-1.5 z-20 w-[300px] max-h-[60vh] overflow-y-auto rounded-lg border border-[#E5E7EB] bg-white py-1.5 shadow-[0_8px_30px_rgba(16,24,40,0.12)]">
+          {GRUPOS_WHATSAPP.map((g) => (
+            <div key={g.id} className="py-1">
+              <p className="px-3 pt-1.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-gray-400">{g.titulo}</p>
+              {g.plantillas.map((p) => {
+                const no = motivo(p)
+                const hecho = p.paso ? enviados[p.paso] : undefined
+                if (no)
+                  return (
+                    <div key={p.id} className="px-3 py-1.5 flex items-center gap-2 text-[13.5px] text-gray-400 cursor-not-allowed" title={no}>
+                      <span className="flex-1 truncate">{p.nombre}</span>
+                      <span className="text-[11px]">{p.porConfigurar ? 'Por configurar' : 'No se puede'}</span>
+                    </div>
+                  )
+                return (
+                  <a
+                    key={p.id}
+                    href={enlaceWhatsApp(numero, textoDe(p))}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={textoDe(p)}
+                    onClick={() => {
+                      setAbiertoMenu(false)
+                      if (p.paso) abierto(p.paso)
+                    }}
+                    className="px-3 py-1.5 flex items-center gap-2 text-[13.5px] text-gray-800 hover:text-[#025dc7]"
+                  >
+                    <span className="flex-1 truncate">{p.nombre}</span>
+                    {hecho ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] text-[#15803D]">
+                        <Check size={11} strokeWidth={3} /> Enviado
+                      </span>
+                    ) : null}
+                  </a>
+                )
+              })}
+            </div>
+          ))}
+          <div className="border-t border-[#F3F4F6] mt-1 pt-1.5 px-3 pb-1">
+            <button
+              onClick={() => {
+                setAbiertoMenu(false)
+                setEditor(true)
+              }}
+              className={`${ENLACE} !text-[12.5px] inline-flex items-center gap-1`}
+            >
+              <Pencil size={12} /> Cambiar los mensajes de siempre
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {pasoPendiente ? (
+        <div className="absolute left-0 top-full mt-1.5 z-10 w-[320px]">
+          <PreguntaEnviado
+            numero={pasoPendiente.numero}
+            si={() => apuntar(pasoPendiente.id)}
+            no={noEnviado}
+            ocupado={ocupado === pasoPendiente.id}
+          />
+        </div>
+      ) : null}
+      {editor ? <EditorMensajes cerrar={() => setEditor(false)} /> : null}
     </div>
   )
 }
