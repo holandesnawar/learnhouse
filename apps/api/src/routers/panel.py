@@ -1596,3 +1596,83 @@ async def api_organizar_cambio(
         return await cambiar(org_id, data.semana_id, data.user_id, data.destino_id or None, _nombre(current_user), db_session)
     except CambioError as exc:
         raise HTTPException(status_code=exc.status, detail=exc.mensaje)
+
+
+# ── La cuenta de auditoría (14/12/2026, certificación ARP) ─────────────────
+# Ver services/equipo/auditores.py. Solo administradores.
+
+
+class CuentaAuditoria(BaseModel):
+    email: str = ""
+    nombre: str = ""
+
+
+async def _solo_admin_auditoria(request: Request, org_id: int, current_user, db_session: AsyncSession) -> None:
+    await exigir_acceso(request, org_id, current_user, "contactos", db_session)
+    if not await _es_admin(current_user, org_id, db_session):
+        raise HTTPException(status_code=403, detail="Solo administradores")
+
+
+@router.get("/org/{org_id}/auditoria", summary="Las cuentas de auditoría (administradores).")
+async def api_auditoria(
+    request: Request,
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.equipo import auditores
+
+    await _solo_admin_auditoria(request, org_id, current_user, db_session)
+    return await auditores.listar(org_id, db_session)
+
+
+@router.post("/org/{org_id}/auditoria", summary="Crea (o reaprovecha) la cuenta de auditoría y le da una contraseña nueva (administradores).")
+async def api_crear_auditoria(
+    request: Request,
+    org_id: int,
+    data: CuentaAuditoria,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.equipo import auditores
+
+    await _solo_admin_auditoria(request, org_id, current_user, db_session)
+    try:
+        return await auditores.crear_cuenta(org_id, data.email or auditores.EMAIL_ARP, data.nombre, db_session)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/org/{org_id}/auditoria/{user_id}/contrasena", summary="Otra contraseña para la cuenta de auditoría (administradores).")
+async def api_clave_auditoria(
+    request: Request,
+    org_id: int,
+    user_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.equipo import auditores
+
+    await _solo_admin_auditoria(request, org_id, current_user, db_session)
+    try:
+        return await auditores.nueva_contrasena(org_id, user_id, db_session)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.delete("/org/{org_id}/auditoria/{user_id}", summary="Quita el acceso a la cuenta de auditoría (administradores).")
+async def api_quitar_auditoria(
+    request: Request,
+    org_id: int,
+    user_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.equipo import auditores
+
+    await _solo_admin_auditoria(request, org_id, current_user, db_session)
+    try:
+        await auditores.quitar_acceso(org_id, user_id, db_session)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {"ok": True}

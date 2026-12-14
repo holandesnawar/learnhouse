@@ -908,6 +908,12 @@ class ResourceAccessChecker:
                             from src.services.panel.avance import FORMACION_UUID
 
                             resultado = resource_uuid == f"course_{FORMACION_UUID}"
+                if not resultado and not escribir and curso.published:
+                    # Nawar (14/12/2026): la cuenta de auditoría lee todos los
+                    # cursos publicados. Escribir, nunca.
+                    from src.services.equipo.auditores import es_auditor
+
+                    resultado = await es_auditor(user_id, curso.org_id, self.db_session)
                 if resultado and escribir:
                     from src.services.salas.salas import es_clase_en_directo
 
@@ -1001,6 +1007,12 @@ class ResourceAccessChecker:
                 result = bool(programa) and programa in usergroup_ids
             except Exception:  # noqa: BLE001
                 logger.exception("No se pudo comprobar el canal del closer (%s)", resource_uuid)
+        # Nawar (14/12/2026): la cuenta de auditoría lee todos los canales (no
+        # escribe: `closer_solo_mira`).
+        if not result and str(resource_uuid).startswith("community_"):
+            from src.services.equipo.auditores import es_auditor
+
+            result = await es_auditor(user_id, usergroup_resources[0].org_id, self.db_session)
         self._usergroup_cache[cache_key] = result
         return result
 

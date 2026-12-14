@@ -195,6 +195,12 @@ async def drip_locks_detalle(
 
         if await es_monitor(acting_user_id, org_id, db_session):
             return {}
+        # La cuenta de auditoría (14/12/2026, certificación ARP: «todos los
+        # módulos y contenidos desbloqueados»), igual.
+        from src.services.equipo.auditores import es_auditor
+
+        if await es_auditor(acting_user_id, org_id, db_session):
+            return {}
     except Exception:  # noqa: BLE001
         logger.exception("No se pudo mirar si es monitor (org %s)", org_id)
 

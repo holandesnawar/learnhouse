@@ -468,6 +468,12 @@ async def _canales_que_ve(user_id: int, org_ids: List[int], db_session: AsyncSes
     ).scalars().all()
     if any(r in ADMIN_OR_MAINTAINER_ROLE_IDS for r in roles) or await is_user_superadmin(user_id, db_session):
         return None
+    # Nawar (14/12/2026): la cuenta de auditoría ve todos los canales.
+    from src.services.equipo.auditores import es_auditor
+
+    for oid in org_ids:
+        if await es_auditor(user_id, oid, db_session):
+            return None
     mis_grupos = set(
         (
             await db_session.execute(select(UserGroupUser.usergroup_id).where(UserGroupUser.user_id == user_id))
@@ -979,6 +985,14 @@ async def _tareas_items(user_id: int, org_ids: List[int], db_session: AsyncSessi
                     out.extend(await avisos_de_asignacion(org_id, user_id, db_session))
                 except Exception:  # noqa: BLE001
                     pass
+        # Ayuda y soporte (14/12/2026): al alumno, la respuesta del equipo;
+        # a los administradores, las solicitudes sin responder. En blando.
+        try:
+            from src.services.soporte.soporte import avisos_campana as _avisos_soporte
+
+            out.extend(await _avisos_soporte(user_id, org_id, superadmin or await is_org_admin(user_id, org_id, db_session), db_session))
+        except Exception:  # noqa: BLE001
+            await db_session.rollback()
         # Reseñas en vídeo (10/11/2026): al alumno invitado y, al
         # administrador, las que quedan por revisar. En blando.
         try:

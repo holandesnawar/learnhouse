@@ -164,6 +164,15 @@ async def get_communities_by_org(
 
     programa_closer = await programa_del_closer(acting_user_id, org_id, db_session)
 
+    # Nawar (14/12/2026): la cuenta de auditoría ve todos los canales.
+    from src.services.equipo.auditores import es_auditor
+
+    if await es_auditor(acting_user_id, org_id, db_session):
+        query = select(Community).where(Community.org_id == org_id)
+        query = query.order_by(Community.creation_date.desc()).offset(offset).limit(limit)  # type: ignore
+        communities = (await db_session.execute(query)).scalars().all()
+        return [CommunityRead.model_validate(c.model_dump()) for c in communities]
+
     # For regular users, use a subquery approach to avoid DISTINCT with JSON columns
     # Get IDs of communities the user has access to
     accessible_community_ids_query = (

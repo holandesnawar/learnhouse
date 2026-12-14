@@ -42,7 +42,7 @@ async def grupos_de_testers(org_id: int, db_session: AsyncSession) -> list[UserG
     ]
 
 
-async def ids_testers(org_id: int, db_session: AsyncSession) -> set[int]:
+async def _ids_testers_del_grupo(org_id: int, db_session: AsyncSession) -> set[int]:
     """Los usuarios del grupo Testers. Vacío si el grupo no existe. En blando:
     si algo falla, nadie es tester (mejor que dejar de mandar a todos)."""
     try:
@@ -59,3 +59,12 @@ async def ids_testers(org_id: int, db_session: AsyncSession) -> set[int]:
         }
     except Exception:  # noqa: BLE001
         return set()
+
+
+async def ids_testers(org_id: int, db_session: AsyncSession) -> set[int]:
+    """Los usuarios del grupo Testers y, desde el 14/12/2026, también las
+    cuentas de auditoría (services/equipo/auditores.py): a ellas tampoco les
+    llega ningún correo de alumno ni salen en Progreso."""
+    from src.services.equipo.auditores import ids_auditores
+
+    return await _ids_testers_del_grupo(org_id, db_session) | await ids_auditores(org_id, db_session)

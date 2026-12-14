@@ -12,7 +12,7 @@ import {
   type NotificationFeed,
 } from '@services/communities/engagement'
 import { msDeFecha } from '@/lib/nawar/haceCuanto'
-import { Bell, AtSign, Pin, Megaphone, Unlock, Trash2, MessagesSquare, MessageCircle, UserCheck, Mic, ClipboardCheck, PhoneCall, Presentation, PlayCircle, BookOpenText, Award, Flag, ListChecks, Sparkles } from 'lucide-react'
+import { Bell, AtSign, Pin, Megaphone, Unlock, Trash2, MessagesSquare, MessageCircle, UserCheck, Mic, ClipboardCheck, PhoneCall, Presentation, PlayCircle, BookOpenText, Award, Flag, ListChecks, Sparkles, LifeBuoy } from 'lucide-react'
 import { useLoNuevo, useNovedades } from '@services/novedades/novedades'
 import { getUnreadMessages } from '@services/messages/direct'
 import { ListaConversaciones, useConversaciones } from './MessagesBell'
@@ -60,6 +60,8 @@ const KIND_STYLE: Record<string, { icon: any; color: string }> = {
   corregir: { icon: ClipboardCheck, color: 'text-[#0b2da0]' },
   // «N avisos de fallos en ejercicios», a los administradores (23/11/2026).
   fallos: { icon: Flag, color: 'text-[#0b2da0]' },
+  // Ayuda y soporte (14/12/2026): respuesta del equipo / solicitudes sin responder.
+  soporte: { icon: LifeBuoy, color: 'text-[#0b2da0]' },
   checkin: { icon: PhoneCall, color: 'text-[#0b2da0]' },
   // «Te han asignado una tarea» de la sala de profes (03/12/2026).
   'tarea-equipo': { icon: ListChecks, color: 'text-[#0b2da0]' },

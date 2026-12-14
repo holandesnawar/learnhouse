@@ -818,7 +818,15 @@ async def closer_solo_mira(user_id: int, community_uuid: str, db_session: AsyncS
         canal = (
             await db_session.execute(select(Community).where(Community.community_uuid == community_uuid))
         ).scalars().first()
-        if canal is None or not await programa_del_closer(user_id, canal.org_id, db_session):
+        if canal is None:
+            return False
+        # 14/12/2026: la cuenta de auditoría lee todos los canales y no
+        # escribe en ninguno (services/equipo/auditores.py).
+        from src.services.equipo.auditores import es_auditor
+
+        if await es_auditor(user_id, canal.org_id, db_session):
+            return True
+        if not await programa_del_closer(user_id, canal.org_id, db_session):
             return False
         grupos = {
             int(g)

@@ -356,6 +356,11 @@ async def get_courses_orgslug(
             from src.security.rbac.constants import CLOSER_ROLE_ID
 
             clases_closer: set[str] = set()
+            # Nawar (14/12/2026): la cuenta de auditoría ve todos los cursos
+            # publicados (services/equipo/auditores.py).
+            from src.services.equipo.auditores import es_auditor
+
+            auditor = (not del_equipo) and await es_auditor(acting_user_id, org.id, db_session)
             if rol_equipo == CLOSER_ROLE_ID:
                 from src.services.panel.tandas import clases_del_closer_de
 
@@ -377,7 +382,7 @@ async def get_courses_orgslug(
                     and_(Course.published == True, UserGroupResource.resource_uuid.is_(None)),  # Published courses not in any UserGroup
                     UserGroupUser.user_id == acting_user_id,  # Courses in UserGroups where user is a member (including unpublished)
                     ResourceAuthor.user_id.isnot(None),  # Courses where user is an ACTIVE resource author
-                    *([Course.published == True] if del_equipo else []),  # Nawar: el equipo, todos los publicados
+                    *([Course.published == True] if del_equipo or auditor else []),  # Nawar: el equipo (y el auditor), todos los publicados
                     *([and_(Course.published == True, Course.course_uuid.in_(sorted(clases_closer)))] if clases_closer else []),  # Nawar: el closer, las del programa nuevo
                 ))
             )
