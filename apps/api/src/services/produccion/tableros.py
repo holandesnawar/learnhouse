@@ -33,6 +33,8 @@ Importar de Nextcloud: `services/produccion/nextcloud.py`.
 
 from __future__ import annotations
 
+import logging
+
 import json
 import re
 import unicodedata
@@ -81,6 +83,8 @@ class ProduccionError(Exception):
 
 # ── ayudas ─────────────────────────────────────────────────────────────────
 
+
+logger = logging.getLogger(__name__)
 
 def _ahora() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -327,11 +331,45 @@ async def vista_general(org_id: int, db: AsyncSession, ve: Optional[set] = None)
         d = curso_dict(c)
         d["etiquetas"] = [etiqueta_dict(e) for e in sorted((e for e in etiquetas if e.curso_id == c.id), key=lambda e: (e.orden, e.id))]
         d["tableros"] = [
-            {**tablero_dict(t), **cuentas.get(t.id, {"total": 0, "hechas": 0, "vencidas": 0})}
+            {**tablero_dict(t), **cuentas.get(t.id, {"total": 0, "hechas": 0, "vencidas": 0}), "_compartido": t.compartido}
             for t in sorted((t for t in tableros if t.curso_id == c.id), key=lambda t: (t.orden, t.id))
         ]
         salida.append(d)
-    return {"cursos": salida}
+    return {"cursos": salida, "personas_compartidas": await _con_quien(salida, db)}
+
+
+async def _con_quien(cursos: list[dict], db: AsyncSession) -> list[dict]:
+    """Con quién está compartido cada tablero, con su nombre (14/12/2026,
+    usuario: "si está compartido con Miguel, que el título salga en rojo; con
+    otro profe, azul…"). Pone `compartido_con` [{id, nombre}] en cada tablero y
+    devuelve la lista de todas esas personas, ordenada por id: el color de
+    cada una sale de su sitio en esa lista (así no cambia al abrir otro
+    tablero). En blando: si falla, los títulos salen como siempre."""
+    try:
+        from src.db.users import User
+        from src.services.produccion.compartir import _lista
+
+        ids: set[int] = set()
+        for c in cursos:
+            for t in c.get("tableros") or []:
+                t["_ids"] = [int(x["id"]) for x in _lista(t.pop("_compartido", "")) if isinstance(x, dict) and str(x.get("id", "")).isdigit()]
+                ids.update(t["_ids"])
+        nombres: dict[int, str] = {}
+        if ids:
+            for u in (await db.execute(select(User).where(User.id.in_(list(ids))))).scalars().all():  # type: ignore[attr-defined]
+                nombre = f"{u.first_name or ''} {u.last_name or ''}".strip() or u.username or u.email or f"#{u.id}"
+                nombres[u.id] = nombre
+        for c in cursos:
+            for t in c.get("tableros") or []:
+                t["compartido_con"] = [{"id": i, "nombre": nombres.get(i, f"#{i}")} for i in t.pop("_ids", []) if i in nombres]
+        return [{"id": i, "nombre": nombres[i]} for i in sorted(nombres)]
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Tableros: no se pudo leer con quién está compartido cada uno. %s", exc)
+        for c in cursos:
+            for t in c.get("tableros") or []:
+                t.pop("_ids", None)
+                t.pop("_compartido", None)
+        return []
 
 
 async def ver_tablero(org_id: int, tablero_id: int, db: AsyncSession) -> dict:

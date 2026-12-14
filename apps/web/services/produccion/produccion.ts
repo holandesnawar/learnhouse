@@ -25,6 +25,8 @@ export interface TableroResumen {
   /** '' = todo el equipo; 'personas' = solo administradores y la lista (11/12/2026). */
   visible?: string
   n_compartido?: number
+  /** Con quién está compartido (14/12/2026): su color tiñe el título en la barra. */
+  compartido_con?: { id: number; nombre: string }[]
   updated_at: string
   total: number
   hechas: number
@@ -150,6 +152,8 @@ export interface TarjetaEnLista extends Tarjeta {
 
 export interface Todo {
   cursos: Curso[]
+  /** Todas las personas con algún tablero compartido, por id: el orden da su color. */
+  personas_compartidas?: { id: number; nombre: string }[]
   miembros: Miembro[]
   yo: { id: number; admin: boolean; equipo?: boolean }
 }
