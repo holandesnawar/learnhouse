@@ -55,6 +55,16 @@ export const MODULES: CourseModule[] = [
     level: 'Módulo 5',
     color: '#6d28d9',
   },
+  {
+    id: 'gezondheid',
+    title: 'Gezondheid',
+    subtitle: 'La salud',
+    description: 'El cuerpo, decir dónde te duele y cómo te sientes, desde cuándo, la visita al médico de cabecera y la s y la z.',
+    order: 6,
+    emoji: '🩺',
+    level: 'Módulo 6',
+    color: '#0e7490',
+  },
 ];
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -8746,6 +8756,1555 @@ En verano hay muchos mosquitos junto al agua. Así que llévate un espray contra
 };
 
 /* ─────────────────────────────────────────────────────────────────────────────
+   MODULE 6: GEZONDHEID
+   Sacado de las seis presentaciones de los profes («Module 7: Gezondheid»
+   en su numeración; en la escuela, el módulo de la salud). 15/12/2026.
+───────────────────────────────────────────────────────────────────────────── */
+
+const m6_les1: Lesson = {
+  id: 'm6-les-1-lichaam',
+  moduleId: 'gezondheid',
+  title: 'Les 1 — Woordenschat | Het lichaam & klachten',
+  subtitle: 'El cuerpo y cómo te encuentras',
+  order: 1,
+  learningObjective: 'Nombrar las partes del cuerpo y decir qué te pasa: ziek, verkouden, koorts, hoesten…',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Het lichaam en klachten',
+      intro: 'En esta lección aprendes las partes del cuerpo y las palabras para decir que no estás bien. Es lo primero que vas a necesitar en la consulta del médico, en el trabajo cuando llamas para decir que estás enfermo o en la farmacia.',
+      objectives: [
+        'Conocer las partes del cuerpo con su artículo y su plural',
+        'Decir qué te pasa: ziek, verkouden, moe, misselijk',
+        'Usar koorts hebben, jeuk hebben, hoesten y niezen',
+      ],
+      sections: [
+        {
+          heading: '🙂 La cabeza',
+          body: 'Fíjate en el artículo: **het hoofd**, **het oog**, **het oor**, pero **de neus** y **de mond**. Los plurales con -en: **ogen**, **oren**, **tanden**.',
+          items: [
+            { nl: 'het hoofd', es: 'la cabeza' },
+            { nl: 'het oog → de ogen', es: 'el ojo → los ojos' },
+            { nl: 'het oor → de oren', es: 'la oreja, el oído → las orejas' },
+            { nl: 'de neus', es: 'la nariz' },
+            { nl: 'de mond', es: 'la boca' },
+            { nl: 'de tand → de tanden', es: 'el diente → los dientes' },
+            { nl: 'de kies → de kiezen', es: 'la muela → las muelas' },
+            { nl: 'de keel', es: 'la garganta' },
+          ],
+        },
+        {
+          heading: '💪 El cuerpo',
+          items: [
+            { nl: 'de nek', es: 'la nuca, el cuello' },
+            { nl: 'de schouder → de schouders', es: 'el hombro → los hombros' },
+            { nl: 'de rug', es: 'la espalda' },
+            { nl: 'de borst', es: 'el pecho' },
+            { nl: 'de buik', es: 'la barriga, el vientre' },
+            { nl: 'de arm → de armen', es: 'el brazo → los brazos' },
+            { nl: 'de hand → de handen', es: 'la mano → las manos' },
+            { nl: 'de vinger → de vingers', es: 'el dedo (de la mano)' },
+            { nl: 'het been → de benen', es: 'la pierna → las piernas' },
+            { nl: 'de knie → de knieën', es: 'la rodilla → las rodillas' },
+            { nl: 'de voet → de voeten', es: 'el pie → los pies' },
+            { nl: 'de teen → de tenen', es: 'el dedo del pie' },
+          ],
+        },
+        {
+          heading: '🫀 Por dentro',
+          items: [
+            { nl: 'het hart', es: 'el corazón' },
+            { nl: 'de long → de longen', es: 'el pulmón → los pulmones' },
+            { nl: 'de maag', es: 'el estómago' },
+            { nl: 'de spier → de spieren', es: 'el músculo → los músculos' },
+            { nl: 'het bot → de botten', es: 'el hueso → los huesos' },
+            { nl: 'de huid', es: 'la piel' },
+            { nl: 'het bloed', es: 'la sangre' },
+          ],
+        },
+        {
+          heading: '🤒 Cómo estás: zijn',
+          body: 'Con estas palabras se usa **zijn**: **ik ben ziek**, **ik ben verkouden**.',
+          items: [
+            { nl: 'ziek zijn', es: 'estar enfermo' },
+            { nl: 'verkouden zijn', es: 'estar resfriado' },
+            { nl: 'moe zijn', es: 'estar cansado' },
+            { nl: 'misselijk zijn', es: 'tener náuseas' },
+          ],
+        },
+        {
+          heading: '🤧 Lo que tienes o lo que haces: hebben y verbos',
+          body: 'Con **koorts**, **jeuk** y **pijn** se usa **hebben**: ik heb koorts. Toser y estornudar son verbos: **ik hoest**, **ik moet niezen**. **Overgeven** (vomitar) se separa: **ik geef over**.',
+          items: [
+            { nl: 'koorts hebben', es: 'tener fiebre' },
+            { nl: 'jeuk hebben', es: 'tener picor' },
+            { nl: 'pijn hebben', es: 'tener dolor' },
+            { nl: 'hoesten → ik hoest', es: 'toser → toso' },
+            { nl: 'niezen → ik moet niezen', es: 'estornudar → tengo que estornudar' },
+            { nl: 'overgeven → ik geef over', es: 'vomitar → vomito' },
+          ],
+        },
+      ],
+      tip: 'En español decimos «tengo frío, tengo fiebre, estoy resfriado». En neerlandés también se mezclan: **ik heb koorts** (hebben) pero **ik ben verkouden** (zijn). Apréndelas como bloque.',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'm6l1v-hoofd', dutch: 'het hoofd', spanish: 'la cabeza', article: 'het', emoji: '🗣️', color: '#1D0084', exampleNl: 'Mijn hoofd doet pijn.', exampleEs: 'Me duele la cabeza.', category: 'hoofd', difficulty: 'A1' },
+        { id: 'm6l1v-oog', dutch: 'het oog', spanish: 'el ojo', article: 'het', emoji: '👁️', color: '#025dc7', exampleNl: 'Mijn ogen zijn moe.', exampleEs: 'Tengo los ojos cansados.', category: 'hoofd', difficulty: 'A1' },
+        { id: 'm6l1v-oor', dutch: 'het oor', spanish: 'la oreja, el oído', article: 'het', emoji: '👂', color: '#4da3ff', exampleNl: 'Mijn oren doen pijn.', exampleEs: 'Me duelen los oídos.', category: 'hoofd', difficulty: 'A1' },
+        { id: 'm6l1v-neus', dutch: 'de neus', spanish: 'la nariz', article: 'de', emoji: '👃', color: '#1D0084', exampleNl: 'Mijn neus is dicht.', exampleEs: 'Tengo la nariz tapada.', category: 'hoofd', difficulty: 'A1' },
+        { id: 'm6l1v-mond', dutch: 'de mond', spanish: 'la boca', article: 'de', emoji: '👄', color: '#025dc7', exampleNl: 'Doe uw mond open, alstublieft.', exampleEs: 'Abra la boca, por favor.', category: 'hoofd', difficulty: 'A1' },
+        { id: 'm6l1v-tand', dutch: 'de tand', spanish: 'el diente', article: 'de', emoji: '🦷', color: '#4da3ff', exampleNl: 'Ik poets mijn tanden twee keer per dag.', exampleEs: 'Me lavo los dientes dos veces al día.', category: 'hoofd', difficulty: 'A1' },
+        { id: 'm6l1v-keel', dutch: 'de keel', spanish: 'la garganta', article: 'de', emoji: '🧣', color: '#1D0084', exampleNl: 'Ik heb last van mijn keel.', exampleEs: 'Me molesta la garganta.', category: 'hoofd', difficulty: 'A1' },
+        { id: 'm6l1v-rug', dutch: 'de rug', spanish: 'la espalda', article: 'de', emoji: '🧍', color: '#025dc7', exampleNl: 'Ik zit de hele dag en mijn rug doet pijn.', exampleEs: 'Estoy sentado todo el día y me duele la espalda.', category: 'lichaam', difficulty: 'A1' },
+        { id: 'm6l1v-buik', dutch: 'de buik', spanish: 'la barriga', article: 'de', emoji: '🫃', color: '#4da3ff', exampleNl: 'Ik heb pijn in mijn buik.', exampleEs: 'Me duele la barriga.', category: 'lichaam', difficulty: 'A1' },
+        { id: 'm6l1v-arm', dutch: 'de arm', spanish: 'el brazo', article: 'de', emoji: '💪', color: '#1D0084', exampleNl: 'Hij heeft een gebroken arm.', exampleEs: 'Tiene un brazo roto.', category: 'lichaam', difficulty: 'A1' },
+        { id: 'm6l1v-hand', dutch: 'de hand', spanish: 'la mano', article: 'de', emoji: '✋', color: '#025dc7', exampleNl: 'Was je handen voor het eten.', exampleEs: 'Lávate las manos antes de comer.', category: 'lichaam', difficulty: 'A1' },
+        { id: 'm6l1v-been', dutch: 'het been', spanish: 'la pierna', article: 'het', emoji: '🦵', color: '#4da3ff', exampleNl: 'Na het voetballen doen mijn benen pijn.', exampleEs: 'Después del fútbol me duelen las piernas.', category: 'lichaam', difficulty: 'A1' },
+        { id: 'm6l1v-voet', dutch: 'de voet', spanish: 'el pie', article: 'de', emoji: '🦶', color: '#1D0084', exampleNl: 'Ik loop veel en mijn voeten zijn moe.', exampleEs: 'Ando mucho y tengo los pies cansados.', category: 'lichaam', difficulty: 'A1' },
+        { id: 'm6l1v-hart', dutch: 'het hart', spanish: 'el corazón', article: 'het', emoji: '🫀', color: '#025dc7', exampleNl: 'Sporten is goed voor je hart.', exampleEs: 'Hacer deporte es bueno para el corazón.', category: 'binnen', difficulty: 'A1' },
+        { id: 'm6l1v-longen', dutch: 'de longen', spanish: 'los pulmones', article: 'de', emoji: '🫁', color: '#4da3ff', exampleNl: 'Roken is slecht voor je longen.', exampleEs: 'Fumar es malo para los pulmones.', category: 'binnen', difficulty: 'A1' },
+        { id: 'm6l1v-bot', dutch: 'het bot', spanish: 'el hueso', article: 'het', emoji: '🦴', color: '#1D0084', exampleNl: 'Melk is goed voor je botten.', exampleEs: 'La leche es buena para los huesos.', category: 'binnen', difficulty: 'A1' },
+        { id: 'm6l1v-ziek', dutch: 'ziek', spanish: 'enfermo', article: null, emoji: '😷', color: '#025dc7', exampleNl: 'Ik ben ziek, ik kom vandaag niet werken.', exampleEs: 'Estoy enfermo, hoy no voy a trabajar.', category: 'klachten', difficulty: 'A1' },
+        { id: 'm6l1v-verkouden', dutch: 'verkouden', spanish: 'resfriado', article: null, emoji: '🤧', color: '#4da3ff', exampleNl: 'In de winter ben ik vaak verkouden.', exampleEs: 'En invierno estoy resfriado a menudo.', category: 'klachten', difficulty: 'A1' },
+        { id: 'm6l1v-misselijk', dutch: 'misselijk', spanish: 'con náuseas', article: null, emoji: '🤢', color: '#1D0084', exampleNl: 'In de bus word ik misselijk.', exampleEs: 'En el autobús me mareo.', category: 'klachten', difficulty: 'A1' },
+        { id: 'm6l1v-koorts', dutch: 'de koorts', spanish: 'la fiebre', article: 'de', emoji: '🤒', color: '#025dc7', exampleNl: 'Mijn dochter heeft koorts.', exampleEs: 'Mi hija tiene fiebre.', category: 'klachten', difficulty: 'A1' },
+        { id: 'm6l1v-jeuk', dutch: 'de jeuk', spanish: 'el picor', article: 'de', emoji: '🦟', color: '#4da3ff', exampleNl: 'Ik heb jeuk op mijn arm.', exampleEs: 'Me pica el brazo.', category: 'klachten', difficulty: 'A1' },
+        { id: 'm6l1v-hoesten', dutch: 'hoesten', spanish: 'toser', article: null, emoji: '😮‍💨', color: '#1D0084', exampleNl: "Ik hoest de hele nacht.", exampleEs: 'Toso toda la noche.', category: 'klachten', difficulty: 'A1' },
+        { id: 'm6l1v-niezen', dutch: 'niezen', spanish: 'estornudar', article: null, emoji: '🤧', color: '#025dc7', exampleNl: 'Ik moet veel niezen in de lente.', exampleEs: 'En primavera estornudo mucho.', category: 'klachten', difficulty: 'A1' },
+        { id: 'm6l1v-overgeven', dutch: 'overgeven', spanish: 'vomitar', article: null, emoji: '🤮', color: '#4da3ff', exampleNl: 'Hij is misselijk en geeft over.', exampleEs: 'Tiene náuseas y vomita.', category: 'klachten', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'm6l1f-1', dutch: 'Ik ben ziek.', spanish: 'Estoy enfermo.' },
+        { id: 'm6l1f-2', dutch: 'Ik ben verkouden.', spanish: 'Estoy resfriado.' },
+        { id: 'm6l1f-3', dutch: 'Ik heb koorts.', spanish: 'Tengo fiebre.' },
+        { id: 'm6l1f-4', dutch: 'Ik ben heel moe.', spanish: 'Estoy muy cansado.' },
+        { id: 'm6l1f-5', dutch: 'Ik ben misselijk.', spanish: 'Tengo náuseas.' },
+        { id: 'm6l1f-6', dutch: 'Ik moet veel hoesten.', spanish: 'Toso mucho.' },
+        { id: 'm6l1f-7', dutch: 'Ik heb jeuk op mijn rug.', spanish: 'Me pica la espalda.' },
+        { id: 'm6l1f-8', dutch: 'Mijn kind is ziek en blijft thuis.', spanish: 'Mi hijo está enfermo y se queda en casa.' },
+        { id: 'm6l1f-9', dutch: 'Ik kom vandaag niet werken, want ik ben ziek.', spanish: 'Hoy no voy a trabajar, porque estoy enfermo.' },
+        { id: 'm6l1f-10', dutch: 'Hij geeft over en heeft koorts.', spanish: 'Vomita y tiene fiebre.' },
+        { id: 'm6l1f-11', dutch: 'Sporten is goed voor je hart.', spanish: 'Hacer deporte es bueno para el corazón.' },
+        { id: 'm6l1f-12', dutch: 'Was je handen goed.', spanish: 'Lávate bien las manos.' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Griep of verkouden?',
+      textNl: `Griep of verkouden?
+
+In de winter zijn veel mensen ziek. Maar ben je verkouden of heb je griep? Deze informatie komt van de huisartsenpraktijk De Linde in Utrecht.
+
+Verkouden
+Je neus is dicht en je moet veel niezen. Soms heb je last van je keel. Je hebt bijna nooit koorts. Na een week ben je meestal weer beter.
+
+Griep
+Je hebt hoge koorts, meer dan 38 graden. Je hoofd en je spieren doen pijn en je bent heel moe. Vaak moet je ook hoesten. Griep duurt ongeveer tien dagen.
+
+Wat kun je doen?
+Blijf thuis en rust veel. Drink elke dag twee liter water of thee. Was vaak je handen, dan worden andere mensen niet ziek.
+
+Wanneer bel je de huisarts?
+Bel de praktijk als je koorts langer dan vijf dagen duurt of als je pijn in je borst hebt. De assistente is elke werkdag van acht tot vijf uur te bereiken.`,
+      textEs: `¿Gripe o resfriado?
+
+En invierno mucha gente está enferma. Pero ¿estás resfriado o tienes gripe? Esta información es de la consulta de medicina general De Linde, en Utrecht.
+
+Resfriado
+Tienes la nariz tapada y estornudas mucho. A veces te molesta la garganta. Casi nunca tienes fiebre. Al cabo de una semana normalmente ya estás bien.
+
+Gripe
+Tienes fiebre alta, de más de 38 grados. Te duelen la cabeza y los músculos y estás muy cansado. A menudo también toses. La gripe dura unos diez días.
+
+¿Qué puedes hacer?
+Quédate en casa y descansa mucho. Bebe cada día dos litros de agua o té. Lávate a menudo las manos, así los demás no se ponen enfermos.
+
+¿Cuándo llamas al médico de cabecera?
+Llama a la consulta si la fiebre dura más de cinco días o si te duele el pecho. La asistente está disponible cada día laborable de ocho a cinco.`,
+      exercises: [
+        { id: 'm6l1lz-1', type: 'multiple_choice', prompt: '¿De dónde es esta información?', options: ['De una consulta de medicina general de Utrecht', 'De un hospital de Ámsterdam', 'De una farmacia de Utrecht', 'De un colegio'], correctAnswer: 'De una consulta de medicina general de Utrecht', explanation: '"Deze informatie komt van de huisartsenpraktijk De Linde in Utrecht."' },
+        { id: 'm6l1lz-2', type: 'multiple_choice', prompt: 'Con un resfriado, ¿cuándo sueles estar bien?', options: ['Al cabo de una semana', 'Al cabo de diez días', 'Al cabo de cinco días', 'Al día siguiente'], correctAnswer: 'Al cabo de una semana', explanation: '"Na een week ben je meestal weer beter."' },
+        { id: 'm6l1lz-3', type: 'multiple_choice', prompt: 'Con gripe, ¿cuánta fiebre tienes?', options: ['Más de 38 grados', 'Menos de 37 grados', 'Más de 40 grados', 'No tienes fiebre'], correctAnswer: 'Más de 38 grados', explanation: '"Je hebt hoge koorts, meer dan 38 graden."' },
+        { id: 'm6l1lz-4', type: 'multiple_choice', prompt: '¿Cuánto dura la gripe más o menos?', options: ['Unos diez días', 'Una semana', 'Dos días', 'Un mes'], correctAnswer: 'Unos diez días', explanation: '"Griep duurt ongeveer tien dagen."' },
+        { id: 'm6l1lz-5', type: 'multiple_choice', prompt: '¿Cuánto tienes que beber cada día?', options: ['Dos litros de agua o té', 'Un litro de leche', 'Cinco vasos de agua', 'Tres litros de zumo'], correctAnswer: 'Dos litros de agua o té', explanation: '"Drink elke dag twee liter water of thee."' },
+        { id: 'm6l1lz-6', type: 'multiple_choice', prompt: '¿Cuándo tienes que llamar al médico?', options: ['Si la fiebre dura más de cinco días', 'Si estornudas mucho', 'Si tienes la nariz tapada', 'Si estás cansado un día'], correctAnswer: 'Si la fiebre dura más de cinco días', explanation: '"als je koorts langer dan vijf dagen duurt". También si te duele el pecho.' },
+        { id: 'm6l1lz-7', type: 'true_false', prompt: 'Con un resfriado casi siempre tienes fiebre.', correctAnswer: 'falso', explanation: '"Je hebt bijna nooit koorts" = casi nunca tienes fiebre.' },
+        { id: 'm6l1lz-8', type: 'multiple_choice', prompt: '¿A qué hora puedes hablar con la asistente?', options: ['De ocho a cinco, los días laborables', 'De nueve a seis, todos los días', 'Solo por la mañana', 'De cinco a ocho de la tarde'], correctAnswer: 'De ocho a cinco, los días laborables', explanation: '"elke werkdag van acht tot vijf uur".' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'm6d1',
+        title: 'Gesprek – Ziek melden',
+        context: 'David se despierta enfermo y llama a su jefa, Lisa, para decir que hoy no va a trabajar.',
+        lines: [
+          { id: 'm6d1-1', speaker: 'Lisa', dutch: 'Goedemorgen, met Lisa Bakker.', spanish: 'Buenos días, soy Lisa Bakker.' },
+          { id: 'm6d1-2', speaker: 'David', dutch: 'Goedemorgen Lisa, met David. Ik ben ziek, ik kom vandaag niet werken.', spanish: 'Buenos días, Lisa, soy David. Estoy enfermo, hoy no voy a trabajar.' },
+          { id: 'm6d1-3', speaker: 'Lisa', dutch: 'O, wat vervelend. Wat heb je?', spanish: 'Vaya, qué fastidio. ¿Qué te pasa?' },
+          { id: 'm6d1-4', speaker: 'David', dutch: 'Ik heb koorts en mijn hoofd doet pijn.', spanish: 'Tengo fiebre y me duele la cabeza.' },
+          { id: 'm6d1-5', speaker: 'Lisa', dutch: 'Heb je ook last van je keel?', spanish: '¿También te molesta la garganta?' },
+          { id: 'm6d1-6', speaker: 'David', dutch: 'Ja, en ik moet de hele tijd hoesten.', spanish: 'Sí, y no paro de toser.' },
+          { id: 'm6d1-7', speaker: 'Lisa', dutch: 'Dat klinkt als griep. Blijf maar lekker in bed.', spanish: 'Eso suena a gripe. Quédate tranquilo en la cama.' },
+          { id: 'm6d1-8', speaker: 'David', dutch: 'Dank je. Ik ben ook heel moe.', spanish: 'Gracias. También estoy muy cansado.' },
+          { id: 'm6d1-9', speaker: 'Lisa', dutch: 'Drink veel water en rust goed uit.', spanish: 'Bebe mucha agua y descansa bien.' },
+          { id: 'm6d1-10', speaker: 'David', dutch: 'Dat doe ik. Morgen bel ik je weer.', spanish: 'Lo haré. Mañana te vuelvo a llamar.' },
+          { id: 'm6d1-11', speaker: 'Lisa', dutch: 'Prima, David. Beterschap!', spanish: 'Muy bien, David. ¡Que te mejores!' },
+        ],
+      },
+      exercises: [
+        { id: 'm6d1q-1', type: 'multiple_choice', prompt: '¿Por qué llama David a Lisa?', options: ['Porque está enfermo y no va a trabajar', 'Porque llega tarde', 'Porque quiere vacaciones', 'Porque su hijo está enfermo'], correctAnswer: 'Porque está enfermo y no va a trabajar', explanation: '"Ik ben ziek, ik kom vandaag niet werken."' },
+        { id: 'm6d1q-2', type: 'multiple_choice', prompt: '¿Qué le duele a David?', options: ['La cabeza', 'La espalda', 'El estómago', 'Los pies'], correctAnswer: 'La cabeza', explanation: '"mijn hoofd doet pijn".' },
+        { id: 'm6d1q-3', type: 'true_false', prompt: 'David tiene fiebre.', correctAnswer: 'verdadero', explanation: '"Ik heb koorts".' },
+        { id: 'm6d1q-4', type: 'multiple_choice', prompt: '¿Qué más le pasa a David?', options: ['Tose todo el rato', 'Vomita', 'Le pica la piel', 'Le duele una muela'], correctAnswer: 'Tose todo el rato', explanation: '"ik moet de hele tijd hoesten".' },
+        { id: 'm6d1q-5', type: 'multiple_choice', prompt: '¿Qué cree Lisa que tiene David?', options: ['La gripe', 'Un resfriado', 'Alergia', 'Nada'], correctAnswer: 'La gripe', explanation: '"Dat klinkt als griep."' },
+        { id: 'm6d1q-6', type: 'multiple_choice', prompt: '¿Qué le aconseja Lisa?', options: ['Beber mucha agua y descansar', 'Ir al hospital', 'Trabajar desde casa', 'Tomar un café'], correctAnswer: 'Beber mucha agua y descansar', explanation: '"Drink veel water en rust goed uit."' },
+        { id: 'm6d1q-7', type: 'multiple_choice', prompt: '¿Cuándo vuelve a llamar David?', options: ['Mañana', 'Esta tarde', 'El lunes', 'Dentro de una semana'], correctAnswer: 'Mañana', explanation: '"Morgen bel ik je weer."' },
+        { id: 'm6d1q-8', type: 'fill_blank', prompt: 'Ik ___ ziek, ik kom vandaag niet werken.', correctAnswer: 'ben', hint: 'ziek va con zijn', explanation: 'Ik ben ziek: con ziek, verkouden, moe y misselijk se usa zijn.' },
+      ],
+    },
+    {
+      // Spreken: el cuerpo se dibuja bien. Cada ronda, cuatro dibujos
+      // distintos. Al final, situaciones: qué dirías.
+      type: 'spreken',
+      title: 'Wat doet pijn?',
+      intro: 'Escucha la palabra y toca el dibujo. Al final, tres situaciones: elige lo que dirías.',
+      exercises: [
+        { id: 'm6l1sp-1', type: 'listen_choose_image', prompt: 'het oog (el ojo)', promptNl: 'het oog', options: ['het oog', 'het oor', 'de neus', 'de mond'], optionImages: ['👁️', '👂', '👃', '👄'], correctAnswer: 'het oog' },
+        { id: 'm6l1sp-2', type: 'listen_choose_image', prompt: 'het oor (la oreja)', promptNl: 'het oor', options: ['het oor', 'het oog', 'de tand', 'de neus'], optionImages: ['👂', '👁️', '🦷', '👃'], correctAnswer: 'het oor' },
+        { id: 'm6l1sp-3', type: 'listen_choose_image', prompt: 'de voet (el pie)', promptNl: 'de voet', options: ['de voet', 'het been', 'de hand', 'de arm'], optionImages: ['🦶', '🦵', '✋', '💪'], correctAnswer: 'de voet' },
+        { id: 'm6l1sp-4', type: 'listen_choose_image', prompt: 'het been (la pierna)', promptNl: 'het been', options: ['het been', 'de voet', 'de arm', 'het bot'], optionImages: ['🦵', '🦶', '💪', '🦴'], correctAnswer: 'het been' },
+        { id: 'm6l1sp-5', type: 'listen_choose_image', prompt: 'het hart (el corazón)', promptNl: 'het hart', options: ['het hart', 'de longen', 'het bot', 'de tand'], optionImages: ['🫀', '🫁', '🦴', '🦷'], correctAnswer: 'het hart' },
+        { id: 'm6l1sp-6', type: 'listen_choose_image', prompt: 'koorts (fiebre)', promptNl: 'koorts', options: ['koorts', 'misselijk', 'overgeven', 'ziek'], optionImages: ['🤒', '🤢', '🤮', '😷'], correctAnswer: 'koorts' },
+        { id: 'm6l1sp-7', type: 'listen_choose_image', prompt: 'misselijk (con náuseas)', promptNl: 'misselijk', options: ['misselijk', 'koorts', 'niezen', 'moe'], optionImages: ['🤢', '🤒', '🤧', '🥱'], correctAnswer: 'misselijk' },
+        { id: 'm6l1sp-8', type: 'spreken_choose', promptNl: 'Je belt je werk. Je bent ziek en je komt niet.', prompt: 'Llamas al trabajo. Estás enfermo y no vas.', options: ['Ik ben ziek, ik kom vandaag niet werken.', 'Ik ben moe, ik kom vandaag later.', 'Ik heb vandaag geen zin om te werken.'], correctAnswer: 'Ik ben ziek, ik kom vandaag niet werken.', explanation: 'Ziek = enfermo. Ik kom niet werken = no voy a trabajar.' },
+        { id: 'm6l1sp-9', type: 'spreken_choose', promptNl: 'De dokter vraagt wat je hebt. Je hebt 39 graden.', prompt: 'El médico te pregunta qué te pasa. Tienes 39 grados.', options: ['Ik heb koorts.', 'Ik heb jeuk.', 'Ik ben verkouden.'], correctAnswer: 'Ik heb koorts.', explanation: 'Koorts = fiebre. Jeuk = picor.' },
+        { id: 'm6l1sp-10', type: 'spreken_choose', promptNl: 'Je collega vraagt hoe het gaat. Je neus is dicht en je moet veel niezen.', prompt: 'Un compañero te pregunta qué tal. Tienes la nariz tapada y estornudas mucho.', options: ['Ik ben verkouden.', 'Ik ben misselijk.', 'Ik heb pijn in mijn buik.'], correctAnswer: 'Ik ben verkouden.', explanation: 'Verkouden = resfriado: nariz tapada y estornudos.' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'm6l1e-1', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "de keel"', options: ['la garganta', 'la espalda', 'la barriga', 'la nuca'], correctAnswer: 'la garganta' },
+        { id: 'm6l1e-2', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "de rug"', options: ['la espalda', 'la rodilla', 'el pecho', 'la piel'], correctAnswer: 'la espalda' },
+        { id: 'm6l1e-3', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik heb koorts"', options: ['Tengo', 'fiebre', 'frío', 'picor'], correctAnswer: 'Tengo fiebre' },
+        { id: 'm6l1e-4', type: 'listen_translate', prompt: 'Escucha y traduce: "Mijn dochter is verkouden"', options: ['Mi', 'hija', 'está', 'resfriada', 'hijo', 'cansada'], correctAnswer: 'Mi hija está resfriada' },
+        { id: 'm6l1e-5', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik moet veel hoesten"', options: ['Toso', 'mucho', 'poco', 'estornudo'], correctAnswer: 'Toso mucho' },
+        { id: 'm6l1e-6', type: 'listen_translate', prompt: 'Escucha y traduce: "Hij is heel moe"', options: ['Él', 'está', 'muy', 'cansado', 'enfermo', 'ella'], correctAnswer: 'Él está muy cansado' },
+        { id: 'm6l1e-7', type: 'listen_translate', prompt: 'Escucha y traduce: "Sporten is goed voor je hart"', options: ['Hacer', 'deporte', 'es', 'bueno', 'para', 'el', 'corazón', 'malo', 'pulmón'], correctAnswer: 'Hacer deporte es bueno para el corazón' },
+        { id: 'm6l1e-8', type: 'multiple_choice', prompt: '¿Cuál es el artículo de "hoofd"?', options: ['het', 'de'], correctAnswer: 'het', explanation: 'Het hoofd, het oog, het oor, het been, het hart.' },
+        { id: 'm6l1e-9', type: 'multiple_choice', prompt: '¿Cuál es el artículo de "neus"?', options: ['de', 'het'], correctAnswer: 'de', explanation: 'De neus, de mond, de keel, de rug.' },
+        { id: 'm6l1e-10', type: 'fill_blank', prompt: 'het oog → de ___', correctAnswer: 'ogen', hint: 'plural con -en; la o sigue sonando larga', explanation: 'Oog → ogen: la sílaba o-gen termina en vocal, así que basta una o.' },
+        { id: 'm6l1e-11', type: 'fill_blank', prompt: 'het been → de ___', correctAnswer: 'benen', hint: 'plural con -en', explanation: 'Been → benen, como oog → ogen.' },
+        { id: 'm6l1e-12', type: 'fill_blank', prompt: 'de voet → de ___', correctAnswer: 'voeten', hint: 'plural con -en' },
+        { id: 'm6l1e-13', type: 'fill_blank', prompt: 'de vinger → de ___', correctAnswer: 'vingers', hint: 'termina en -er' , explanation: 'Las palabras en -er hacen el plural con -s: vinger → vingers, schouder → schouders.' },
+        { id: 'm6l1e-14', type: 'fill_blank', prompt: 'Ik ___ koorts.', correctAnswer: 'heb', hint: 'koorts va con hebben', explanation: 'Ik heb koorts: koorts, jeuk y pijn van con hebben.' },
+        { id: 'm6l1e-15', type: 'fill_blank', prompt: 'Mijn zoon ___ verkouden.', correctAnswer: 'is', hint: 'verkouden va con zijn', explanation: 'Mijn zoon is verkouden.' },
+        { id: 'm6l1e-16', type: 'fill_blank', prompt: 'Hij is misselijk en hij geeft ___.', correctAnswer: 'over', hint: 'overgeven es un verbo que se separa', explanation: 'Overgeven → hij geeft over. La partícula va al final.' },
+        { id: 'm6l1e-17', type: 'odd_one_out', prompt: '¿Cuál no está en la cabeza?', options: ['de knie', 'de neus', 'het oor', 'de mond'], correctAnswer: 'de knie', explanation: 'De knie = la rodilla.' },
+        { id: 'm6l1e-18', type: 'odd_one_out', prompt: '¿Cuál no está dentro del cuerpo?', options: ['de hand', 'het hart', 'de maag', 'de longen'], correctAnswer: 'de hand', explanation: 'De hand = la mano, se ve por fuera.' },
+        { id: 'm6l1e-19', type: 'match_pairs', prompt: 'Une cada palabra con su traducción', correctAnswer: '', pairs: [
+          { left: 'de schouder', right: 'el hombro' },
+          { left: 'de borst', right: 'el pecho' },
+          { left: 'de knie', right: 'la rodilla' },
+          { left: 'de teen', right: 'el dedo del pie' },
+          { left: 'de huid', right: 'la piel' },
+        ] },
+        { id: 'm6l1e-20', type: 'match_pairs', prompt: 'Une cada frase con su traducción', correctAnswer: '', pairs: [
+          { left: 'ik ben ziek', right: 'estoy enfermo' },
+          { left: 'ik heb jeuk', right: 'me pica' },
+          { left: 'ik ben misselijk', right: 'tengo náuseas' },
+          { left: 'ik moet niezen', right: 'tengo que estornudar' },
+          { left: 'ik geef over', right: 'vomito' },
+        ] },
+        { id: 'm6l1e-21', type: 'emoji_choice', prompt: '¿Qué emoji representa "de tand"?', options: ['🦷', '👄', '👃', '👂'], correctAnswer: '🦷' },
+        { id: 'm6l1e-22', type: 'emoji_choice', prompt: '¿Qué emoji representa "de longen"?', options: ['🫁', '🫀', '🦴', '💪'], correctAnswer: '🫁' },
+        { id: 'm6l1e-23', type: 'emoji_choice', prompt: '¿Qué emoji representa "overgeven"?', options: ['🤮', '🤒', '🤧', '🥱'], correctAnswer: '🤮' },
+        { id: 'm6l1e-24', type: 'letter_dash', prompt: 'Completa: "la garganta"', correctAnswer: 'keel', hint: 'de …' },
+        { id: 'm6l1e-25', type: 'letter_dash', prompt: 'Completa: "el estómago"', correctAnswer: 'maag', hint: 'de …' },
+        { id: 'm6l1e-26', type: 'word_scramble', prompt: '¿Cómo se dice "el hombro"?', correctAnswer: 'schouder', hint: 'entre el cuello y el brazo' },
+        { id: 'm6l1e-27', type: 'word_scramble', prompt: '¿Cómo se dice "resfriado"?', correctAnswer: 'verkouden', hint: 'ik ben …' },
+        { id: 'm6l1e-28', type: 'order_sentence', prompt: 'Ordena: "Hoy no voy a trabajar."', options: ['Ik', 'kom', 'vandaag', 'niet', 'werken'], correctAnswer: 'Ik kom vandaag niet werken' },
+        { id: 'm6l1e-29', type: 'order_sentence', prompt: 'Ordena: "Me pica la espalda."', options: ['Ik', 'heb', 'jeuk', 'op', 'mijn', 'rug'], correctAnswer: 'Ik heb jeuk op mijn rug' },
+        { id: 'm6l1e-30', type: 'write_answer', prompt: 'Escribe en neerlandés: "Estoy enfermo"', correctAnswer: 'Ik ben ziek', hint: 'con zijn' },
+        { id: 'm6l1e-31', type: 'write_answer', prompt: 'Escribe en neerlandés: "Tengo fiebre"', correctAnswer: 'Ik heb koorts', hint: 'con hebben' },
+        { id: 'm6l1e-32', type: 'true_false', prompt: '"De knie" hace el plural "de knieën".', correctAnswer: 'verdadero', explanation: 'Knie → knieën: las dos e se separan con la diéresis.' },
+        { id: 'm6l1e-33', type: 'true_false', prompt: 'Para decir que estás resfriado se dice "Ik heb verkouden".', correctAnswer: 'falso', explanation: 'Se dice Ik BEN verkouden, con zijn.' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+const m6_les2: Lesson = {
+  id: 'm6-les-2-pijn',
+  moduleId: 'gezondheid',
+  title: 'Les 2 — Ik heb pijn',
+  subtitle: 'Decir dónde te duele',
+  order: 2,
+  learningObjective: 'Decir dónde te duele con pijn aan, pijn in, last van y doet pijn',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Ik heb pijn',
+      intro: 'En español todo se dice con «me duele». En neerlandés hay cuatro formas, y en la consulta del médico vas a oírlas todas: **pijn aan**, **pijn in**, **last van** y **doet pijn**.',
+      objectives: [
+        'Decir dónde te duele con "Ik heb pijn aan / in mijn…"',
+        'Usar "Ik heb last van mijn…" y "Mijn … doet pijn"',
+        'Preguntar "Waar heb je pijn?" y contestar',
+      ],
+      sections: [
+        {
+          heading: '🦵 Pijn aan: lo de fuera',
+          body: 'Con lo que se ve, sobre todo brazos, piernas y lo que está en los extremos del cuerpo, se dice **pijn aan**.',
+          items: [
+            { nl: 'Ik heb pijn aan mijn knie.', es: 'Me duele la rodilla.' },
+            { nl: 'Ik heb pijn aan mijn voet.', es: 'Me duele el pie.' },
+            { nl: 'Ik heb pijn aan mijn schouder.', es: 'Me duele el hombro.' },
+            { nl: 'Ik heb pijn aan mijn enkel.', es: 'Me duele el tobillo.' },
+          ],
+        },
+        {
+          heading: '🫃 Pijn in: lo de dentro',
+          body: 'Con lo que está dentro del cuerpo se dice **pijn in**: la barriga, el estómago, el pecho, la cabeza.',
+          items: [
+            { nl: 'Ik heb pijn in mijn buik.', es: 'Me duele la barriga.' },
+            { nl: 'Ik heb pijn in mijn maag.', es: 'Me duele el estómago.' },
+            { nl: 'Ik heb pijn in mijn borst.', es: 'Me duele el pecho.' },
+            { nl: 'Ik heb pijn in mijn rug.', es: 'Me duele la espalda.' },
+          ],
+        },
+        {
+          heading: '😣 Last van: me molesta',
+          body: '**Last hebben van** es «tener molestias en», y vale para todo el cuerpo. Es la forma más fácil: si dudas entre aan e in, usa esta.',
+          items: [
+            { nl: 'Ik heb last van mijn keel.', es: 'Me molesta la garganta.' },
+            { nl: 'Ik heb last van mijn oog.', es: 'Me molesta el ojo.' },
+            { nl: 'Hij heeft last van zijn rug.', es: 'A él le molesta la espalda.' },
+            { nl: 'Zij heeft last van haar kies.', es: 'A ella le molesta una muela.' },
+          ],
+        },
+        {
+          heading: '🤕 Doet pijn / doen pijn',
+          body: 'También puedes poner la parte del cuerpo delante: **Mijn hoofd doet pijn**. Si es plural, **doen**: **Mijn ogen doen pijn**.',
+          items: [
+            { nl: 'Mijn hoofd doet pijn.', es: 'Me duele la cabeza.' },
+            { nl: 'Mijn ogen doen pijn.', es: 'Me duelen los ojos.' },
+            { nl: 'Mijn voeten doen pijn.', es: 'Me duelen los pies.' },
+          ],
+        },
+        {
+          heading: '❓ Las preguntas',
+          body: 'Ojo con el posesivo: **mijn** (mi), **je** (tu), **zijn** (su, de él), **haar** (su, de ella), **uw** (su, de usted).',
+          items: [
+            { nl: 'Waar heb je pijn?', es: '¿Dónde te duele?' },
+            { nl: 'Waar heeft u last van?', es: '¿Qué le molesta? (a usted)' },
+            { nl: 'Doet het hier pijn?', es: '¿Le duele aquí?' },
+          ],
+        },
+      ],
+      tip: 'Con brazos y piernas los nativos también dicen a veces **pijn in** (pijn in mijn knie). Lo que nunca cambia: lo de dentro (buik, maag, borst) siempre va con **in**.',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'm6l2v-pijn', dutch: 'de pijn', spanish: 'el dolor', article: 'de', emoji: '🤕', color: '#1D0084', exampleNl: 'Ik heb veel pijn.', exampleEs: 'Me duele mucho.', category: 'pijn', difficulty: 'A1' },
+        { id: 'm6l2v-last', dutch: 'last hebben van', spanish: 'tener molestias en', article: null, emoji: '😣', color: '#025dc7', exampleNl: 'Ik heb last van mijn keel.', exampleEs: 'Me molesta la garganta.', category: 'pijn', difficulty: 'A1' },
+        { id: 'm6l2v-doetpijn', dutch: 'pijn doen', spanish: 'doler', article: null, emoji: '😖', color: '#4da3ff', exampleNl: 'Mijn hoofd doet pijn.', exampleEs: 'Me duele la cabeza.', category: 'pijn', difficulty: 'A1' },
+        { id: 'm6l2v-knie', dutch: 'de knie', spanish: 'la rodilla', article: 'de', emoji: '🦵', color: '#1D0084', exampleNl: 'Ik heb pijn aan mijn knie.', exampleEs: 'Me duele la rodilla.', category: 'buiten', difficulty: 'A1' },
+        { id: 'm6l2v-enkel', dutch: 'de enkel', spanish: 'el tobillo', article: 'de', emoji: '🦶', color: '#025dc7', exampleNl: 'Na het voetballen doet mijn enkel pijn.', exampleEs: 'Después del fútbol me duele el tobillo.', category: 'buiten', difficulty: 'A1' },
+        { id: 'm6l2v-pols', dutch: 'de pols', spanish: 'la muñeca', article: 'de', emoji: '⌚', color: '#4da3ff', exampleNl: 'Ik werk veel met de computer en mijn pols doet pijn.', exampleEs: 'Trabajo mucho con el ordenador y me duele la muñeca.', category: 'buiten', difficulty: 'A1' },
+        { id: 'm6l2v-elleboog', dutch: 'de elleboog', spanish: 'el codo', article: 'de', emoji: '💪', color: '#1D0084', exampleNl: 'Hij heeft pijn aan zijn elleboog.', exampleEs: 'Le duele el codo.', category: 'buiten', difficulty: 'A1' },
+        { id: 'm6l2v-schouder', dutch: 'de schouder', spanish: 'el hombro', article: 'de', emoji: '🏋️', color: '#025dc7', exampleNl: 'Ik heb pijn aan mijn schouder.', exampleEs: 'Me duele el hombro.', category: 'buiten', difficulty: 'A1' },
+        { id: 'm6l2v-teen', dutch: 'de teen', spanish: 'el dedo del pie', article: 'de', emoji: '🦶', color: '#4da3ff', exampleNl: 'Ik heb last van mijn teen.', exampleEs: 'Me molesta el dedo del pie.', category: 'buiten', difficulty: 'A1' },
+        { id: 'm6l2v-buik', dutch: 'de buik', spanish: 'la barriga', article: 'de', emoji: '🫃', color: '#1D0084', exampleNl: 'Ik heb pijn in mijn buik.', exampleEs: 'Me duele la barriga.', category: 'binnen', difficulty: 'A1' },
+        { id: 'm6l2v-maag', dutch: 'de maag', spanish: 'el estómago', article: 'de', emoji: '🍽️', color: '#025dc7', exampleNl: 'Na het eten doet mijn maag pijn.', exampleEs: 'Después de comer me duele el estómago.', category: 'binnen', difficulty: 'A1' },
+        { id: 'm6l2v-borst', dutch: 'de borst', spanish: 'el pecho', article: 'de', emoji: '🫁', color: '#4da3ff', exampleNl: 'Ik heb pijn in mijn borst als ik hoest.', exampleEs: 'Me duele el pecho cuando toso.', category: 'binnen', difficulty: 'A1' },
+        { id: 'm6l2v-darmen', dutch: 'de darmen', spanish: 'los intestinos', article: 'de', emoji: '🌀', color: '#1D0084', exampleNl: 'Ik heb last van mijn darmen.', exampleEs: 'Tengo molestias intestinales.', category: 'binnen', difficulty: 'A1' },
+        { id: 'm6l2v-spieren', dutch: 'de spieren', spanish: 'los músculos', article: 'de', emoji: '💪', color: '#025dc7', exampleNl: 'Na het sporten doen mijn spieren pijn.', exampleEs: 'Después del deporte me duelen los músculos.', category: 'binnen', difficulty: 'A1' },
+        { id: 'm6l2v-kies', dutch: 'de kies', spanish: 'la muela', article: 'de', emoji: '🦷', color: '#4da3ff', exampleNl: 'Zij heeft last van haar kies.', exampleEs: 'A ella le molesta una muela.', category: 'hoofd', difficulty: 'A1' },
+        { id: 'm6l2v-hoofdpijn', dutch: 'de hoofdpijn', spanish: 'el dolor de cabeza', article: 'de', emoji: '🤕', color: '#1D0084', exampleNl: 'Ik heb hoofdpijn.', exampleEs: 'Tengo dolor de cabeza.', category: 'pijn', difficulty: 'A1' },
+        { id: 'm6l2v-keelpijn', dutch: 'de keelpijn', spanish: 'el dolor de garganta', article: 'de', emoji: '🧣', color: '#025dc7', exampleNl: 'Ik heb keelpijn en ik moet hoesten.', exampleEs: 'Me duele la garganta y toso.', category: 'pijn', difficulty: 'A1' },
+        { id: 'm6l2v-buikpijn', dutch: 'de buikpijn', spanish: 'el dolor de barriga', article: 'de', emoji: '🫃', color: '#4da3ff', exampleNl: 'Mijn zoon heeft buikpijn.', exampleEs: 'A mi hijo le duele la barriga.', category: 'pijn', difficulty: 'A1' },
+        { id: 'm6l2v-waar', dutch: 'waar', spanish: 'dónde', article: null, emoji: '📍', color: '#1D0084', exampleNl: 'Waar heb je pijn?', exampleEs: '¿Dónde te duele?', category: 'vragen', difficulty: 'A1' },
+        { id: 'm6l2v-hier', dutch: 'hier', spanish: 'aquí', article: null, emoji: '👇', color: '#025dc7', exampleNl: 'Doet het hier pijn?', exampleEs: '¿Le duele aquí?', category: 'vragen', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'm6l2f-1', dutch: 'Waar heb je pijn?', spanish: '¿Dónde te duele?' },
+        { id: 'm6l2f-2', dutch: 'Ik heb pijn aan mijn knie.', spanish: 'Me duele la rodilla.' },
+        { id: 'm6l2f-3', dutch: 'Ik heb pijn in mijn buik.', spanish: 'Me duele la barriga.' },
+        { id: 'm6l2f-4', dutch: 'Ik heb last van mijn keel.', spanish: 'Me molesta la garganta.' },
+        { id: 'm6l2f-5', dutch: 'Mijn hoofd doet pijn.', spanish: 'Me duele la cabeza.' },
+        { id: 'm6l2f-6', dutch: 'Mijn ogen doen pijn.', spanish: 'Me duelen los ojos.' },
+        { id: 'm6l2f-7', dutch: 'Hij heeft last van zijn rug.', spanish: 'A él le molesta la espalda.' },
+        { id: 'm6l2f-8', dutch: 'Waar heeft u last van?', spanish: '¿Qué le molesta?' },
+        { id: 'm6l2f-9', dutch: 'Doet het hier pijn?', spanish: '¿Le duele aquí?' },
+        { id: 'm6l2f-10', dutch: 'Ik heb pijn in mijn borst als ik hoest.', spanish: 'Me duele el pecho cuando toso.' },
+        { id: 'm6l2f-11', dutch: 'Ik heb al de hele dag hoofdpijn.', spanish: 'Llevo todo el día con dolor de cabeza.' },
+        { id: 'm6l2f-12', dutch: 'Mijn zoon heeft buikpijn en blijft thuis.', spanish: 'A mi hijo le duele la barriga y se queda en casa.' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Spreekuur bij de fysiotherapeut',
+      textNl: `Fysiotherapie Molenhof
+
+Heb je last van je rug, je schouder of je knie? Bij Fysiotherapie Molenhof in Amersfoort helpen we je graag.
+
+Voor wie?
+Veel van onze patiënten werken de hele dag achter een computer. Zij hebben vaak pijn in hun rug of pijn aan hun pols. Ook sporters komen bij ons, bijvoorbeeld met pijn aan hun enkel na het voetballen.
+
+Een afspraak
+Een afspraak duurt een half uur. De eerste afspraak duurt drie kwartier, want dan stellen we veel vragen. Bijvoorbeeld: Waar heb je pijn? Doet het pijn als je loopt?
+
+De prijs
+Een afspraak kost vijfenveertig euro. Vaak betaalt je verzekering een deel.
+
+Openingstijden
+Maandag tot en met donderdag zijn we open van acht tot zes uur. Op vrijdag zijn we open van acht tot één uur. In het weekend zijn we dicht.`,
+      textEs: `Fisioterapia Molenhof
+
+¿Te molesta la espalda, el hombro o la rodilla? En Fisioterapia Molenhof, en Amersfoort, te ayudamos con gusto.
+
+¿Para quién?
+Muchos de nuestros pacientes trabajan todo el día delante de un ordenador. A menudo les duele la espalda o la muñeca. También vienen deportistas, por ejemplo con dolor de tobillo después de jugar al fútbol.
+
+Una cita
+Una cita dura media hora. La primera cita dura tres cuartos de hora, porque entonces hacemos muchas preguntas. Por ejemplo: ¿Dónde te duele? ¿Te duele cuando andas?
+
+El precio
+Una cita cuesta cuarenta y cinco euros. A menudo tu seguro paga una parte.
+
+Horario
+De lunes a jueves abrimos de ocho a seis. El viernes abrimos de ocho a una. El fin de semana está cerrado.`,
+      exercises: [
+        { id: 'm6l2lz-1', type: 'multiple_choice', prompt: '¿En qué ciudad está la consulta?', options: ['En Amersfoort', 'En Ámsterdam', 'En Utrecht', 'En Rotterdam'], correctAnswer: 'En Amersfoort', explanation: '"Fysiotherapie Molenhof in Amersfoort".' },
+        { id: 'm6l2lz-2', type: 'multiple_choice', prompt: '¿Qué les duele a menudo a los que trabajan con ordenador?', options: ['La espalda o la muñeca', 'El tobillo', 'La cabeza', 'El estómago'], correctAnswer: 'La espalda o la muñeca', explanation: '"Zij hebben vaak pijn in hun rug of pijn aan hun pols."' },
+        { id: 'm6l2lz-3', type: 'multiple_choice', prompt: '¿Con qué vienen a veces los deportistas?', options: ['Con dolor de tobillo', 'Con dolor de muelas', 'Con fiebre', 'Con dolor de oídos'], correctAnswer: 'Con dolor de tobillo', explanation: '"met pijn aan hun enkel na het voetballen".' },
+        { id: 'm6l2lz-4', type: 'multiple_choice', prompt: '¿Cuánto dura la primera cita?', options: ['Tres cuartos de hora', 'Media hora', 'Una hora', 'Un cuarto de hora'], correctAnswer: 'Tres cuartos de hora', explanation: '"De eerste afspraak duurt drie kwartier".' },
+        { id: 'm6l2lz-5', type: 'multiple_choice', prompt: '¿Cuánto cuesta una cita?', options: ['45 euros', '54 euros', '35 euros', '30 euros'], correctAnswer: '45 euros', explanation: '"vijfenveertig euro": primero la unidad (vijf), luego la decena (veertig).' },
+        { id: 'm6l2lz-6', type: 'multiple_choice', prompt: '¿Hasta qué hora abren el viernes?', options: ['Hasta la una', 'Hasta las seis', 'Hasta las ocho', 'No abren'], correctAnswer: 'Hasta la una', explanation: '"Op vrijdag zijn we open van acht tot één uur."' },
+        { id: 'm6l2lz-7', type: 'true_false', prompt: 'El sábado la consulta está abierta.', correctAnswer: 'falso', explanation: '"In het weekend zijn we dicht."' },
+        { id: 'm6l2lz-8', type: 'fill_blank', prompt: 'Zij hebben vaak pijn ___ hun rug.', correctAnswer: 'in', hint: 'la espalda: como en el texto', explanation: 'Pijn in hun rug.' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'm6d2',
+        title: 'Gesprek – Na het voetballen',
+        context: 'Anna ve a David cojeando al día siguiente del partido de fútbol y le pregunta qué le pasa.',
+        lines: [
+          { id: 'm6d2-1', speaker: 'Anna', dutch: 'Hé David, je loopt raar. Wat is er?', spanish: 'Oye, David, andas raro. ¿Qué pasa?' },
+          { id: 'm6d2-2', speaker: 'David', dutch: 'Ik heb pijn aan mijn enkel, van het voetballen gisteren.', spanish: 'Me duele el tobillo, del fútbol de ayer.' },
+          { id: 'm6d2-3', speaker: 'Anna', dutch: 'Au! Doet het veel pijn?', spanish: '¡Ay! ¿Te duele mucho?' },
+          { id: 'm6d2-4', speaker: 'David', dutch: 'Als ik loop wel. En mijn spieren doen ook pijn.', spanish: 'Cuando ando, sí. Y también me duelen los músculos.' },
+          { id: 'm6d2-5', speaker: 'Anna', dutch: 'Heb je nog meer last?', spanish: '¿Te molesta algo más?' },
+          { id: 'm6d2-6', speaker: 'David', dutch: 'Ja, ik heb ook een beetje pijn in mijn rug.', spanish: 'Sí, también me duele un poco la espalda.' },
+          { id: 'm6d2-7', speaker: 'Anna', dutch: 'Misschien moet je naar de fysiotherapeut.', spanish: 'A lo mejor tienes que ir al fisioterapeuta.' },
+          { id: 'm6d2-8', speaker: 'David', dutch: 'Dat is een goed idee. Ken jij een goede?', spanish: 'Es buena idea. ¿Conoces a uno bueno?' },
+          { id: 'm6d2-9', speaker: 'Anna', dutch: 'Ja, Molenhof. Ik ga daar ook heen voor mijn schouder.', spanish: 'Sí, Molenhof. Yo también voy allí por el hombro.' },
+          { id: 'm6d2-10', speaker: 'David', dutch: 'Heb jij pijn aan je schouder?', spanish: '¿Te duele el hombro?' },
+          { id: 'm6d2-11', speaker: 'Anna', dutch: 'Ja, ik werk de hele dag achter de computer.', spanish: 'Sí, trabajo todo el día delante del ordenador.' },
+          { id: 'm6d2-12', speaker: 'David', dutch: 'Dan bel ik morgen meteen. Bedankt, Anna!', spanish: 'Entonces mañana llamo enseguida. ¡Gracias, Anna!' },
+        ],
+      },
+      exercises: [
+        { id: 'm6d2q-1', type: 'multiple_choice', prompt: '¿Qué le duele a David?', options: ['El tobillo', 'La rodilla', 'El hombro', 'La muñeca'], correctAnswer: 'El tobillo', explanation: '"Ik heb pijn aan mijn enkel".' },
+        { id: 'm6d2q-2', type: 'multiple_choice', prompt: '¿Por qué le duele?', options: ['Por el fútbol de ayer', 'Por el trabajo', 'Por una caída en la bici', 'No lo sabe'], correctAnswer: 'Por el fútbol de ayer', explanation: '"van het voetballen gisteren".' },
+        { id: 'm6d2q-3', type: 'multiple_choice', prompt: '¿Cuándo le duele mucho?', options: ['Cuando anda', 'Cuando está sentado', 'Por la noche', 'Siempre'], correctAnswer: 'Cuando anda', explanation: '"Als ik loop wel."' },
+        { id: 'm6d2q-4', type: 'true_false', prompt: 'A David también le duele un poco la espalda.', correctAnswer: 'verdadero', explanation: '"ik heb ook een beetje pijn in mijn rug".' },
+        { id: 'm6d2q-5', type: 'multiple_choice', prompt: '¿Qué le aconseja Anna?', options: ['Ir al fisioterapeuta', 'Ir al hospital', 'Dejar el fútbol', 'Tomar paracetamol'], correctAnswer: 'Ir al fisioterapeuta', explanation: '"Misschien moet je naar de fysiotherapeut."' },
+        { id: 'm6d2q-6', type: 'multiple_choice', prompt: '¿Qué le duele a Anna?', options: ['El hombro', 'La espalda', 'El tobillo', 'La cabeza'], correctAnswer: 'El hombro', explanation: '"Ik ga daar ook heen voor mijn schouder."' },
+        { id: 'm6d2q-7', type: 'multiple_choice', prompt: '¿Por qué le duele a Anna?', options: ['Trabaja todo el día delante del ordenador', 'Juega al tenis', 'Lleva bolsas pesadas', 'Duerme mal'], correctAnswer: 'Trabaja todo el día delante del ordenador', explanation: '"ik werk de hele dag achter de computer".' },
+        { id: 'm6d2q-8', type: 'fill_blank', prompt: 'Ik heb pijn ___ mijn enkel.', correctAnswer: 'aan', hint: 'el tobillo, por fuera', explanation: 'Pijn aan mijn enkel: lo de fuera va con aan.' },
+      ],
+    },
+    {
+      type: 'spreken',
+      title: 'Waar heb je pijn?',
+      intro: 'Elige lo que dirías en cada situación. Primero escucha: las tres respuestas solo suenan.',
+      exercises: [
+        { id: 'm6l2sp-1', type: 'spreken_choose', promptNl: 'De huisarts vraagt waar je pijn hebt. Je buik doet pijn.', prompt: 'El médico te pregunta dónde te duele. Te duele la barriga.', options: ['Ik heb pijn in mijn buik.', 'Ik heb pijn aan mijn knie.', 'Ik heb pijn in mijn hoofd.'], correctAnswer: 'Ik heb pijn in mijn buik.', explanation: 'Buik = barriga, y va con in: está dentro.' },
+        { id: 'm6l2sp-2', type: 'spreken_choose', promptNl: 'Na het hardlopen doet je knie pijn. Je vriendin vraagt wat er is.', prompt: 'Después de correr te duele la rodilla. Tu amiga te pregunta qué pasa.', options: ['Ik heb pijn aan mijn knie.', 'Ik heb pijn in mijn maag.', 'Ik heb last van mijn oog.'], correctAnswer: 'Ik heb pijn aan mijn knie.', explanation: 'Knie = rodilla, con aan.' },
+        { id: 'm6l2sp-3', type: 'spreken_choose', promptNl: 'Je keel doet pijn en je wilt dat zeggen bij de apotheek.', prompt: 'Te duele la garganta y lo quieres decir en la farmacia.', options: ['Ik heb last van mijn keel.', 'Ik heb last van mijn rug.', 'Ik heb last van mijn voet.'], correctAnswer: 'Ik heb last van mijn keel.', explanation: 'Keel = garganta. Last hebben van vale para todo.' },
+        { id: 'm6l2sp-4', type: 'spreken_choose', promptNl: 'Je wilt weten waar je dochter pijn heeft.', prompt: 'Quieres saber dónde le duele a tu hija.', options: ['Waar heb je pijn?', 'Hoe heet je?', 'Wanneer heb je pijn?'], correctAnswer: 'Waar heb je pijn?', explanation: 'Waar = dónde. Wanneer = cuándo.' },
+        { id: 'm6l2sp-5', type: 'spreken_choose', promptNl: 'Je ogen doen pijn na een lange dag achter de computer.', prompt: 'Te duelen los ojos después de un día largo delante del ordenador.', options: ['Mijn ogen doen pijn.', 'Mijn ogen doet pijn.', 'Mijn oren doen pijn.'], correctAnswer: 'Mijn ogen doen pijn.', explanation: 'Ogen es plural: doen pijn. Oren = orejas.' },
+        { id: 'm6l2sp-6', type: 'spreken_choose', promptNl: 'De dokter drukt op je buik en wil weten of het pijn doet.', prompt: 'El médico te aprieta la barriga y quiere saber si te duele.', options: ['Ja, het doet hier pijn.', 'Ja, ik ben hier.', 'Ja, het is hier warm.'], correctAnswer: 'Ja, het doet hier pijn.', explanation: 'Het doet hier pijn = me duele aquí.' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'm6l2e-1', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "de enkel"', options: ['el tobillo', 'la rodilla', 'el codo', 'la muñeca'], correctAnswer: 'el tobillo' },
+        { id: 'm6l2e-2', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "de pols"', options: ['la muñeca', 'el tobillo', 'el hombro', 'el codo'], correctAnswer: 'la muñeca' },
+        { id: 'm6l2e-3', type: 'listen_translate', prompt: 'Escucha y traduce: "Mijn hoofd doet pijn"', options: ['Me', 'duele', 'la', 'cabeza', 'espalda', 'mucho'], correctAnswer: 'Me duele la cabeza' },
+        { id: 'm6l2e-4', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik heb last van mijn keel"', options: ['Me', 'molesta', 'la', 'garganta', 'espalda', 'duelen'], correctAnswer: 'Me molesta la garganta' },
+        { id: 'm6l2e-5', type: 'listen_translate', prompt: 'Escucha y traduce: "Mijn voeten doen pijn"', options: ['Me', 'duelen', 'los', 'pies', 'manos', 'duele'], correctAnswer: 'Me duelen los pies' },
+        { id: 'm6l2e-6', type: 'listen_translate', prompt: 'Escucha y traduce: "Waar heb je pijn?"', options: ['Dónde', 'te', 'duele', 'cuándo', 'me'], correctAnswer: 'Dónde te duele' },
+        { id: 'm6l2e-7', type: 'listen_translate', prompt: 'Escucha y traduce: "Hij heeft last van zijn rug"', options: ['A', 'él', 'le', 'molesta', 'la', 'espalda', 'ella', 'rodilla'], correctAnswer: 'A él le molesta la espalda' },
+        { id: 'm6l2e-8', type: 'multiple_choice', prompt: 'Ik heb pijn ___ mijn maag.', options: ['in', 'aan', 'op', 'met'], correctAnswer: 'in', explanation: 'El estómago está dentro: pijn in.' },
+        { id: 'm6l2e-9', type: 'multiple_choice', prompt: 'Ik heb pijn ___ mijn borst.', options: ['in', 'aan', 'van', 'op'], correctAnswer: 'in', explanation: 'El pecho, por dentro: pijn in mijn borst.' },
+        { id: 'm6l2e-10', type: 'fill_blank', prompt: 'Ik heb pijn ___ mijn voet.', correctAnswer: 'aan', alsoAccept: ['in'], hint: 'el pie, por fuera', explanation: 'Pijn aan mijn voet. Con pies y manos también oirás "in".' },
+        { id: 'm6l2e-11', type: 'fill_blank', prompt: 'Ik heb last ___ mijn oog.', correctAnswer: 'van', hint: 'last hebben …', explanation: 'Last hebben VAN: siempre con van.' },
+        { id: 'm6l2e-12', type: 'fill_blank', prompt: 'Mijn hoofd ___ pijn.', correctAnswer: 'doet', hint: 'una sola cabeza', explanation: 'Mijn hoofd doet pijn: singular.' },
+        { id: 'm6l2e-13', type: 'fill_blank', prompt: 'Mijn oren ___ pijn.', correctAnswer: 'doen', hint: 'oren es plural', explanation: 'Mijn oren doen pijn: plural.' },
+        { id: 'm6l2e-14', type: 'fill_blank', prompt: 'Zij heeft last van ___ kies.', correctAnswer: 'haar', hint: 'el posesivo de ella', explanation: 'Zij → haar: zij heeft last van haar kies.' },
+        { id: 'm6l2e-15', type: 'fill_blank', prompt: 'Hij heeft pijn aan ___ elleboog.', correctAnswer: 'zijn', hint: 'el posesivo de él', explanation: 'Hij → zijn: hij heeft pijn aan zijn elleboog.' },
+        { id: 'm6l2e-16', type: 'multiple_choice', prompt: 'Hablas con el médico de usted. ¿Cómo te pregunta él?', options: ['Waar heeft u last van?', 'Waar heb jij last van?', 'Waar hebben jullie last van?', 'Waar heeft hij last van?'], correctAnswer: 'Waar heeft u last van?', explanation: 'Con u, el verbo va como con hij: u heeft.' },
+        { id: 'm6l2e-17', type: 'multiple_choice', prompt: '¿Qué significa "hoofdpijn"?', options: ['dolor de cabeza', 'dolor de garganta', 'dolor de barriga', 'dolor de muelas'], correctAnswer: 'dolor de cabeza', explanation: 'Hoofd + pijn: el dolor va al final. Keelpijn = de garganta, buikpijn = de barriga.' },
+        { id: 'm6l2e-18', type: 'odd_one_out', prompt: '¿Cuál NO va con "pijn in"?', options: ['de knie', 'de buik', 'de maag', 'de borst'], correctAnswer: 'de knie', explanation: 'La rodilla está por fuera: pijn aan mijn knie.' },
+        { id: 'm6l2e-19', type: 'match_pairs', prompt: 'Une cada palabra con su traducción', correctAnswer: '', pairs: [
+          { left: 'de enkel', right: 'el tobillo' },
+          { left: 'de pols', right: 'la muñeca' },
+          { left: 'de elleboog', right: 'el codo' },
+          { left: 'de kies', right: 'la muela' },
+          { left: 'de darmen', right: 'los intestinos' },
+        ] },
+        { id: 'm6l2e-20', type: 'match_pairs', prompt: 'Une cada dolor con su traducción', correctAnswer: '', pairs: [
+          { left: 'hoofdpijn', right: 'dolor de cabeza' },
+          { left: 'keelpijn', right: 'dolor de garganta' },
+          { left: 'buikpijn', right: 'dolor de barriga' },
+          { left: 'kiespijn', right: 'dolor de muelas' },
+        ] },
+        { id: 'm6l2e-21', type: 'emoji_choice', prompt: '¿Qué emoji representa "de kies"?', options: ['🦷', '👄', '👂', '👃'], correctAnswer: '🦷' },
+        { id: 'm6l2e-22', type: 'letter_dash', prompt: 'Completa: "el tobillo"', correctAnswer: 'enkel', hint: 'de …' },
+        { id: 'm6l2e-23', type: 'letter_dash', prompt: 'Completa: "el codo"', correctAnswer: 'elleboog', hint: 'de …' },
+        { id: 'm6l2e-24', type: 'word_scramble', prompt: '¿Cómo se dice "la muñeca" (del brazo)?', correctAnswer: 'pols', hint: 'ahí llevas el reloj' },
+        { id: 'm6l2e-25', type: 'order_sentence', prompt: 'Ordena: "Me duele la barriga."', options: ['Ik', 'heb', 'pijn', 'in', 'mijn', 'buik'], correctAnswer: 'Ik heb pijn in mijn buik' },
+        { id: 'm6l2e-26', type: 'order_sentence', prompt: 'Ordena: "¿Le duele aquí?"', options: ['Doet', 'het', 'hier', 'pijn'], correctAnswer: 'Doet het hier pijn' },
+        { id: 'm6l2e-27', type: 'order_sentence', prompt: 'Ordena: "A ella le molesta el hombro."', options: ['Zij', 'heeft', 'last', 'van', 'haar', 'schouder'], correctAnswer: 'Zij heeft last van haar schouder' },
+        { id: 'm6l2e-28', type: 'write_answer', prompt: 'Escribe en neerlandés: "Me duele la cabeza"', correctAnswer: 'Mijn hoofd doet pijn', alsoAccept: ['Ik heb hoofdpijn', 'Ik heb pijn in mijn hoofd'], hint: 'empieza por "mijn"' },
+        { id: 'm6l2e-29', type: 'write_answer', prompt: 'Escribe en neerlandés: "¿Dónde te duele?"', correctAnswer: 'Waar heb je pijn', alsoAccept: ['Waar heb jij pijn', 'Waar doet het pijn'], hint: 'empieza por la palabra de "dónde"' },
+        { id: 'm6l2e-30', type: 'true_false', prompt: '"Last hebben van" se puede usar con cualquier parte del cuerpo.', correctAnswer: 'verdadero', explanation: 'Por eso es la forma más fácil: ik heb last van mijn keel, van mijn rug, van mijn voet.' },
+        { id: 'm6l2e-31', type: 'true_false', prompt: 'Se dice "Mijn ogen doet pijn".', correctAnswer: 'falso', explanation: 'Ogen es plural: mijn ogen DOEN pijn.' },
+        { id: 'm6l2e-32', type: 'multiple_choice', prompt: 'Te duele el pecho cuando toses. ¿Qué dices?', options: ['Ik heb pijn in mijn borst als ik hoest.', 'Ik heb pijn aan mijn knie als ik loop.', 'Ik heb last van mijn oog als ik lees.', 'Ik heb buikpijn als ik eet.'], correctAnswer: 'Ik heb pijn in mijn borst als ik hoest.', explanation: 'Borst = pecho; als ik hoest = cuando toso.' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+const m6_les3: Lesson = {
+  id: 'm6-les-3-voelen',
+  moduleId: 'gezondheid',
+  title: 'Les 3 — Hoe voel je je?',
+  subtitle: 'Cómo te sientes',
+  order: 3,
+  learningObjective: 'Preguntar y decir cómo te sientes con "zich voelen" y "Het gaat…"',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Zich voelen',
+      intro: 'En esta lección aprendes a decir cómo te sientes: contento, triste, nervioso, enamorado… y a contestar a la pregunta que más vas a oír: **Hoe gaat het?**',
+      objectives: [
+        'Preguntar cómo está alguien, de tú y de usted',
+        'Decir cómo te sientes con "Ik voel me…"',
+        'Contestar a "Hoe gaat het?" con matices',
+      ],
+      sections: [
+        {
+          heading: '❓ Las preguntas: de tú y de usted',
+          items: [
+            { nl: 'Hoe gaat het met je?', es: '¿Qué tal estás?' },
+            { nl: 'Hoe gaat het met u?', es: '¿Qué tal está usted?' },
+            { nl: 'Hoe voel je je?', es: '¿Cómo te sientes?' },
+            { nl: 'Hoe voelt u zich?', es: '¿Cómo se siente usted?' },
+          ],
+        },
+        {
+          heading: '🪞 Zich voelen: el verbo con «me, te, se»',
+          body: 'Como en español «sentirse», el verbo lleva una palabra que vuelve a la persona: **me**, **je**, **zich**, **ons**. Ojo: con **u** también es **zich**.',
+          items: [
+            { nl: 'ik voel me', es: 'yo me siento' },
+            { nl: 'jij voelt je', es: 'tú te sientes' },
+            { nl: 'u voelt zich', es: 'usted se siente' },
+            { nl: 'hij / zij voelt zich', es: 'él / ella se siente' },
+            { nl: 'wij voelen ons', es: 'nosotros nos sentimos' },
+            { nl: 'jullie voelen je', es: 'vosotros os sentís' },
+            { nl: 'zij voelen zich', es: 'ellos se sienten' },
+          ],
+        },
+        {
+          heading: '😊 Cómo te sientes',
+          items: [
+            { nl: 'blij', es: 'contento' },
+            { nl: 'verdrietig', es: 'triste' },
+            { nl: 'boos', es: 'enfadado' },
+            { nl: 'bang', es: 'con miedo' },
+            { nl: 'verbaasd', es: 'sorprendido' },
+            { nl: 'verliefd', es: 'enamorado' },
+            { nl: 'ontspannen', es: 'relajado' },
+            { nl: 'zenuwachtig', es: 'nervioso' },
+          ],
+        },
+        {
+          heading: '👍👎 Het gaat…',
+          body: 'Para contestar a **Hoe gaat het?** hay una escala entera. Y después, la pregunta de vuelta: **En met jou?** o, de usted, **En met u?**',
+          items: [
+            { nl: 'Het gaat heel goed.', es: 'Muy bien.' },
+            { nl: 'Het gaat goed.', es: 'Bien.' },
+            { nl: 'Het gaat wel.', es: 'Regular, ahí va.' },
+            { nl: 'Het kan slechter.', es: 'Podría ir peor.' },
+            { nl: 'Het gaat niet zo goed.', es: 'No muy bien.' },
+            { nl: 'Het gaat slecht.', es: 'Mal.' },
+          ],
+        },
+      ],
+      tip: '**Het gaat wel** NO significa «va bien»: es «ni bien ni mal». Si estás bien de verdad, di **Het gaat goed**.',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'm6l3v-blij', dutch: 'blij', spanish: 'contento', article: null, emoji: '😊', color: '#1D0084', exampleNl: 'Ik ben blij, want het is weekend.', exampleEs: 'Estoy contento, porque es fin de semana.', category: 'gevoel', difficulty: 'A1' },
+        { id: 'm6l3v-verdrietig', dutch: 'verdrietig', spanish: 'triste', article: null, emoji: '😢', color: '#025dc7', exampleNl: 'Zij is verdrietig, haar kat is ziek.', exampleEs: 'Está triste, su gato está enfermo.', category: 'gevoel', difficulty: 'A1' },
+        { id: 'm6l3v-boos', dutch: 'boos', spanish: 'enfadado', article: null, emoji: '😠', color: '#4da3ff', exampleNl: 'Mijn baas is boos, want ik ben te laat.', exampleEs: 'Mi jefe está enfadado, porque llego tarde.', category: 'gevoel', difficulty: 'A1' },
+        { id: 'm6l3v-bang', dutch: 'bang', spanish: 'con miedo', article: null, emoji: '😨', color: '#1D0084', exampleNl: 'Mijn zoon is bang voor honden.', exampleEs: 'Mi hijo tiene miedo de los perros.', category: 'gevoel', difficulty: 'A1' },
+        { id: 'm6l3v-verbaasd', dutch: 'verbaasd', spanish: 'sorprendido', article: null, emoji: '😲', color: '#025dc7', exampleNl: 'Ik ben verbaasd, het is al december!', exampleEs: '¡Estoy sorprendido, ya es diciembre!', category: 'gevoel', difficulty: 'A1' },
+        { id: 'm6l3v-verward', dutch: 'verward', spanish: 'confundido', article: null, emoji: '😵‍💫', color: '#4da3ff', exampleNl: 'Na de les voel ik me een beetje verward.', exampleEs: 'Después de la clase me siento un poco confundido.', category: 'gevoel', difficulty: 'A1' },
+        { id: 'm6l3v-verliefd', dutch: 'verliefd', spanish: 'enamorado', article: null, emoji: '😍', color: '#1D0084', exampleNl: 'Mijn broer is verliefd.', exampleEs: 'Mi hermano está enamorado.', category: 'gevoel', difficulty: 'A1' },
+        { id: 'm6l3v-ontspannen', dutch: 'ontspannen', spanish: 'relajado', article: null, emoji: '😌', color: '#025dc7', exampleNl: 'Op vakantie voel ik me heel ontspannen.', exampleEs: 'De vacaciones me siento muy relajado.', category: 'gevoel', difficulty: 'A1' },
+        { id: 'm6l3v-zenuwachtig', dutch: 'zenuwachtig', spanish: 'nervioso', article: null, emoji: '😬', color: '#4da3ff', exampleNl: 'Voor het examen ben ik zenuwachtig.', exampleEs: 'Antes del examen estoy nervioso.', category: 'gevoel', difficulty: 'A1' },
+        { id: 'm6l3v-beschaamd', dutch: 'beschaamd', spanish: 'avergonzado', article: null, emoji: '😳', color: '#1D0084', exampleNl: 'Ik voel me beschaamd, ik weet zijn naam niet meer.', exampleEs: 'Me da vergüenza, no me acuerdo de su nombre.', category: 'gevoel', difficulty: 'A1' },
+        { id: 'm6l3v-moe', dutch: 'moe', spanish: 'cansado', article: null, emoji: '🥱', color: '#025dc7', exampleNl: "'s Avonds ben ik altijd moe.", exampleEs: 'Por la noche siempre estoy cansado.', category: 'gevoel', difficulty: 'A1' },
+        { id: 'm6l3v-zichvoelen', dutch: 'zich voelen', spanish: 'sentirse', article: null, emoji: '🪞', color: '#4da3ff', exampleNl: 'Hoe voel je je vandaag?', exampleEs: '¿Cómo te sientes hoy?', category: 'werkwoord', difficulty: 'A1' },
+        { id: 'm6l3v-geweldig', dutch: 'geweldig', spanish: 'genial', article: null, emoji: '🤩', color: '#1D0084', exampleNl: 'Het gaat geweldig!', exampleEs: '¡Me va genial!', category: 'het gaat', difficulty: 'A1' },
+        { id: 'm6l3v-redelijk', dutch: 'redelijk', spanish: 'regular, bastante bien', article: null, emoji: '🙂', color: '#025dc7', exampleNl: 'Het gaat redelijk.', exampleEs: 'Va bastante bien.', category: 'het gaat', difficulty: 'A1' },
+        { id: 'm6l3v-slecht', dutch: 'slecht', spanish: 'mal, malo', article: null, emoji: '👎', color: '#4da3ff', exampleNl: 'Ik slaap slecht.', exampleEs: 'Duermo mal.', category: 'het gaat', difficulty: 'A1' },
+        { id: 'm6l3v-verschrikkelijk', dutch: 'verschrikkelijk', spanish: 'horrible', article: null, emoji: '😩', color: '#1D0084', exampleNl: 'Het weer is verschrikkelijk vandaag.', exampleEs: 'Hoy hace un tiempo horrible.', category: 'het gaat', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'm6l3f-1', dutch: 'Hoe gaat het met je?', spanish: '¿Qué tal estás?' },
+        { id: 'm6l3f-2', dutch: 'Hoe gaat het met u?', spanish: '¿Qué tal está usted?' },
+        { id: 'm6l3f-3', dutch: 'Het gaat goed, dank je. En met jou?', spanish: 'Bien, gracias. ¿Y tú?' },
+        { id: 'm6l3f-4', dutch: 'Het gaat wel.', spanish: 'Regular, ahí va.' },
+        { id: 'm6l3f-5', dutch: 'Hoe voel je je vandaag?', spanish: '¿Cómo te sientes hoy?' },
+        { id: 'm6l3f-6', dutch: 'Ik voel me niet zo goed.', spanish: 'No me encuentro muy bien.' },
+        { id: 'm6l3f-7', dutch: 'Ik voel me moe.', spanish: 'Me siento cansado.' },
+        { id: 'm6l3f-8', dutch: 'Zij voelt zich verdrietig.', spanish: 'Ella se siente triste.' },
+        { id: 'm6l3f-9', dutch: 'Wij voelen ons hier thuis.', spanish: 'Aquí nos sentimos como en casa.' },
+        { id: 'm6l3f-10', dutch: 'Hoe voelt u zich?', spanish: '¿Cómo se siente usted?' },
+        { id: 'm6l3f-11', dutch: 'Ik ben zenuwachtig voor mijn sollicitatie.', spanish: 'Estoy nervioso por mi entrevista de trabajo.' },
+        { id: 'm6l3f-12', dutch: 'Het kan slechter.', spanish: 'Podría ir peor.' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Hoe voelen Nederlanders zich?',
+      textNl: `Hoe voelen Nederlanders zich op het werk?
+
+Een onderzoeksbureau stelt elk jaar dezelfde vraag aan tweeduizend werkende Nederlanders: Hoe voel je je op je werk?
+
+De resultaten
+Zestig procent voelt zich meestal blij op het werk. Twintig procent zegt: het gaat wel. Vijftien procent voelt zich vaak moe. Vijf procent is vaak boos of verdrietig.
+
+De slechtste dag
+Maandag is de slechtste dag van de week. Op maandag voelt een op de drie mensen zich moe. Op vrijdag voelen de meeste mensen zich ontspannen.
+
+Wat helpt?
+Mensen met een goede baas voelen zich vaker blij. Ook een pauze buiten helpt. Wie elke dag een kwartier wandelt, voelt zich minder moe.
+
+Thuiswerken
+Mensen die twee dagen per week thuis werken, voelen zich het meest ontspannen.`,
+      textEs: `¿Cómo se sienten los neerlandeses en el trabajo?
+
+Una agencia de estudios hace cada año la misma pregunta a dos mil neerlandeses que trabajan: ¿Cómo te sientes en tu trabajo?
+
+Los resultados
+El sesenta por ciento se siente casi siempre contento en el trabajo. El veinte por ciento dice: regular. El quince por ciento se siente a menudo cansado. El cinco por ciento está a menudo enfadado o triste.
+
+El peor día
+El lunes es el peor día de la semana. El lunes, una de cada tres personas se siente cansada. El viernes la mayoría de la gente se siente relajada.
+
+¿Qué ayuda?
+Las personas con un buen jefe se sienten contentas más a menudo. También ayuda una pausa al aire libre. Quien pasea un cuarto de hora cada día se siente menos cansado.
+
+Teletrabajo
+Las personas que trabajan dos días a la semana en casa son las que se sienten más relajadas.`,
+      exercises: [
+        { id: 'm6l3lz-1', type: 'multiple_choice', prompt: '¿A cuántas personas les hacen la pregunta?', options: ['A dos mil', 'A doscientas', 'A veinte mil', 'A mil'], correctAnswer: 'A dos mil', explanation: '"tweeduizend werkende Nederlanders".' },
+        { id: 'm6l3lz-2', type: 'multiple_choice', prompt: '¿Qué porcentaje se siente casi siempre contento en el trabajo?', options: ['El 60 %', 'El 20 %', 'El 15 %', 'El 5 %'], correctAnswer: 'El 60 %', explanation: '"Zestig procent voelt zich meestal blij".' },
+        { id: 'm6l3lz-3', type: 'multiple_choice', prompt: '¿Qué contesta el 20 %?', options: ['Regular', 'Muy bien', 'Mal', 'Horrible'], correctAnswer: 'Regular', explanation: '"Twintig procent zegt: het gaat wel." Het gaat wel = regular.' },
+        { id: 'm6l3lz-4', type: 'multiple_choice', prompt: '¿Cuál es el peor día de la semana?', options: ['El lunes', 'El viernes', 'El miércoles', 'El domingo'], correctAnswer: 'El lunes', explanation: '"Maandag is de slechtste dag van de week."' },
+        { id: 'm6l3lz-5', type: 'multiple_choice', prompt: '¿Cómo se siente la mayoría el viernes?', options: ['Relajada', 'Cansada', 'Enfadada', 'Nerviosa'], correctAnswer: 'Relajada', explanation: '"Op vrijdag voelen de meeste mensen zich ontspannen."' },
+        { id: 'm6l3lz-6', type: 'multiple_choice', prompt: '¿Cuánto hay que pasear al día para sentirse menos cansado?', options: ['Un cuarto de hora', 'Una hora', 'Media hora', 'Diez minutos'], correctAnswer: 'Un cuarto de hora', explanation: '"Wie elke dag een kwartier wandelt, voelt zich minder moe."' },
+        { id: 'm6l3lz-7', type: 'true_false', prompt: 'Las personas con un buen jefe se sienten contentas más a menudo.', correctAnswer: 'verdadero', explanation: '"Mensen met een goede baas voelen zich vaker blij."' },
+        { id: 'm6l3lz-8', type: 'multiple_choice', prompt: '¿Quiénes se sienten más relajados?', options: ['Los que trabajan dos días a la semana en casa', 'Los que trabajan cinco días en la oficina', 'Los que no tienen jefe', 'Los que trabajan el fin de semana'], correctAnswer: 'Los que trabajan dos días a la semana en casa', explanation: '"Mensen die twee dagen per week thuis werken, voelen zich het meest ontspannen."' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'm6d3',
+        title: 'Gesprek – Hoe gaat het?',
+        context: 'Anna se encuentra a su vecina mayor, la señora Jansen, en la escalera del edificio. Hablan de usted.',
+        lines: [
+          { id: 'm6d3-1', speaker: 'Anna', dutch: 'Goedemiddag, mevrouw Jansen. Hoe gaat het met u?', spanish: 'Buenas tardes, señora Jansen. ¿Qué tal está?' },
+          { id: 'm6d3-2', speaker: 'Mevrouw Jansen', dutch: 'Ach, het gaat wel. Ik voel me een beetje moe.', spanish: 'Bueno, regular. Me siento un poco cansada.' },
+          { id: 'm6d3-3', speaker: 'Anna', dutch: 'O, wat vervelend. Slaapt u slecht?', spanish: 'Vaya, qué fastidio. ¿Duerme mal?' },
+          { id: 'm6d3-4', speaker: 'Mevrouw Jansen', dutch: 'Ja, mijn kat is ziek en daar ben ik verdrietig over.', spanish: 'Sí, mi gato está enfermo y estoy triste por eso.' },
+          { id: 'm6d3-5', speaker: 'Anna', dutch: 'Dat begrijp ik. Gaat u met hem naar de dierenarts?', spanish: 'Lo entiendo. ¿Lo va a llevar al veterinario?' },
+          { id: 'm6d3-6', speaker: 'Mevrouw Jansen', dutch: 'Ja, morgen om tien uur. En hoe gaat het met jou?', spanish: 'Sí, mañana a las diez. ¿Y tú qué tal?' },
+          { id: 'm6d3-7', speaker: 'Anna', dutch: 'Met mij gaat het heel goed, dank u. Ik ben erg blij.', spanish: 'Yo estoy muy bien, gracias. Estoy muy contenta.' },
+          { id: 'm6d3-8', speaker: 'Mevrouw Jansen', dutch: 'Dat is fijn! Waarom ben je zo blij?', spanish: '¡Qué bien! ¿Por qué estás tan contenta?' },
+          { id: 'm6d3-9', speaker: 'Anna', dutch: 'Ik heb een nieuwe baan in een ziekenhuis.', spanish: 'Tengo un trabajo nuevo en un hospital.' },
+          { id: 'm6d3-10', speaker: 'Mevrouw Jansen', dutch: 'Gefeliciteerd! Ben je niet zenuwachtig?', spanish: '¡Enhorabuena! ¿No estás nerviosa?' },
+          { id: 'm6d3-11', speaker: 'Anna', dutch: 'Een beetje, maar vooral blij. Veel beterschap voor uw kat!', spanish: 'Un poco, pero sobre todo contenta. ¡Que se mejore su gato!' },
+        ],
+      },
+      exercises: [
+        { id: 'm6d3q-1', type: 'multiple_choice', prompt: '¿Cómo está la señora Jansen?', options: ['Regular, un poco cansada', 'Muy bien', 'Enfadada', 'Enferma con fiebre'], correctAnswer: 'Regular, un poco cansada', explanation: '"het gaat wel. Ik voel me een beetje moe."' },
+        { id: 'm6d3q-2', type: 'multiple_choice', prompt: '¿Por qué está triste?', options: ['Porque su gato está enfermo', 'Porque duerme mal', 'Porque está sola', 'Porque tiene que trabajar'], correctAnswer: 'Porque su gato está enfermo', explanation: '"mijn kat is ziek en daar ben ik verdrietig over".' },
+        { id: 'm6d3q-3', type: 'multiple_choice', prompt: '¿Cuándo va al veterinario?', options: ['Mañana a las diez', 'Hoy a las diez', 'Mañana a las dos', 'El lunes'], correctAnswer: 'Mañana a las diez', explanation: '"morgen om tien uur".' },
+        { id: 'm6d3q-4', type: 'multiple_choice', prompt: '¿Cómo está Anna?', options: ['Muy bien', 'Regular', 'Cansada', 'Triste'], correctAnswer: 'Muy bien', explanation: '"Met mij gaat het heel goed".' },
+        { id: 'm6d3q-5', type: 'multiple_choice', prompt: '¿Por qué está tan contenta Anna?', options: ['Tiene un trabajo nuevo', 'Se va de vacaciones', 'Está enamorada', 'Ha aprobado un examen'], correctAnswer: 'Tiene un trabajo nuevo', explanation: '"Ik heb een nieuwe baan in een ziekenhuis."' },
+        { id: 'm6d3q-6', type: 'multiple_choice', prompt: '¿Dónde es el trabajo nuevo de Anna?', options: ['En un hospital', 'En un colegio', 'En una farmacia', 'En una tienda'], correctAnswer: 'En un hospital', explanation: '"in een ziekenhuis".' },
+        { id: 'm6d3q-7', type: 'true_false', prompt: 'Anna no está nada nerviosa.', correctAnswer: 'falso', explanation: '"Een beetje, maar vooral blij." Un poco nerviosa sí está.' },
+        { id: 'm6d3q-8', type: 'fill_blank', prompt: 'Hoe gaat het met ___? (a la señora Jansen, de usted)', correctAnswer: 'u', hint: 'de usted', explanation: 'Hoe gaat het met u? De tú sería met je o met jou.' },
+      ],
+    },
+    {
+      // Spreken: los sentimientos se dibujan muy bien, cada uno con su cara.
+      type: 'spreken',
+      title: 'Hoe voel je je?',
+      intro: 'Escucha la palabra y toca la cara. Al final, tres situaciones: elige lo que dirías.',
+      exercises: [
+        { id: 'm6l3sp-1', type: 'listen_choose_image', prompt: 'blij (contento)', promptNl: 'blij', options: ['blij', 'verdrietig', 'boos', 'bang'], optionImages: ['😊', '😢', '😠', '😨'], correctAnswer: 'blij' },
+        { id: 'm6l3sp-2', type: 'listen_choose_image', prompt: 'verdrietig (triste)', promptNl: 'verdrietig', options: ['verdrietig', 'verbaasd', 'blij', 'moe'], optionImages: ['😢', '😲', '😊', '🥱'], correctAnswer: 'verdrietig' },
+        { id: 'm6l3sp-3', type: 'listen_choose_image', prompt: 'boos (enfadado)', promptNl: 'boos', options: ['boos', 'bang', 'verliefd', 'ontspannen'], optionImages: ['😠', '😨', '😍', '😌'], correctAnswer: 'boos' },
+        { id: 'm6l3sp-4', type: 'listen_choose_image', prompt: 'bang (con miedo)', promptNl: 'bang', options: ['bang', 'boos', 'verbaasd', 'blij'], optionImages: ['😨', '😠', '😲', '😊'], correctAnswer: 'bang' },
+        { id: 'm6l3sp-5', type: 'listen_choose_image', prompt: 'verliefd (enamorado)', promptNl: 'verliefd', options: ['verliefd', 'verdrietig', 'moe', 'verward'], optionImages: ['😍', '😢', '🥱', '😵‍💫'], correctAnswer: 'verliefd' },
+        { id: 'm6l3sp-6', type: 'listen_choose_image', prompt: 'ontspannen (relajado)', promptNl: 'ontspannen', options: ['ontspannen', 'zenuwachtig', 'boos', 'verbaasd'], optionImages: ['😌', '😬', '😠', '😲'], correctAnswer: 'ontspannen' },
+        { id: 'm6l3sp-7', type: 'listen_choose_image', prompt: 'verbaasd (sorprendido)', promptNl: 'verbaasd', options: ['verbaasd', 'verward', 'bang', 'blij'], optionImages: ['😲', '😵‍💫', '😨', '😊'], correctAnswer: 'verbaasd' },
+        { id: 'm6l3sp-8', type: 'spreken_choose', promptNl: 'Je buurman vraagt: Hoe gaat het met je? Het gaat goed met je.', prompt: 'Tu vecino te pregunta qué tal estás. Estás bien.', options: ['Het gaat goed, dank je. En met jou?', 'Het gaat slecht, dank je.', 'Ik heet Ana, en jij?'], correctAnswer: 'Het gaat goed, dank je. En met jou?', explanation: 'Het gaat goed = bien. Y devuelves la pregunta: En met jou?' },
+        { id: 'm6l3sp-9', type: 'spreken_choose', promptNl: 'Je wilt weten hoe je oudere buurvrouw zich voelt. Je zegt u.', prompt: 'Quieres saber cómo se siente tu vecina mayor. La tratas de usted.', options: ['Hoe voelt u zich?', 'Hoe voel je je?', 'Hoe heet u?'], correctAnswer: 'Hoe voelt u zich?', explanation: 'Con u: Hoe voelt u zich? (u + zich).' },
+        { id: 'm6l3sp-10', type: 'spreken_choose', promptNl: 'Morgen heb je een sollicitatiegesprek en je bent een beetje bang.', prompt: 'Mañana tienes una entrevista de trabajo y estás un poco asustado.', options: ['Ik ben een beetje zenuwachtig.', 'Ik ben een beetje verliefd.', 'Ik ben heel ontspannen.'], correctAnswer: 'Ik ben een beetje zenuwachtig.', explanation: 'Zenuwachtig = nervioso. Ontspannen es lo contrario: relajado.' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'm6l3e-1', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "verdrietig"', options: ['triste', 'enfadado', 'cansado', 'sorprendido'], correctAnswer: 'triste' },
+        { id: 'm6l3e-2', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "zenuwachtig"', options: ['nervioso', 'relajado', 'enamorado', 'confundido'], correctAnswer: 'nervioso' },
+        { id: 'm6l3e-3', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik voel me niet zo goed"', options: ['No', 'me', 'encuentro', 'muy', 'bien', 'mal', 'siento'], correctAnswer: 'No me encuentro muy bien' },
+        { id: 'm6l3e-4', type: 'listen_translate', prompt: 'Escucha y traduce: "Zij voelt zich verdrietig"', options: ['Ella', 'se', 'siente', 'triste', 'él', 'contenta'], correctAnswer: 'Ella se siente triste' },
+        { id: 'm6l3e-5', type: 'listen_translate', prompt: 'Escucha y traduce: "Het gaat goed met mij"', options: ['Yo', 'estoy', 'bien', 'mal', 'tú'], correctAnswer: 'Yo estoy bien' },
+        { id: 'm6l3e-6', type: 'listen_translate', prompt: 'Escucha y traduce: "Mijn zoon is bang voor honden"', options: ['Mi', 'hijo', 'tiene', 'miedo', 'de', 'los', 'perros', 'gatos', 'hija'], correctAnswer: 'Mi hijo tiene miedo de los perros' },
+        { id: 'm6l3e-7', type: 'listen_translate', prompt: 'Escucha y traduce: "Wij voelen ons ontspannen"', options: ['Nos', 'sentimos', 'relajados', 'cansados', 'os'], correctAnswer: 'Nos sentimos relajados' },
+        { id: 'm6l3e-8', type: 'fill_blank', prompt: 'Ik voel ___ moe.', correctAnswer: 'me', hint: 'con ik', explanation: 'Ik voel me: me = me.' },
+        { id: 'm6l3e-9', type: 'fill_blank', prompt: 'Hoe voel jij ___?', correctAnswer: 'je', hint: 'con jij', explanation: 'Hoe voel jij je? Ojo: en la pregunta, voel sin -t.' },
+        { id: 'm6l3e-10', type: 'fill_blank', prompt: 'Hij voelt ___ blij.', correctAnswer: 'zich', hint: 'con hij y zij', explanation: 'Hij voelt zich, zij voelt zich.' },
+        { id: 'm6l3e-11', type: 'fill_blank', prompt: 'Wij voelen ___ hier thuis.', correctAnswer: 'ons', hint: 'con wij', explanation: 'Wij voelen ons.' },
+        { id: 'm6l3e-12', type: 'fill_blank', prompt: 'Hoe voelt u ___?', correctAnswer: 'zich', hint: 'con u, como con hij', explanation: 'U voelt zich: con u se usa zich.' },
+        { id: 'm6l3e-13', type: 'multiple_choice', prompt: '¿Qué significa "Het gaat wel"?', options: ['Regular, ahí va', 'Muy bien', 'Muy mal', 'Me voy'], correctAnswer: 'Regular, ahí va', explanation: 'Het gaat wel = ni bien ni mal. Bien es Het gaat goed.' },
+        { id: 'm6l3e-14', type: 'multiple_choice', prompt: 'Te preguntan "Hoe gaat het met je?" y estás muy bien. ¿Qué dices?', options: ['Het gaat heel goed.', 'Het gaat wel.', 'Het kan slechter.', 'Het gaat niet zo goed.'], correctAnswer: 'Het gaat heel goed.', explanation: 'Heel goed = muy bien.' },
+        { id: 'm6l3e-15', type: 'multiple_choice', prompt: '¿Cómo devuelves la pregunta a alguien que tratas de usted?', options: ['En met u?', 'En met jou?', 'En met hem?', 'En met ons?'], correctAnswer: 'En met u?', explanation: 'De usted: En met u? De tú: En met jou?' },
+        { id: 'm6l3e-16', type: 'odd_one_out', prompt: '¿Cuál no es un sentimiento negativo?', options: ['blij', 'boos', 'verdrietig', 'bang'], correctAnswer: 'blij', explanation: 'Blij = contento.' },
+        { id: 'm6l3e-17', type: 'odd_one_out', prompt: '¿Cuál no es una respuesta a "Hoe gaat het?"?', options: ['Ik heet Peter.', 'Het gaat goed.', 'Het gaat wel.', 'Het kan slechter.'], correctAnswer: 'Ik heet Peter.', explanation: 'Ik heet Peter = me llamo Peter.' },
+        { id: 'm6l3e-18', type: 'match_pairs', prompt: 'Une cada sentimiento con su traducción', correctAnswer: '', pairs: [
+          { left: 'verbaasd', right: 'sorprendido' },
+          { left: 'verward', right: 'confundido' },
+          { left: 'verliefd', right: 'enamorado' },
+          { left: 'beschaamd', right: 'avergonzado' },
+          { left: 'ontspannen', right: 'relajado' },
+        ] },
+        { id: 'm6l3e-19', type: 'match_pairs', prompt: 'Une cada persona con su forma', correctAnswer: '', pairs: [
+          { left: 'ik voel', right: 'me' },
+          { left: 'wij voelen', right: 'ons' },
+          { left: 'hij voelt', right: 'zich' },
+          { left: 'jij voelt', right: 'je' },
+        ] },
+        { id: 'm6l3e-20', type: 'emoji_choice', prompt: '¿Qué emoji representa "verliefd"?', options: ['😍', '😊', '😌', '😲'], correctAnswer: '😍' },
+        { id: 'm6l3e-21', type: 'emoji_choice', prompt: '¿Qué emoji representa "boos"?', options: ['😠', '😢', '😨', '😬'], correctAnswer: '😠' },
+        { id: 'm6l3e-22', type: 'letter_dash', prompt: 'Completa: "contento"', correctAnswer: 'blij', hint: 'ik ben …' },
+        { id: 'm6l3e-23', type: 'letter_dash', prompt: 'Completa: "enfadado"', correctAnswer: 'boos', hint: 'ik ben …' },
+        { id: 'm6l3e-24', type: 'word_scramble', prompt: '¿Cómo se dice "triste"?', correctAnswer: 'verdrietig', hint: 'lo contrario de blij' },
+        { id: 'm6l3e-25', type: 'word_scramble', prompt: '¿Cómo se dice "relajado"?', correctAnswer: 'ontspannen', hint: 'como te sientes de vacaciones' },
+        { id: 'm6l3e-26', type: 'order_sentence', prompt: 'Ordena: "¿Cómo te sientes hoy?"', options: ['Hoe', 'voel', 'je', 'je', 'vandaag'], correctAnswer: 'Hoe voel je je vandaag' },
+        { id: 'm6l3e-27', type: 'order_sentence', prompt: 'Ordena: "Bien, gracias. ¿Y tú?"', options: ['Het', 'gaat', 'goed', 'dank', 'je', 'en', 'met', 'jou'], correctAnswer: 'Het gaat goed dank je en met jou' },
+        { id: 'm6l3e-28', type: 'write_answer', prompt: 'Escribe en neerlandés: "¿Qué tal está usted?"', correctAnswer: 'Hoe gaat het met u', hint: 'de usted, con "met"' },
+        { id: 'm6l3e-29', type: 'write_answer', prompt: 'Escribe en neerlandés: "Me siento cansado"', correctAnswer: 'Ik voel me moe', alsoAccept: ['Ik voel mij moe'], hint: 'ik voel …' },
+        { id: 'm6l3e-30', type: 'true_false', prompt: 'Con "u" se dice "Hoe voelt u zich?".', correctAnswer: 'verdadero', explanation: 'U voelt zich, como hij voelt zich.' },
+        { id: 'm6l3e-31', type: 'true_false', prompt: '"Het gaat wel" significa que estás muy bien.', correctAnswer: 'falso', explanation: 'Significa regular. Muy bien = Het gaat heel goed.' },
+        { id: 'm6l3e-32', type: 'multiple_choice', prompt: 'Tu amiga tiene un examen mañana. ¿Cómo se siente seguramente?', options: ['zenuwachtig', 'verliefd', 'ontspannen', 'verbaasd'], correctAnswer: 'zenuwachtig', explanation: 'Antes de un examen: nervioso, zenuwachtig.' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+const m6_les4: Lesson = {
+  id: 'm6-les-4-sinds',
+  moduleId: 'gezondheid',
+  title: 'Les 4 — Sinds wanneer?',
+  subtitle: 'Desde cuándo y cuánto tiempo',
+  order: 4,
+  learningObjective: 'Decir desde cuándo te pasa algo (sinds) y cuánto tiempo lleva (al)',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Sinds en al',
+      intro: 'En la consulta del médico siempre te preguntan lo mismo: **¿desde cuándo?** En neerlandés hay dos preguntas, y cada una tiene su respuesta: **sinds** para el momento en que empezó, **al** para el tiempo que lleva.',
+      objectives: [
+        'Entender "Sinds wanneer…?" y "Hoe lang… al…?"',
+        'Contestar con sinds + un momento: sinds maandag, sinds gisteren',
+        'Contestar con al + un tiempo: al drie dagen, al een week',
+      ],
+      sections: [
+        {
+          heading: '📅 Sinds wanneer…? → un momento',
+          body: '**Sinds** (se pronuncia «sins») va con un MOMENTO: un día, un mes, un año, una fecha.',
+          items: [
+            { nl: 'Sinds wanneer heb je last van je rug?', es: '¿Desde cuándo te molesta la espalda?' },
+            { nl: 'Sinds maandag.', es: 'Desde el lunes.' },
+            { nl: 'Sinds maart.', es: 'Desde marzo.' },
+            { nl: 'Sinds 2024.', es: 'Desde 2024.' },
+          ],
+        },
+        {
+          heading: '🕒 Momentos que van con sinds',
+          items: [
+            { nl: 'sinds vandaag', es: 'desde hoy' },
+            { nl: 'sinds vanochtend', es: 'desde esta mañana' },
+            { nl: 'sinds vannacht', es: 'desde esta noche (la pasada)' },
+            { nl: 'sinds gisteren', es: 'desde ayer' },
+            { nl: 'sinds eergisteren', es: 'desde anteayer' },
+            { nl: 'sinds het weekend', es: 'desde el fin de semana' },
+            { nl: 'sinds vorige week', es: 'desde la semana pasada' },
+            { nl: 'sinds vorig jaar', es: 'desde el año pasado' },
+          ],
+        },
+        {
+          heading: '⏳ Hoe lang… al…? → un tiempo',
+          body: 'Si cuentas el TIEMPO (tres días, una semana, dos meses), no se usa sinds: se usa **al**. «Desde hace tres días» = **al drie dagen**.',
+          items: [
+            { nl: 'Hoe lang heb je al last van je rug?', es: '¿Cuánto tiempo hace que te molesta la espalda?' },
+            { nl: 'Al drie dagen.', es: 'Desde hace tres días.' },
+            { nl: 'Ik heb al twee jaar last van mijn buik.', es: 'Hace dos años que me molesta la barriga.' },
+            { nl: 'al een week · al een maand · al heel lang', es: 'desde hace una semana · un mes · mucho tiempo' },
+          ],
+        },
+        {
+          heading: '✅ Las dos, con el mismo dolor',
+          items: [
+            { nl: 'Sinds dinsdag. → Al vier dagen.', es: 'Desde el martes. → Desde hace cuatro días.' },
+            { nl: 'Sinds vorige week. → Al een week.', es: 'Desde la semana pasada. → Desde hace una semana.' },
+            { nl: 'Sinds februari. → Al vier maanden.', es: 'Desde febrero. → Desde hace cuatro meses.' },
+          ],
+        },
+      ],
+      tip: 'El truco: si después viene un NÚMERO de días, semanas o meses, es **al**. Si viene un día, un mes o una fecha, es **sinds**.',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'm6l4v-sinds', dutch: 'sinds', spanish: 'desde (un momento)', article: null, emoji: '📅', color: '#1D0084', exampleNl: 'Ik woon sinds 2023 in Nederland.', exampleEs: 'Vivo en los Países Bajos desde 2023.', category: 'tijd', difficulty: 'A1' },
+        { id: 'm6l4v-al', dutch: 'al', spanish: 'ya; desde hace (un tiempo)', article: null, emoji: '⏳', color: '#025dc7', exampleNl: 'Ik heb al drie dagen koorts.', exampleEs: 'Tengo fiebre desde hace tres días.', category: 'tijd', difficulty: 'A1' },
+        { id: 'm6l4v-wanneer', dutch: 'wanneer', spanish: 'cuándo', article: null, emoji: '❓', color: '#4da3ff', exampleNl: 'Sinds wanneer heb je koorts?', exampleEs: '¿Desde cuándo tienes fiebre?', category: 'vragen', difficulty: 'A1' },
+        { id: 'm6l4v-hoelang', dutch: 'hoe lang', spanish: 'cuánto tiempo', article: null, emoji: '⏱️', color: '#1D0084', exampleNl: 'Hoe lang woon je al hier?', exampleEs: '¿Cuánto tiempo hace que vives aquí?', category: 'vragen', difficulty: 'A1' },
+        { id: 'm6l4v-vandaag', dutch: 'vandaag', spanish: 'hoy', article: null, emoji: '📍', color: '#025dc7', exampleNl: 'Ik ben vandaag thuis.', exampleEs: 'Hoy estoy en casa.', category: 'moment', difficulty: 'A1' },
+        { id: 'm6l4v-vanochtend', dutch: 'vanochtend', spanish: 'esta mañana', article: null, emoji: '🌅', color: '#4da3ff', exampleNl: 'Sinds vanochtend heb ik hoofdpijn.', exampleEs: 'Desde esta mañana me duele la cabeza.', category: 'moment', difficulty: 'A1' },
+        { id: 'm6l4v-vannacht', dutch: 'vannacht', spanish: 'esta noche (la pasada)', article: null, emoji: '🌙', color: '#1D0084', exampleNl: 'Sinds vannacht moet ik overgeven.', exampleEs: 'Desde esta noche estoy vomitando.', category: 'moment', difficulty: 'A1' },
+        { id: 'm6l4v-gisteren', dutch: 'gisteren', spanish: 'ayer', article: null, emoji: '⬅️', color: '#025dc7', exampleNl: 'Sinds gisteren heb ik koorts.', exampleEs: 'Desde ayer tengo fiebre.', category: 'moment', difficulty: 'A1' },
+        { id: 'm6l4v-eergisteren', dutch: 'eergisteren', spanish: 'anteayer', article: null, emoji: '⏪', color: '#4da3ff', exampleNl: 'Sinds eergisteren hoest ik.', exampleEs: 'Toso desde anteayer.', category: 'moment', difficulty: 'A1' },
+        { id: 'm6l4v-vorigeweek', dutch: 'vorige week', spanish: 'la semana pasada', article: null, emoji: '🗓️', color: '#1D0084', exampleNl: 'Sinds vorige week ben ik verkouden.', exampleEs: 'Desde la semana pasada estoy resfriado.', category: 'moment', difficulty: 'A1' },
+        { id: 'm6l4v-vorigemaand', dutch: 'vorige maand', spanish: 'el mes pasado', article: null, emoji: '📆', color: '#025dc7', exampleNl: 'Sinds vorige maand slaap ik slecht.', exampleEs: 'Desde el mes pasado duermo mal.', category: 'moment', difficulty: 'A1' },
+        { id: 'm6l4v-vorigjaar', dutch: 'vorig jaar', spanish: 'el año pasado', article: null, emoji: '🎆', color: '#4da3ff', exampleNl: 'Sinds vorig jaar werk ik hier.', exampleEs: 'Trabajo aquí desde el año pasado.', category: 'moment', difficulty: 'A1' },
+        { id: 'm6l4v-uur', dutch: 'het uur', spanish: 'la hora', article: 'het', emoji: '🕐', color: '#1D0084', exampleNl: 'Ik wacht al een uur.', exampleEs: 'Llevo una hora esperando.', category: 'duur', difficulty: 'A1' },
+        { id: 'm6l4v-dag', dutch: 'de dag', spanish: 'el día', article: 'de', emoji: '☀️', color: '#025dc7', exampleNl: 'Ik heb al twee dagen keelpijn.', exampleEs: 'Me duele la garganta desde hace dos días.', category: 'duur', difficulty: 'A1' },
+        { id: 'm6l4v-week', dutch: 'de week', spanish: 'la semana', article: 'de', emoji: '7️⃣', color: '#4da3ff', exampleNl: 'Ik ben al een week ziek.', exampleEs: 'Llevo una semana enfermo.', category: 'duur', difficulty: 'A1' },
+        { id: 'm6l4v-maand', dutch: 'de maand', spanish: 'el mes', article: 'de', emoji: '🌘', color: '#1D0084', exampleNl: 'Hij werkt hier al een maand.', exampleEs: 'Lleva un mes trabajando aquí.', category: 'duur', difficulty: 'A1' },
+        { id: 'm6l4v-jaar', dutch: 'het jaar', spanish: 'el año', article: 'het', emoji: '🎂', color: '#025dc7', exampleNl: 'Wij wonen al vijf jaar in Utrecht.', exampleEs: 'Llevamos cinco años viviendo en Utrecht.', category: 'duur', difficulty: 'A1' },
+        { id: 'm6l4v-eenpaar', dutch: 'een paar', spanish: 'unos cuantos', article: null, emoji: '✌️', color: '#4da3ff', exampleNl: 'Ik heb al een paar dagen hoofdpijn.', exampleEs: 'Me duele la cabeza desde hace unos días.', category: 'duur', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'm6l4f-1', dutch: 'Sinds wanneer heb je koorts?', spanish: '¿Desde cuándo tienes fiebre?' },
+        { id: 'm6l4f-2', dutch: 'Sinds gisteren.', spanish: 'Desde ayer.' },
+        { id: 'm6l4f-3', dutch: 'Hoe lang heeft u al last van uw knie?', spanish: '¿Cuánto tiempo hace que le molesta la rodilla?' },
+        { id: 'm6l4f-4', dutch: 'Al twee weken.', spanish: 'Desde hace dos semanas.' },
+        { id: 'm6l4f-5', dutch: 'Ik ben al drie dagen ziek.', spanish: 'Llevo tres días enfermo.' },
+        { id: 'm6l4f-6', dutch: 'Sinds vanochtend heb ik hoofdpijn.', spanish: 'Desde esta mañana me duele la cabeza.' },
+        { id: 'm6l4f-7', dutch: 'Ik woon sinds 2023 in Nederland.', spanish: 'Vivo en los Países Bajos desde 2023.' },
+        { id: 'm6l4f-8', dutch: 'Ik woon al drie jaar in Nederland.', spanish: 'Llevo tres años viviendo en los Países Bajos.' },
+        { id: 'm6l4f-9', dutch: 'Hoe lang leer je al Nederlands?', spanish: '¿Cuánto tiempo llevas aprendiendo neerlandés?' },
+        { id: 'm6l4f-10', dutch: 'Ik leer sinds september Nederlands.', spanish: 'Aprendo neerlandés desde septiembre.' },
+        { id: 'm6l4f-11', dutch: 'Ik wacht al een half uur.', spanish: 'Llevo media hora esperando.' },
+        { id: 'm6l4f-12', dutch: 'Sinds vorige week slaap ik slecht.', spanish: 'Desde la semana pasada duermo mal.' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Een afspraak maken via de app',
+      textNl: `Een afspraak maken bij Gezondheidscentrum Oost
+
+Wil je naar de huisarts? Maak dan een afspraak via onze app. Dat kan elke dag, ook in het weekend.
+
+In de app beantwoord je eerst drie vragen.
+Vraag 1: Wat is je klacht?
+Vraag 2: Sinds wanneer heb je deze klacht?
+Vraag 3: Gebruik je medicijnen?
+
+Daarna kies je een dag en een tijd. Een afspraak duurt tien minuten. Heb je meer dan één klacht? Kies dan een dubbele afspraak van twintig minuten.
+
+Let op
+Heb je al langer dan drie dagen hoge koorts? Of heb je pijn in je borst? Bel dan meteen de praktijk en gebruik niet de app.
+
+Telefoon
+Je kunt ons bellen van maandag tot en met vrijdag, van acht tot half elf. Na half elf is de telefoon alleen voor spoed.`,
+      textEs: `Pedir cita en el Centro de Salud Oost
+
+¿Quieres ir al médico de cabecera? Pide cita con nuestra aplicación. Se puede todos los días, también el fin de semana.
+
+En la aplicación primero contestas tres preguntas.
+Pregunta 1: ¿Qué te pasa?
+Pregunta 2: ¿Desde cuándo tienes esta molestia?
+Pregunta 3: ¿Tomas medicamentos?
+
+Después eliges un día y una hora. Una cita dura diez minutos. ¿Tienes más de una molestia? Entonces elige una cita doble de veinte minutos.
+
+Atención
+¿Llevas más de tres días con fiebre alta? ¿O te duele el pecho? Entonces llama enseguida a la consulta y no uses la aplicación.
+
+Teléfono
+Puedes llamarnos de lunes a viernes, de ocho a diez y media. Después de las diez y media, el teléfono es solo para urgencias.`,
+      exercises: [
+        { id: 'm6l4lz-1', type: 'multiple_choice', prompt: '¿Cuándo se puede pedir cita con la aplicación?', options: ['Todos los días, también el fin de semana', 'Solo de lunes a viernes', 'Solo por la mañana', 'Solo el fin de semana'], correctAnswer: 'Todos los días, también el fin de semana', explanation: '"Dat kan elke dag, ook in het weekend."' },
+        { id: 'm6l4lz-2', type: 'multiple_choice', prompt: '¿Cuántas preguntas contestas primero?', options: ['Tres', 'Dos', 'Cuatro', 'Diez'], correctAnswer: 'Tres', explanation: '"In de app beantwoord je eerst drie vragen."' },
+        { id: 'm6l4lz-3', type: 'multiple_choice', prompt: '¿Qué te pregunta la pregunta 2?', options: ['Desde cuándo tienes la molestia', 'Qué te pasa', 'Si tomas medicamentos', 'Cuántos años tienes'], correctAnswer: 'Desde cuándo tienes la molestia', explanation: '"Sinds wanneer heb je deze klacht?"' },
+        { id: 'm6l4lz-4', type: 'multiple_choice', prompt: '¿Cuánto dura una cita normal?', options: ['Diez minutos', 'Veinte minutos', 'Media hora', 'Cinco minutos'], correctAnswer: 'Diez minutos', explanation: '"Een afspraak duurt tien minuten."' },
+        { id: 'm6l4lz-5', type: 'multiple_choice', prompt: '¿Cuándo eliges una cita doble?', options: ['Si tienes más de una molestia', 'Si vas con tu hijo', 'Si llegas tarde', 'Si es fin de semana'], correctAnswer: 'Si tienes más de una molestia', explanation: '"Heb je meer dan één klacht? Kies dan een dubbele afspraak".' },
+        { id: 'm6l4lz-6', type: 'multiple_choice', prompt: 'Llevas cuatro días con fiebre alta. ¿Qué haces?', options: ['Llamar enseguida a la consulta', 'Pedir cita en la aplicación', 'Esperar una semana', 'Ir a la farmacia'], correctAnswer: 'Llamar enseguida a la consulta', explanation: '"Heb je al langer dan drie dagen hoge koorts? … Bel dan meteen de praktijk".' },
+        { id: 'm6l4lz-7', type: 'multiple_choice', prompt: '¿Hasta qué hora puedes llamar normalmente?', options: ['Hasta las diez y media', 'Hasta las once y media', 'Hasta las ocho', 'Hasta las cinco'], correctAnswer: 'Hasta las diez y media', explanation: '"van acht tot half elf": half elf = las diez y media (media hora antes de las once).' },
+        { id: 'm6l4lz-8', type: 'true_false', prompt: 'Después de las diez y media puedes llamar para cualquier cosa.', correctAnswer: 'falso', explanation: '"Na half elf is de telefoon alleen voor spoed": solo urgencias.' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'm6d4',
+        title: 'Gesprek – Aan de telefoon met de praktijk',
+        context: 'David llama a la consulta de su médico de cabecera porque le duele la espalda. Le atiende la asistente.',
+        lines: [
+          { id: 'm6d4-1', speaker: 'Assistente', dutch: 'Huisartsenpraktijk Oost, goedemorgen.', spanish: 'Consulta de medicina general Oost, buenos días.' },
+          { id: 'm6d4-2', speaker: 'David', dutch: 'Goedemorgen, u spreekt met David Romero. Ik heb last van mijn rug.', spanish: 'Buenos días, soy David Romero. Me molesta la espalda.' },
+          { id: 'm6d4-3', speaker: 'Assistente', dutch: 'Vervelend. Sinds wanneer heeft u last van uw rug?', spanish: 'Qué fastidio. ¿Desde cuándo le molesta la espalda?' },
+          { id: 'm6d4-4', speaker: 'David', dutch: 'Sinds vorige week. Ik werk de hele dag achter de computer.', spanish: 'Desde la semana pasada. Trabajo todo el día delante del ordenador.' },
+          { id: 'm6d4-5', speaker: 'Assistente', dutch: 'Dus u heeft al een week pijn. Wordt het erger?', spanish: 'O sea, que hace una semana que le duele. ¿Va a peor?' },
+          { id: 'm6d4-6', speaker: 'David', dutch: 'Ja, sinds gisteren kan ik slecht slapen.', spanish: 'Sí, desde ayer me cuesta dormir.' },
+          { id: 'm6d4-7', speaker: 'Assistente', dutch: 'Heeft u ook koorts of andere klachten?', spanish: '¿Tiene también fiebre u otras molestias?' },
+          { id: 'm6d4-8', speaker: 'David', dutch: 'Nee, geen koorts. Alleen de pijn in mijn rug.', spanish: 'No, fiebre no. Solo el dolor de espalda.' },
+          { id: 'm6d4-9', speaker: 'Assistente', dutch: 'Dan maak ik een afspraak voor u. Kunt u morgen om half tien?', spanish: 'Entonces le doy cita. ¿Puede mañana a las nueve y media?' },
+          { id: 'm6d4-10', speaker: 'David', dutch: 'Ja, dat is goed. Om half tien kan ik.', spanish: 'Sí, me va bien. A las nueve y media puedo.' },
+          { id: 'm6d4-11', speaker: 'Assistente', dutch: 'Prima. Dan zie ik u morgen. Tot ziens!', spanish: 'Perfecto. Entonces hasta mañana. ¡Adiós!' },
+        ],
+      },
+      exercises: [
+        { id: 'm6d4q-1', type: 'multiple_choice', prompt: '¿Qué le pasa a David?', options: ['Le molesta la espalda', 'Tiene fiebre', 'Le duele la rodilla', 'Está resfriado'], correctAnswer: 'Le molesta la espalda', explanation: '"Ik heb last van mijn rug."' },
+        { id: 'm6d4q-2', type: 'multiple_choice', prompt: '¿Desde cuándo?', options: ['Desde la semana pasada', 'Desde ayer', 'Desde el mes pasado', 'Desde esta mañana'], correctAnswer: 'Desde la semana pasada', explanation: '"Sinds vorige week."' },
+        { id: 'm6d4q-3', type: 'multiple_choice', prompt: '¿Por qué cree David que le duele?', options: ['Trabaja todo el día delante del ordenador', 'Hace mucho deporte', 'Duerme en una cama mala', 'Lleva cosas pesadas'], correctAnswer: 'Trabaja todo el día delante del ordenador', explanation: '"Ik werk de hele dag achter de computer."' },
+        { id: 'm6d4q-4', type: 'multiple_choice', prompt: '¿Qué le pasa desde ayer?', options: ['Le cuesta dormir', 'Tiene fiebre', 'No puede andar', 'Tose'], correctAnswer: 'Le cuesta dormir', explanation: '"sinds gisteren kan ik slecht slapen".' },
+        { id: 'm6d4q-5', type: 'true_false', prompt: 'David tiene fiebre.', correctAnswer: 'falso', explanation: '"Nee, geen koorts."' },
+        { id: 'm6d4q-6', type: 'multiple_choice', prompt: '¿Cuándo es la cita?', options: ['Mañana a las nueve y media', 'Hoy a las diez y media', 'Mañana a las diez y media', 'Pasado mañana a las nueve'], correctAnswer: 'Mañana a las nueve y media', explanation: '"morgen om half tien": half tien = las nueve y media.' },
+        { id: 'm6d4q-7', type: 'multiple_choice', prompt: '¿Cómo habla la asistente con David?', options: ['De usted', 'De tú', 'En inglés', 'Por escrito'], correctAnswer: 'De usted', explanation: '"Sinds wanneer heeft u last van uw rug?": u y uw.' },
+        { id: 'm6d4q-8', type: 'fill_blank', prompt: 'Dus u heeft ___ een week pijn.', correctAnswer: 'al', hint: 'un tiempo, no un momento', explanation: 'Al een week: con un tiempo (una semana) se usa al.' },
+      ],
+    },
+    {
+      type: 'spreken',
+      title: 'Sinds wanneer?',
+      intro: 'Elige lo que dirías en cada situación. Las tres respuestas solo suenan: escucha bien si es sinds o al.',
+      exercises: [
+        { id: 'm6l4sp-1', type: 'spreken_choose', promptNl: 'De dokter vraagt: Sinds wanneer heeft u koorts? De koorts begint maandag.', prompt: 'El médico te pregunta desde cuándo tienes fiebre. Empezó el lunes.', options: ['Sinds maandag.', 'Al maandag.', 'Sinds een week.'], correctAnswer: 'Sinds maandag.', explanation: 'Maandag es un momento: sinds maandag.' },
+        { id: 'm6l4sp-2', type: 'spreken_choose', promptNl: 'De dokter vraagt hoe lang je al hoest. Je hoest drie dagen.', prompt: 'El médico te pregunta cuánto tiempo llevas tosiendo. Llevas tres días.', options: ['Al drie dagen.', 'Sinds drie dagen.', 'Over drie dagen.'], correctAnswer: 'Al drie dagen.', explanation: 'Tres días es un tiempo: al drie dagen. Over drie dagen = dentro de tres días.' },
+        { id: 'm6l4sp-3', type: 'spreken_choose', promptNl: 'Een collega vraagt hoe lang je al in Nederland woont. Je woont er vier jaar.', prompt: 'Un compañero te pregunta cuánto tiempo llevas en los Países Bajos. Cuatro años.', options: ['Ik woon hier al vier jaar.', 'Ik woon hier sinds vier jaar.', 'Ik woon hier vier jaar geleden.'], correctAnswer: 'Ik woon hier al vier jaar.', explanation: 'Un tiempo (cuatro años): al vier jaar.' },
+        { id: 'm6l4sp-4', type: 'spreken_choose', promptNl: 'Je hebt hoofdpijn. Het begint vanochtend.', prompt: 'Te duele la cabeza. Empezó esta mañana.', options: ['Ik heb sinds vanochtend hoofdpijn.', 'Ik heb al vanochtend hoofdpijn.', 'Ik heb vanavond hoofdpijn.'], correctAnswer: 'Ik heb sinds vanochtend hoofdpijn.', explanation: 'Vanochtend es un momento: sinds vanochtend.' },
+        { id: 'm6l4sp-5', type: 'spreken_choose', promptNl: 'Je wilt weten sinds wanneer je collega ziek is.', prompt: 'Quieres saber desde cuándo está enfermo tu compañero.', options: ['Sinds wanneer ben je ziek?', 'Waarom ben je ziek?', 'Waar ben je ziek?'], correctAnswer: 'Sinds wanneer ben je ziek?', explanation: 'Sinds wanneer = desde cuándo.' },
+        { id: 'm6l4sp-6', type: 'spreken_choose', promptNl: 'Je leert Nederlands vanaf september. Iemand vraagt sinds wanneer.', prompt: 'Aprendes neerlandés desde septiembre. Alguien te pregunta desde cuándo.', options: ['Sinds september.', 'Al september.', 'In september geleden.'], correctAnswer: 'Sinds september.', explanation: 'Un mes concreto es un momento: sinds september.' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'm6l4e-1', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "eergisteren"', options: ['anteayer', 'ayer', 'pasado mañana', 'hoy'], correctAnswer: 'anteayer' },
+        { id: 'm6l4e-2', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "vanochtend"', options: ['esta mañana', 'esta tarde', 'esta noche', 'mañana'], correctAnswer: 'esta mañana' },
+        { id: 'm6l4e-3', type: 'listen_translate', prompt: 'Escucha y traduce: "Sinds gisteren heb ik koorts"', options: ['Desde', 'ayer', 'tengo', 'fiebre', 'hoy', 'hace'], correctAnswer: 'Desde ayer tengo fiebre' },
+        { id: 'm6l4e-4', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik ben al een week ziek"', options: ['Llevo', 'una', 'semana', 'enfermo', 'mes', 'cansado'], correctAnswer: 'Llevo una semana enfermo' },
+        { id: 'm6l4e-5', type: 'listen_translate', prompt: 'Escucha y traduce: "Sinds wanneer heb je last van je knie?"', options: ['Desde', 'cuándo', 'te', 'molesta', 'la', 'rodilla', 'dónde', 'mano'], correctAnswer: 'Desde cuándo te molesta la rodilla' },
+        { id: 'm6l4e-6', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik wacht al een half uur"', options: ['Llevo', 'media', 'hora', 'esperando', 'una', 'trabajando'], correctAnswer: 'Llevo media hora esperando' },
+        { id: 'm6l4e-7', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik woon sinds 2023 in Nederland"', options: ['Vivo', 'en', 'los', 'Países', 'Bajos', 'desde', '2023', 'trabajo', 'hace'], correctAnswer: 'Vivo en los Países Bajos desde 2023' },
+        { id: 'm6l4e-8', type: 'fill_blank', prompt: 'Ik heb ___ maandag keelpijn.', correctAnswer: 'sinds', hint: 'maandag es un momento', explanation: 'Un día de la semana: sinds maandag.' },
+        { id: 'm6l4e-9', type: 'fill_blank', prompt: 'Ik heb ___ twee dagen keelpijn.', correctAnswer: 'al', hint: 'dos días es un tiempo', explanation: 'Un número de días: al twee dagen.' },
+        { id: 'm6l4e-10', type: 'fill_blank', prompt: 'Zij woont ___ 2020 in Rotterdam.', correctAnswer: 'sinds', hint: 'un año concreto', explanation: 'Un año concreto es un momento: sinds 2020.' },
+        { id: 'm6l4e-11', type: 'fill_blank', prompt: 'Hij werkt hier ___ zes maanden.', correctAnswer: 'al', hint: 'seis meses es un tiempo', explanation: 'Al zes maanden.' },
+        { id: 'm6l4e-12', type: 'fill_blank', prompt: '___ wanneer heeft u last van uw rug?', correctAnswer: 'Sinds', hint: 'desde cuándo', explanation: 'Sinds wanneer = desde cuándo.' },
+        { id: 'm6l4e-13', type: 'fill_blank', prompt: 'Hoe ___ heeft u al last van uw rug?', correctAnswer: 'lang', hint: 'cuánto tiempo', explanation: 'Hoe lang = cuánto tiempo.' },
+        { id: 'm6l4e-14', type: 'multiple_choice', prompt: 'Ik ben ___ vorige week verkouden.', options: ['sinds', 'al', 'over', 'na'], correctAnswer: 'sinds', explanation: 'Vorige week es un momento: sinds vorige week.' },
+        { id: 'm6l4e-15', type: 'multiple_choice', prompt: 'Ik ben ___ een maand verkouden.', options: ['al', 'sinds', 'over', 'na'], correctAnswer: 'al', explanation: 'Een maand es un tiempo: al een maand.' },
+        { id: 'm6l4e-16', type: 'multiple_choice', prompt: '¿Qué pregunta busca un MOMENTO como respuesta?', options: ['Sinds wanneer?', 'Hoe lang al?', 'Hoeveel?', 'Waar?'], correctAnswer: 'Sinds wanneer?', explanation: 'Sinds wanneer? → sinds maandag. Hoe lang al? → al drie dagen.' },
+        { id: 'm6l4e-17', type: 'odd_one_out', prompt: '¿Cuál NO va con "sinds"?', options: ['drie dagen', 'gisteren', 'maart', 'vorige week'], correctAnswer: 'drie dagen', explanation: 'Drie dagen es un tiempo: al drie dagen.' },
+        { id: 'm6l4e-18', type: 'odd_one_out', prompt: '¿Cuál NO va con "al"?', options: ['dinsdag', 'een uur', 'twee weken', 'een paar dagen'], correctAnswer: 'dinsdag', explanation: 'Dinsdag es un momento: sinds dinsdag.' },
+        { id: 'm6l4e-19', type: 'match_pairs', prompt: 'Une cada momento con su traducción', correctAnswer: '', pairs: [
+          { left: 'gisteren', right: 'ayer' },
+          { left: 'eergisteren', right: 'anteayer' },
+          { left: 'vannacht', right: 'esta noche (la pasada)' },
+          { left: 'vorige maand', right: 'el mes pasado' },
+          { left: 'vorig jaar', right: 'el año pasado' },
+        ] },
+        { id: 'm6l4e-20', type: 'match_pairs', prompt: 'Une cada respuesta con la misma idea', correctAnswer: '', pairs: [
+          { left: 'sinds vorige week', right: 'al een week' },
+          { left: 'sinds gisteren', right: 'al een dag' },
+          { left: 'sinds vorig jaar', right: 'al een jaar' },
+          { left: 'sinds vorige maand', right: 'al een maand' },
+        ] },
+        { id: 'm6l4e-21', type: 'letter_dash', prompt: 'Completa: "ayer"', correctAnswer: 'gisteren', hint: 'sinds …' },
+        { id: 'm6l4e-22', type: 'letter_dash', prompt: 'Completa: "esta mañana"', correctAnswer: 'vanochtend', hint: 'van + ochtend' },
+        { id: 'm6l4e-23', type: 'word_scramble', prompt: '¿Cómo se dice "desde" (un momento)?', correctAnswer: 'sinds', hint: 'se pronuncia «sins»' },
+        { id: 'm6l4e-24', type: 'order_sentence', prompt: 'Ordena: "¿Desde cuándo tienes fiebre?"', options: ['Sinds', 'wanneer', 'heb', 'je', 'koorts'], correctAnswer: 'Sinds wanneer heb je koorts' },
+        { id: 'm6l4e-25', type: 'order_sentence', prompt: 'Ordena: "Llevo tres días enfermo."', options: ['Ik', 'ben', 'al', 'drie', 'dagen', 'ziek'], correctAnswer: 'Ik ben al drie dagen ziek' },
+        { id: 'm6l4e-26', type: 'order_sentence', prompt: 'Ordena: "Desde esta mañana me duele la cabeza."', options: ['Sinds', 'vanochtend', 'heb', 'ik', 'hoofdpijn'], correctAnswer: 'Sinds vanochtend heb ik hoofdpijn' },
+        { id: 'm6l4e-27', type: 'write_answer', prompt: 'Escribe en neerlandés: "Desde ayer"', correctAnswer: 'Sinds gisteren', hint: 'un momento' },
+        { id: 'm6l4e-28', type: 'write_answer', prompt: 'Escribe en neerlandés: "Desde hace dos semanas"', correctAnswer: 'Al twee weken', alsoAccept: ['Al 2 weken'], hint: 'un tiempo' },
+        { id: 'm6l4e-29', type: 'true_false', prompt: 'Para decir "desde hace tres días" lo natural es "al drie dagen".', correctAnswer: 'verdadero', explanation: 'Con un tiempo se usa al: al drie dagen.' },
+        { id: 'm6l4e-30', type: 'true_false', prompt: '"Sinds" se pronuncia con la d bien marcada al final.', correctAnswer: 'falso', explanation: 'Se dice «sins» o «sints»: la d casi no suena.' },
+        { id: 'm6l4e-31', type: 'multiple_choice', prompt: '¿Cuál de estas respuestas significa lo mismo que "Sinds dinsdag" si hoy es viernes?', options: ['Al drie dagen.', 'Al een week.', 'Al een maand.', 'Al vijf dagen.'], correctAnswer: 'Al drie dagen.', explanation: 'Del martes al viernes hay tres días.' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+const m6_les5: Lesson = {
+  id: 'm6-les-5-dokter',
+  moduleId: 'gezondheid',
+  title: 'Les 5 — Bij de dokter',
+  subtitle: 'En la consulta del médico',
+  order: 5,
+  learningObjective: 'Pasar por la recepción, la sala de espera y la consulta del médico de cabecera',
+  estimatedMinutes: 35,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Bij de huisarts',
+      intro: 'En los Países Bajos, cuando estás enfermo vas primero al **huisarts**, el médico de cabecera. En esta lección practicas la visita entera: la recepción, la sala de espera y la consulta. Todo de usted.',
+      objectives: [
+        'Presentarte en la recepción con tu nombre y tu fecha de nacimiento',
+        'Explicar tus molestias al médico',
+        'Entender los consejos y saber si necesitas receta',
+      ],
+      sections: [
+        {
+          heading: '🏥 Las palabras de la consulta',
+          items: [
+            { nl: 'de huisarts', es: 'el médico de cabecera' },
+            { nl: 'de dokter', es: 'el médico' },
+            { nl: 'de assistente', es: 'la asistente (en la recepción)' },
+            { nl: 'de patiënt', es: 'el paciente' },
+            { nl: 'de afspraak', es: 'la cita' },
+            { nl: 'de wachtkamer', es: 'la sala de espera' },
+            { nl: 'de spreekkamer', es: 'la consulta (la sala del médico)' },
+            { nl: 'de klacht', es: 'la molestia, el síntoma' },
+          ],
+        },
+        {
+          heading: '🛎️ En la recepción',
+          body: 'Te van a pedir tu nombre y tu **geboortedatum** (fecha de nacimiento). Prepárala: se dice el día, el mes y el año.',
+          items: [
+            { nl: 'Ik heb een afspraak om tien uur.', es: 'Tengo cita a las diez.' },
+            { nl: 'Wat is uw geboortedatum?', es: '¿Cuál es su fecha de nacimiento?' },
+            { nl: 'Eén januari tweeduizend.', es: 'Uno de enero de dos mil.' },
+            { nl: 'Neemt u plaats in de wachtkamer.', es: 'Siéntese en la sala de espera.' },
+            { nl: 'De dokter komt u zo halen.', es: 'El médico viene a buscarle enseguida.' },
+          ],
+        },
+        {
+          heading: '🩺 En la consulta',
+          items: [
+            { nl: 'Komt u maar mee.', es: 'Acompáñeme.' },
+            { nl: 'Gaat u zitten.', es: 'Siéntese.' },
+            { nl: 'Wat kan ik voor u doen?', es: '¿Qué puedo hacer por usted?' },
+            { nl: 'Ik voel me niet zo goed.', es: 'No me encuentro muy bien.' },
+            { nl: 'Gebruikt u medicijnen?', es: '¿Toma medicamentos?' },
+            { nl: 'Bent u ergens allergisch voor?', es: '¿Es alérgico a algo?' },
+          ],
+        },
+        {
+          heading: '💊 El consejo y la receta',
+          body: 'Muchas veces el médico no receta nada: te dice que descanses y tomes paracetamol, que en los Países Bajos se compra sin receta en el súper o en la **drogist**. Si necesitas un medicamento con receta, lo recoges en la **apotheek** (farmacia).',
+          items: [
+            { nl: 'Het is waarschijnlijk een verkoudheid.', es: 'Probablemente es un resfriado.' },
+            { nl: 'Rust goed uit en drink veel water.', es: 'Descanse bien y beba mucha agua.' },
+            { nl: 'Heb ik een recept nodig?', es: '¿Necesito receta?' },
+            { nl: 'Nee, u kunt het gewoon bij de drogist kopen.', es: 'No, lo puede comprar en la droguería sin más.' },
+            { nl: 'Beterschap!', es: '¡Que se mejore!' },
+          ],
+        },
+      ],
+      tip: 'Al despedirte del médico, él te dirá **Beterschap!** Tú puedes contestar **Dank u wel!** Y si te lo dicen a ti por WhatsApp, igual: **Dank je!**',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'm6l5v-huisarts', dutch: 'de huisarts', spanish: 'el médico de cabecera', article: 'de', emoji: '👩‍⚕️', color: '#1D0084', exampleNl: 'Ik bel de huisarts voor een afspraak.', exampleEs: 'Llamo al médico de cabecera para pedir cita.', category: 'mensen', difficulty: 'A1' },
+        { id: 'm6l5v-assistente', dutch: 'de assistente', spanish: 'la asistente', article: 'de', emoji: '🧑‍💼', color: '#025dc7', exampleNl: 'De assistente maakt een afspraak voor mij.', exampleEs: 'La asistente me da cita.', category: 'mensen', difficulty: 'A1' },
+        { id: 'm6l5v-patient', dutch: 'de patiënt', spanish: 'el paciente', article: 'de', emoji: '🧑', color: '#4da3ff', exampleNl: 'Er zitten drie patiënten in de wachtkamer.', exampleEs: 'Hay tres pacientes en la sala de espera.', category: 'mensen', difficulty: 'A1' },
+        { id: 'm6l5v-afspraak', dutch: 'de afspraak', spanish: 'la cita', article: 'de', emoji: '📅', color: '#1D0084', exampleNl: 'Ik heb een afspraak om tien uur.', exampleEs: 'Tengo cita a las diez.', category: 'praktijk', difficulty: 'A1' },
+        { id: 'm6l5v-wachtkamer', dutch: 'de wachtkamer', spanish: 'la sala de espera', article: 'de', emoji: '🪑', color: '#025dc7', exampleNl: 'Neemt u plaats in de wachtkamer.', exampleEs: 'Siéntese en la sala de espera.', category: 'praktijk', difficulty: 'A1' },
+        { id: 'm6l5v-spreekkamer', dutch: 'de spreekkamer', spanish: 'la consulta del médico', article: 'de', emoji: '🚪', color: '#4da3ff', exampleNl: 'De dokter wacht in de spreekkamer.', exampleEs: 'El médico espera en la consulta.', category: 'praktijk', difficulty: 'A1' },
+        { id: 'm6l5v-balie', dutch: 'de balie', spanish: 'el mostrador, la recepción', article: 'de', emoji: '🛎️', color: '#1D0084', exampleNl: 'U kunt zich melden bij de balie.', exampleEs: 'Puede presentarse en el mostrador.', category: 'praktijk', difficulty: 'A1' },
+        { id: 'm6l5v-klacht', dutch: 'de klacht', spanish: 'la molestia, el síntoma', article: 'de', emoji: '📝', color: '#025dc7', exampleNl: 'Wat zijn uw klachten?', exampleEs: '¿Qué síntomas tiene?', category: 'praktijk', difficulty: 'A1' },
+        { id: 'm6l5v-geboortedatum', dutch: 'de geboortedatum', spanish: 'la fecha de nacimiento', article: 'de', emoji: '🎂', color: '#4da3ff', exampleNl: 'Wat is uw geboortedatum?', exampleEs: '¿Cuál es su fecha de nacimiento?', category: 'praktijk', difficulty: 'A1' },
+        { id: 'm6l5v-medicijn', dutch: 'het medicijn', spanish: 'el medicamento', article: 'het', emoji: '💊', color: '#1D0084', exampleNl: 'Gebruikt u medicijnen?', exampleEs: '¿Toma medicamentos?', category: 'medicijnen', difficulty: 'A1' },
+        { id: 'm6l5v-recept', dutch: 'het recept', spanish: 'la receta', article: 'het', emoji: '📄', color: '#025dc7', exampleNl: 'De dokter schrijft een recept.', exampleEs: 'El médico hace una receta.', category: 'medicijnen', difficulty: 'A1' },
+        { id: 'm6l5v-apotheek', dutch: 'de apotheek', spanish: 'la farmacia', article: 'de', emoji: '⚕️', color: '#4da3ff', exampleNl: 'Met het recept ga ik naar de apotheek.', exampleEs: 'Con la receta voy a la farmacia.', category: 'medicijnen', difficulty: 'A1' },
+        { id: 'm6l5v-drogist', dutch: 'de drogist', spanish: 'la droguería', article: 'de', emoji: '🧴', color: '#1D0084', exampleNl: 'Paracetamol koop je bij de drogist.', exampleEs: 'El paracetamol lo compras en la droguería.', category: 'medicijnen', difficulty: 'A1' },
+        { id: 'm6l5v-allergie', dutch: 'de allergie', spanish: 'la alergia', article: 'de', emoji: '🌼', color: '#025dc7', exampleNl: 'Ik heb een allergie voor noten.', exampleEs: 'Tengo alergia a los frutos secos.', category: 'medicijnen', difficulty: 'A1' },
+        { id: 'm6l5v-allergisch', dutch: 'allergisch voor', spanish: 'alérgico a', article: null, emoji: '🐕', color: '#4da3ff', exampleNl: 'Ik ben allergisch voor honden.', exampleEs: 'Soy alérgico a los perros.', category: 'medicijnen', difficulty: 'A1' },
+        { id: 'm6l5v-verkoudheid', dutch: 'de verkoudheid', spanish: 'el resfriado', article: 'de', emoji: '🤧', color: '#1D0084', exampleNl: 'Het is waarschijnlijk een verkoudheid.', exampleEs: 'Probablemente es un resfriado.', category: 'medicijnen', difficulty: 'A1' },
+        { id: 'm6l5v-waarschijnlijk', dutch: 'waarschijnlijk', spanish: 'probablemente', article: null, emoji: '🤔', color: '#025dc7', exampleNl: 'Het is waarschijnlijk niets ernstigs.', exampleEs: 'Probablemente no es nada grave.', category: 'woorden', difficulty: 'A1' },
+        { id: 'm6l5v-beterschap', dutch: 'Beterschap!', spanish: '¡Que te mejores!', article: null, emoji: '💐', color: '#4da3ff', exampleNl: 'Je bent ziek? Beterschap!', exampleEs: '¿Estás enfermo? ¡Que te mejores!', category: 'woorden', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'm6l5f-1', dutch: 'Ik heb een afspraak om half tien.', spanish: 'Tengo cita a las nueve y media.' },
+        { id: 'm6l5f-2', dutch: 'Wat is uw naam en uw geboortedatum?', spanish: '¿Cuál es su nombre y su fecha de nacimiento?' },
+        { id: 'm6l5f-3', dutch: 'Neemt u plaats in de wachtkamer.', spanish: 'Siéntese en la sala de espera.' },
+        { id: 'm6l5f-4', dutch: 'De dokter komt u zo halen.', spanish: 'El médico viene a buscarle enseguida.' },
+        { id: 'm6l5f-5', dutch: 'Komt u maar mee.', spanish: 'Acompáñeme.' },
+        { id: 'm6l5f-6', dutch: 'Wat kan ik voor u doen?', spanish: '¿Qué puedo hacer por usted?' },
+        { id: 'm6l5f-7', dutch: 'Ik voel me niet zo goed.', spanish: 'No me encuentro muy bien.' },
+        { id: 'm6l5f-8', dutch: 'Gebruikt u medicijnen?', spanish: '¿Toma medicamentos?' },
+        { id: 'm6l5f-9', dutch: 'Ik ben allergisch voor penicilline.', spanish: 'Soy alérgico a la penicilina.' },
+        { id: 'm6l5f-10', dutch: 'Heb ik een recept nodig?', spanish: '¿Necesito receta?' },
+        { id: 'm6l5f-11', dutch: 'Rust goed uit en drink veel water.', spanish: 'Descanse bien y beba mucha agua.' },
+        { id: 'm6l5f-12', dutch: 'Beterschap! Dank u wel.', spanish: '¡Que se mejore! Muchas gracias.' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Welkom bij Huisartsenpraktijk De Linde',
+      textNl: `Welkom bij Huisartsenpraktijk De Linde
+
+Nieuw in de buurt? Schrijf je dan in bij onze praktijk. Dat kan met een formulier op onze website. Neem bij je eerste bezoek je identiteitsbewijs en je zorgpas mee.
+
+Spreekuur
+Het spreekuur is elke werkdag van acht tot vijf uur, alleen op afspraak. Een afspraak duurt tien minuten.
+
+Bij de balie
+Meld je bij de balie. De assistente vraagt je naam en je geboortedatum. Daarna neem je plaats in de wachtkamer. De huisarts haalt je zelf op.
+
+Medicijnen
+Heb je een recept? Dan haal je je medicijnen bij de apotheek naast de praktijk. De apotheek is ook op zaterdag open, van tien tot vier uur.
+
+Kom je niet?
+Bel dan minstens een dag van tevoren af. Als je niet komt en niet afbelt, betaal je vijfentwintig euro.
+
+Spoed
+'s Avonds, 's nachts en in het weekend bel je de huisartsenpost.`,
+      textEs: `Bienvenido a la consulta de medicina general De Linde
+
+¿Nuevo en el barrio? Entonces inscríbete en nuestra consulta. Se hace con un formulario en nuestra web. En tu primera visita trae tu documento de identidad y tu tarjeta del seguro médico.
+
+Horario de consulta
+La consulta es cada día laborable de ocho a cinco, solo con cita. Una cita dura diez minutos.
+
+En el mostrador
+Preséntate en el mostrador. La asistente te pide tu nombre y tu fecha de nacimiento. Después te sientas en la sala de espera. El médico viene a buscarte él mismo.
+
+Medicamentos
+¿Tienes receta? Entonces recoges tus medicamentos en la farmacia que está al lado de la consulta. La farmacia también abre el sábado, de diez a cuatro.
+
+¿No vienes?
+Entonces anula la cita como mínimo un día antes. Si no vienes y no la anulas, pagas veinticinco euros.
+
+Urgencias
+Por la tarde-noche, por la noche y el fin de semana llamas al servicio de urgencias de médicos de cabecera.`,
+      exercises: [
+        { id: 'm6l5lz-1', type: 'multiple_choice', prompt: '¿Cómo te inscribes en la consulta?', options: ['Con un formulario en la web', 'Llamando por teléfono', 'Yendo al mostrador', 'Por carta'], correctAnswer: 'Con un formulario en la web', explanation: '"Dat kan met een formulier op onze website."' },
+        { id: 'm6l5lz-2', type: 'multiple_choice', prompt: '¿Qué tienes que llevar en tu primera visita?', options: ['El documento de identidad y la tarjeta del seguro', 'Una receta', 'Una foto', 'Tu contrato de alquiler'], correctAnswer: 'El documento de identidad y la tarjeta del seguro', explanation: '"je identiteitsbewijs en je zorgpas".' },
+        { id: 'm6l5lz-3', type: 'multiple_choice', prompt: '¿Cuánto dura una cita?', options: ['Diez minutos', 'Veinte minutos', 'Media hora', 'Cinco minutos'], correctAnswer: 'Diez minutos', explanation: '"Een afspraak duurt tien minuten."' },
+        { id: 'm6l5lz-4', type: 'multiple_choice', prompt: '¿Qué te pide la asistente en el mostrador?', options: ['Tu nombre y tu fecha de nacimiento', 'Tu dirección', 'Tu número de teléfono', 'Dinero'], correctAnswer: 'Tu nombre y tu fecha de nacimiento', explanation: '"De assistente vraagt je naam en je geboortedatum."' },
+        { id: 'm6l5lz-5', type: 'multiple_choice', prompt: '¿Dónde está la farmacia?', options: ['Al lado de la consulta', 'En el centro', 'En el hospital', 'Encima de la consulta'], correctAnswer: 'Al lado de la consulta', explanation: '"de apotheek naast de praktijk".' },
+        { id: 'm6l5lz-6', type: 'multiple_choice', prompt: '¿Qué horario tiene la farmacia el sábado?', options: ['De diez a cuatro', 'De ocho a cinco', 'Está cerrada', 'De nueve a doce'], correctAnswer: 'De diez a cuatro', explanation: '"ook op zaterdag open, van tien tot vier uur".' },
+        { id: 'm6l5lz-7', type: 'multiple_choice', prompt: 'Si no vienes y no anulas la cita, ¿cuánto pagas?', options: ['25 euros', '52 euros', '15 euros', 'Nada'], correctAnswer: '25 euros', explanation: '"vijfentwintig euro": primero vijf, luego twintig.' },
+        { id: 'm6l5lz-8', type: 'true_false', prompt: 'El sábado por la noche llamas a la consulta De Linde.', correctAnswer: 'falso', explanation: '"in het weekend bel je de huisartsenpost": el servicio de urgencias.' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'm6d5',
+        title: 'Gesprek – In de spreekkamer',
+        context: 'Anna tiene cita con su médica de cabecera, la doctora Visser. Lleva unos días con la garganta mal y tosiendo.',
+        lines: [
+          { id: 'm6d5-1', speaker: 'Dokter Visser', dutch: 'Goedemorgen, mevrouw. Komt u maar mee.', spanish: 'Buenos días, señora. Acompáñeme.' },
+          { id: 'm6d5-2', speaker: 'Dokter Visser', dutch: 'Gaat u zitten. Wat kan ik voor u doen?', spanish: 'Siéntese. ¿Qué puedo hacer por usted?' },
+          { id: 'm6d5-3', speaker: 'Anna', dutch: 'Ik voel me niet zo goed. Ik heb last van mijn keel.', spanish: 'No me encuentro muy bien. Me molesta la garganta.' },
+          { id: 'm6d5-4', speaker: 'Dokter Visser', dutch: 'Hoe lang heeft u al klachten?', spanish: '¿Cuánto tiempo hace que tiene molestias?' },
+          { id: 'm6d5-5', speaker: 'Anna', dutch: 'Al drie dagen. En ik moet veel hoesten.', spanish: 'Desde hace tres días. Y toso mucho.' },
+          { id: 'm6d5-6', speaker: 'Dokter Visser', dutch: 'Heeft u ook koorts of moet u niezen?', spanish: '¿Tiene también fiebre o estornuda?' },
+          { id: 'm6d5-7', speaker: 'Anna', dutch: 'Geen koorts, maar ik moet wel een beetje niezen.', spanish: 'Fiebre no, pero estornudo un poco.' },
+          { id: 'm6d5-8', speaker: 'Dokter Visser', dutch: 'Gebruikt u medicijnen? En bent u ergens allergisch voor?', spanish: '¿Toma medicamentos? ¿Y es alérgica a algo?' },
+          { id: 'm6d5-9', speaker: 'Anna', dutch: 'Ik gebruik geen medicijnen. Ik ben alleen allergisch voor honden.', spanish: 'No tomo medicamentos. Solo soy alérgica a los perros.' },
+          { id: 'm6d5-10', speaker: 'Dokter Visser', dutch: 'Het is waarschijnlijk een verkoudheid. Rust veel en drink veel water of thee.', spanish: 'Probablemente es un resfriado. Descanse mucho y beba mucha agua o té.' },
+          { id: 'm6d5-11', speaker: 'Anna', dutch: 'Mag ik paracetamol nemen? Heb ik daar een recept voor nodig?', spanish: '¿Puedo tomar paracetamol? ¿Necesito receta para eso?' },
+          { id: 'm6d5-12', speaker: 'Dokter Visser', dutch: 'Nee, dat kunt u gewoon bij de drogist kopen. Beterschap!', spanish: 'No, eso lo puede comprar en la droguería sin más. ¡Que se mejore!' },
+        ],
+      },
+      exercises: [
+        { id: 'm6d5q-1', type: 'multiple_choice', prompt: '¿Qué le molesta a Anna?', options: ['La garganta', 'La espalda', 'El estómago', 'Los ojos'], correctAnswer: 'La garganta', explanation: '"Ik heb last van mijn keel."' },
+        { id: 'm6d5q-2', type: 'multiple_choice', prompt: '¿Cuánto tiempo hace que tiene molestias?', options: ['Tres días', 'Una semana', 'Dos días', 'Un mes'], correctAnswer: 'Tres días', explanation: '"Al drie dagen."' },
+        { id: 'm6d5q-3', type: 'true_false', prompt: 'Anna tiene fiebre.', correctAnswer: 'falso', explanation: '"Geen koorts".' },
+        { id: 'm6d5q-4', type: 'multiple_choice', prompt: '¿A qué es alérgica Anna?', options: ['A los perros', 'A la penicilina', 'A los gatos', 'A nada'], correctAnswer: 'A los perros', explanation: '"Ik ben alleen allergisch voor honden."' },
+        { id: 'm6d5q-5', type: 'multiple_choice', prompt: '¿Qué cree la médica que tiene Anna?', options: ['Un resfriado', 'La gripe', 'Una alergia', 'Nada'], correctAnswer: 'Un resfriado', explanation: '"Het is waarschijnlijk een verkoudheid."' },
+        { id: 'm6d5q-6', type: 'multiple_choice', prompt: '¿Qué le aconseja la médica?', options: ['Descansar y beber mucha agua o té', 'Tomar antibióticos', 'Ir al hospital', 'Hacer deporte'], correctAnswer: 'Descansar y beber mucha agua o té', explanation: '"Rust veel en drink veel water of thee."' },
+        { id: 'm6d5q-7', type: 'multiple_choice', prompt: '¿Dónde puede comprar el paracetamol?', options: ['En la droguería, sin receta', 'Solo en la farmacia con receta', 'En la consulta', 'En el hospital'], correctAnswer: 'En la droguería, sin receta', explanation: '"dat kunt u gewoon bij de drogist kopen".' },
+        { id: 'm6d5q-8', type: 'fill_blank', prompt: 'Heb ik daar een ___ voor nodig?', correctAnswer: 'recept', hint: 'la receta', explanation: 'Het recept = la receta del médico.' },
+      ],
+    },
+    {
+      type: 'spreken',
+      title: 'Bij de huisarts',
+      intro: 'Escucha la palabra y toca el dibujo. Después, cuatro situaciones en la consulta: elige lo que dirías.',
+      exercises: [
+        { id: 'm6l5sp-1', type: 'listen_choose_image', prompt: 'het medicijn (el medicamento)', promptNl: 'het medicijn', options: ['het medicijn', 'het recept', 'de afspraak', 'de wachtkamer'], optionImages: ['💊', '📄', '📅', '🪑'], correctAnswer: 'het medicijn' },
+        { id: 'm6l5sp-2', type: 'listen_choose_image', prompt: 'het recept (la receta)', promptNl: 'het recept', options: ['het recept', 'het medicijn', 'de balie', 'de afspraak'], optionImages: ['📄', '💊', '🛎️', '📅'], correctAnswer: 'het recept' },
+        { id: 'm6l5sp-3', type: 'listen_choose_image', prompt: 'de wachtkamer (la sala de espera)', promptNl: 'de wachtkamer', options: ['de wachtkamer', 'de balie', 'het recept', 'het medicijn'], optionImages: ['🪑', '🛎️', '📄', '💊'], correctAnswer: 'de wachtkamer' },
+        { id: 'm6l5sp-4', type: 'listen_choose_image', prompt: 'de afspraak (la cita)', promptNl: 'de afspraak', options: ['de afspraak', 'de wachtkamer', 'het medicijn', 'de balie'], optionImages: ['📅', '🪑', '💊', '🛎️'], correctAnswer: 'de afspraak' },
+        { id: 'm6l5sp-5', type: 'spreken_choose', promptNl: 'Je komt bij de balie. Je afspraak is om tien uur.', prompt: 'Llegas al mostrador. Tu cita es a las diez.', options: ['Goedemorgen, ik heb een afspraak om tien uur.', 'Goedemorgen, ik wil een recept om tien uur.', 'Goedemorgen, ik ben tien jaar.'], correctAnswer: 'Goedemorgen, ik heb een afspraak om tien uur.', explanation: 'Een afspraak hebben = tener cita.' },
+        { id: 'm6l5sp-6', type: 'spreken_choose', promptNl: 'De assistente vraagt je geboortedatum. Je bent geboren op 3 mei 1990.', prompt: 'La asistente te pide tu fecha de nacimiento: 3 de mayo de 1990.', options: ['Drie mei negentien negentig.', 'Dertien mei negentien negentig.', 'Drie maart negentien negentig.'], correctAnswer: 'Drie mei negentien negentig.', explanation: 'Drie = tres, dertien = trece. Mei = mayo, maart = marzo.' },
+        { id: 'm6l5sp-7', type: 'spreken_choose', promptNl: 'De dokter vraagt: Wat kan ik voor u doen? Je voelt je niet goed.', prompt: 'El médico te pregunta qué puede hacer por ti. No te encuentras bien.', options: ['Ik voel me niet zo goed.', 'Ik voel me heel goed.', 'Ik wil graag een kopje koffie.'], correctAnswer: 'Ik voel me niet zo goed.', explanation: 'Ik voel me niet zo goed = no me encuentro muy bien.' },
+        { id: 'm6l5sp-8', type: 'spreken_choose', promptNl: 'Je wilt weten of je een recept nodig hebt voor de medicijnen.', prompt: 'Quieres saber si necesitas receta para el medicamento.', options: ['Heb ik een recept nodig?', 'Heb ik een afspraak nodig?', 'Heb ik koorts nodig?'], correctAnswer: 'Heb ik een recept nodig?', explanation: 'Het recept = la receta. Nodig hebben = necesitar.' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'm6l5e-1', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "de wachtkamer"', options: ['la sala de espera', 'la consulta del médico', 'la farmacia', 'el mostrador'], correctAnswer: 'la sala de espera' },
+        { id: 'm6l5e-2', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "de apotheek"', options: ['la farmacia', 'la droguería', 'el hospital', 'la consulta'], correctAnswer: 'la farmacia' },
+        { id: 'm6l5e-3', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik heb een afspraak om tien uur"', options: ['Tengo', 'cita', 'a', 'las', 'diez', 'once', 'receta'], correctAnswer: 'Tengo cita a las diez' },
+        { id: 'm6l5e-4', type: 'listen_translate', prompt: 'Escucha y traduce: "Neemt u plaats in de wachtkamer"', options: ['Siéntese', 'en', 'la', 'sala', 'de', 'espera', 'consulta', 'levántese'], correctAnswer: 'Siéntese en la sala de espera' },
+        { id: 'm6l5e-5', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik ben allergisch voor honden"', options: ['Soy', 'alérgico', 'a', 'los', 'perros', 'gatos', 'tengo'], correctAnswer: 'Soy alérgico a los perros' },
+        { id: 'm6l5e-6', type: 'listen_translate', prompt: 'Escucha y traduce: "Gebruikt u medicijnen?"', options: ['Toma', 'medicamentos', 'compra', 'recetas'], correctAnswer: 'Toma medicamentos' },
+        { id: 'm6l5e-7', type: 'listen_translate', prompt: 'Escucha y traduce: "Het is waarschijnlijk een verkoudheid"', options: ['Probablemente', 'es', 'un', 'resfriado', 'una', 'gripe', 'nunca'], correctAnswer: 'Probablemente es un resfriado' },
+        { id: 'm6l5e-8', type: 'multiple_choice', prompt: '¿A quién vas primero en los Países Bajos cuando estás enfermo?', options: ['al huisarts', 'al hospital', 'a la apotheek', 'a la drogist'], correctAnswer: 'al huisarts', explanation: 'El huisarts (médico de cabecera) es la puerta de entrada.' },
+        { id: 'm6l5e-9', type: 'multiple_choice', prompt: '¿Dónde recoges un medicamento con receta?', options: ['en la apotheek', 'en la drogist', 'en el supermercado', 'en la wachtkamer'], correctAnswer: 'en la apotheek', explanation: 'Con receta, en la apotheek (farmacia). Sin receta, también en la drogist.' },
+        { id: 'm6l5e-10', type: 'multiple_choice', prompt: '¿Qué te dicen cuando estás enfermo?', options: ['Beterschap!', 'Gefeliciteerd!', 'Eet smakelijk!', 'Goede reis!'], correctAnswer: 'Beterschap!', explanation: 'Beterschap = que te mejores. Gefeliciteerd = enhorabuena.' },
+        { id: 'm6l5e-11', type: 'fill_blank', prompt: 'Wat is uw ___? (fecha de nacimiento)', correctAnswer: 'geboortedatum', hint: 'geboorte + datum' },
+        { id: 'm6l5e-12', type: 'fill_blank', prompt: 'Ik ben allergisch ___ noten.', correctAnswer: 'voor', hint: 'allergisch …', explanation: 'Allergisch voor: siempre con voor.' },
+        { id: 'm6l5e-13', type: 'fill_blank', prompt: 'Heb ik een recept ___?', correctAnswer: 'nodig', hint: 'necesitar = … hebben', explanation: 'Nodig hebben = necesitar: Heb ik een recept nodig?' },
+        { id: 'm6l5e-14', type: 'fill_blank', prompt: '___ u maar mee. (venir, de usted)', correctAnswer: 'Komt', hint: 'con u, el verbo lleva -t', explanation: 'Komt u maar mee = acompáñeme.' },
+        { id: 'm6l5e-15', type: 'fill_blank', prompt: 'Wat kan ik ___ u doen?', correctAnswer: 'voor', hint: 'por usted', explanation: 'Wat kan ik voor u doen? = ¿qué puedo hacer por usted?' },
+        { id: 'm6l5e-16', type: 'odd_one_out', prompt: '¿Cuál no es una persona?', options: ['de wachtkamer', 'de huisarts', 'de assistente', 'de patiënt'], correctAnswer: 'de wachtkamer', explanation: 'De wachtkamer = la sala de espera.' },
+        { id: 'm6l5e-17', type: 'odd_one_out', prompt: '¿Cuál no es una sala?', options: ['het recept', 'de wachtkamer', 'de spreekkamer', 'de apotheek'], correctAnswer: 'het recept', explanation: 'Het recept = la receta.' },
+        { id: 'm6l5e-18', type: 'match_pairs', prompt: 'Une cada palabra con su traducción', correctAnswer: '', pairs: [
+          { left: 'de spreekkamer', right: 'la consulta del médico' },
+          { left: 'de balie', right: 'el mostrador' },
+          { left: 'de klacht', right: 'la molestia' },
+          { left: 'de drogist', right: 'la droguería' },
+          { left: 'de allergie', right: 'la alergia' },
+        ] },
+        { id: 'm6l5e-19', type: 'match_pairs', prompt: 'Une cada pregunta con su respuesta', correctAnswer: '', pairs: [
+          { left: 'Wat is uw naam?', right: 'Anna García.' },
+          { left: 'Wat is uw geboortedatum?', right: 'Drie mei 1990.' },
+          { left: 'Gebruikt u medicijnen?', right: 'Nee, geen medicijnen.' },
+          { left: 'Hoe lang heeft u al klachten?', right: 'Al drie dagen.' },
+        ] },
+        { id: 'm6l5e-20', type: 'emoji_choice', prompt: '¿Qué emoji representa "het medicijn"?', options: ['💊', '📄', '🪑', '📅'], correctAnswer: '💊' },
+        { id: 'm6l5e-21', type: 'letter_dash', prompt: 'Completa: "la cita"', correctAnswer: 'afspraak', hint: 'de …' },
+        { id: 'm6l5e-22', type: 'letter_dash', prompt: 'Completa: "la farmacia"', correctAnswer: 'apotheek', hint: 'de …' },
+        { id: 'm6l5e-23', type: 'word_scramble', prompt: '¿Cómo se dice "el médico de cabecera"?', correctAnswer: 'huisarts', hint: 'huis + arts' },
+        { id: 'm6l5e-24', type: 'word_scramble', prompt: '¿Cómo se dice "la receta"?', correctAnswer: 'recept', hint: 'het …' },
+        { id: 'm6l5e-25', type: 'order_sentence', prompt: 'Ordena: "¿Qué puedo hacer por usted?"', options: ['Wat', 'kan', 'ik', 'voor', 'u', 'doen'], correctAnswer: 'Wat kan ik voor u doen' },
+        { id: 'm6l5e-26', type: 'order_sentence', prompt: 'Ordena: "El médico viene a buscarle enseguida."', options: ['De', 'dokter', 'komt', 'u', 'zo', 'halen'], correctAnswer: 'De dokter komt u zo halen' },
+        { id: 'm6l5e-27', type: 'order_sentence', prompt: 'Ordena: "Descanse bien y beba mucha agua."', options: ['Rust', 'goed', 'uit', 'en', 'drink', 'veel', 'water'], correctAnswer: 'Rust goed uit en drink veel water' },
+        { id: 'm6l5e-28', type: 'write_answer', prompt: 'Escribe en neerlandés: "Tengo cita a las diez"', correctAnswer: 'Ik heb een afspraak om tien uur', alsoAccept: ['Ik heb een afspraak om 10 uur', 'Ik heb om tien uur een afspraak'], hint: 'om … uur' },
+        { id: 'm6l5e-29', type: 'write_answer', prompt: 'Escribe en neerlandés: "¡Que te mejores!"', correctAnswer: 'Beterschap', hint: 'una sola palabra' },
+        { id: 'm6l5e-30', type: 'true_false', prompt: 'El paracetamol en los Países Bajos se compra sin receta.', correctAnswer: 'verdadero', explanation: 'Lo venden en la drogist y en el supermercado.' },
+        { id: 'm6l5e-31', type: 'true_false', prompt: '"De spreekkamer" es la sala de espera.', correctAnswer: 'falso', explanation: 'De spreekkamer es la sala del médico. La sala de espera es de wachtkamer.' },
+        { id: 'm6l5e-32', type: 'multiple_choice', prompt: 'La asistente dice "Neemt u plaats". ¿Qué haces?', options: ['Te sientas', 'Te vas', 'Pagas', 'Das tu nombre'], correctAnswer: 'Te sientas', explanation: 'Plaats nemen = tomar asiento, sentarse.' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+const m6_les6: Lesson = {
+  id: 'm6-les-6-s-en-z',
+  moduleId: 'gezondheid',
+  title: 'Les 6 — Uitspraak: s en z',
+  subtitle: 'La s de stoel y la z de ziek',
+  order: 6,
+  learningObjective: 'Distinguir y pronunciar la s y la z neerlandesas, y saber cuándo la s pasa a z',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Uitspraak: s – z',
+      intro: 'En español la z suena como la «th» inglesa (o como una s, en Latinoamérica). En neerlandés no: la **z** es una **s con vibración**, como el zumbido de una abeja. Y entre **ziek** (enfermo) y **gezond** (sano) está justo esa diferencia.',
+      objectives: [
+        'Pronunciar una s clara y una z con vibración',
+        'Oír la diferencia en pares como zien y Sien',
+        'Saber cuándo la s pasa a z: huis → huizen',
+      ],
+      sections: [
+        {
+          heading: '🐍 La s: clara y fuerte',
+          body: 'La **s** neerlandesa es como la española, siempre clara. También al final de una palabra.',
+          items: [
+            { nl: 'de stoel', es: 'la silla' },
+            { nl: 'de les', es: 'la clase' },
+            { nl: 'de televisie', es: 'la televisión' },
+            { nl: 'de dokter → de dokters', es: 'el médico → los médicos' },
+          ],
+        },
+        {
+          heading: '🐝 La z: una s que vibra',
+          body: 'Pon la boca para decir **s** y deja que vibre la garganta: «zzzz». Nunca como la z de «zapato» en España.',
+          items: [
+            { nl: 'ziek', es: 'enfermo' },
+            { nl: 'gezond', es: 'sano' },
+            { nl: 'zwak', es: 'débil' },
+            { nl: 'de zus', es: 'la hermana' },
+            { nl: 'zien', es: 'ver' },
+          ],
+        },
+        {
+          heading: '👂 Pares que cambian de significado',
+          items: [
+            { nl: 'Sien · zien', es: 'Sien (un nombre) · ver' },
+            { nl: 'set · zet', es: 'set (de tenis) · pone' },
+            { nl: 'saai · zaai', es: 'aburrido · siembro' },
+            { nl: 'sein · zijn', es: 'la señal · ser, su' },
+          ],
+        },
+        {
+          heading: '🔄 La s que se convierte en z',
+          body: 'Cuando una **s va entre dos vocales**, muchas veces pasa a **z**. Pasa en el plural, en los verbos con wij y en los adjetivos con -e.',
+          items: [
+            { nl: 'het huis → de huizen', es: 'la casa → las casas' },
+            { nl: 'de neus → de neuzen', es: 'la nariz → las narices' },
+            { nl: 'de kies → de kiezen', es: 'la muela → las muelas' },
+            { nl: 'ik lees → wij lezen', es: 'yo leo → nosotros leemos' },
+            { nl: 'ik nies → wij niezen', es: 'yo estornudo → nosotros estornudamos' },
+            { nl: 'boos → een boze man', es: 'enfadado → un hombre enfadado' },
+            { nl: 'grijs → een grijze kat', es: 'gris → un gato gris' },
+          ],
+        },
+        {
+          heading: '✋ Cuando NO cambia',
+          body: 'Si delante de la s hay otra consonante, la s se queda: **arts → artsen**, **hoest → hoesten**, **borst → borsten**. Y el plural con -s nunca cambia: **dokters**, **kamers**.',
+          items: [
+            { nl: 'de arts → de artsen', es: 'el médico → los médicos' },
+            { nl: 'ik hoest → wij hoesten', es: 'yo toso → nosotros tosemos' },
+            { nl: 'de kamer → de kamers', es: 'la habitación → las habitaciones' },
+          ],
+        },
+      ],
+      tip: 'Para practicar la z, pon la mano en la garganta y di «sssss» y luego «zzzzz». Con la z tienes que notar la vibración.',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'm6l6v-stoel', dutch: 'de stoel', spanish: 'la silla', article: 'de', emoji: '🪑', color: '#1D0084', exampleNl: 'Er staat een stoel in de wachtkamer.', exampleEs: 'Hay una silla en la sala de espera.', category: 's', difficulty: 'A1' },
+        { id: 'm6l6v-les', dutch: 'de les', spanish: 'la clase', article: 'de', emoji: '📚', color: '#025dc7', exampleNl: 'De les begint om zeven uur.', exampleEs: 'La clase empieza a las siete.', category: 's', difficulty: 'A1' },
+        { id: 'm6l6v-arts', dutch: 'de arts', spanish: 'el médico', article: 'de', emoji: '🩺', color: '#4da3ff', exampleNl: 'In het ziekenhuis werken veel artsen.', exampleEs: 'En el hospital trabajan muchos médicos.', category: 's', difficulty: 'A1' },
+        { id: 'm6l6v-saai', dutch: 'saai', spanish: 'aburrido', article: null, emoji: '😑', color: '#1D0084', exampleNl: 'Wachten in de wachtkamer is saai.', exampleEs: 'Esperar en la sala de espera es aburrido.', category: 's', difficulty: 'A1' },
+        { id: 'm6l6v-ziek', dutch: 'ziek', spanish: 'enfermo', article: null, emoji: '🤒', color: '#025dc7', exampleNl: 'Mijn zus is ziek.', exampleEs: 'Mi hermana está enferma.', category: 'z', difficulty: 'A1' },
+        { id: 'm6l6v-gezond', dutch: 'gezond', spanish: 'sano', article: null, emoji: '🥦', color: '#4da3ff', exampleNl: 'Groente is gezond.', exampleEs: 'La verdura es sana.', category: 'z', difficulty: 'A1' },
+        { id: 'm6l6v-zwak', dutch: 'zwak', spanish: 'débil', article: null, emoji: '🫠', color: '#1D0084', exampleNl: 'Na de griep voel ik me zwak.', exampleEs: 'Después de la gripe me siento débil.', category: 'z', difficulty: 'A1' },
+        { id: 'm6l6v-zus', dutch: 'de zus', spanish: 'la hermana', article: 'de', emoji: '👧', color: '#025dc7', exampleNl: 'Mijn zus werkt in een ziekenhuis.', exampleEs: 'Mi hermana trabaja en un hospital.', category: 'z', difficulty: 'A1' },
+        { id: 'm6l6v-zien', dutch: 'zien', spanish: 'ver', article: null, emoji: '👀', color: '#4da3ff', exampleNl: 'Ik zie de dokter morgen.', exampleEs: 'Veo al médico mañana.', category: 'z', difficulty: 'A1' },
+        { id: 'm6l6v-ziekenhuis', dutch: 'het ziekenhuis', spanish: 'el hospital', article: 'het', emoji: '🏥', color: '#1D0084', exampleNl: 'Het ziekenhuis is naast het station.', exampleEs: 'El hospital está al lado de la estación.', category: 'z', difficulty: 'A1' },
+        { id: 'm6l6v-zwemmen', dutch: 'zwemmen', spanish: 'nadar', article: null, emoji: '🏊', color: '#025dc7', exampleNl: 'Zwemmen is gezond.', exampleEs: 'Nadar es sano.', category: 'z', difficulty: 'A1' },
+        { id: 'm6l6v-huis', dutch: 'het huis', spanish: 'la casa', article: 'het', emoji: '🏠', color: '#4da3ff', exampleNl: 'In deze straat staan oude huizen.', exampleEs: 'En esta calle hay casas antiguas.', category: 's → z', difficulty: 'A1' },
+        { id: 'm6l6v-neus', dutch: 'de neus', spanish: 'la nariz', article: 'de', emoji: '👃', color: '#1D0084', exampleNl: 'Clowns hebben rode neuzen.', exampleEs: 'Los payasos tienen la nariz roja.', category: 's → z', difficulty: 'A1' },
+        { id: 'm6l6v-lezen', dutch: 'lezen', spanish: 'leer', article: null, emoji: '📖', color: '#025dc7', exampleNl: 'Ik lees een boek, wij lezen samen.', exampleEs: 'Yo leo un libro, leemos juntos.', category: 's → z', difficulty: 'A1' },
+        { id: 'm6l6v-niezen', dutch: 'niezen', spanish: 'estornudar', article: null, emoji: '🤧', color: '#4da3ff', exampleNl: 'Ik nies de hele dag.', exampleEs: 'Estornudo todo el día.', category: 's → z', difficulty: 'A1' },
+        { id: 'm6l6v-genezen', dutch: 'genezen', spanish: 'curar, curarse', article: null, emoji: '🩹', color: '#1D0084', exampleNl: 'De wond geneest snel.', exampleEs: 'La herida se cura rápido.', category: 's → z', difficulty: 'A1' },
+        { id: 'm6l6v-boos', dutch: 'boos', spanish: 'enfadado', article: null, emoji: '😠', color: '#025dc7', exampleNl: 'Een boze man staat bij de balie.', exampleEs: 'Un hombre enfadado está en el mostrador.', category: 's → z', difficulty: 'A1' },
+        { id: 'm6l6v-vies', dutch: 'vies', spanish: 'sucio; asqueroso', article: null, emoji: '🤢', color: '#4da3ff', exampleNl: 'Dit medicijn is vies.', exampleEs: 'Esta medicina está asquerosa.', category: 's → z', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'm6l6f-1', dutch: 'Ik ben ziek, maar mijn zus is gezond.', spanish: 'Yo estoy enfermo, pero mi hermana está sana.' },
+        { id: 'm6l6f-2', dutch: 'Zwemmen is gezond.', spanish: 'Nadar es sano.' },
+        { id: 'm6l6f-3', dutch: 'Na de griep voel ik me zwak.', spanish: 'Después de la gripe me siento débil.' },
+        { id: 'm6l6f-4', dutch: 'Mijn zus werkt in een ziekenhuis.', spanish: 'Mi hermana trabaja en un hospital.' },
+        { id: 'm6l6f-5', dutch: 'Ik zie de dokter morgen.', spanish: 'Veo al médico mañana.' },
+        { id: 'm6l6f-6', dutch: 'In deze straat staan oude huizen.', spanish: 'En esta calle hay casas antiguas.' },
+        { id: 'm6l6f-7', dutch: 'Wij lezen elke avond een boek.', spanish: 'Leemos un libro cada noche.' },
+        { id: 'm6l6f-8', dutch: 'In de lente niezen veel mensen.', spanish: 'En primavera mucha gente estornuda.' },
+        { id: 'm6l6f-9', dutch: 'In het ziekenhuis werken veel artsen.', spanish: 'En el hospital trabajan muchos médicos.' },
+        { id: 'm6l6f-10', dutch: 'Wachten in de wachtkamer is saai.', spanish: 'Esperar en la sala de espera es aburrido.' },
+        { id: 'm6l6f-11', dutch: 'Een boze man staat bij de balie.', spanish: 'Un hombre enfadado está en el mostrador.' },
+        { id: 'm6l6f-12', dutch: 'Dit medicijn is vies.', spanish: 'Esta medicina está asquerosa.' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Zwemmen is gezond',
+      textNl: `Zwemmen is gezond
+
+Wil je gezond blijven? Ga dan zwemmen. Zwemmen is goed voor je hart en je longen, en je spieren worden sterk. Ook mensen met last van hun rug of hun knieën kunnen goed zwemmen.
+
+Zwembad De Zeehond
+Zwembad De Zeehond in Zwolle is elke dag open van zeven uur 's ochtends tot negen uur 's avonds. Op zondag gaat het zwembad om zes uur dicht.
+
+Prijzen
+Een kaartje kost zes euro. Kinderen tot twaalf jaar betalen vier euro. Met een kaart voor tien keer betaal je vijftig euro.
+
+Les
+Wil je beter zwemmen? Elke zaterdag om negen uur is er een les voor volwassenen. Een les duurt drie kwartier.
+
+Let op
+Ben je ziek of heb je koorts? Kom dan niet zwemmen. Blijf thuis en kom terug als je weer gezond bent.`,
+      textEs: `Nadar es sano
+
+¿Quieres seguir sano? Entonces ve a nadar. Nadar es bueno para el corazón y los pulmones, y los músculos se te ponen fuertes. También las personas con molestias en la espalda o en las rodillas pueden nadar bien.
+
+Piscina De Zeehond
+La piscina De Zeehond, en Zwolle, abre todos los días de siete de la mañana a nueve de la noche. El domingo la piscina cierra a las seis.
+
+Precios
+Una entrada cuesta seis euros. Los niños de hasta doce años pagan cuatro euros. Con una tarjeta de diez veces pagas cincuenta euros.
+
+Clase
+¿Quieres nadar mejor? Cada sábado a las nueve hay una clase para adultos. Una clase dura tres cuartos de hora.
+
+Atención
+¿Estás enfermo o tienes fiebre? Entonces no vengas a nadar. Quédate en casa y vuelve cuando estés sano otra vez.`,
+      exercises: [
+        { id: 'm6l6lz-1', type: 'multiple_choice', prompt: '¿Para qué es bueno nadar, según el texto?', options: ['Para el corazón y los pulmones', 'Para los dientes', 'Para la piel', 'Para los ojos'], correctAnswer: 'Para el corazón y los pulmones', explanation: '"Zwemmen is goed voor je hart en je longen".' },
+        { id: 'm6l6lz-2', type: 'multiple_choice', prompt: '¿En qué ciudad está la piscina?', options: ['En Zwolle', 'En Zaandam', 'En Zeist', 'En Zwijndrecht'], correctAnswer: 'En Zwolle', explanation: '"Zwembad De Zeehond in Zwolle".' },
+        { id: 'm6l6lz-3', type: 'multiple_choice', prompt: '¿A qué hora cierra la piscina el domingo?', options: ['A las seis', 'A las nueve', 'A las siete', 'A las doce'], correctAnswer: 'A las seis', explanation: '"Op zondag gaat het zwembad om zes uur dicht."' },
+        { id: 'm6l6lz-4', type: 'multiple_choice', prompt: '¿Cuánto paga un adulto por una entrada?', options: ['6 euros', '4 euros', '10 euros', '50 euros'], correctAnswer: '6 euros', explanation: '"Een kaartje kost zes euro."' },
+        { id: 'm6l6lz-5', type: 'multiple_choice', prompt: '¿Cuánto cuesta la tarjeta de diez veces?', options: ['50 euros', '60 euros', '40 euros', '15 euros'], correctAnswer: '50 euros', explanation: '"Met een kaart voor tien keer betaal je vijftig euro."' },
+        { id: 'm6l6lz-6', type: 'multiple_choice', prompt: '¿Cuándo es la clase para adultos?', options: ['El sábado a las nueve', 'El domingo a las seis', 'Cada día a las siete', 'El viernes a las nueve'], correctAnswer: 'El sábado a las nueve', explanation: '"Elke zaterdag om negen uur".' },
+        { id: 'm6l6lz-7', type: 'multiple_choice', prompt: '¿Cuánto dura una clase?', options: ['Tres cuartos de hora', 'Una hora', 'Media hora', 'Una hora y media'], correctAnswer: 'Tres cuartos de hora', explanation: '"Een les duurt drie kwartier."' },
+        { id: 'm6l6lz-8', type: 'true_false', prompt: 'Con fiebre puedes ir a nadar si te sientes bien.', correctAnswer: 'falso', explanation: '"Ben je ziek of heb je koorts? Kom dan niet zwemmen."' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'm6d6',
+        title: 'Gesprek – Naar het zwembad?',
+        context: 'Anna quiere ir a la piscina el sábado y le pregunta a David si viene. David acaba de pasar la gripe.',
+        lines: [
+          { id: 'm6d6-1', speaker: 'Anna', dutch: 'David, ga je zaterdag mee zwemmen?', spanish: 'David, ¿vienes a nadar el sábado?' },
+          { id: 'm6d6-2', speaker: 'David', dutch: 'Ik weet het niet. Ik ben nog een beetje zwak.', spanish: 'No sé. Todavía estoy un poco débil.' },
+          { id: 'm6d6-3', speaker: 'Anna', dutch: 'Ben je nog ziek? Heb je nog griep?', spanish: '¿Todavía estás enfermo? ¿Sigues con la gripe?' },
+          { id: 'm6d6-4', speaker: 'David', dutch: 'Nee, ik heb geen koorts meer. Ik moet alleen nog niezen.', spanish: 'No, ya no tengo fiebre. Solo estornudo todavía.' },
+          { id: 'm6d6-5', speaker: 'Anna', dutch: 'Zwemmen is gezond, hoor. Goed voor je longen.', spanish: 'Nadar es sano, eh. Bueno para los pulmones.' },
+          { id: 'm6d6-6', speaker: 'David', dutch: 'Dat is waar. Hoe laat gaat het zwembad open?', spanish: 'Es verdad. ¿A qué hora abre la piscina?' },
+          { id: 'm6d6-7', speaker: 'Anna', dutch: 'Om zeven uur, maar ik ga om tien uur.', spanish: 'A las siete, pero yo voy a las diez.' },
+          { id: 'm6d6-8', speaker: 'David', dutch: 'Goed, om tien uur. Gaat je zus ook mee?', spanish: 'Vale, a las diez. ¿Viene también tu hermana?' },
+          { id: 'm6d6-9', speaker: 'Anna', dutch: 'Nee, mijn zus is ziek. Ze ligt de hele dag in bed.', spanish: 'No, mi hermana está enferma. Se pasa todo el día en la cama.' },
+          { id: 'm6d6-10', speaker: 'David', dutch: 'O, wat vervelend. Doe haar de groeten!', spanish: 'Vaya, qué fastidio. ¡Dale recuerdos!' },
+          { id: 'm6d6-11', speaker: 'Anna', dutch: 'Dat doe ik. Tot zaterdag, David!', spanish: 'Se los daré. ¡Hasta el sábado, David!' },
+        ],
+      },
+      exercises: [
+        { id: 'm6d6q-1', type: 'multiple_choice', prompt: '¿Qué quiere hacer Anna el sábado?', options: ['Ir a nadar', 'Ir al médico', 'Ir de compras', 'Quedarse en casa'], correctAnswer: 'Ir a nadar', explanation: '"ga je zaterdag mee zwemmen?"' },
+        { id: 'm6d6q-2', type: 'multiple_choice', prompt: '¿Cómo se siente David?', options: ['Todavía un poco débil', 'Muy bien', 'Con mucha fiebre', 'Muy cansado'], correctAnswer: 'Todavía un poco débil', explanation: '"Ik ben nog een beetje zwak."' },
+        { id: 'm6d6q-3', type: 'true_false', prompt: 'David todavía tiene fiebre.', correctAnswer: 'falso', explanation: '"ik heb geen koorts meer".' },
+        { id: 'm6d6q-4', type: 'multiple_choice', prompt: '¿Qué le pasa todavía a David?', options: ['Estornuda', 'Tose', 'Le duele la cabeza', 'Vomita'], correctAnswer: 'Estornuda', explanation: '"Ik moet alleen nog niezen."' },
+        { id: 'm6d6q-5', type: 'multiple_choice', prompt: '¿A qué hora abre la piscina?', options: ['A las siete', 'A las diez', 'A las nueve', 'A las ocho'], correctAnswer: 'A las siete', explanation: '"Om zeven uur".' },
+        { id: 'm6d6q-6', type: 'multiple_choice', prompt: '¿A qué hora van a nadar?', options: ['A las diez', 'A las siete', 'A las nueve', 'A las doce'], correctAnswer: 'A las diez', explanation: '"maar ik ga om tien uur".' },
+        { id: 'm6d6q-7', type: 'multiple_choice', prompt: '¿Por qué no va la hermana de Anna?', options: ['Está enferma', 'Trabaja', 'No le gusta nadar', 'Está de viaje'], correctAnswer: 'Está enferma', explanation: '"mijn zus is ziek".' },
+        { id: 'm6d6q-8', type: 'fill_blank', prompt: 'Zwemmen is ___, hoor.', correctAnswer: 'gezond', hint: 'sano, con z', explanation: 'Gezond = sano. Lo contrario: ziek.' },
+      ],
+    },
+    {
+      // Spreken: la diferencia s / z en la misma ronda, con dibujos distintos.
+      type: 'spreken',
+      title: 'Hoor je s of z?',
+      intro: 'Escucha la palabra y toca el dibujo. En cada ronda hay palabras con s y con z: fíjate en la vibración.',
+      exercises: [
+        { id: 'm6l6sp-1', type: 'listen_choose_image', prompt: 'de zus (la hermana)', promptNl: 'de zus', options: ['de zus', 'de stoel', 'het huis', 'de les'], optionImages: ['👧', '🪑', '🏠', '📚'], correctAnswer: 'de zus' },
+        { id: 'm6l6sp-2', type: 'listen_choose_image', prompt: 'zwemmen (nadar)', promptNl: 'zwemmen', options: ['zwemmen', 'lezen', 'niezen', 'zien'], optionImages: ['🏊', '📖', '🤧', '👀'], correctAnswer: 'zwemmen' },
+        { id: 'm6l6sp-3', type: 'listen_choose_image', prompt: 'de stoel (la silla)', promptNl: 'de stoel', options: ['de stoel', 'de zus', 'het ziekenhuis', 'de neus'], optionImages: ['🪑', '👧', '🏥', '👃'], correctAnswer: 'de stoel' },
+        { id: 'm6l6sp-4', type: 'listen_choose_image', prompt: 'het ziekenhuis (el hospital)', promptNl: 'het ziekenhuis', options: ['het ziekenhuis', 'het huis', 'de les', 'de stoel'], optionImages: ['🏥', '🏠', '📚', '🪑'], correctAnswer: 'het ziekenhuis' },
+        { id: 'm6l6sp-5', type: 'listen_choose_image', prompt: 'zien (ver)', promptNl: 'zien', options: ['zien', 'lezen', 'zwemmen', 'niezen'], optionImages: ['👀', '📖', '🏊', '🤧'], correctAnswer: 'zien' },
+        { id: 'm6l6sp-6', type: 'listen_choose_image', prompt: 'gezond (sano)', promptNl: 'gezond', options: ['gezond', 'ziek', 'saai', 'boos'], optionImages: ['🥦', '🤒', '😑', '😠'], correctAnswer: 'gezond' },
+        { id: 'm6l6sp-7', type: 'listen_choose_image', prompt: 'saai (aburrido)', promptNl: 'saai', options: ['saai', 'gezond', 'zwak', 'ziek'], optionImages: ['😑', '🥦', '🫠', '🤒'], correctAnswer: 'saai' },
+        { id: 'm6l6sp-8', type: 'spreken_choose', promptNl: 'Je collega vraagt hoe het met je zus gaat. Ze is ziek.', prompt: 'Un compañero te pregunta por tu hermana. Está enferma.', options: ['Mijn zus is ziek.', 'Mijn zus is gezond.', 'Mijn zus is saai.'], correctAnswer: 'Mijn zus is ziek.', explanation: 'Ziek = enferma. Gezond = sana. Saai = aburrida.' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'm6l6e-1', type: 'listen_and_choose', prompt: 'Escucha y elige la palabra que oyes: "zien"', options: ['zien', 'Sien'], correctAnswer: 'zien', explanation: 'Zien (ver) empieza con z, con vibración. Sien es un nombre de mujer.' },
+        { id: 'm6l6e-2', type: 'listen_and_choose', prompt: 'Escucha y elige la palabra que oyes: "saai"', options: ['saai', 'zaai'], correctAnswer: 'saai', explanation: 'Saai = aburrido, con s clara.' },
+        { id: 'm6l6e-3', type: 'listen_and_choose', prompt: 'Escucha y elige la palabra que oyes: "zet"', options: ['zet', 'set'], correctAnswer: 'zet', explanation: 'Zet (pone), con z.' },
+        { id: 'm6l6e-4', type: 'listen_and_choose', prompt: 'Escucha: ¿s o z al principio? "ziek"', options: ['z', 's'], correctAnswer: 'z' },
+        { id: 'm6l6e-5', type: 'listen_and_choose', prompt: 'Escucha: ¿s o z al principio? "stoel"', options: ['s', 'z'], correctAnswer: 's' },
+        { id: 'm6l6e-6', type: 'listen_translate', prompt: 'Escucha y traduce: "Mijn zus is ziek"', options: ['Mi', 'hermana', 'está', 'enferma', 'sana', 'madre'], correctAnswer: 'Mi hermana está enferma' },
+        { id: 'm6l6e-7', type: 'listen_translate', prompt: 'Escucha y traduce: "Zwemmen is gezond"', options: ['Nadar', 'es', 'sano', 'aburrido', 'correr'], correctAnswer: 'Nadar es sano' },
+        { id: 'm6l6e-8', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik zie de dokter morgen"', options: ['Veo', 'al', 'médico', 'mañana', 'hoy', 'llamo'], correctAnswer: 'Veo al médico mañana' },
+        { id: 'm6l6e-9', type: 'listen_translate', prompt: 'Escucha y traduce: "Na de griep voel ik me zwak"', options: ['Después', 'de', 'la', 'gripe', 'me', 'siento', 'débil', 'fuerte', 'antes'], correctAnswer: 'Después de la gripe me siento débil' },
+        { id: 'm6l6e-10', type: 'listen_translate', prompt: 'Escucha y traduce: "Wij lezen elke avond"', options: ['Leemos', 'cada', 'noche', 'mañana', 'escribimos'], correctAnswer: 'Leemos cada noche' },
+        { id: 'm6l6e-11', type: 'fill_blank', prompt: 'het huis → de ___', correctAnswer: 'huizen', hint: 'la s queda entre vocales', explanation: 'Hui-zen: la s entre vocales pasa a z.' },
+        { id: 'm6l6e-12', type: 'fill_blank', prompt: 'de neus → de ___', correctAnswer: 'neuzen', hint: 'como huis → huizen' },
+        { id: 'm6l6e-13', type: 'fill_blank', prompt: 'de kies → de ___', correctAnswer: 'kiezen', hint: 'como huis → huizen' },
+        { id: 'm6l6e-14', type: 'fill_blank', prompt: 'ik lees → wij ___', correctAnswer: 'lezen', hint: 'la s pasa a z', explanation: 'Ik lees, wij lezen: le-zen.' },
+        { id: 'm6l6e-15', type: 'fill_blank', prompt: 'ik hoest → wij ___', correctAnswer: 'hoesten', hint: 'delante de la s hay otra consonante', explanation: 'Hoes-ten: la t al lado mantiene la s.' },
+        { id: 'm6l6e-16', type: 'fill_blank', prompt: 'de arts → de ___', correctAnswer: 'artsen', hint: 'delante de la s hay una t', explanation: 'Arts → artsen: no cambia.' },
+        { id: 'm6l6e-17', type: 'fill_blank', prompt: 'boos → een ___ man', correctAnswer: 'boze', hint: 'adjetivo con -e; la s pasa a z', explanation: 'Boos → boze: la s entre vocales pasa a z, y la oo se queda en una o.' },
+        { id: 'm6l6e-18', type: 'multiple_choice', prompt: '¿Cuál es el plural de "de dokter"?', options: ['de dokters', 'de dokterzen', 'de doktersen', 'de dokteren'], correctAnswer: 'de dokters', explanation: 'Termina en -er: plural con -s. Esa s nunca pasa a z.' },
+        { id: 'm6l6e-19', type: 'multiple_choice', prompt: 'La z neerlandesa suena como…', options: ['una s que vibra', 'la z de «zapato» en España', 'una th inglesa', 'una ch'], correctAnswer: 'una s que vibra', explanation: 'Como el zumbido de una abeja: zzzz.' },
+        { id: 'm6l6e-20', type: 'odd_one_out', prompt: '¿En cuál la s NO pasa a z en el plural?', options: ['de borst', 'het huis', 'de neus', 'de kies'], correctAnswer: 'de borst', explanation: 'Borst → borsten: la r delante de la s la mantiene.' },
+        { id: 'm6l6e-21', type: 'match_pairs', prompt: 'Une cada palabra con su plural', correctAnswer: '', pairs: [
+          { left: 'het huis', right: 'de huizen' },
+          { left: 'de neus', right: 'de neuzen' },
+          { left: 'de arts', right: 'de artsen' },
+          { left: 'de kamer', right: 'de kamers' },
+        ] },
+        { id: 'm6l6e-22', type: 'match_pairs', prompt: 'Une cada palabra con su traducción', correctAnswer: '', pairs: [
+          { left: 'ziek', right: 'enfermo' },
+          { left: 'gezond', right: 'sano' },
+          { left: 'zwak', right: 'débil' },
+          { left: 'saai', right: 'aburrido' },
+          { left: 'vies', right: 'asqueroso' },
+        ] },
+        { id: 'm6l6e-23', type: 'emoji_choice', prompt: '¿Qué emoji representa "het ziekenhuis"?', options: ['🏥', '🏠', '🏊', '🪑'], correctAnswer: '🏥' },
+        { id: 'm6l6e-24', type: 'letter_dash', prompt: 'Completa: "sano"', correctAnswer: 'gezond', hint: 'lo contrario de ziek' },
+        { id: 'm6l6e-25', type: 'word_scramble', prompt: '¿Cómo se dice "el hospital"?', correctAnswer: 'ziekenhuis', hint: 'la casa de los enfermos' },
+        { id: 'm6l6e-26', type: 'order_sentence', prompt: 'Ordena: "Yo estoy enfermo, pero mi hermana está sana."', options: ['Ik', 'ben', 'ziek', 'maar', 'mijn', 'zus', 'is', 'gezond'], correctAnswer: 'Ik ben ziek maar mijn zus is gezond' },
+        { id: 'm6l6e-27', type: 'order_sentence', prompt: 'Ordena: "En esta calle hay casas antiguas."', options: ['In', 'deze', 'straat', 'staan', 'oude', 'huizen'], correctAnswer: 'In deze straat staan oude huizen' },
+        { id: 'm6l6e-28', type: 'write_answer', prompt: 'Escribe en neerlandés: "las casas"', correctAnswer: 'de huizen', alsoAccept: ['huizen'], hint: 'plural de het huis' },
+        { id: 'm6l6e-29', type: 'true_false', prompt: 'En "huizen" se oye una z.', correctAnswer: 'verdadero', explanation: 'Hui-zen: la s de huis pasa a z entre vocales.' },
+        { id: 'm6l6e-30', type: 'true_false', prompt: 'En "hoesten" la s pasa a z.', correctAnswer: 'falso', explanation: 'Hoes-ten: la t de al lado mantiene la s.' },
+        { id: 'm6l6e-31', type: 'multiple_choice', prompt: '¿Qué significa "Sien"?', options: ['un nombre de mujer', 'ver', 'la hermana', 'enfermo'], correctAnswer: 'un nombre de mujer', explanation: 'Sien es un nombre. Zien, con z, es ver.' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+/* ─────────────────────────────────────────────────────────────────────────────
    EXPORT
 ───────────────────────────────────────────────────────────────────────────── */
 
@@ -8763,4 +10322,6 @@ export const LESSONS: Lesson[] = [
   m4_extra1,
   // Module 5
   m5_les1, m5_les2, m5_les3, m5_les4, m5_les5, m5_les6,
+  // Module 6
+  m6_les1, m6_les2, m6_les3, m6_les4, m6_les5, m6_les6,
 ];
