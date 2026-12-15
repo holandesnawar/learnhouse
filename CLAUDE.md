@@ -2229,6 +2229,13 @@ Ruta `PUT /contactos/org/{id}/contacto/datos` → `corregir_datos` en
   nombre de la cuenta cambia aunque el correo del contacto no sea el de la
   cuenta. Sigue siendo solo para cuentas con rol de alumno. Al guardar, el
   aviso verde dice «también en su cuenta de la escuela» si la cambió.
+- ⚠️ **Tercera vez (15/12/2026, Claudio sigue «Djcl»)**: si su cuenta usa un
+  correo SIN pagos ni formularios, la ficha (abierta desde Progreso) salía sin
+  «Editar»: el botón solo aparecía con rastro de venta. Ahora la ficha del
+  alumno deja editar también sin rastro de venta y manda siempre su cuenta
+  (`alumno.user_id` o `ficha.user_id`); el servidor, sin contacto y con
+  `user_id`, contesta «nada que cambiar» en vez de 404. Test
+  `test_corregir_el_nombre_desde_su_cuenta_sin_rastro_de_venta`.
 
 ## Fotos en Mensajes y en el chat: «File type not allowed» (08/11/2026)
 Una alumna (Chrome en el iPhone) no podía mandar fotos de sus ejercicios en
