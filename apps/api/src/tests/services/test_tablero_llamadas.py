@@ -325,3 +325,26 @@ async def test_corregir_el_nombre_cambia_tambien_su_cuenta_de_alumno(db, org):
     await corregir_datos("profe@x.com", "Otro", "", "", "Diego", db, org_id=org.id, user_id=72)
     await db.refresh(profe)
     assert profe.first_name == "Profe"
+
+
+async def test_corregir_el_nombre_desde_su_cuenta_sin_rastro_de_venta(db, org):
+    """15/12/2026: Claudio seguía «Djcl». Su cuenta usa un correo sin pagos ni
+    formularios: desde su ficha de alumno se cambia igual, por su cuenta."""
+    from src.db.user_organizations import UserOrganization
+    from src.db.users import User
+    from src.services.contactos.contactos import corregir_datos
+
+    hoy = "2026-12-15 10:00:00"
+    db.add(User(id=81, username="djcl", first_name="Djcl", last_name="", email="cuenta@x.com",
+                password="x", user_uuid="user_81", creation_date=hoy, update_date=hoy))
+    db.add(UserOrganization(user_id=81, org_id=org.id, role_id=4, creation_date=hoy, update_date=hoy))
+    await db.commit()
+
+    r = await corregir_datos("cuenta@x.com", "Claudio", "Pérez", "", "Diego", db, org_id=org.id, user_id=81)
+    assert r["cuenta"] is True
+    u = (await db.execute(select(User).where(User.id == 81))).scalars().first()
+    await db.refresh(u)
+    assert (u.first_name, u.last_name) == ("Claudio", "Pérez")
+    # Volver a guardar lo mismo no da «No hay nadie con ese correo».
+    r = await corregir_datos("cuenta@x.com", "Claudio", "Pérez", "", "Diego", db, org_id=org.id, user_id=81)
+    assert r["ok"] is True and r["cuenta"] is False

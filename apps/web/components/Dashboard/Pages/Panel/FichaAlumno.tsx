@@ -485,7 +485,7 @@ export default function FichaAlumno({
           <>
             {tel ? <Opcion href={`tel:+${tel}`}>Llamar por teléfono</Opcion> : null}
             <Opcion href={`mailto:${alumno?.email || email}`}>Escribirle un correo</Opcion>
-            {ficha ? (
+            {ficha || (alumno && admin) ? (
               <Opcion
                 onClick={() => {
                   cerrar()
@@ -533,7 +533,7 @@ export default function FichaAlumno({
     <>
       <LadoTitulo
         extra={
-          ficha ? (
+          ficha || (alumno && admin) ? (
             <button onClick={() => setEditando((x) => !x)} className={ENLACE}>
               Editar
             </button>
@@ -645,12 +645,15 @@ export default function FichaAlumno({
         estado={estado}
         acciones={acciones}
         bajoCabecera={
-          editando && ficha ? (
+          editando && (ficha || alumno) ? (
+            // Siempre con su CUENTA (15/12/2026, Claudio seguía «Djcl»): si se
+            // abre por un correo que no es el de su cuenta, o sin rastro de
+            // venta, el nombre de la cuenta también tiene que cambiar.
             <EditarDatos
-              email={ficha.email}
-              nombre={ficha.nombre}
-              telefono={ficha.telefono}
-              userId={alumno?.user_id}
+              email={ficha?.email || alumno?.email || email}
+              nombre={ficha?.nombre || alumno?.nombre || ''}
+              telefono={ficha?.telefono || ''}
+              userId={alumno?.user_id || ficha?.user_id || undefined}
               onCancelar={() => setEditando(false)}
               onGuardado={() => {
                 setEditando(false)

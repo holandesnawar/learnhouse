@@ -110,29 +110,76 @@ def al_dia(texto: str) -> str:
     return texto
 
 
+#: El correo de antes (27/10 → 14/12/2026): muy personal y poco sobre la
+#: asistencia. Si sigue guardado TAL CUAL en el panel (al encender el correo se
+#: guarda el texto entero aunque no se toque), se cambia solo por el de ahora;
+#: uno retocado a mano se respeta.
+ASUNTOS_ANTERIORES = ("Un mensaje de Rida antes de tu llamada",)
+TEXTOS_ANTERIORES = (
+    "¡Hola, {nombre}!\n\n"
+    "Soy Rida Nawar, el fundador de Holandés Nawar.\n\n"
+    "Te escribo porque acabas de reservar tu llamada con nuestro equipo para el {dia} a las {hora}.\n\n"
+    "Quiero agradecerte de corazón la confianza. Estoy seguro de que la llamada te ayudará a aclarar "
+    "un montón tus ideas.\n\n"
+    "En mi caso, empezar con el neerlandés nunca fue una decisión, sino una obligación. Me quemaba tener "
+    "que depender de otros para las cosas más normales, y probablemente es lo que te pasa a ti también.\n\n"
+    "Aquí lo normal es la «drukte», ir siempre con prisas. Por eso estoy deseando que conozcas nuestro "
+    "método, pensado para los que siempre dicen «Ik heb het druk» («estoy muy liado»), como era yo.\n\n"
+    "En la llamada queremos entender tu situación y decirte con sinceridad si podemos ayudarte. "
+    "Si no es para ti, te lo diremos.\n\n"
+    "Dos cosas importantes:\n\n"
+    + FRASE_VIDEOLLAMADA + "\n\n"
+    "2️⃣ Estate pendiente del teléfono: antes de la llamada te llamaremos para confirmar la cita. Es muy "
+    "importante que la confirmes para que no se cancele.\n\n"
+    "Un abrazo,\n"
+    "Rida Nawar\n"
+    "Fundador de Holandés Nawar",
+)
+
+#: Desde el 14/12/2026 (usuario: "meter urgencia, que es una oportunidad, que
+#: están seleccionados, que si no asiste avise y le damos la plaza a otro;
+#: ahora hay demasiado toque personal y no tanto lo importante, la
+#: asistencia"). Sin enlaces escritos: el texto va en plano y no se pulsan.
 DE_FABRICA = {
-    "asunto": "Un mensaje de Rida antes de tu llamada",
+    "asunto": "Tu plaza para la llamada del {dia} está reservada",
     "texto": (
         "¡Hola, {nombre}!\n\n"
-        "Soy Rida Nawar, el fundador de Holandés Nawar.\n\n"
-        "Te escribo porque acabas de reservar tu llamada con nuestro equipo para el {dia} a las {hora}.\n\n"
-        "Quiero agradecerte de corazón la confianza. Estoy seguro de que la llamada te ayudará a aclarar "
-        "un montón tus ideas.\n\n"
-        "En mi caso, empezar con el neerlandés nunca fue una decisión, sino una obligación. Me quemaba tener "
-        "que depender de otros para las cosas más normales, y probablemente es lo que te pasa a ti también.\n\n"
-        "Aquí lo normal es la «drukte», ir siempre con prisas. Por eso estoy deseando que conozcas nuestro "
-        "método, pensado para los que siempre dicen «Ik heb het druk» («estoy muy liado»), como era yo.\n\n"
-        "En la llamada queremos entender tu situación y decirte con sinceridad si podemos ayudarte. "
-        "Si no es para ti, te lo diremos.\n\n"
-        "Dos cosas importantes:\n\n"
+        "Soy Rida Nawar, fundador de Holandés Nawar. Tu llamada está reservada para el "
+        "*{dia} a las {hora}*.\n\n"
+        "Antes de darte esta llamada hemos mirado tus respuestas, y no todo el mundo pasa ese paso: "
+        "buscamos personas con un objetivo claro y ganas de comprometerse de verdad con el neerlandés. "
+        "Tú lo has pasado, y para nosotros es una oportunidad que nos tomamos muy en serio.\n\n"
+        "Tenemos pocos huecos para estas llamadas cada semana. Cada hueco que se queda vacío es una "
+        "persona que se ha quedado sin el suyo. Por eso te pido una sola cosa:\n\n"
+        "*Si no vas a poder venir, avísanos cuanto antes.* Responde a este correo o escríbenos por "
+        "WhatsApp y le daremos tu plaza a otra persona. Si no te presentas sin avisar, no podremos "
+        "asegurarte otra llamada.\n\n"
+        "Lo que tienes que saber:\n\n"
         + FRASE_VIDEOLLAMADA + "\n\n"
-        "2️⃣ Estate pendiente del teléfono: antes de la llamada te llamaremos para confirmar la cita. Es muy "
-        "importante que la confirmes para que no se cancele.\n\n"
-        "Un abrazo,\n"
+        "2️⃣ Antes de la llamada te escribiremos o te llamaremos para confirmarla. Si no la confirmas, "
+        "liberamos el hueco para otra persona.\n\n"
+        "3️⃣ Conéctate a la hora, desde un sitio tranquilo y con tus dudas preparadas. En la llamada "
+        "vemos tu situación y te decimos con sinceridad si podemos ayudarte a llegar a tu objetivo.\n\n"
+        "Nos vemos el {dia}.\n\n"
         "Rida Nawar\n"
         "Fundador de Holandés Nawar"
     ),
 }
+
+
+def _igual(a: str, b: str) -> bool:
+    return " ".join((a or "").split()) == " ".join((b or "").split())
+
+
+def de_ahora(asunto: str, texto: str) -> tuple[str, str]:
+    """Un asunto o un texto guardado que sea el de fábrica de antes, tal cual,
+    pasa al de ahora. Lo retocado a mano se queda."""
+    if any(_igual(asunto, v) for v in ASUNTOS_ANTERIORES):
+        asunto = DE_FABRICA["asunto"]
+    if any(_igual(al_dia(texto), al_dia(v)) for v in TEXTOS_ANTERIORES):
+        texto = DE_FABRICA["texto"]
+    return asunto, texto
+
 
 _DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 _MESES = [
@@ -267,6 +314,7 @@ def config_limpia(guardado) -> dict:
     g = guardado if isinstance(guardado, dict) else {}
     asunto = str(g.get("asunto") or "").strip()
     texto = str(g.get("texto") or "").strip()
+    asunto, texto = de_ahora(asunto, texto)
     return {
         "activo": bool(g.get("activo")),
         "asunto": asunto or DE_FABRICA["asunto"],

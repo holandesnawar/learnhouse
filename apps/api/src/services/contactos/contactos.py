@@ -960,6 +960,10 @@ async def corregir_datos(
         if cuenta:
             await db_session.commit()
             return {"ok": True, "cambios": ["nombre de su cuenta"], "cuenta": True, "nombre": f"{nombre} {apellidos}".strip(), "telefono": tel}
+        if user_id:
+            # Abierta desde su cuenta y sin rastro de venta con ese correo: la
+            # cuenta ya tenía ese nombre. No es un error.
+            return {"ok": True, "cambios": [], "cuenta": False, "nombre": f"{nombre} {apellidos}".strip(), "telefono": tel}
         raise LookupError("No hay nadie con ese correo")
     antes = fichas[0]
     ahora_nombre = f"{nombre} {apellidos}".strip()
