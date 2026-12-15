@@ -149,6 +149,14 @@ async def pasar_si_toca() -> None:
                         logger.warning("Werkboek del módulo 4 metidos en la escuela %s", org_id)
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudieron meter los Werkboek del módulo 4")
+                # Las clases del módulo de la salud (Gezondheid), una vez (15/12/2026).
+                try:
+                    from src.services.courses.clases_gezondheid import crear_si_toca as clases_m6
+
+                    for org_id in await clases_m6(db):
+                        hechos.setdefault(org_id, [])
+                except Exception:  # noqa: BLE001
+                    logger.exception("No se pudieron crear las clases de Gezondheid")
         finally:
             await motor.dispose()
         try:

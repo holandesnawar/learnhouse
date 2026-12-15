@@ -10538,3 +10538,31 @@ avísanos y le daremos tu plaza a otra persona», confirmar o se libera el hueco
 conectarse a la hora. El de antes, si estaba guardado TAL CUAL en el panel, se
 cambia solo (`de_ahora`, `ASUNTOS_ANTERIORES`/`TEXTOS_ANTERIORES`); uno
 retocado a mano se respeta (cambiarlo en Avisos → «Al reservar»).
+
+## Módulo «Gezondheid» en courseData y sus clases, creadas solas (15/12/2026)
+Usuario: «súbeme lo pendiente del módulo 6… crea los curriculums con los
+nombres que íbamos llevando… así no tengo que ir creando cada clase a mano».
+Sacado de las seis presentaciones de la carpeta de Drive de los profes (allí se
+llama «Module 7: Gezondheid»; el usuario lo llama módulo 6).
+- **Contenido** en `courseData.ts`: módulo `gezondheid` (order 6, «Módulo 6»)
+  y seis lecciones: `m6-les-1-lichaam` (el cuerpo y klachten), `m6-les-2-pijn`
+  (pijn aan / in, last van, doet pijn), `m6-les-3-voelen` (zich voelen, Het
+  gaat…), `m6-les-4-sinds` (sinds + momento, al + tiempo), `m6-les-5-dokter`
+  (recepción, wachtkamer, spreekkamer, recept, drogist) y `m6-les-6-s-en-z`
+  (la z que vibra, huis → huizen). Las seis con todas las partes, Spreken
+  incluido. Lo de pijn aan/in se enseña como guía: en los ejercicios solo se
+  exige «in» con lo de dentro (buik, maag, borst); con pies y manos se acepta
+  también «in». «Sinds drie dagen» se enseña como no natural (así lo da el
+  profe): «al drie dagen».
+- **Las clases las crea el arranque, una vez**
+  (`services/courses/clases_gezondheid.py`, cabecera: leerla; llamado desde
+  `presentaciones_posts.pasar_si_toca`; marca `clases_modulos` = ["m6-gezondheid-v1"]):
+  en el capítulo de la formación que se llama «…Gezondheid…» (o uno VACÍO
+  llamado módulo 6), al final, publicadas, una por parte con
+  `nawar:gezondheid/<lección>/<parte>`. **Los nombres y el orden de las partes
+  se copian del capítulo del módulo 5** (el hecho a mano): «1.1 Samenvatting»,
+  «1.2 …». Sin capítulo, no pone la marca y lo vuelve a mirar en el siguiente
+  arranque (el registro de Railway dice «Clases Gezondheid: …»).
+- **NO crea los vídeos ni los Werkboek**: no se sabe qué vídeo de Bunny es de
+  qué lección. Los cuadernos los hace el usuario.
+- Test `test_clases_gezondheid.py`.
