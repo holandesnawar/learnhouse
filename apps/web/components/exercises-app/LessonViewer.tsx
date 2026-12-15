@@ -2673,19 +2673,23 @@ function WordScrambleExercise({ exercise, onAnswer }: { exercise: ExerciseItem; 
 
 function MatchPairsExercise({ exercise, onAnswer }: { exercise: ExerciseItem; onAnswer: (correct: boolean, answer: string) => void }) {
   const pairs = exercise.pairs ?? [];
+  // La derecha va por POSICIÓN, no por texto (15/12/2026, M3 L6: «Une cada
+  // palabra con su sonido»). Con dos «OO» y dos «OE», emparejar uno daba por
+  // usados los dos y la otra palabra ya no tenía dónde ir.
   const [leftSel, setLeftSel] = useState<string | null>(null);
-  const [rightSel, setRightSel] = useState<string | null>(null);
-  const [matched, setMatched] = useState<Record<string, string>>({});
-  const [wrongPair, setWrongPair] = useState<[string, string] | null>(null);
+  const [rightSel, setRightSel] = useState<number | null>(null);
+  const [matched, setMatched] = useState<Record<string, number>>({});
+  const [wrongPair, setWrongPair] = useState<[string, number] | null>(null);
   const [done, setDone] = useState(false);
   const [errors, setErrors] = useState(0);
 
   // Ninguna traducción al lado de su palabra: ver barajar.ts.
   const rightItems = useMemo(() => barajarSinCoincidir(pairs.map(p => p.right)), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const usadas = Object.values(matched);
 
   useEffect(() => {
-    if (rightSel && leftSel) {
-      const correct = pairs.find(p => p.left === leftSel)?.right === rightSel;
+    if (rightSel !== null && leftSel) {
+      const correct = pairs.find(p => p.left === leftSel)?.right === rightItems[rightSel];
       if (correct) {
         const next = { ...matched, [leftSel]: rightSel };
         setMatched(next);
@@ -2712,10 +2716,10 @@ function MatchPairsExercise({ exercise, onAnswer }: { exercise: ExerciseItem; on
     if (isSelected) return 'bg-[#4da3ff] border-[#4da3ff] text-[#1D0084]';
     return 'bg-white border-[#DDE6F5] text-gray-900 hover:border-[#025dc7] hover:bg-[#F8FAFF]';
   }
-  function rightStyle(right: string) {
-    const isMatched = Object.values(matched).includes(right);
-    const isSelected = rightSel === right;
-    const isWrong = wrongPair?.[1] === right;
+  function rightStyle(i: number) {
+    const isMatched = usadas.includes(i);
+    const isSelected = rightSel === i;
+    const isWrong = wrongPair?.[1] === i;
     if (isMatched) return 'bg-green-50 border-green-400 text-green-800 cursor-default';
     if (isWrong) return 'bg-red-50 border-red-300 text-red-600 animate-pulse';
     if (isSelected) return 'bg-[#025dc7] border-[#025dc7] text-white';
@@ -2741,11 +2745,11 @@ function MatchPairsExercise({ exercise, onAnswer }: { exercise: ExerciseItem; on
           ))}
         </div>
         <div className="space-y-2">
-          {rightItems.map(right => (
+          {rightItems.map((right, i) => (
             <button
-              key={right}
-              onClick={() => { if (!Object.values(matched).includes(right)) setRightSel(right === rightSel ? null : right); }}
-              className={`w-full px-3 py-3 rounded-lg border text-[14px] font-medium text-left transition-all duration-200 ${rightStyle(right)}`}
+              key={i}
+              onClick={() => { if (!usadas.includes(i)) setRightSel(i === rightSel ? null : i); }}
+              className={`w-full px-3 py-3 rounded-lg border text-[14px] font-medium text-left transition-all duration-200 ${rightStyle(i)}`}
             >
               {right}
             </button>
