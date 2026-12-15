@@ -124,7 +124,7 @@ def test_los_huecos():
 
 def test_el_correo_es_una_carta_de_rida():
     r = C.armar(C.reserva_de_ejemplo("ana@x.com", "Ana"), C.DE_FABRICA["asunto"], C.DE_FABRICA["texto"], preview=True)
-    assert r["asunto"] == "Un mensaje de Rida antes de tu llamada"
+    assert r["asunto"].startswith("Tu plaza para la llamada del ") and r["asunto"].endswith(" está reservada")
     assert "¡Hola, Ana!" in r["html"] and "Rida Nawar" in r["html"]
     assert "El equipo de Nawar" not in r["html"]  # sin la firma del equipo: firma Rida
     assert "{" not in r["html"].split("<body")[1].split("<style")[0]
@@ -187,7 +187,7 @@ async def test_sale_una_vez_por_persona(db, escuela):
     assert await _atender(db, aviso(), envios) == "enviado"
     assert len(envios.a) == 1
     email, asunto, texto = envios.a[0]
-    assert email == "ana@x.com" and asunto == "Un mensaje de Rida antes de tu llamada"
+    assert email == "ana@x.com" and asunto == "Tu plaza para la llamada del jueves 29 de octubre está reservada"
     assert texto.startswith("¡Hola, Ana!") and "jueves 29 de octubre a las 18:00" in texto
     # La marca queda en su ficha.
     marcas = (await db.execute(select(ContactEvent).where(ContactEvent.kind == C.TIPO_EVENTO))).scalars().all()
@@ -754,3 +754,20 @@ async def test_cancelar_y_volver_a_reservar_en_media_hora_avisa_otra_vez(db, esc
         await C._avisar_reparto({**base, "inicio": "2026-11-20T17:00:00Z"}, db)  # reintento: no se repite
         await C._avisar_reparto({**base, "inicio": "2026-11-21T17:00:00Z"}, db)  # otra cita
     assert len(suyas) == 2 and suyas[0] != suyas[1]
+
+
+def test_el_texto_de_antes_guardado_tal_cual_pasa_al_de_ahora():
+    from src.services.contactos import correo_reserva as C
+
+    viejo = {"activo": True, "asunto": C.ASUNTOS_ANTERIORES[0], "texto": C.TEXTOS_ANTERIORES[0]}
+    limpio = C.config_limpia(viejo)
+    assert limpio["asunto"] == C.DE_FABRICA["asunto"]
+    assert limpio["texto"] == C.DE_FABRICA["texto"]
+    assert "le daremos tu plaza a otra persona" in limpio["texto"]
+    # Lo retocado a mano se respeta.
+    propio = C.config_limpia({"asunto": "Hola", "texto": "Mi texto propio"})
+    assert propio["asunto"] == "Hola" and propio["texto"] == "Mi texto propio"
+    # Los huecos del texto nuevo existen todos.
+    assert C.huecos_que_no_valen(C.DE_FABRICA["asunto"] + C.DE_FABRICA["texto"]) == []
+    salida = C.rellenar(C.DE_FABRICA["asunto"], {"dia": "jueves 17 de diciembre"})
+    assert salida == "Tu plaza para la llamada del jueves 17 de diciembre está reservada"
