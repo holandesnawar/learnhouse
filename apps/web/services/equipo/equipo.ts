@@ -143,6 +143,17 @@ export const getProcesos = (orgId: number, token: string) => pedir<ProcesosDatos
 export const marcarLeido = (orgId: number, id: number, leido: boolean, token: string) =>
   pedir<DocManual>(`${base()}/org/${orgId}/procesos/${id}/leido`, token, leido ? 'POST' : 'DELETE', leido ? {} : undefined)
 
+// Carpetas de Procesos creadas a mano (16/12/2026): vacías incluidas.
+export type CarpetasDatos = { carpetas: string[]; procesos?: DocManual[] }
+export const getCarpetasProcesos = (orgId: number, token: string) =>
+  pedir<CarpetasDatos>(`${base()}/org/${orgId}/procesos/carpetas`, token)
+export const crearCarpetaProceso = (orgId: number, ruta: string, token: string) =>
+  pedir<CarpetasDatos>(`${base()}/org/${orgId}/procesos/carpetas`, token, 'POST', { ruta })
+export const renombrarCarpetaProceso = (orgId: number, de: string, a: string, token: string) =>
+  pedir<CarpetasDatos>(`${base()}/org/${orgId}/procesos/carpetas`, token, 'PUT', { de, a })
+export const borrarCarpetaProceso = (orgId: number, ruta: string, token: string) =>
+  pedir<CarpetasDatos>(`${base()}/org/${orgId}/procesos/carpetas?ruta=${encodeURIComponent(ruta)}`, token, 'DELETE')
+
 /* Seguimiento de cada alumno, semana a semana (03/12/2026). Lo escriben los
  * administradores y lo leen ellos y el monitor. Servidor:
  * apps/api/src/services/equipo/seguimiento_alumnos.py. */

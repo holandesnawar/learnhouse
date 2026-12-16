@@ -24,14 +24,21 @@ import {
   Folder,
   FolderOpen,
   FileText,
+  FolderPlus,
+  FolderInput,
+  MoreHorizontal,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { confirmar } from '@/lib/nawar/confirmar'
+import { confirmar, preguntarTexto } from '@/lib/nawar/confirmar'
 import { bloquesDeTexto, trozosNegrita } from '@/lib/nawar/salaProfes'
 import {
   borrarDoc,
+  borrarCarpetaProceso,
   cambiarDoc,
+  crearCarpetaProceso,
   crearDoc,
+  getCarpetasProcesos,
+  renombrarCarpetaProceso,
   marcarLeido,
   plantillaManual,
   type DocManual,
@@ -45,8 +52,12 @@ import MapaProcesos from './MapaProcesos'
 import BotonPdfProceso from './BotonPdfProceso'
 import {
   arbol,
+  dentroDe,
   limpiarCarpeta,
+  nombreDe,
+  padreDe,
   rutaDe,
+  unirRuta,
   rutasHasta,
   todasLasCarpetas,
   type Carpeta,
@@ -569,36 +580,65 @@ function QuienLoLeyo({ doc }: { doc: DocManual }) {
   )
 }
 
+/** Lo que se está arrastrando: un proceso o una carpeta entera. */
+type Arrastre = { tipo: 'doc'; id: number } | { tipo: 'carpeta'; ruta: string } | null
+
+/** Acciones de las carpetas (solo administradores). */
+type AccionesCarpeta = {
+  nuevoEn: (ruta: string) => void
+  nuevaSubcarpeta: (ruta: string) => void
+  renombrar: (c: Carpeta<DocManual>) => void
+  mover: (ruta: string) => void
+  borrar: (c: Carpeta<DocManual>) => void
+  soltar: (destino: string) => void
+  arrastre: Arrastre
+  setArrastre: (a: Arrastre) => void
+}
+
+/** «Otros» sin ser una carpeta de verdad: los procesos que no tienen carpeta. */
+const esOtros = (c: Carpeta<DocManual>) =>
+  c.nivel === 0 && c.nombre === 'Otros' && c.docs.every((d) => !rutaDe(d.seccion).length) && !c.carpetas.length
+
 /** Una fila de proceso dentro de una carpeta. */
 function FilaProceso({
   d,
   activo,
   nivel,
   onElegir,
+  acciones,
 }: {
   d: DocManual
   activo: boolean
   nivel: number
   onElegir: (id: number) => void
+  acciones?: AccionesCarpeta
 }) {
   return (
     <button
       onClick={() => onElegir(d.id)}
       title={d.titulo}
-      style={{ paddingLeft: 10 + nivel * 16 }}
-      className={`w-full text-left pr-2.5 py-1.5 rounded-lg text-[13.5px] flex items-center gap-2 ${
+      draggable={!!acciones}
+      onDragStart={(e) => {
+        if (!acciones) return
+        e.dataTransfer.effectAllowed = 'move'
+        e.dataTransfer.setData('text/plain', `doc:${d.id}`)
+        acciones.setArrastre({ tipo: 'doc', id: d.id })
+      }}
+      onDragEnd={() => acciones?.setArrastre(null)}
+      style={{ paddingLeft: 12 + nivel * 18 }}
+      className={`w-full text-left pr-2.5 py-2 rounded-lg text-[14.5px] flex items-center gap-2.5 ${
         activo
           ? 'bg-[#EAF0FE] text-[#0b2da0] font-semibold'
           : 'text-[#1F2440] hover:text-[#0b2da0]'
       }`}
     >
       <FileText
-        size={14}
+        size={16}
         className={`shrink-0 ${activo ? 'text-[#0b2da0]' : 'text-[#9AA2BC]'}`}
       />
       <span className="flex-1 min-w-0 truncate">{d.titulo}</span>
       {d.visible === 'asignados' ? (
-        <Lock size={12} className="shrink-0 text-[#8A91AD]" />
+        <Lock size={13} className="shrink-0 text-[#8A91AD]" />
       ) : null}
       {d.mio && d.lectura !== 'leido' ? (
         <span
@@ -607,9 +647,63 @@ function FilaProceso({
         />
       ) : null}
       {d.mio && d.lectura === 'leido' ? (
-        <Check size={13} strokeWidth={3} className="shrink-0 text-[#16A34A]" />
+        <Check size={14} strokeWidth={3} className="shrink-0 text-[#16A34A]" />
       ) : null}
     </button>
+  )
+}
+
+/** El menú «⋯» de una carpeta. */
+function MenuCarpeta({ c, acciones }: { c: Carpeta<DocManual>; acciones: AccionesCarpeta }) {
+  const [abierto, setAbierto] = useState(false)
+  const ref = React.useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!abierto) return
+    const fuera = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setAbierto(false)
+    }
+    document.addEventListener('mousedown', fuera)
+    return () => document.removeEventListener('mousedown', fuera)
+  }, [abierto])
+  const opcion = 'w-full text-left px-3 py-2 text-[14px] text-[#1F2440] hover:text-[#0b2da0] flex items-center gap-2.5'
+  const hacer = (f: () => void) => () => {
+    setAbierto(false)
+    f()
+  }
+  return (
+    <div ref={ref} className="relative shrink-0">
+      <button
+        onClick={() => setAbierto((v) => !v)}
+        title={`Opciones de «${c.nombre}»`}
+        aria-label={`Opciones de ${c.nombre}`}
+        className={`w-8 h-8 inline-flex items-center justify-center rounded-md text-[#8A91AD] hover:text-[#0b2da0] ${abierto ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100'}`}
+      >
+        <MoreHorizontal size={17} />
+      </button>
+      {abierto ? (
+        <div className="absolute right-0 top-9 z-30 w-60 rounded-xl border border-[#E4E8F2] bg-white py-1.5 shadow-lg">
+          <button className={opcion} onClick={hacer(() => acciones.nuevoEn(c.ruta))}>
+            <Plus size={15} className="text-[#8A91AD]" /> Nuevo proceso aquí
+          </button>
+          <button className={opcion} onClick={hacer(() => acciones.nuevaSubcarpeta(c.ruta))}>
+            <FolderPlus size={15} className="text-[#8A91AD]" /> Nueva carpeta dentro
+          </button>
+          <button className={opcion} onClick={hacer(() => acciones.renombrar(c))}>
+            <Pencil size={15} className="text-[#8A91AD]" /> Cambiar el nombre
+          </button>
+          <button className={opcion} onClick={hacer(() => acciones.mover(c.ruta))}>
+            <FolderInput size={15} className="text-[#8A91AD]" /> Mover a otra carpeta
+          </button>
+          <div className="my-1 border-t border-[#EEF1F7]" />
+          <button
+            className={`${opcion} !text-[#B42318]`}
+            onClick={hacer(() => acciones.borrar(c))}
+          >
+            <Trash2 size={15} /> Borrar la carpeta
+          </button>
+        </div>
+      ) : null}
+    </div>
   )
 }
 
@@ -621,7 +715,7 @@ function ArbolCarpetas({
   onAlternar,
   elegida,
   onElegir,
-  onNuevoEn,
+  acciones,
 }: {
   carpetas: Carpeta<DocManual>[]
   abiertas: Set<string>
@@ -629,32 +723,63 @@ function ArbolCarpetas({
   onAlternar: (ruta: string) => void
   elegida: number | null
   onElegir: (id: number) => void
-  onNuevoEn?: (ruta: string) => void
+  acciones?: AccionesCarpeta
 }) {
+  const [sobre, setSobre] = useState<string | null>(null)
   return (
     <>
       {carpetas.map((c) => {
         const abierta = todoAbierto || abiertas.has(c.ruta)
         const porLeer = contarPorLeer(c)
+        const otros = esOtros(c)
+        const destino = otros ? '' : c.ruta
+        const a = acciones?.arrastre
+        // No se puede soltar una carpeta dentro de sí misma.
+        const valido =
+          !!a && !(a.tipo === 'carpeta' && (dentroDe(c.ruta, a.ruta) || (otros && !padreDe(a.ruta))))
         return (
           <div key={c.ruta}>
             <div
-              className="group flex items-center rounded-lg"
-              style={{ paddingLeft: 4 + c.nivel * 16 }}
+              className={`group flex items-center rounded-lg ${sobre === c.ruta && valido ? 'bg-[#EAF0FE] ring-1 ring-[#0b2da0]' : ''}`}
+              style={{ paddingLeft: 4 + c.nivel * 18 }}
+              draggable={!!acciones && !otros}
+              onDragStart={(e) => {
+                if (!acciones || otros) return
+                e.stopPropagation()
+                e.dataTransfer.effectAllowed = 'move'
+                e.dataTransfer.setData('text/plain', `carpeta:${c.ruta}`)
+                acciones.setArrastre({ tipo: 'carpeta', ruta: c.ruta })
+              }}
+              onDragEnd={() => {
+                setSobre(null)
+                acciones?.setArrastre(null)
+              }}
+              onDragOver={(e) => {
+                if (!valido) return
+                e.preventDefault()
+                e.dataTransfer.dropEffect = 'move'
+                if (sobre !== c.ruta) setSobre(c.ruta)
+              }}
+              onDragLeave={() => setSobre((s) => (s === c.ruta ? null : s))}
+              onDrop={(e) => {
+                e.preventDefault()
+                setSobre(null)
+                if (valido) acciones?.soltar(destino)
+              }}
             >
               <button
                 onClick={() => onAlternar(c.ruta)}
                 aria-expanded={abierta}
-                className={`flex-1 min-w-0 flex items-center gap-1.5 py-1.5 pr-1 text-left ${c.nivel === 0 ? 'text-[14px] font-semibold text-[#0B1033]' : 'text-[13.5px] font-medium text-[#1F2440]'} hover:text-[#0b2da0]`}
+                className={`flex-1 min-w-0 flex items-center gap-2 py-2 pr-1 text-left ${c.nivel === 0 ? 'text-[16px] font-semibold text-[#0B1033]' : 'text-[15px] font-medium text-[#1F2440]'} hover:text-[#0b2da0]`}
               >
                 <ChevronRight
-                  size={14}
+                  size={16}
                   className={`shrink-0 text-[#8A91AD] transition-transform ${abierta ? 'rotate-90' : ''}`}
                 />
                 {abierta ? (
-                  <FolderOpen size={16} className="shrink-0 text-[#0b2da0]" />
+                  <FolderOpen size={19} className="shrink-0 text-[#0b2da0]" />
                 ) : (
-                  <Folder size={16} className="shrink-0 text-[#0b2da0]" />
+                  <Folder size={19} className="shrink-0 text-[#0b2da0]" />
                 )}
                 <span className="flex-1 min-w-0 truncate">{c.nombre}</span>
                 {porLeer ? (
@@ -663,27 +788,18 @@ function ArbolCarpetas({
                     title={`${porLeer} por leer`}
                   />
                 ) : null}
-                <span className="shrink-0 min-w-[22px] text-center rounded-full bg-[#EEF1F7] px-1.5 text-[11.5px] font-semibold text-[#5B6382] tabular-nums">
+                <span className="shrink-0 min-w-[24px] text-center rounded-full bg-[#EEF1F7] px-1.5 py-px text-[12.5px] font-semibold text-[#5B6382] tabular-nums">
                   {c.total}
                 </span>
               </button>
-              {onNuevoEn ? (
-                <button
-                  onClick={() => onNuevoEn(c.ruta)}
-                  title={`Nuevo proceso en «${c.nombre}»`}
-                  aria-label={`Nuevo proceso en ${c.nombre}`}
-                  className="shrink-0 w-7 h-7 inline-flex items-center justify-center rounded-md text-[#8A91AD] hover:text-[#0b2da0] opacity-0 group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100"
-                >
-                  <Plus size={14} />
-                </button>
-              ) : null}
+              {acciones && !otros ? <MenuCarpeta c={c} acciones={acciones} /> : null}
             </div>
             {abierta ? (
               <div className="relative">
                 <span
                   aria-hidden
                   className="absolute top-0 bottom-1 w-px bg-[#E6E9F2]"
-                  style={{ left: 11 + c.nivel * 16 }}
+                  style={{ left: 12 + c.nivel * 18 }}
                 />
                 <ArbolCarpetas
                   carpetas={c.carpetas}
@@ -692,7 +808,7 @@ function ArbolCarpetas({
                   onAlternar={onAlternar}
                   elegida={elegida}
                   onElegir={onElegir}
-                  onNuevoEn={onNuevoEn}
+                  acciones={acciones}
                 />
                 {c.docs.map((d) => (
                   <FilaProceso
@@ -701,8 +817,17 @@ function ArbolCarpetas({
                     activo={d.id === elegida}
                     nivel={c.nivel + 1}
                     onElegir={onElegir}
+                    acciones={acciones}
                   />
                 ))}
+                {!c.docs.length && !c.carpetas.length ? (
+                  <p
+                    className="py-1.5 text-[13.5px] text-[#8A91AD]"
+                    style={{ paddingLeft: 12 + (c.nivel + 1) * 18 }}
+                  >
+                    Carpeta vacía{acciones ? ': arrastra aquí un proceso o crea uno.' : '.'}
+                  </p>
+                ) : null}
               </div>
             ) : null}
           </div>
@@ -711,6 +836,78 @@ function ArbolCarpetas({
     </>
   )
 }
+
+/** Ventana para elegir a qué carpeta va algo. */
+function ElegirCarpeta({
+  titulo,
+  carpetas,
+  prohibida,
+  actual,
+  onElegir,
+  onCerrar,
+}: {
+  titulo: string
+  carpetas: string[]
+  /** Una carpeta que se mueve no puede ir dentro de sí misma. */
+  prohibida?: string
+  actual?: string
+  onElegir: (ruta: string) => void
+  onCerrar: () => void
+}) {
+  const lista = carpetas.filter((r) => !(prohibida && dentroDe(r, prohibida)))
+  return (
+    <div
+      className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center bg-black/40 p-3"
+      onClick={onCerrar}
+      role="dialog"
+      aria-modal="true"
+    >
+      <div
+        className="w-full max-w-md max-h-[80vh] flex flex-col rounded-2xl bg-white shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <p className="px-5 pt-5 pb-3 text-[16px] font-semibold text-[#0B1033]" style={POPPINS}>
+          {titulo}
+        </p>
+        <div className="flex-1 overflow-y-auto px-2 pb-2">
+          <button
+            onClick={() => onElegir('')}
+            className="w-full text-left px-3 py-2.5 rounded-lg text-[15px] text-[#1F2440] hover:text-[#0b2da0] flex items-center gap-2.5"
+          >
+            <Folder size={17} className="text-[#8A91AD]" /> Fuera de carpetas (arriba del todo)
+          </button>
+          {lista.map((r) => {
+            const nivel = rutaDe(r).length - 1
+            const es = actual !== undefined && normalRuta(actual) === normalRuta(r)
+            return (
+              <button
+                key={r}
+                disabled={es}
+                onClick={() => onElegir(r)}
+                style={{ paddingLeft: 12 + nivel * 18 }}
+                className="w-full text-left pr-3 py-2.5 rounded-lg text-[15px] text-[#1F2440] hover:text-[#0b2da0] flex items-center gap-2.5 disabled:text-[#9AA2BC]"
+              >
+                <Folder size={17} className="text-[#0b2da0] shrink-0" />
+                <span className="truncate">{nombreDe(r)}</span>
+                {es ? <span className="ml-auto text-[12.5px]">aquí está ahora</span> : null}
+              </button>
+            )
+          })}
+        </div>
+        <div className="px-5 py-3 border-t border-[#EEF1F7] flex justify-end">
+          <button
+            onClick={onCerrar}
+            className="h-9 px-4 rounded-lg border border-[#DDE3EF] text-[14px] font-semibold text-[#3B4262]"
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const normalRuta = (r: string) => rutaDe(r).map((p) => p.toLowerCase()).join('/')
 
 function contarPorLeer(c: Carpeta<DocManual>): number {
   return (
@@ -758,6 +955,19 @@ export default function ManualEquipo({
     titulo: string
     seccion: string
   } | null>(null)
+  // Carpetas creadas a mano (también vacías). Se guardan en la escuela.
+  const [vacias, setVacias] = useState<string[]>([])
+  const [arrastre, setArrastre] = useState<Arrastre>(null)
+  const [moviendo, setMoviendo] = useState<Arrastre>(null)
+  useEffect(() => {
+    let vivo = true
+    getCarpetasProcesos(orgId, token)
+      .then((r) => vivo && setVacias(r.carpetas || []))
+      .catch(() => {})
+    return () => {
+      vivo = false
+    }
+  }, [orgId, token])
   const cambiarVista = (v: 'lista' | 'mapa') => {
     setVista(v)
     guardar('nawar.procesos.vista', v)
@@ -777,8 +987,8 @@ export default function ManualEquipo({
   }, [abrir])
   const doc = manual.find((d) => d.id === elegida) || null
   const secciones = useMemo(
-    () => todasLasCarpetas(manual.map((d) => d.seccion)),
-    [manual]
+    () => todasLasCarpetas([...vacias, ...manual.map((d) => d.seccion)]),
+    [manual, vacias]
   )
   // Las carpetas abiertas se recuerdan en el navegador; la del proceso
   // abierto se abre sola.
@@ -816,7 +1026,10 @@ export default function ManualEquipo({
         .includes(t)
     )
   }, [manual, buscar])
-  const carpetas = useMemo(() => arbol(filtrados), [filtrados])
+  const carpetas = useMemo(
+    () => arbol(filtrados, buscar.trim() ? [] : vacias),
+    [filtrados, vacias, buscar]
+  )
   const mios = useMemo(
     () => (buscar.trim() ? [] : manual.filter((d) => d.mio)),
     [manual, buscar]
@@ -829,6 +1042,102 @@ export default function ManualEquipo({
 
   const poner = (c: DocManual) =>
     setManual((m) => m.map((x) => (x.id === c.id ? c : x)))
+
+  // ── Carpetas: crear, cambiar de nombre, mover y borrar (administradores).
+  const alDia = (r: { carpetas: string[]; procesos?: DocManual[] }) => {
+    setVacias(r.carpetas || [])
+    if (r.procesos) setManual(r.procesos)
+  }
+  const fallo = (e: any) =>
+    toast.error(e?.message || 'No se ha podido hacer. Prueba otra vez.')
+  const nuevaCarpeta = async (padre: string) => {
+    const nombre = await preguntarTexto(
+      padre ? `Nueva carpeta dentro de «${nombreDe(padre)}»` : 'Nueva carpeta',
+      { boton: 'Crear la carpeta', ayuda: 'Por ejemplo: Alumnos, Ventas, Clases…' }
+    )
+    if (!nombre?.trim()) return
+    const ruta = unirRuta([...rutaDe(padre), nombre.trim()])
+    try {
+      alDia(await crearCarpetaProceso(orgId, ruta, token))
+      guardarAbiertas(new Set([...abiertas, ...rutasHasta(ruta)]))
+      toast.success('Carpeta creada')
+    } catch (e) {
+      fallo(e)
+    }
+  }
+  const moverCarpeta = async (ruta: string, destino: string) => {
+    const nueva = unirRuta([...rutaDe(destino), nombreDe(ruta)])
+    if (normalRuta(nueva) === normalRuta(ruta)) return
+    try {
+      alDia(await renombrarCarpetaProceso(orgId, ruta, nueva, token))
+      guardarAbiertas(new Set([...abiertas, ...rutasHasta(nueva)]))
+      toast.success('Carpeta movida')
+    } catch (e) {
+      fallo(e)
+    }
+  }
+  const moverDoc = async (id: number, destino: string) => {
+    const d = manual.find((x) => x.id === id)
+    if (!d || normalRuta(d.seccion) === normalRuta(destino)) return
+    try {
+      poner(await cambiarDoc(orgId, id, { seccion: destino }, token))
+      if (destino) guardarAbiertas(new Set([...abiertas, ...rutasHasta(destino)]))
+      toast.success(destino ? `Movido a «${nombreDe(destino)}»` : 'Movido fuera de las carpetas')
+    } catch (e) {
+      fallo(e)
+    }
+  }
+  const acciones: AccionesCarpeta = {
+    nuevoEn: (ruta) => {
+      setNuevoDe({ titulo: '', seccion: ruta })
+      setEditando('nueva')
+      setVerLista(false)
+    },
+    nuevaSubcarpeta: (ruta) => nuevaCarpeta(ruta),
+    renombrar: async (c) => {
+      const nombre = await preguntarTexto('Cambiar el nombre de la carpeta', {
+        inicial: c.nombre,
+        boton: 'Guardar',
+      })
+      if (!nombre?.trim() || nombre.trim() === c.nombre) return
+      const nueva = unirRuta([...rutaDe(padreDe(c.ruta)), nombre.trim()])
+      try {
+        alDia(await renombrarCarpetaProceso(orgId, c.ruta, nueva, token))
+        guardarAbiertas(new Set([...abiertas, ...rutasHasta(nueva)]))
+      } catch (e) {
+        fallo(e)
+      }
+    },
+    mover: (ruta) => setMoviendo({ tipo: 'carpeta', ruta }),
+    borrar: async (c) => {
+      if (c.total > 0) {
+        toast.error(
+          'Esta carpeta tiene procesos dentro. Muévelos a otra carpeta o bórralos antes.'
+        )
+        return
+      }
+      if (
+        !(await confirmar(`¿Borrar la carpeta «${c.nombre}»?`, {
+          boton: 'Sí, borrar',
+        }))
+      )
+        return
+      try {
+        alDia(await borrarCarpetaProceso(orgId, c.ruta, token))
+      } catch (e) {
+        fallo(e)
+      }
+    },
+    soltar: (destino) => {
+      const a = arrastre
+      setArrastre(null)
+      if (!a) return
+      if (a.tipo === 'doc') moverDoc(a.id, destino)
+      else moverCarpeta(a.ruta, destino)
+    },
+    arrastre,
+    setArrastre,
+  }
 
   const barra = (
     <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -963,7 +1272,7 @@ export default function ManualEquipo({
   return (
     <div>
       {barra}
-      <div className="grid lg:grid-cols-[320px_minmax(0,1fr)] gap-4 items-start">
+      <div className="grid lg:grid-cols-[340px_minmax(0,1fr)] gap-4 items-start">
         {/* La lista de procesos. En el móvil, una cosa cada vez. */}
         <aside
           className={`${verLista ? '' : 'hidden'} lg:block rounded-2xl border border-[#E4E8F2] bg-white p-2`}
@@ -1006,15 +1315,7 @@ export default function ManualEquipo({
             onAlternar={alternar}
             elegida={editando === null ? elegida : null}
             onElegir={elegir}
-            onNuevoEn={
-              admin
-                ? (ruta) => {
-                    setNuevoDe({ titulo: '', seccion: ruta })
-                    setEditando('nueva')
-                    setVerLista(false)
-                  }
-                : undefined
-            }
+            acciones={admin ? acciones : undefined}
           />
           {!carpetas.length ? (
             <p className="px-2.5 py-2 text-[13px] text-[#6B7393]">
@@ -1032,6 +1333,19 @@ export default function ManualEquipo({
             >
               <Plus size={15} /> Nuevo proceso
             </button>
+          ) : null}
+          {admin ? (
+            <button
+              onClick={() => nuevaCarpeta('')}
+              className="w-full inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-[13.5px] font-semibold text-[#0b2da0]"
+            >
+              <FolderPlus size={15} /> Nueva carpeta
+            </button>
+          ) : null}
+          {admin ? (
+            <p className="px-2.5 pb-1 text-[12px] text-[#8A91AD] leading-snug">
+              Arrastra un proceso o una carpeta encima de otra para moverlo.
+            </p>
           ) : null}
         </aside>
 
@@ -1112,6 +1426,12 @@ export default function ManualEquipo({
                 {admin ? (
                   <>
                     <button
+                      onClick={() => setMoviendo({ tipo: 'doc', id: doc.id })}
+                      className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#DDE3EF] text-[13px] font-semibold text-[#3B4262] hover:border-[#0b2da0]"
+                    >
+                      <FolderInput size={13} /> Mover a…
+                    </button>
+                    <button
                       onClick={() => setEditando(doc.id)}
                       className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#DDE3EF] text-[13px] font-semibold text-[#3B4262] hover:border-[#0b2da0]"
                     >
@@ -1184,6 +1504,29 @@ export default function ManualEquipo({
           )}
         </article>
       </div>
+      {moviendo ? (
+        <ElegirCarpeta
+          titulo={
+            moviendo.tipo === 'doc'
+              ? `Mover «${manual.find((d) => d.id === moviendo.id)?.titulo || 'el proceso'}» a…`
+              : `Mover la carpeta «${nombreDe(moviendo.ruta)}» a…`
+          }
+          carpetas={secciones}
+          prohibida={moviendo.tipo === 'carpeta' ? moviendo.ruta : undefined}
+          actual={
+            moviendo.tipo === 'doc'
+              ? manual.find((d) => d.id === moviendo.id)?.seccion || ''
+              : padreDe(moviendo.ruta)
+          }
+          onCerrar={() => setMoviendo(null)}
+          onElegir={(destino) => {
+            const m = moviendo
+            setMoviendo(null)
+            if (m.tipo === 'doc') moverDoc(m.id, destino)
+            else moverCarpeta(m.ruta, destino)
+          }}
+        />
+      ) : null}
     </div>
   )
 }

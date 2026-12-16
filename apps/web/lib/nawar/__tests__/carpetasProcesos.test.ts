@@ -38,3 +38,21 @@ describe('carpetas de Procesos', () => {
     ])
   })
 })
+
+import { dentroDe, nombreDe, padreDe } from '../carpetasProcesos'
+
+test('las carpetas vacías salen en el árbol', () => {
+  const a = arbol([{ seccion: 'Alumnos / Entrada' }], ['Alumnos / Vacía', 'Ventas'])
+  expect(a.map((c) => c.nombre)).toEqual(['Alumnos', 'Ventas'])
+  expect(a[0].carpetas.map((c) => c.nombre)).toEqual(['Entrada', 'Vacía'])
+  expect(a[0].carpetas[1].total).toBe(0)
+  expect(a[1].total).toBe(0)
+})
+
+test('dentro, nombre y padre de una ruta', () => {
+  expect(dentroDe('Alumnos / Consultas', 'alumnos')).toBe(true)
+  expect(dentroDe('Alumnado', 'Alumnos')).toBe(false)
+  expect(nombreDe('Alumnos / Consultas')).toBe('Consultas')
+  expect(padreDe('Alumnos / Consultas')).toBe('Alumnos')
+  expect(padreDe('Alumnos')).toBe('')
+})

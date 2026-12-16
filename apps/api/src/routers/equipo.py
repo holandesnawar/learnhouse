@@ -397,3 +397,85 @@ async def api_borrar_doc(
     except E.EquipoError as exc:
         raise _error(exc)
     return {"ok": True}
+
+
+# ── Carpetas de Procesos (16/12/2026): crear, cambiar el nombre, borrar ──
+
+
+class CarpetaIn(BaseModel):
+    ruta: str = ""
+    de: str = ""
+    a: str = ""
+
+
+async def _carpetas_y_procesos(org_id: int, current_user, db_session: AsyncSession) -> dict:
+    from src.services.equipo import carpetas_procesos as C
+    from src.services.equipo import procesos as P
+
+    return {
+        "carpetas": await C.listar(org_id, db_session),
+        "procesos": await P.listar(org_id, current_user.id, True, db_session),
+    }
+
+
+@router.get("/org/{org_id}/procesos/carpetas", summary="Las carpetas de Procesos creadas a mano.")
+async def api_carpetas(
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.equipo import carpetas_procesos as C
+
+    await _ve_procesos(current_user, org_id, db_session)
+    return {"carpetas": await C.listar(org_id, db_session)}
+
+
+@router.post("/org/{org_id}/procesos/carpetas", summary="Nueva carpeta de Procesos (administradores).")
+async def api_crear_carpeta(
+    org_id: int,
+    datos: CarpetaIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _admin(current_user, org_id, db_session)
+    from src.services.equipo import carpetas_procesos as C
+
+    try:
+        await C.crear(org_id, datos.ruta, db_session)
+    except E.EquipoError as exc:
+        raise _error(exc)
+    return await _carpetas_y_procesos(org_id, current_user, db_session)
+
+
+@router.put("/org/{org_id}/procesos/carpetas", summary="Cambiar el nombre de una carpeta o moverla (administradores).")
+async def api_renombrar_carpeta(
+    org_id: int,
+    datos: CarpetaIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _admin(current_user, org_id, db_session)
+    from src.services.equipo import carpetas_procesos as C
+
+    try:
+        await C.renombrar(org_id, datos.de, datos.a, db_session)
+    except E.EquipoError as exc:
+        raise _error(exc)
+    return await _carpetas_y_procesos(org_id, current_user, db_session)
+
+
+@router.delete("/org/{org_id}/procesos/carpetas", summary="Borrar una carpeta sin procesos (administradores).")
+async def api_borrar_carpeta(
+    org_id: int,
+    ruta: str,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _admin(current_user, org_id, db_session)
+    from src.services.equipo import carpetas_procesos as C
+
+    try:
+        await C.borrar(org_id, ruta, db_session)
+    except E.EquipoError as exc:
+        raise _error(exc)
+    return await _carpetas_y_procesos(org_id, current_user, db_session)
