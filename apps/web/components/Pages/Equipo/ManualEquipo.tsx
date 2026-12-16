@@ -20,6 +20,10 @@ import {
   List,
   Network,
   ListChecks,
+  ChevronRight,
+  Folder,
+  FolderOpen,
+  FileText,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { confirmar } from '@/lib/nawar/confirmar'
@@ -39,6 +43,14 @@ import { esJson, paraElEditor, textoPlano } from '@/lib/nawar/textoProceso'
 import { PLANTILLA_PROCESO } from '@/lib/nawar/plantillaProceso'
 import MapaProcesos from './MapaProcesos'
 import BotonPdfProceso from './BotonPdfProceso'
+import {
+  arbol,
+  limpiarCarpeta,
+  rutaDe,
+  rutasHasta,
+  todasLasCarpetas,
+  type Carpeta,
+} from '@/lib/nawar/carpetasProcesos'
 
 const leerGuardado = (k: string, def: string) => {
   try {
@@ -307,14 +319,17 @@ function Editor({
           />
         </div>
         <div>
-          <label className={etiqueta}>Área</label>
+          <label className={etiqueta}>Carpeta</label>
           <input
             className={campo}
             list="areas-procesos"
             value={seccion}
             onChange={(e) => setSeccion(e.target.value)}
-            placeholder="Ventas, Clases, Operaciones…"
+            placeholder="Alumnos / Consultas"
           />
+          <p className="mt-1 text-[11.5px] text-[#6B7393]">
+            Con «/» va dentro de otra: «Alumnos / Consultas».
+          </p>
           <datalist id="areas-procesos">
             {secciones.map((s) => (
               <option key={s} value={s} />
@@ -428,7 +443,7 @@ function Editor({
             try {
               await onGuardar({
                 titulo,
-                seccion,
+                seccion: limpiarCarpeta(seccion),
                 resumen,
                 texto,
                 visible,
@@ -554,6 +569,156 @@ function QuienLoLeyo({ doc }: { doc: DocManual }) {
   )
 }
 
+/** Una fila de proceso dentro de una carpeta. */
+function FilaProceso({
+  d,
+  activo,
+  nivel,
+  onElegir,
+}: {
+  d: DocManual
+  activo: boolean
+  nivel: number
+  onElegir: (id: number) => void
+}) {
+  return (
+    <button
+      onClick={() => onElegir(d.id)}
+      title={d.titulo}
+      style={{ paddingLeft: 10 + nivel * 16 }}
+      className={`w-full text-left pr-2.5 py-1.5 rounded-lg text-[13.5px] flex items-center gap-2 ${
+        activo
+          ? 'bg-[#EAF0FE] text-[#0b2da0] font-semibold'
+          : 'text-[#1F2440] hover:text-[#0b2da0]'
+      }`}
+    >
+      <FileText
+        size={14}
+        className={`shrink-0 ${activo ? 'text-[#0b2da0]' : 'text-[#9AA2BC]'}`}
+      />
+      <span className="flex-1 min-w-0 truncate">{d.titulo}</span>
+      {d.visible === 'asignados' ? (
+        <Lock size={12} className="shrink-0 text-[#8A91AD]" />
+      ) : null}
+      {d.mio && d.lectura !== 'leido' ? (
+        <span
+          className="shrink-0 w-2 h-2 rounded-full bg-[#0b2da0]"
+          title="Por leer"
+        />
+      ) : null}
+      {d.mio && d.lectura === 'leido' ? (
+        <Check size={13} strokeWidth={3} className="shrink-0 text-[#16A34A]" />
+      ) : null}
+    </button>
+  )
+}
+
+/** Las carpetas, que se abren como en Drive (16/12/2026). */
+function ArbolCarpetas({
+  carpetas,
+  abiertas,
+  todoAbierto,
+  onAlternar,
+  elegida,
+  onElegir,
+  onNuevoEn,
+}: {
+  carpetas: Carpeta<DocManual>[]
+  abiertas: Set<string>
+  todoAbierto: boolean
+  onAlternar: (ruta: string) => void
+  elegida: number | null
+  onElegir: (id: number) => void
+  onNuevoEn?: (ruta: string) => void
+}) {
+  return (
+    <>
+      {carpetas.map((c) => {
+        const abierta = todoAbierto || abiertas.has(c.ruta)
+        const porLeer = contarPorLeer(c)
+        return (
+          <div key={c.ruta}>
+            <div
+              className="group flex items-center rounded-lg"
+              style={{ paddingLeft: 4 + c.nivel * 16 }}
+            >
+              <button
+                onClick={() => onAlternar(c.ruta)}
+                aria-expanded={abierta}
+                className={`flex-1 min-w-0 flex items-center gap-1.5 py-1.5 pr-1 text-left ${c.nivel === 0 ? 'text-[14px] font-semibold text-[#0B1033]' : 'text-[13.5px] font-medium text-[#1F2440]'} hover:text-[#0b2da0]`}
+              >
+                <ChevronRight
+                  size={14}
+                  className={`shrink-0 text-[#8A91AD] transition-transform ${abierta ? 'rotate-90' : ''}`}
+                />
+                {abierta ? (
+                  <FolderOpen size={16} className="shrink-0 text-[#0b2da0]" />
+                ) : (
+                  <Folder size={16} className="shrink-0 text-[#0b2da0]" />
+                )}
+                <span className="flex-1 min-w-0 truncate">{c.nombre}</span>
+                {porLeer ? (
+                  <span
+                    className="shrink-0 w-2 h-2 rounded-full bg-[#0b2da0]"
+                    title={`${porLeer} por leer`}
+                  />
+                ) : null}
+                <span className="shrink-0 min-w-[22px] text-center rounded-full bg-[#EEF1F7] px-1.5 text-[11.5px] font-semibold text-[#5B6382] tabular-nums">
+                  {c.total}
+                </span>
+              </button>
+              {onNuevoEn ? (
+                <button
+                  onClick={() => onNuevoEn(c.ruta)}
+                  title={`Nuevo proceso en «${c.nombre}»`}
+                  aria-label={`Nuevo proceso en ${c.nombre}`}
+                  className="shrink-0 w-7 h-7 inline-flex items-center justify-center rounded-md text-[#8A91AD] hover:text-[#0b2da0] opacity-0 group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100"
+                >
+                  <Plus size={14} />
+                </button>
+              ) : null}
+            </div>
+            {abierta ? (
+              <div className="relative">
+                <span
+                  aria-hidden
+                  className="absolute top-0 bottom-1 w-px bg-[#E6E9F2]"
+                  style={{ left: 11 + c.nivel * 16 }}
+                />
+                <ArbolCarpetas
+                  carpetas={c.carpetas}
+                  abiertas={abiertas}
+                  todoAbierto={todoAbierto}
+                  onAlternar={onAlternar}
+                  elegida={elegida}
+                  onElegir={onElegir}
+                  onNuevoEn={onNuevoEn}
+                />
+                {c.docs.map((d) => (
+                  <FilaProceso
+                    key={d.id}
+                    d={d}
+                    activo={d.id === elegida}
+                    nivel={c.nivel + 1}
+                    onElegir={onElegir}
+                  />
+                ))}
+              </div>
+            ) : null}
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
+function contarPorLeer(c: Carpeta<DocManual>): number {
+  return (
+    c.docs.filter((d) => d.mio && d.lectura !== 'leido').length +
+    c.carpetas.reduce((n, x) => n + contarPorLeer(x), 0)
+  )
+}
+
 export default function ManualEquipo({
   orgId,
   token,
@@ -612,9 +777,36 @@ export default function ManualEquipo({
   }, [abrir])
   const doc = manual.find((d) => d.id === elegida) || null
   const secciones = useMemo(
-    () => Array.from(new Set(manual.map((d) => d.seccion).filter(Boolean))),
+    () => todasLasCarpetas(manual.map((d) => d.seccion)),
     [manual]
   )
+  // Las carpetas abiertas se recuerdan en el navegador; la del proceso
+  // abierto se abre sola.
+  const [abiertas, setAbiertas] = useState<Set<string>>(() => {
+    try {
+      return new Set(
+        JSON.parse(leerGuardado('nawar.procesos.carpetas', '[]')) as string[]
+      )
+    } catch {
+      return new Set()
+    }
+  })
+  const guardarAbiertas = (n: Set<string>) => {
+    setAbiertas(n)
+    guardar('nawar.procesos.carpetas', JSON.stringify(Array.from(n)))
+  }
+  const alternar = (ruta: string) => {
+    const n = new Set(abiertas)
+    if (n.has(ruta)) n.delete(ruta)
+    else n.add(ruta)
+    guardarAbiertas(n)
+  }
+  useEffect(() => {
+    if (!doc) return
+    const faltan = rutasHasta(doc.seccion).filter((r) => !abiertas.has(r))
+    if (faltan.length) guardarAbiertas(new Set([...abiertas, ...faltan]))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doc?.id, doc?.seccion])
   const filtrados = useMemo(() => {
     const t = buscar.trim().toLowerCase()
     if (!t) return manual
@@ -624,19 +816,16 @@ export default function ManualEquipo({
         .includes(t)
     )
   }, [manual, buscar])
-  const grupos = useMemo(() => {
-    const g: { seccion: string; docs: DocManual[] }[] = []
-    const mios = filtrados.filter((d) => d.mio)
-    if (mios.length && !buscar.trim())
-      g.push({ seccion: 'Asignados a ti', docs: mios })
-    for (const d of filtrados) {
-      const s = d.seccion || 'Otros'
-      const ya = g.find((x) => x.seccion === s)
-      if (ya) ya.docs.push(d)
-      else g.push({ seccion: s, docs: [d] })
-    }
-    return g
-  }, [filtrados, buscar])
+  const carpetas = useMemo(() => arbol(filtrados), [filtrados])
+  const mios = useMemo(
+    () => (buscar.trim() ? [] : manual.filter((d) => d.mio)),
+    [manual, buscar]
+  )
+  const elegir = (id: number) => {
+    setElegida(id)
+    setEditando(null)
+    setVerLista(false)
+  }
 
   const poner = (c: DocManual) =>
     setManual((m) => m.map((x) => (x.id === c.id ? c : x)))
@@ -692,7 +881,7 @@ export default function ManualEquipo({
             docs={manual.map((d) => ({
               id: d.id,
               titulo: d.titulo,
-              seccion: d.seccion,
+              seccion: rutaDe(d.seccion)[0] || '',
               mio: d.mio,
               porLeer: d.lectura !== 'leido',
             }))}
@@ -774,7 +963,7 @@ export default function ManualEquipo({
   return (
     <div>
       {barra}
-      <div className="grid lg:grid-cols-[280px_minmax(0,1fr)] gap-4 items-start">
+      <div className="grid lg:grid-cols-[320px_minmax(0,1fr)] gap-4 items-start">
         {/* La lista de procesos. En el móvil, una cosa cada vez. */}
         <aside
           className={`${verLista ? '' : 'hidden'} lg:block rounded-2xl border border-[#E4E8F2] bg-white p-2`}
@@ -791,52 +980,43 @@ export default function ManualEquipo({
               className="w-full h-9 pl-8 pr-2 rounded-lg border border-[#E2E6F0] text-[13.5px] outline-none focus:border-[#0b2da0]"
             />
           </div>
-          {grupos.map((g) => (
-            <div key={g.seccion} className="mb-2 last:mb-0">
-              <p
-                className={`px-2.5 pt-2 pb-1 text-[12px] font-semibold ${g.seccion === 'Asignados a ti' ? 'text-[#0b2da0]' : 'text-[#6B7393]'}`}
-              >
-                {g.seccion}
-                {g.seccion === 'Asignados a ti' && misPendientes.length
+          {mios.length ? (
+            <div className="mb-2 pb-2 border-b border-[#EEF1F7]">
+              <p className="px-2.5 pt-1.5 pb-1 text-[12px] font-semibold text-[#0b2da0]">
+                Asignados a ti
+                {misPendientes.length
                   ? ` · ${misPendientes.length} por leer`
                   : ''}
               </p>
-              {g.docs.map((d) => (
-                <button
-                  key={`${g.seccion}-${d.id}`}
-                  onClick={() => {
-                    setElegida(d.id)
-                    setEditando(null)
-                    setVerLista(false)
-                  }}
-                  className={`w-full text-left px-2.5 py-2 rounded-lg text-[14px] flex items-center gap-2 ${
-                    d.id === elegida && editando === null
-                      ? 'bg-[#EAF0FE] text-[#0b2da0] font-semibold'
-                      : 'text-[#1F2440] hover:text-[#0b2da0]'
-                  }`}
-                >
-                  <span className="flex-1 min-w-0">{d.titulo}</span>
-                  {d.visible === 'asignados' ? (
-                    <Lock size={12} className="shrink-0 text-[#8A91AD]" />
-                  ) : null}
-                  {d.mio && d.lectura !== 'leido' ? (
-                    <span
-                      className="shrink-0 w-2 h-2 rounded-full bg-[#0b2da0]"
-                      title="Por leer"
-                    />
-                  ) : null}
-                  {d.mio && d.lectura === 'leido' ? (
-                    <Check
-                      size={13}
-                      strokeWidth={3}
-                      className="shrink-0 text-[#16A34A]"
-                    />
-                  ) : null}
-                </button>
+              {mios.map((d) => (
+                <FilaProceso
+                  key={`mio-${d.id}`}
+                  d={d}
+                  activo={d.id === elegida && editando === null}
+                  nivel={0}
+                  onElegir={elegir}
+                />
               ))}
             </div>
-          ))}
-          {!grupos.length ? (
+          ) : null}
+          <ArbolCarpetas
+            carpetas={carpetas}
+            abiertas={abiertas}
+            todoAbierto={!!buscar.trim()}
+            onAlternar={alternar}
+            elegida={editando === null ? elegida : null}
+            onElegir={elegir}
+            onNuevoEn={
+              admin
+                ? (ruta) => {
+                    setNuevoDe({ titulo: '', seccion: ruta })
+                    setEditando('nueva')
+                    setVerLista(false)
+                  }
+                : undefined
+            }
+          />
+          {!carpetas.length ? (
             <p className="px-2.5 py-2 text-[13px] text-[#6B7393]">
               Ningún proceso con «{buscar}».
             </p>
@@ -897,9 +1077,17 @@ export default function ManualEquipo({
             <>
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                  {doc.seccion ? (
-                    <p className="text-[12.5px] font-semibold text-[#6B7393]">
-                      {doc.seccion}
+                  {rutaDe(doc.seccion).length ? (
+                    <p className="flex flex-wrap items-center gap-1 text-[12.5px] font-semibold text-[#6B7393]">
+                      <Folder size={13} className="text-[#8A91AD]" />
+                      {rutaDe(doc.seccion).map((p, i) => (
+                        <React.Fragment key={i}>
+                          {i ? (
+                            <ChevronRight size={12} className="text-[#B0B6CC]" />
+                          ) : null}
+                          <span>{p}</span>
+                        </React.Fragment>
+                      ))}
                     </p>
                   ) : null}
                   <h2
