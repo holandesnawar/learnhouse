@@ -133,6 +133,8 @@ async def _alumnos(org_id: int, db_session: AsyncSession) -> list[dict]:
         ).all()
     }
 
+    telefonos = await _telefonos([str(u.email or "").strip().lower() for _, u in gente], db_session)
+
     out = []
     for m, u in gente:
         nombre = f"{u.first_name or ''} {u.last_name or ''}".strip() or u.username or u.email or ""
@@ -144,9 +146,56 @@ async def _alumnos(org_id: int, db_session: AsyncSession) -> list[dict]:
                 "grupos": sorted(g for g in grupos.get(int(u.id), []) if g),
                 "entro": str(m.creation_date or "")[:10],
                 "ultima_vez": ultima.get(int(u.id), "")[:10],
+                # Su WhatsApp, para que el monitor le escriba con un toque
+                # (16/12/2026). Sale de su matrícula o, si no, de lo último
+                # que dejó en un formulario.
+                "telefono": telefonos.get(str(u.email or "").strip().lower(), ""),
             }
         )
     out.sort(key=lambda a: a["nombre"].lower())
+    return out
+
+
+async def _telefonos(correos: list[str], db_session: AsyncSession) -> dict[str, str]:
+    """El teléfono de cada correo: el de su matrícula pagada (o cualquiera) y,
+    si no hay, el último que dejó en un formulario de la web. En blando: si
+    algo falla, sin teléfonos y la lista sale igual."""
+    correos = [c for c in correos if c]
+    if not correos:
+        return {}
+    out: dict[str, str] = {}
+    try:
+        async with db_session.begin_nested():
+            return await _leer_telefonos(correos, db_session)
+    except Exception:  # noqa: BLE001 — un extra: sin él, la lista sale igual
+        return out
+
+
+async def _leer_telefonos(correos: list[str], db_session: AsyncSession) -> dict[str, str]:
+    out: dict[str, str] = {}
+    if correos:
+        from src.db.contact_event import ContactEvent
+        from src.db.enrollment import Enrollment
+
+        for email, tel in (
+            await db_session.execute(
+                select(ContactEvent.email, ContactEvent.phone)
+                .where(func.lower(ContactEvent.email).in_(correos), ContactEvent.phone != "")  # type: ignore[attr-defined]
+                .order_by(ContactEvent.id)  # type: ignore[arg-type]
+            )
+        ).all():
+            if tel:
+                out[str(email).strip().lower()] = str(tel).strip()
+        # La matrícula manda: es el que dio al pagar.
+        for email, tel, estado in (
+            await db_session.execute(
+                select(Enrollment.email, Enrollment.phone, Enrollment.status)
+                .where(func.lower(Enrollment.email).in_(correos))  # type: ignore[attr-defined]
+                .order_by(Enrollment.id)  # type: ignore[arg-type]
+            )
+        ).all():
+            if tel and (estado == "paid" or str(email).strip().lower() not in out):
+                out[str(email).strip().lower()] = str(tel).strip()
     return out
 
 

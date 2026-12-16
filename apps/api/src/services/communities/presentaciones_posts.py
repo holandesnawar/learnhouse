@@ -181,6 +181,14 @@ async def pasar_si_toca() -> None:
                         hechos.setdefault(org_id, [])
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudieron poner los textos nuevos de los procesos")
+                # El proceso del monitor, con sus WhatsApp, una vez (16/12/2026).
+                try:
+                    from src.services.equipo.procesos_monitor import crear_si_toca as proceso_monitor
+
+                    for org_id in await proceso_monitor(db):
+                        hechos.setdefault(org_id, [])
+                except Exception:  # noqa: BLE001
+                    logger.exception("No se pudo crear el proceso del monitor")
         finally:
             await motor.dispose()
         try:

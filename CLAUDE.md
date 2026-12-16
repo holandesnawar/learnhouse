@@ -10661,3 +10661,26 @@ específico, y dentro algo más… estilo carpetas Drive».
   `ordenar_en_carpetas` los mueve una vez al arrancar (marca `carpetas-v1` en
   `procesos_auditoria`), solo los creados por la escuela que siguen en su área
   de origen: uno movido a mano no se toca.
+
+## El monitor escribe por WhatsApp desde Seguimiento (16/12/2026)
+Usuario: «el proceso de Miguel para los seguimientos… mensajes listos para
+copiar y pegar… con botón hablar por WhatsApp y enviar el mensaje medio
+hecho». ⚠️ Cambia lo del 09/12 («nada de teléfono para el monitor»): lo pidió
+el usuario.
+- **Seguimiento** (Panel → Alumnos → Seguimiento y Sala de profesores →
+  Alumnos) lleva en cada alumno **«WhatsApp»** (`Equipo/WhatsAppAlumno.tsx`):
+  su número (editable; avisa si falta el prefijo del país, no se adivina),
+  seis mensajes ya escritos (Presentarme, ¿Cómo vas?, Lleva días sin avanzar,
+  No vino a la clase, Proponer tutoría, Felicitar un avance), el texto para
+  retocar, «Abrir WhatsApp» (wa.me) y «Copiar el mensaje». No manda nada solo.
+  Firma con el nombre de pila de la cuenta (`soy.nombre`); sin nombre, «Soy el
+  monitor de la formación».
+- Textos en `lib/nawar/mensajesMonitor.ts` (con test). El teléfono:
+  `_telefonos` en `seguimiento_alumnos.py` (matrícula pagada, si no el último
+  formulario; en un SAVEPOINT, en blando).
+- **Proceso «Seguimiento de alumnos: el trabajo del monitor»**, creado al
+  arrancar una vez (`services/equipo/procesos_monitor.py`, marca `monitor-v1`
+  en `procesos_auditoria`), en «Alumnos / Alta y acompañamiento», en BORRADOR:
+  hay que asignárselo a Miguel. Lleva los MISMOS mensajes (el test
+  `test_procesos_monitor.py` comprueba que coinciden con el TS): si se cambia
+  uno, cambiar el otro.

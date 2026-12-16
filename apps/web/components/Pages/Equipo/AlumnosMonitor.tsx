@@ -12,6 +12,10 @@
  * ya ni manda el correo ni el teléfono
  * (apps/api/src/services/equipo/alumnos_monitor.py). Al tocar un alumno se
  * despliega lo suyo, sin ficha aparte.
+ *
+ * Cambio del 16/12/2026 (lo pidió el usuario): en Seguimiento cada alumno
+ * lleva «WhatsApp», con su teléfono y mensajes ya escritos para que el
+ * monitor le escriba. Solo abre WhatsApp en su móvil: no manda nada solo.
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'

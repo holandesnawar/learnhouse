@@ -168,7 +168,13 @@ async def api_seguimiento(
     # Desde el 06/12/2026 escriben los dos: el administrador la nota de la
     # dirección y el monitor la suya propia.
     datos["puede_escribir"] = True
-    datos["soy"] = {"id": int(current_user.id), "admin": admin, "monitor": not admin}
+    datos["soy"] = {
+        "id": int(current_user.id),
+        "admin": admin,
+        "monitor": not admin,
+        # Para firmar los WhatsApp («soy Miguel»).
+        "nombre": str(getattr(current_user, "first_name", "") or "").strip(),
+    }
     return datos
 
 
