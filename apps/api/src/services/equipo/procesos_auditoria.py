@@ -35,6 +35,8 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 logger = logging.getLogger(__name__)
 
 MARCA = "v1"
+# 16/12/2026: los mismos procesos, repartidos en subcarpetas.
+MARCA_CARPETAS = "carpetas-v1"
 CLAVE = "procesos_auditoria"
 AUTOR = "Holandés Nawar"
 
@@ -466,6 +468,32 @@ Dirección.
 ]
 
 
+# Dónde va cada proceso dentro de su área (la carpeta se guarda como ruta con
+# «/»). Lo que no está aquí se queda en su área de primer nivel.
+CARPETAS: dict[str, str] = {
+    "Alta de un alumno nuevo": "Alumnos / Alta y acompañamiento",
+    "Seguimiento del progreso y alumnos que se atascan": "Alumnos / Alta y acompañamiento",
+    "Pausa de la formación": "Alumnos / Alta y acompañamiento",
+    "Responder consultas y mensajes": "Alumnos / Atención al alumno",
+    "Opinión de los alumnos y encuesta de satisfacción": "Alumnos / Atención al alumno",
+    "Preparar, dar y grabar una clase en directo": "Clases y evaluación / Clases en directo",
+    "Corregir tareas: plazo y criterios": "Clases y evaluación / Evaluación",
+    "Evaluación y certificado": "Clases y evaluación / Evaluación",
+    "Autoría y antifraude": "Clases y evaluación / Evaluación",
+    "Revisar y actualizar el contenido del curso": "Contenido y calidad / Cambios en el curso",
+    "Avisar a los alumnos de los cambios": "Contenido y calidad / Cambios en el curso",
+    "Incidencias técnicas y fallos avisados": "Contenido y calidad / Incidencias",
+    "Devoluciones, desistimiento y garantía": "Administración / Dinero y reclamaciones",
+    "Quejas y reclamaciones": "Administración / Dinero y reclamaciones",
+    "Protección de datos: quién ve qué": "Administración / Datos y auditoría",
+    "Acceso para auditores": "Administración / Datos y auditoría",
+}
+
+
+def carpeta_de(seccion: str, titulo: str) -> str:
+    return CARPETAS.get(titulo, seccion)
+
+
 async def crear_si_toca(db: AsyncSession) -> list[int]:
     """Crea los procesos en borrador en cada escuela que aún no los tenga.
     Devuelve los ids de las escuelas tocadas. Nunca rompe el arranque."""
@@ -497,7 +525,7 @@ async def crear_si_toca(db: AsyncSession) -> list[int]:
                 EquipoDocumento(
                     org_id=org_id,
                     titulo=titulo,
-                    seccion=seccion,
+                    seccion=carpeta_de(seccion, titulo),
                     resumen=resumen,
                     texto=texto.strip() + "\n",
                     orden=orden,
@@ -513,10 +541,51 @@ async def crear_si_toca(db: AsyncSession) -> list[int]:
                 )
             )
             nuevos += 1
-        fila.config = {**config, CLAVE: marcas + [MARCA]}
+        fila.config = {**config, CLAVE: marcas + [MARCA, MARCA_CARPETAS]}
         flag_modified(fila, "config")
         db.add(fila)
         await db.commit()
         logger.warning("Procesos de auditoría: %s creados en borrador (escuela %s)", nuevos, org_id)
         tocadas.append(org_id)
+    return tocadas
+
+
+async def ordenar_en_carpetas(db: AsyncSession) -> list[int]:
+    """Una vez por escuela: pasa los procesos de auditoría ya creados a sus
+    subcarpetas. Solo los que creó la escuela (autor «Holandés Nawar») y que
+    siguen en su área de origen: si alguien ya movió uno, no se toca."""
+    from src.db.equipo import EquipoDocumento
+    from src.db.organization_config import OrganizationConfig
+
+    origen = {titulo: seccion for seccion, titulo, _, _ in PROCESOS}
+    tocadas: list[int] = []
+    filas = (await db.execute(select(OrganizationConfig))).scalars().all()
+    for fila in filas:
+        config = fila.config if isinstance(fila.config, dict) else {}
+        marcas = config.get(CLAVE) or []
+        if not isinstance(marcas, list) or MARCA not in marcas or MARCA_CARPETAS in marcas:
+            continue
+        docs = (
+            await db.execute(
+                select(EquipoDocumento).where(
+                    EquipoDocumento.org_id == fila.org_id,
+                    EquipoDocumento.creado_por == AUTOR,
+                )
+            )
+        ).scalars().all()
+        movidos = 0
+        for d in docs:
+            titulo = (d.titulo or "").strip()
+            nueva = CARPETAS.get(titulo)
+            if not nueva or (d.seccion or "").strip() != origen.get(titulo):
+                continue
+            d.seccion = nueva
+            db.add(d)
+            movidos += 1
+        fila.config = {**config, CLAVE: marcas + [MARCA_CARPETAS]}
+        flag_modified(fila, "config")
+        db.add(fila)
+        await db.commit()
+        logger.warning("Procesos de auditoría: %s pasados a subcarpetas (escuela %s)", movidos, fila.org_id)
+        tocadas.append(fila.org_id)
     return tocadas

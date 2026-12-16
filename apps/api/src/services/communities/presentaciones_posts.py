@@ -165,6 +165,14 @@ async def pasar_si_toca() -> None:
                         hechos.setdefault(org_id, [])
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudieron crear los procesos de auditoría")
+                # Y repartidos en subcarpetas, una vez (16/12/2026).
+                try:
+                    from src.services.equipo.procesos_auditoria import ordenar_en_carpetas
+
+                    for org_id in await ordenar_en_carpetas(db):
+                        hechos.setdefault(org_id, [])
+                except Exception:  # noqa: BLE001
+                    logger.exception("No se pudieron ordenar los procesos de auditoría")
         finally:
             await motor.dispose()
         try:
