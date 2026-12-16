@@ -10566,3 +10566,31 @@ llama «Module 7: Gezondheid»; el usuario lo llama módulo 6).
 - **NO crea los vídeos ni los Werkboek**: no se sabe qué vídeo de Bunny es de
   qué lección. Los cuadernos los hace el usuario.
 - Test `test_clases_gezondheid.py`.
+
+## Procesos para la auditoría (ARP) y su PDF de marca (16/12/2026)
+Usuario: «dale con esos borradores de procesos… y la versión PDF de marca,
+para tener 2 en 1: si lo piden, aquí está su proceso y su PDF».
+- **16 procesos en borrador**, creados solos al arrancar una vez
+  (`services/equipo/procesos_auditoria.py`, marca `procesos_auditoria` =
+  ["v1"] en org_config; llamado desde `presentaciones_posts.pasar_si_toca`).
+  Áreas: Alumnos (alta, consultas, seguimiento, pausa, opinión y encuesta),
+  Clases y evaluación (clase en directo, corregir tareas con criterios A1,
+  evaluación y certificado, autoría y antifraude), Contenido y calidad
+  (revisión trimestral, avisar de cambios, fallos) y Administración
+  (devoluciones, quejas, protección de datos, auditores).
+- Nacen con `visible = "asignados"` y nadie asignado: **solo los ven los
+  administradores** hasta que, al revisarlos, se pasan a «Todo el equipo».
+  Si ya había un proceso con el mismo título, no se crea.
+- ⚠️ Cifras PROPUESTAS que el usuario tiene que confirmar: corregir tareas en
+  3 días laborables, revisión del contenido cada 3 meses, acuse de una queja
+  en 2 días hábiles, encuesta de 5 preguntas al terminar. Las demás salen de
+  la escuela o de las condiciones (8 h laborables, 80 %, 15 y 14 días, 5 días
+  hábiles para reclamaciones). Se menciona un tablero «Calidad» en Tableros
+  para apuntar quejas, devoluciones y cambios grandes: hay que crearlo.
+- **«PDF» en cada proceso** (`Pages/Equipo/BotonPdfProceso.tsx`, estilos en
+  `lib/nawar/procesoPdf.ts`): monta el documento de marca (cabecera azul con
+  el logo `public/logo-nawar.webp`, tabla de control con área, versión,
+  responsable y revisión, pie con «Página X de Y») colgado del cuerpo y abre
+  imprimir con el nombre del archivo puesto («Guardar como PDF»). Usa una
+  página con nombre (`page: proceso`), así no toca otras impresiones. Siempre
+  con el texto del momento: no se guarda ningún PDF.

@@ -38,6 +38,7 @@ import dynamic from 'next/dynamic'
 import { esJson, paraElEditor, textoPlano } from '@/lib/nawar/textoProceso'
 import { PLANTILLA_PROCESO } from '@/lib/nawar/plantillaProceso'
 import MapaProcesos from './MapaProcesos'
+import BotonPdfProceso from './BotonPdfProceso'
 
 const leerGuardado = (k: string, def: string) => {
   try {
@@ -918,8 +919,10 @@ export default function ManualEquipo({
                     </p>
                   ) : null}
                 </div>
+                <div className="flex gap-1.5 shrink-0">
+                  <BotonPdfProceso doc={doc} />
                 {admin ? (
-                  <div className="flex gap-1.5 shrink-0">
+                  <>
                     <button
                       onClick={() => setEditando(doc.id)}
                       className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#DDE3EF] text-[13px] font-semibold text-[#3B4262] hover:border-[#0b2da0]"
@@ -950,8 +953,9 @@ export default function ManualEquipo({
                     >
                       <Trash2 size={14} />
                     </button>
-                  </div>
+                  </>
                 ) : null}
+                </div>
               </div>
               {admin ? (
                 <QuienLoLeyo doc={doc} />
