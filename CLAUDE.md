@@ -10618,3 +10618,11 @@ específico, y dentro algo más… estilo carpetas Drive».
   agrupando por la carpeta de primer nivel. La columna, 320 px.
 - Para mover un proceso a otra carpeta: «Editar» → «Carpeta». Mover una
   carpeta entera = cambiar la carpeta de cada proceso (no hay arrastrar).
+- **Los 16 procesos de auditoría, en subcarpetas** (16/12/2026): `CARPETAS` en
+  `procesos_auditoria.py` («Alumnos / Alta y acompañamiento», «Alumnos /
+  Atención al alumno», «Clases y evaluación / Clases en directo» y
+  «/ Evaluación», «Contenido y calidad / Cambios en el curso» y «/ Incidencias»,
+  «Administración / Dinero y reclamaciones» y «/ Datos y auditoría»).
+  `ordenar_en_carpetas` los mueve una vez al arrancar (marca `carpetas-v1` en
+  `procesos_auditoria`), solo los creados por la escuela que siguen en su área
+  de origen: uno movido a mano no se toca.

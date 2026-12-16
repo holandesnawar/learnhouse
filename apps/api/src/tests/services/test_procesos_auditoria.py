@@ -64,3 +64,42 @@ def test_se_crean_una_vez_en_borrador_y_no_pisan():
             assert len((await db.execute(select(EquipoDocumento))).scalars().all()) == len(P.PROCESOS)
 
     asyncio.run(prueba())
+
+
+def test_se_ordenan_en_subcarpetas_sin_tocar_lo_movido():
+    async def prueba():
+        engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+        tablas = [t.__table__ for t in (Organization, OrganizationConfig, EquipoDocumento)]
+        async with engine.begin() as conn:
+            await conn.run_sync(lambda c: SQLModel.metadata.create_all(c, tables=tablas))
+        fab = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+        async with fab() as db:
+            org = Organization(name="Nawar", slug="n", email="a@b.c", org_uuid="org_x", creation_date="", update_date="")
+            db.add(org)
+            await db.flush()
+            # Una escuela que ya tenía los procesos de la primera versión (v1).
+            db.add(OrganizationConfig(org_id=org.id, config={P.CLAVE: [P.MARCA]}, creation_date="", update_date=""))
+            for seccion, titulo, _, _ in P.PROCESOS:
+                db.add(EquipoDocumento(org_id=org.id, titulo=titulo, seccion=seccion, texto="x", creado_por=P.AUTOR))
+            # Uno que alguien ya movió a mano: se queda donde está.
+            await db.commit()
+            uno = (await db.execute(select(EquipoDocumento).where(EquipoDocumento.titulo == "Autoría y antifraude"))).scalar_one()
+            uno.seccion = "Mía"
+            db.add(uno)
+            await db.commit()
+
+            assert await P.ordenar_en_carpetas(db) == [org.id]
+            assert await P.ordenar_en_carpetas(db) == []
+            docs = {d.titulo: d.seccion for d in (await db.execute(select(EquipoDocumento))).scalars().all()}
+            assert docs["Alta de un alumno nuevo"] == "Alumnos / Alta y acompañamiento"
+            assert docs["Quejas y reclamaciones"] == "Administración / Dinero y reclamaciones"
+            assert docs["Autoría y antifraude"] == "Mía"
+            assert all(P.CARPETAS[t] == s for t, s in docs.items() if t != "Autoría y antifraude")
+
+    asyncio.run(prueba())
+
+
+def test_cada_proceso_tiene_su_subcarpeta_en_su_area():
+    for seccion, titulo, _, _ in P.PROCESOS:
+        carpeta = P.CARPETAS[titulo]
+        assert carpeta.startswith(seccion + " / ") and len(carpeta) <= 80
