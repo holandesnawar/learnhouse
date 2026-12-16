@@ -8871,6 +8871,39 @@ cambios en lo que se publica ni en el servidor:
   («Desde las 18:56»; en «Lo que se quita», «La grabación de las 20:15 entera»).
 - Teclas nuevas: K (reproducir), J y L (10 s), F (pantalla completa).
 
+### Carpetas libres y los 16 procesos, rehechos paso a paso (16/12/2026, tarde)
+Usuario: «no puedo crear carpetas por mí mismo y ordenar como quiera… la letra
+de carpetas más grande… los procesos tienen texto extra: más profundos, a la
+práctica, cómo se hace hasta ahora, con el orden correcto… que se vea más de
+empresa nuestra local, sin meter corporate por meter».
+- **Carpetas a mano** (solo administradores): «Nueva carpeta» bajo la lista y,
+  en el «⋯» de cada carpeta, «Nuevo proceso aquí», «Nueva carpeta dentro»,
+  «Cambiar el nombre», «Mover a otra carpeta» y «Borrar la carpeta» (solo
+  vacía). Procesos y carpetas se **arrastran** encima de otra carpeta; en el
+  móvil, «Mover a…» (también en la cabecera de cada proceso). Una carpeta
+  vacía existe porque se guarda en org_config `procesos_carpetas` (lista de
+  rutas); cambiar el nombre o mover una carpeta cambia la `seccion` de todo lo
+  de dentro. `services/equipo/carpetas_procesos.py`, rutas
+  `GET/POST/PUT/DELETE /equipo/org/{id}/procesos/carpetas`, test
+  `test_carpetas_procesos.py`. `preguntarTexto` (en `lib/nawar/confirmar.tsx`)
+  es la ventana de la escuela para pedir un nombre.
+- **El orden**: alfabético pero con los números en su sitio (`numeric`): para
+  ordenar como se quiera, empezar el nombre por «1 · », «2 · »… La letra del
+  árbol es más grande (16 px las carpetas de arriba).
+- **Los 16 procesos, rehechos** (`procesos_auditoria_textos.py`): cada uno con
+  «En corto» (quién, cuándo, cuánto tarda), «Paso a paso» (### 1., ### 2.…, con
+  los botones de la escuela por su nombre), «Si pasa esto» y «Está bien hecho
+  cuando». El más largo, «Seguimiento del progreso…»: la rutina de cada lunes
+  (Sin avanzar → Descolgados → Semana a semana → Check-in → notas de
+  Seguimiento) y qué hacer según los días. Lo que es propuesta lo dice
+  («Propuesta»). Los títulos NO cambian (con ellos se reconocen).
+- Al arrancar, una vez (marca `textos-v2` en `procesos_auditoria`), los que
+  siguen con el texto de la primera versión pasan al nuevo; uno retocado a mano
+  no se toca (se comparan solo las letras, así vale también si se abrió y se
+  guardó tal cual en el editor). Los textos viejos viven en
+  `procesos_auditoria_v1.py` solo para eso. **Si se cambia un botón de la
+  escuela que nombran los procesos, cambiar el texto también ahí.**
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.

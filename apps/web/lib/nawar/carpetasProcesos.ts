@@ -48,8 +48,24 @@ const SIN_CARPETA = 'Otros'
  * «Otros» (los procesos sin carpeta) al final; dentro de cada carpeta, primero
  * sus subcarpetas y luego sus procesos, en el orden en que llegan.
  */
-export function arbol<D extends { seccion?: string | null }>(docs: D[]): Carpeta<D>[] {
+export function arbol<D extends { seccion?: string | null }>(
+  docs: D[],
+  vacias: string[] = []
+): Carpeta<D>[] {
   const raiz: Carpeta<D> = { nombre: '', ruta: '', nivel: -1, carpetas: [], docs: [], total: 0 }
+  // Las carpetas creadas a mano, aunque estén vacías (16/12/2026).
+  for (const v of vacias) {
+    let actual = raiz
+    const partes = rutaDe(v)
+    partes.forEach((nombre, i) => {
+      let hija = actual.carpetas.find((c) => normal(c.nombre) === normal(nombre))
+      if (!hija) {
+        hija = { nombre, ruta: unirRuta(partes.slice(0, i + 1)), nivel: i, carpetas: [], docs: [], total: 0 }
+        actual.carpetas.push(hija)
+      }
+      actual = hija
+    })
+  }
   for (const d of docs) {
     const ruta = rutaDe(d.seccion)
     const partes = ruta.length ? ruta : [SIN_CARPETA]
@@ -82,7 +98,7 @@ function ordenar<D>(c: Carpeta<D>) {
   c.carpetas.sort((a, b) => {
     if (a.nivel === 0 && a.nombre === SIN_CARPETA) return 1
     if (b.nivel === 0 && b.nombre === SIN_CARPETA) return -1
-    return normal(a.nombre).localeCompare(normal(b.nombre), 'es')
+    return normal(a.nombre).localeCompare(normal(b.nombre), 'es', { numeric: true })
   })
   c.carpetas.forEach(ordenar)
 }
@@ -109,5 +125,23 @@ export function todasLasCarpetas(secciones: (string | null | undefined)[]): stri
     const p = rutaDe(s)
     p.forEach((_, i) => out.add(unirRuta(p.slice(0, i + 1))))
   }
-  return Array.from(out).sort((a, b) => normal(a).localeCompare(normal(b), 'es'))
+  return Array.from(out).sort((a, b) => normal(a).localeCompare(normal(b), 'es', { numeric: true }))
+}
+
+/** ¿`ruta` es `de` o está dentro de ella? (sin mayúsculas ni tildes) */
+export function dentroDe(ruta: string, de: string): boolean {
+  const a = rutaDe(ruta).map(normal)
+  const b = rutaDe(de).map(normal)
+  return b.length > 0 && a.length >= b.length && b.every((x, i) => a[i] === x)
+}
+
+/** El último trozo de la ruta: «Alumnos / Consultas» → «Consultas». */
+export function nombreDe(ruta: string): string {
+  const p = rutaDe(ruta)
+  return p[p.length - 1] || ''
+}
+
+/** La carpeta de encima: «Alumnos / Consultas» → «Alumnos». */
+export function padreDe(ruta: string): string {
+  return unirRuta(rutaDe(ruta).slice(0, -1))
 }

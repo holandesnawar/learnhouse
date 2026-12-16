@@ -173,6 +173,14 @@ async def pasar_si_toca() -> None:
                         hechos.setdefault(org_id, [])
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudieron ordenar los procesos de auditoría")
+                # Con los textos nuevos, prácticos, una vez (16/12/2026).
+                try:
+                    from src.services.equipo.procesos_auditoria import actualizar_textos
+
+                    for org_id in await actualizar_textos(db):
+                        hechos.setdefault(org_id, [])
+                except Exception:  # noqa: BLE001
+                    logger.exception("No se pudieron poner los textos nuevos de los procesos")
         finally:
             await motor.dispose()
         try:

@@ -103,3 +103,56 @@ def test_cada_proceso_tiene_su_subcarpeta_en_su_area():
     for seccion, titulo, _, _ in P.PROCESOS:
         carpeta = P.CARPETAS[titulo]
         assert carpeta.startswith(seccion + " / ") and len(carpeta) <= 80
+
+
+def test_los_textos_nuevos_paso_a_paso():
+    from src.services.equipo.procesos_auditoria_v1 import PROCESOS_V1
+
+    assert [t for _, t, _, _ in P.PROCESOS] == [t for _, t, _, _ in PROCESOS_V1]
+    for _, titulo, _, texto in P.PROCESOS:
+        assert "## En corto" in texto, titulo
+        assert "### 1." in texto or "## Qué usar" in texto, titulo
+        assert "Está bien hecho cuando" in texto, titulo
+
+
+def test_textos_nuevos_solo_en_los_que_nadie_ha_tocado():
+    import json
+
+    from src.services.equipo.procesos_auditoria_v1 import PROCESOS_V1
+
+    async def prueba():
+        engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+        tablas = [t.__table__ for t in (Organization, OrganizationConfig, EquipoDocumento)]
+        async with engine.begin() as conn:
+            await conn.run_sync(lambda c: SQLModel.metadata.create_all(c, tables=tablas))
+        fab = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+        async with fab() as db:
+            org = Organization(name="Nawar", slug="n", email="a@b.c", org_uuid="org_x", creation_date="", update_date="")
+            db.add(org)
+            await db.flush()
+            db.add(OrganizationConfig(org_id=org.id, config={P.CLAVE: [P.MARCA, P.MARCA_CARPETAS]}, creation_date="", update_date=""))
+            v1 = {t: (r, x) for _, t, r, x in PROCESOS_V1}
+            # 1) Sin tocar, en el formato sencillo y movido de carpeta.
+            r, x = v1["Pausa de la formación"]
+            db.add(EquipoDocumento(org_id=org.id, titulo="Pausa de la formación", seccion="Mi carpeta", resumen=r, texto=x.strip() + "\n", creado_por=P.AUTOR, orden=1))
+            # 2) Abierto y guardado tal cual en el editor (JSON).
+            r2, x2 = v1["Acceso para auditores"]
+            doc_json = json.dumps({"type": "doc", "content": [{"type": "paragraph", "content": [{"type": "text", "text": linea}]} for linea in x2.splitlines() if linea.strip()]})
+            db.add(EquipoDocumento(org_id=org.id, titulo="Acceso para auditores", seccion="A", resumen=r2, texto=doc_json, creado_por=P.AUTOR, orden=2))
+            # 3) Retocado a mano: no se toca.
+            r3, x3 = v1["Quejas y reclamaciones"]
+            db.add(EquipoDocumento(org_id=org.id, titulo="Quejas y reclamaciones", seccion="A", resumen=r3, texto=x3 + "\nUna línea mía.", creado_por=P.AUTOR, orden=3))
+            await db.commit()
+
+            assert await P.actualizar_textos(db) == [org.id]
+            docs = {d.titulo: d for d in (await db.execute(select(EquipoDocumento))).scalars().all()}
+            nuevos = {t: (r, x) for _, t, r, x in P.PROCESOS}
+            assert docs["Pausa de la formación"].texto.strip() == nuevos["Pausa de la formación"][1].strip()
+            assert docs["Pausa de la formación"].seccion == "Mi carpeta"
+            assert docs["Pausa de la formación"].resumen == nuevos["Pausa de la formación"][0]
+            assert docs["Acceso para auditores"].texto.strip() == nuevos["Acceso para auditores"][1].strip()
+            assert docs["Quejas y reclamaciones"].texto.endswith("Una línea mía.")
+            # Una vez.
+            assert await P.actualizar_textos(db) == []
+
+    asyncio.run(prueba())
