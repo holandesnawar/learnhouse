@@ -10575,8 +10575,10 @@ retocado a mano se respeta (cambiarlo en Avisos → «Al reservar»).
 ## Módulo «Gezondheid» en courseData y sus clases, creadas solas (15/12/2026)
 Usuario: «súbeme lo pendiente del módulo 6… crea los curriculums con los
 nombres que íbamos llevando… así no tengo que ir creando cada clase a mano».
-Sacado de las seis presentaciones de la carpeta de Drive de los profes (allí se
-llama «Module 7: Gezondheid»; el usuario lo llama módulo 6).
+Sacado de las seis presentaciones de la carpeta de Drive de los profes. Es el
+**módulo 7** (el 6 es Thuis & wonen, aún sin contenido en `courseData.ts`): en
+la escuela el capítulo ya se llamaba así; la etiqueta de `courseData.ts` decía
+«Módulo 6» y se pasó a «Módulo 7» (order 7) el 16/12/2026.
 - **Contenido** en `courseData.ts`: módulo `gezondheid` (order 6, «Módulo 6»)
   y seis lecciones: `m6-les-1-lichaam` (el cuerpo y klachten), `m6-les-2-pijn`
   (pijn aan / in, last van, doet pijn), `m6-les-3-voelen` (zich voelen, Het
