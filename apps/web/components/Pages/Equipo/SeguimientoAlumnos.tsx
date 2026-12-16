@@ -14,6 +14,7 @@
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, History, Pencil, Search } from 'lucide-react'
+import WhatsAppAlumno from './WhatsAppAlumno'
 import toast from 'react-hot-toast'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
 import { mediaSrc } from '@services/messages/direct'
@@ -35,7 +36,7 @@ const ESTADOS: { id: EstadoSeguimiento; nombre: string; color: string }[] = [
 const colorEstado = (e: EstadoSeguimiento) => ESTADOS.find((x) => x.id === e)?.color || '#C5CBD8'
 const nombreEstado = (e: EstadoSeguimiento) => ESTADOS.find((x) => x.id === e)?.nombre || ''
 const ORDEN: Record<string, number> = { atencion: 0, regular: 1, bien: 2, '': 3 }
-type Soy = { id: number; admin: boolean; monitor: boolean }
+type Soy = { id: number; admin: boolean; monitor: boolean; nombre?: string }
 /** El estado de esa semana: el peor de todas sus notas (dirección y monitores). */
 const peorEstado = (notas: NotaSeguimiento[]): EstadoSeguimiento =>
   notas.reduce<EstadoSeguimiento>((peor, n) => (ORDEN[n.estado || ''] < ORDEN[peor] ? n.estado : peor), '')
@@ -241,6 +242,8 @@ function FilaAlumno({
           ) : null}
         </div>
         {!editando ? (
+          <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center">
+          <WhatsAppAlumno alumno={alumno} yo={soy.nombre || ''} />
           <button
             type="button"
             onClick={() => setEditando(true)}
@@ -248,6 +251,7 @@ function FilaAlumno({
           >
             <Pencil size={13} /> {textoBoton}
           </button>
+          </div>
         ) : null}
       </div>
     </li>

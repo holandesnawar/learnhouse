@@ -180,6 +180,8 @@ export type AlumnoSeguimiento = {
   grupos: string[]
   entro: string
   ultima_vez: string
+  /** Su WhatsApp (matrícula o formulario), para escribirle desde aquí. */
+  telefono?: string
 }
 export type DatosSeguimiento = {
   alumnos: AlumnoSeguimiento[]
@@ -188,7 +190,7 @@ export type DatosSeguimiento = {
   hoy: string
   puede_escribir: boolean
   /** Quién mira: el administrador escribe la de la dirección; el monitor, la suya. */
-  soy?: { id: number; admin: boolean; monitor: boolean }
+  soy?: { id: number; admin: boolean; monitor: boolean; nombre?: string }
 }
 export const getSeguimientoAlumnos = (orgId: number, token: string) =>
   pedir<DatosSeguimiento>(`${base()}/org/${orgId}/seguimiento`, token)
