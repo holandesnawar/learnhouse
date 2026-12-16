@@ -60,9 +60,9 @@ export const MODULES: CourseModule[] = [
     title: 'Gezondheid',
     subtitle: 'La salud',
     description: 'El cuerpo, decir dónde te duele y cómo te sientes, desde cuándo, la visita al médico de cabecera y la s y la z.',
-    order: 6,
+    order: 7,
     emoji: '🩺',
-    level: 'Módulo 6',
+    level: 'Módulo 7',
     color: '#0e7490',
   },
 ];
