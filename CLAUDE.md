@@ -10594,3 +10594,27 @@ para tener 2 en 1: si lo piden, aquí está su proceso y su PDF».
   imprimir con el nombre del archivo puesto («Guardar como PDF»). Usa una
   página con nombre (`page: proceso`), así no toca otras impresiones. Siempre
   con el texto del momento: no se guarda ningún PDF.
+
+## Procesos en carpetas, como Drive (16/12/2026)
+Usuario: «algo que se vaya abriendo: primero los temas desde fuera (alumnos,
+administración, ventas) con el número de dentro, luego se abre y sale algo más
+específico, y dentro algo más… estilo carpetas Drive».
+- **Sin tabla nueva**: la carpeta de un proceso es su `seccion`, escrita como
+  ruta con «/» («Alumnos / Atención al alumno», hasta 80 letras). Lo de antes,
+  sin «/», es una carpeta de primer nivel. Una carpeta existe mientras tenga
+  algún proceso dentro. Lógica pura en `lib/nawar/carpetasProcesos.ts` (`arbol`,
+  `rutaDe`, `limpiarCarpeta`, `rutasHasta`, `todasLasCarpetas`; test
+  `carpetasProcesos.test.ts`).
+- La lista de Procesos (`ArbolCarpetas` en `Equipo/ManualEquipo.tsx`, panel y
+  sala de profes): carpetas por orden alfabético (sin carpeta = «Otros», al
+  final), cada una con su número (contando las de dentro), flecha que se abre,
+  icono de carpeta abierta/cerrada, punto azul si hay algo tuyo por leer y una
+  raya fina que marca lo que va dentro. Arriba, «Asignados a ti». Las abiertas
+  se recuerdan en el navegador (`nawar.procesos.carpetas`) y la del proceso
+  abierto se abre sola; buscando, todo abierto. Al administrador, «+» en cada
+  carpeta = proceso nuevo ahí dentro (en el móvil, siempre a la vista).
+- El editor: el campo «Área» pasa a **«Carpeta»** («Alumnos / Consultas»,
+  propone las que hay). Encima del título, la ruta con flechas. El mapa sigue
+  agrupando por la carpeta de primer nivel. La columna, 320 px.
+- Para mover un proceso a otra carpeta: «Editar» → «Carpeta». Mover una
+  carpeta entera = cambiar la carpeta de cada proceso (no hay arrastrar).
