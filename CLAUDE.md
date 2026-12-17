@@ -10658,6 +10658,34 @@ la escuela el capítulo ya se llamaba así; la etiqueta de `courseData.ts` decí
   las Actions de GitHub (el proxy da 403/404): no contar con un workflow para
   mirar producción.
 
+## Módulo 6 «Thuis & wonen»: lecciones, capítulo, clases y vídeos (17/12/2026)
+Usuario: «¿y el módulo 6 dónde están sus lecciones? Ese está entero en Bunny…
+las presentaciones las tienes aquí». Sacado de las seis presentaciones (pptx)
+de la carpeta de Drive del módulo 6.
+- **Contenido** en `courseData.ts`: módulo `thuis-wonen` (order 6, «Módulo 6»,
+  #b45309) y seis lecciones `thuis_les1..6`: `thuis-les-1-huis`,
+  `thuis-les-2-niet-geen`, `thuis-les-3-voorzetsels`, `thuis-les-4-aan-het`,
+  `thuis-les-5-tegenstellingen`, `thuis-les-6-ng-nk`. Las seis con todas las
+  partes (Spreken incluido). Ids de ejercicios `tw<N>…`. Cambios sobre la
+  presentación que conviene que mire un profe: «onder de douche» (no «in de
+  douche»), «in bed», «Ik ben Paco niet» solo en el resumen, la ng sin g
+  detrás (zingen ≠ «zin-guen»), krap ≠ smal, «de wasbak hangt».
+- **El capítulo y las clases los crea el arranque, una vez**
+  (`services/courses/clases_thuis.py`, cabecera: leerla; marca
+  `clases_modulos` = «m6-thuis-v1»): «MODULE 6 - THUIS & WONEN» detrás del
+  módulo 5 y delante del 7 (corre el orden de los de detrás; la apertura por
+  avance mira el capítulo anterior), con el `lock_type` del módulo 5, y una
+  clase por parte con los nombres y el orden del módulo 5. Si ya hay un
+  capítulo con «thuis», usa ese.
+- **Los vídeos** (`videos_gezondheid.py`, ahora para el 6 y el 7, lista
+  `MODULOS`): busca en Bunny por título con un buscador más flexible
+  («M6 Les 1», «Les 4 M6», «Module 6 - Les 5 - …»; `leccion_de_titulo`). Cada
+  módulo con su marca (`m6-videos-v1`, `m7-videos-v1`), puesta solo con los
+  seis: si falta alguno, se reintenta en cada arranque (registro «Vídeos
+  módulo N: …»). Así entran también los del 7 que no se encontraron el 17/12.
+- Sin Werkboek (los hace el usuario). Tests `test_clases_thuis.py` y
+  `test_videos_gezondheid.py`.
+
 ## Procesos para la auditoría (ARP) y su PDF de marca (16/12/2026)
 Usuario: «dale con esos borradores de procesos… y la versión PDF de marca,
 para tener 2 en 1: si lo piden, aquí está su proceso y su PDF».

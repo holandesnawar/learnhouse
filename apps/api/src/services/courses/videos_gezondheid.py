@@ -22,7 +22,9 @@ curso y por orden como el módulo 5 igual». Las clases N.1…N.6 ya las creó
 - Una lección que ya tiene su vídeo no se toca. La marca (`clases_modulos`
   = «m7-videos-v1») solo se pone cuando están los seis: si falta la clave o
   algún vídeo, se vuelve a mirar en el siguiente arranque. El registro de
-  Railway lo dice con «Vídeos Gezondheid: …». Nunca rompe el arranque.
+  Railway lo dice con «Vídeos módulo N: …». Nunca rompe el arranque.
+- Desde la tarde del 17/12 vale para varios módulos (`MODULOS`): el 7 y el 6
+  («Thuis & wonen»), y el título de Bunny puede ser «Les 4 M6», «M6 Les 1»…
 """
 
 from __future__ import annotations
@@ -44,7 +46,6 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.services.courses.clases_gezondheid import (
     FORMACION,
     MODULO_MODELO,
-    capitulo_destino,
     nativa,
 )
 
@@ -60,6 +61,26 @@ TITULOS = {
     5: "Bij de dokter",
     6: "Uitspraak s & z",
 }
+
+#: Cada módulo con sus vídeos (17/12/2026: también el 6, «Thuis & wonen»).
+#: `palabra`: con qué se reconoce su capítulo en la formación y, si el título
+#: de Bunny no dice el número del módulo, que es suyo.
+MODULOS = [
+    {"marca": MARCA, "num": 7, "palabra": "gezond", "titulos": TITULOS},
+    {
+        "marca": "m6-videos-v1",
+        "num": 6,
+        "palabra": "thuis",
+        "titulos": {
+            1: "Het huis",
+            2: "Niet & geen",
+            3: "Voorzetsels van plaats",
+            4: "Aan het ...",
+            5: "Tegenstellingen",
+            6: "Uitspraak ng & nk",
+        },
+    },
+]
 API = "https://video.bunnycdn.com"
 
 _RE_BUNNY = re.compile(r"mediadelivery\.net/(?:embed|play)/(\d+)/([0-9a-fA-F-]{36})")
@@ -91,31 +112,33 @@ def bunny_de(contenido: Any) -> Optional[tuple[str, str]]:
     return (m.group(1), m.group(2)) if m else None
 
 
-def leccion_de_titulo(titulo: str) -> Optional[int]:
-    """El número de lección si el título es de un vídeo del módulo 7. Pura.
+_RE_MOD = re.compile(r"\bm(?:odule|odulo|od)?\s*0?(\d{1,2})(?!\d)")
+_RE_LES = re.compile(r"(?:(?<=\d)|\b)(?:les|lesson|leccion|l)\s*0?(\d)(?!\d)")
+
+
+def leccion_de_titulo(titulo: str, num: int = MODULO_NUM, palabra: str = "gezond") -> Optional[int]:
+    """El número de lección si el título es de un vídeo del módulo `num`. Pura.
 
     Vale «Module 7 - Les 3», «Module 7 _ Les 3.mp4», «M7 L3», «M7L3»,
-    «Módulo 7 lección 3», «Gezondheid les 3».
+    «Módulo 7 lección 3», «Les 4 M6», «M6 Les 1», «Gezondheid les 5».
     """
     t = _norm(titulo)
-    m = re.search(r"\bm\s*0?(\d{1,2})\s*l\s*0?(\d)\b", t)
-    if m:
-        return int(m.group(2)) if int(m.group(1)) == MODULO_NUM and 1 <= int(m.group(2)) <= 6 else None
-    mod = re.search(r"\b(?:module|modulo|mod)\s*0?(\d{1,2})\b", t)
-    es_del_modulo = (mod is not None and int(mod.group(1)) == MODULO_NUM) or (mod is None and "gezond" in t)
+    mod = _RE_MOD.search(t)
+    es_del_modulo = (mod is not None and int(mod.group(1)) == num) or (mod is None and palabra in t)
     if not es_del_modulo:
         return None
-    les = re.search(r"\b(?:les|lesson|leccion)\s*0?(\d)\b", t)
+    resto = t[: mod.start()] + " " + t[mod.end():] if mod else t
+    les = _RE_LES.search(resto) or (_RE_LES.search(t[mod.start():]) if mod else None)
     if les and 1 <= int(les.group(1)) <= 6:
         return int(les.group(1))
     return None
 
 
-def elegir(videos: list[dict]) -> dict[int, dict]:
+def elegir(videos: list[dict], num: int = MODULO_NUM, palabra: str = "gezond") -> dict[int, dict]:
     """{lección: vídeo de Bunny}. Con varios, el preparado (status 4) y el más nuevo. Pura."""
     por: dict[int, list[dict]] = {}
     for v in videos:
-        n = leccion_de_titulo(str(v.get("title") or ""))
+        n = leccion_de_titulo(str(v.get("title") or ""), num, palabra)
         if n and v.get("guid"):
             por.setdefault(n, []).append(v)
     salen: dict[int, dict] = {}
@@ -202,7 +225,29 @@ async def videos_de_bunny(biblioteca: str) -> tuple[list[dict], str]:
 
 
 async def colgar_si_toca(db: AsyncSession) -> list[int]:
-    """Cuelga el vídeo de cada lección del módulo 7. Devuelve los org_id tocados."""
+    """Cuelga el vídeo de cada lección de los módulos de `MODULOS`. Devuelve
+    los org_id tocados."""
+    tocados: list[int] = []
+    for cfg in MODULOS:
+        for org in await _colgar(db, cfg):
+            if org not in tocados:
+                tocados.append(org)
+    return tocados
+
+
+def capitulo_de(capitulos: list[dict], palabra: str) -> dict | None:
+    """El capítulo de la formación cuyo nombre lleva `palabra`. Pura."""
+    for c in capitulos:
+        if palabra in _norm(c.get("name") or ""):
+            return c
+    return None
+
+
+async def _colgar(db: AsyncSession, cfg: dict) -> list[int]:
+    """Los vídeos de UN módulo."""
+    MARCA_M = cfg["marca"]
+    TITULOS_M = cfg["titulos"]
+    etiqueta = f"Vídeos módulo {cfg['num']}"
     from src.db.courses.activities import Activity
     from src.db.courses.chapter_activities import ChapterActivity
     from src.db.courses.chapters import Chapter
@@ -221,7 +266,7 @@ async def colgar_si_toca(db: AsyncSession) -> list[int]:
             return []
         marcas = fila.config.get("clases_modulos")
         marcas = marcas if isinstance(marcas, list) else []
-        if MARCA in marcas:
+        if MARCA_M in marcas:
             return []
 
         caps = (
@@ -243,9 +288,9 @@ async def colgar_si_toca(db: AsyncSession) -> list[int]:
         def embed(a) -> Any:
             return (a.content or {}).get("embed_url") if isinstance(a.content, dict) else None
 
-        destino = capitulo_destino([{"id": c.id, "name": c.name, "n_clases": len(filas_de[c.id])} for c in caps])  # type: ignore[index]
+        destino = capitulo_de([{"id": c.id, "name": c.name} for c in caps], cfg["palabra"])
         if destino is None:
-            logger.warning("Vídeos Gezondheid: no hay capítulo «Gezondheid» en la formación")
+            logger.warning("%s: no hay capítulo «%s» en la formación", etiqueta, cfg["palabra"])
             return []
 
         modelo = None
@@ -259,29 +304,30 @@ async def colgar_si_toca(db: AsyncSession) -> list[int]:
                     break
             break
         if modelo is None:
-            logger.warning("Vídeos Gezondheid: no encuentro en el módulo 5 una clase «N - Video | …» con un vídeo de Bunny")
+            logger.warning("%s: no encuentro en el módulo 5 una clase «N - Video | …» con un vídeo de Bunny", etiqueta)
             return []
         biblioteca, guid_modelo = bunny_de(modelo.content)  # type: ignore[misc]
 
         filas = filas_de[destino["id"]]
         ya = {n for _, a in filas if (n := es_video(a.name))}
-        faltan = [n for n in TITULOS if n not in ya]
+        faltan = [n for n in TITULOS_M if n not in ya]
         if not faltan:
             elegidos: dict[int, dict] = {}
         else:
             videos, motivo = await videos_de_bunny(biblioteca)
             if motivo:
                 logger.warning(
-                    "Vídeos Gezondheid: no se pudo leer la biblioteca de Bunny (%s). Hace falta la clave de esa biblioteca en LEARNHOUSE_BUNNY_LECCIONES_KEY",
-                    motivo,
+                    "%s: no se pudo leer la biblioteca de Bunny (%s). Hace falta la clave de esa biblioteca en LEARNHOUSE_BUNNY_LECCIONES_KEY",
+                    etiqueta, motivo,
                 )
                 return []
-            elegidos = {n: v for n, v in elegir(videos).items() if n in faltan}
+            elegidos = {n: v for n, v in elegir(videos, cfg["num"], cfg["palabra"]).items() if n in faltan}
             sin = [n for n in faltan if n not in elegidos]
             if sin:
-                parecidos = [str(v.get("title") or "")[:60] for v in videos if "7" in str(v.get("title") or "") or "gezond" in _norm(str(v.get("title") or ""))]
+                parecidos = [str(v.get("title") or "")[:60] for v in videos if str(cfg["num"]) in str(v.get("title") or "") or cfg["palabra"] in _norm(str(v.get("title") or ""))]
                 logger.warning(
-                    "Vídeos Gezondheid: en Bunny no encuentro el vídeo de las lecciones %s. Títulos parecidos: %s",
+                    "%s: en Bunny no encuentro el vídeo de las lecciones %s. Títulos parecidos: %s",
+                    etiqueta,
                     ", ".join(map(str, sin)), "; ".join(parecidos[:20]) or "ninguno",
                 )
 
@@ -291,7 +337,7 @@ async def colgar_si_toca(db: AsyncSession) -> list[int]:
         for n, v in sorted(elegidos.items()):
             au = f"activity_{uuid4()}"
             act = Activity(
-                name=f"{n}{sep}{TITULOS[n]}",
+                name=f"{n}{sep}{TITULOS_M[n]}",
                 activity_type=modelo.activity_type,
                 activity_sub_type=modelo.activity_sub_type,
                 content=con_otro_video(modelo.content, guid_modelo, str(v["guid"]), modelo.activity_uuid, au),
@@ -331,13 +377,14 @@ async def colgar_si_toca(db: AsyncSession) -> list[int]:
                     ca.order = pos[ca.activity_id]
                     db.add(ca)
 
-        completos = len(ya) + len(nuevos) >= len(TITULOS)
+        completos = len(ya) + len(nuevos) >= len(TITULOS_M)
         logger.warning(
-            "Vídeos Gezondheid: %s vídeos nuevos en «%s» (biblioteca %s); %s ya estaban%s",
+            "%s: %s vídeos nuevos en «%s» (biblioteca %s); %s ya estaban%s",
+            etiqueta,
             len(nuevos), destino["name"], biblioteca, len(ya), "" if completos else "; faltan, se vuelve a mirar en el próximo arranque",
         )
         if completos:
-            fila.config = {**fila.config, "clases_modulos": marcas + [MARCA]}
+            fila.config = {**fila.config, "clases_modulos": marcas + [MARCA_M]}
             flag_modified(fila, "config")
             db.add(fila)
         await db.commit()
@@ -352,5 +399,5 @@ async def colgar_si_toca(db: AsyncSession) -> list[int]:
         return [curso.org_id] if (nuevos or completos) else []
     except Exception:  # noqa: BLE001
         await db.rollback()
-        logger.exception("Vídeos Gezondheid: no se pudieron colgar")
+        logger.exception("%s: no se pudieron colgar", etiqueta)
         return []

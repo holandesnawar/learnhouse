@@ -56,6 +56,16 @@ export const MODULES: CourseModule[] = [
     color: '#6d28d9',
   },
   {
+    id: 'thuis-wonen',
+    title: 'Thuis & wonen',
+    subtitle: 'La casa',
+    description: 'Tu casa por dentro: las habitaciones y los muebles, niet y geen, dónde está cada cosa, lo que estás haciendo ahora, los opuestos y la ng y la nk.',
+    order: 6,
+    emoji: '🏠',
+    level: 'Módulo 6',
+    color: '#b45309',
+  },
+  {
     id: 'gezondheid',
     title: 'Gezondheid',
     subtitle: 'La salud',
@@ -8761,6 +8771,1775 @@ En verano hay muchos mosquitos junto al agua. Así que llévate un espray contra
    en su numeración; en la escuela, el módulo de la salud). 15/12/2026.
 ───────────────────────────────────────────────────────────────────────────── */
 
+/* Módulo 6: Thuis & wonen (17/12/2026, de las presentaciones de los profes). */
+
+const thuis_les1: Lesson = {
+  id: 'thuis-les-1-huis',
+  moduleId: 'thuis-wonen',
+  title: 'Les 1 — Woordenschat | Het huis',
+  subtitle: 'Las habitaciones y los muebles de tu casa',
+  order: 1,
+  learningObjective: 'Nombrar las habitaciones y los muebles de la casa y describir dónde vives: Ik woon in…, Het huis heeft…, In de kamer staat…, Er is geen…',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Het huis',
+      intro: 'En esta lección aprendes a hablar de tu casa: dónde vives, qué habitaciones tiene y qué muebles hay en cada una. Lo vas a necesitar al buscar piso, al hablar con un vecino o cuando alguien te pregunta «Waar woon je?».',
+      objectives: [
+        'Conocer las habitaciones y los muebles de la casa con su artículo',
+        'Decir dónde vives: Ik woon in een huis / in een appartement',
+        'Describir una casa o una habitación: heeft, is, staat / staan, er is (geen)',
+      ],
+      sections: [
+        {
+          heading: '🏠 ¿Dónde vives?',
+          body: 'Para decir dónde vives se usa **wonen**: **Ik woon in een huis**, **Ik woon in een appartement**, **Ik woon in Amsterdam**. Una casa tiene a veces **een tuin**; un piso, a veces **een balkon**.',
+          items: [
+            { nl: 'het huis → de huizen', es: 'la casa → las casas' },
+            { nl: 'het appartement → de appartementen', es: 'el piso, el apartamento → los pisos' },
+            { nl: 'de tuin → de tuinen', es: 'el jardín → los jardines' },
+            { nl: 'het balkon → de balkons', es: 'el balcón → los balcones' },
+            { nl: 'Het huis is groot.', es: 'La casa es grande.' },
+            { nl: 'Het appartement is klein.', es: 'El piso es pequeño.' },
+          ],
+        },
+        {
+          heading: '🚪 Las habitaciones',
+          body: 'Todas llevan **de**, porque la última palabra manda: **de kamer** → **de woonkamer**, **de slaapkamer**, **de badkamer**. El plural es con **-s**: **twee slaapkamers**.',
+          items: [
+            { nl: 'de kamer → de kamers', es: 'la habitación → las habitaciones' },
+            { nl: 'de woonkamer', es: 'el salón, la sala' },
+            { nl: 'de keuken', es: 'la cocina' },
+            { nl: 'de slaapkamer', es: 'el dormitorio' },
+            { nl: 'de badkamer', es: 'el baño, el cuarto de baño' },
+            { nl: 'de eetkamer', es: 'el comedor' },
+            { nl: 'de werkkamer / de studeerkamer', es: 'el despacho, el estudio' },
+            { nl: 'de wc', es: 'el váter, el aseo' },
+            { nl: 'de gang / de hal', es: 'el pasillo / la entrada, el recibidor' },
+          ],
+        },
+        {
+          heading: '🛋️ En el salón y el comedor',
+          items: [
+            { nl: 'de tafel → de tafels', es: 'la mesa → las mesas' },
+            { nl: 'de stoel → de stoelen', es: 'la silla → las sillas' },
+            { nl: 'de bank', es: 'el sofá' },
+            { nl: 'de tv / de televisie', es: 'la tele, la televisión' },
+          ],
+        },
+        {
+          heading: '🍳 En la cocina',
+          items: [
+            { nl: 'de koelkast', es: 'la nevera, el frigorífico' },
+            { nl: 'de oven', es: 'el horno' },
+            { nl: 'het fornuis', es: 'la cocina (el aparato con horno y fuegos)' },
+            { nl: 'de kookplaat', es: 'la placa, los fuegos' },
+            { nl: 'de gootsteen', es: 'el fregadero' },
+          ],
+        },
+        {
+          heading: '🛏️ En el dormitorio',
+          items: [
+            { nl: 'het bed → de bedden', es: 'la cama → las camas' },
+            { nl: 'de kast → de kasten', es: 'el armario, el mueble' },
+            { nl: 'de kledingkast', es: 'el armario de la ropa' },
+            { nl: 'de spiegel', es: 'el espejo' },
+            { nl: 'het nachtkastje', es: 'la mesita de noche' },
+          ],
+        },
+        {
+          heading: '🛁 En el baño',
+          body: '**De wc** y **het toilet** son lo mismo. En muchas casas holandesas el váter está en un cuarto pequeño aparte, fuera del baño.',
+          items: [
+            { nl: 'de wc / het toilet', es: 'el váter' },
+            { nl: 'de douche', es: 'la ducha' },
+            { nl: 'het bad', es: 'la bañera' },
+            { nl: 'de wasbak', es: 'el lavabo' },
+          ],
+        },
+        {
+          heading: '💻 En el despacho',
+          items: [
+            { nl: 'de kast', es: 'el armario, la estantería' },
+            { nl: 'de boekenkast', es: 'la estantería de libros' },
+            { nl: 'het bureau', es: 'el escritorio' },
+            { nl: 'de computer', es: 'el ordenador' },
+          ],
+        },
+        {
+          heading: '🖼️ Decoración y más',
+          items: [
+            { nl: 'de plant → de planten', es: 'la planta → las plantas' },
+            { nl: 'de lamp → de lampen', es: 'la lámpara → las lámparas' },
+            { nl: 'het schilderij', es: 'el cuadro' },
+            { nl: 'de klok', es: 'el reloj (de pared)' },
+            { nl: 'de deur → de deuren', es: 'la puerta → las puertas' },
+            { nl: 'het raam → de ramen', es: 'la ventana → las ventanas' },
+            { nl: 'de trap', es: 'la escalera' },
+          ],
+        },
+        {
+          heading: '🗣️ Describir tu casa',
+          body: '**heeft** + lo que tiene. **is** + cómo es: klein, groot, oud, nieuw, mooi, lelijk, kleurrijk, modern. Para los muebles, **staat** con uno y **staan** con varios. **Er is een…** = hay un… Y para decir que no hay: **geen**.',
+          items: [
+            { nl: 'Ik woon in een appartement.', es: 'Vivo en un piso.' },
+            { nl: 'Het huis heeft drie slaapkamers.', es: 'La casa tiene tres dormitorios.' },
+            { nl: 'Mijn huis is oud, maar mooi.', es: 'Mi casa es vieja, pero bonita.' },
+            { nl: 'De woonkamer is modern en kleurrijk.', es: 'El salón es moderno y colorido.' },
+            { nl: 'In de slaapkamer staat een bed.', es: 'En el dormitorio hay una cama.' },
+            { nl: 'In de keuken staan vier stoelen.', es: 'En la cocina hay cuatro sillas.' },
+            { nl: 'Er is een plant.', es: 'Hay una planta.' },
+            { nl: 'Er is geen douche.', es: 'No hay ducha.' },
+            { nl: 'Ik heb geen balkon.', es: 'No tengo balcón.' },
+          ],
+        },
+      ],
+      tip: 'Un mueble que está en el suelo (una mesa, una cama, un sofá) **staat**. Un cuadro o un reloj de pared no «está de pie»: para esos, lo más fácil es **Er is een schilderij**. Y ojo con **thuis**: «Ik ben thuis» es estar EN casa; la casa como edificio es **het huis**.',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'tw1v-huis', dutch: 'het huis', spanish: 'la casa', article: 'het', emoji: '🏠', color: '#1D0084', exampleNl: 'Ik woon in een huis met een tuin.', exampleEs: 'Vivo en una casa con jardín.', category: 'woning', difficulty: 'A1' },
+        { id: 'tw1v-appartement', dutch: 'het appartement', spanish: 'el piso, el apartamento', article: 'het', emoji: '🏢', color: '#025dc7', exampleNl: 'Het appartement is klein, maar mooi.', exampleEs: 'El piso es pequeño, pero bonito.', category: 'woning', difficulty: 'A1' },
+        { id: 'tw1v-tuin', dutch: 'de tuin', spanish: 'el jardín', article: 'de', emoji: '🌳', color: '#4da3ff', exampleNl: 'In de zomer zitten we vaak in de tuin.', exampleEs: 'En verano nos sentamos a menudo en el jardín.', category: 'woning', difficulty: 'A1' },
+        { id: 'tw1v-balkon', dutch: 'het balkon', spanish: 'el balcón', article: 'het', emoji: '🌇', color: '#1D0084', exampleNl: 'Ik drink koffie op het balkon.', exampleEs: 'Me tomo un café en el balcón.', category: 'woning', difficulty: 'A1' },
+        { id: 'tw1v-woonkamer', dutch: 'de woonkamer', spanish: 'el salón', article: 'de', emoji: '📺', color: '#025dc7', exampleNl: 'We kijken tv in de woonkamer.', exampleEs: 'Vemos la tele en el salón.', category: 'kamers', difficulty: 'A1' },
+        { id: 'tw1v-keuken', dutch: 'de keuken', spanish: 'la cocina', article: 'de', emoji: '🍳', color: '#4da3ff', exampleNl: 'Mijn keuken is klein, maar modern.', exampleEs: 'Mi cocina es pequeña, pero moderna.', category: 'kamers', difficulty: 'A1' },
+        { id: 'tw1v-slaapkamer', dutch: 'de slaapkamer', spanish: 'el dormitorio', article: 'de', emoji: '🌙', color: '#1D0084', exampleNl: 'Het huis heeft drie slaapkamers.', exampleEs: 'La casa tiene tres dormitorios.', category: 'kamers', difficulty: 'A1' },
+        { id: 'tw1v-badkamer', dutch: 'de badkamer', spanish: 'el baño, el cuarto de baño', article: 'de', emoji: '🧴', color: '#025dc7', exampleNl: 'De badkamer is nieuw.', exampleEs: 'El baño es nuevo.', category: 'kamers', difficulty: 'A1' },
+        { id: 'tw1v-werkkamer', dutch: 'de werkkamer', spanish: 'el despacho', article: 'de', emoji: '💼', color: '#4da3ff', exampleNl: 'Ik werk thuis in mijn werkkamer.', exampleEs: 'Trabajo en casa, en mi despacho.', category: 'kamers', difficulty: 'A1' },
+        { id: 'tw1v-wc', dutch: 'de wc', spanish: 'el váter, el aseo', article: 'de', emoji: '🚽', color: '#1D0084', exampleNl: 'Waar is de wc?', exampleEs: '¿Dónde está el aseo?', category: 'kamers', difficulty: 'A1' },
+        { id: 'tw1v-gang', dutch: 'de gang', spanish: 'el pasillo', article: 'de', emoji: '🚶', color: '#025dc7', exampleNl: 'Mijn fiets staat in de gang.', exampleEs: 'Mi bici está en el pasillo.', category: 'kamers', difficulty: 'A1' },
+        { id: 'tw1v-tafel', dutch: 'de tafel', spanish: 'la mesa', article: 'de', emoji: '🍽️', color: '#4da3ff', exampleNl: 'In de eetkamer staat een grote tafel.', exampleEs: 'En el comedor hay una mesa grande.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw1v-stoel', dutch: 'de stoel', spanish: 'la silla', article: 'de', emoji: '🪑', color: '#1D0084', exampleNl: 'Pak een stoel en kom zitten.', exampleEs: 'Coge una silla y siéntate.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw1v-bank', dutch: 'de bank', spanish: 'el sofá', article: 'de', emoji: '🛋️', color: '#025dc7', exampleNl: 'Ik zit op de bank en kijk tv.', exampleEs: 'Estoy sentado en el sofá viendo la tele.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw1v-koelkast', dutch: 'de koelkast', spanish: 'la nevera', article: 'de', emoji: '🧊', color: '#4da3ff', exampleNl: 'De melk staat in de koelkast.', exampleEs: 'La leche está en la nevera.', category: 'keuken', difficulty: 'A1' },
+        { id: 'tw1v-oven', dutch: 'de oven', spanish: 'el horno', article: 'de', emoji: '🥧', color: '#1D0084', exampleNl: 'Ik bak een taart in de oven.', exampleEs: 'Hago una tarta en el horno.', category: 'keuken', difficulty: 'A1' },
+        { id: 'tw1v-gootsteen', dutch: 'de gootsteen', spanish: 'el fregadero', article: 'de', emoji: '🚰', color: '#025dc7', exampleNl: 'De afwas staat in de gootsteen.', exampleEs: 'Los platos sucios están en el fregadero.', category: 'keuken', difficulty: 'A1' },
+        { id: 'tw1v-bed', dutch: 'het bed', spanish: 'la cama', article: 'het', emoji: '🛏️', color: '#4da3ff', exampleNl: 'Mijn bed is heel groot.', exampleEs: 'Mi cama es muy grande.', category: 'slaapkamer', difficulty: 'A1' },
+        { id: 'tw1v-kast', dutch: 'de kast', spanish: 'el armario', article: 'de', emoji: '🗄️', color: '#1D0084', exampleNl: 'Mijn kleren liggen in de kast.', exampleEs: 'Mi ropa está en el armario.', category: 'slaapkamer', difficulty: 'A1' },
+        { id: 'tw1v-spiegel', dutch: 'de spiegel', spanish: 'el espejo', article: 'de', emoji: '🪞', color: '#025dc7', exampleNl: 'In de badkamer hangt een spiegel.', exampleEs: 'En el baño hay un espejo.', category: 'slaapkamer', difficulty: 'A1' },
+        { id: 'tw1v-douche', dutch: 'de douche', spanish: 'la ducha', article: 'de', emoji: '🚿', color: '#4da3ff', exampleNl: 'Ik neem elke ochtend een douche.', exampleEs: 'Me ducho todas las mañanas.', category: 'badkamer', difficulty: 'A1' },
+        { id: 'tw1v-bad', dutch: 'het bad', spanish: 'la bañera', article: 'het', emoji: '🛁', color: '#1D0084', exampleNl: 'Mijn kinderen gaan elke avond in bad.', exampleEs: 'Mis hijos se bañan todas las noches.', category: 'badkamer', difficulty: 'A1' },
+        { id: 'tw1v-wasbak', dutch: 'de wasbak', spanish: 'el lavabo', article: 'de', emoji: '🧼', color: '#025dc7', exampleNl: 'Ik poets mijn tanden bij de wasbak.', exampleEs: 'Me lavo los dientes en el lavabo.', category: 'badkamer', difficulty: 'A1' },
+        { id: 'tw1v-bureau', dutch: 'het bureau', spanish: 'el escritorio', article: 'het', emoji: '📝', color: '#4da3ff', exampleNl: 'Mijn computer staat op het bureau.', exampleEs: 'Mi ordenador está en el escritorio.', category: 'werkkamer', difficulty: 'A1' },
+        { id: 'tw1v-lamp', dutch: 'de lamp', spanish: 'la lámpara', article: 'de', emoji: '💡', color: '#1D0084', exampleNl: 'Naast mijn bed staat een lamp.', exampleEs: 'Al lado de mi cama hay una lámpara.', category: 'decoratie', difficulty: 'A1' },
+        { id: 'tw1v-schilderij', dutch: 'het schilderij', spanish: 'el cuadro', article: 'het', emoji: '🖼️', color: '#025dc7', exampleNl: 'In de woonkamer hangt een mooi schilderij.', exampleEs: 'En el salón hay un cuadro bonito.', category: 'decoratie', difficulty: 'A1' },
+        { id: 'tw1v-klok', dutch: 'de klok', spanish: 'el reloj (de pared)', article: 'de', emoji: '🕰️', color: '#4da3ff', exampleNl: 'Er hangt een grote klok in de keuken.', exampleEs: 'En la cocina hay un reloj grande.', category: 'decoratie', difficulty: 'A1' },
+        { id: 'tw1v-raam', dutch: 'het raam', spanish: 'la ventana', article: 'het', emoji: '🪟', color: '#1D0084', exampleNl: 'Mijn slaapkamer heeft twee ramen.', exampleEs: 'Mi dormitorio tiene dos ventanas.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw1v-deur', dutch: 'de deur', spanish: 'la puerta', article: 'de', emoji: '🚪', color: '#025dc7', exampleNl: 'Doe de deur dicht, alsjeblieft.', exampleEs: 'Cierra la puerta, por favor.', category: 'huis', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'tw1f-1', dutch: 'Waar woon je?', spanish: '¿Dónde vives?', context: 'Preguntar' },
+        { id: 'tw1f-2', dutch: 'Ik woon in een appartement.', spanish: 'Vivo en un piso.', context: 'Dónde vives' },
+        { id: 'tw1f-3', dutch: 'Ik woon in een huis met een tuin.', spanish: 'Vivo en una casa con jardín.', context: 'Dónde vives' },
+        { id: 'tw1f-4', dutch: 'Mijn huis is groot.', spanish: 'Mi casa es grande.', context: 'Cómo es' },
+        { id: 'tw1f-5', dutch: 'Het appartement is klein, maar mooi.', spanish: 'El piso es pequeño, pero bonito.', context: 'Cómo es' },
+        { id: 'tw1f-6', dutch: 'Hoeveel slaapkamers heeft het huis?', spanish: '¿Cuántos dormitorios tiene la casa?', context: 'Preguntar' },
+        { id: 'tw1f-7', dutch: 'Het huis heeft drie slaapkamers.', spanish: 'La casa tiene tres dormitorios.', context: 'Qué tiene' },
+        { id: 'tw1f-8', dutch: 'Het appartement heeft een balkon.', spanish: 'El piso tiene balcón.', context: 'Qué tiene' },
+        { id: 'tw1f-9', dutch: 'Ik heb geen tuin.', spanish: 'No tengo jardín.', context: 'Lo que no hay' },
+        { id: 'tw1f-10', dutch: 'In de woonkamer staat een bank.', spanish: 'En el salón hay un sofá.', context: 'Los muebles' },
+        { id: 'tw1f-11', dutch: 'In de keuken staan een tafel en vier stoelen.', spanish: 'En la cocina hay una mesa y cuatro sillas.', context: 'Los muebles' },
+        { id: 'tw1f-12', dutch: 'Er is een badkamer met een douche.', spanish: 'Hay un baño con ducha.', context: 'Qué hay' },
+        { id: 'tw1f-13', dutch: 'Er is geen bad.', spanish: 'No hay bañera.', context: 'Lo que no hay' },
+        { id: 'tw1f-14', dutch: 'De keuken is modern.', spanish: 'La cocina es moderna.', context: 'Cómo es' },
+        { id: 'tw1f-15', dutch: 'Mijn slaapkamer heeft twee ramen.', spanish: 'Mi dormitorio tiene dos ventanas.', context: 'Qué tiene' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Appartement te huur in Utrecht',
+      textNl: `Appartement te huur in Utrecht
+
+Dit appartement ligt aan de Lindestraat 12, in het centrum van Utrecht. Het appartement is nieuw en modern. Het heeft een hal, een woonkamer, twee slaapkamers, een keuken, een badkamer en een aparte wc.
+
+De woonkamer
+De woonkamer is groot en heeft drie ramen. In de woonkamer staan een bank en een tafel met vier stoelen.
+
+De keuken
+De keuken is klein. Er staan een koelkast en een oven, en er is een kookplaat. De keuken heeft geen raam.
+
+De slaapkamers
+In de grote slaapkamer staan een bed en een kledingkast. De kleine slaapkamer is ook goed als werkkamer.
+
+De badkamer
+De badkamer heeft een douche en een wasbak. Er is geen bad.
+
+Buiten
+Het appartement heeft geen tuin, maar wel een balkon.
+
+Huur en bezichtiging
+De huur is 1.250 euro per maand. Het appartement is vrij vanaf 1 maart. Je kunt het appartement bekijken op zaterdag 14 februari om 11.00 uur. Bel eerst Mark de Vries op 06 12345678.`,
+      textEs: `Piso en alquiler en Utrecht
+
+Este piso está en la calle Lindestraat 12, en el centro de Utrecht. El piso es nuevo y moderno. Tiene una entrada, un salón, dos dormitorios, una cocina, un baño y un aseo aparte.
+
+El salón
+El salón es grande y tiene tres ventanas. En el salón hay un sofá y una mesa con cuatro sillas.
+
+La cocina
+La cocina es pequeña. Hay una nevera y un horno, y hay una placa para cocinar. La cocina no tiene ventana.
+
+Los dormitorios
+En el dormitorio grande hay una cama y un armario para la ropa. El dormitorio pequeño también sirve como despacho.
+
+El baño
+El baño tiene una ducha y un lavabo. No hay bañera.
+
+Fuera
+El piso no tiene jardín, pero sí tiene balcón.
+
+Alquiler y visita
+El alquiler es de 1.250 euros al mes. El piso está libre a partir del 1 de marzo. Puedes ver el piso el sábado 14 de febrero a las 11:00. Llama antes a Mark de Vries al 06 12345678.`,
+      exercises: [
+        { id: 'tw1lz-1', type: 'multiple_choice', prompt: '¿Dónde está el piso?', options: ['En el centro de Utrecht', 'En las afueras de Utrecht', 'En el centro de Ámsterdam', 'En un pueblo cerca de Utrecht'], correctAnswer: 'En el centro de Utrecht', explanation: '"aan de Lindestraat 12, in het centrum van Utrecht".' },
+        { id: 'tw1lz-2', type: 'multiple_choice', prompt: '¿Cuántos dormitorios tiene el piso?', options: ['Dos', 'Uno', 'Tres', 'Cuatro'], correctAnswer: 'Dos', explanation: '"twee slaapkamers".' },
+        { id: 'tw1lz-3', type: 'multiple_choice', prompt: '¿Qué hay en el salón?', options: ['Un sofá y una mesa con cuatro sillas', 'Una cama y un armario', 'Un sofá y una tele', 'Una mesa con dos sillas'], correctAnswer: 'Un sofá y una mesa con cuatro sillas', explanation: '"In de woonkamer staan een bank en een tafel met vier stoelen." De bank = el sofá.' },
+        { id: 'tw1lz-4', type: 'true_false', prompt: 'La cocina tiene una ventana.', correctAnswer: 'falso', explanation: '"De keuken heeft geen raam" = la cocina no tiene ventana.' },
+        { id: 'tw1lz-5', type: 'multiple_choice', prompt: '¿Para qué sirve también el dormitorio pequeño?', options: ['Como despacho', 'Como comedor', 'Como cocina', 'Como salón'], correctAnswer: 'Como despacho', explanation: '"De kleine slaapkamer is ook goed als werkkamer." De werkkamer = el despacho.' },
+        { id: 'tw1lz-6', type: 'true_false', prompt: 'En el baño hay una bañera.', correctAnswer: 'falso', explanation: '"Er is geen bad." Solo hay ducha (douche) y lavabo (wasbak).' },
+        { id: 'tw1lz-7', type: 'multiple_choice', prompt: '¿Cuánto cuesta el piso al mes?', options: ['1.250 euros', '1.520 euros', '250 euros', '125 euros'], correctAnswer: '1.250 euros', explanation: '"De huur is 1.250 euro per maand." De huur = el alquiler.' },
+        { id: 'tw1lz-8', type: 'multiple_choice', prompt: '¿Cuándo puedes ver el piso?', options: ['El sábado 14 de febrero a las 11:00', 'El 1 de marzo a las 11:00', 'El sábado 14 de marzo a las 12:00', 'El domingo 14 de febrero a las 11:00'], correctAnswer: 'El sábado 14 de febrero a las 11:00', explanation: '"op zaterdag 14 februari om 11.00 uur". El 1 de marzo es cuando el piso queda libre.' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'tw1d',
+        title: 'Gesprek – Mijn nieuwe appartement',
+        context: 'Eva le pregunta a su compañero de trabajo, Tim, por el piso nuevo al que se acaba de mudar.',
+        lines: [
+          { id: 'tw1d-1', speaker: 'Eva', dutch: 'Hoi Tim! Woon je nu in Rotterdam?', spanish: '¡Hola, Tim! ¿Ahora vives en Róterdam?' },
+          { id: 'tw1d-2', speaker: 'Tim', dutch: 'Ja, ik woon nu in een appartement in het centrum.', spanish: 'Sí, ahora vivo en un piso en el centro.' },
+          { id: 'tw1d-3', speaker: 'Eva', dutch: 'Wat leuk! Is het groot?', spanish: '¡Qué bien! ¿Es grande?' },
+          { id: 'tw1d-4', speaker: 'Tim', dutch: 'Nee, het is niet zo groot. Het heeft een woonkamer, een slaapkamer, een keuken en een badkamer.', spanish: 'No, no es muy grande. Tiene un salón, un dormitorio, una cocina y un baño.' },
+          { id: 'tw1d-5', speaker: 'Eva', dutch: 'En heb je een tuin?', spanish: '¿Y tienes jardín?' },
+          { id: 'tw1d-6', speaker: 'Tim', dutch: 'Nee, ik heb geen tuin, maar ik heb wel een balkon.', spanish: 'No, no tengo jardín, pero sí tengo balcón.' },
+          { id: 'tw1d-7', speaker: 'Eva', dutch: 'Een balkon is ook leuk. Hoe is de keuken?', spanish: 'Un balcón también está bien. ¿Cómo es la cocina?' },
+          { id: 'tw1d-8', speaker: 'Tim', dutch: 'De keuken is klein, maar heel modern. Er staan een oven en een grote koelkast.', spanish: 'La cocina es pequeña, pero muy moderna. Hay un horno y una nevera grande.' },
+          { id: 'tw1d-9', speaker: 'Eva', dutch: 'En de woonkamer?', spanish: '¿Y el salón?' },
+          { id: 'tw1d-10', speaker: 'Tim', dutch: 'De woonkamer is mooi en heeft twee grote ramen. Er staan een bank en een tafel.', spanish: 'El salón es bonito y tiene dos ventanas grandes. Hay un sofá y una mesa.' },
+          { id: 'tw1d-11', speaker: 'Eva', dutch: 'En is er een bad in de badkamer?', spanish: '¿Y hay bañera en el baño?' },
+          { id: 'tw1d-12', speaker: 'Tim', dutch: 'Nee, er is geen bad. Er is alleen een douche.', spanish: 'No, no hay bañera. Solo hay ducha.' },
+          { id: 'tw1d-13', speaker: 'Eva', dutch: 'Wat jammer! Ik vind een bad heel fijn.', spanish: '¡Qué pena! A mí una bañera me gusta mucho.' },
+          { id: 'tw1d-14', speaker: 'Tim', dutch: 'Ja, maar de badkamer is wel nieuw. Kom je zaterdag kijken?', spanish: 'Ya, pero el baño es nuevo. ¿Vienes a verlo el sábado?' },
+          { id: 'tw1d-15', speaker: 'Eva', dutch: 'Graag! Hoe laat?', spanish: '¡Con mucho gusto! ¿A qué hora?' },
+          { id: 'tw1d-16', speaker: 'Tim', dutch: 'Om drie uur. Ik zet koffie.', spanish: 'A las tres. Hago café.' },
+        ],
+      },
+      exercises: [
+        { id: 'tw1dq-1', type: 'multiple_choice', prompt: '¿Dónde vive Tim ahora?', options: ['En un piso en el centro de Róterdam', 'En una casa con jardín en Róterdam', 'En un piso en Utrecht', 'En una casa en el centro de Ámsterdam'], correctAnswer: 'En un piso en el centro de Róterdam', explanation: '"Ik woon nu in een appartement in het centrum." Eva le pregunta por Rotterdam.' },
+        { id: 'tw1dq-2', type: 'true_false', prompt: 'El piso de Tim es muy grande.', correctAnswer: 'falso', explanation: '"Het is niet zo groot" = no es muy grande.' },
+        { id: 'tw1dq-3', type: 'multiple_choice', prompt: '¿Cuántos dormitorios tiene el piso?', options: ['Uno', 'Dos', 'Tres', 'Ninguno'], correctAnswer: 'Uno', explanation: '"een woonkamer, een slaapkamer, een keuken en een badkamer".' },
+        { id: 'tw1dq-4', type: 'multiple_choice', prompt: '¿Qué tiene Tim en lugar de jardín?', options: ['Un balcón', 'Un despacho', 'Un comedor', 'Nada'], correctAnswer: 'Un balcón', explanation: '"ik heb geen tuin, maar ik heb wel een balkon".' },
+        { id: 'tw1dq-5', type: 'multiple_choice', prompt: '¿Cómo es la cocina?', options: ['Pequeña, pero muy moderna', 'Grande y moderna', 'Pequeña y vieja', 'Grande, pero vieja'], correctAnswer: 'Pequeña, pero muy moderna', explanation: '"De keuken is klein, maar heel modern."' },
+        { id: 'tw1dq-6', type: 'multiple_choice', prompt: '¿Qué hay en el baño?', options: ['Solo una ducha', 'Una bañera y una ducha', 'Solo una bañera', 'Nada, está vacío'], correctAnswer: 'Solo una ducha', explanation: '"Er is geen bad. Er is alleen een douche."' },
+        { id: 'tw1dq-7', type: 'multiple_choice', prompt: '¿Cuándo va Eva a ver el piso?', options: ['El sábado a las tres', 'El sábado a las dos', 'El domingo a las tres', 'Hoy a las tres'], correctAnswer: 'El sábado a las tres', explanation: '"Kom je zaterdag kijken?" "Om drie uur."' },
+        { id: 'tw1dq-8', type: 'fill_blank', prompt: 'Ik heb ___ tuin, maar ik heb wel een balkon.', options: ['geen', 'niet', 'een'], correctAnswer: 'geen', hint: 'Va delante de un sustantivo', explanation: 'Para decir que no tienes algo, delante del sustantivo va geen: ik heb geen tuin.' },
+      ],
+    },
+    {
+      // Spreken: los muebles se dibujan bien (las habitaciones no). Cada ronda,
+      // cuatro dibujos distintos; bad / bed y bad / douche, a propósito juntos.
+      type: 'spreken',
+      title: 'Wat staat er in huis?',
+      intro: 'Escucha la palabra y toca el dibujo. Al final, tres situaciones: elige lo que dirías.',
+      exercises: [
+        { id: 'tw1sp-1', type: 'listen_choose_image', prompt: 'het bed (la cama)', promptNl: 'het bed', options: ['het bed', 'het bad', 'de bank', 'de stoel'], optionImages: ['🛏️', '🛁', '🛋️', '🪑'], correctAnswer: 'het bed' },
+        { id: 'tw1sp-2', type: 'listen_choose_image', prompt: 'het bad (la bañera)', promptNl: 'het bad', options: ['het bad', 'het bed', 'de douche', 'de wc'], optionImages: ['🛁', '🛏️', '🚿', '🚽'], correctAnswer: 'het bad' },
+        { id: 'tw1sp-3', type: 'listen_choose_image', prompt: 'de douche (la ducha)', promptNl: 'de douche', options: ['de douche', 'het bad', 'de spiegel', 'de wc'], optionImages: ['🚿', '🛁', '🪞', '🚽'], correctAnswer: 'de douche' },
+        { id: 'tw1sp-4', type: 'listen_choose_image', prompt: 'de bank (el sofá)', promptNl: 'de bank', options: ['de bank', 'de stoel', 'het bed', 'de lamp'], optionImages: ['🛋️', '🪑', '🛏️', '💡'], correctAnswer: 'de bank' },
+        { id: 'tw1sp-5', type: 'listen_choose_image', prompt: 'het raam (la ventana)', promptNl: 'het raam', options: ['het raam', 'de deur', 'de spiegel', 'het schilderij'], optionImages: ['🪟', '🚪', '🪞', '🖼️'], correctAnswer: 'het raam' },
+        { id: 'tw1sp-6', type: 'listen_choose_image', prompt: 'de klok (el reloj)', promptNl: 'de klok', options: ['de klok', 'de lamp', 'de plant', 'het schilderij'], optionImages: ['🕰️', '💡', '🪴', '🖼️'], correctAnswer: 'de klok' },
+        { id: 'tw1sp-7', type: 'listen_choose_image', prompt: 'de trap (la escalera)', promptNl: 'de trap', options: ['de trap', 'de deur', 'het raam', 'de stoel'], optionImages: ['🪜', '🚪', '🪟', '🪑'], correctAnswer: 'de trap' },
+        { id: 'tw1sp-8', type: 'spreken_choose', promptNl: 'Een nieuwe collega vraagt waar je woont. Je woont in een appartement in Utrecht.', prompt: 'Un compañero nuevo te pregunta dónde vives. Vives en un piso en Utrecht.', options: ['Ik woon in een appartement in Utrecht.', 'Ik werk in een appartement in Utrecht.', 'Ik woon in een huis met een tuin.'], correctAnswer: 'Ik woon in een appartement in Utrecht.', explanation: 'Wonen = vivir. Werken = trabajar.' },
+        { id: 'tw1sp-9', type: 'spreken_choose', promptNl: 'Je collega vraagt of je een tuin hebt. Je hebt geen tuin, maar wel een balkon.', prompt: 'Tu compañera te pregunta si tienes jardín. No tienes jardín, pero sí balcón.', options: ['Nee, ik heb geen tuin, maar wel een balkon.', 'Ja, ik heb een grote tuin.', 'Nee, ik heb geen balkon.'], correctAnswer: 'Nee, ik heb geen tuin, maar wel een balkon.', explanation: 'Geen tuin = no tengo jardín. Maar wel een balkon = pero sí un balcón.' },
+        { id: 'tw1sp-10', type: 'spreken_choose', promptNl: 'Iemand vraagt hoeveel slaapkamers je huis heeft. Je hebt drie slaapkamers.', prompt: 'Alguien te pregunta cuántos dormitorios tiene tu casa. Tienes tres.', options: ['Mijn huis heeft drie slaapkamers.', 'Mijn huis heeft drie badkamers.', 'Mijn huis heeft twee slaapkamers.'], correctAnswer: 'Mijn huis heeft drie slaapkamers.', explanation: 'De slaapkamer = el dormitorio. De badkamer = el baño.' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'tw1e-1', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "de slaapkamer"', options: ['el dormitorio', 'el baño', 'la cocina', 'el salón'], correctAnswer: 'el dormitorio' },
+        { id: 'tw1e-2', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "de gang"', options: ['el pasillo', 'el comedor', 'el despacho', 'el jardín'], correctAnswer: 'el pasillo' },
+        { id: 'tw1e-3', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik woon in een appartement"', options: ['Vivo', 'en', 'un', 'piso', 'apartamento', 'una', 'casa', 'trabajo'], correctAnswer: 'Vivo en un piso', alsoAccept: ['Vivo en un apartamento'] },
+        { id: 'tw1e-4', type: 'listen_translate', prompt: 'Escucha y traduce: "Het huis heeft een tuin"', options: ['La', 'casa', 'tiene', 'un', 'jardín', 'balcón', 'es'], correctAnswer: 'La casa tiene jardín', alsoAccept: ['La casa tiene un jardín'] },
+        { id: 'tw1e-5', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik heb geen balkon"', options: ['No', 'tengo', 'balcón', 'jardín', 'sí', 'un'], correctAnswer: 'No tengo balcón' },
+        { id: 'tw1e-6', type: 'listen_translate', prompt: 'Escucha y traduce: "De keuken is klein"', options: ['La', 'cocina', 'es', 'pequeña', 'grande', 'casa'], correctAnswer: 'La cocina es pequeña' },
+        { id: 'tw1e-7', type: 'listen_translate', prompt: 'Escucha y traduce: "In de woonkamer staat een bank"', options: ['En', 'el', 'salón', 'hay', 'un', 'sofá', 'banco', 'dormitorio'], correctAnswer: 'En el salón hay un sofá' },
+        { id: 'tw1e-8', type: 'listen_translate', prompt: 'Escucha y traduce: "Er is geen bad"', options: ['No', 'hay', 'bañera', 'ducha', 'cama', 'una'], correctAnswer: 'No hay bañera' },
+        { id: 'tw1e-9', type: 'multiple_choice', prompt: '¿Cuál es el artículo de "huis"?', options: ['het', 'de'], correctAnswer: 'het', explanation: 'Het huis, het appartement, het balkon, het raam, het bed, het bad.' },
+        { id: 'tw1e-10', type: 'multiple_choice', prompt: '¿Cuál es el artículo de "slaapkamer"?', options: ['de', 'het'], correctAnswer: 'de', explanation: 'En una palabra compuesta manda la última: de kamer → de slaapkamer, de woonkamer, de badkamer.' },
+        { id: 'tw1e-11', type: 'multiple_choice', prompt: '¿Cuál es el artículo de "schilderij"?', options: ['het', 'de'], correctAnswer: 'het', explanation: 'Het schilderij, het bureau, het nachtkastje, het fornuis.' },
+        { id: 'tw1e-12', type: 'multiple_choice', prompt: '¿En qué habitación están normalmente "de koelkast" y "de oven"?', options: ['In de keuken', 'In de slaapkamer', 'In de badkamer', 'In de gang'], correctAnswer: 'In de keuken', explanation: 'De koelkast = la nevera, de oven = el horno: en la cocina.' },
+        { id: 'tw1e-13', type: 'multiple_choice', prompt: '¿Qué encuentras normalmente en "de badkamer"?', options: ['de douche', 'de koelkast', 'de bank', 'het bureau'], correctAnswer: 'de douche', explanation: 'De douche = la ducha. En el baño también: het bad, de wasbak.' },
+        { id: 'tw1e-14', type: 'fill_blank', prompt: 'In de slaapkamer ___ een bed.', options: ['staat', 'staan'], correctAnswer: 'staat', hint: '¿Cuántas camas hay?', explanation: 'Con un solo mueble: staat. Con varios: staan.' },
+        { id: 'tw1e-15', type: 'fill_blank', prompt: 'In de woonkamer ___ twee stoelen.', options: ['staan', 'staat'], correctAnswer: 'staan', hint: '¿Cuántas sillas hay?', explanation: 'Twee stoelen es plural, así que staan.' },
+        { id: 'tw1e-16', type: 'fill_blank', prompt: 'Ik heb ___ tuin. Ik heb alleen een balkon.', options: ['geen', 'niet', 'een'], correctAnswer: 'geen', hint: 'Fíjate: va delante de un sustantivo', explanation: 'Delante de un sustantivo no se usa niet, sino geen: ik heb geen tuin.' },
+        { id: 'tw1e-17', type: 'fill_blank', prompt: 'Het appartement ___ twee slaapkamers.', options: ['heeft', 'hebben', 'is'], correctAnswer: 'heeft', hint: 'het appartement = het (como hij / zij)', explanation: 'Hebben con hij / zij / het: heeft. Het appartement heeft…' },
+        { id: 'tw1e-18', type: 'fill_blank', prompt: 'het raam → de ___', options: ['ramen', 'raamen', 'raams'], correctAnswer: 'ramen', hint: 'plural con -en', explanation: 'Raam → ramen: la sílaba ra- termina en vocal, así que basta una a.' },
+        { id: 'tw1e-19', type: 'fill_blank', prompt: 'de kamer → de ___', options: ['kamers', 'kameren', 'kamer'], correctAnswer: 'kamers', hint: 'termina en -er', explanation: 'Las palabras en -er hacen el plural con -s: kamer → kamers, slaapkamer → slaapkamers.' },
+        { id: 'tw1e-20', type: 'fill_blank', prompt: 'het bed → de ___', options: ['bedden', 'beden', 'beds'], correctAnswer: 'bedden', hint: 'la e es corta', explanation: 'Bed → bedden: para que la e siga corta, la d se dobla.' },
+        { id: 'tw1e-21', type: 'odd_one_out', prompt: '¿Cuál no es una habitación?', options: ['de koelkast', 'de keuken', 'de slaapkamer', 'de badkamer'], correctAnswer: 'de koelkast', explanation: 'De koelkast = la nevera. Es un aparato, no una habitación.' },
+        { id: 'tw1e-22', type: 'odd_one_out', prompt: '¿Cuál no está en la cocina?', options: ['het bed', 'de oven', 'de gootsteen', 'de kookplaat'], correctAnswer: 'het bed', explanation: 'Het bed = la cama, en el dormitorio.' },
+        { id: 'tw1e-23', type: 'match_pairs', prompt: 'Une cada habitación con su traducción', correctAnswer: '', pairs: [
+          { left: 'de woonkamer', right: 'el salón' },
+          { left: 'de eetkamer', right: 'el comedor' },
+          { left: 'de werkkamer', right: 'el despacho' },
+          { left: 'de hal', right: 'la entrada' },
+          { left: 'de badkamer', right: 'el baño' },
+        ] },
+        { id: 'tw1e-24', type: 'match_pairs', prompt: 'Une cada palabra con su traducción', correctAnswer: '', pairs: [
+          { left: 'de spiegel', right: 'el espejo' },
+          { left: 'het nachtkastje', right: 'la mesita de noche' },
+          { left: 'de kledingkast', right: 'el armario de la ropa' },
+          { left: 'de wasbak', right: 'el lavabo' },
+          { left: 'de gootsteen', right: 'el fregadero' },
+        ] },
+        { id: 'tw1e-25', type: 'emoji_choice', prompt: '¿Qué emoji representa "de spiegel"?', options: ['🪞', '🪟', '🖼️', '🚪'], correctAnswer: '🪞' },
+        { id: 'tw1e-26', type: 'emoji_choice', prompt: '¿Qué emoji representa "de douche"?', options: ['🚿', '🛁', '🚽', '🧼'], correctAnswer: '🚿' },
+        { id: 'tw1e-27', type: 'emoji_choice', prompt: '¿Qué emoji representa "de plant"?', options: ['🪴', '🌳', '💡', '🕰️'], correctAnswer: '🪴', explanation: 'De plant = la planta. 🌳 es más bien de tuin, el jardín.' },
+        { id: 'tw1e-28', type: 'letter_dash', prompt: 'Completa: "la nevera"', correctAnswer: 'koelkast', hint: 'de … (está en la cocina)' },
+        { id: 'tw1e-29', type: 'letter_dash', prompt: 'Completa: "la ventana"', correctAnswer: 'raam', hint: 'het …' },
+        { id: 'tw1e-30', type: 'word_scramble', prompt: '¿Cómo se dice "el cuadro"?', correctAnswer: 'schilderij', hint: 'het …, cuelga en la pared' },
+        { id: 'tw1e-31', type: 'word_scramble', prompt: '¿Cómo se dice "el salón"?', correctAnswer: 'woonkamer', hint: 'de …, donde está la tele' },
+        { id: 'tw1e-32', type: 'order_sentence', prompt: 'Ordena: "Mi casa tiene jardín."', options: ['Mijn', 'huis', 'heeft', 'een', 'tuin'], correctAnswer: 'Mijn huis heeft een tuin' },
+        { id: 'tw1e-33', type: 'order_sentence', prompt: 'Ordena: "En el dormitorio hay una cama."', options: ['In', 'de', 'slaapkamer', 'staat', 'een', 'bed'], correctAnswer: 'In de slaapkamer staat een bed' },
+        { id: 'tw1e-34', type: 'order_sentence', prompt: 'Ordena: "El piso tiene dos dormitorios."', options: ['Het', 'appartement', 'heeft', 'twee', 'slaapkamers'], correctAnswer: 'Het appartement heeft twee slaapkamers' },
+        { id: 'tw1e-35', type: 'write_answer', prompt: 'Escribe en neerlandés: "Vivo en un piso"', correctAnswer: 'Ik woon in een appartement', hint: 'Empieza por "Ik w…"' },
+        { id: 'tw1e-36', type: 'write_answer', prompt: 'Escribe en neerlandés: "No hay bañera"', correctAnswer: 'Er is geen bad', hint: 'Empieza por "Er…"' },
+        { id: 'tw1e-37', type: 'true_false', prompt: '"De wc" y "het toilet" significan lo mismo.', correctAnswer: 'verdadero', explanation: 'Las dos son el váter. Fíjate en el artículo: de wc, pero het toilet.' },
+        { id: 'tw1e-38', type: 'true_false', prompt: 'Para decir que no tienes jardín se dice "Ik heb niet een tuin".', correctAnswer: 'falso', explanation: 'Se dice "Ik heb geen tuin". Geen va delante del sustantivo.' },
+        { id: 'tw1e-39', type: 'true_false', prompt: 'El plural de "de stoel" es "de stoelen".', correctAnswer: 'verdadero', explanation: 'Stoel → stoelen, como lamp → lampen y deur → deuren.' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+const thuis_les2: Lesson = {
+  id: 'thuis-les-2-niet-geen',
+  moduleId: 'thuis-wonen',
+  title: 'Les 2 — Grammatica | Niet & geen',
+  subtitle: 'Decir que no: niet, geen y nee',
+  order: 2,
+  learningObjective: 'Entender la diferencia entre niet y geen y usarlas en frases sobre la casa',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Niet, geen en nee',
+      intro: 'En español todo se niega con «no». En neerlandés hay tres palabras: **niet**, **geen** y **nee**. Elegir bien depende de una sola cosa: si lo que niegas es un sustantivo o no. Lo vas a practicar hablando de la casa: lo que hay y lo que no hay.',
+      objectives: [
+        'Entender la diferencia entre niet, geen y nee',
+        'Usar geen con sustantivos: Ik heb geen tuin',
+        'Usar niet con verbos y adjetivos: Ik woon niet in Amsterdam, Het huis is niet groot',
+      ],
+      sections: [
+        {
+          heading: '🚫 Tres palabras para «no»',
+          body: 'Con **niet** y **geen** niegas una frase. **Nee** va suelta, como respuesta.',
+          items: [
+            { nl: 'Ik woon niet in Amsterdam.', es: 'No vivo en Ámsterdam.' },
+            { nl: 'Ik heb geen bad.', es: 'No tengo bañera.' },
+            { nl: 'Nee, ik heet María.', es: 'No, me llamo María.' },
+          ],
+        },
+        {
+          heading: '❌ Niet: verbos, adjetivos y la frase entera',
+          body: '**Niet** niega un verbo, un adjetivo o la frase entera. En las frases sencillas va detrás del verbo.',
+          items: [
+            { nl: 'Ik werk niet.', es: 'No trabajo.' },
+            { nl: 'Jan is niet rijk.', es: 'Jan no es rico.' },
+            { nl: 'Ik woon niet in Amsterdam.', es: 'No vivo en Ámsterdam.' },
+            { nl: 'Jij bent niet thuis.', es: 'Tú no estás en casa.' },
+            { nl: 'Het huis is niet groot.', es: 'La casa no es grande.' },
+          ],
+        },
+        {
+          heading: '🏠 Geen: con un sustantivo',
+          body: '**Geen** va delante de un sustantivo, en singular o en plural. Si la frase sin negar lleva **een**, al negar **een** se cambia por **geen**.',
+          items: [
+            { nl: 'Ik heb een tuin. → Ik heb geen tuin.', es: 'Tengo jardín. → No tengo jardín.' },
+            { nl: 'Wij hebben een balkon. → Wij hebben geen balkon.', es: 'Tenemos balcón. → No tenemos balcón.' },
+            { nl: 'Er is een eetkamer. → Er is geen eetkamer in dit huis.', es: 'Hay comedor. → No hay comedor en esta casa.' },
+            { nl: 'Ik heb een groot huis. → Ik heb geen groot huis.', es: 'Tengo una casa grande. → No tengo una casa grande.' },
+          ],
+        },
+        {
+          heading: '🪴 Geen también sin een',
+          body: 'Si el sustantivo no lleva **een** (porque es plural o porque no se cuenta, como **geld**), también se niega con **geen**.',
+          items: [
+            { nl: 'Ik heb geld. → Ik heb geen geld.', es: 'Tengo dinero. → No tengo dinero.' },
+            { nl: 'Het huis heeft ramen. → Het huis heeft geen ramen.', es: 'La casa tiene ventanas. → La casa no tiene ventanas.' },
+            { nl: 'Er zijn planten. → Er zijn geen planten in de woonkamer.', es: 'Hay plantas. → No hay plantas en el salón.' },
+          ],
+        },
+        {
+          heading: '🙅 Nee: la respuesta',
+          body: '**Nee** va sola, al principio de la respuesta. Muchas veces la frase que sigue lleva también **niet** o **geen**.',
+          items: [
+            { nl: 'Nee, ik ben María.', es: 'No, yo soy María.' },
+            { nl: 'Nee, ik ben niet Paco.', es: 'No, yo no soy Paco.' },
+            { nl: 'Nee, ik heb geen hond.', es: 'No, no tengo perro.' },
+            { nl: 'Heb je een tuin? Nee, ik heb geen tuin.', es: '¿Tienes jardín? No, no tengo.' },
+          ],
+        },
+      ],
+      tip: 'El truco: mira lo que viene detrás. ¿Hay un sustantivo con **een** o sin artículo (tuin, geld, ramen)? Entonces **geen**. ¿Es un verbo, un adjetivo o un sitio (werk, groot, in Amsterdam)? Entonces **niet**. Y nunca digas «Ik heb niet geld»: se dice **Ik heb geen geld**.',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'tw2v-niet', dutch: 'niet', spanish: 'no (con verbos y adjetivos)', article: null, emoji: '❌', color: '#1D0084', exampleNl: 'Ik woon niet in Amsterdam.', exampleEs: 'No vivo en Ámsterdam.', category: 'ontkenning', difficulty: 'A1' },
+        { id: 'tw2v-geen', dutch: 'geen', spanish: 'no, ningún (con sustantivos)', article: null, emoji: '🚫', color: '#025dc7', exampleNl: 'Ik heb geen tuin.', exampleEs: 'No tengo jardín.', category: 'ontkenning', difficulty: 'A1' },
+        { id: 'tw2v-nee', dutch: 'nee', spanish: 'no (como respuesta)', article: null, emoji: '🙅', color: '#4da3ff', exampleNl: 'Nee, ik heb geen hond.', exampleEs: 'No, no tengo perro.', category: 'ontkenning', difficulty: 'A1' },
+        { id: 'tw2v-appartement', dutch: 'het appartement', spanish: 'el piso, el apartamento', article: 'het', emoji: '🏢', color: '#1D0084', exampleNl: 'Het appartement heeft geen balkon.', exampleEs: 'El piso no tiene balcón.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw2v-huis', dutch: 'het huis', spanish: 'la casa', article: 'het', emoji: '🏠', color: '#025dc7', exampleNl: 'Het huis is niet groot.', exampleEs: 'La casa no es grande.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw2v-kamer', dutch: 'de kamer', spanish: 'la habitación', article: 'de', emoji: '🚪', color: '#4da3ff', exampleNl: 'Deze kamer heeft geen planten.', exampleEs: 'Esta habitación no tiene plantas.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw2v-woonkamer', dutch: 'de woonkamer', spanish: 'el salón', article: 'de', emoji: '🛋️', color: '#1D0084', exampleNl: 'Er zijn geen planten in de woonkamer.', exampleEs: 'No hay plantas en el salón.', category: 'kamers', difficulty: 'A1' },
+        { id: 'tw2v-eetkamer', dutch: 'de eetkamer', spanish: 'el comedor', article: 'de', emoji: '🍽️', color: '#025dc7', exampleNl: 'Er is geen eetkamer in dit huis.', exampleEs: 'No hay comedor en esta casa.', category: 'kamers', difficulty: 'A1' },
+        { id: 'tw2v-slaapkamer', dutch: 'de slaapkamer', spanish: 'el dormitorio', article: 'de', emoji: '🛏️', color: '#4da3ff', exampleNl: 'De slaapkamer heeft een groot bed.', exampleEs: 'El dormitorio tiene una cama grande.', category: 'kamers', difficulty: 'A1' },
+        { id: 'tw2v-badkamer', dutch: 'de badkamer', spanish: 'el baño', article: 'de', emoji: '🚿', color: '#1D0084', exampleNl: 'De badkamer heeft geen ramen.', exampleEs: 'El baño no tiene ventanas.', category: 'kamers', difficulty: 'A1' },
+        { id: 'tw2v-keuken', dutch: 'de keuken', spanish: 'la cocina', article: 'de', emoji: '🍳', color: '#025dc7', exampleNl: 'De keuken is niet groot.', exampleEs: 'La cocina no es grande.', category: 'kamers', difficulty: 'A1' },
+        { id: 'tw2v-tuin', dutch: 'de tuin', spanish: 'el jardín', article: 'de', emoji: '🌳', color: '#4da3ff', exampleNl: 'Ik heb geen tuin.', exampleEs: 'No tengo jardín.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw2v-balkon', dutch: 'het balkon', spanish: 'el balcón', article: 'het', emoji: '🌇', color: '#1D0084', exampleNl: 'Wij hebben geen balkon.', exampleEs: 'No tenemos balcón.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw2v-trap', dutch: 'de trap', spanish: 'la escalera', article: 'de', emoji: '🪜', color: '#025dc7', exampleNl: 'Het appartement heeft geen trap.', exampleEs: 'El piso no tiene escalera.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw2v-raam', dutch: 'het raam', spanish: 'la ventana (pl. de ramen)', article: 'het', emoji: '🪟', color: '#4da3ff', exampleNl: 'Het appartement heeft veel ramen.', exampleEs: 'El piso tiene muchas ventanas.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw2v-bank', dutch: 'de bank', spanish: 'el sofá', article: 'de', emoji: '🛋️', color: '#1D0084', exampleNl: 'In de woonkamer staat een bank.', exampleEs: 'En el salón hay un sofá.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw2v-bed', dutch: 'het bed', spanish: 'la cama', article: 'het', emoji: '🛏️', color: '#025dc7', exampleNl: 'De slaapkamer heeft een bed.', exampleEs: 'El dormitorio tiene una cama.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw2v-stoel', dutch: 'de stoel', spanish: 'la silla (pl. de stoelen)', article: 'de', emoji: '🪑', color: '#4da3ff', exampleNl: 'In de keuken staan vier stoelen.', exampleEs: 'En la cocina hay cuatro sillas.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw2v-lamp', dutch: 'de lamp', spanish: 'la lámpara (pl. de lampen)', article: 'de', emoji: '💡', color: '#1D0084', exampleNl: 'De slaapkamer heeft twee lampen.', exampleEs: 'El dormitorio tiene dos lámparas.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw2v-schilderij', dutch: 'het schilderij', spanish: 'el cuadro (pl. de schilderijen)', article: 'het', emoji: '🖼️', color: '#025dc7', exampleNl: 'Deze kamer heeft geen schilderijen.', exampleEs: 'Esta habitación no tiene cuadros.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw2v-plant', dutch: 'de plant', spanish: 'la planta (pl. de planten)', article: 'de', emoji: '🪴', color: '#4da3ff', exampleNl: 'Er zijn geen planten in de woonkamer.', exampleEs: 'No hay plantas en el salón.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw2v-bad', dutch: 'het bad', spanish: 'la bañera', article: 'het', emoji: '🛁', color: '#1D0084', exampleNl: 'Ik heb geen bad, alleen een douche.', exampleEs: 'No tengo bañera, solo ducha.', category: 'badkamer', difficulty: 'A1' },
+        { id: 'tw2v-wc', dutch: 'de wc', spanish: 'el váter, el aseo', article: 'de', emoji: '🚽', color: '#025dc7', exampleNl: 'Er is een wc naast de keuken.', exampleEs: 'Hay un váter al lado de la cocina.', category: 'badkamer', difficulty: 'A1' },
+        { id: 'tw2v-wasbak', dutch: 'de wasbak', spanish: 'el lavabo (pl. de wasbakken)', article: 'de', emoji: '🚰', color: '#4da3ff', exampleNl: 'Er zijn twee wasbakken in de badkamer.', exampleEs: 'Hay dos lavabos en el baño.', category: 'badkamer', difficulty: 'A1' },
+        { id: 'tw2v-geld', dutch: 'het geld', spanish: 'el dinero', article: 'het', emoji: '💶', color: '#1D0084', exampleNl: 'Ik heb geen geld.', exampleEs: 'No tengo dinero.', category: 'algemeen', difficulty: 'A1' },
+        { id: 'tw2v-groot', dutch: 'groot', spanish: 'grande', article: null, emoji: '🏰', color: '#025dc7', exampleNl: 'Het huis is niet groot.', exampleEs: 'La casa no es grande.', category: 'bijvoeglijk', difficulty: 'A1' },
+        { id: 'tw2v-kleurrijk', dutch: 'kleurrijk', spanish: 'colorido', article: null, emoji: '🌈', color: '#4da3ff', exampleNl: 'De kamer is niet kleurrijk.', exampleEs: 'La habitación no es colorida.', category: 'bijvoeglijk', difficulty: 'A1' },
+        { id: 'tw2v-rijk', dutch: 'rijk', spanish: 'rico', article: null, emoji: '💰', color: '#1D0084', exampleNl: 'Jan is niet rijk.', exampleEs: 'Jan no es rico.', category: 'bijvoeglijk', difficulty: 'A1' },
+        { id: 'tw2v-thuis', dutch: 'thuis', spanish: 'en casa', article: null, emoji: '🏡', color: '#025dc7', exampleNl: 'Mijn man is niet thuis.', exampleEs: 'Mi marido no está en casa.', category: 'algemeen', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'tw2f-1', dutch: 'Ik woon niet in Amsterdam.', spanish: 'No vivo en Ámsterdam.' },
+        { id: 'tw2f-2', dutch: 'Ik heb geen bad.', spanish: 'No tengo bañera.' },
+        { id: 'tw2f-3', dutch: 'Ik heb geen tuin.', spanish: 'No tengo jardín.' },
+        { id: 'tw2f-4', dutch: 'Wij hebben geen balkon.', spanish: 'No tenemos balcón.' },
+        { id: 'tw2f-5', dutch: 'Er is geen eetkamer in dit huis.', spanish: 'No hay comedor en esta casa.' },
+        { id: 'tw2f-6', dutch: 'Ik heb geen geld.', spanish: 'No tengo dinero.' },
+        { id: 'tw2f-7', dutch: 'De badkamer heeft geen ramen.', spanish: 'El baño no tiene ventanas.' },
+        { id: 'tw2f-8', dutch: 'Er zijn geen planten in de woonkamer.', spanish: 'No hay plantas en el salón.' },
+        { id: 'tw2f-9', dutch: 'Het huis is niet groot.', spanish: 'La casa no es grande.' },
+        { id: 'tw2f-10', dutch: 'Ik heb geen groot huis.', spanish: 'No tengo una casa grande.' },
+        { id: 'tw2f-11', dutch: 'De kamer is niet kleurrijk.', spanish: 'La habitación no es colorida.' },
+        { id: 'tw2f-12', dutch: 'Mijn man is niet thuis.', spanish: 'Mi marido no está en casa.' },
+        { id: 'tw2f-13', dutch: 'Nee, ik heb geen hond.', spanish: 'No, no tengo perro.' },
+        { id: 'tw2f-14', dutch: 'Nee, ik woon niet in Utrecht.', spanish: 'No, no vivo en Utrecht.' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Te huur: appartement in Utrecht',
+      textNl: `Te huur: appartement in Utrecht
+
+Dit appartement ligt aan de Oudegracht, in het centrum van Utrecht. Het is op de tweede verdieping. Er is geen lift, dus je neemt de trap.
+
+Het appartement is niet groot, maar wel licht. Er zijn veel ramen. Het heeft een woonkamer met een open keuken, een slaapkamer en een badkamer. In de badkamer is een douche, maar geen bad. De wc is apart.
+
+Er is geen tuin en ook geen balkon. Het Wilhelminapark is wel dichtbij, op een kwartier lopen.
+
+De huur is 1150 euro per maand. Gas, water en licht zijn niet inbegrepen. Huisdieren zijn niet toegestaan.
+
+Het appartement is vrij vanaf 1 februari. Wil je het zien? Dat kan op zaterdag 16 januari van tien tot twaalf uur. Bel Makelaardij De Vries, 030 245 1780.`,
+      textEs: `Se alquila: piso en Utrecht
+
+Este piso está en la Oudegracht, en el centro de Utrecht. Está en la segunda planta. No hay ascensor, así que subes por la escalera.
+
+El piso no es grande, pero sí luminoso. Tiene muchas ventanas. Tiene un salón con cocina abierta, un dormitorio y un baño. En el baño hay una ducha, pero no bañera. El váter está aparte.
+
+No hay jardín ni tampoco balcón. El parque Wilhelminapark sí está cerca, a un cuarto de hora andando.
+
+El alquiler es de 1150 euros al mes. El gas, el agua y la luz no están incluidos. No se permiten animales.
+
+El piso está libre a partir del 1 de febrero. ¿Lo quieres ver? Se puede el sábado 16 de enero de diez a doce. Llama a la inmobiliaria De Vries, 030 245 1780.`,
+      exercises: [
+        { id: 'tw2lz-1', type: 'multiple_choice', prompt: '¿En qué planta está el piso?', options: ['En la segunda', 'En la primera', 'En la planta baja', 'En la tercera'], correctAnswer: 'En la segunda', explanation: '"Het is op de tweede verdieping."' },
+        { id: 'tw2lz-2', type: 'multiple_choice', prompt: '¿Cómo subes al piso?', options: ['Por la escalera', 'En ascensor', 'Por el balcón', 'Por el jardín'], correctAnswer: 'Por la escalera', explanation: '"Er is geen lift, dus je neemt de trap."' },
+        { id: 'tw2lz-3', type: 'multiple_choice', prompt: '¿Qué hay en el baño?', options: ['Una ducha, pero no bañera', 'Una bañera, pero no ducha', 'Una bañera y una ducha', 'Solo un lavabo'], correctAnswer: 'Una ducha, pero no bañera', explanation: '"In de badkamer is een douche, maar geen bad."' },
+        { id: 'tw2lz-4', type: 'true_false', prompt: 'El piso tiene balcón.', correctAnswer: 'falso', explanation: '"Er is geen tuin en ook geen balkon."' },
+        { id: 'tw2lz-5', type: 'multiple_choice', prompt: '¿Cuánto cuesta el alquiler al mes?', options: ['1150 euros', '1500 euros', '1050 euros', '950 euros'], correctAnswer: '1150 euros', explanation: '"De huur is 1150 euro per maand."' },
+        { id: 'tw2lz-6', type: 'true_false', prompt: 'El gas, el agua y la luz están incluidos en el alquiler.', correctAnswer: 'falso', explanation: '"Gas, water en licht zijn niet inbegrepen" = no están incluidos.' },
+        { id: 'tw2lz-7', type: 'multiple_choice', prompt: '¿Cuándo puedes ver el piso?', options: ['El sábado 16 de enero, de diez a doce', 'El 1 de febrero, todo el día', 'El sábado 16 de enero, por la tarde', 'El domingo 17 de enero, de diez a doce'], correctAnswer: 'El sábado 16 de enero, de diez a doce', explanation: '"op zaterdag 16 januari van tien tot twaalf uur".' },
+        { id: 'tw2lz-8', type: 'fill_blank', prompt: 'Er is ___ tuin.', options: ['geen', 'niet', 'nee'], correctAnswer: 'geen', hint: 'fíjate en lo que viene detrás', explanation: 'Tuin es un sustantivo: er is geen tuin.' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'tw2d',
+        title: 'Gesprek – Het nieuwe huis van Bram',
+        context: 'Lotte se encuentra con su amigo Bram, que acaba de mudarse, y le pregunta por su casa nueva.',
+        lines: [
+          { id: 'tw2d-1', speaker: 'Lotte', dutch: 'Hoi Bram! Hoe is je nieuwe huis?', spanish: '¡Hola, Bram! ¿Qué tal tu casa nueva?' },
+          { id: 'tw2d-2', speaker: 'Bram', dutch: 'Leuk, maar het is niet groot. Het is een appartement.', spanish: 'Bonita, pero no es grande. Es un piso.' },
+          { id: 'tw2d-3', speaker: 'Lotte', dutch: 'Woon je nu in het centrum?', spanish: '¿Ahora vives en el centro?' },
+          { id: 'tw2d-4', speaker: 'Bram', dutch: 'Nee, ik woon niet in het centrum. Het is in Zeist, vlak bij Utrecht.', spanish: 'No, no vivo en el centro. Está en Zeist, muy cerca de Utrecht.' },
+          { id: 'tw2d-5', speaker: 'Lotte', dutch: 'Heb je een tuin?', spanish: '¿Tienes jardín?' },
+          { id: 'tw2d-6', speaker: 'Bram', dutch: 'Nee, ik heb geen tuin. Maar ik heb wel een balkon.', spanish: 'No, no tengo jardín. Pero sí tengo balcón.' },
+          { id: 'tw2d-7', speaker: 'Lotte', dutch: 'Wat fijn! En hoeveel kamers zijn er?', spanish: '¡Qué bien! ¿Y cuántas habitaciones hay?' },
+          { id: 'tw2d-8', speaker: 'Bram', dutch: 'Er is een woonkamer, een slaapkamer en een kleine keuken. Er is geen eetkamer.', spanish: 'Hay un salón, un dormitorio y una cocina pequeña. No hay comedor.' },
+          { id: 'tw2d-9', speaker: 'Lotte', dutch: 'En de badkamer? Is er een bad?', spanish: '¿Y el baño? ¿Hay bañera?' },
+          { id: 'tw2d-10', speaker: 'Bram', dutch: 'Nee, er is geen bad, alleen een douche.', spanish: 'No, no hay bañera, solo una ducha.' },
+          { id: 'tw2d-11', speaker: 'Lotte', dutch: 'En heb je al een bank?', spanish: '¿Y ya tienes sofá?' },
+          { id: 'tw2d-12', speaker: 'Bram', dutch: 'Nee, ik heb geen bank. Ik heb nu geen geld.', spanish: 'No, no tengo sofá. Ahora no tengo dinero.' },
+          { id: 'tw2d-13', speaker: 'Lotte', dutch: 'Mijn zus verkoopt haar oude bank. Hij is niet duur.', spanish: 'Mi hermana vende su sofá viejo. No es caro.' },
+          { id: 'tw2d-14', speaker: 'Bram', dutch: 'Echt? Wat goed! Ik heb wel interesse.', spanish: '¿De verdad? ¡Qué bien! Me interesa.' },
+          { id: 'tw2d-15', speaker: 'Lotte', dutch: 'Ik vraag het haar vanavond.', spanish: 'Se lo pregunto esta noche.' },
+        ],
+      },
+      exercises: [
+        { id: 'tw2dq-1', type: 'multiple_choice', prompt: '¿Cómo es la casa nueva de Bram?', options: ['Es un piso y no es grande', 'Es una casa grande con jardín', 'Es un piso muy grande', 'Es una habitación en casa de su hermana'], correctAnswer: 'Es un piso y no es grande', explanation: '"het is niet groot. Het is een appartement."' },
+        { id: 'tw2dq-2', type: 'true_false', prompt: 'Bram vive en el centro de Utrecht.', correctAnswer: 'falso', explanation: '"Nee, ik woon niet in het centrum. Het is in Zeist."' },
+        { id: 'tw2dq-3', type: 'multiple_choice', prompt: '¿Tiene Bram jardín?', options: ['No, pero tiene balcón', 'Sí, y también balcón', 'No, ni balcón', 'Sí, pero no balcón'], correctAnswer: 'No, pero tiene balcón', explanation: '"Nee, ik heb geen tuin. Maar ik heb wel een balkon."' },
+        { id: 'tw2dq-4', type: 'multiple_choice', prompt: '¿Qué habitación NO hay en el piso?', options: ['El comedor', 'El salón', 'El dormitorio', 'La cocina'], correctAnswer: 'El comedor', explanation: '"Er is geen eetkamer."' },
+        { id: 'tw2dq-5', type: 'multiple_choice', prompt: '¿Qué hay en el baño?', options: ['Solo una ducha', 'Solo una bañera', 'Una bañera y una ducha', 'Nada'], correctAnswer: 'Solo una ducha', explanation: '"er is geen bad, alleen een douche".' },
+        { id: 'tw2dq-6', type: 'multiple_choice', prompt: '¿Por qué no tiene sofá Bram?', options: ['Porque ahora no tiene dinero', 'Porque no le gustan los sofás', 'Porque el salón es pequeño', 'Porque su hermana tiene el suyo'], correctAnswer: 'Porque ahora no tiene dinero', explanation: '"Ik heb nu geen geld."' },
+        { id: 'tw2dq-7', type: 'multiple_choice', prompt: '¿Qué vende la hermana de Lotte?', options: ['Su sofá viejo', 'Una cama', 'Unas sillas', 'Su piso'], correctAnswer: 'Su sofá viejo', explanation: '"Mijn zus verkoopt haar oude bank."' },
+        { id: 'tw2dq-8', type: 'fill_blank', prompt: 'Het is ___ groot. Het is een appartement.', options: ['niet', 'geen', 'een'], correctAnswer: 'niet', hint: 'groot es un adjetivo', explanation: 'Con un adjetivo se usa niet: het is niet groot.' },
+      ],
+    },
+    {
+      type: 'spreken',
+      title: 'Niet of geen?',
+      intro: 'Primero escucha la palabra y toca el dibujo. Después, situaciones: elige lo que dirías. Las respuestas solo suenan.',
+      exercises: [
+        { id: 'tw2sp-1', type: 'listen_choose_image', prompt: 'de bank (el sofá)', promptNl: 'de bank', options: ['de bank', 'het bed', 'de stoel', 'het bad'], optionImages: ['🛋️', '🛏️', '🪑', '🛁'], correctAnswer: 'de bank' },
+        { id: 'tw2sp-2', type: 'listen_choose_image', prompt: 'het bad (la bañera)', promptNl: 'het bad', options: ['het bad', 'de wc', 'de bank', 'het bed'], optionImages: ['🛁', '🚽', '🛋️', '🛏️'], correctAnswer: 'het bad' },
+        { id: 'tw2sp-3', type: 'listen_choose_image', prompt: 'de plant (la planta)', promptNl: 'de plant', options: ['de plant', 'de lamp', 'het schilderij', 'het raam'], optionImages: ['🪴', '💡', '🖼️', '🪟'], correctAnswer: 'de plant' },
+        { id: 'tw2sp-4', type: 'listen_choose_image', prompt: 'het raam (la ventana)', promptNl: 'het raam', options: ['het raam', 'het schilderij', 'de lamp', 'de plant'], optionImages: ['🪟', '🖼️', '💡', '🪴'], correctAnswer: 'het raam' },
+        { id: 'tw2sp-5', type: 'listen_choose_image', prompt: 'het geld (el dinero)', promptNl: 'het geld', options: ['het geld', 'de hond', 'het huis', 'de stoel'], optionImages: ['💶', '🐕', '🏠', '🪑'], correctAnswer: 'het geld' },
+        { id: 'tw2sp-6', type: 'spreken_choose', promptNl: 'Een vriend vraagt: Heb je een tuin? Jij woont in een appartement zonder tuin.', prompt: 'Un amigo te pregunta si tienes jardín. Vives en un piso sin jardín.', options: ['Nee, ik heb geen tuin.', 'Ja, ik heb een grote tuin.', 'Nee, ik heb geen balkon.'], correctAnswer: 'Nee, ik heb geen tuin.', explanation: 'Tuin es un sustantivo: geen tuin. Balkon = balcón.' },
+        { id: 'tw2sp-7', type: 'spreken_choose', promptNl: 'Iemand vraagt: Woon je in Amsterdam? Jij woont in Utrecht.', prompt: 'Alguien te pregunta si vives en Ámsterdam. Vives en Utrecht.', options: ['Nee, ik woon niet in Amsterdam.', 'Ja, ik woon in Amsterdam.', 'Nee, ik werk niet in Utrecht.'], correctAnswer: 'Nee, ik woon niet in Amsterdam.', explanation: 'Niegas el verbo wonen: ik woon niet in Amsterdam.' },
+        { id: 'tw2sp-8', type: 'spreken_choose', promptNl: 'De verhuurder vraagt of je een hond hebt. Je hebt geen huisdier.', prompt: 'El casero te pregunta si tienes perro. No tienes ningún animal.', options: ['Nee, ik heb geen hond.', 'Ja, ik heb een hond.', 'Nee, ik heb geen kat, maar wel een hond.'], correctAnswer: 'Nee, ik heb geen hond.', explanation: 'Geen hond = ningún perro. La última dice que sí tienes perro.' },
+        { id: 'tw2sp-9', type: 'spreken_choose', promptNl: 'Een vriendin belt en vraagt of je thuis bent. Je bent op je werk.', prompt: 'Una amiga te llama y te pregunta si estás en casa. Estás en el trabajo.', options: ['Nee, ik ben niet thuis.', 'Nee, ik heb geen huis.', 'Ja, ik ben thuis.'], correctAnswer: 'Nee, ik ben niet thuis.', explanation: 'Thuis = en casa. Ik heb geen huis = no tengo casa.' },
+        { id: 'tw2sp-10', type: 'spreken_choose', promptNl: 'Je vertelt over je appartement. Het is klein.', prompt: 'Hablas de tu piso. Es pequeño.', options: ['Het appartement is niet groot.', 'Het appartement is geen groot.', 'Het appartement is heel groot.'], correctAnswer: 'Het appartement is niet groot.', explanation: 'Groot es un adjetivo: niet groot. "Geen groot" no existe.' },
+        { id: 'tw2sp-11', type: 'spreken_choose', promptNl: 'Een vriend vraagt of jij de koffie betaalt. Maar je portemonnee is leeg.', prompt: 'Un amigo te pregunta si pagas tú el café. Pero tu monedero está vacío.', options: ['Sorry, ik heb geen geld.', 'Sorry, ik heb niet geld.', 'Ja hoor, ik heb veel geld.'], correctAnswer: 'Sorry, ik heb geen geld.', explanation: 'Geld es un sustantivo: geen geld. "Niet geld" está mal.' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'tw2e-1', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "de eetkamer"', options: ['el comedor', 'el salón', 'la cocina', 'el dormitorio'], correctAnswer: 'el comedor' },
+        { id: 'tw2e-2', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "de wasbak"', options: ['el lavabo', 'la bañera', 'el váter', 'la ducha'], correctAnswer: 'el lavabo' },
+        { id: 'tw2e-3', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik heb geen tuin"', options: ['No', 'tengo', 'jardín', 'balcón', 'tienes'], correctAnswer: 'No tengo jardín' },
+        { id: 'tw2e-4', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik woon niet in Amsterdam"', options: ['No', 'vivo', 'en', 'Ámsterdam', 'trabajo', 'Utrecht'], correctAnswer: 'No vivo en Ámsterdam' },
+        { id: 'tw2e-5', type: 'listen_translate', prompt: 'Escucha y traduce: "Het huis is niet groot"', options: ['La', 'casa', 'no', 'es', 'grande', 'pequeña', 'está'], correctAnswer: 'La casa no es grande' },
+        { id: 'tw2e-6', type: 'listen_translate', prompt: 'Escucha y traduce: "Er zijn geen planten in de woonkamer"', options: ['No', 'hay', 'plantas', 'en', 'el', 'salón', 'cocina', 'lámparas'], correctAnswer: 'No hay plantas en el salón' },
+        { id: 'tw2e-7', type: 'listen_translate', prompt: 'Escucha y traduce: "Wij hebben geen balkon"', options: ['No', 'tenemos', 'balcón', 'tengo', 'jardín'], correctAnswer: 'No tenemos balcón' },
+        { id: 'tw2e-8', type: 'listen_translate', prompt: 'Escucha y traduce: "Mijn man is niet thuis"', options: ['Mi', 'marido', 'no', 'está', 'en', 'casa', 'es', 'hijo'], correctAnswer: 'Mi marido no está en casa' },
+        { id: 'tw2e-9', type: 'multiple_choice', prompt: 'Ik heb ___ bad.', options: ['geen', 'niet', 'nee'], correctAnswer: 'geen', explanation: 'Bad es un sustantivo: Ik heb een bad → Ik heb geen bad.' },
+        { id: 'tw2e-10', type: 'multiple_choice', prompt: 'Jan is ___ rijk.', options: ['niet', 'geen', 'nee'], correctAnswer: 'niet', explanation: 'Rijk es un adjetivo: niet rijk.' },
+        { id: 'tw2e-11', type: 'multiple_choice', prompt: 'Ik werk ___.', options: ['niet', 'geen', 'nee'], correctAnswer: 'niet', explanation: 'Niegas el verbo werken: ik werk niet.' },
+        { id: 'tw2e-12', type: 'fill_blank', prompt: 'Ik heb ___ hond.', options: ['geen', 'niet', 'nee'], correctAnswer: 'geen', hint: 'detrás viene un sustantivo', explanation: 'Ik heb een hond → Ik heb geen hond.' },
+        { id: 'tw2e-13', type: 'fill_blank', prompt: 'Ik woon ___ in Utrecht.', options: ['niet', 'geen', 'nee'], correctAnswer: 'niet', hint: 'niegas el verbo wonen', explanation: 'Ik woon niet in Utrecht.' },
+        { id: 'tw2e-14', type: 'fill_blank', prompt: 'Het huis is ___ groot.', options: ['niet', 'geen', 'een'], correctAnswer: 'niet', hint: 'groot es un adjetivo', explanation: 'Het huis is niet groot.' },
+        { id: 'tw2e-15', type: 'fill_blank', prompt: 'Ik heb ___ groot huis.', options: ['geen', 'niet', 'nee'], correctAnswer: 'geen', hint: 'sin negar diría: Ik heb een groot huis', explanation: 'Groot huis es un sustantivo con su adjetivo. Ik heb een groot huis → Ik heb geen groot huis.' },
+        { id: 'tw2e-16', type: 'fill_blank', prompt: 'Deze kamer heeft ___ planten.', options: ['geen', 'niet', 'een'], correctAnswer: 'geen', hint: 'planten es un sustantivo en plural', explanation: 'Con un plural también se usa geen: geen planten.' },
+        { id: 'tw2e-17', type: 'fill_blank', prompt: 'De kamer is ___ kleurrijk.', options: ['niet', 'geen', 'een'], correctAnswer: 'niet', hint: 'kleurrijk es un adjetivo', explanation: 'De kamer is niet kleurrijk.' },
+        { id: 'tw2e-18', type: 'fill_blank', prompt: '___, ik heet Sofie.', options: ['Nee', 'Niet', 'Geen'], correctAnswer: 'Nee', hint: 'va suelta, como respuesta', explanation: 'Nee va sola al principio de la respuesta.' },
+        { id: 'tw2e-19', type: 'multiple_choice', prompt: 'La casa SÍ tiene ventanas. ¿Qué va en el hueco? "Het huis heeft ___ ramen."', options: ['(nada)', 'een', 'geen', 'niet'], correctAnswer: '(nada)', explanation: 'Ramen es plural y no lleva een: Het huis heeft ramen.' },
+        { id: 'tw2e-20', type: 'multiple_choice', prompt: 'El salón SÍ tiene un sofá. ¿Qué va en el hueco? "De woonkamer heeft ___ bank."', options: ['een', 'geen', 'niet', '(nada)'], correctAnswer: 'een', explanation: 'Un solo sofá: een bank. Si no tuviera, geen bank.' },
+        { id: 'tw2e-21', type: 'multiple_choice', prompt: '¿Cómo se niega "Ik heb een tuin"?', options: ['Ik heb geen tuin.', 'Ik heb niet tuin.', 'Ik heb een geen tuin.', 'Ik niet heb een tuin.'], correctAnswer: 'Ik heb geen tuin.', explanation: 'Een se cambia por geen.' },
+        { id: 'tw2e-22', type: 'multiple_choice', prompt: '¿Cómo se niega "Ik werk in Rotterdam"?', options: ['Ik werk niet in Rotterdam.', 'Ik werk geen in Rotterdam.', 'Ik niet werk in Rotterdam.', 'Ik werk in geen Rotterdam.'], correctAnswer: 'Ik werk niet in Rotterdam.', explanation: 'Niegas el verbo: niet va detrás de werk.' },
+        { id: 'tw2e-23', type: 'multiple_choice', prompt: '¿Cómo se niega "Er is een wc"?', options: ['Er is geen wc.', 'Er is niet wc.', 'Er geen is wc.', 'Er is een wc geen.'], correctAnswer: 'Er is geen wc.', explanation: 'Een wc → geen wc.' },
+        { id: 'tw2e-24', type: 'odd_one_out', prompt: '¿Cuál NO es una habitación?', options: ['de bank', 'de keuken', 'de badkamer', 'de slaapkamer'], correctAnswer: 'de bank', explanation: 'De bank = el sofá, es un mueble.' },
+        { id: 'tw2e-25', type: 'match_pairs', prompt: 'Une cada palabra con su traducción', correctAnswer: '', pairs: [
+          { left: 'de eetkamer', right: 'el comedor' },
+          { left: 'de woonkamer', right: 'el salón' },
+          { left: 'de slaapkamer', right: 'el dormitorio' },
+          { left: 'de badkamer', right: 'el baño' },
+          { left: 'de trap', right: 'la escalera' },
+        ] },
+        { id: 'tw2e-26', type: 'match_pairs', prompt: 'Une cada frase con su traducción', correctAnswer: '', pairs: [
+          { left: 'Ik werk niet.', right: 'No trabajo.' },
+          { left: 'Ik heb geen geld.', right: 'No tengo dinero.' },
+          { left: 'Hij is niet rijk.', right: 'Él no es rico.' },
+          { left: 'Er is geen wc.', right: 'No hay váter.' },
+          { left: 'Nee, ik heet Anna.', right: 'No, me llamo Anna.' },
+        ] },
+        { id: 'tw2e-27', type: 'emoji_choice', prompt: '¿Qué emoji representa "het schilderij"?', options: ['🖼️', '🪟', '💡', '🪴'], correctAnswer: '🖼️' },
+        { id: 'tw2e-28', type: 'emoji_choice', prompt: '¿Qué emoji representa "de stoel"?', options: ['🪑', '🛋️', '🛏️', '🚽'], correctAnswer: '🪑' },
+        { id: 'tw2e-29', type: 'letter_dash', prompt: 'Completa: "la escalera"', correctAnswer: 'trap', hint: 'de …' },
+        { id: 'tw2e-30', type: 'letter_dash', prompt: 'Completa: "el dinero"', correctAnswer: 'geld', hint: 'het …' },
+        { id: 'tw2e-31', type: 'word_scramble', prompt: '¿Cómo se dice "colorido"?', correctAnswer: 'kleurrijk', hint: 'De kamer is …' },
+        { id: 'tw2e-32', type: 'word_scramble', prompt: '¿Cómo se dice "el comedor"?', correctAnswer: 'eetkamer', hint: 'la habitación donde comes' },
+        { id: 'tw2e-33', type: 'order_sentence', prompt: 'Ordena: "No tengo bañera."', options: ['Ik', 'heb', 'geen', 'bad'], correctAnswer: 'Ik heb geen bad' },
+        { id: 'tw2e-34', type: 'order_sentence', prompt: 'Ordena: "No vivo en Ámsterdam."', options: ['Ik', 'woon', 'niet', 'in', 'Amsterdam'], correctAnswer: 'Ik woon niet in Amsterdam' },
+        { id: 'tw2e-35', type: 'order_sentence', prompt: 'Ordena: "No hay comedor en esta casa."', options: ['Er', 'is', 'geen', 'eetkamer', 'in', 'dit', 'huis'], correctAnswer: 'Er is geen eetkamer in dit huis' },
+        { id: 'tw2e-36', type: 'write_answer', prompt: 'Escribe en neerlandés: "No tengo dinero"', correctAnswer: 'Ik heb geen geld', hint: 'empieza por "Ik heb"' },
+        { id: 'tw2e-37', type: 'write_answer', prompt: 'Escribe en neerlandés: "La casa no es grande"', correctAnswer: 'Het huis is niet groot', hint: 'huis es una palabra de het' },
+        { id: 'tw2e-38', type: 'true_false', prompt: '"Geen" se usa delante de un sustantivo.', correctAnswer: 'verdadero', explanation: 'Geen tuin, geen geld, geen ramen.' },
+        { id: 'tw2e-39', type: 'true_false', prompt: 'Se dice "Ik heb niet geld".', correctAnswer: 'falso', explanation: 'Geld es un sustantivo: Ik heb geen geld.' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+const thuis_les3: Lesson = {
+  id: 'thuis-les-3-voorzetsels',
+  moduleId: 'thuis-wonen',
+  title: 'Les 3 — Grammatica | Voorzetsels van plaats',
+  subtitle: 'Dónde está cada cosa en casa',
+  order: 3,
+  learningObjective: 'Decir dónde está algo en una habitación con las preposiciones de lugar y los verbos staan, hangen, liggen, zitten y zich bevinden',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Voorzetsels van plaats',
+      intro: 'En esta lección aprendes a decir dónde está cada cosa: la mesa delante del sofá, el espejo encima de la cama, el gato debajo de la mesa. Y aprendes algo que en español no existe: en neerlandés no se dice siempre «está», se dice **cómo** está la cosa: de pie, colgada, tumbada o sentada.',
+      objectives: [
+        'Entender y usar las preposiciones de lugar',
+        'Describir dónde está algo en una habitación',
+        'Entender la diferencia entre "staan" y "hangen"',
+      ],
+      sections: [
+        {
+          heading: '📍 Qué son las preposiciones de lugar',
+          body: 'Indican **dónde** está alguien o algo.',
+          items: [
+            { nl: 'Jan is in het park.', es: 'Jan está en el parque.' },
+            { nl: 'De kat ligt op de tafel.', es: 'El gato está sobre la mesa.' },
+            { nl: 'De lamp staat naast de televisie.', es: 'La lámpara está al lado de la televisión.' },
+          ],
+        },
+        {
+          heading: '🧭 Las once preposiciones',
+          body: '**links van** y **rechts van** siempre llevan **van**: links van de bank, rechts van het bureau. **tussen** es entre dos cosas o más: tussen de nachtkastjes.',
+          items: [
+            { nl: 'op', es: 'sobre (tocando)' },
+            { nl: 'voor', es: 'delante de' },
+            { nl: 'achter', es: 'detrás de' },
+            { nl: 'in', es: 'en, dentro de' },
+            { nl: 'naast', es: 'al lado de, junto a' },
+            { nl: 'boven', es: 'encima de (sin tocar)' },
+            { nl: 'onder', es: 'debajo de' },
+            { nl: 'tussen', es: 'entre' },
+            { nl: 'links van', es: 'a la izquierda de' },
+            { nl: 'rechts van', es: 'a la derecha de' },
+            { nl: 'tegenover', es: 'enfrente de' },
+          ],
+        },
+        {
+          heading: '⚖️ ¿op o boven?',
+          body: 'En español «encima de» sirve para las dos cosas. En neerlandés no: **op** es tocando la cosa de abajo; **boven** es más arriba, sin tocarla.',
+          items: [
+            { nl: 'De lamp staat op het nachtkastje.', es: 'La lámpara está sobre la mesilla (la toca).' },
+            { nl: 'De spiegel hangt boven het bed.', es: 'El espejo está encima de la cama (en la pared, no la toca).' },
+          ],
+        },
+        {
+          heading: '🪑 Werkwoorden van plaats',
+          body: 'En español casi siempre decimos «está». En neerlandés se dice cómo está: **staan** si está de pie o tocando el suelo (muebles, plantas, libros de pie), **hangen** si cuelga de la pared o del techo, **liggen** si está tumbado, **zitten** si está sentado. **zich bevinden** vale para todo y es más formal.',
+          items: [
+            { nl: 'Mijn huis bevindt zich in Amsterdam.', es: 'Mi casa está (se encuentra) en Ámsterdam.' },
+            { nl: 'De plant staat voor het raam.', es: 'La planta está delante de la ventana.' },
+            { nl: 'Het schilderij hangt boven de tafel.', es: 'El cuadro está (colgado) encima de la mesa.' },
+            { nl: 'Jan ligt in zijn bed.', es: 'Jan está (tumbado) en la cama.' },
+            { nl: 'De kat zit op de tafel.', es: 'El gato está (sentado) en la mesa.' },
+          ],
+        },
+        {
+          heading: '👥 Una cosa o varias',
+          body: 'Con varias cosas, el verbo va en plural: **staan**, **hangen**, **liggen**, **zitten**, **bevinden zich**.',
+          items: [
+            { nl: 'De stoel staat → de stoelen staan', es: 'la silla está → las sillas están' },
+            { nl: 'Het schilderij hangt → de schilderijen hangen', es: 'el cuadro está → los cuadros están' },
+            { nl: 'Het bevindt zich → zij bevinden zich', es: 'está → están (se encuentran)' },
+          ],
+        },
+      ],
+      tip: 'Para describir una habitación usa siempre el mismo molde: **cosa + verbo + preposición + cosa**. De klok hangt naast het raam. De boeken staan in de boekenkast. Un mueble que toca el suelo **staat** (también het bed staat); lo que está en la pared **hangt**.',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'tw3v-op', dutch: 'op', spanish: 'sobre (tocando)', article: null, emoji: '🔝', color: '#1D0084', exampleNl: 'De lamp staat op het nachtkastje.', exampleEs: 'La lámpara está sobre la mesilla.', category: 'voorzetsels', difficulty: 'A1' },
+        { id: 'tw3v-voor', dutch: 'voor', spanish: 'delante de', article: null, emoji: '🚪', color: '#025dc7', exampleNl: 'De tafel staat voor de bank.', exampleEs: 'La mesa está delante del sofá.', category: 'voorzetsels', difficulty: 'A1' },
+        { id: 'tw3v-achter', dutch: 'achter', spanish: 'detrás de', article: null, emoji: '🙈', color: '#4da3ff', exampleNl: 'De boekenkast staat achter de bank.', exampleEs: 'La estantería está detrás del sofá.', category: 'voorzetsels', difficulty: 'A1' },
+        { id: 'tw3v-in', dutch: 'in', spanish: 'en, dentro de', article: null, emoji: '📦', color: '#1D0084', exampleNl: 'De boeken staan in de boekenkast.', exampleEs: 'Los libros están en la estantería.', category: 'voorzetsels', difficulty: 'A1' },
+        { id: 'tw3v-naast', dutch: 'naast', spanish: 'al lado de', article: null, emoji: '↔️', color: '#025dc7', exampleNl: 'De lamp staat naast de televisie.', exampleEs: 'La lámpara está al lado de la televisión.', category: 'voorzetsels', difficulty: 'A1' },
+        { id: 'tw3v-boven', dutch: 'boven', spanish: 'encima de (sin tocar)', article: null, emoji: '⬆️', color: '#4da3ff', exampleNl: 'De spiegel hangt boven het bed.', exampleEs: 'El espejo está encima de la cama.', category: 'voorzetsels', difficulty: 'A1' },
+        { id: 'tw3v-onder', dutch: 'onder', spanish: 'debajo de', article: null, emoji: '⬇️', color: '#1D0084', exampleNl: 'De kat ligt onder de tafel.', exampleEs: 'El gato está debajo de la mesa.', category: 'voorzetsels', difficulty: 'A1' },
+        { id: 'tw3v-tussen', dutch: 'tussen', spanish: 'entre', article: null, emoji: '🥪', color: '#025dc7', exampleNl: 'Het bed staat tussen de nachtkastjes.', exampleEs: 'La cama está entre las mesillas.', category: 'voorzetsels', difficulty: 'A1' },
+        { id: 'tw3v-links', dutch: 'links van', spanish: 'a la izquierda de', article: null, emoji: '⬅️', color: '#4da3ff', exampleNl: 'Het schilderij hangt links van de kookplaat.', exampleEs: 'El cuadro está a la izquierda de la placa.', category: 'voorzetsels', difficulty: 'A1' },
+        { id: 'tw3v-rechts', dutch: 'rechts van', spanish: 'a la derecha de', article: null, emoji: '➡️', color: '#1D0084', exampleNl: 'De boekenkast staat rechts van het bureau.', exampleEs: 'La estantería está a la derecha del escritorio.', category: 'voorzetsels', difficulty: 'A1' },
+        { id: 'tw3v-tegenover', dutch: 'tegenover', spanish: 'enfrente de', article: null, emoji: '🆚', color: '#025dc7', exampleNl: 'De douche staat tegenover de wasbak.', exampleEs: 'La ducha está enfrente del lavabo.', category: 'voorzetsels', difficulty: 'A1' },
+        { id: 'tw3v-bevinden', dutch: 'zich bevinden', spanish: 'encontrarse, estar situado', article: null, emoji: '📍', color: '#4da3ff', exampleNl: 'Mijn huis bevindt zich in Amsterdam.', exampleEs: 'Mi casa está en Ámsterdam.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw3v-staan', dutch: 'staan', spanish: 'estar (de pie, en vertical)', article: null, emoji: '🧍', color: '#1D0084', exampleNl: 'De plant staat voor het raam.', exampleEs: 'La planta está delante de la ventana.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw3v-hangen', dutch: 'hangen', spanish: 'estar colgado', article: null, emoji: '🪝', color: '#025dc7', exampleNl: 'Het schilderij hangt boven de tafel.', exampleEs: 'El cuadro está encima de la mesa.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw3v-liggen', dutch: 'liggen', spanish: 'estar tumbado, en horizontal', article: null, emoji: '🛌', color: '#4da3ff', exampleNl: 'Jan ligt in zijn bed.', exampleEs: 'Jan está en la cama.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw3v-zitten', dutch: 'zitten', spanish: 'estar sentado', article: null, emoji: '🐈', color: '#1D0084', exampleNl: 'De kat zit op de tafel.', exampleEs: 'El gato está sentado en la mesa.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw3v-schilderij', dutch: 'het schilderij', spanish: 'el cuadro', article: 'het', emoji: '🖼️', color: '#025dc7', exampleNl: 'De schilderijen hangen boven de bank.', exampleEs: 'Los cuadros están encima del sofá.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw3v-spiegel', dutch: 'de spiegel', spanish: 'el espejo', article: 'de', emoji: '🪞', color: '#4da3ff', exampleNl: 'De spiegel hangt boven de wasbak.', exampleEs: 'El espejo está encima del lavabo.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw3v-nachtkastje', dutch: 'het nachtkastje', spanish: 'la mesilla de noche', article: 'het', emoji: '🗄️', color: '#1D0084', exampleNl: 'Naast mijn bed staat een nachtkastje.', exampleEs: 'Al lado de mi cama hay una mesilla.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw3v-boekenkast', dutch: 'de boekenkast', spanish: 'la estantería (de libros)', article: 'de', emoji: '📚', color: '#025dc7', exampleNl: 'De boekenkast staat naast het bureau.', exampleEs: 'La estantería está al lado del escritorio.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw3v-bank', dutch: 'de bank', spanish: 'el sofá', article: 'de', emoji: '🛋️', color: '#4da3ff', exampleNl: 'De televisie hangt tegenover de bank.', exampleEs: 'La televisión está enfrente del sofá.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw3v-bureau', dutch: 'het bureau', spanish: 'el escritorio', article: 'het', emoji: '🖥️', color: '#1D0084', exampleNl: 'De computer staat op het bureau.', exampleEs: 'El ordenador está sobre el escritorio.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw3v-wasbak', dutch: 'de wasbak', spanish: 'el lavabo', article: 'de', emoji: '🧼', color: '#025dc7', exampleNl: 'De wasbak hangt tegenover de douche.', exampleEs: 'El lavabo está enfrente de la ducha.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw3v-gootsteen', dutch: 'de gootsteen', spanish: 'el fregadero', article: 'de', emoji: '🚰', color: '#4da3ff', exampleNl: 'De gootsteen staat voor het raam.', exampleEs: 'El fregadero está delante de la ventana.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw3v-kookplaat', dutch: 'de kookplaat', spanish: 'la placa (de cocina)', article: 'de', emoji: '🍳', color: '#1D0084', exampleNl: 'De oven bevindt zich onder de kookplaat.', exampleEs: 'El horno está debajo de la placa.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw3v-klok', dutch: 'de klok', spanish: 'el reloj (de pared)', article: 'de', emoji: '🕰️', color: '#025dc7', exampleNl: 'De klok hangt naast het raam.', exampleEs: 'El reloj está al lado de la ventana.', category: 'meubels', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'tw3f-1', dutch: 'Waar staat de lamp?', spanish: '¿Dónde está la lámpara?' },
+        { id: 'tw3f-2', dutch: 'De lamp staat op het nachtkastje.', spanish: 'La lámpara está sobre la mesilla.' },
+        { id: 'tw3f-3', dutch: 'Waar hangt de spiegel?', spanish: '¿Dónde está el espejo?' },
+        { id: 'tw3f-4', dutch: 'De spiegel hangt boven de wasbak.', spanish: 'El espejo está encima del lavabo.' },
+        { id: 'tw3f-5', dutch: 'Het schilderij hangt boven de bank.', spanish: 'El cuadro está encima del sofá.' },
+        { id: 'tw3f-6', dutch: 'De tafel staat voor de bank.', spanish: 'La mesa está delante del sofá.' },
+        { id: 'tw3f-7', dutch: 'Het bed staat tussen de nachtkastjes.', spanish: 'La cama está entre las mesillas.' },
+        { id: 'tw3f-8', dutch: 'De kat ligt onder de tafel.', spanish: 'El gato está (tumbado) debajo de la mesa.' },
+        { id: 'tw3f-9', dutch: 'De kat zit op de stoel.', spanish: 'El gato está (sentado) en la silla.' },
+        { id: 'tw3f-10', dutch: 'Mijn huis bevindt zich in Amsterdam.', spanish: 'Mi casa está en Ámsterdam.' },
+        { id: 'tw3f-11', dutch: 'De klok hangt links van het raam.', spanish: 'El reloj está a la izquierda de la ventana.' },
+        { id: 'tw3f-12', dutch: 'De boekenkast staat rechts van het bureau.', spanish: 'La estantería está a la derecha del escritorio.' },
+        { id: 'tw3f-13', dutch: 'De douche staat tegenover de wasbak.', spanish: 'La ducha está enfrente del lavabo.' },
+        { id: 'tw3f-14', dutch: 'De boeken staan in de boekenkast.', spanish: 'Los libros están en la estantería.' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Kamer te huur in Groningen',
+      textNl: `Kamer te huur in Groningen
+
+Ben je student en zoek je een kamer? In de Oosterstraat 14 is vanaf 1 februari een kamer vrij. De huur is 450 euro per maand, inclusief gas, water en licht.
+
+De kamer
+De kamer bevindt zich op de tweede verdieping. Hij is 16 vierkante meter groot. Het bed staat links van de deur, tussen twee nachtkastjes. Boven het bed hangt een grote spiegel. Tegenover het bed staat een bureau, voor het raam. Op het bureau staat een lamp. Naast het bureau staat een boekenkast.
+
+Het huis
+Je woont samen met drie andere studenten. De keuken en de badkamer bevinden zich op de eerste verdieping. In de keuken staat een grote tafel met zes stoelen. De woonkamer is beneden, naast de voordeur. In de woonkamer staat een grote bank. De televisie hangt tegenover de bank.
+
+Bezichtiging
+Wil je de kamer zien? Kom op zaterdag 18 januari tussen tien en twaalf uur. Bel eerst Sanne op 06 12345678.`,
+      textEs: `Habitación en alquiler en Groningen
+
+¿Eres estudiante y buscas habitación? En la Oosterstraat 14 hay una habitación libre a partir del 1 de febrero. El alquiler es de 450 euros al mes, con gas, agua y luz incluidos.
+
+La habitación
+La habitación está en el segundo piso. Mide 16 metros cuadrados. La cama está a la izquierda de la puerta, entre dos mesillas. Encima de la cama hay un espejo grande. Enfrente de la cama hay un escritorio, delante de la ventana. Sobre el escritorio hay una lámpara. Al lado del escritorio hay una estantería.
+
+La casa
+Vives con otros tres estudiantes. La cocina y el baño están en el primer piso. En la cocina hay una mesa grande con seis sillas. El salón está abajo, al lado de la puerta de entrada. En el salón hay un sofá grande. La televisión está colgada enfrente del sofá.
+
+Visita
+¿Quieres ver la habitación? Ven el sábado 18 de enero entre las diez y las doce. Llama antes a Sanne al 06 12345678.`,
+      exercises: [
+        { id: 'tw3lz-1', type: 'multiple_choice', prompt: '¿Cuánto cuesta la habitación al mes?', options: ['450 euros, con gas, agua y luz', '450 euros, sin gas ni luz', '540 euros, con todo', '16 euros al día'], correctAnswer: '450 euros, con gas, agua y luz', explanation: '"De huur is 450 euro per maand, inclusief gas, water en licht."' },
+        { id: 'tw3lz-2', type: 'multiple_choice', prompt: '¿Desde cuándo está libre la habitación?', options: ['Desde el 1 de febrero', 'Desde el 18 de enero', 'Desde el 14 de febrero', 'Ya está libre'], correctAnswer: 'Desde el 1 de febrero', explanation: '"vanaf 1 februari".' },
+        { id: 'tw3lz-3', type: 'multiple_choice', prompt: '¿Dónde está la cama?', options: ['A la izquierda de la puerta, entre dos mesillas', 'A la derecha de la puerta, al lado del escritorio', 'Delante de la ventana', 'Enfrente de la estantería'], correctAnswer: 'A la izquierda de la puerta, entre dos mesillas', explanation: '"Het bed staat links van de deur, tussen twee nachtkastjes."' },
+        { id: 'tw3lz-4', type: 'multiple_choice', prompt: '¿Qué hay encima de la cama?', options: ['Un espejo grande', 'Un cuadro', 'Un reloj', 'Una lámpara'], correctAnswer: 'Un espejo grande', explanation: '"Boven het bed hangt een grote spiegel."' },
+        { id: 'tw3lz-5', type: 'multiple_choice', prompt: '¿Dónde está el escritorio?', options: ['Enfrente de la cama, delante de la ventana', 'Al lado de la cama', 'Detrás de la puerta', 'En el salón'], correctAnswer: 'Enfrente de la cama, delante de la ventana', explanation: '"Tegenover het bed staat een bureau, voor het raam."' },
+        { id: 'tw3lz-6', type: 'true_false', prompt: 'La cocina está en el segundo piso.', correctAnswer: 'falso', explanation: '"De keuken en de badkamer bevinden zich op de eerste verdieping": en el primer piso. La habitación está en el segundo.' },
+        { id: 'tw3lz-7', type: 'multiple_choice', prompt: '¿Con cuántas personas vives en la casa?', options: ['Con tres estudiantes', 'Con dos estudiantes', 'Con seis estudiantes', 'Vives solo'], correctAnswer: 'Con tres estudiantes', explanation: '"Je woont samen met drie andere studenten." Las seis sillas son de la cocina.' },
+        { id: 'tw3lz-8', type: 'multiple_choice', prompt: '¿Cuándo puedes ir a ver la habitación?', options: ['El sábado 18 de enero, entre las diez y las doce', 'El domingo 18 de enero, por la tarde', 'El 1 de febrero, a las diez', 'Cualquier día, sin llamar'], correctAnswer: 'El sábado 18 de enero, entre las diez y las doce', explanation: '"Kom op zaterdag 18 januari tussen tien en twaalf uur."' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'tw3d1',
+        title: 'Gesprek – Mijn nieuwe appartement',
+        context: 'Ruben hace una videollamada a Femke, que vive en un piso nuevo. Ella le cuenta dónde está cada cosa.',
+        lines: [
+          { id: 'tw3d1-1', speaker: 'Ruben', dutch: 'Hoi Femke! Hoe is je nieuwe appartement?', spanish: '¡Hola, Femke! ¿Qué tal tu piso nuevo?' },
+          { id: 'tw3d1-2', speaker: 'Femke', dutch: 'Hoi Ruben! Het is klein, maar heel gezellig.', spanish: '¡Hola, Ruben! Es pequeño, pero muy acogedor.' },
+          { id: 'tw3d1-3', speaker: 'Ruben', dutch: 'Leuk! Waar is het precies?', spanish: '¡Qué bien! ¿Dónde está exactamente?' },
+          { id: 'tw3d1-4', speaker: 'Femke', dutch: 'In de Kerkstraat, tegenover het park.', spanish: 'En la Kerkstraat, enfrente del parque.' },
+          { id: 'tw3d1-5', speaker: 'Ruben', dutch: 'Wat staat er in de woonkamer?', spanish: '¿Qué hay en el salón?' },
+          { id: 'tw3d1-6', speaker: 'Femke', dutch: 'De bank staat voor het raam en de televisie hangt tegenover de bank.', spanish: 'El sofá está delante de la ventana y la televisión está colgada enfrente del sofá.' },
+          { id: 'tw3d1-7', speaker: 'Ruben', dutch: 'Heb je ook een tafel?', spanish: '¿Tienes también una mesa?' },
+          { id: 'tw3d1-8', speaker: 'Femke', dutch: 'Ja, de tafel staat naast de keuken, met vier stoelen.', spanish: 'Sí, la mesa está al lado de la cocina, con cuatro sillas.' },
+          { id: 'tw3d1-9', speaker: 'Ruben', dutch: 'En hoe is je slaapkamer?', spanish: '¿Y cómo es tu dormitorio?' },
+          { id: 'tw3d1-10', speaker: 'Femke', dutch: 'Ook mooi. Het bed staat tussen twee nachtkastjes.', spanish: 'También bonito. La cama está entre dos mesillas.' },
+          { id: 'tw3d1-11', speaker: 'Femke', dutch: 'En boven het bed hangt een grote spiegel.', spanish: 'Y encima de la cama hay un espejo grande.' },
+          { id: 'tw3d1-12', speaker: 'Ruben', dutch: 'Mooi! En waar is je kat?', spanish: '¡Qué bonito! ¿Y dónde está tu gato?' },
+          { id: 'tw3d1-13', speaker: 'Femke', dutch: 'Hij ligt op de bank. Hij slaapt de hele dag!', spanish: 'Está tumbado en el sofá. ¡Duerme todo el día!' },
+          { id: 'tw3d1-14', speaker: 'Ruben', dutch: 'Haha, typisch een kat. Mag ik zaterdag komen kijken?', spanish: 'Jaja, típico de un gato. ¿Puedo ir a verlo el sábado?' },
+          { id: 'tw3d1-15', speaker: 'Femke', dutch: 'Natuurlijk! Kom om drie uur, dan drinken we koffie.', spanish: '¡Claro! Ven a las tres y tomamos un café.' },
+        ],
+      },
+      exercises: [
+        { id: 'tw3d1q-1', type: 'multiple_choice', prompt: '¿Dónde está el piso de Femke?', options: ['Enfrente del parque', 'Al lado del parque', 'Detrás de la iglesia', 'Dentro del parque'], correctAnswer: 'Enfrente del parque', explanation: '"In de Kerkstraat, tegenover het park."' },
+        { id: 'tw3d1q-2', type: 'multiple_choice', prompt: '¿Dónde está el sofá?', options: ['Delante de la ventana', 'Detrás de la ventana', 'Al lado de la cocina', 'Debajo de la televisión'], correctAnswer: 'Delante de la ventana', explanation: '"De bank staat voor het raam."' },
+        { id: 'tw3d1q-3', type: 'multiple_choice', prompt: '¿Dónde está la televisión?', options: ['Colgada enfrente del sofá', 'Sobre la mesa', 'Al lado de la cama', 'En la cocina'], correctAnswer: 'Colgada enfrente del sofá', explanation: '"de televisie hangt tegenover de bank". Hangt: está en la pared.' },
+        { id: 'tw3d1q-4', type: 'multiple_choice', prompt: '¿Cuántas sillas tiene Femke?', options: ['Cuatro', 'Dos', 'Seis', 'Tres'], correctAnswer: 'Cuatro', explanation: '"met vier stoelen".' },
+        { id: 'tw3d1q-5', type: 'multiple_choice', prompt: '¿Qué hay encima de la cama?', options: ['Un espejo grande', 'Un cuadro', 'Una lámpara', 'Un reloj'], correctAnswer: 'Un espejo grande', explanation: '"boven het bed hangt een grote spiegel".' },
+        { id: 'tw3d1q-6', type: 'multiple_choice', prompt: '¿Qué hace el gato?', options: ['Está tumbado en el sofá', 'Está sentado en la mesa', 'Está debajo de la cama', 'Está en el parque'], correctAnswer: 'Está tumbado en el sofá', explanation: '"Hij ligt op de bank." Ligt = está tumbado.' },
+        { id: 'tw3d1q-7', type: 'true_false', prompt: 'La mesa está al lado de la cocina.', correctAnswer: 'verdadero', explanation: '"de tafel staat naast de keuken".' },
+        { id: 'tw3d1q-8', type: 'fill_blank', prompt: 'Boven het bed ___ een grote spiegel.', options: ['hangt', 'staat', 'ligt', 'zit'], correctAnswer: 'hangt', hint: 'el espejo está en la pared', explanation: 'Lo que está en la pared o en el techo hangt.' },
+      ],
+    },
+    {
+      // Spreken: los muebles se dibujan bien. Cada ronda, cuatro dibujos
+      // distintos. Luego las flechas para las preposiciones y, al final,
+      // situaciones: qué dirías.
+      type: 'spreken',
+      title: 'Waar staat het?',
+      intro: 'Escucha la palabra y toca el dibujo. Al final, cinco situaciones: elige lo que dirías.',
+      exercises: [
+        { id: 'tw3sp-1', type: 'listen_choose_image', prompt: 'het schilderij (el cuadro)', promptNl: 'het schilderij', options: ['het schilderij', 'de spiegel', 'de klok', 'het raam'], optionImages: ['🖼️', '🪞', '🕰️', '🪟'], correctAnswer: 'het schilderij' },
+        { id: 'tw3sp-2', type: 'listen_choose_image', prompt: 'de spiegel (el espejo)', promptNl: 'de spiegel', options: ['de spiegel', 'het schilderij', 'de lamp', 'de klok'], optionImages: ['🪞', '🖼️', '💡', '🕰️'], correctAnswer: 'de spiegel' },
+        { id: 'tw3sp-3', type: 'listen_choose_image', prompt: 'de bank (el sofá)', promptNl: 'de bank', options: ['de bank', 'de stoel', 'het bed', 'het bad'], optionImages: ['🛋️', '🪑', '🛏️', '🛁'], correctAnswer: 'de bank' },
+        { id: 'tw3sp-4', type: 'listen_choose_image', prompt: 'het bed (la cama)', promptNl: 'het bed', options: ['het bed', 'de bank', 'het bad', 'de stoel'], optionImages: ['🛏️', '🛋️', '🛁', '🪑'], correctAnswer: 'het bed' },
+        { id: 'tw3sp-5', type: 'listen_choose_image', prompt: 'de boekenkast (la estantería)', promptNl: 'de boekenkast', options: ['de boekenkast', 'de computer', 'de televisie', 'de plant'], optionImages: ['📚', '💻', '📺', '🪴'], correctAnswer: 'de boekenkast' },
+        { id: 'tw3sp-6', type: 'listen_choose_image', prompt: 'de klok (el reloj)', promptNl: 'de klok', options: ['de klok', 'de lamp', 'de televisie', 'de spiegel'], optionImages: ['🕰️', '💡', '📺', '🪞'], correctAnswer: 'de klok' },
+        { id: 'tw3sp-7', type: 'listen_choose_image', prompt: 'links van (a la izquierda de)', promptNl: 'links van', options: ['links van', 'rechts van', 'boven', 'onder'], optionImages: ['⬅️', '➡️', '⬆️', '⬇️'], correctAnswer: 'links van' },
+        { id: 'tw3sp-8', type: 'listen_choose_image', prompt: 'onder (debajo de)', promptNl: 'onder', options: ['onder', 'boven', 'rechts van', 'links van'], optionImages: ['⬇️', '⬆️', '➡️', '⬅️'], correctAnswer: 'onder' },
+        { id: 'tw3sp-9', type: 'spreken_choose', promptNl: 'Je huisgenoot zoekt de kat. De kat ligt onder de tafel.', prompt: 'Tu compañero de piso busca al gato. Está tumbado debajo de la mesa.', options: ['Hij ligt onder de tafel.', 'Hij ligt op de tafel.', 'Hij hangt onder de tafel.'], correctAnswer: 'Hij ligt onder de tafel.', explanation: 'Onder = debajo de. Op = sobre. Un gato tumbado ligt; no hangt.' },
+        { id: 'tw3sp-10', type: 'spreken_choose', promptNl: 'Een vriendin vraagt waar je huis is. Het is in Utrecht.', prompt: 'Una amiga te pregunta dónde está tu casa. Está en Utrecht.', options: ['Mijn huis bevindt zich in Utrecht.', 'Mijn huis hangt in Utrecht.', 'Mijn huis zit naast Utrecht.'], correctAnswer: 'Mijn huis bevindt zich in Utrecht.', explanation: 'Zich bevinden = encontrarse, estar situado. Suena algo formal: hablando también se dice «Ik woon in Utrecht».' },
+        { id: 'tw3sp-11', type: 'spreken_choose', promptNl: 'Je moeder zoekt de spiegel in de badkamer. Hij hangt boven de wasbak.', prompt: 'Tu madre busca el espejo en el baño. Está encima del lavabo.', options: ['De spiegel hangt boven de wasbak.', 'De spiegel staat onder de wasbak.', 'De spiegel ligt in de wasbak.'], correctAnswer: 'De spiegel hangt boven de wasbak.', explanation: 'El espejo está en la pared: hangt. Boven = encima, sin tocar.' },
+        { id: 'tw3sp-12', type: 'spreken_choose', promptNl: 'Een bezoeker vraagt waar de boeken zijn. Ze staan in de boekenkast.', prompt: 'Una visita pregunta dónde están los libros. Están en la estantería.', options: ['De boeken staan in de boekenkast.', 'De boeken hangen in de boekenkast.', 'De boeken staan achter de boekenkast.'], correctAnswer: 'De boeken staan in de boekenkast.', explanation: 'Los libros de pie staan. In = dentro de. Achter = detrás de.' },
+        { id: 'tw3sp-13', type: 'spreken_choose', promptNl: 'Je collega vraagt waar de klok is. Hij hangt links van het raam.', prompt: 'Tu compañero de trabajo pregunta dónde está el reloj. Cuelga a la izquierda de la ventana.', options: ['De klok hangt links van het raam.', 'De klok hangt rechts van het raam.', 'De klok staat links van het raam.'], correctAnswer: 'De klok hangt links van het raam.', explanation: 'Links = izquierda, rechts = derecha. Un reloj de pared hangt.' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'tw3e-1', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "tegenover"', options: ['enfrente de', 'al lado de', 'detrás de', 'entre'], correctAnswer: 'enfrente de' },
+        { id: 'tw3e-2', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "tussen"', options: ['entre', 'debajo de', 'encima de', 'delante de'], correctAnswer: 'entre' },
+        { id: 'tw3e-3', type: 'listen_translate', prompt: 'Escucha y traduce: "De kat ligt onder het bed"', options: ['El', 'gato', 'está', 'debajo', 'de', 'la', 'cama', 'encima', 'perro'], correctAnswer: 'El gato está debajo de la cama' },
+        { id: 'tw3e-4', type: 'listen_translate', prompt: 'Escucha y traduce: "Het schilderij hangt boven de bank"', options: ['El', 'cuadro', 'está', 'encima', 'del', 'sofá', 'debajo', 'espejo'], correctAnswer: 'El cuadro está encima del sofá' },
+        { id: 'tw3e-5', type: 'listen_translate', prompt: 'Escucha y traduce: "Mijn huis bevindt zich in Amsterdam"', options: ['Mi', 'casa', 'está', 'en', 'Amsterdam', 'Utrecht', 'piso'], correctAnswer: 'Mi casa está en Amsterdam' },
+        { id: 'tw3e-6', type: 'listen_translate', prompt: 'Escucha y traduce: "De tafel staat voor de bank"', options: ['La', 'mesa', 'está', 'delante', 'del', 'sofá', 'detrás', 'silla'], correctAnswer: 'La mesa está delante del sofá' },
+        { id: 'tw3e-7', type: 'listen_translate', prompt: 'Escucha y traduce: "De boeken staan in de boekenkast"', options: ['Los', 'libros', 'están', 'en', 'la', 'estantería', 'mesa', 'encima'], correctAnswer: 'Los libros están en la estantería' },
+        { id: 'tw3e-8', type: 'listen_translate', prompt: 'Escucha y traduce: "De klok hangt naast het raam"', options: ['El', 'reloj', 'está', 'al', 'lado', 'de', 'la', 'ventana', 'puerta', 'detrás'], correctAnswer: 'El reloj está al lado de la ventana' },
+        { id: 'tw3e-9', type: 'multiple_choice', prompt: '¿Cuál significa "detrás de"?', options: ['achter', 'voor', 'naast', 'boven'], correctAnswer: 'achter', explanation: 'Achter = detrás de. Voor = delante de.' },
+        { id: 'tw3e-10', type: 'multiple_choice', prompt: 'La lámpara está sobre la mesilla, tocándola. ¿Qué preposición usas?', options: ['op', 'boven', 'onder', 'in'], correctAnswer: 'op', explanation: 'Op = sobre, tocando: De lamp staat op het nachtkastje.' },
+        { id: 'tw3e-11', type: 'multiple_choice', prompt: 'El espejo está en la pared, más arriba que la cama, sin tocarla. ¿Qué preposición usas?', options: ['boven', 'op', 'tussen', 'voor'], correctAnswer: 'boven', explanation: 'Boven = encima, sin tocar: De spiegel hangt boven het bed.' },
+        { id: 'tw3e-12', type: 'fill_blank', prompt: 'De spiegel ___ boven het bed.', options: ['hangt', 'staat', 'ligt', 'zit'], correctAnswer: 'hangt', hint: 'está en la pared', explanation: 'Lo que está en la pared o en el techo hangt.' },
+        { id: 'tw3e-13', type: 'fill_blank', prompt: 'De tafel ___ voor de bank.', options: ['staat', 'hangt', 'ligt', 'zit'], correctAnswer: 'staat', hint: 'la mesa toca el suelo con las patas', explanation: 'Un mueble que toca el suelo staat.' },
+        { id: 'tw3e-14', type: 'fill_blank', prompt: 'Jan ___ in zijn bed. (está tumbado)', options: ['ligt', 'staat', 'hangt', 'zit'], correctAnswer: 'ligt', hint: 'en horizontal', explanation: 'Tumbado, en horizontal: liggen. Jan ligt in zijn bed.' },
+        { id: 'tw3e-15', type: 'fill_blank', prompt: 'De kat ___ op de stoel. (está sentado)', options: ['zit', 'ligt', 'hangt', 'staat'], correctAnswer: 'zit', hint: 'sentado', explanation: 'Sentado: zitten. De kat zit op de stoel.' },
+        { id: 'tw3e-16', type: 'fill_blank', prompt: 'De schilderijen ___ boven de bank.', options: ['hangen', 'hangt', 'staan', 'staat'], correctAnswer: 'hangen', hint: 'schilderijen es plural', explanation: 'Varios cuadros en la pared: de schilderijen hangen.' },
+        { id: 'tw3e-17', type: 'fill_blank', prompt: 'De stoelen ___ voor het bureau.', options: ['staan', 'staat', 'hangen', 'liggen'], correctAnswer: 'staan', hint: 'stoelen es plural', explanation: 'Varias sillas que tocan el suelo: de stoelen staan.' },
+        { id: 'tw3e-18', type: 'fill_blank', prompt: 'Het bed staat ___ de nachtkastjes. (entre)', options: ['tussen', 'tegenover', 'naast', 'onder'], correctAnswer: 'tussen', hint: 'hay una mesilla a cada lado', explanation: 'Tussen = entre: Het bed staat tussen de nachtkastjes.' },
+        { id: 'tw3e-19', type: 'fill_blank', prompt: 'De klok hangt links ___ het raam.', options: ['van', 'naast', 'op', 'in'], correctAnswer: 'van', hint: 'fíjate en "links"', explanation: 'Links van y rechts van siempre llevan van.' },
+        { id: 'tw3e-20', type: 'fill_blank', prompt: 'De oven bevindt zich ___ de kookplaat. (debajo de)', options: ['onder', 'boven', 'op', 'achter'], correctAnswer: 'onder', hint: 'lo contrario de boven', explanation: 'Onder = debajo de.' },
+        { id: 'tw3e-21', type: 'fill_blank', prompt: 'Mijn huis ___ zich in Amsterdam.', options: ['bevindt', 'bevinden', 'staat', 'zit'], correctAnswer: 'bevindt', hint: 'fíjate en "zich"', explanation: 'Het huis bevindt zich: con un solo sujeto, raíz + t.' },
+        { id: 'tw3e-22', type: 'odd_one_out', prompt: '¿Cuál NO es una preposición de lugar?', options: ['de spiegel', 'naast', 'onder', 'tegenover'], correctAnswer: 'de spiegel', explanation: 'De spiegel = el espejo. Las otras dicen dónde está algo.' },
+        { id: 'tw3e-23', type: 'odd_one_out', prompt: '¿Cuál NO suele estar colgado (hangt)?', options: ['het bed', 'het schilderij', 'de klok', 'de spiegel'], correctAnswer: 'het bed', explanation: 'La cama toca el suelo: het bed staat. El cuadro, el reloj y el espejo hangen.' },
+        { id: 'tw3e-24', type: 'match_pairs', prompt: 'Une cada preposición con su traducción', correctAnswer: '', pairs: [
+          { left: 'op', right: 'sobre' },
+          { left: 'onder', right: 'debajo de' },
+          { left: 'naast', right: 'al lado de' },
+          { left: 'tegenover', right: 'enfrente de' },
+          { left: 'achter', right: 'detrás de' },
+        ] },
+        { id: 'tw3e-25', type: 'match_pairs', prompt: 'Une cada verbo con su significado', correctAnswer: '', pairs: [
+          { left: 'staan', right: 'estar de pie, en vertical' },
+          { left: 'hangen', right: 'estar colgado' },
+          { left: 'liggen', right: 'estar tumbado' },
+          { left: 'zitten', right: 'estar sentado' },
+          { left: 'zich bevinden', right: 'encontrarse, estar situado' },
+        ] },
+        { id: 'tw3e-26', type: 'emoji_choice', prompt: '¿Qué emoji representa "de spiegel"?', options: ['🪞', '🖼️', '🕰️', '🪟'], correctAnswer: '🪞' },
+        { id: 'tw3e-27', type: 'emoji_choice', prompt: '¿Qué emoji representa "links van"?', options: ['⬅️', '➡️', '⬆️', '⬇️'], correctAnswer: '⬅️' },
+        { id: 'tw3e-28', type: 'letter_dash', prompt: 'Completa: "entre"', correctAnswer: 'tussen', hint: 'empieza por t' },
+        { id: 'tw3e-29', type: 'letter_dash', prompt: 'Completa: "enfrente de"', correctAnswer: 'tegenover', hint: 'empieza por t' },
+        { id: 'tw3e-30', type: 'word_scramble', prompt: '¿Cómo se dice "la mesilla de noche"?', correctAnswer: 'nachtkastje', hint: 'het …, al lado de la cama' },
+        { id: 'tw3e-31', type: 'word_scramble', prompt: '¿Cómo se dice "la estantería"?', correctAnswer: 'boekenkast', hint: 'ahí guardas los libros' },
+        { id: 'tw3e-32', type: 'order_sentence', prompt: 'Ordena: "La lámpara está al lado de la televisión."', options: ['De', 'lamp', 'staat', 'naast', 'de', 'televisie'], correctAnswer: 'De lamp staat naast de televisie' },
+        { id: 'tw3e-33', type: 'order_sentence', prompt: 'Ordena: "El espejo está encima del lavabo."', options: ['De', 'spiegel', 'hangt', 'boven', 'de', 'wasbak'], correctAnswer: 'De spiegel hangt boven de wasbak' },
+        { id: 'tw3e-34', type: 'order_sentence', prompt: 'Ordena: "Mi casa está en Utrecht."', options: ['Mijn', 'huis', 'bevindt', 'zich', 'in', 'Utrecht'], correctAnswer: 'Mijn huis bevindt zich in Utrecht' },
+        { id: 'tw3e-35', type: 'write_answer', prompt: 'Escribe en neerlandés: "El gato está tumbado debajo de la mesa"', correctAnswer: 'De kat ligt onder de tafel', hint: 'tumbado empieza por l' },
+        { id: 'tw3e-36', type: 'write_answer', prompt: 'Escribe en neerlandés: "El cuadro está encima del sofá"', correctAnswer: 'Het schilderij hangt boven de bank', hint: 'el cuadro está en la pared' },
+        { id: 'tw3e-37', type: 'true_false', prompt: 'Se dice "De klok hangt links het raam".', correctAnswer: 'falso', explanation: 'Falta van: De klok hangt links van het raam.' },
+        { id: 'tw3e-38', type: 'true_false', prompt: 'Una mesa normalmente "staat", porque toca el suelo.', correctAnswer: 'verdadero', explanation: 'Los muebles que tocan el suelo staan: de tafel staat, het bed staat.' },
+        { id: 'tw3e-39', type: 'true_false', prompt: '"Boven" y "op" significan lo mismo.', correctAnswer: 'falso', explanation: 'Op = sobre, tocando. Boven = encima, sin tocar.' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+const thuis_les4: Lesson = {
+  id: 'thuis-les-4-aan-het',
+  moduleId: 'thuis-wonen',
+  title: 'Les 4 — Grammatica | Aan het …',
+  subtitle: 'Lo que estás haciendo ahora',
+  order: 4,
+  learningObjective: 'Decir lo que alguien está haciendo con "zijn + aan het + infinitivo" y saber cuándo basta el presente',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Aan het …',
+      intro: 'En español dices «estoy cocinando», «está durmiendo». En neerlandés eso se dice con **zijn + aan het + infinitivo**: **Ik ben aan het koken**. En esta lección aprendes a formarlo, a saber cuándo se usa y cuándo basta el presente, y a describir lo que hace la gente en una foto.',
+      objectives: [
+        'Usar la construcción "aan het + infinitivo"',
+        'Entender la diferencia entre "aan het…" y el presente',
+        'Formar frases con "aan het…" y colocar bien el resto de la frase',
+        'Describir lo que están haciendo las personas de una foto',
+      ],
+      sections: [
+        {
+          heading: '⏳ Aan het… = …ando / …iendo',
+          body: 'La fórmula siempre es la misma: **sujeto + zijn + aan het + infinitivo**. El infinitivo es el verbo tal cual, sin cambiar: **koken**, **slapen**, **eten**.',
+          items: [
+            { nl: 'Ik ben aan het zingen.', es: 'Estoy cantando.' },
+            { nl: 'Jij bent aan het koken.', es: 'Estás cocinando.' },
+            { nl: 'Hij is aan het schrijven.', es: 'Está escribiendo.' },
+            { nl: 'Wij zijn aan het eten.', es: 'Estamos comiendo.' },
+            { nl: 'Sophie is aan het wandelen.', es: 'Sophie está paseando.' },
+          ],
+        },
+        {
+          heading: '🔤 Solo cambia zijn',
+          body: '**Aan het** y el infinitivo no cambian nunca. Lo único que cambia es **zijn**, según quién lo hace.',
+          items: [
+            { nl: 'ik ben aan het dansen', es: 'estoy bailando' },
+            { nl: 'je / jij bent aan het dansen', es: 'estás bailando' },
+            { nl: 'hij / zij is aan het dansen', es: 'está bailando' },
+            { nl: 'we / wij zijn aan het dansen', es: 'estamos bailando' },
+            { nl: 'jullie zijn aan het dansen', es: 'estáis bailando' },
+            { nl: 'ze / zij zijn aan het dansen', es: 'están bailando' },
+          ],
+        },
+        {
+          heading: '🏃 Los verbos de la lección',
+          items: [
+            { nl: 'lopen', es: 'caminar, andar' },
+            { nl: 'wandelen', es: 'pasear' },
+            { nl: 'zingen', es: 'cantar' },
+            { nl: 'dansen', es: 'bailar' },
+            { nl: 'koken', es: 'cocinar' },
+            { nl: 'eten', es: 'comer' },
+            { nl: 'lezen', es: 'leer' },
+            { nl: 'schrijven', es: 'escribir' },
+            { nl: 'slapen', es: 'dormir' },
+            { nl: 'schoonmaken', es: 'limpiar' },
+            { nl: 'douchen', es: 'ducharse' },
+            { nl: 'sporten', es: 'hacer deporte' },
+            { nl: 'werken', es: 'trabajar' },
+            { nl: 'studeren', es: 'estudiar' },
+          ],
+        },
+        {
+          heading: '📍 Dónde va el resto de la frase',
+          body: 'Lo que lees, escribes o limpias va **antes de aan het**: **Ik ben een boek aan het lezen**. El sitio puede ir antes o al final: **Ze zijn in de woonkamer aan het dansen** o **Ze zijn aan het dansen in de woonkamer**. Un verbo como **schoonmaken** no se separa: **Ik ben aan het schoonmaken**. Para preguntar, zijn va delante del sujeto.',
+          items: [
+            { nl: 'Ik ben een boek aan het lezen.', es: 'Estoy leyendo un libro.' },
+            { nl: 'Ik ben de keuken aan het schoonmaken.', es: 'Estoy limpiando la cocina.' },
+            { nl: 'Wat ben je aan het doen?', es: '¿Qué estás haciendo?' },
+            { nl: 'Wat zijn ze aan het doen?', es: '¿Qué están haciendo?' },
+            { nl: 'Ben je aan het koken?', es: '¿Estás cocinando?' },
+          ],
+        },
+        {
+          heading: '⚖️ Aan het… o el presente',
+          body: 'El **presente** sirve para muchas cosas: lo que haces ahora, algo que empezó hace tiempo, una costumbre, un hecho y el futuro próximo. **Aan het…** solo dice que algo **está en marcha**: justo ahora o en esta temporada.',
+          items: [
+            { nl: 'Ik eet nu.', es: 'Como ahora. (ahora)' },
+            { nl: 'Ik eet al jaren geen vlees meer.', es: 'Ya llevo años sin comer carne. (desde hace tiempo)' },
+            { nl: 'Ik eet elke dag brood.', es: 'Como pan cada día. (costumbre)' },
+            { nl: 'Ik eet meer fruit dan jij.', es: 'Como más fruta que tú. (un hecho)' },
+            { nl: 'Ik eet straks met Marcus.', es: 'Luego como con Marcus. (futuro próximo)' },
+            { nl: 'Ik ben aan het eten.', es: 'Estoy comiendo. (justo ahora)' },
+            { nl: 'Ik ben de laatste tijd vaak alleen aan het eten.', es: 'Últimamente como mucho solo. (esta temporada)' },
+            { nl: 'Ik ben een boek over honden aan het lezen.', es: 'Estoy leyendo un libro sobre perros. (estos días, no justo ahora)' },
+          ],
+        },
+        {
+          heading: '🖼️ Describir una foto',
+          body: 'Haz dos frases y contesta tres preguntas: **Wie?** (quién), **Wat zijn ze aan het doen?** (qué están haciendo) y **Waar zijn ze?** (dónde: la habitación o un mueble).',
+          items: [
+            { nl: 'De mannen zijn aan het dansen in de woonkamer.', es: 'Los hombres están bailando en el salón.' },
+            { nl: 'Ze zijn aan het dansen voor de bank.', es: 'Están bailando delante del sofá.' },
+            { nl: 'De vrouw is aan het douchen in de badkamer.', es: 'La mujer se está duchando en el baño.' },
+            { nl: 'Ze is aan het zingen onder de douche.', es: 'Está cantando en la ducha.' },
+            { nl: 'De man is aan het slapen in de slaapkamer.', es: 'El hombre está durmiendo en el dormitorio.' },
+            { nl: 'De vrouw is aan het lezen in bed.', es: 'La mujer está leyendo en la cama.' },
+          ],
+        },
+      ],
+      tip: 'Dos detalles que suenan muy nativos: «en la ducha» se dice **onder de douche** (debajo de la ducha), y «en la cama» se dice **in bed**, sin artículo.',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'tw4v-aanhet', dutch: 'aan het … zijn', spanish: 'estar …ando / …iendo', article: null, emoji: '⏳', color: '#1D0084', exampleNl: 'Ik ben aan het werken.', exampleEs: 'Estoy trabajando.', category: 'grammatica', difficulty: 'A1' },
+        { id: 'tw4v-doen', dutch: 'doen', spanish: 'hacer', article: null, emoji: '❓', color: '#025dc7', exampleNl: 'Wat ben je aan het doen?', exampleEs: '¿Qué estás haciendo?', category: 'grammatica', difficulty: 'A1' },
+        { id: 'tw4v-lopen', dutch: 'lopen', spanish: 'caminar, andar', article: null, emoji: '🚶', color: '#4da3ff', exampleNl: 'Ik loop elke dag naar mijn werk.', exampleEs: 'Voy andando al trabajo cada día.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw4v-wandelen', dutch: 'wandelen', spanish: 'pasear', article: null, emoji: '🥾', color: '#1D0084', exampleNl: 'Sophie is aan het wandelen in het park.', exampleEs: 'Sophie está paseando por el parque.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw4v-zingen', dutch: 'zingen', spanish: 'cantar', article: null, emoji: '🎤', color: '#025dc7', exampleNl: 'Mijn dochter is aan het zingen in haar kamer.', exampleEs: 'Mi hija está cantando en su habitación.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw4v-dansen', dutch: 'dansen', spanish: 'bailar', article: null, emoji: '💃', color: '#4da3ff', exampleNl: 'De kinderen zijn aan het dansen.', exampleEs: 'Los niños están bailando.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw4v-koken', dutch: 'koken', spanish: 'cocinar', article: null, emoji: '👨‍🍳', color: '#1D0084', exampleNl: 'Mijn man is aan het koken.', exampleEs: 'Mi marido está cocinando.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw4v-eten', dutch: 'eten', spanish: 'comer', article: null, emoji: '🍝', color: '#025dc7', exampleNl: 'We zijn aan het eten, ik bel je straks terug.', exampleEs: 'Estamos comiendo, luego te llamo.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw4v-lezen', dutch: 'lezen', spanish: 'leer', article: null, emoji: '📖', color: '#4da3ff', exampleNl: 'Ik ben een boek over honden aan het lezen.', exampleEs: 'Estoy leyendo un libro sobre perros.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw4v-schrijven', dutch: 'schrijven', spanish: 'escribir', article: null, emoji: '✍️', color: '#1D0084', exampleNl: 'Hij is een brief aan het schrijven.', exampleEs: 'Está escribiendo una carta.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw4v-slapen', dutch: 'slapen', spanish: 'dormir', article: null, emoji: '😴', color: '#025dc7', exampleNl: 'Stil, de baby is aan het slapen.', exampleEs: 'Silencio, el bebé está durmiendo.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw4v-schoonmaken', dutch: 'schoonmaken', spanish: 'limpiar', article: null, emoji: '🧹', color: '#4da3ff', exampleNl: 'Ik ben de badkamer aan het schoonmaken.', exampleEs: 'Estoy limpiando el baño.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw4v-douchen', dutch: 'douchen', spanish: 'ducharse', article: null, emoji: '🧼', color: '#1D0084', exampleNl: 'Anouk is aan het douchen.', exampleEs: 'Anouk se está duchando.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw4v-sporten', dutch: 'sporten', spanish: 'hacer deporte', article: null, emoji: '🏋️', color: '#025dc7', exampleNl: 'Ze is de laatste tijd veel aan het sporten.', exampleEs: 'Últimamente hace mucho deporte.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw4v-werken', dutch: 'werken', spanish: 'trabajar', article: null, emoji: '💼', color: '#4da3ff', exampleNl: 'Mijn vader is nog aan het werken.', exampleEs: 'Mi padre todavía está trabajando.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw4v-studeren', dutch: 'studeren', spanish: 'estudiar', article: null, emoji: '📚', color: '#1D0084', exampleNl: 'Daan is aan het studeren voor zijn examen.', exampleEs: 'Daan está estudiando para su examen.', category: 'werkwoorden', difficulty: 'A1' },
+        { id: 'tw4v-woonkamer', dutch: 'de woonkamer', spanish: 'el salón', article: 'de', emoji: '📺', color: '#025dc7', exampleNl: 'De kinderen zitten in de woonkamer.', exampleEs: 'Los niños están en el salón.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw4v-keuken', dutch: 'de keuken', spanish: 'la cocina', article: 'de', emoji: '🍳', color: '#4da3ff', exampleNl: 'Ik ben in de keuken aan het koken.', exampleEs: 'Estoy cocinando en la cocina.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw4v-badkamer', dutch: 'de badkamer', spanish: 'el baño', article: 'de', emoji: '🛁', color: '#1D0084', exampleNl: 'De badkamer is boven.', exampleEs: 'El baño está arriba.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw4v-slaapkamer', dutch: 'de slaapkamer', spanish: 'el dormitorio', article: 'de', emoji: '🛌', color: '#025dc7', exampleNl: 'Het huis heeft drie slaapkamers.', exampleEs: 'La casa tiene tres dormitorios.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw4v-bank', dutch: 'de bank', spanish: 'el sofá', article: 'de', emoji: '🛋️', color: '#4da3ff', exampleNl: 'Ze zitten samen op de bank.', exampleEs: 'Están sentados juntos en el sofá.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw4v-bed', dutch: 'het bed', spanish: 'la cama', article: 'het', emoji: '🛏️', color: '#1D0084', exampleNl: 'De vrouw is aan het lezen in bed.', exampleEs: 'La mujer está leyendo en la cama.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw4v-douche', dutch: 'de douche', spanish: 'la ducha', article: 'de', emoji: '🚿', color: '#025dc7', exampleNl: 'Hij staat onder de douche.', exampleEs: 'Está en la ducha.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw4v-nu', dutch: 'nu', spanish: 'ahora', article: null, emoji: '⌚', color: '#4da3ff', exampleNl: 'Ik kan nu niet praten, ik ben aan het koken.', exampleEs: 'Ahora no puedo hablar, estoy cocinando.', category: 'tijd', difficulty: 'A1' },
+        { id: 'tw4v-laatstetijd', dutch: 'de laatste tijd', spanish: 'últimamente', article: null, emoji: '📅', color: '#1D0084', exampleNl: 'De laatste tijd ben ik veel aan het lezen.', exampleEs: 'Últimamente leo mucho.', category: 'tijd', difficulty: 'A1' },
+        { id: 'tw4v-straks', dutch: 'straks', spanish: 'luego, dentro de un rato', article: null, emoji: '⏭️', color: '#025dc7', exampleNl: 'Ik eet straks met Marcus.', exampleEs: 'Luego como con Marcus.', category: 'tijd', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'tw4f-1', dutch: 'Wat ben je aan het doen?', spanish: '¿Qué estás haciendo?' },
+        { id: 'tw4f-2', dutch: 'Ik ben aan het koken.', spanish: 'Estoy cocinando.' },
+        { id: 'tw4f-3', dutch: 'Hij is aan het slapen.', spanish: 'Está durmiendo.' },
+        { id: 'tw4f-4', dutch: 'We zijn aan het eten.', spanish: 'Estamos comiendo.' },
+        { id: 'tw4f-5', dutch: 'Wat zijn ze aan het doen?', spanish: '¿Qué están haciendo?' },
+        { id: 'tw4f-6', dutch: 'De mannen zijn aan het dansen in de woonkamer.', spanish: 'Los hombres están bailando en el salón.' },
+        { id: 'tw4f-7', dutch: 'Ze is aan het zingen onder de douche.', spanish: 'Está cantando en la ducha.' },
+        { id: 'tw4f-8', dutch: 'De vrouw is aan het lezen in bed.', spanish: 'La mujer está leyendo en la cama.' },
+        { id: 'tw4f-9', dutch: 'Ik ben een boek aan het lezen.', spanish: 'Estoy leyendo un libro.' },
+        { id: 'tw4f-10', dutch: 'Ik ben de keuken aan het schoonmaken.', spanish: 'Estoy limpiando la cocina.' },
+        { id: 'tw4f-11', dutch: 'Ik kan nu niet praten, ik ben aan het werken.', spanish: 'Ahora no puedo hablar, estoy trabajando.' },
+        { id: 'tw4f-12', dutch: 'Ze is de laatste tijd veel aan het sporten.', spanish: 'Últimamente hace mucho deporte.' },
+        { id: 'tw4f-13', dutch: 'Ik eet elke dag brood.', spanish: 'Como pan cada día.' },
+        { id: 'tw4f-14', dutch: 'Ben je aan het studeren?', spanish: '¿Estás estudiando?' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Zondag in het studentenhuis',
+      textNl: `Zondag in het studentenhuis
+
+In de Oosterstraat 14 in Groningen staat een groot studentenhuis. Er wonen vijf studenten. Het huis heeft een woonkamer, een keuken, twee badkamers en vijf slaapkamers. Iedereen betaalt 450 euro huur per maand.
+
+Nu, om half elf
+Het is zondag, half elf 's ochtends. Wat is iedereen nu aan het doen?
+Anouk is in de badkamer boven. Ze is aan het douchen en ze is aan het zingen. Je hoort haar in het hele huis.
+Daan zit in de woonkamer aan tafel. Hij is aan het studeren, want hij heeft in juni examens. De laatste tijd is hij heel veel aan het studeren, ook in het weekend.
+Sanne en Thijs zijn in de keuken aan het koken. Ze maken pannenkoeken voor iedereen.
+En Ruben? Ruben is nog aan het slapen. Zijn slaapkamer is naast de badkamer, maar hij hoort niets.
+
+Elke zondag
+Elke zondag eten de vijf studenten om twaalf uur samen in de woonkamer. Daarna maakt een van hen het huis schoon. Deze week is dat Ruben. Hij moet de keuken en de woonkamer schoonmaken.`,
+      textEs: `Domingo en la casa de estudiantes
+
+En la Oosterstraat 14, en Groningen, hay una casa de estudiantes grande. Viven cinco estudiantes. La casa tiene un salón, una cocina, dos baños y cinco dormitorios. Cada uno paga 450 euros de alquiler al mes.
+
+Ahora, a las diez y media
+Es domingo, las diez y media de la mañana. ¿Qué está haciendo cada uno ahora?
+Anouk está en el baño de arriba. Se está duchando y está cantando. Se la oye en toda la casa.
+Daan está sentado a la mesa en el salón. Está estudiando, porque tiene exámenes en junio. Últimamente estudia muchísimo, también el fin de semana.
+Sanne y Thijs están cocinando en la cocina. Hacen tortitas para todos.
+¿Y Ruben? Ruben todavía está durmiendo. Su dormitorio está al lado del baño, pero no oye nada.
+
+Cada domingo
+Cada domingo, los cinco estudiantes comen juntos a las doce en el salón. Después, uno de ellos limpia la casa. Esta semana le toca a Ruben. Tiene que limpiar la cocina y el salón.`,
+      exercises: [
+        { id: 'tw4lz-1', type: 'multiple_choice', prompt: '¿En qué ciudad está la casa de estudiantes?', options: ['En Groningen', 'En Utrecht', 'En Ámsterdam', 'En Rotterdam'], correctAnswer: 'En Groningen', explanation: '"In de Oosterstraat 14 in Groningen staat een groot studentenhuis."' },
+        { id: 'tw4lz-2', type: 'multiple_choice', prompt: '¿Cuántos estudiantes viven en la casa?', options: ['Cinco', 'Dos', 'Cuatro', 'Seis'], correctAnswer: 'Cinco', explanation: '"Er wonen vijf studenten."' },
+        { id: 'tw4lz-3', type: 'multiple_choice', prompt: '¿Cuánto paga cada uno de alquiler al mes?', options: ['450 euros', '540 euros', '415 euros', '405 euros'], correctAnswer: '450 euros', explanation: '"Iedereen betaalt 450 euro huur per maand."' },
+        { id: 'tw4lz-4', type: 'multiple_choice', prompt: '¿Qué está haciendo Anouk ahora?', options: ['Se está duchando y está cantando', 'Está durmiendo', 'Está cocinando', 'Está estudiando'], correctAnswer: 'Se está duchando y está cantando', explanation: '"Ze is aan het douchen en ze is aan het zingen."' },
+        { id: 'tw4lz-5', type: 'multiple_choice', prompt: '¿Por qué estudia tanto Daan últimamente?', options: ['Porque tiene exámenes en junio', 'Porque tiene un trabajo nuevo', 'Porque empieza un curso en julio', 'Porque no le gusta salir'], correctAnswer: 'Porque tiene exámenes en junio', explanation: '"want hij heeft in juni examens".' },
+        { id: 'tw4lz-6', type: 'multiple_choice', prompt: '¿Dónde están Sanne y Thijs?', options: ['En la cocina', 'En el salón', 'En el baño', 'En el dormitorio'], correctAnswer: 'En la cocina', explanation: '"Sanne en Thijs zijn in de keuken aan het koken."' },
+        { id: 'tw4lz-7', type: 'true_false', prompt: 'Ahora mismo Ruben está limpiando la casa.', correctAnswer: 'falso', explanation: '"Ruben is nog aan het slapen." Limpia después de comer: eso va en presente, "hij moet … schoonmaken".' },
+        { id: 'tw4lz-8', type: 'multiple_choice', prompt: '¿A qué hora comen juntos los domingos?', options: ['A las doce', 'A las diez y media', 'A las once', 'A la una'], correctAnswer: 'A las doce', explanation: '"Elke zondag eten de vijf studenten om twaalf uur samen." Ojo: "half elf" son las diez y media.' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'tw4d',
+        title: 'Gesprek – Wat ben je aan het doen?',
+        context: 'Un sábado por la tarde, Lotte llama a su hermano Joris. Se oye música de fondo.',
+        lines: [
+          { id: 'tw4d-1', speaker: 'Joris', dutch: 'Hé Lotte, leuk dat je belt! Hoe gaat het?', spanish: 'Oye, Lotte, ¡qué bien que llames! ¿Qué tal?' },
+          { id: 'tw4d-2', speaker: 'Lotte', dutch: 'Goed hoor. Wat ben je aan het doen? Je klinkt moe.', spanish: 'Bien. ¿Qué estás haciendo? Suenas cansado.' },
+          { id: 'tw4d-3', speaker: 'Joris', dutch: 'Ik ben de badkamer aan het schoonmaken. Dat doe ik elke zaterdag.', spanish: 'Estoy limpiando el baño. Lo hago todos los sábados.' },
+          { id: 'tw4d-4', speaker: 'Lotte', dutch: 'En wat is die muziek? Zijn de kinderen thuis?', spanish: '¿Y qué es esa música? ¿Están los niños en casa?' },
+          { id: 'tw4d-5', speaker: 'Joris', dutch: 'Ja, ze zijn in de woonkamer aan het dansen. Ze vinden het heel leuk.', spanish: 'Sí, están bailando en el salón. Se lo están pasando genial.' },
+          { id: 'tw4d-6', speaker: 'Lotte', dutch: 'Wat leuk! En Femke, is zij ook thuis?', spanish: '¡Qué bien! ¿Y Femke, también está en casa?' },
+          { id: 'tw4d-7', speaker: 'Joris', dutch: 'Nee, ze is in de sportschool. Ze is de laatste tijd veel aan het sporten.', spanish: 'No, está en el gimnasio. Últimamente hace mucho deporte.' },
+          { id: 'tw4d-8', speaker: 'Lotte', dutch: 'Goed van haar! Zeg, mag ik straks even langskomen?', spanish: '¡Bien hecho! Oye, ¿puedo pasarme luego un momento?' },
+          { id: 'tw4d-9', speaker: 'Joris', dutch: 'Natuurlijk. We eten om zes uur. Eet je mee?', spanish: 'Claro. Cenamos a las seis. ¿Te quedas a cenar?' },
+          { id: 'tw4d-10', speaker: 'Lotte', dutch: 'Graag! Wie kookt er vanavond?', spanish: '¡Con mucho gusto! ¿Quién cocina esta noche?' },
+          { id: 'tw4d-11', speaker: 'Joris', dutch: 'Femke kookt vanavond. Ze maakt pasta met groente.', spanish: 'Esta noche cocina Femke. Hace pasta con verduras.' },
+          { id: 'tw4d-12', speaker: 'Lotte', dutch: 'Lekker! Dan ben ik er om half zes.', spanish: '¡Qué rico! Entonces estoy ahí a las cinco y media.' },
+          { id: 'tw4d-13', speaker: 'Joris', dutch: 'Prima. Nu ga ik snel verder met de badkamer. Tot straks!', spanish: 'Perfecto. Ahora sigo rápido con el baño. ¡Hasta luego!' },
+        ],
+      },
+      exercises: [
+        { id: 'tw4dq-1', type: 'multiple_choice', prompt: '¿Qué está haciendo Joris cuando llama Lotte?', options: ['Está limpiando el baño', 'Está cocinando', 'Está durmiendo', 'Está haciendo deporte'], correctAnswer: 'Está limpiando el baño', explanation: '"Ik ben de badkamer aan het schoonmaken."' },
+        { id: 'tw4dq-2', type: 'multiple_choice', prompt: '¿Cada cuánto limpia Joris el baño?', options: ['Todos los sábados', 'Todos los días', 'Todos los domingos', 'Una vez al mes'], correctAnswer: 'Todos los sábados', explanation: '"Dat doe ik elke zaterdag." Una costumbre va en presente.' },
+        { id: 'tw4dq-3', type: 'multiple_choice', prompt: '¿Qué están haciendo los niños?', options: ['Están bailando en el salón', 'Están durmiendo', 'Están comiendo en la cocina', 'Están cantando en el baño'], correctAnswer: 'Están bailando en el salón', explanation: '"ze zijn in de woonkamer aan het dansen".' },
+        { id: 'tw4dq-4', type: 'multiple_choice', prompt: '¿Dónde está Femke?', options: ['En el gimnasio', 'En casa', 'En el trabajo', 'En el supermercado'], correctAnswer: 'En el gimnasio', explanation: '"ze is in de sportschool".' },
+        { id: 'tw4dq-5', type: 'true_false', prompt: 'Últimamente Femke hace mucho deporte.', correctAnswer: 'verdadero', explanation: '"Ze is de laatste tijd veel aan het sporten." Aan het… también vale para esta temporada.' },
+        { id: 'tw4dq-6', type: 'multiple_choice', prompt: '¿A qué hora cenan?', options: ['A las seis', 'A las cinco y media', 'A las siete', 'A las seis y media'], correctAnswer: 'A las seis', explanation: '"We eten om zes uur."' },
+        { id: 'tw4dq-7', type: 'multiple_choice', prompt: '¿Quién cocina esta noche?', options: ['Femke', 'Joris', 'Lotte', 'Los niños'], correctAnswer: 'Femke', explanation: '"Femke kookt vanavond."' },
+        { id: 'tw4dq-8', type: 'fill_blank', prompt: 'De kinderen zijn in de woonkamer aan het ___.', correctAnswer: 'dansen', hint: 'lo que hacen con la música', explanation: 'De kinderen zijn aan het dansen: están bailando.' },
+      ],
+    },
+    {
+      // Spreken: los verbos de la lección se dibujan bien. Cada ronda, cuatro
+      // dibujos distintos. Al final, situaciones: aan het… o presente.
+      type: 'spreken',
+      title: 'Wat ben je aan het doen?',
+      intro: 'Escucha lo que está haciendo alguien y toca el dibujo. Al final, cinco situaciones: elige lo que dirías.',
+      exercises: [
+        { id: 'tw4sp-1', type: 'listen_choose_image', prompt: 'aan het slapen (durmiendo)', promptNl: 'aan het slapen', options: ['aan het slapen', 'aan het douchen', 'aan het lezen', 'aan het koken'], optionImages: ['😴', '🚿', '📖', '👨‍🍳'], correctAnswer: 'aan het slapen' },
+        { id: 'tw4sp-2', type: 'listen_choose_image', prompt: 'aan het zingen (cantando)', promptNl: 'aan het zingen', options: ['aan het zingen', 'aan het dansen', 'aan het sporten', 'aan het schrijven'], optionImages: ['🎤', '💃', '🏋️', '✍️'], correctAnswer: 'aan het zingen' },
+        { id: 'tw4sp-3', type: 'listen_choose_image', prompt: 'aan het schoonmaken (limpiando)', promptNl: 'aan het schoonmaken', options: ['aan het schoonmaken', 'aan het koken', 'aan het eten', 'aan het werken'], optionImages: ['🧹', '👨‍🍳', '🍝', '💼'], correctAnswer: 'aan het schoonmaken' },
+        { id: 'tw4sp-4', type: 'listen_choose_image', prompt: 'aan het dansen (bailando)', promptNl: 'aan het dansen', options: ['aan het dansen', 'aan het wandelen', 'aan het zingen', 'aan het slapen'], optionImages: ['💃', '🥾', '🎤', '😴'], correctAnswer: 'aan het dansen' },
+        { id: 'tw4sp-5', type: 'listen_choose_image', prompt: 'aan het schrijven (escribiendo)', promptNl: 'aan het schrijven', options: ['aan het schrijven', 'aan het lezen', 'aan het douchen', 'aan het eten'], optionImages: ['✍️', '📖', '🚿', '🍝'], correctAnswer: 'aan het schrijven' },
+        { id: 'tw4sp-6', type: 'listen_choose_image', prompt: 'aan het sporten (haciendo deporte)', promptNl: 'aan het sporten', options: ['aan het sporten', 'aan het slapen', 'aan het koken', 'aan het lezen'], optionImages: ['🏋️', '😴', '👨‍🍳', '📖'], correctAnswer: 'aan het sporten' },
+        { id: 'tw4sp-7', type: 'spreken_choose', promptNl: 'Je vriendin belt. Je staat in de keuken en je kookt.', prompt: 'Tu amiga te llama. Estás en la cocina cocinando.', options: ['Ik ben aan het koken.', 'Ik kook elke dag.', 'Ik heb geen zin om te koken.'], correctAnswer: 'Ik ben aan het koken.', explanation: 'Algo que pasa justo ahora y sigue en marcha: aan het koken.' },
+        { id: 'tw4sp-8', type: 'spreken_choose', promptNl: 'Je collega vraagt wat je elke dag als lunch eet.', prompt: 'Un compañero te pregunta qué comes cada día de almuerzo.', options: ['Ik eet elke dag brood.', 'Ik ben brood aan het eten.', 'Ik ben aan het slapen.'], correctAnswer: 'Ik eet elke dag brood.', explanation: 'Una costumbre va en presente: ik eet elke dag brood.' },
+        { id: 'tw4sp-9', type: 'spreken_choose', promptNl: 'Iemand belt voor je man. Hij staat onder de douche.', prompt: 'Alguien llama preguntando por tu marido. Está en la ducha.', options: ['Hij is aan het douchen. Hij belt je straks terug.', 'Hij douchet elke ochtend om zeven uur.', 'Hij is aan het slapen in de slaapkamer.'], correctAnswer: 'Hij is aan het douchen. Hij belt je straks terug.', explanation: 'Se está duchando ahora: aan het douchen. Straks = luego.' },
+        { id: 'tw4sp-10', type: 'spreken_choose', promptNl: 'Je vriend vraagt wat je aan het doen bent. Je leest een boek.', prompt: 'Tu amigo te pregunta qué estás haciendo. Estás leyendo un libro.', options: ['Ik ben een boek aan het lezen.', 'Ik ben aan het lezen een boek.', 'Ik lees elke dag de krant.'], correctAnswer: 'Ik ben een boek aan het lezen.', explanation: 'Lo que lees va antes de aan het: een boek aan het lezen.' },
+        { id: 'tw4sp-11', type: 'spreken_choose', promptNl: 'Je hoort harde muziek in de woonkamer. Je wilt weten wat je kinderen doen.', prompt: 'Oyes música alta en el salón. Quieres saber qué hacen tus hijos.', options: ['Wat zijn jullie aan het doen?', 'Wat doen jullie elke dag?', 'Waar wonen jullie?'], correctAnswer: 'Wat zijn jullie aan het doen?', explanation: 'Wat zijn jullie aan het doen? = ¿Qué estáis haciendo?' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'tw4e-1', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "slapen"', options: ['dormir', 'cantar', 'pasear', 'escribir'], correctAnswer: 'dormir' },
+        { id: 'tw4e-2', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "schoonmaken"', options: ['limpiar', 'cocinar', 'ducharse', 'trabajar'], correctAnswer: 'limpiar' },
+        { id: 'tw4e-3', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik ben aan het koken"', options: ['Estoy', 'cocinando', 'comiendo', 'Estás'], correctAnswer: 'Estoy cocinando' },
+        { id: 'tw4e-4', type: 'listen_translate', prompt: 'Escucha y traduce: "Wij zijn aan het eten"', options: ['Estamos', 'comiendo', 'cocinando', 'Están'], correctAnswer: 'Estamos comiendo' },
+        { id: 'tw4e-5', type: 'listen_translate', prompt: 'Escucha y traduce: "Hij is aan het schrijven"', options: ['Él', 'está', 'escribiendo', 'leyendo', 'Ella'], correctAnswer: 'Él está escribiendo', alsoAccept: ['Está escribiendo'] },
+        { id: 'tw4e-6', type: 'listen_translate', prompt: 'Escucha y traduce: "De kinderen zijn aan het slapen"', options: ['Los', 'niños', 'están', 'durmiendo', 'bailando', 'estamos'], correctAnswer: 'Los niños están durmiendo' },
+        { id: 'tw4e-7', type: 'listen_translate', prompt: 'Escucha y traduce: "Wat ben je aan het doen?"', options: ['Qué', 'estás', 'haciendo', 'comiendo', 'Dónde'], correctAnswer: 'Qué estás haciendo' },
+        { id: 'tw4e-8', type: 'listen_translate', prompt: 'Escucha y traduce: "Ze is aan het zingen onder de douche"', options: ['Ella', 'Está', 'cantando', 'en', 'la', 'ducha', 'bailando', 'cocina'], correctAnswer: 'Está cantando en la ducha', alsoAccept: ['Ella está cantando en la ducha'] },
+        { id: 'tw4e-9', type: 'fill_blank', prompt: 'Ik ___ aan het lezen.', correctAnswer: 'ben', hint: 'el verbo zijn con ik', explanation: 'Ik ben aan het lezen: con ik, zijn es ben.' },
+        { id: 'tw4e-10', type: 'fill_blank', prompt: 'Jullie ___ aan het dansen.', correctAnswer: 'zijn', hint: 'zijn con jullie, igual que con wij', explanation: 'Jullie zijn aan het dansen.' },
+        { id: 'tw4e-11', type: 'fill_blank', prompt: 'Mijn vader ___ aan het werken.', correctAnswer: 'is', hint: 'una sola persona, como hij', explanation: 'Mijn vader = hij → is.' },
+        { id: 'tw4e-12', type: 'fill_blank', prompt: 'Jij ___ aan het koken.', correctAnswer: 'bent', hint: 'zijn con jij termina en -t', explanation: 'Jij bent aan het koken.' },
+        { id: 'tw4e-13', type: 'fill_blank', prompt: 'Sophie is aan ___ wandelen.', correctAnswer: 'het', hint: 'siempre la misma palabra después de aan', explanation: 'Siempre aan HET, nunca aan de.' },
+        { id: 'tw4e-14', type: 'fill_blank', prompt: 'We zijn aan het ___. (comer)', correctAnswer: 'eten', hint: 'el infinitivo, sin cambiar', explanation: 'Después de aan het va el infinitivo: eten.' },
+        { id: 'tw4e-15', type: 'multiple_choice', prompt: '¿Cómo se dice "Estoy limpiando"?', options: ['Ik ben aan het schoonmaken.', 'Ik ben schoon aan het maken.', 'Ik maak aan het schoon.', 'Ik ben schoonmaken aan het.'], correctAnswer: 'Ik ben aan het schoonmaken.', explanation: 'Con aan het, schoonmaken va entero, sin separarse.' },
+        { id: 'tw4e-16', type: 'multiple_choice', prompt: '¿Cómo se dice "Estoy leyendo un libro"?', options: ['Ik ben een boek aan het lezen.', 'Ik ben aan het lezen een boek.', 'Ik ben aan het een boek lezen.', 'Ik lees aan het een boek.'], correctAnswer: 'Ik ben een boek aan het lezen.', explanation: 'Lo que lees (een boek) va antes de aan het.' },
+        { id: 'tw4e-17', type: 'multiple_choice', prompt: '¿Qué frase dice que algo está pasando JUSTO AHORA?', options: ['Ik ben aan het werken.', 'Ik werk elke maandag.', 'Ik werk meer dan jij.', 'Ik werk al jaren in Utrecht.'], correctAnswer: 'Ik ben aan het werken.', explanation: 'Las otras son una costumbre, un hecho y algo que empezó hace tiempo: van en presente.' },
+        { id: 'tw4e-18', type: 'multiple_choice', prompt: '¿Cómo se dice "Como pan cada día"?', options: ['Ik eet elke dag brood.', 'Ik ben elke dag brood aan het eten.', 'Ik ben brood eten elke dag.', 'Ik eet aan het brood elke dag.'], correctAnswer: 'Ik eet elke dag brood.', explanation: 'Una costumbre va en presente, no con aan het.' },
+        { id: 'tw4e-19', type: 'true_false', prompt: 'En "aan het + infinitivo", lo único que cambia según el sujeto es el verbo "zijn".', correctAnswer: 'verdadero', explanation: 'Ik ben, jij bent, hij is, wij zijn… aan het y el infinitivo se quedan igual.' },
+        { id: 'tw4e-20', type: 'true_false', prompt: '"Ik ben de laatste tijd veel aan het lezen" puede decirse aunque ahora mismo no estés leyendo.', correctAnswer: 'verdadero', explanation: 'Aan het… también sirve para algo que haces últimamente, en esta temporada.' },
+        { id: 'tw4e-21', type: 'true_false', prompt: 'Para decir "luego como con Marcus" se usa aan het: "Ik ben straks aan het eten met Marcus".', correctAnswer: 'falso', explanation: 'El futuro próximo va en presente: Ik eet straks met Marcus.' },
+        { id: 'tw4e-22', type: 'multiple_choice', prompt: 'Describe la foto: 🧑 😴 🛏️', options: ['De man is aan het slapen in de slaapkamer.', 'De man is aan het douchen in de badkamer.', 'De man is aan het koken in de keuken.', 'De man is aan het dansen in de woonkamer.'], correctAnswer: 'De man is aan het slapen in de slaapkamer.', explanation: 'Slapen = dormir; de slaapkamer = el dormitorio.' },
+        { id: 'tw4e-23', type: 'multiple_choice', prompt: 'Ze is aan het zingen ___ de douche.', options: ['onder', 'op', 'aan', 'voor'], correctAnswer: 'onder', explanation: 'En la ducha se dice "onder de douche": debajo de la ducha.' },
+        { id: 'tw4e-24', type: 'multiple_choice', prompt: 'Están bailando delante del sofá: "Ze zijn aan het dansen ___ de bank."', options: ['voor', 'naast', 'achter', 'onder'], correctAnswer: 'voor', explanation: 'Voor = delante de. Naast = al lado de, achter = detrás de, onder = debajo de.' },
+        { id: 'tw4e-25', type: 'match_pairs', prompt: 'Une cada verbo con su traducción', correctAnswer: '', pairs: [
+          { left: 'zingen', right: 'cantar' },
+          { left: 'dansen', right: 'bailar' },
+          { left: 'schrijven', right: 'escribir' },
+          { left: 'wandelen', right: 'pasear' },
+          { left: 'sporten', right: 'hacer deporte' },
+        ] },
+        { id: 'tw4e-26', type: 'match_pairs', prompt: 'Une cada palabra con su traducción', correctAnswer: '', pairs: [
+          { left: 'de woonkamer', right: 'el salón' },
+          { left: 'de badkamer', right: 'el baño' },
+          { left: 'de slaapkamer', right: 'el dormitorio' },
+          { left: 'de keuken', right: 'la cocina' },
+          { left: 'de bank', right: 'el sofá' },
+        ] },
+        { id: 'tw4e-27', type: 'emoji_choice', prompt: '¿Qué emoji representa "aan het slapen"?', options: ['😴', '💃', '🎤', '👨‍🍳'], correctAnswer: '😴' },
+        { id: 'tw4e-28', type: 'emoji_choice', prompt: '¿Qué emoji representa "aan het schoonmaken"?', options: ['🧹', '🚿', '📖', '✍️'], correctAnswer: '🧹' },
+        { id: 'tw4e-29', type: 'odd_one_out', prompt: '¿Cuál no es una habitación de la casa?', options: ['de bank', 'de woonkamer', 'de badkamer', 'de slaapkamer'], correctAnswer: 'de bank', explanation: 'De bank = el sofá: es un mueble, no una habitación.' },
+        { id: 'tw4e-30', type: 'letter_dash', prompt: 'Completa: "cocinar"', correctAnswer: 'koken', hint: 'empieza por k' },
+        { id: 'tw4e-31', type: 'letter_dash', prompt: 'Completa: "ducharse"', correctAnswer: 'douchen', hint: 'se parece a la palabra de la ducha' },
+        { id: 'tw4e-32', type: 'word_scramble', prompt: '¿Cómo se dice "escribir"?', correctAnswer: 'schrijven', hint: 'lo haces con un bolígrafo' },
+        { id: 'tw4e-33', type: 'word_scramble', prompt: '¿Cómo se dice "estudiar"?', correctAnswer: 'studeren', hint: 'lo haces antes de un examen' },
+        { id: 'tw4e-34', type: 'order_sentence', prompt: 'Ordena: "Estamos comiendo."', options: ['We', 'zijn', 'aan', 'het', 'eten'], correctAnswer: 'We zijn aan het eten' },
+        { id: 'tw4e-35', type: 'order_sentence', prompt: 'Ordena: "Estoy leyendo un libro."', options: ['Ik', 'ben', 'een', 'boek', 'aan', 'het', 'lezen'], correctAnswer: 'Ik ben een boek aan het lezen' },
+        { id: 'tw4e-36', type: 'order_sentence', prompt: 'Ordena: "Los hombres están bailando en el salón."', options: ['De', 'mannen', 'zijn', 'aan', 'het', 'dansen', 'in', 'de', 'woonkamer'], correctAnswer: 'De mannen zijn aan het dansen in de woonkamer', alsoAccept: ['De mannen zijn in de woonkamer aan het dansen'] },
+        { id: 'tw4e-37', type: 'order_sentence', prompt: 'Ordena: "¿Qué estás haciendo?"', options: ['Wat', 'ben', 'je', 'aan', 'het', 'doen'], correctAnswer: 'Wat ben je aan het doen' },
+        { id: 'tw4e-38', type: 'write_answer', prompt: 'Escribe en neerlandés: "Estoy trabajando"', correctAnswer: 'Ik ben aan het werken', hint: 'werken = trabajar' },
+        { id: 'tw4e-39', type: 'write_answer', prompt: 'Escribe en neerlandés: "Ella está durmiendo"', correctAnswer: 'Zij is aan het slapen', alsoAccept: ['Ze is aan het slapen'], hint: 'slapen = dormir' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+const thuis_les5: Lesson = {
+  id: 'thuis-les-5-tegenstellingen',
+  moduleId: 'thuis-wonen',
+  title: 'Les 5 — Woordenschat | Tegenstellingen',
+  subtitle: 'Adjetivos opuestos para describir tu casa',
+  order: 5,
+  learningObjective: 'Describir la casa, las habitaciones y los muebles con adjetivos opuestos y unir dos ideas con maar',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Tegenstellingen',
+      intro: 'En esta lección aprendes adjetivos opuestos para describir una vivienda: grande o pequeña, vieja o nueva, luminosa u oscura, cara o barata. Los vas a necesitar para buscar piso, hablar con un makelaar o contar cómo es tu casa. Y aprendes a poner dos ideas opuestas en una misma frase con **maar**.',
+      objectives: [
+        'Entender y usar adjetivos opuestos frecuentes para describir la vivienda',
+        'Entender cómo cambia la forma del adjetivo según el sustantivo y la frase',
+        'Formar oposiciones dentro de una misma frase con maar',
+      ],
+      sections: [
+        {
+          heading: '🏠 Cómo es la casa',
+          items: [
+            { nl: 'klein ↔ groot', es: 'pequeño ↔ grande' },
+            { nl: 'oud ↔ nieuw', es: 'viejo, antiguo ↔ nuevo' },
+            { nl: 'traditioneel / klassiek ↔ modern', es: 'tradicional, clásico ↔ moderno' },
+            { nl: 'lelijk ↔ mooi', es: 'feo ↔ bonito' },
+            { nl: 'hoog ↔ laag', es: 'alto ↔ bajo' },
+          ],
+        },
+        {
+          heading: '🛋️ Las habitaciones y los muebles',
+          body: 'Ojo con dos palabras para «estrecho»: **krap** es que hay poco espacio (een krappe badkamer) y **smal** es que algo es poco ancho (een smal bed).',
+          items: [
+            { nl: 'licht ↔ donker', es: 'claro, luminoso ↔ oscuro' },
+            { nl: 'kleurrijk', es: 'colorido' },
+            { nl: 'krap ↔ ruim', es: 'estrecho, con poco espacio ↔ espacioso' },
+            { nl: 'breed ↔ smal', es: 'ancho ↔ estrecho' },
+            { nl: 'lang ↔ kort', es: 'largo ↔ corto' },
+            { nl: 'goedkoop ↔ duur', es: 'barato ↔ caro' },
+            { nl: 'normaal ↔ raar / gek / bijzonder', es: 'normal ↔ raro, extraño / especial' },
+            { nl: 'saai ↔ interessant', es: 'aburrido ↔ interesante' },
+          ],
+        },
+        {
+          heading: '✏️ Las formas del adjetivo',
+          body: 'Detrás de **is / zijn** el adjetivo va en su forma básica, **sin -e**. Delante del sustantivo casi siempre lleva **-e**. La única vez que no la lleva: delante va **een** y la palabra es de **het**.',
+          items: [
+            { nl: 'Het huis is klein. · De kamer is klein.', es: 'detrás de is: sin -e' },
+            { nl: 'het kleine huis · de kleine kamer', es: 'con de o het delante: con -e' },
+            { nl: 'een klein huis', es: 'een + palabra de het: sin -e' },
+            { nl: 'een kleine kamer', es: 'een + palabra de de: con -e' },
+            { nl: 'kleine huizen · de kleine tafels', es: 'en plural: con -e' },
+          ],
+        },
+        {
+          heading: '🔡 Con la -e cambia la ortografía',
+          body: 'Si el adjetivo tiene **dos vocales iguales**, pierde una al añadir la -e: la vocal sigue sonando larga. Pero **oud, nieuw, mooi** solo añaden la -e. Y a veces la consonante del final **se dobla**: krap → krappe, smal → smalle, gek → gekke.',
+          items: [
+            { nl: 'groot → een groot huis → het grote huis', es: 'grande' },
+            { nl: 'hoog → een hoog huis → het hoge huis', es: 'alto' },
+            { nl: 'traditioneel → het traditionele huis', es: 'tradicional' },
+            { nl: 'laag → lage · breed → brede · duur → dure', es: 'bajo · ancho · caro' },
+            { nl: 'oud → oude · nieuw → nieuwe · mooi → mooie', es: 'aquí solo se añade -e' },
+          ],
+        },
+        {
+          heading: '↔️ Dos ideas opuestas en una frase',
+          body: 'Para poner dos ideas opuestas en una frase usas **maar** (pero), con una coma delante. Si las dos ideas son del mismo sustantivo, no hace falta repetirlo: **De kamer is mooi, maar saai.**',
+          items: [
+            { nl: 'De keuken is groot, maar de slaapkamer is klein.', es: 'La cocina es grande, pero el dormitorio es pequeño.' },
+            { nl: 'Het huis is nieuw, maar het bed is oud.', es: 'La casa es nueva, pero la cama es vieja.' },
+            { nl: 'Het huis is mooi, maar de tuin is lelijk.', es: 'La casa es bonita, pero el jardín es feo.' },
+            { nl: 'De kamer is mooi, maar saai.', es: 'La habitación es bonita, pero aburrida.' },
+          ],
+        },
+      ],
+      tip: 'Para dar tu opinión sobre una casa o un mueble usa **vinden**: Wat vind je van deze huizen? → Ik vind het huis mooi, maar duur. Así practicas los adjetivos y maar a la vez.',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'tw5v-klein', dutch: 'klein', spanish: 'pequeño', article: null, emoji: '🐭', color: '#1D0084', exampleNl: 'Ik woon in een klein huis.', exampleEs: 'Vivo en una casa pequeña.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw5v-groot', dutch: 'groot', spanish: 'grande', article: null, emoji: '🐘', color: '#025dc7', exampleNl: 'Ze hebben een groot huis met een tuin.', exampleEs: 'Tienen una casa grande con jardín.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw5v-oud', dutch: 'oud', spanish: 'viejo, antiguo', article: null, emoji: '🏚️', color: '#4da3ff', exampleNl: 'Het oude huis staat in het centrum.', exampleEs: 'La casa antigua está en el centro.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw5v-nieuw', dutch: 'nieuw', spanish: 'nuevo', article: null, emoji: '✨', color: '#1D0084', exampleNl: 'We wonen in een nieuw huis.', exampleEs: 'Vivimos en una casa nueva.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw5v-traditioneel', dutch: 'traditioneel', spanish: 'tradicional', article: null, emoji: '🏡', color: '#025dc7', exampleNl: 'In Volendam zie je veel traditionele huizen.', exampleEs: 'En Volendam ves muchas casas tradicionales.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw5v-klassiek', dutch: 'klassiek', spanish: 'clásico', article: null, emoji: '🏛️', color: '#4da3ff', exampleNl: 'Mijn oma heeft een klassieke kast.', exampleEs: 'Mi abuela tiene un armario clásico.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw5v-modern', dutch: 'modern', spanish: 'moderno', article: null, emoji: '🏙️', color: '#1D0084', exampleNl: 'De keuken is heel modern.', exampleEs: 'La cocina es muy moderna.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw5v-lelijk', dutch: 'lelijk', spanish: 'feo', article: null, emoji: '👎', color: '#025dc7', exampleNl: 'Ik vind die lamp lelijk.', exampleEs: 'Esa lámpara me parece fea.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw5v-mooi', dutch: 'mooi', spanish: 'bonito', article: null, emoji: '😍', color: '#4da3ff', exampleNl: 'Wat een mooi huis!', exampleEs: '¡Qué casa tan bonita!', category: 'huis', difficulty: 'A1' },
+        { id: 'tw5v-hoog', dutch: 'hoog', spanish: 'alto', article: null, emoji: '🏢', color: '#1D0084', exampleNl: 'In Rotterdam staan veel hoge gebouwen.', exampleEs: 'En Róterdam hay muchos edificios altos.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw5v-laag', dutch: 'laag', spanish: 'bajo', article: null, emoji: '⬇️', color: '#025dc7', exampleNl: 'De tafel is te laag.', exampleEs: 'La mesa es demasiado baja.', category: 'huis', difficulty: 'A1' },
+        { id: 'tw5v-licht', dutch: 'licht', spanish: 'claro, luminoso', article: null, emoji: '☀️', color: '#4da3ff', exampleNl: 'Ik wil een lichte kamer met grote ramen.', exampleEs: 'Quiero una habitación luminosa con ventanas grandes.', category: 'kamer', difficulty: 'A1' },
+        { id: 'tw5v-donker', dutch: 'donker', spanish: 'oscuro', article: null, emoji: '🌑', color: '#1D0084', exampleNl: 'De gang is donker.', exampleEs: 'El pasillo es oscuro.', category: 'kamer', difficulty: 'A1' },
+        { id: 'tw5v-kleurrijk', dutch: 'kleurrijk', spanish: 'colorido', article: null, emoji: '🌈', color: '#025dc7', exampleNl: 'De kinderkamer is kleurrijk.', exampleEs: 'La habitación de los niños es colorida.', category: 'kamer', difficulty: 'A1' },
+        { id: 'tw5v-krap', dutch: 'krap', spanish: 'estrecho, con poco espacio', article: null, emoji: '🤏', color: '#4da3ff', exampleNl: 'De badkamer is erg krap.', exampleEs: 'El baño tiene muy poco espacio.', category: 'kamer', difficulty: 'A1' },
+        { id: 'tw5v-ruim', dutch: 'ruim', spanish: 'espacioso', article: null, emoji: '↔️', color: '#1D0084', exampleNl: 'Het appartement heeft een ruime woonkamer.', exampleEs: 'El apartamento tiene una sala de estar espaciosa.', category: 'kamer', difficulty: 'A1' },
+        { id: 'tw5v-breed', dutch: 'breed', spanish: 'ancho', article: null, emoji: '🛏️', color: '#025dc7', exampleNl: 'Ik slaap in een breed bed.', exampleEs: 'Duermo en una cama ancha.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw5v-smal', dutch: 'smal', spanish: 'estrecho (poco ancho)', article: null, emoji: '🚪', color: '#4da3ff', exampleNl: 'Amsterdamse huizen zijn vaak smal.', exampleEs: 'Las casas de Ámsterdam suelen ser estrechas.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw5v-lang', dutch: 'lang', spanish: 'largo', article: null, emoji: '📏', color: '#1D0084', exampleNl: 'We hebben een lange tafel voor de hele familie.', exampleEs: 'Tenemos una mesa larga para toda la familia.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw5v-kort', dutch: 'kort', spanish: 'corto', article: null, emoji: '✂️', color: '#025dc7', exampleNl: 'De bank is te kort voor mij.', exampleEs: 'El sofá es demasiado corto para mí.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw5v-goedkoop', dutch: 'goedkoop', spanish: 'barato', article: null, emoji: '🏷️', color: '#4da3ff', exampleNl: 'Deze stoel is goedkoop, hij kost maar tien euro.', exampleEs: 'Esta silla es barata, solo cuesta diez euros.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw5v-duur', dutch: 'duur', spanish: 'caro', article: null, emoji: '💰', color: '#1D0084', exampleNl: 'Wonen in Amsterdam is duur.', exampleEs: 'Vivir en Ámsterdam es caro.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw5v-normaal', dutch: 'normaal', spanish: 'normal', article: null, emoji: '😐', color: '#025dc7', exampleNl: 'Het is een normale keuken.', exampleEs: 'Es una cocina normal.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw5v-raar', dutch: 'raar', spanish: 'raro, extraño', article: null, emoji: '🤪', color: '#4da3ff', exampleNl: 'Wat een rare lamp!', exampleEs: '¡Qué lámpara tan rara!', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw5v-gek', dutch: 'gek', spanish: 'raro, loco', article: null, emoji: '🙃', color: '#1D0084', exampleNl: 'Hij heeft een gekke bank in de woonkamer.', exampleEs: 'Tiene un sofá muy raro en la sala de estar.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw5v-bijzonder', dutch: 'bijzonder', spanish: 'especial', article: null, emoji: '⭐', color: '#025dc7', exampleNl: 'Het huis heeft een bijzondere tuin.', exampleEs: 'La casa tiene un jardín especial.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw5v-saai', dutch: 'saai', spanish: 'aburrido', article: null, emoji: '😴', color: '#4da3ff', exampleNl: 'De slaapkamer is een beetje saai.', exampleEs: 'El dormitorio es un poco aburrido.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw5v-interessant', dutch: 'interessant', spanish: 'interesante', article: null, emoji: '🤔', color: '#1D0084', exampleNl: 'Dat is een interessant huis.', exampleEs: 'Esa es una casa interesante.', category: 'meubels', difficulty: 'A1' },
+        { id: 'tw5v-maar', dutch: 'maar', spanish: 'pero', article: null, emoji: '⚖️', color: '#025dc7', exampleNl: 'Het huis is mooi, maar duur.', exampleEs: 'La casa es bonita, pero cara.', category: 'zin', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'tw5f-1', dutch: 'Het huis is klein.', spanish: 'La casa es pequeña.' },
+        { id: 'tw5f-2', dutch: 'Wij hebben een groot huis.', spanish: 'Tenemos una casa grande.' },
+        { id: 'tw5f-3', dutch: 'Het oude huis staat in het centrum.', spanish: 'La casa antigua está en el centro.' },
+        { id: 'tw5f-4', dutch: 'Ik woon in een modern appartement.', spanish: 'Vivo en un apartamento moderno.' },
+        { id: 'tw5f-5', dutch: 'De woonkamer is licht en ruim.', spanish: 'La sala de estar es luminosa y espaciosa.' },
+        { id: 'tw5f-6', dutch: 'Ik wil geen donkere slaapkamer.', spanish: 'No quiero un dormitorio oscuro.' },
+        { id: 'tw5f-7', dutch: 'De badkamer is krap.', spanish: 'El baño tiene poco espacio.' },
+        { id: 'tw5f-8', dutch: 'Dit bed is breed, maar dat bed is smal.', spanish: 'Esta cama es ancha, pero esa cama es estrecha.' },
+        { id: 'tw5f-9', dutch: 'De lange tafel is duur.', spanish: 'La mesa larga es cara.' },
+        { id: 'tw5f-10', dutch: 'Wat een bijzondere bank!', spanish: '¡Qué sofá tan especial!' },
+        { id: 'tw5f-11', dutch: 'Wat vind je van dit huis?', spanish: '¿Qué te parece esta casa?' },
+        { id: 'tw5f-12', dutch: 'Ik vind het huis mooi, maar saai.', spanish: 'La casa me parece bonita, pero aburrida.' },
+        { id: 'tw5f-13', dutch: 'De keuken is groot, maar de slaapkamer is klein.', spanish: 'La cocina es grande, pero el dormitorio es pequeño.' },
+        { id: 'tw5f-14', dutch: 'Het huis is nieuw, maar het bed is oud.', spanish: 'La casa es nueva, pero la cama es vieja.' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Te huur in Haarlem',
+      textNl: `Te huur in Haarlem
+
+Makelaar Van Dijk heeft deze week drie woningen te huur in Haarlem. Wil je een woning bekijken? Bel dan 023 512 44 80. Het kantoor is open van maandag tot en met vrijdag, van negen tot vijf uur.
+
+Kleverparkweg 12
+Een oud huis met een grote, mooie tuin. De woonkamer is licht en ruim, maar de keuken is klein. Het huis heeft drie slaapkamers. De huur is 1650 euro per maand.
+
+Zijlstraat 40
+Een modern appartement op de vierde verdieping. Het gebouw is nieuw en hoog. De keuken is groot, maar de badkamer is krap. Het appartement heeft een slaapkamer en een balkon. De huur is 1200 euro per maand.
+
+Spaarne 7
+Een smal, traditioneel huis aan het water. Het huis is bijzonder, maar een beetje donker. Er zijn twee kleine slaapkamers en een lange gang. De huur is 1400 euro per maand. Huisdieren zijn niet toegestaan.`,
+      textEs: `En alquiler en Haarlem
+
+El agente inmobiliario Van Dijk tiene esta semana tres viviendas en alquiler en Haarlem. ¿Quieres ver una vivienda? Entonces llama al 023 512 44 80. La oficina está abierta de lunes a viernes, de nueve a cinco.
+
+Kleverparkweg 12
+Una casa antigua con un jardín grande y bonito. La sala de estar es luminosa y espaciosa, pero la cocina es pequeña. La casa tiene tres dormitorios. El alquiler es de 1650 euros al mes.
+
+Zijlstraat 40
+Un apartamento moderno en el cuarto piso. El edificio es nuevo y alto. La cocina es grande, pero el baño tiene poco espacio. El apartamento tiene un dormitorio y un balcón. El alquiler es de 1200 euros al mes.
+
+Spaarne 7
+Una casa estrecha y tradicional junto al agua. La casa es especial, pero un poco oscura. Hay dos dormitorios pequeños y un pasillo largo. El alquiler es de 1400 euros al mes. No se permiten mascotas.`,
+      exercises: [
+        { id: 'tw5lz-1', type: 'multiple_choice', prompt: '¿Cuántas viviendas alquila esta semana el agente?', options: ['Tres', 'Dos', 'Cuatro', 'Una'], correctAnswer: 'Tres', explanation: '"Makelaar Van Dijk heeft deze week drie woningen te huur."' },
+        { id: 'tw5lz-2', type: 'multiple_choice', prompt: '¿Qué vivienda tiene un jardín grande?', options: ['Kleverparkweg 12', 'Zijlstraat 40', 'Spaarne 7', 'Ninguna'], correctAnswer: 'Kleverparkweg 12', explanation: '"Een oud huis met een grote, mooie tuin."' },
+        { id: 'tw5lz-3', type: 'multiple_choice', prompt: '¿Cómo es la cocina de la casa de Kleverparkweg?', options: ['Pequeña', 'Grande', 'Moderna', 'Oscura'], correctAnswer: 'Pequeña', explanation: '"De woonkamer is licht en ruim, maar de keuken is klein."' },
+        { id: 'tw5lz-4', type: 'multiple_choice', prompt: '¿En qué piso está el apartamento moderno?', options: ['En el cuarto', 'En el primero', 'En el tercero', 'En la planta baja'], correctAnswer: 'En el cuarto', explanation: '"op de vierde verdieping" = en el cuarto piso.' },
+        { id: 'tw5lz-5', type: 'multiple_choice', prompt: '¿Cómo es el baño del apartamento de Zijlstraat?', options: ['Tiene poco espacio', 'Es muy espacioso', 'Es antiguo', 'Es colorido'], correctAnswer: 'Tiene poco espacio', explanation: '"maar de badkamer is krap". Krap = estrecho, con poco espacio.' },
+        { id: 'tw5lz-6', type: 'true_false', prompt: 'La casa del Spaarne es muy luminosa.', correctAnswer: 'falso', explanation: '"Het huis is bijzonder, maar een beetje donker" = un poco oscura.' },
+        { id: 'tw5lz-7', type: 'multiple_choice', prompt: '¿Cuál es la vivienda más barata?', options: ['El apartamento de Zijlstraat', 'La casa de Kleverparkweg', 'La casa del Spaarne', 'Todas cuestan lo mismo'], correctAnswer: 'El apartamento de Zijlstraat', explanation: 'Zijlstraat 1200 euros, Spaarne 1400 y Kleverparkweg 1650.' },
+        { id: 'tw5lz-8', type: 'multiple_choice', prompt: '¿Cuándo puedes llamar a la oficina?', options: ['De lunes a viernes, de nueve a cinco', 'Todos los días, de nueve a cinco', 'Solo los sábados', 'De lunes a viernes, por la tarde'], correctAnswer: 'De lunes a viernes, de nueve a cinco', explanation: '"van maandag tot en met vrijdag, van negen tot vijf uur".' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'tw5d',
+        title: 'Gesprek – Een huis bekijken',
+        context: 'Sanne y Thomas visitan una casa de alquiler en Utrecht y comentan qué les parece cada habitación.',
+        lines: [
+          { id: 'tw5d-1', speaker: 'Sanne', dutch: 'Kijk, Thomas. Dit is de woonkamer.', spanish: 'Mira, Thomas. Esta es la sala de estar.' },
+          { id: 'tw5d-2', speaker: 'Thomas', dutch: 'Wat een lichte kamer! En hij is ook ruim.', spanish: '¡Qué habitación tan luminosa! Y además es espaciosa.' },
+          { id: 'tw5d-3', speaker: 'Sanne', dutch: 'Ja, de woonkamer is groot, maar de keuken is klein.', spanish: 'Sí, la sala de estar es grande, pero la cocina es pequeña.' },
+          { id: 'tw5d-4', speaker: 'Thomas', dutch: 'Dat vind ik niet erg. Ik kook niet veel.', spanish: 'No me importa. No cocino mucho.' },
+          { id: 'tw5d-5', speaker: 'Sanne', dutch: 'Wat vind je van de badkamer?', spanish: '¿Qué te parece el baño?' },
+          { id: 'tw5d-6', speaker: 'Thomas', dutch: 'De badkamer is mooi, maar heel krap.', spanish: 'El baño es bonito, pero tiene muy poco espacio.' },
+          { id: 'tw5d-7', speaker: 'Sanne', dutch: 'En de slaapkamer? Die is een beetje donker.', spanish: '¿Y el dormitorio? Es un poco oscuro.' },
+          { id: 'tw5d-8', speaker: 'Thomas', dutch: 'Dat klopt. We kopen een grote lamp.', spanish: 'Es verdad. Compramos una lámpara grande.' },
+          { id: 'tw5d-9', speaker: 'Sanne', dutch: 'Goed idee. Hoeveel is de huur?', spanish: 'Buena idea. ¿Cuánto es el alquiler?' },
+          { id: 'tw5d-10', speaker: 'Thomas', dutch: 'Elfhonderd euro per maand. Dat is niet duur voor Utrecht.', spanish: 'Mil cien euros al mes. No es caro para Utrecht.' },
+          { id: 'tw5d-11', speaker: 'Sanne', dutch: 'Nee, het is goedkoop. Het huis is oud, maar ik vind het bijzonder.', spanish: 'No, es barato. La casa es vieja, pero me parece especial.' },
+          { id: 'tw5d-12', speaker: 'Thomas', dutch: 'Ik ook. Zullen we de makelaar bellen?', spanish: 'Yo también. ¿Llamamos al agente inmobiliario?' },
+          { id: 'tw5d-13', speaker: 'Sanne', dutch: 'Ja, ik bel hem vandaag nog.', spanish: 'Sí, lo llamo hoy mismo.' },
+        ],
+      },
+      exercises: [
+        { id: 'tw5dq-1', type: 'multiple_choice', prompt: '¿Cómo es la sala de estar?', options: ['Luminosa y espaciosa', 'Oscura y pequeña', 'Bonita pero aburrida', 'Moderna pero cara'], correctAnswer: 'Luminosa y espaciosa', explanation: '"Wat een lichte kamer! En hij is ook ruim."' },
+        { id: 'tw5dq-2', type: 'multiple_choice', prompt: '¿Qué parte de la casa es pequeña?', options: ['La cocina', 'La sala de estar', 'El dormitorio', 'El jardín'], correctAnswer: 'La cocina', explanation: '"de woonkamer is groot, maar de keuken is klein".' },
+        { id: 'tw5dq-3', type: 'multiple_choice', prompt: '¿Por qué no le importa a Thomas?', options: ['Porque no cocina mucho', 'Porque come fuera todos los días', 'Porque la cocina es moderna', 'Porque es barata'], correctAnswer: 'Porque no cocina mucho', explanation: '"Ik kook niet veel."' },
+        { id: 'tw5dq-4', type: 'multiple_choice', prompt: '¿Cómo es el baño?', options: ['Bonito, pero con muy poco espacio', 'Feo, pero espacioso', 'Grande y luminoso', 'Viejo y oscuro'], correctAnswer: 'Bonito, pero con muy poco espacio', explanation: '"De badkamer is mooi, maar heel krap."' },
+        { id: 'tw5dq-5', type: 'true_false', prompt: 'El dormitorio es un poco oscuro.', correctAnswer: 'verdadero', explanation: '"Die is een beetje donker."' },
+        { id: 'tw5dq-6', type: 'multiple_choice', prompt: '¿Qué van a comprar?', options: ['Una lámpara grande', 'Una cama ancha', 'Un sofá nuevo', 'Una mesa larga'], correctAnswer: 'Una lámpara grande', explanation: '"We kopen een grote lamp."' },
+        { id: 'tw5dq-7', type: 'multiple_choice', prompt: '¿Cuánto cuesta el alquiler?', options: ['1100 euros al mes', '1200 euros al mes', '1000 euros al mes', '1500 euros al mes'], correctAnswer: '1100 euros al mes', explanation: '"Elfhonderd euro per maand."' },
+        { id: 'tw5dq-8', type: 'fill_blank', prompt: 'De woonkamer is groot, ___ de keuken is klein.', correctAnswer: 'maar', hint: 'en español, «pero»', explanation: 'Con maar unes dos ideas opuestas en una frase. Va con una coma delante.' },
+      ],
+    },
+    {
+      // Spreken: adjetivos con un dibujo claro y sin dos dibujos iguales en
+      // ninguna ronda. Al final, situaciones de buscar piso: qué dirías.
+      type: 'spreken',
+      title: 'Hoe is het huis?',
+      intro: 'Escucha el adjetivo y toca el dibujo. Al final, cuatro situaciones: elige lo que dirías.',
+      exercises: [
+        { id: 'tw5sp-1', type: 'listen_choose_image', prompt: 'groot (grande)', promptNl: 'groot', options: ['groot', 'klein', 'oud', 'kleurrijk'], optionImages: ['🐘', '🐭', '🏚️', '🌈'], correctAnswer: 'groot' },
+        { id: 'tw5sp-2', type: 'listen_choose_image', prompt: 'klein (pequeño)', promptNl: 'klein', options: ['klein', 'groot', 'duur', 'donker'], optionImages: ['🐭', '🐘', '💰', '🌑'], correctAnswer: 'klein' },
+        { id: 'tw5sp-3', type: 'listen_choose_image', prompt: 'oud (viejo)', promptNl: 'oud', options: ['oud', 'modern', 'licht', 'saai'], optionImages: ['🏚️', '🏙️', '☀️', '😴'], correctAnswer: 'oud' },
+        { id: 'tw5sp-4', type: 'listen_choose_image', prompt: 'donker (oscuro)', promptNl: 'donker', options: ['donker', 'licht', 'kleurrijk', 'groot'], optionImages: ['🌑', '☀️', '🌈', '🐘'], correctAnswer: 'donker' },
+        { id: 'tw5sp-5', type: 'listen_choose_image', prompt: 'kleurrijk (colorido)', promptNl: 'kleurrijk', options: ['kleurrijk', 'donker', 'oud', 'klein'], optionImages: ['🌈', '🌑', '🏚️', '🐭'], correctAnswer: 'kleurrijk' },
+        { id: 'tw5sp-6', type: 'listen_choose_image', prompt: 'duur (caro)', promptNl: 'duur', options: ['duur', 'saai', 'licht', 'oud'], optionImages: ['💰', '😴', '☀️', '🏚️'], correctAnswer: 'duur' },
+        { id: 'tw5sp-7', type: 'listen_choose_image', prompt: 'saai (aburrido)', promptNl: 'saai', options: ['saai', 'kleurrijk', 'duur', 'groot'], optionImages: ['😴', '🌈', '💰', '🐘'], correctAnswer: 'saai' },
+        { id: 'tw5sp-8', type: 'spreken_choose', promptNl: 'Je bekijkt een huis. De keuken is groot en de slaapkamer is klein.', prompt: 'Ves una casa. La cocina es grande y el dormitorio, pequeño.', options: ['De keuken is groot, maar de slaapkamer is klein.', 'De keuken is klein, maar de slaapkamer is groot.', 'De keuken en de slaapkamer zijn groot.'], correctAnswer: 'De keuken is groot, maar de slaapkamer is klein.', explanation: 'Groot = grande, klein = pequeño. Maar une las dos ideas.' },
+        { id: 'tw5sp-9', type: 'spreken_choose', promptNl: 'De makelaar vraagt wat voor kamer je wilt. Je wilt veel licht.', prompt: 'El agente te pregunta qué habitación quieres. Quieres mucha luz.', options: ['Ik wil een lichte kamer.', 'Ik wil een donkere kamer.', 'Ik wil een licht kamer.'], correctAnswer: 'Ik wil een lichte kamer.', explanation: 'Kamer es una palabra de de: con een, el adjetivo lleva -e. Een lichte kamer.' },
+        { id: 'tw5sp-10', type: 'spreken_choose', promptNl: 'Je vriendin laat haar nieuwe bank zien. Hij kost drieduizend euro.', prompt: 'Tu novia te enseña su sofá nuevo. Cuesta tres mil euros.', options: ['Wat een dure bank!', 'Wat een goedkope bank!', 'Wat een korte bank!'], correctAnswer: 'Wat een dure bank!', explanation: 'Duur = caro. Delante de bank (de) lleva -e y pierde una u: dure.' },
+        { id: 'tw5sp-11', type: 'spreken_choose', promptNl: 'Een collega vraagt wat je van zijn kamer vindt. Hij is mooi, maar er is geen kleur.', prompt: 'Un compañero te pregunta qué te parece su habitación. Es bonita, pero no tiene color.', options: ['De kamer is mooi, maar saai.', 'De kamer is lelijk, maar kleurrijk.', 'De kamer is saai en lelijk.'], correctAnswer: 'De kamer is mooi, maar saai.', explanation: 'Mismo sustantivo: no hace falta repetirlo después de maar.' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'tw5e-1', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "goedkoop"', options: ['barato', 'caro', 'bonito', 'grande'], correctAnswer: 'barato' },
+        { id: 'tw5e-2', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "ruim"', options: ['espacioso', 'estrecho', 'oscuro', 'aburrido'], correctAnswer: 'espacioso' },
+        { id: 'tw5e-3', type: 'listen_translate', prompt: 'Escucha y traduce: "Het huis is klein"', options: ['La', 'casa', 'es', 'pequeña', 'grande', 'vieja'], correctAnswer: 'La casa es pequeña' },
+        { id: 'tw5e-4', type: 'listen_translate', prompt: 'Escucha y traduce: "Wij hebben een groot huis"', options: ['Tenemos', 'una', 'casa', 'grande', 'pequeña', 'tienen'], correctAnswer: 'Tenemos una casa grande' },
+        { id: 'tw5e-5', type: 'listen_translate', prompt: 'Escucha y traduce: "De keuken is modern"', options: ['La', 'cocina', 'es', 'moderna', 'vieja', 'habitación'], correctAnswer: 'La cocina es moderna' },
+        { id: 'tw5e-6', type: 'listen_translate', prompt: 'Escucha y traduce: "Wonen in Amsterdam is duur"', options: ['Vivir', 'en', 'Ámsterdam', 'es', 'caro', 'barato', 'trabajar'], correctAnswer: 'Vivir en Ámsterdam es caro' },
+        { id: 'tw5e-7', type: 'listen_translate', prompt: 'Escucha y traduce: "Het huis is mooi, maar duur"', options: ['La', 'casa', 'es', 'bonita', 'pero', 'cara', 'barata', 'fea'], correctAnswer: 'La casa es bonita pero cara' },
+        { id: 'tw5e-8', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik wil een lichte kamer"', options: ['Quiero', 'una', 'habitación', 'luminosa', 'oscura', 'cocina'], correctAnswer: 'Quiero una habitación luminosa' },
+        { id: 'tw5e-9', type: 'multiple_choice', prompt: '¿Cuál es lo contrario de "groot"?', options: ['klein', 'hoog', 'breed', 'lang'], correctAnswer: 'klein', explanation: 'Groot = grande, klein = pequeño.' },
+        { id: 'tw5e-10', type: 'multiple_choice', prompt: '¿Cuál es lo contrario de "duur"?', options: ['goedkoop', 'mooi', 'kort', 'saai'], correctAnswer: 'goedkoop', explanation: 'Duur = caro, goedkoop = barato.' },
+        { id: 'tw5e-11', type: 'multiple_choice', prompt: '¿Cuál es lo contrario de "licht"?', options: ['donker', 'laag', 'krap', 'lelijk'], correctAnswer: 'donker', explanation: 'Licht = luminoso, donker = oscuro.' },
+        { id: 'tw5e-12', type: 'multiple_choice', prompt: '¿Cuál está bien? (het huis)', options: ['een klein huis', 'een kleine huis', 'een kleinen huis'], correctAnswer: 'een klein huis', explanation: 'Huis es de het y delante va een: el adjetivo va sin -e.' },
+        { id: 'tw5e-13', type: 'multiple_choice', prompt: '¿Cuál está bien? (de kamer)', options: ['een lichte kamer', 'een licht kamer', 'een lichten kamer'], correctAnswer: 'een lichte kamer', explanation: 'Kamer es de de: con een, el adjetivo lleva -e.' },
+        { id: 'tw5e-14', type: 'fill_blank', prompt: 'Het ___ huis staat in Leiden. (oud)', correctAnswer: 'oude', hint: 'mira el artículo de delante', explanation: 'Con het delante, el adjetivo lleva -e: het oude huis.' },
+        { id: 'tw5e-15', type: 'fill_blank', prompt: 'Ik heb een ___ huis. (groot)', correctAnswer: 'groot', hint: 'huis es de het y delante va een', explanation: 'Een + palabra de het: sin -e. Een groot huis.' },
+        { id: 'tw5e-16', type: 'fill_blank', prompt: 'De ___ tafel is van mijn oma. (lang)', correctAnswer: 'lange', hint: 'mira el artículo de delante', explanation: 'Con de delante, el adjetivo lleva -e: de lange tafel.' },
+        { id: 'tw5e-17', type: 'fill_blank', prompt: 'De kamer is ___. (donker)', correctAnswer: 'donker', hint: 'va detrás de is', explanation: 'Detrás de is el adjetivo va sin -e.' },
+        { id: 'tw5e-18', type: 'fill_blank', prompt: 'Ik slaap in een ___ bed. (breed)', correctAnswer: 'breed', hint: 'het bed, con een delante', explanation: 'Een + palabra de het: sin -e. Een breed bed.' },
+        { id: 'tw5e-19', type: 'fill_blank', prompt: 'Het ___ bed is te kort. (breed)', correctAnswer: 'brede', hint: 'con -e, y ojo con la ee', explanation: 'Het brede bed: con la -e, breed pierde una e.' },
+        { id: 'tw5e-20', type: 'fill_blank', prompt: 'In Amsterdam staan veel ___ huizen. (smal)', correctAnswer: 'smalle', hint: 'es plural; ojo con la última consonante', explanation: 'En plural, -e. La l se dobla para que la a siga sonando corta: smalle.' },
+        { id: 'tw5e-21', type: 'fill_blank', prompt: 'Het huis is groot, ___ de tuin is klein.', correctAnswer: 'maar', hint: 'en español, «pero»', explanation: 'Maar une dos ideas opuestas.' },
+        { id: 'tw5e-22', type: 'fill_blank', prompt: 'Dat is een ___ bank. (duur)', correctAnswer: 'dure', hint: 'de bank, con een delante', explanation: 'Bank es de de: lleva -e. Y duur pierde una u: een dure bank.' },
+        { id: 'tw5e-23', type: 'match_pairs', prompt: 'Une cada palabra con su contrario', correctAnswer: '', pairs: [
+          { left: 'oud', right: 'nieuw' },
+          { left: 'mooi', right: 'lelijk' },
+          { left: 'hoog', right: 'laag' },
+          { left: 'breed', right: 'smal' },
+          { left: 'saai', right: 'interessant' },
+        ] },
+        { id: 'tw5e-24', type: 'match_pairs', prompt: 'Une cada palabra con su traducción', correctAnswer: '', pairs: [
+          { left: 'ruim', right: 'espacioso' },
+          { left: 'kleurrijk', right: 'colorido' },
+          { left: 'bijzonder', right: 'especial' },
+          { left: 'goedkoop', right: 'barato' },
+          { left: 'donker', right: 'oscuro' },
+        ] },
+        { id: 'tw5e-25', type: 'odd_one_out', prompt: '¿Cuál no habla del tamaño?', options: ['duur', 'groot', 'klein', 'ruim'], correctAnswer: 'duur', explanation: 'Duur = caro: habla del precio.' },
+        { id: 'tw5e-26', type: 'odd_one_out', prompt: '¿Cuál no es algo bueno de una casa?', options: ['lelijk', 'mooi', 'ruim', 'licht'], correctAnswer: 'lelijk', explanation: 'Lelijk = feo.' },
+        { id: 'tw5e-27', type: 'emoji_choice', prompt: '¿Qué emoji representa "donker"?', options: ['🌑', '☀️', '🌈', '💰'], correctAnswer: '🌑' },
+        { id: 'tw5e-28', type: 'emoji_choice', prompt: '¿Qué emoji representa "kleurrijk"?', options: ['🌈', '🌑', '😴', '🏚️'], correctAnswer: '🌈' },
+        { id: 'tw5e-29', type: 'letter_dash', prompt: 'Completa: "caro"', correctAnswer: 'duur', hint: 'lo contrario de goedkoop' },
+        { id: 'tw5e-30', type: 'letter_dash', prompt: 'Completa: "espacioso"', correctAnswer: 'ruim', hint: 'lo contrario de krap' },
+        { id: 'tw5e-31', type: 'word_scramble', prompt: '¿Cómo se dice "aburrido"?', correctAnswer: 'saai', hint: 'lo contrario de interessant' },
+        { id: 'tw5e-32', type: 'word_scramble', prompt: '¿Cómo se dice "tradicional"?', correctAnswer: 'traditioneel', hint: 'empieza por t' },
+        { id: 'tw5e-33', type: 'order_sentence', prompt: 'Ordena: "La cocina es grande, pero el dormitorio es pequeño."', options: ['De', 'keuken', 'is', 'groot,', 'maar', 'de', 'slaapkamer', 'is', 'klein'], correctAnswer: 'De keuken is groot, maar de slaapkamer is klein' },
+        { id: 'tw5e-34', type: 'order_sentence', prompt: 'Ordena: "La habitación es bonita, pero aburrida."', options: ['De', 'kamer', 'is', 'mooi,', 'maar', 'saai'], correctAnswer: 'De kamer is mooi, maar saai' },
+        { id: 'tw5e-35', type: 'order_sentence', prompt: 'Ordena: "Tengo una casa vieja."', options: ['Ik', 'heb', 'een', 'oud', 'huis'], correctAnswer: 'Ik heb een oud huis' },
+        { id: 'tw5e-36', type: 'write_answer', prompt: 'Escribe en neerlandés: "La casa es nueva"', correctAnswer: 'Het huis is nieuw', hint: 'huis es de het' },
+        { id: 'tw5e-37', type: 'write_answer', prompt: 'Escribe en neerlandés: "una habitación oscura"', correctAnswer: 'een donkere kamer', hint: 'kamer es de de' },
+        { id: 'tw5e-38', type: 'true_false', prompt: 'Se dice "een groot huis", sin -e.', correctAnswer: 'verdadero', explanation: 'Huis es de het y delante va een: sin -e.' },
+        { id: 'tw5e-39', type: 'true_false', prompt: '"Hoog" con -e se escribe "hooge".', correctAnswer: 'falso', explanation: 'Se escribe hoge: las dos o se quedan en una. Het hoge huis.' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
+const thuis_les6: Lesson = {
+  id: 'thuis-les-6-ng-nk',
+  moduleId: 'thuis-wonen',
+  title: 'Les 6 — Uitspraak: ng en nk',
+  subtitle: 'La ng de gang y la nk de bank',
+  order: 6,
+  learningObjective: 'Entender la diferencia entre ng y nk y pronunciar palabras y frases con estos dos sonidos',
+  estimatedMinutes: 30,
+  blocks: [
+    {
+      type: 'summary',
+      title: 'Uitspraak: ng – nk',
+      intro: 'En casa vas a usar muchas palabras con **ng** y **nk**: **de gang** (el pasillo), **de bank** (el sofá), **de kledingkast** (el armario). Los dos sonidos se parecen mucho, pero cambian el significado: **bang** es «asustado» y **bank** es «el sofá».',
+      objectives: [
+        'Entender la diferencia entre ng y nk',
+        'Pronunciar palabras y frases con ng y nk',
+        'Oír la diferencia en pares como bang y bank',
+      ],
+      sections: [
+        {
+          heading: '🛋️ El sonido nk',
+          body: 'En español lo escribimos con **nc** (banco, encantar) o **nqu** (aunque). En neerlandés se escribe siempre **nk**, nunca «ngk». Nunca va al principio de una palabra: va en medio (**anker**, **denken**, **mankement**) o al final (**bank**, **denk**, **slank**).',
+          items: [
+            { nl: 'de bank → de banken', es: 'el sofá → los sofás' },
+            { nl: 'links', es: 'a la izquierda' },
+            { nl: 'donker', es: 'oscuro' },
+            { nl: 'het anker → de ankers', es: 'el ancla → las anclas' },
+            { nl: 'denken → ik denk', es: 'pensar → pienso' },
+            { nl: 'het mankement', es: 'el defecto, el fallo' },
+            { nl: 'slank', es: 'delgado' },
+          ],
+        },
+        {
+          heading: '🎵 El sonido ng',
+          body: 'En español lo escribimos con **ng**: es la n de **tango**, **sangre** o **inglés**. Ojo: en neerlandés después de esa n **no suena ninguna g**. Zingen no es «zin-guen»: la n de tango y enseguida la vocal.',
+          items: [
+            { nl: 'de kledingkast → de kledingkasten', es: 'el armario → los armarios' },
+            { nl: 'de gang → de gangen', es: 'el pasillo → los pasillos' },
+            { nl: 'zingen', es: 'cantar' },
+            { nl: 'hangen', es: 'colgar, estar colgado' },
+            { nl: 'lang', es: 'largo' },
+          ],
+        },
+        {
+          heading: '🔚 La ng al final de la palabra',
+          body: 'En español, palabras como **parking**, **camping** o **ranking** las acabamos con una n normal. En neerlandés no: la **ng** final se pronuncia entera, con la n de tango. Tampoco aquí hay ninguna palabra que empiece por ng.',
+          items: [
+            { nl: 'bang', es: 'asustado, con miedo' },
+            { nl: 'de ring → de ringen', es: 'el anillo → los anillos' },
+            { nl: 'ik zing', es: 'yo canto' },
+          ],
+        },
+        {
+          heading: '👂 Pares que cambian de significado',
+          body: 'La única diferencia es la **k** del final. Con nk, la k se oye corta y clara.',
+          items: [
+            { nl: 'bang · bank', es: 'asustado · el sofá' },
+            { nl: 'de drang · de drank', es: 'el impulso · la bebida' },
+            { nl: 'de stang · de stank', es: 'la barra · el mal olor' },
+            { nl: 'de engel · de enkel', es: 'el ángel · el tobillo (enkel también es «solo»)' },
+            { nl: 'zingen · zinken', es: 'cantar · hundirse' },
+          ],
+        },
+        {
+          heading: '😜 Un trabalenguas del profe',
+          body: 'Para practicar la boca, no para usarlo en la vida real. Léelo despacio y luego más rápido.',
+          items: [
+            { nl: 'Het anker hangt enkel om niet te zinken.', es: 'El ancla solo está ahí para que no se hunda.' },
+          ],
+        },
+      ],
+      tip: 'Para el sonido **ng**, pon la parte de atrás de la lengua como para decir una «g», pero deja salir el aire por la nariz. Para **nk**, haz lo mismo y termina con una k corta. Prueba con **bang** y **bank**.',
+    },
+    {
+      type: 'vocabulary',
+      items: [
+        { id: 'tw6v-bank', dutch: 'de bank', spanish: 'el sofá', article: 'de', emoji: '🛋️', color: '#1D0084', exampleNl: 'De bank staat in de woonkamer.', exampleEs: 'El sofá está en el salón.', category: 'nk', difficulty: 'A1' },
+        { id: 'tw6v-links', dutch: 'links', spanish: 'a la izquierda', article: null, emoji: '⬅️', color: '#025dc7', exampleNl: 'De badkamer is links.', exampleEs: 'El baño está a la izquierda.', category: 'nk', difficulty: 'A1' },
+        { id: 'tw6v-donker', dutch: 'donker', spanish: 'oscuro', article: null, emoji: '🌑', color: '#4da3ff', exampleNl: 'De gang is lang en donker.', exampleEs: 'El pasillo es largo y oscuro.', category: 'nk', difficulty: 'A1' },
+        { id: 'tw6v-anker', dutch: 'het anker', spanish: 'el ancla', article: 'het', emoji: '⚓', color: '#1D0084', exampleNl: 'Het schip ligt voor anker.', exampleEs: 'El barco está anclado.', category: 'nk', difficulty: 'A1' },
+        { id: 'tw6v-denken', dutch: 'denken', spanish: 'pensar, creer', article: null, emoji: '🤔', color: '#025dc7', exampleNl: 'Ik denk dat de keuken klein is.', exampleEs: 'Creo que la cocina es pequeña.', category: 'nk', difficulty: 'A1' },
+        { id: 'tw6v-mankement', dutch: 'het mankement', spanish: 'el defecto, el fallo', article: 'het', emoji: '🔧', color: '#4da3ff', exampleNl: 'De wasmachine heeft een mankement.', exampleEs: 'La lavadora tiene un fallo.', category: 'nk', difficulty: 'A1' },
+        { id: 'tw6v-slank', dutch: 'slank', spanish: 'delgado', article: null, emoji: '🧍', color: '#1D0084', exampleNl: 'Mijn broer is lang en slank.', exampleEs: 'Mi hermano es alto y delgado.', category: 'nk', difficulty: 'A1' },
+        { id: 'tw6v-drank', dutch: 'de drank', spanish: 'la bebida (sobre todo con alcohol)', article: 'de', emoji: '🍷', color: '#025dc7', exampleNl: 'In de koelkast staat drank voor het feest.', exampleEs: 'En la nevera hay bebida para la fiesta.', category: 'nk', difficulty: 'A1' },
+        { id: 'tw6v-stank', dutch: 'de stank', spanish: 'el mal olor', article: 'de', emoji: '🦨', color: '#4da3ff', exampleNl: 'Wat is die vieze stank in de keuken?', exampleEs: '¿Qué es ese mal olor en la cocina?', category: 'nk', difficulty: 'A1' },
+        { id: 'tw6v-enkel', dutch: 'de enkel', spanish: 'el tobillo', article: 'de', emoji: '🦶', color: '#1D0084', exampleNl: 'Mijn enkel doet pijn.', exampleEs: 'Me duele el tobillo.', category: 'nk', difficulty: 'A1' },
+        { id: 'tw6v-zinken', dutch: 'zinken', spanish: 'hundirse', article: null, emoji: '🌊', color: '#025dc7', exampleNl: 'Een steen zinkt in het water.', exampleEs: 'Una piedra se hunde en el agua.', category: 'nk', difficulty: 'A1' },
+        { id: 'tw6v-klank', dutch: 'de klank', spanish: 'el sonido', article: 'de', emoji: '🔊', color: '#4da3ff', exampleNl: 'De klank ng is moeilijk voor mij.', exampleEs: 'El sonido ng me resulta difícil.', category: 'nk', difficulty: 'A1' },
+        { id: 'tw6v-drinken', dutch: 'drinken', spanish: 'beber', article: null, emoji: '🥤', color: '#1D0084', exampleNl: 'Wij drinken thee op de bank.', exampleEs: 'Tomamos té en el sofá.', category: 'nk', difficulty: 'A1' },
+        { id: 'tw6v-kledingkast', dutch: 'de kledingkast', spanish: 'el armario (de la ropa)', article: 'de', emoji: '🗄️', color: '#025dc7', exampleNl: 'De kleding hangt in de kledingkast.', exampleEs: 'La ropa está colgada en el armario.', category: 'ng', difficulty: 'A1' },
+        { id: 'tw6v-kleding', dutch: 'de kleding', spanish: 'la ropa', article: 'de', emoji: '👕', color: '#4da3ff', exampleNl: 'Mijn kleding ligt op het bed.', exampleEs: 'Mi ropa está sobre la cama.', category: 'ng', difficulty: 'A1' },
+        { id: 'tw6v-gang', dutch: 'de gang', spanish: 'el pasillo', article: 'de', emoji: '🚪', color: '#1D0084', exampleNl: 'De slaapkamer is aan het eind van de gang.', exampleEs: 'El dormitorio está al final del pasillo.', category: 'ng', difficulty: 'A1' },
+        { id: 'tw6v-zingen', dutch: 'zingen', spanish: 'cantar', article: null, emoji: '🎤', color: '#025dc7', exampleNl: 'Mijn dochter zingt onder de douche.', exampleEs: 'Mi hija canta en la ducha.', category: 'ng', difficulty: 'A1' },
+        { id: 'tw6v-bang', dutch: 'bang', spanish: 'asustado, con miedo', article: null, emoji: '😨', color: '#4da3ff', exampleNl: 'Mijn zoon is bang in het donker.', exampleEs: 'Mi hijo tiene miedo a la oscuridad.', category: 'ng', difficulty: 'A1' },
+        { id: 'tw6v-ring', dutch: 'de ring', spanish: 'el anillo', article: 'de', emoji: '💍', color: '#1D0084', exampleNl: 'Mijn ring ligt op de bank.', exampleEs: 'Mi anillo está en el sofá.', category: 'ng', difficulty: 'A1' },
+        { id: 'tw6v-lang', dutch: 'lang', spanish: 'largo; alto (una persona)', article: null, emoji: '📏', color: '#025dc7', exampleNl: 'Wij hebben een lange gang.', exampleEs: 'Tenemos un pasillo largo.', category: 'ng', difficulty: 'A1' },
+        { id: 'tw6v-hangen', dutch: 'hangen', spanish: 'colgar, estar colgado', article: null, emoji: '🖼️', color: '#4da3ff', exampleNl: 'Het schilderij hangt boven de bank.', exampleEs: 'El cuadro está colgado encima del sofá.', category: 'ng', difficulty: 'A1' },
+        { id: 'tw6v-belangrijk', dutch: 'belangrijk', spanish: 'importante', article: null, emoji: '❗', color: '#1D0084', exampleNl: 'Een goed bed is belangrijk.', exampleEs: 'Una buena cama es importante.', category: 'ng', difficulty: 'A1' },
+        { id: 'tw6v-drang', dutch: 'de drang', spanish: 'el impulso, las ganas fuertes', article: 'de', emoji: '⚡', color: '#025dc7', exampleNl: 'Ik voel de drang om te zingen.', exampleEs: 'Siento el impulso de cantar.', category: 'ng', difficulty: 'A1' },
+        { id: 'tw6v-stang', dutch: 'de stang', spanish: 'la barra', article: 'de', emoji: '➖', color: '#4da3ff', exampleNl: 'In de kast hangt de kleding aan een stang.', exampleEs: 'En el armario la ropa cuelga de una barra.', category: 'ng', difficulty: 'A1' },
+        { id: 'tw6v-engel', dutch: 'de engel', spanish: 'el ángel', article: 'de', emoji: '👼', color: '#1D0084', exampleNl: 'Er hangt een engel in de kerstboom.', exampleEs: 'Hay un ángel colgado en el árbol de Navidad.', category: 'ng', difficulty: 'A1' },
+      ],
+    },
+    {
+      type: 'phrases',
+      items: [
+        { id: 'tw6f-1', dutch: 'De kleding hangt in de kledingkast.', spanish: 'La ropa está colgada en el armario.' },
+        { id: 'tw6f-2', dutch: 'Denk je dat de kamer links donker is?', spanish: '¿Crees que la habitación de la izquierda está oscura?' },
+        { id: 'tw6f-3', dutch: 'Een lange bank is belangrijk.', spanish: 'Un sofá largo es importante.' },
+        { id: 'tw6f-4', dutch: 'De gang is lang en donker.', spanish: 'El pasillo es largo y oscuro.' },
+        { id: 'tw6f-5', dutch: 'Het schilderij hangt boven de bank in de gang.', spanish: 'El cuadro está colgado encima del sofá del pasillo.' },
+        { id: 'tw6f-6', dutch: 'Zing je deze klank al lang?', spanish: '¿Llevas mucho tiempo cantando este sonido?' },
+        { id: 'tw6f-7', dutch: 'Ik voel de drang om drank te drinken.', spanish: 'Tengo ganas de tomar algo con alcohol.' },
+        { id: 'tw6f-8', dutch: 'Mijn zoon is bang in het donker.', spanish: 'Mi hijo tiene miedo a la oscuridad.' },
+        { id: 'tw6f-9', dutch: 'De badkamer is links.', spanish: 'El baño está a la izquierda.' },
+        { id: 'tw6f-10', dutch: 'Wij drinken thee op de bank.', spanish: 'Tomamos té en el sofá.' },
+        { id: 'tw6f-11', dutch: 'Ik denk dat de keuken klein is.', spanish: 'Creo que la cocina es pequeña.' },
+        { id: 'tw6f-12', dutch: 'De wasmachine heeft een mankement.', spanish: 'La lavadora tiene un fallo.' },
+        { id: 'tw6f-13', dutch: 'Mijn ring ligt op de bank.', spanish: 'Mi anillo está en el sofá.' },
+        { id: 'tw6f-14', dutch: 'Mijn enkel doet pijn.', spanish: 'Me duele el tobillo.' },
+      ],
+    },
+    {
+      type: 'lezen',
+      title: 'Kringloopwinkel Het Anker',
+      textNl: `Kringloopwinkel Het Anker
+
+Zoek je goedkope meubels voor je nieuwe huis? Kom dan naar kringloopwinkel Het Anker in Amersfoort. Wij verkopen tweedehands meubels, kleding en spullen voor de keuken.
+
+Openingstijden
+De winkel is open van dinsdag tot en met zaterdag, van tien uur 's ochtends tot vijf uur 's middags. Op donderdag zijn we open tot acht uur 's avonds. Op zondag en maandag is de winkel dicht.
+
+Deze week in de winkel
+Links in de winkel staan de banken. Een grijze bank voor drie personen kost vijfenveertig euro. Een lange kledingkast met een stang voor je kleding kost zestig euro. Een donkere tafel kost twintig euro, maar hij heeft een klein mankement. Hij staat niet helemaal recht.
+
+Bezorgen
+Wij brengen grote meubels naar je huis. In Amersfoort kost dat vijftien euro.
+
+Belangrijk
+Heb je spullen voor ons? Breng ze dan op dinsdag of woensdag. Kleding met een vieze stank kunnen wij niet verkopen.`,
+      textEs: `Tienda de segunda mano Het Anker
+
+¿Buscas muebles baratos para tu casa nueva? Entonces ven a la tienda de segunda mano Het Anker, en Amersfoort. Vendemos muebles, ropa y cosas para la cocina de segunda mano.
+
+Horario
+La tienda abre de martes a sábado, de diez de la mañana a cinco de la tarde. El jueves abrimos hasta las ocho de la tarde. El domingo y el lunes la tienda está cerrada.
+
+Esta semana en la tienda
+A la izquierda de la tienda están los sofás. Un sofá gris de tres plazas cuesta cuarenta y cinco euros. Un armario largo con una barra para la ropa cuesta sesenta euros. Una mesa oscura cuesta veinte euros, pero tiene un pequeño defecto. No está del todo recta.
+
+Entrega a domicilio
+Llevamos los muebles grandes a tu casa. En Amersfoort cuesta quince euros.
+
+Importante
+¿Tienes cosas para nosotros? Entonces tráelas el martes o el miércoles. La ropa con mal olor no la podemos vender.`,
+      exercises: [
+        { id: 'tw6lz-1', type: 'multiple_choice', prompt: '¿En qué ciudad está la tienda?', options: ['En Amersfoort', 'En Amsterdam', 'En Arnhem', 'En Almere'], correctAnswer: 'En Amersfoort', explanation: '"kringloopwinkel Het Anker in Amersfoort".' },
+        { id: 'tw6lz-2', type: 'multiple_choice', prompt: '¿Qué días está cerrada la tienda?', options: ['El domingo y el lunes', 'El sábado y el domingo', 'Solo el domingo', 'El lunes y el martes'], correctAnswer: 'El domingo y el lunes', explanation: '"Op zondag en maandag is de winkel dicht."' },
+        { id: 'tw6lz-3', type: 'multiple_choice', prompt: '¿Hasta qué hora abre el jueves?', options: ['Hasta las ocho de la tarde', 'Hasta las cinco de la tarde', 'Hasta las diez de la mañana', 'Hasta las seis de la tarde'], correctAnswer: 'Hasta las ocho de la tarde', explanation: '"Op donderdag zijn we open tot acht uur \'s avonds."' },
+        { id: 'tw6lz-4', type: 'multiple_choice', prompt: '¿Dónde están los sofás?', options: ['A la izquierda en la tienda', 'A la derecha en la tienda', 'Al fondo de la tienda', 'Fuera de la tienda'], correctAnswer: 'A la izquierda en la tienda', explanation: '"Links in de winkel staan de banken." Links = a la izquierda.' },
+        { id: 'tw6lz-5', type: 'multiple_choice', prompt: '¿Cuánto cuesta el sofá gris?', options: ['45 euros', '60 euros', '20 euros', '15 euros'], correctAnswer: '45 euros', explanation: '"Een grijze bank voor drie personen kost vijfenveertig euro."' },
+        { id: 'tw6lz-6', type: 'multiple_choice', prompt: '¿Qué tiene el armario?', options: ['Una barra para la ropa', 'Un espejo', 'Un defecto', 'Tres puertas'], correctAnswer: 'Una barra para la ropa', explanation: '"een lange kledingkast met een stang voor je kleding". De stang = la barra.' },
+        { id: 'tw6lz-7', type: 'multiple_choice', prompt: '¿Qué problema tiene la mesa?', options: ['No está del todo recta', 'Huele mal', 'Es muy cara', 'Es demasiado larga'], correctAnswer: 'No está del todo recta', explanation: '"hij heeft een klein mankement. Hij staat niet helemaal recht."' },
+        { id: 'tw6lz-8', type: 'true_false', prompt: 'Llevar un mueble a tu casa en Amersfoort es gratis.', correctAnswer: 'falso', explanation: '"In Amersfoort kost dat vijftien euro."' },
+      ],
+    },
+    {
+      type: 'dialogue',
+      dialogue: {
+        id: 'tw6d',
+        title: 'Gesprek – In het nieuwe huis',
+        context: 'Sanne visita la casa nueva de su amigo Daan. Daan todavía está colocando los muebles.',
+        lines: [
+          { id: 'tw6d-1', speaker: 'Sanne', dutch: 'Hoi Daan, wat een mooi huis! Waar zet je de bank?', spanish: 'Hola, Daan, ¡qué casa tan bonita! ¿Dónde pones el sofá?' },
+          { id: 'tw6d-2', speaker: 'Daan', dutch: 'In de woonkamer, links bij het raam.', spanish: 'En el salón, a la izquierda, junto a la ventana.' },
+          { id: 'tw6d-3', speaker: 'Sanne', dutch: 'Goed idee. En waar komt de kledingkast?', spanish: 'Buena idea. ¿Y dónde va el armario?' },
+          { id: 'tw6d-4', speaker: 'Daan', dutch: 'In de slaapkamer. Die is aan het eind van de gang.', spanish: 'En el dormitorio. Está al final del pasillo.' },
+          { id: 'tw6d-5', speaker: 'Sanne', dutch: 'De gang is wel lang en donker, hè.', spanish: 'El pasillo es bastante largo y oscuro, ¿eh?' },
+          { id: 'tw6d-6', speaker: 'Daan', dutch: 'Ja, daarom wil ik een lamp in de gang hangen.', spanish: 'Sí, por eso quiero colgar una lámpara en el pasillo.' },
+          { id: 'tw6d-7', speaker: 'Sanne', dutch: 'En dit schilderij? Hangt dat boven de bank?', spanish: '¿Y este cuadro? ¿Va colgado encima del sofá?' },
+          { id: 'tw6d-8', speaker: 'Daan', dutch: 'Ja, precies. Wil je iets drinken? Ik heb koffie en thee.', spanish: 'Sí, exacto. ¿Quieres tomar algo? Tengo café y té.' },
+          { id: 'tw6d-9', speaker: 'Sanne', dutch: 'Graag een kopje thee. Waarom staat die stoel in de gang?', spanish: 'Un té, por favor. ¿Por qué está esa silla en el pasillo?' },
+          { id: 'tw6d-10', speaker: 'Daan', dutch: 'Die stoel heeft een mankement. Ik breng hem morgen naar de kringloopwinkel.', spanish: 'Esa silla tiene un defecto. Mañana la llevo a la tienda de segunda mano.' },
+          { id: 'tw6d-11', speaker: 'Sanne', dutch: 'Goed plan. Ik denk dat je huis heel gezellig wordt!', spanish: 'Buen plan. ¡Creo que tu casa va a quedar muy acogedora!' },
+        ],
+      },
+      exercises: [
+        { id: 'tw6dq-1', type: 'multiple_choice', prompt: '¿Dónde pone Daan el sofá?', options: ['En el salón, junto a la ventana', 'En el dormitorio', 'En el pasillo', 'En la cocina'], correctAnswer: 'En el salón, junto a la ventana', explanation: '"In de woonkamer, links bij het raam."' },
+        { id: 'tw6dq-2', type: 'multiple_choice', prompt: '¿Dónde está el dormitorio?', options: ['Al final del pasillo', 'Al lado del salón', 'Arriba', 'Junto a la cocina'], correctAnswer: 'Al final del pasillo', explanation: '"Die is aan het eind van de gang."' },
+        { id: 'tw6dq-3', type: 'multiple_choice', prompt: '¿Cómo es el pasillo?', options: ['Largo y oscuro', 'Corto y claro', 'Largo y bonito', 'Pequeño y frío'], correctAnswer: 'Largo y oscuro', explanation: '"De gang is wel lang en donker".' },
+        { id: 'tw6dq-4', type: 'multiple_choice', prompt: '¿Qué quiere colgar Daan en el pasillo?', options: ['Una lámpara', 'Un cuadro', 'Un espejo', 'Una barra para la ropa'], correctAnswer: 'Una lámpara', explanation: '"daarom wil ik een lamp in de gang hangen".' },
+        { id: 'tw6dq-5', type: 'multiple_choice', prompt: '¿Dónde va el cuadro?', options: ['Encima del sofá', 'En el dormitorio', 'En el pasillo', 'Junto a la ventana'], correctAnswer: 'Encima del sofá', explanation: '"Hangt dat boven de bank?" "Ja, precies."' },
+        { id: 'tw6dq-6', type: 'multiple_choice', prompt: '¿Qué toma Sanne?', options: ['Un té', 'Un café', 'Agua', 'Nada'], correctAnswer: 'Un té', explanation: '"Graag een kopje thee."' },
+        { id: 'tw6dq-7', type: 'true_false', prompt: 'La silla del pasillo está perfecta.', correctAnswer: 'falso', explanation: '"Die stoel heeft een mankement" = esa silla tiene un defecto.' },
+        { id: 'tw6dq-8', type: 'fill_blank', prompt: 'De gang is wel lang en ___, hè.', correctAnswer: 'donker', hint: 'empieza por d y lleva nk', explanation: 'Donker = oscuro. Se oye la nk: don-ker.' },
+      ],
+    },
+    {
+      // Spreken: pares ng / nk en la misma ronda, cada uno con su dibujo.
+      type: 'spreken',
+      title: 'Hoor je ng of nk?',
+      intro: 'Escucha la palabra y toca el dibujo. En cada ronda hay palabras con ng y con nk: fíjate en si se oye la k del final. Al final, tres situaciones: elige lo que dirías.',
+      exercises: [
+        { id: 'tw6sp-1', type: 'listen_choose_image', prompt: 'de bank (el sofá)', promptNl: 'de bank', options: ['de bank', 'bang', 'de gang', 'de ring'], optionImages: ['🛋️', '😨', '🚪', '💍'], correctAnswer: 'de bank' },
+        { id: 'tw6sp-2', type: 'listen_choose_image', prompt: 'bang (asustado)', promptNl: 'bang', options: ['bang', 'de bank', 'zingen', 'het anker'], optionImages: ['😨', '🛋️', '🎤', '⚓'], correctAnswer: 'bang' },
+        { id: 'tw6sp-3', type: 'listen_choose_image', prompt: 'de enkel (el tobillo)', promptNl: 'de enkel', options: ['de enkel', 'de engel', 'de ring', 'de bank'], optionImages: ['🦶', '👼', '💍', '🛋️'], correctAnswer: 'de enkel' },
+        { id: 'tw6sp-4', type: 'listen_choose_image', prompt: 'de engel (el ángel)', promptNl: 'de engel', options: ['de engel', 'de enkel', 'de stank', 'de drank'], optionImages: ['👼', '🦶', '🦨', '🍷'], correctAnswer: 'de engel' },
+        { id: 'tw6sp-5', type: 'listen_choose_image', prompt: 'de drank (la bebida)', promptNl: 'de drank', options: ['de drank', 'de stank', 'de engel', 'zingen'], optionImages: ['🍷', '🦨', '👼', '🎤'], correctAnswer: 'de drank' },
+        { id: 'tw6sp-6', type: 'listen_choose_image', prompt: 'de stank (el mal olor)', promptNl: 'de stank', options: ['de stank', 'de drank', 'donker', 'het anker'], optionImages: ['🦨', '🍷', '🌑', '⚓'], correctAnswer: 'de stank' },
+        { id: 'tw6sp-7', type: 'listen_choose_image', prompt: 'zingen (cantar)', promptNl: 'zingen', options: ['zingen', 'denken', 'de bank', 'de enkel'], optionImages: ['🎤', '🤔', '🛋️', '🦶'], correctAnswer: 'zingen' },
+        { id: 'tw6sp-8', type: 'listen_choose_image', prompt: 'het anker (el ancla)', promptNl: 'het anker', options: ['het anker', 'de ring', 'de gang', 'links'], optionImages: ['⚓', '💍', '🚪', '⬅️'], correctAnswer: 'het anker' },
+        { id: 'tw6sp-9', type: 'spreken_choose', promptNl: 'Een vriend is bij jou thuis en vraagt waar de badkamer is. Het is de eerste deur links.', prompt: 'Un amigo está en tu casa y pregunta dónde está el baño. Es la primera puerta a la izquierda.', options: ['De badkamer is links.', 'De badkamer is lang.', 'De badkamer is donker.'], correctAnswer: 'De badkamer is links.', explanation: 'Links = a la izquierda. Lang = largo. Donker = oscuro.' },
+        { id: 'tw6sp-10', type: 'spreken_choose', promptNl: 'Je zoon wil niet door de gang lopen. Er is geen licht.', prompt: 'Tu hijo no quiere pasar por el pasillo. No hay luz. ¿Qué dice?', options: ['Ik ben bang in het donker.', 'Ik zit op de bank.', 'Ik zing in de gang.'], correctAnswer: 'Ik ben bang in het donker.', explanation: 'Bang = con miedo. Bank = sofá: cuidado con la k.' },
+        { id: 'tw6sp-11', type: 'spreken_choose', promptNl: 'Je vriendin zoekt je jas. Hij hangt in de kledingkast.', prompt: 'Tu amiga busca tu abrigo. Está colgado en el armario.', options: ['Mijn jas hangt in de kledingkast.', 'Mijn jas ligt op de bank.', 'Mijn jas hangt in de gang.'], correctAnswer: 'Mijn jas hangt in de kledingkast.', explanation: 'De kledingkast = el armario. Hangen = estar colgado.' },
+      ],
+    },
+    {
+      type: 'practice',
+      exercises: [
+        { id: 'tw6e-1', type: 'listen_and_choose', prompt: 'Escucha y elige la palabra que oyes: "bank"', options: ['bank', 'bang'], correctAnswer: 'bank', explanation: 'Bank (el sofá) termina con una k corta. Bang (asustado) no.' },
+        { id: 'tw6e-2', type: 'listen_and_choose', prompt: 'Escucha y elige la palabra que oyes: "bang"', options: ['bang', 'bank'], correctAnswer: 'bang', explanation: 'Bang = asustado. Sin k al final.' },
+        { id: 'tw6e-3', type: 'listen_and_choose', prompt: 'Escucha y elige la palabra que oyes: "drank"', options: ['drank', 'drang'], correctAnswer: 'drank', explanation: 'Drank = la bebida. Drang = el impulso.' },
+        { id: 'tw6e-4', type: 'listen_and_choose', prompt: 'Escucha y elige la palabra que oyes: "zingen"', options: ['zingen', 'zinken'], correctAnswer: 'zingen', explanation: 'Zingen = cantar. Zinken = hundirse.' },
+        { id: 'tw6e-5', type: 'listen_and_choose', prompt: 'Escucha y elige la palabra que oyes: "enkel"', options: ['enkel', 'engel'], correctAnswer: 'enkel', explanation: 'Enkel = el tobillo (y también «solo»). Engel = el ángel.' },
+        { id: 'tw6e-6', type: 'listen_and_choose', prompt: 'Escucha: ¿ng o nk? "stang"', options: ['ng', 'nk'], correctAnswer: 'ng', explanation: 'De stang = la barra. De stank = el mal olor.' },
+        { id: 'tw6e-7', type: 'listen_and_choose', prompt: 'Escucha: ¿ng o nk? "donker"', options: ['nk', 'ng'], correctAnswer: 'nk', explanation: 'Don-ker: se oye la k.' },
+        { id: 'tw6e-8', type: 'listen_translate', prompt: 'Escucha y traduce: "De gang is lang en donker"', options: ['El', 'pasillo', 'es', 'largo', 'y', 'oscuro', 'corto', 'claro'], correctAnswer: 'El pasillo es largo y oscuro' },
+        { id: 'tw6e-9', type: 'listen_translate', prompt: 'Escucha y traduce: "De kleding hangt in de kledingkast"', options: ['La', 'ropa', 'está', 'en', 'el', 'armario', 'sofá', 'cocina'], correctAnswer: 'La ropa está en el armario' },
+        { id: 'tw6e-10', type: 'listen_translate', prompt: 'Escucha y traduce: "De badkamer is links"', options: ['El', 'baño', 'está', 'a', 'la', 'izquierda', 'derecha', 'cocina'], correctAnswer: 'El baño está a la izquierda' },
+        { id: 'tw6e-11', type: 'listen_translate', prompt: 'Escucha y traduce: "Mijn zoon is bang in het donker"', options: ['Mi', 'hijo', 'tiene', 'miedo', 'a', 'la', 'oscuridad', 'hija', 'luz'], correctAnswer: 'Mi hijo tiene miedo a la oscuridad' },
+        { id: 'tw6e-12', type: 'listen_translate', prompt: 'Escucha y traduce: "Wij drinken thee op de bank"', options: ['Tomamos', 'té', 'en', 'el', 'sofá', 'café', 'cama'], correctAnswer: 'Tomamos té en el sofá' },
+        { id: 'tw6e-13', type: 'listen_translate', prompt: 'Escucha y traduce: "Ik denk dat de keuken klein is"', options: ['Creo', 'que', 'la', 'cocina', 'es', 'pequeña', 'grande', 'casa'], correctAnswer: 'Creo que la cocina es pequeña' },
+        { id: 'tw6e-14', type: 'multiple_choice', prompt: '¿Qué significa "de bank" en casa?', options: ['el sofá', 'la barra', 'el ancla', 'el pasillo'], correctAnswer: 'el sofá', explanation: 'De bank = el sofá. Fuera de casa también es «el banco».' },
+        { id: 'tw6e-15', type: 'multiple_choice', prompt: 'En "zingen", ¿qué se oye después de la n?', options: ['Ninguna g: la n de «tango» y enseguida la vocal', 'Una g como la de «gato»', 'Una j como la de «jamón»', 'Una k corta'], correctAnswer: 'Ninguna g: la n de «tango» y enseguida la vocal', explanation: 'En neerlandés ng es un solo sonido. Zingen no es «zin-guen».' },
+        { id: 'tw6e-16', type: 'multiple_choice', prompt: '¿Cómo se escribe en neerlandés el sonido de la «nc» de «banco»?', options: ['nk', 'ngk', 'nc', 'nq'], correctAnswer: 'nk', explanation: 'Siempre nk, nunca ngk: bank, links, donker.' },
+        { id: 'tw6e-17', type: 'true_false', prompt: 'Hay palabras neerlandesas que empiezan por ng o nk.', correctAnswer: 'falso', explanation: 'Ng y nk van en medio (zingen, denken) o al final (bang, bank), nunca al principio.' },
+        { id: 'tw6e-18', type: 'true_false', prompt: 'La ng final de "bang" suena como la n de «camping» en español.', correctAnswer: 'falso', explanation: 'En español acabamos «camping» con una n normal. En neerlandés la ng final se pronuncia entera.' },
+        { id: 'tw6e-19', type: 'fill_blank', prompt: 'Ik zit op de ___ in de woonkamer.', options: ['bank', 'bang'], correctAnswer: 'bank', hint: 'un mueble para sentarse', explanation: 'De bank = el sofá. Bang = asustado.' },
+        { id: 'tw6e-20', type: 'fill_blank', prompt: 'Mijn dochter is ___ in het donker.', options: ['bang', 'bank'], correctAnswer: 'bang', hint: 'cómo se siente', explanation: 'Bang = con miedo. Sin k al final.' },
+        { id: 'tw6e-21', type: 'fill_blank', prompt: 'De kinderen ___ in de gang.', options: ['zingen', 'zinken'], correctAnswer: 'zingen', hint: 'los niños hacen música', explanation: 'Zingen = cantar. Zinken = hundirse.' },
+        { id: 'tw6e-22', type: 'fill_blank', prompt: 'Mijn ___ doet pijn.', options: ['enkel', 'engel'], correctAnswer: 'enkel', hint: 'una parte del cuerpo', explanation: 'De enkel = el tobillo. De engel = el ángel.' },
+        { id: 'tw6e-23', type: 'fill_blank', prompt: 'In de koelkast staat ___ voor het feest.', options: ['drank', 'drang'], correctAnswer: 'drank', hint: 'algo que se bebe', explanation: 'De drank = la bebida. De drang = el impulso.' },
+        { id: 'tw6e-24', type: 'fill_blank', prompt: 'Wat is die vieze ___ in de keuken?', options: ['stank', 'stang'], correctAnswer: 'stank', hint: 'algo que se nota con la nariz', explanation: 'De stank = el mal olor. De stang = la barra.' },
+        { id: 'tw6e-25', type: 'fill_blank', prompt: 'De kleding hangt aan een ___ in de kast.', options: ['stang', 'stank'], correctAnswer: 'stang', hint: 'algo de metal dentro del armario', explanation: 'De stang = la barra.' },
+        { id: 'tw6e-26', type: 'odd_one_out', prompt: '¿Cuál NO tiene el sonido ng?', options: ['donker', 'de gang', 'zingen', 'de ring'], correctAnswer: 'donker', explanation: 'Donker lleva nk: don-ker.' },
+        { id: 'tw6e-27', type: 'odd_one_out', prompt: '¿Cuál NO tiene el sonido nk?', options: ['lang', 'de bank', 'links', 'slank'], correctAnswer: 'lang', explanation: 'Lang lleva ng, sin k al final.' },
+        { id: 'tw6e-28', type: 'match_pairs', prompt: 'Une cada palabra con su traducción', correctAnswer: '', pairs: [
+          { left: 'bang', right: 'asustado' },
+          { left: 'de bank', right: 'el sofá' },
+          { left: 'zingen', right: 'cantar' },
+          { left: 'zinken', right: 'hundirse' },
+          { left: 'de stank', right: 'el mal olor' },
+        ] },
+        { id: 'tw6e-29', type: 'match_pairs', prompt: 'Une cada palabra con su traducción', correctAnswer: '', pairs: [
+          { left: 'de gang', right: 'el pasillo' },
+          { left: 'de kledingkast', right: 'el armario' },
+          { left: 'links', right: 'a la izquierda' },
+          { left: 'donker', right: 'oscuro' },
+          { left: 'belangrijk', right: 'importante' },
+        ] },
+        { id: 'tw6e-30', type: 'emoji_choice', prompt: '¿Qué emoji representa "het anker"?', options: ['⚓', '💍', '🛋️', '🎤'], correctAnswer: '⚓' },
+        { id: 'tw6e-31', type: 'emoji_choice', prompt: '¿Qué emoji representa "de engel"?', options: ['👼', '🦶', '⚓', '🔊'], correctAnswer: '👼' },
+        { id: 'tw6e-32', type: 'letter_dash', prompt: 'Completa: "oscuro"', correctAnswer: 'donker', hint: 'empieza por d' },
+        { id: 'tw6e-33', type: 'letter_dash', prompt: 'Completa: "el pasillo"', correctAnswer: 'gang', hint: 'de …' },
+        { id: 'tw6e-34', type: 'word_scramble', prompt: '¿Cómo se dice "el armario"?', correctAnswer: 'kledingkast', hint: 'el mueble de la ropa' },
+        { id: 'tw6e-35', type: 'word_scramble', prompt: '¿Cómo se dice "importante"?', correctAnswer: 'belangrijk', hint: 'empieza por b' },
+        { id: 'tw6e-36', type: 'order_sentence', prompt: 'Ordena: "El pasillo es largo y oscuro."', options: ['De', 'gang', 'is', 'lang', 'en', 'donker'], correctAnswer: 'De gang is lang en donker', alsoAccept: ['De gang is donker en lang'] },
+        { id: 'tw6e-37', type: 'order_sentence', prompt: 'Ordena: "El cuadro está colgado encima del sofá."', options: ['Het', 'schilderij', 'hangt', 'boven', 'de', 'bank'], correctAnswer: 'Het schilderij hangt boven de bank', alsoAccept: ['Boven de bank hangt het schilderij'] },
+        { id: 'tw6e-38', type: 'write_answer', prompt: 'Escribe en neerlandés: "el sofá"', correctAnswer: 'de bank', alsoAccept: ['bank'], hint: 'empieza por b' },
+        { id: 'tw6e-39', type: 'write_answer', prompt: 'Escribe en neerlandés: "Tengo miedo"', correctAnswer: 'Ik ben bang', hint: 'con zijn' },
+      ],
+    },
+    { type: 'review' },
+  ],
+};
+
 const m6_les1: Lesson = {
   id: 'm6-les-1-lichaam',
   moduleId: 'gezondheid',
@@ -10322,6 +12101,8 @@ export const LESSONS: Lesson[] = [
   m4_extra1,
   // Module 5
   m5_les1, m5_les2, m5_les3, m5_les4, m5_les5, m5_les6,
-  // Module 6
+  // Module 6 (Thuis & wonen)
+  thuis_les1, thuis_les2, thuis_les3, thuis_les4, thuis_les5, thuis_les6,
+  // Module 7 (Gezondheid)
   m6_les1, m6_les2, m6_les3, m6_les4, m6_les5, m6_les6,
 ];

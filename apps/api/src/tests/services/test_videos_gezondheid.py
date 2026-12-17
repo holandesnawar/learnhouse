@@ -41,6 +41,15 @@ def test_titulos_de_bunny():
     assert V.leccion_de_titulo("M5 L3") is None
     assert V.leccion_de_titulo("Module 7 - Les 8") is None
     assert V.leccion_de_titulo("daily-abc") is None
+    # 17/12: los títulos del módulo 6 en Drive (y seguramente en Bunny)
+    assert V.leccion_de_titulo("Les 4 M6.mov", 6, "thuis") == 4
+    assert V.leccion_de_titulo("M6 Les 1.mov", 6, "thuis") == 1
+    assert V.leccion_de_titulo("Module 6 - Les 6 - Uitspraak van 'ng' & 'nk'.mp4", 6, "thuis") == 6
+    assert V.leccion_de_titulo("Module 6 - Les 5 - Tegenstellingen", 6, "thuis") == 5
+    assert V.leccion_de_titulo("Les 4 M6.mov") is None  # no es del 7
+    assert V.leccion_de_titulo("Les 1 M7") == 1
+    assert V.leccion_de_titulo("Module 7 - Les 6") == 6
+    assert V.leccion_de_titulo("Les 2 M5", 6, "thuis") is None
 
 
 def test_elegir_el_preparado_y_el_mas_nuevo():
