@@ -10601,6 +10601,21 @@ la escuela el capítulo ya se llamaba así; la etiqueta de `courseData.ts` decí
 - **NO crea los vídeos ni los Werkboek**: no se sabe qué vídeo de Bunny es de
   qué lección. Los cuadernos los hace el usuario.
 - Test `test_clases_gezondheid.py`.
+- **Los vídeos, el 17/12/2026** (`services/courses/videos_gezondheid.py`,
+  cabecera: leerla; test `test_videos_gezondheid.py`): al arrancar, delante de
+  cada «N.1» se cuelga «N - Video | <título>» (Het lichaam & klachten, Ik heb
+  pijn, Zich voelen, Sinds, Bij de dokter, Uitspraak s & z), copiando la clase
+  «1 - Video | …» del módulo 5 y cambiando solo el guid de Bunny. Los vídeos se
+  buscan en la biblioteca de Bunny de ese vídeo del módulo 5 por el título
+  («Module 7 - Les N», «M7 L3»…), con la clave `LEARNHOUSE_BUNNY_LECCIONES_KEY`
+  o la de las grabaciones (`LIBRARY_API_BUNNY`) si es la misma biblioteca.
+  Marca `m7-videos-v1` solo con los seis; si no, se reintenta en cada arranque
+  y el registro de Railway dice «Vídeos Gezondheid: …» con el motivo.
+- **Para ver el curso en vivo sin entrar**: `curl -s
+  https://academia.holandesnawar.nl/api/v1/reto/escuela` (público) da cada
+  módulo con sus primeras 14 clases. Y desde esta sesión NO se pueden lanzar
+  las Actions de GitHub (el proxy da 403/404): no contar con un workflow para
+  mirar producción.
 
 ## Procesos para la auditoría (ARP) y su PDF de marca (16/12/2026)
 Usuario: «dale con esos borradores de procesos… y la versión PDF de marca,
