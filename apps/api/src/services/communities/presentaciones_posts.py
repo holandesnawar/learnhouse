@@ -157,6 +157,14 @@ async def pasar_si_toca() -> None:
                         hechos.setdefault(org_id, [])
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudieron crear las clases de Gezondheid")
+                # El módulo 6, «Thuis & wonen»: su capítulo y sus clases (17/12/2026).
+                try:
+                    from src.services.courses.clases_thuis import crear_si_toca as clases_thuis
+
+                    for org_id in await clases_thuis(db):
+                        hechos.setdefault(org_id, [])
+                except Exception:  # noqa: BLE001
+                    logger.exception("No se pudieron crear las clases de Thuis & wonen")
                 # Y el vídeo de cada lección, de Bunny, delante de su N.1 (17/12/2026).
                 try:
                     from src.services.courses.videos_gezondheid import colgar_si_toca as videos_m7
