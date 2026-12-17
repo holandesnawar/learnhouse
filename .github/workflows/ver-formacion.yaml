@@ -1,0 +1,59 @@
+name: Ver la formación (solo lectura)
+
+# Lee cómo está montada la formación en la escuela de verdad: capítulos y, en
+# los módulos 5 a 7, cada clase con su tipo y si lleva vídeo de Bunny. NO
+# escribe nada (la sesión de Postgres va en solo lectura). El repo es público:
+# solo se imprimen nombres de capítulos y clases (contenido del curso), nunca
+# datos de alumnos, y de cada vídeo solo la biblioteca y 6 letras del id.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/nifty-allen-bPkds]
+    paths: [.github/workflows/ver-formacion.yaml]
+
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Cliente de Postgres 18
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends curl ca-certificates lsb-release gnupg
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl --fail -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends postgresql-client-18
+
+      - name: Leer
+        env:
+          DB: ${{ secrets.RAILWAY_DATABASE_URL }}
+          PGOPTIONS: "-c default_transaction_read_only=on"
+        run: |
+          set -euo pipefail
+          P=/usr/lib/postgresql/18/bin/psql
+          F="(select id from course where course_uuid in ('course_8a1d1fab-ffbb-44ef-8f21-04ef63676d6e','8a1d1fab-ffbb-44ef-8f21-04ef63676d6e'))"
+          echo "== Capítulos de la formación =="
+          $P "$DB" -At -F ' | ' -c "
+            select cc.\"order\", c.id, c.name, (select count(*) from chapteractivity ca where ca.chapter_id = c.id)
+            from coursechapter cc join chapter c on c.id = cc.chapter_id
+            where cc.course_id in $F order by cc.\"order\", cc.id;"
+          echo
+          echo "== Marca de las clases creadas solas =="
+          $P "$DB" -At -c "select coalesce(config->>'clases_modulos','(ninguna)') from organizationconfig limit 1;"
+          echo
+          echo "== Clases de los módulos 5, 6 y 7 =="
+          $P "$DB" -At -F ' | ' -c "
+            select c.name, ca.\"order\", a.name, a.activity_type, a.activity_sub_type, a.published,
+                   coalesce(a.content->>'embed_url',''),
+                   coalesce(substring(a.content::text from 'mediadelivery\.net/(?:embed|play)/([0-9]+)/'),'') as lib,
+                   coalesce(substring(substring(a.content::text from 'mediadelivery\.net/(?:embed|play)/[0-9]+/([0-9a-f-]+)') for 6),'') as guid6,
+                   left(regexp_replace(a.content::text, '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', '<id>', 'g'), 300)
+            from coursechapter cc join chapter c on c.id = cc.chapter_id
+            join chapteractivity ca on ca.chapter_id = c.id join activity a on a.id = ca.activity_id
+            where cc.course_id in $F
+              and (c.name ~* '(module|modulo|módulo)[^0-9]*0?[567]\M' or c.name ~* 'vrije|hobby|gezondheid|thuis|wonen')
+            order by cc.\"order\", ca.\"order\", ca.id;"
