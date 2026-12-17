@@ -35,11 +35,14 @@ def test_regla_con_recordatorios_y_enlace():
 
 def test_los_dos_correos():
     a = send_recordatorio_cobro_email("a@x.com", {"paso": 2, "nombre": "Ana Ruiz", "numero": 2, "cuotas": 3, "importe_cents": 23000, "pagar_url": "https://p"}, preview=True)
-    b = send_recordatorio_cobro_email("a@x.com", {"paso": 3, "nombre": "Ana", "numero": 2, "cuotas": 3, "importe_cents": 23000, "pagar_url": "https://p", "pausa_el": "2026-12-08"}, preview=True)
+    b = send_recordatorio_cobro_email("a@x.com", {"paso": 3, "nombre": "Ana", "numero": 2, "cuotas": 3, "importe_cents": 23000, "pagar_url": "https://p", "hoy": "2026-12-17"}, preview=True)
     assert "Recordatorio" in a["subject"] and "230 €" in a["html"] and "https://p" in a["html"]
-    assert "Último aviso" in b["subject"] and "martes 8 de diciembre" in b["html"]
-    c = send_recordatorio_cobro_email("a@x.com", {"paso": 3, "pagar_url": ""}, preview=True)
-    assert "revisar tu acceso" in c["html"] and "te pasamos el enlace" in c["html"]
+    assert "Último aviso" in b["subject"] and "14 días" in b["html"]
+    # 14 días desde el día siguiente al aviso: hasta el viernes 1 de enero.
+    assert "viernes 1 de enero" in b["html"] and "incassobureau" in b["html"]
+    assert "Cerraremos tu acceso" in b["html"] and "40 €" in b["html"]
+    c = send_recordatorio_cobro_email("a@x.com", {"paso": 3, "pagar_url": "", "importe_cents": 50000}, preview=True)
+    assert "75 €" in c["html"] and "te pasamos el enlace" in c["html"]
 
 
 def test_a_mano_que_pagar_y_con_que_enlace():

@@ -101,7 +101,8 @@ _CATALOG: Dict[str, Dict] = {
         "name": "Pago a plazos: último aviso (día 7)",
         "when": (
             "A los 7 días de un pago a plazos que no entró, si sigue sin pagar. "
-            "Más firme; con la regla de los plazos encendida dice el día de la pausa."
+            "Último aviso: 14 días para pagar; si no, se cierra el acceso y la "
+            "factura pasa a una empresa de cobros con los gastos que marca la ley."
         ),
         "build": lambda to, name: E.send_recordatorio_cobro_email(
             to,

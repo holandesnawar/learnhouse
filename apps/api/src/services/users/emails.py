@@ -1437,22 +1437,42 @@ def send_recordatorio_cobro_email(
     )
 
     if paso >= 3:
-        titulo = "Último aviso sobre tu pago"
+        # 17/12/2026, a petición del usuario: último aviso de verdad, con plazo,
+        # cierre del acceso y paso al incassobureau. Ojo con la ley neerlandesa
+        # (art. 6:96 BW, Wet incassokosten): a un CONSUMIDOR solo se le pueden
+        # reclamar gastos de cobro si se le da un plazo de 14 días desde el día
+        # siguiente a recibir este aviso, y el aviso tiene que decir cuánto
+        # serán esos gastos (15 % de la deuda, mínimo 40 €). Por eso son 14
+        # días y no menos: con menos, esos gastos no se podrían cobrar.
+        from datetime import timedelta as _td
+
+        try:
+            hoy = _date.fromisoformat(str(datos.get("hoy"))[:10]) if datos.get("hoy") else _date.today()
+        except (TypeError, ValueError):
+            hoy = _date.today()
+        limite = hoy + _td(days=15)
+        dias = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+        meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+        fecha = f"{dias[limite.weekday()]} {limite.day} de {meses[limite.month - 1]}"
+        deuda = int(datos.get("importe_cents") or 0)
+        gastos = max(4000, round(deuda * 0.15)) if deuda <= 250000 else round(deuda * 0.10)
+        gastos_txt = f"{gastos / 100:.2f}".replace(".", ",").replace(",00", "")
+        titulo = "Último aviso antes de pasar tu deuda a cobro"
         asunto = f"Último aviso: {cual} sigue sin pagar"
-        consecuencia = (
-            f"Si el pago no entra, el {html.escape(pausa_el)} tu acceso a la formación y a las clases en directo quedará en pausa hasta que se ponga al día."
-            if pausa_el
-            else "Si el pago no entra en los próximos días, tendremos que revisar tu acceso a la formación y a las clases en directo."
-        )
         cuerpo = f"""
         <h1 style="{STYLES['h1']}">{titulo}</h1>
         {saludo}
-        <p style="{STYLES['p']}">Te escribimos por tercera vez porque {cual} de tu Formación Nawar A0-A1 ({importe} €) sigue sin pagar, y ya ha pasado una semana.</p>
-        <p style="{STYLES['p']}"><strong>{consecuencia}</strong></p>
-        <p style="{STYLES['p']}">Pagarlo te lleva un minuto, con tarjeta o con iDEAL:</p>
+        <p style="{STYLES['p']}">Te hemos escrito varias veces porque {cual} de tu Formación Nawar A0-A1 ({importe} €) sigue sin pagar.</p>
+        <p style="{STYLES['p']}"><strong>Este es el último aviso. Tienes 14 días, hasta el {fecha}, para pagarlo.</strong></p>
+        <p style="{STYLES['p']}">Si para esa fecha el pago no ha entrado:</p>
+        <ul style="{STYLES['p']}; padding-left: 20px;">
+          <li style="margin-bottom: 8px;">Cerraremos tu acceso a la escuela: la formación, las clases en directo y la comunidad.</li>
+          <li>Pasaremos la factura a una empresa de cobros (incassobureau), que te la reclamará con los gastos de cobro que marca la ley neerlandesa (en tu caso, {gastos_txt} €) y los intereses legales.</li>
+        </ul>
+        <p style="{STYLES['p']}">Para evitarlo, págalo ahora. Te lleva un minuto, con tarjeta o con iDEAL:</p>
         {boton}
         {sin_boton}
-        <p style="{STYLES['p']}; margin-top: 24px;">Si estás pasando por algún problema para pagarlo, contéstanos a este correo hoy mismo y buscamos una solución contigo. Si ya lo has pagado, ignora este correo.</p>
+        <p style="{STYLES['p']}; margin-top: 24px;">Si ya lo has pagado, ignora este correo. Si quieres hablar de cómo pagarlo, contéstanos antes del {fecha}.</p>
         """
     else:
         titulo = "Tu pago sigue pendiente"

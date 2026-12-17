@@ -9621,6 +9621,15 @@ pagar el segundo plazo».
   que revisar tu acceso». Nunca a quien tiene «No pausar a esta persona» ni a
   pruebas. **Encendidos de serie**; interruptor «Correos para que pague» en
   Pagos a plazos (`plazos_regla.recordatorios`). Test `test_avisos_cobro.py`.
+- ⚠️ **El «Último aviso» es ya de cobro de verdad** (17/12/2026, usuario: «ponte
+  duro, Andrés sigue sin pagar… cierre del acceso e incassobureau»): da **14
+  días** (hasta el día que pone, contado desde el día siguiente), dice que se
+  cierra el acceso y que la factura pasa a una empresa de cobros con los gastos
+  de la ley (15 % de la deuda, mínimo 40 €, la cifra exacta en el correo) y los
+  intereses legales. El usuario pidió 7 días hábiles: son 14 a propósito, porque
+  a un consumidor en Países Bajos solo se le pueden cobrar gastos de cobro tras
+  un aviso con 14 días y la cifra de esos gastos (art. 6:96 BW). El cierre del
+  acceso lo hace el equipo a mano (o la regla de los plazos, si está encendida).
 - **«Copiar enlace para pagar» / «Mandárselo por WhatsApp»**
   (`Panel/EnlaceCuota.tsx`), en Pagos a plazos y en la ficha, cuando se debe
   una cuota: es la página de Stripe de ESA factura (`pausa_del_plan` da
