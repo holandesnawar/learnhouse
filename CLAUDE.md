@@ -10796,3 +10796,20 @@ el usuario.
   hay que asignárselo a Miguel. Lleva los MISMOS mensajes (el test
   `test_procesos_monitor.py` comprueba que coinciden con el TS): si se cambia
   uno, cambiar el otro.
+
+## Procesos de ventas y de cobros, en borrador (17/12/2026)
+Usuario: «tú conoces bien qué procesos hay que tener escritos… solo sé cómo lo
+hacemos hasta ahora». De los cinco recomendados, tres ya existían: «Alta de un
+alumno nuevo», «Preparar, dar y grabar una clase en directo» y «Seguimiento de
+alumnos: el trabajo del monitor». Los tres que faltaban los crea el arranque UNA
+vez (`services/equipo/procesos_equipo.py`, marca `equipo-v1` en
+`procesos_auditoria`), en borrador (solo administradores):
+- «Del lead a la llamada agendada» y «La llamada de venta y el cierre», en
+  «Ventas / Llamadas».
+- «Cobros a plazos y pagos que no entran», en «Administración / Dinero y
+  reclamaciones» (enlace de la cuota, correos día 1/3/7 con el último aviso de
+  14 días, Comprobar con Stripe, Ya ha pagado por otro sitio, Cobrar lo que
+  falta, Parar acceso, Cerrar el plan).
+Lo que es propuesta lo dice el texto («Propuesta»). Nombran botones de la
+escuela: si se cambia uno, cambiar también el texto. Un proceso con el mismo
+título ya escrito no se duplica. Test `test_procesos_equipo.py`.
