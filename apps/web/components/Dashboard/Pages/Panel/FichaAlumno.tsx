@@ -68,6 +68,7 @@ import EditarDatos from './EditarDatos'
 import NuevaLlamada from './NuevaLlamada'
 import PlanPagosFicha from './PlanPagosFicha'
 import PausaFormacionFicha from './PausaFormacionFicha'
+import PararAcceso from './PararAcceso'
 import RecordatorioModal from './RecordatorioModal'
 import ReservaPlaza from './ReservaPlaza'
 import { BloqueBlackFriday, BloqueReto } from './FichaCliente'
@@ -626,6 +627,9 @@ export default function FichaAlumno({
             <EnlaceContrasena a={alumno} />
             <CambiarCorreo a={alumno} />
             <BotonVerComo orgId={org?.id} userId={alumno.user_id} nombre={alumno.nombre} />
+          </div>
+          <div className="pt-2">
+            <PararAcceso orgId={org?.id} userId={alumno.user_id} token={token} nombre={alumno.nombre} />
           </div>
           <LadoTitulo>Pausa de la formación</LadoTitulo>
           <PausaFormacionFicha orgId={org?.id} userId={alumno.user_id} token={token} nombre={alumno.nombre} onCambio={cargar} />

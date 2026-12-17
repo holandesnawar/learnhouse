@@ -1536,6 +1536,36 @@ def send_acceso_en_pausa_alumno_email(
     )
 
 
+def send_acceso_cerrado_email(
+    email: EmailStr,
+    datos: dict,
+    preview: bool = False,
+):
+    """AL ALUMNO: el equipo le ha parado el acceso a mano desde su ficha
+    (17/12/2026, services/panel/acceso_cerrado.py). Solo si quien lo para marca
+    «Avisarle por correo»."""
+    nombre = html.escape((datos.get("nombre") or "").split(" ")[0] or "")
+    motivo = html.escape((datos.get("motivo") or "").strip())
+    linea_motivo = f'<p style="{STYLES["p"]}">Motivo: {motivo}</p>' if motivo else ""
+    body_content = f"""
+        <h1 style="{STYLES['h1']}">Tu acceso a la formación se ha cerrado</h1>
+        <p style="{STYLES['p']}">Hola{(' ' + nombre) if nombre else ''},</p>
+        <p style="{STYLES['p']}">Te escribimos para avisarte de que hemos cerrado tu acceso a la Formación Nawar A0-A1 y a las clases en directo.</p>
+        {linea_motivo}
+        <p style="{STYLES['p']}">Si crees que es un error o quieres hablarlo, contéstanos a este correo o escríbenos a info@holandesnawar.com.</p>
+    """
+
+    return send_email(
+        dry_run=preview,
+        to=email,
+        subject="Tu acceso a la formación se ha cerrado",
+        body=_email_layout(
+            title="Tu acceso a la formación se ha cerrado",
+            body_content=body_content,
+        ),
+    )
+
+
 def send_acceso_en_pausa_email(
     email: EmailStr,
     datos: dict,

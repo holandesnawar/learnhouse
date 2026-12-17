@@ -29,6 +29,7 @@ import {
   type ReglaPlazos,
 } from '@services/stats/kpis'
 import { comprobarPlazos, getReservas, type Reserva } from '@services/stats/contactos'
+import { cerrarPlan, reabrirPlan } from '@services/stats/kpis'
 import { euros } from '@services/stats/school'
 import { numeroWhatsApp } from '@/lib/nawar/telefono'
 import EnlaceCuota from './EnlaceCuota'
@@ -77,6 +78,7 @@ function masDias(d: string, n: number): string {
 
 /** ¿Tiene este plan algo que hacer? Debe una cuota, Stripe lo cortó o el cobro falló. */
 export function necesitaAlgo(p: PlanEnLista): boolean {
+  if (p.cerrado) return false
   return !!p.pausa?.debe || !!p.cortado || p.estado === 'fallido'
 }
 
@@ -760,6 +762,90 @@ function FilaPlan({
           </a>
         ) : null}
         <span className={META}>{plan.sincronizado_at ? `Comprobado con Stripe el ${fecha(plan.sincronizado_at)}` : 'Aún sin comprobar con Stripe'}</span>
+        <CerrarPlan plan={plan} onLista={onLista} />
+      </div>
+    </div>
+  )
+}
+
+/** «Cerrar el plan» (17/12/2026): para quien ya no sigue (devolución, baja).
+ *  Sale de «Deben un pago», no recibe más correos de cobro ni pausa. */
+function CerrarPlan({ plan, onLista }: { plan: PlanEnLista; onLista: (d: ListaPlazos) => void }) {
+  const org = useOrg() as any
+  const session = useLHSession() as any
+  const accessToken = session?.data?.tokens?.access_token
+  const [abierto, setAbierto] = useState(false)
+  const [motivo, setMotivo] = useState('')
+  const [enStripe, setEnStripe] = useState(true)
+  const [guardando, setGuardando] = useState(false)
+
+  if (plan.cerrado) {
+    return (
+      <button
+        onClick={async () => {
+          const r = await reabrirPlan(org?.id, plan.id, accessToken)
+          if (r.ok && r.datos) onLista(r.datos)
+          else toast.error(r.error || 'No se ha podido abrir')
+        }}
+        className={ENLACE}
+      >
+        Volver a abrir el plan
+      </button>
+    )
+  }
+  if (plan.estado === 'completado') return null
+  if (!abierto) {
+    return (
+      <button onClick={() => setAbierto(true)} className={`${ENLACE} !text-[#B42318]`}>
+        Cerrar el plan
+      </button>
+    )
+  }
+
+  async function cerrar() {
+    setGuardando(true)
+    const r = await cerrarPlan(org?.id, plan.id, motivo, enStripe, accessToken)
+    setGuardando(false)
+    if (!r.ok || !r.datos) {
+      toast.error(r.error || 'No se ha podido cerrar')
+      return
+    }
+    onLista(r.datos)
+    setAbierto(false)
+    if (r.datos.fallos?.length) toast.error(`Plan cerrado. Stripe: ${r.datos.fallos.join(' ')}`)
+    else toast.success(r.datos.hecho?.length ? `Plan cerrado. ${r.datos.hecho.join(' ')}` : 'Plan cerrado')
+  }
+
+  return (
+    <div className="w-full mt-1 space-y-2 rounded-lg border border-[#E6E8EE] p-3">
+      <p className="text-[12.5px] leading-relaxed text-[#4B5565]">
+        Para quien ya no sigue (devolución, baja). Sale de «Deben un pago» y no le llegan más correos de cobro. Su acceso no cambia:
+        eso es «Parar acceso» en su ficha.
+      </p>
+      <input
+        value={motivo}
+        onChange={(e) => setMotivo(e.target.value)}
+        placeholder="Motivo (opcional): devolución hecha, baja…"
+        className="w-full rounded-lg border border-[#E6E8EE] bg-white px-3 py-2 text-[13.5px] text-[#0B1020] focus:outline-none focus:ring-2 focus:ring-[#1D0084]/15"
+      />
+      <label className="flex items-start gap-2 text-[13px] text-[#0B1020]">
+        <input type="checkbox" checked={enStripe} onChange={(e) => setEnStripe(e.target.checked)} className="mt-0.5" />
+        <span>
+          También en Stripe: parar la suscripción y anular lo que quedaba sin pagar
+          <span className="block text-[12px] text-[#8A93A3]">Así Stripe no le intenta cobrar nada más. La devolución del dinero no se hace aquí.</span>
+        </span>
+      </label>
+      <div className="flex flex-wrap gap-2">
+        <button
+          onClick={cerrar}
+          disabled={guardando}
+          className="inline-flex items-center rounded-lg bg-[#B42318] px-3 py-2 text-[13px] font-semibold text-white hover:bg-[#9a1e14] disabled:opacity-60"
+        >
+          {guardando ? 'Cerrando…' : 'Cerrar el plan'}
+        </button>
+        <button onClick={() => setAbierto(false)} className={ENLACE}>
+          Cancelar
+        </button>
       </div>
     </div>
   )
@@ -775,6 +861,7 @@ export default function PlazosPanel() {
   const [comprobando, setComprobando] = useState(false)
   const [abierta, setAbierta] = useState<string | null>(null)
   const [verAcabados, setVerAcabados] = useState(false)
+  const [verCerrados, setVerCerrados] = useState(false)
 
   const cargar = useCallback(async () => {
     if (!org?.id || !accessToken) return
@@ -818,8 +905,9 @@ export default function PlazosPanel() {
   const t = datos.totales
   const recordatorios = datos.regla?.recordatorios ?? true
   const deben = datos.planes.filter(necesitaAlgo)
-  const alDia = datos.planes.filter((p) => !necesitaAlgo(p) && (p.estado === 'activo' || p.estado === 'fallido'))
-  const acabados = datos.planes.filter((p) => !necesitaAlgo(p) && !(p.estado === 'activo' || p.estado === 'fallido'))
+  const alDia = datos.planes.filter((p) => !p.cerrado && !necesitaAlgo(p) && (p.estado === 'activo' || p.estado === 'fallido'))
+  const acabados = datos.planes.filter((p) => !p.cerrado && !necesitaAlgo(p) && !(p.estado === 'activo' || p.estado === 'fallido'))
+  const cerrados = datos.planes.filter((p) => !!p.cerrado)
   const fila = (p: PlanEnLista) => (
     <FilaPlan
       key={p.id}
@@ -909,6 +997,30 @@ export default function PlazosPanel() {
           }
         >
           {verAcabados ? <div className={`${TARJETA} divide-y divide-[#F3F4F6]`}>{acabados.map(fila)}</div> : null}
+        </Seccion>
+      ) : null}
+
+      {cerrados.length ? (
+        <Seccion
+          titulo="Cerrados"
+          extra={
+            <button onClick={() => setVerCerrados((v) => !v)} className={ENLACE}>
+              {verCerrados ? 'Ocultar' : `Ver (${cerrados.length})`}
+            </button>
+          }
+        >
+          {verCerrados ? (
+            <div className={`${TARJETA} divide-y divide-[#F3F4F6]`}>
+              {cerrados.map((p) => (
+                <div key={p.id}>
+                  <p className="px-4 pt-3 text-[12.5px] text-[#4B5565]">
+                    Cerrado el {fecha(p.cerrado!.at)}{p.cerrado!.por ? ` por ${p.cerrado!.por}` : ''}{p.cerrado!.motivo ? ` · ${p.cerrado!.motivo}` : ''}
+                  </p>
+                  {fila(p)}
+                </div>
+              ))}
+            </div>
+          ) : null}
         </Seccion>
       ) : null}
 

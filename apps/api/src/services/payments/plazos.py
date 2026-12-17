@@ -391,6 +391,8 @@ def resumen(plan: PlanPagos) -> dict:
             if v.get("estado") != "anulada"
         ],
         "sin_enlace": pagos_sin_factura(plan) if plan.estado == "cancelado" else [],
+        # «Cerrar el plan» (17/12/2026): {at, por, motivo} o None.
+        "cerrado": leer_cerrado(getattr(plan, "cerrado", "") or ""),
     }
 
 
@@ -560,7 +562,7 @@ async def listar_planes(db_session: AsyncSession) -> dict:
                 "fuera_de_metricas": email in fuera,
             }
         )
-    vivos = [x for x in planes if x["estado"] in VIVOS and not x["fuera_de_metricas"]]
+    vivos = [x for x in planes if x["estado"] in VIVOS and not x["fuera_de_metricas"] and not x.get("cerrado")]
     return {
         "planes": planes,
         # Apagada de serie. `afectaria` = a quién pausaría hoy (encendida o no).
@@ -576,6 +578,7 @@ async def listar_planes(db_session: AsyncSession) -> dict:
             "fallidos": sum(1 for x in vivos if x["estado"] == "fallido"),
             "completados": sum(1 for x in planes if x["estado"] == "completado" and not x["fuera_de_metricas"]),
             "cancelados": sum(1 for x in planes if x["estado"] == "cancelado" and not x["fuera_de_metricas"]),
+            "cerrados": sum(1 for x in planes if x.get("cerrado")),
             "pendiente_cents": sum(int(x["pendiente_cents"] or 0) for x in vivos),
             "cobrado_cents": sum(int(x["pagado_cents"] or 0) for x in planes if not x["fuera_de_metricas"]),
             "sin_calendario": sum(1 for x in vivos if not x["calendario"]),
@@ -1520,13 +1523,17 @@ async def sincronizar_planes(db_session: AsyncSession) -> dict:
     planes = [
         p
         for p in (await db_session.execute(select(PlanPagos))).scalars().all()
-        if p.estado in VIVOS
-        or (p.estado == "completado" and not p.stripe_schedule_id and (p.completado_at or "") >= hace_40)
-        # Los cancelados que aún deben una cuota (03/12/2026): si la pagan por
-        # su enlace, que se vea aunque los avisos de Stripe no estén puestos.
-        or (p.estado == "cancelado" and PA.leer_impago(p.impago)["factura"])
-        # Y los que tienen un enlace de «Cobrar lo que falta» sin pagar.
-        or (p.estado == "cancelado" and extras_abiertos(p))
+        # Un plan cerrado a mano (devolución, baja: `cerrar_plan`) no se mira más.
+        if not (getattr(p, "cerrado", "") or "")
+        and (
+            p.estado in VIVOS
+            or (p.estado == "completado" and not p.stripe_schedule_id and (p.completado_at or "") >= hace_40)
+            # Los cancelados que aún deben una cuota (03/12/2026): si la pagan por
+            # su enlace, que se vea aunque los avisos de Stripe no estén puestos.
+            or (p.estado == "cancelado" and PA.leer_impago(p.impago)["factura"])
+            # Y los que tienen un enlace de «Cobrar lo que falta» sin pagar.
+            or (p.estado == "cancelado" and extras_abiertos(p))
+        )
     ]
     salida = {"revisados": 0, "al_dia": 0, "fallidos": 0, "completados": 0, "errores": 0}
     if not planes:
@@ -1547,3 +1554,89 @@ async def sincronizar_planes(db_session: AsyncSession) -> dict:
             logger.exception("No se pudo sincronizar el plan %s", plan.id)
             salida["errores"] += 1
     return salida
+
+
+# ── «Cerrar el plan» (17/12/2026) ──────────────────────────────────────────
+#
+# Pedido del usuario: «quita a Geannella, sale que no pagó pero ya está fuera
+# de la formación, pausada y dinero devuelto». Un plan cerrado es un plan con
+# el que ya no hay nada que hacer: no sale entre los que deben, no le llegan
+# correos de cobro, la regla de los plazos no le pausa por él y la tarea diaria
+# no le pregunta a Stripe por él. Se guarda quién y por qué (`plan.cerrado`).
+#
+# Con `en_stripe` (de serie, sí) además: para la suscripción si sigue viva
+# (que no le cobre ni un pago más), anula las facturas de la suscripción que
+# quedan sin pagar y los enlaces sueltos de «Cobrar lo que falta». Cada paso
+# en blando: lo que Stripe no deje hacer se dice, y el plan se cierra igual.
+# La devolución del dinero NO se hace aquí: eso es en Stripe.
+
+
+def leer_cerrado(texto: str) -> Optional[dict]:
+    try:
+        d = json.loads(texto) if texto else None
+    except (TypeError, ValueError):
+        return None
+    return d if isinstance(d, dict) and d.get("at") else None
+
+
+async def cerrar_plan(plan_id: int, motivo: str, por: str, en_stripe: bool, db_session: AsyncSession) -> dict:
+    plan = await _plan(plan_id, db_session)
+    if leer_cerrado(getattr(plan, "cerrado", "") or ""):
+        raise HTTPException(status_code=409, detail="Este plan ya está cerrado.")
+    hecho: list[str] = []
+    fallos: list[str] = []
+    if en_stripe:
+        import stripe
+
+        from src.services.payments.payments import _usar_stripe
+
+        _usar_stripe()
+        sub_id = plan.stripe_subscription_id or ""
+        if sub_id:
+            try:
+                sub = await asyncio.to_thread(stripe.Subscription.retrieve, sub_id)
+                if _v(sub, "status", "") not in ("canceled", "incomplete_expired"):
+                    await asyncio.to_thread(stripe.Subscription.cancel, sub_id)
+                    hecho.append("Suscripción parada en Stripe: no se le cobra nada más.")
+            except Exception as exc:  # noqa: BLE001
+                fallos.append(f"No se pudo parar la suscripción: {str(exc)[:200]}")
+            try:
+                lista = await asyncio.to_thread(stripe.Invoice.list, subscription=sub_id, limit=24)
+                for inv in _v(lista, "data", []) or []:
+                    if _v(inv, "status", "") == "open":
+                        try:
+                            await asyncio.to_thread(stripe.Invoice.void_invoice, _id(inv))
+                            hecho.append("Factura sin pagar anulada en Stripe.")
+                        except Exception as exc:  # noqa: BLE001
+                            fallos.append(f"No se pudo anular una factura: {str(exc)[:200]}")
+            except Exception as exc:  # noqa: BLE001
+                fallos.append(f"No se pudieron leer sus facturas: {str(exc)[:200]}")
+        extra = leer_extra(plan.cobros_extra or "{}")
+        for fid, v in extra.items():
+            if v.get("estado") != "abierta":
+                continue
+            try:
+                await asyncio.to_thread(stripe.Invoice.void_invoice, fid)
+                extra[fid] = {**v, "estado": "anulada"}
+                hecho.append("Enlace suelto de pago anulado.")
+            except Exception as exc:  # noqa: BLE001
+                fallos.append(f"No se pudo anular un enlace suelto: {str(exc)[:200]}")
+        plan.cobros_extra = json.dumps(extra)
+    plan.cerrado = json.dumps({"at": _ahora(), "por": por, "motivo": (motivo or "").strip()[:300]})
+    plan.impago = "{}"
+    plan.en_camino = ""
+    await _guardar(plan, db_session)
+    try:
+        from src.services.payments import pausa as PA
+
+        PA.olvidar()
+    except Exception:  # noqa: BLE001
+        pass
+    return {"hecho": hecho, "fallos": fallos}
+
+
+async def reabrir_plan(plan_id: int, db_session: AsyncSession) -> None:
+    """Deshace «Cerrar el plan» en la escuela (lo de Stripe no vuelve)."""
+    plan = await _plan(plan_id, db_session)
+    plan.cerrado = ""
+    await _guardar(plan, db_session)

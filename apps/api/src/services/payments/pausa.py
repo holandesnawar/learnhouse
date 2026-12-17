@@ -298,7 +298,7 @@ async def _planes_con_deuda(db_session: AsyncSession) -> list[PlanPagos]:
     filas = (
         await db_session.execute(select(PlanPagos).where(PlanPagos.estado.in_(CON_DEUDA)))  # type: ignore[attr-defined]
     ).scalars().all()
-    return [p for p in filas if leer_impago(p.impago)["desde"]]
+    return [p for p in filas if leer_impago(p.impago)["desde"] and not (getattr(p, "cerrado", "") or "")]
 
 
 def _plan_dict(p: PlanPagos) -> dict:
@@ -389,6 +389,12 @@ async def pausa_de(user: Any, db_session: AsyncSession) -> Optional[dict]:
         user_id = int(getattr(user, "id", 0) or 0)
         if not email or not user_id:
             return None
+        # «Parar acceso» a mano desde la ficha (17/12/2026, acceso_cerrado.py).
+        from src.services.panel import acceso_cerrado as AC
+
+        cierre = await AC.cerrado_de(user_id, db_session)
+        if cierre and await _solo_alumno(user_id, db_session):
+            return {"manual": True, **cierre}
         info = (await pausados(db_session)).get(email)
         if not info:
             return None
@@ -409,6 +415,8 @@ async def acceso_de(user: Any, db_session: AsyncSession) -> dict:
     info = await pausa_de(user, db_session)
     if not info:
         return {"pausado": False}
+    if info.get("manual"):
+        return {"pausado": True, "cerrado": True, "desde": str(info.get("at") or "")[:10]}
     plan = (await db_session.execute(select(PlanPagos).where(PlanPagos.id == info["plan_id"]))).scalars().first()
     imp = leer_impago(plan.impago) if plan is not None else leer_impago("")
     return {
@@ -451,6 +459,8 @@ async def comprobar_mi_pago(user: Any, db_session: AsyncSession) -> dict:
     info = await pausa_de(user, db_session)
     if not info:
         return {"pausado": False}
+    if info.get("manual"):
+        return await acceso_de(user, db_session)
     ok, falta = puede_comprobar(int(getattr(user, "id", 0) or 0))
     if not ok:
         raise HTTPException(status_code=429, detail=f"Lo acabamos de comprobar. Vuelve a probar en {'un rato' if falta > 120 else f'{falta} segundos'}.")

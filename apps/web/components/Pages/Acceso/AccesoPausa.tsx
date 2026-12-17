@@ -78,6 +78,7 @@ function Acciones({ acceso, orgslug }: { acceso: Acceso; orgslug: string }) {
             Pagar ahora
           </a>
         ) : null}
+        {acceso.cerrado ? null : (
         <button
           onClick={comprobar}
           disabled={comprobando}
@@ -85,6 +86,7 @@ function Acciones({ acceso, orgslug }: { acceso: Acceso; orgslug: string }) {
         >
           {comprobando ? 'Comprobando…' : 'Ya he pagado: comprobar'}
         </button>
+        )}
         <Link
           href={getUriWithOrg(orgslug, '/mensajes')}
           className="inline-flex items-center justify-center rounded-lg px-3 py-2.5 text-[14px] font-semibold text-[#0b2da0] hover:underline"
@@ -98,6 +100,14 @@ function Acciones({ acceso, orgslug }: { acceso: Acceso; orgslug: string }) {
 }
 
 function Texto({ acceso }: { acceso: Acceso }) {
+  if (acceso.cerrado) {
+    return (
+      <>
+        Tu acceso a la formación y a las clases en directo está cerrado. Si crees que es un error o quieres hablarlo, escríbenos
+        y lo vemos contigo.
+      </>
+    )
+  }
   const cual = acceso.numero && acceso.cuotas ? `el pago ${acceso.numero} de ${acceso.cuotas}` : 'un pago'
   return (
     <>
@@ -117,14 +127,15 @@ export function PantallaPausa({ acceso, orgslug }: { acceso: Acceso; orgslug: st
           className="text-[24px] sm:text-[28px] font-bold text-[#0B1033] tracking-tight"
           style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif' }}
         >
-          Tu acceso está en pausa
+          {acceso.cerrado ? 'Tu acceso está cerrado' : 'Tu acceso está en pausa'}
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed text-[#2B3150]">
           <Texto acceso={acceso} />
         </p>
         <p className="mt-3 text-[14px] leading-relaxed text-[#5B6382]">
-          La comunidad, los mensajes y tus consultas siguen abiertos. Si hay algún problema con el pago, cuéntanoslo y lo vemos
-          contigo.
+          {acceso.cerrado
+            ? 'La comunidad, los mensajes y tus consultas siguen abiertos.'
+            : 'La comunidad, los mensajes y tus consultas siguen abiertos. Si hay algún problema con el pago, cuéntanoslo y lo vemos contigo.'}
         </p>
         <div className="mt-6">
           <Acciones acceso={acceso} orgslug={orgslug} />
@@ -141,7 +152,7 @@ export function AvisoPausa({ orgslug }: { orgslug: string }) {
   return (
     <div className="rounded-2xl border border-[#DDE6F5] bg-white p-5 sm:p-6">
       <p className="text-[16px] font-semibold text-[#0B1033]">
-        Tu acceso está en pausa: falta un pago de {eurosDe(acceso.debe_cents)}
+        {acceso.cerrado ? 'Tu acceso a la formación está cerrado' : `Tu acceso está en pausa: falta un pago de ${eurosDe(acceso.debe_cents)}`}
       </p>
       <p className="mt-1.5 text-[14px] leading-relaxed text-[#5B6382]">
         <Texto acceso={acceso} />

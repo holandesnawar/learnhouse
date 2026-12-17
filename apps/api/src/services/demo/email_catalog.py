@@ -97,6 +97,11 @@ _CATALOG: Dict[str, Dict] = {
             preview=True,
         ),
     },
+    "acceso_cerrado": {
+        "name": "Acceso cerrado a mano",
+        "when": "Cuando un administrador pulsa «Parar acceso» en la ficha del alumno y marca «Avisarle por correo».",
+        "build": lambda to, name: E.send_acceso_cerrado_email(to, {"nombre": name, "motivo": "devolución del pago"}, preview=True),
+    },
     "recordatorio_cobro_7": {
         "name": "Pago a plazos: último aviso (día 7)",
         "when": (

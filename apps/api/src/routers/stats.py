@@ -485,6 +485,45 @@ async def api_plazos_sin_pausa(
 
 
 @router.post(
+    "/org/{org_id}/plazos/{plan_id}/cerrar",
+    summary="«Cerrar el plan» (devolución, baja): sale de los que deben y no recibe más cobros ni correos.",
+)
+async def api_plazos_cerrar(
+    request: Request,
+    org_id: int,
+    plan_id: int,
+    datos: dict,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.payments.plazos import cerrar_plan, listar_planes
+
+    await _admin_org(request, org_id, current_user, db_session)
+    por = " ".join(x for x in [getattr(current_user, "first_name", ""), getattr(current_user, "last_name", "")] if x).strip()
+    d = datos or {}
+    r = await cerrar_plan(plan_id, str(d.get("motivo") or ""), por or "el equipo", bool(d.get("en_stripe", True)), db_session)
+    return {**r, **(await listar_planes(db_session))}
+
+
+@router.delete(
+    "/org/{org_id}/plazos/{plan_id}/cerrar",
+    summary="Volver a abrir un plan cerrado (solo en la escuela).",
+)
+async def api_plazos_reabrir(
+    request: Request,
+    org_id: int,
+    plan_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.payments.plazos import listar_planes, reabrir_plan
+
+    await _admin_org(request, org_id, current_user, db_session)
+    await reabrir_plan(plan_id, db_session)
+    return await listar_planes(db_session)
+
+
+@router.post(
     "/org/{org_id}/plazos/{plan_id}/pagado-fuera",
     summary="«Ya ha pagado por otro sitio»: apunta la cuota como pagada y la marca así en Stripe.",
 )

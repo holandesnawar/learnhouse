@@ -637,6 +637,50 @@ async def _solo_admin_pausa(request: Request, org_id: int, current_user, db_sess
         raise HTTPException(status_code=403, detail="Solo administradores")
 
 
+@router.get("/org/{org_id}/alumnos/{user_id}/acceso", summary="Si el acceso de un alumno está parado a mano (administradores).")
+async def api_acceso_ver(
+    request: Request,
+    org_id: int,
+    user_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.panel import acceso_cerrado as AC
+
+    await _solo_admin_pausa(request, org_id, current_user, db_session)
+    return await AC.estado(org_id, user_id, db_session)
+
+
+@router.post("/org/{org_id}/alumnos/{user_id}/acceso/parar", summary="«Parar acceso»: cierra la formación y las clases a un alumno, con o sin correo (administradores).")
+async def api_acceso_parar(
+    request: Request,
+    org_id: int,
+    user_id: int,
+    datos: dict,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.panel import acceso_cerrado as AC
+
+    await _solo_admin_pausa(request, org_id, current_user, db_session)
+    d = datos or {}
+    return await AC.cerrar(org_id, user_id, str(d.get("motivo") or ""), bool(d.get("avisar")), _nombre(current_user), db_session)
+
+
+@router.delete("/org/{org_id}/alumnos/{user_id}/acceso/parar", summary="Vuelve a abrir el acceso de un alumno (administradores).")
+async def api_acceso_abrir(
+    request: Request,
+    org_id: int,
+    user_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.panel import acceso_cerrado as AC
+
+    await _solo_admin_pausa(request, org_id, current_user, db_session)
+    return await AC.abrir(org_id, user_id, db_session)
+
+
 @router.get("/org/{org_id}/alumnos/{user_id}/pausa", summary="La pausa de la formación de un alumno (administradores).")
 async def api_pausa_ver(
     request: Request,
