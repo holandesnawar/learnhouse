@@ -10658,6 +10658,34 @@ la escuela el capítulo ya se llamaba así; la etiqueta de `courseData.ts` decí
   las Actions de GitHub (el proxy da 403/404): no contar con un workflow para
   mirar producción.
 
+## «Parar acceso» en la ficha y «Cerrar el plan» en Pagos a plazos (17/12/2026)
+Usuario: «quita a Geannella, sale que no pagó pero ya está fuera de la
+formación, pausada y dinero devuelto… necesito un botón en ficha para parar
+acceso, que pueda elegir con o sin confirmación yo».
+- **Ficha del alumno → Acceso → «Parar acceso»** (solo administradores,
+  `Panel/PararAcceso.tsx`): motivo opcional y la casilla «Avisarle por correo»
+  (de serie quitada; el correo es `send_acceso_cerrado_email`, «Tu acceso a la
+  formación se ha cerrado», en Correos automáticos). Cierra lo mismo que la
+  pausa por plazos: la formación y las clases en directo; la comunidad, los
+  mensajes y las consultas siguen abiertos. «Volver a abrir el acceso» lo
+  deshace. Solo a cuentas que son alumno y nada más. Para echar a alguien del
+  todo: Panel → Usuarios. Servidor `services/panel/acceso_cerrado.py`
+  (org_config `acceso_cerrado` = {user_id: {at, por, motivo, avisado}}, un
+  minuto en memoria), enganchado en `pausa.pausa_de` (devuelve `manual`), así
+  vale en todas las puertas de la pausa. El alumno ve «Tu acceso está cerrado»
+  sin «Pagar ahora» (`acceso.cerrado`). Rutas
+  `GET /panel/org/{id}/alumnos/{user}/acceso` y `POST/DELETE …/acceso/parar`.
+- **Pagos a plazos → «Cerrar el plan»** (rojo, en cada plan sin terminar):
+  motivo y «También en Stripe» (de serie sí: para la suscripción si sigue viva
+  y anula sus facturas abiertas y los enlaces sueltos). Columna nueva
+  `plan_pagos.cerrado` (JSON {at, por, motivo}, en `_ADDED_COLUMNS`). Un plan
+  cerrado no sale en «Deben un pago» ni «Al día» (va a «Cerrados», plegado),
+  no recibe correos de cobro (`avisos_cobro`), no pausa (`_planes_con_deuda`)
+  y la tarea diaria no le pregunta a Stripe. La devolución del dinero no se
+  hace aquí. `cerrar_plan` / `reabrir_plan` en `plazos.py`, rutas
+  `POST/DELETE /stats/org/{id}/plazos/{plan}/cerrar`.
+- Test `test_acceso_cerrado.py`.
+
 ## Módulo 6 «Thuis & wonen»: lecciones, capítulo, clases y vídeos (17/12/2026)
 Usuario: «¿y el módulo 6 dónde están sus lecciones? Ese está entero en Bunny…
 las presentaciones las tienes aquí». Sacado de las seis presentaciones (pptx)

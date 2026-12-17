@@ -1002,3 +1002,22 @@ export const nuevaClaveAuditoria = (orgId: number, userId: number, t: string) =>
   pedir<ClaveAuditor>(`panel/org/${orgId}/auditoria/${userId}/contrasena`, 'POST', {}, t)
 export const quitarAuditoria = (orgId: number, userId: number, t: string) =>
   pedir<{ ok: boolean }>(`panel/org/${orgId}/auditoria/${userId}`, 'DELETE', {}, t)
+
+/** «Parar acceso» a mano desde la ficha (17/12/2026, acceso_cerrado.py). */
+export interface AccesoParado {
+  cerrado: boolean
+  at?: string
+  por?: string
+  motivo?: string
+  avisado?: boolean
+  aviso_error?: string
+}
+
+export const getAccesoParado = (orgId: number, userId: number, t: string) =>
+  pedir<AccesoParado>(`panel/org/${orgId}/alumnos/${userId}/acceso`, 'GET', null, t)
+
+export const pararAcceso = (orgId: number, userId: number, datos: { motivo: string; avisar: boolean }, t: string) =>
+  pedir<AccesoParado>(`panel/org/${orgId}/alumnos/${userId}/acceso/parar`, 'POST', datos, t)
+
+export const abrirAcceso = (orgId: number, userId: number, t: string) =>
+  pedir<AccesoParado>(`panel/org/${orgId}/alumnos/${userId}/acceso/parar`, 'DELETE', null, t)

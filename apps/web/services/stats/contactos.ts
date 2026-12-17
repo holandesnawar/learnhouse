@@ -497,6 +497,8 @@ export interface PlanPagos {
   cobros?: { factura: string; pagos: number[]; importe_cents: number; url: string; at: string; por: string; estado: string }[]
   /** Pagos de un plan cortado que aún no tienen ningún enlace para pagar. */
   sin_enlace?: number[]
+  /** «Cerrar el plan» (17/12/2026): devolución, baja… Ya no se le cobra ni se le avisa. */
+  cerrado?: { at: string; por: string; motivo: string } | null
   /** Si debe una cuota: desde cuándo y el enlace de Stripe para pagarla. */
   pausa?: { debe: boolean; pagar_url?: string; sin_pagar_desde?: string } | null
 }

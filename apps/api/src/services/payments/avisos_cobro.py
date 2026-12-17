@@ -109,6 +109,8 @@ async def recordar_cobros(db_session: AsyncSession, hoy: Optional[date] = None) 
     planes = (
         await db_session.execute(select(PlanPagos).where(PlanPagos.estado.in_(PA.CON_DEUDA)))  # type: ignore[attr-defined]
     ).scalars().all()
+    # Un plan cerrado a mano (devolución, baja) no recibe nada más.
+    planes = [p for p in planes if not (getattr(p, "cerrado", "") or "")]
     # Los días se cuentan desde que le llegó el primer aviso, no solo desde el
     # primer intento de Stripe: si el aviso salió tarde (la tarea estuvo
     # parada), el «Último aviso» no le llega el mismo día (04/12/2026).

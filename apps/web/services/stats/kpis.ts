@@ -231,6 +231,16 @@ export const mandarCorreoCobro = (orgId: number, planId: number, paso: 1 | 2 | 3
 export const anularCobro = (orgId: number, planId: number, factura: string, accessToken: string) =>
   enviar<ListaPlazos>(`stats/org/${orgId}/plazos/${planId}/cobrar/anular`, 'POST', { factura }, accessToken)
 
+/** «Cerrar el plan»: sale de los que deben y no se le cobra ni avisa más. Con `enStripe`
+ * además para la suscripción y anula lo que quedaba sin pagar. */
+export const cerrarPlan = (orgId: number, planId: number, motivo: string, enStripe: boolean, accessToken: string) =>
+  enviar<ListaPlazos & { hecho?: string[]; fallos?: string[] }>(
+    `stats/org/${orgId}/plazos/${planId}/cerrar`, 'POST', { motivo, en_stripe: enStripe }, accessToken,
+  )
+
+export const reabrirPlan = (orgId: number, planId: number, accessToken: string) =>
+  enviar<ListaPlazos>(`stats/org/${orgId}/plazos/${planId}/cerrar`, 'DELETE', null, accessToken)
+
 export const cambiarSinPausa = (orgId: number, planId: number, sinPausa: boolean, accessToken: string) =>
   enviar<ListaPlazos>(`stats/org/${orgId}/plazos/${planId}/sin-pausa`, 'PUT', { sin_pausa: sinPausa }, accessToken)
 

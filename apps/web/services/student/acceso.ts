@@ -7,6 +7,8 @@ import { esCursoEnDirecto } from '@/lib/nawar/cursos'
 
 export interface Acceso {
   pausado: boolean
+  /** Parado a mano por el equipo desde la ficha (17/12/2026): no es una cuota. */
+  cerrado?: boolean
   /** AAAA-MM-DD: desde cuándo está en pausa. */
   desde?: string
   debe_cents?: number

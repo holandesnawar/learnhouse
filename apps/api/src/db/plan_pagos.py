@@ -73,6 +73,11 @@ class PlanPagos(SQLModel, table=True):
     # cuando Stripe cortó la suscripción. JSON {factura: {"n": [3, 4], "c":
     # céntimos, "url", "at", "por", "estado": abierta|pagada|anulada}}.
     cobros_extra: str = Field(default="{}")
+    # «Cerrar el plan» (17/12/2026, plazos.cerrar_plan): se acabó con esta
+    # persona (devolución, baja). JSON {"at", "por", "motivo"}; vacío = abierto.
+    # Un plan cerrado no sale entre los que deben, no recibe correos de cobro,
+    # no pausa a nadie y la tarea diaria no lo mira.
+    cerrado: str = Field(default="")
     creado_por: str = Field(default="", max_length=120)
     created_at: str = Field(default="")
     updated_at: str = Field(default="")
