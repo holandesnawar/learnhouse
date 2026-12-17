@@ -205,6 +205,14 @@ async def pasar_si_toca() -> None:
                         hechos.setdefault(org_id, [])
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudo crear el proceso del monitor")
+                # Los procesos de ventas y de cobros, una vez (17/12/2026).
+                try:
+                    from src.services.equipo.procesos_equipo import crear_si_toca as procesos_equipo
+
+                    for org_id in await procesos_equipo(db):
+                        hechos.setdefault(org_id, [])
+                except Exception:  # noqa: BLE001
+                    logger.exception("No se pudieron crear los procesos de ventas y cobros")
         finally:
             await motor.dispose()
         try:
