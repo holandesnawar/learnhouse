@@ -8,8 +8,7 @@ name: Ver la formación (solo lectura)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/nifty-allen-bPkds]
+  pull_request:
     paths: [.github/workflows/ver-formacion.yaml]
 
 jobs:
