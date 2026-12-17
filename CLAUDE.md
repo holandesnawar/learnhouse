@@ -92,6 +92,38 @@ Usuario `admin`, email **holandesnawar@gmail.com** (superadmin). Creado vía cli
 - Patrón: glow radial azul + puntos blancos sutiles `rgba(255,255,255,0.06)`.
 - **Regla:** secciones dark (#1D0084) o light (blanco/#F0F5FF), nunca mezclar. Contenido principal SIEMPRE blanco.
 
+### El nivel que le gusta: la web de UDIA (17/12/2026)
+El usuario, de udia.es/clase-en-directo y de la home de udia.es: «es una
+preciosidad… se ve de gran nivel… eso quiero en un futuro». **Es la
+referencia para las páginas nuevas de la web y de la escuela** (con NUESTRA
+marca: azules Nawar, no los suyos). Lo que la hace así (capturas del 17/12):
+- **Titulares en dos tonos**: la primera parte en casi negro y el final en gris
+  claro, en la misma línea («Lo que vas a ver *en la clase.*», «El mismo
+  negocio, *con y sin agente.*», «Personas que ya *dieron el paso.*»). Frases
+  cortas que acaban en punto. Inter 600, 52-68 px, letras muy juntas
+  (≈ -0,04 em) y poco interlineado.
+- **Una etiqueta pequeña en azul encima de cada título**, en frase normal
+  («El contenido», «Por qué un agente», «Alumnos de UDIA»), sin mayúsculas.
+- **Fondo gris muy claro y tarjetas blancas** redondeadas (≈ 16-20 px) con
+  sombra muy suave; UNA tarjeta oscura al lado para contrastar (el «sin / con»).
+- **Un solo azul vivo para los botones**, con flecha, y debajo una línea
+  pequeña gris («Gratis · Online · Hoy, 19:00»).
+- **Cabecera azul oscuro con degradado**, el formulario DENTRO de la cabecera
+  (un campo + botón), fotos reales de la clase a la derecha en un marco
+  oscuro, y una opinión pequeña con foto debajo del formulario.
+- **Barra fija abajo** con la fecha y el botón; tarjeta con Cuándo · Duración ·
+  Dónde · Precio.
+- **Pasos numerados 01-05** con rayas finas, «Para quién es» en cuatro
+  tarjetas con icono, opiniones con foto del vídeo, avatar redondo y nombre,
+  preguntas en acordeón con «+».
+- **Arte de píxeles** (una trama de cuadraditos azules que se deshace) como
+  decoración en los bloques oscuros, en vez de manchas de luz.
+- **Cierre**: banda azul oscuro redondeada con la trama de píxeles, «La
+  próxima clase es hoy a las 19:00.» y 3 pasos numerados; pie negro con las
+  esquinas de arriba redondeadas.
+- **Mucha foto real** (alumnos, eventos, caras en círculo) y el certificado
+  como pieza oscura. Nada de iconos con fondo de colores ni emojis.
+
 ### La escuela no se deja traducir (06/11/2026)
 Un alumno mandó «¡Algo salió mal!» con «Error al ejecutar 'removeChild' en
 'Node'…» (el mensaje ya venía TRADUCIDO: señal de que tenía la página pasada
