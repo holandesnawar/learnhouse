@@ -44,6 +44,38 @@ export function plataformaApp(): 'ios' | 'android' | '' {
   return p === 'ios' || p === 'android' ? p : ''
 }
 
+/** Versión de la app que se ve en el navegador (`NawarApp/2.0` → 2). Puro, con test. */
+export function versionApp(ua: string): number {
+  const m = /NawarApp\/(\d+)/.exec(ua || '')
+  return m ? Number(m[1]) : 0
+}
+
+/**
+ * ¿La escuela llega hasta el borde de arriba del iPhone? (18/12/2026). Desde
+ * la app 2.0 el marco nativo deja la escuela detrás de la hora y la batería
+ * (`contentInset: 'never'`) y es la escuela la que se aparta con la zona
+ * segura (`html.app-borde` en globals.css). La 1.0 ya la ponía debajo: si la
+ * escuela se apartara también, quedaría el doble de hueco.
+ */
+export function appConBorde(): boolean {
+  if (plataformaApp() !== 'ios') return false
+  try {
+    return versionApp(navigator.userAgent) >= 2
+  } catch {
+    return false
+  }
+}
+
+/**
+ * El color de la hora y la batería según lo que haya debajo (18/12/2026):
+ * `claro` = fondo blanco (letra oscura). Fuera de la app, nada.
+ */
+export function barraEstado(claro: boolean): void {
+  if (!esApp()) return
+  StatusBar.setStyle({ style: claro ? 'LIGHT' : 'DARK' }).catch(() => {})
+  if (plataformaApp() === 'android') StatusBar.setBackgroundColor({ color: claro ? '#FFFFFF' : '#1D0084' }).catch(() => {})
+}
+
 type Escucha = { remove: () => Promise<void> }
 
 export interface FirebaseMessagingPlugin {

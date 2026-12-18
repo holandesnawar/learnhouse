@@ -1,5 +1,5 @@
 'use client'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   AppNativa,
@@ -8,12 +8,16 @@ import {
   SplashScreen,
   StatusBar,
   abrirFuera,
+  appConBorde,
+  barraEstado,
   descargarEnApp,
   esApp,
   esDeOtraApp,
   pareceDescarga,
   plataformaApp,
 } from '@/lib/nawar/app'
+import IntroApp from './IntroApp'
+import TirarParaRecargar from './TirarParaRecargar'
 
 /**
  * Lo que la escuela hace solo cuando se abre DENTRO de la app (14/12/2026;
@@ -24,17 +28,57 @@ import {
  * - Al tocar un aviso del móvil, va a su página.
  * - Un enlace a la escuela que abre la app («universal link») va a su página.
  * - Los enlaces y las descargas: ver `lib/nawar/app.ts`.
+ * - (18/12/2026) La entrada animada (IntroApp), tirar para recargar
+ *   (TirarParaRecargar), la escuela hasta el borde de arriba del iPhone
+ *   (`app-borde`, solo la app 2.0) y las pestañas de abajo sin el teclado.
  */
 export default function PuenteApp() {
   const router = useRouter()
+  const [enApp, setEnApp] = useState(false)
+  // La entrada animada: una vez por arranque de la app (al recargar, no).
+  const [intro, setIntro] = useState(false)
 
   useEffect(() => {
     if (!esApp()) return
+    setEnApp(true)
     const html = document.documentElement
     html.classList.add('en-app', `app-${plataformaApp()}`)
-    SplashScreen.hide({ fadeOutDuration: 300 }).catch(() => {})
-    StatusBar.setStyle({ style: 'DARK' }).catch(() => {})
+    if (appConBorde()) {
+      html.classList.add('app-borde')
+      ponerCover()
+    }
+    let conIntro = false
+    try {
+      conIntro = sessionStorage.getItem('nawar.app.intro') !== 'si'
+      sessionStorage.setItem('nawar.app.intro', 'si')
+    } catch {
+      /* sin sessionStorage: sin entrada */
+    }
+    if (conIntro) setIntro(true)
+    else SplashScreen.hide({ fadeOutDuration: 250 }).catch(() => {})
+    barraEstado(false)
     if (plataformaApp() === 'android') StatusBar.setBackgroundColor({ color: '#1D0084' }).catch(() => {})
+
+    // Con el teclado abierto se esconden las pestañas de abajo (subirían
+    // pegadas al teclado y quitarían sitio a lo que se escribe).
+    const escribe = (el: Element | null) => {
+      if (!el) return false
+      if ((el as HTMLElement).isContentEditable) return true
+      if (el.tagName === 'TEXTAREA') return true
+      if (el.tagName !== 'INPUT') return false
+      const t = ((el as HTMLInputElement).type || 'text').toLowerCase()
+      return !['checkbox', 'radio', 'button', 'submit', 'range', 'file', 'color', 'reset', 'image'].includes(t)
+    }
+    const alEnfocar = (e: FocusEvent) => {
+      if (escribe(e.target as Element)) html.classList.add('teclado-abierto')
+    }
+    const alDesenfocar = () => {
+      window.setTimeout(() => {
+        if (!escribe(document.activeElement)) html.classList.remove('teclado-abierto')
+      }, 80)
+    }
+    document.addEventListener('focusin', alEnfocar)
+    document.addEventListener('focusout', alDesenfocar)
 
     capturarBlobs()
     const origen = window.location.origin
@@ -134,6 +178,8 @@ export default function PuenteApp() {
     } as typeof window.open
 
     return () => {
+      document.removeEventListener('focusin', alEnfocar)
+      document.removeEventListener('focusout', alDesenfocar)
       document.removeEventListener('click', alTocar, true)
       window.open = abrirOriginal
       HTMLAnchorElement.prototype.click = clicOriginal
@@ -141,5 +187,28 @@ export default function PuenteApp() {
     }
   }, [router])
 
-  return null
+  if (!enApp) return null
+  return (
+    <>
+      {intro ? <IntroApp alTerminar={() => setIntro(false)} /> : null}
+      <TirarParaRecargar />
+    </>
+  )
+}
+
+/**
+ * `viewport-fit=cover`: sin esto el iPhone no da la zona segura
+ * (env(safe-area-inset-*) vale 0). Solo dentro de la app 2.0: en la web
+ * normal, la página se metería debajo de la muesca al girar el móvil.
+ */
+function ponerCover() {
+  const poner = () => {
+    const meta = document.querySelector('meta[name="viewport"]')
+    if (!meta) return
+    const c = meta.getAttribute('content') || ''
+    if (!/viewport-fit\s*=\s*cover/.test(c)) meta.setAttribute('content', c ? `${c}, viewport-fit=cover` : 'width=device-width, initial-scale=1, viewport-fit=cover')
+  }
+  poner()
+  // Si Next vuelve a escribir la etiqueta al cambiar de página, se vuelve a poner.
+  new MutationObserver(poner).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] })
 }

@@ -68,7 +68,7 @@ export function FranjaVerComo() {
   if (!nombre) return null
   return (
     <div
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-3 rounded-full bg-[#0B1033] text-white pl-4 pr-1.5 py-1.5 shadow-lg max-w-[calc(100vw-24px)]"
+      className="abajo-app fixed bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-3 rounded-full bg-[#0B1033] text-white pl-4 pr-1.5 py-1.5 shadow-lg max-w-[calc(100vw-24px)]"
       style={{ zIndex: 9999 }}
       role="status"
     >

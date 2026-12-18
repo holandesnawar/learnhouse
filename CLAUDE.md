@@ -10629,6 +10629,57 @@ otra versión si cambia algo de `apps/movil` (icono, permisos, complementos).
     (lo da el Xcode del Mac de GitHub; `latest-stable`).
 
 
+### La app más «de app»: build 2 (18/12/2026)
+Usuario, con la build 1 en TestFlight: «se ve como siempre… echo de menos una
+pantalla de carga más currada… inicio de sesión en fondo clarito… la barra de
+arriba no está pegada arriba… algo más user friendly», y «solo en la app».
+**Nada de esto cambia la web**: todo cuelga de las clases que pone
+`PuenteApp` en `<html>` dentro de la app (`en-app`, `app-ios`, `app-borde`,
+`con-pestanas`, `teclado-abierto`) y de `useEsApp()`.
+- **La barra hasta el borde de arriba** (solo iPhone con la app 2.0):
+  `contentInset: 'never'` y `appendUserAgent: 'NawarApp/2.0'` en
+  `capacitor.config.ts`. La escuela pone `viewport-fit=cover` y se aparta ella
+  con `env(safe-area-inset-*)` (`appConBorde()` en `lib/nawar/app.ts`: iOS y
+  versión ≥ 2 por el navegador; la 1.0 ya se ponía debajo y quedaría doble
+  hueco). Reglas al final de `globals.css` («La app (18/12/2026)»): la franja
+  de arriba (`cabecera-app`), el contenido (`contenido-app` en el layout),
+  el menú (`cajon-app`), la cabecera de la lección (`arriba-app`), lo fijo
+  abajo (`abajo-app`, `abajo-fijo-app`) y las alturas `100dvh-3.5rem`.
+  **Una pantalla nueva con algo fijo arriba o abajo, ponerle esas clases.**
+  La hora y la batería, del color que toca (`barraEstado`: blanco = letra
+  oscura): OrgSidebar según la barra y el menú abierto, el login en claro.
+- **Pestañas abajo** (OrgSidebar, solo app + móvil + con sesión, no en las
+  lecciones): Inicio · Formación · Clases · Comunidad · Más (abre el menú).
+  Al profe, «Sala». Punto rojo si hay algo nuevo en Comunidad o Clases. En la
+  app ya no sale el ☰. Con el teclado abierto se esconden.
+- **Entrada animada** (`components/Objects/App/IntroApp.tsx`): pinta encima
+  EXACTAMENTE la foto de la pantalla de carga nativa (el mismo lienzo de
+  2732 × 2732 que `apps/movil/recursos/generar.cjs`, escalado como lo hace
+  iOS), quita la nativa sin fundido y anima: brillo por el logo, línea que se
+  llena, y el logo se acerca mientras todo se desvanece (1,6 s). Una vez por
+  arranque (sessionStorage). **Si se cambia el dibujo en generar.cjs,
+  cambiarlo también en IntroApp.** La nativa dura hasta 8 s si la red va lenta.
+- **Login claro** solo en la app (`login.tsx`, `AuthShell claro`): blanco,
+  logo, «Bienvenid@ de vuelta», campos con borde y botón azul de la escuela.
+  En la app tampoco sale «Instala la escuela».
+- **Tirar para recargar** (`TirarParaRecargar.tsx`, cuentas en
+  `lib/nawar/tirarRecargar.ts` con test): arriba del todo, no en la sala, la
+  pizarra ni Grabaciones, ni con una ventana o el menú abiertos.
+- **Deslizar desde el borde para volver atrás** (iPhone):
+  `NawarViewController` en `apps/movil/ios/App/App/CapacitorView.swift`
+  (`allowsBackForwardNavigationGestures`).
+- Vibración corta al tocar una pestaña, al tirar lo suficiente y al llegar el
+  logo.
+- ⚠️ Lo nativo (barra hasta arriba, deslizar atrás, versión 2.0) necesita una
+  build nueva (Actions → «App iOS»). La web (pestañas, login, entrada,
+  recargar) sale ya también en la build 1, sin la barra hasta arriba.
+- Probado en local simulando el iPhone (Playwright con `window.webkit`
+  falso, el navegador con `NawarApp/2.0` y la zona segura a mano); no en un
+  iPhone de verdad.
+- ⚠️ En local, Turbopack sirvió un CSS viejo aunque se reiniciara: si una
+  regla nueva de `globals.css` no aparece, borrar `apps/web/.next/dev` y
+  arrancar otra vez.
+
 ## El correo de Rida al reservar, con urgencia (14/12/2026)
 Usuario: «meter urgencia, que es una oportunidad, que están seleccionados, que
 si no asiste avise y le damos la plaza a otro; ahora hay demasiado toque

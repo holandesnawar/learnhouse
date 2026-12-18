@@ -762,7 +762,7 @@ function ActivityClient(props: ActivityClientProps) {
                     animate={{ y: 0 }}
                     exit={{ y: -100 }}
                     transition={{ duration: 0.3 }}
-                    className="fixed top-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-b border-gray-100"
+                    className="arriba-fija-app fixed top-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-b border-gray-100"
                     style={{ zIndex: 'var(--z-modal-content)' }}
                   >
                     <div className="container mx-auto px-4 py-2">
@@ -899,7 +899,7 @@ function ActivityClient(props: ActivityClientProps) {
                       animate={{ y: 0 }}
                       exit={{ y: 100 }}
                       transition={{ duration: 0.3 }}
-                      className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-t border-gray-100"
+                      className="abajo-fijo-app fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-t border-gray-100"
                       style={{ zIndex: 'var(--z-modal-content)' }}
                     >
                       <div className="container mx-auto px-4">
@@ -972,7 +972,7 @@ function ActivityClient(props: ActivityClientProps) {
                         lección, a la derecha el botón de marcar/desmarcar como completada.
                         Sustituye al antiguo encabezado que repetía el nombre del curso (ese ya
                         aparece en la barra lateral, evitando el título duplicado). */}
-                    <div className="sticky top-0 z-20 -mx-4 sm:-mx-6 lg:-mx-8 -mt-5 px-4 sm:px-6 lg:px-8 py-3 bg-white/95 backdrop-blur-md border-b border-[#DDE6F5]">
+                    <div className="arriba-app sticky top-0 z-20 -mx-4 sm:-mx-6 lg:-mx-8 -mt-5 px-4 sm:px-6 lg:px-8 py-3 bg-white/95 backdrop-blur-md border-b border-[#DDE6F5]">
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2 min-w-0 lg:[padding-left:var(--course-focus-pad,0px)] transition-[padding] duration-200">
                           {/* Móvil: icono que abre el listado de lecciones a pantalla completa */}

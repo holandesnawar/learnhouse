@@ -396,7 +396,7 @@ export function MobileCourseLessons(props: CourseLessonsProps) {
 
   const panel = (
     <div
-      className="fixed inset-0 z-[9999] text-white flex flex-col"
+      className="cajon-app fixed inset-0 z-[9999] text-white flex flex-col"
       style={{
         // Mismo fondo exacto que el sidebar de escritorio.
         backgroundColor: '#0b2da0',

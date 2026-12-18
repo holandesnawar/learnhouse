@@ -13,7 +13,27 @@ import React from 'react'
 
 const LOGO_URL = 'https://d1yei2z3i6k35z.cloudfront.net/9533860/671a9c9265e23_Logo_Nawar_2.png'
 
-export default function AuthShell({ children }: { children: React.ReactNode }) {
+// `claro` (18/12/2026): el inicio de sesión de la app, en blanco como el de
+// cualquier programa. La web sigue con el azul.
+export default function AuthShell({ children, claro = false }: { children: React.ReactNode; claro?: boolean }) {
+  if (claro) {
+    return (
+      <div
+        className="nawar-auth-shell auth-claro fixed inset-0 overflow-y-auto overscroll-none text-[#0B1033]"
+        style={{
+          backgroundColor: '#FFFFFF',
+          backgroundImage:
+            'radial-gradient(ellipse 720px 420px at 50% -8%, rgba(77,163,255,0.20) 0%, rgba(77,163,255,0.06) 45%, transparent 72%)',
+          backgroundRepeat: 'no-repeat',
+        }}
+      >
+        <div className="min-h-full flex flex-col items-center justify-center px-6 py-12">
+          <img src="/logo-nawar.webp" alt="Holandés Nawar" className="h-12 w-auto object-contain mb-8 shrink-0" />
+          {children}
+        </div>
+      </div>
+    )
+  }
   return (
     // `nawar-auth-shell` no pinta nada por sí sola: la usa `globals.css` para
     // teñir el CUERPO de la página del mismo azul. En el móvil, al abrir el

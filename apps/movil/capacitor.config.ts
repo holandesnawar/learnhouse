@@ -11,8 +11,11 @@ const config: CapacitorConfig = {
   appId: 'com.holandesnawar.escuela',
   appName: 'Holandés Nawar',
   webDir: 'www',
-  // Así la escuela sabe que la abre la app (también en el servidor).
-  appendUserAgent: 'NawarApp/1.0',
+  // Así la escuela sabe que la abre la app (también en el servidor). Desde la
+  // 2.0 (18/12/2026) la escuela llega hasta el borde de arriba del iPhone y se
+  // aparta ella de la hora y la batería (lib/nawar/app.ts, `app-borde`); la
+  // 1.0 la ponía debajo de una franja azul.
+  appendUserAgent: 'NawarApp/2.0',
   backgroundColor: '#1D0084',
   server: {
     url: 'https://app.holandesnawar.com',
@@ -23,9 +26,10 @@ const config: CapacitorConfig = {
     allowNavigation: ['app.holandesnawar.com', 'academia.holandesnawar.nl'],
   },
   ios: {
-    // La escuela empieza debajo de la barra de estado (la hora, la batería),
-    // que queda en el azul de la marca.
-    contentInset: 'always',
+    // La escuela ocupa la pantalla entera, también detrás de la hora y la
+    // batería: su barra de arriba llega hasta el borde (la zona segura la
+    // pone la escuela con env(safe-area-inset-*)).
+    contentInset: 'never',
     backgroundColor: '#1D0084',
     limitsNavigationsToAppBoundDomains: false,
     preferredContentMode: 'mobile',
@@ -35,7 +39,9 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 2500,
+      // Se quita cuando la escuela ya está pintada (PuenteApp): esto es solo
+      // el tope si la red va lenta.
+      launchShowDuration: 8000,
       launchAutoHide: true,
       launchFadeOutDuration: 300,
       backgroundColor: '#1D0084',
