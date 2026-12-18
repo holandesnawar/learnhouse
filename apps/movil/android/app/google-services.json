@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "111380863327",
+    "project_id": "nawar-662ef",
+    "storage_bucket": "nawar-662ef.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:111380863327:android:1e2d6cf60a52d547e1feea",
+        "android_client_info": {
+          "package_name": "com.holandesnawar.escuela"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA-kCXlbMwAPQwFQavITiSbrPohWaKWrbE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
