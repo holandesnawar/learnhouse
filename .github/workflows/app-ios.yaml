@@ -21,6 +21,15 @@ on:
         description: "Versión que ve la gente (1.0, 1.1…). Vacío = la del proyecto."
         required: false
         default: ""
+      mac:
+        description: "Tipo de Mac de GitHub. Si uno se queda en cola sin empezar, probar el otro."
+        required: false
+        type: choice
+        default: macos-15-intel
+        options:
+          - macos-15-intel
+          - macos-15
+          - macos-latest
 
 permissions:
   contents: read
@@ -31,7 +40,9 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: macos-latest
+    # 18/12/2026: los Mac arm64 (macos-latest) se quedaban sin libre y GitHub
+    # cancelaba a los 15 min sin empezar: de serie, el Mac Intel.
+    runs-on: ${{ inputs.mac || 'macos-15-intel' }}
     timeout-minutes: 60
     env:
       TEAM_ID: 5TS28MQJNQ
