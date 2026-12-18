@@ -126,7 +126,7 @@ function Ventana({
   return (
     <EnElCuerpo>
       <div
-        className="fixed inset-0 flex items-end sm:items-center justify-center bg-[#0B1033]/40 p-0 sm:p-4"
+        className="ventana-app fixed inset-0 flex items-end sm:items-center justify-center bg-[#0B1033]/40 p-0 sm:p-4"
         onClick={() => onCerrar(hecho)}
         role="dialog"
         aria-modal="true"

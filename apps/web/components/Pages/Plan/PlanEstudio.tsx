@@ -88,7 +88,7 @@ export function VentanaPlan({ inicial, onCerrar, sinAvisos = false }: { inicial:
 
   return (
     <EnElCuerpo>
-      <div className="fixed inset-0 z-[998] bg-[#0B1033]/45 flex items-end sm:items-center justify-center sm:p-4" onClick={onCerrar}>
+      <div className="ventana-app fixed inset-0 z-[998] bg-[#0B1033]/45 flex items-end sm:items-center justify-center sm:p-4" onClick={onCerrar}>
         <div
           role="dialog"
           aria-modal="true"

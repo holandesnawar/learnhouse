@@ -191,7 +191,7 @@ export default function PinnedFeed({
         if (!abierto) return null
         return (
           <div
-            className="fixed inset-0 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-6"
+            className="ventana-app fixed inset-0 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-6"
             style={{ zIndex: 'var(--z-modal-content, 220)' }}
             role="dialog"
             aria-modal="true"

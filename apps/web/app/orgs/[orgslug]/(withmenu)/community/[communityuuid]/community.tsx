@@ -102,7 +102,7 @@ const CommunityClient = ({ community, orgslug }: CommunityClientProps) => {
   const backLink = (
     <Link
       href={getUriWithOrg(orgslug, '/communities')}
-      className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#5A6480] hover:text-[#1D0084] transition-colors"
+      className="solo-web inline-flex items-center gap-1.5 text-[13px] font-medium text-[#5A6480] hover:text-[#1D0084] transition-colors"
     >
       <ArrowLeft size={15} /> Canales
     </Link>

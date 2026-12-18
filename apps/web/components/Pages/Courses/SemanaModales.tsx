@@ -51,7 +51,7 @@ function Ventana({ titulo, onClose, children }: { titulo: string; onClose: () =>
     return () => window.removeEventListener('keydown', tecla)
   }, [onClose])
   return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-[#0B1033]/35 p-0 backdrop-blur-[1px] sm:items-center sm:p-4" onClick={onClose}>
+    <div className="ventana-app fixed inset-0 z-[90] flex items-end justify-center bg-[#0B1033]/35 p-0 backdrop-blur-[1px] sm:items-center sm:p-4" onClick={onClose}>
       <div
         className="flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white sm:max-w-[600px] sm:rounded-2xl"
         style={{ boxShadow: '0 1px 2px rgba(16,24,64,0.06), 0 24px 64px -24px rgba(16,24,64,0.35)' }}

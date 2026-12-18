@@ -88,7 +88,7 @@ export default function VentanaAvisos() {
 
   return (
     <EnElCuerpo>
-      <div className="fixed inset-0 z-[998] flex items-end justify-center bg-[#0B1033]/45 sm:items-center sm:p-4" onClick={cerrar}>
+      <div className="ventana-app fixed inset-0 z-[998] flex items-end justify-center bg-[#0B1033]/45 sm:items-center sm:p-4" onClick={cerrar}>
         <div
           role="dialog"
           aria-modal="true"

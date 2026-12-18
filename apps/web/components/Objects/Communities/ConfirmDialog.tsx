@@ -50,7 +50,7 @@ export default function ConfirmDialog({
   // superior del móvil se le ponía encima.
   return createPortal(
     <div
-      className="fixed inset-0 bg-black/40 flex items-center justify-center p-4"
+      className="ventana-app fixed inset-0 bg-black/40 flex items-center justify-center p-4"
       style={{ zIndex: 'var(--z-modal-content, 220)' }}
       onClick={onCancel}
     >

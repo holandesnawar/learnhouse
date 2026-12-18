@@ -116,7 +116,7 @@ export default function TareaPage({ tareaId }: { tareaId: string }) {
   return (
     <GeneralWrapperStyled>
       <div className="max-w-2xl">
-        <Link href={rutaClase} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#5A6480] hover:text-[#0b2da0]">
+        <Link href={rutaClase} className="solo-web inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#5A6480] hover:text-[#0b2da0]">
           <ArrowLeft size={14} /> {data.curso}
         </Link>
         <div className="flex items-center gap-2 pt-3">

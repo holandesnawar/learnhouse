@@ -355,7 +355,7 @@ export default function TextoResaltable({
     redactando && typeof document !== 'undefined'
       ? createPortal(
           <div
-            className="fixed inset-0 z-[10001] bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4"
+            className="ventana-app fixed inset-0 z-[10001] bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4"
             onClick={() => setRedactando(null)}
           >
             <div

@@ -1024,7 +1024,7 @@ function SettingsPanel({
 }) {
   return (
     <div
-      className="fixed inset-0 bg-black/40 flex items-start sm:items-center justify-center p-0 sm:p-6"
+      className="ventana-app fixed inset-0 bg-black/40 flex items-start sm:items-center justify-center p-0 sm:p-6"
       style={{ zIndex: 'var(--z-modal-content, 220)' }}
       onClick={onClose}
     >
@@ -1071,7 +1071,7 @@ function PeoplePicker({
 }) {
   return (
     <div
-      className="fixed inset-0 bg-black/40 flex items-start sm:items-center justify-center p-3 sm:p-6"
+      className="ventana-app fixed inset-0 bg-black/40 flex items-start sm:items-center justify-center p-3 sm:p-6"
       style={{ zIndex: 'var(--z-modal-content, 220)' }}
       onClick={onClose}
     >
