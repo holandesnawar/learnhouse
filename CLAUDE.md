@@ -10816,6 +10816,26 @@ son muchas cosas que mejorar». Solo en la app:
 - Lo nativo (rebote, vista previa, barra del teclado, Face ID de
   `webcredentials`) necesita la versión nueva de la app.
 
+### La entrada fluida, el circulito entre páginas y pestañas al instante (18/12/2026, noche)
+Usuario: «el vídeo de inicio se corta, no es fluido… la pantalla de carga entre
+pestañas es cutre y tan corta que no renta, el circulito es suficiente».
+- **La entrada** (`IntroApp.tsx`, tercera versión; cabecera: leerla): UNA
+  imagen del logo descodificada antes de quitar la foto nativa (antes se
+  pedía el SVG y se cambiaba de imagen a SVG a mitad), solo capas que se
+  mueven con `transform`/`opacity` (el logo respira y un brillo lo cruza,
+  recortado con `mask-image` a su forma; las letras que saltaban movían el
+  interior del SVG y el iPhone lo dibuja en el hilo principal: tirones
+  mientras la escuela cargaba). Se va cuando la página ha cargado, no queda
+  nada con **`data-cargando`** (lo llevan `PageLoading` y `Esqueleto`) y el
+  navegador da 6 fotogramas seguidos sin tirones; mínimo 1,4 s, tope 7 s, y
+  el acercamiento de salida no salta (el respirar va en otra capa). Sin
+  cambios nativos: no hace falta otra versión de la app.
+- **Fuera la pantalla de carga con el logo y el consejo** (`cargandoApp.ts`
+  borrado): vuelve el circulito; en la app sale a los 200 ms.
+- **Pestañas de abajo**: al tocar, la burbuja va YA a la pestaña (`tocada` en
+  OrgSidebar; se suelta al cambiar de ruta o a los 4 s), y tocar la pestaña en
+  la que estás sube arriba del todo, como en el iPhone.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y
