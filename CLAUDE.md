@@ -10697,6 +10697,21 @@ arriba no está pegada arriba… algo más user friendly», y «solo en la app»
   página ha cargado y ha dado una vuelta entera; tope 7 s. El icono sale
   también del SVG (más nítido).
 
+### Más app y menos web: barra de cristal, hoja «Más» e icono (18/12/2026, noche)
+- **El icono**, como el logo final del usuario: el logo en vectores sobre el
+  azul claro con la luz en el centro (el de la pantalla de carga),
+  `fondoIcono` en `generar.cjs`. Sale con la build siguiente.
+- **La barra de abajo flota**: pastilla de cristal (`cristal-app` en
+  globals.css: blanco al 86 %, desenfoque, borde claro y brillo) a 12 px de
+  los lados, encima de la raya de inicio del iPhone; la pestaña elegida lleva
+  su fondo dentro. `--tabs-h` pasa a 4.75rem.
+- **«Más» sube una hoja desde abajo** (`HojaMas` en OrgSidebar, solo con
+  `conPestanas`): asa, logo y X, las mismas secciones del menú, se cierra
+  tocando fuera o arrastrándola hacia abajo. Fuera de la app, el menú de lado
+  de siempre.
+- **Sin acercar la página al tocar un campo**: `ponerViewport` en PuenteApp
+  pone `maximum-scale=1` en la app (y `viewport-fit=cover` con la 2.0).
+
 ### Las versiones no llegaban a TestFlight (18/12/2026)
 Las versiones 7 y 8 se subieron bien y Apple las dio por buenas
 (`VALID`, `READY_FOR_BETA_TESTING`), pero **no estaban en el grupo de prueba
