@@ -21,7 +21,7 @@
 import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getNotifications, type NotificationFeed } from '@services/communities/engagement'
 import { claveClase, novedadesPorClase } from '@/lib/nawar/novedadesClase'
@@ -67,6 +67,7 @@ import {
   FolderSimple,
   List,
   CaretDown,
+  CaretLeft,
   X,
   ChalkboardTeacher,
   SidebarSimple,
@@ -80,6 +81,7 @@ import {
 } from '@phosphor-icons/react'
 
 import { FONDO_MARCA, ACTIVO_SOBRE_MARCA } from '@/lib/nawar/marca'
+import { esRaiz, padre, tituloLimpio } from '@/lib/nawar/cabeceraApp'
 import { useEsApp, barraEstado, vibrar } from '@/lib/nawar/app'
 
 type Item = {
@@ -564,6 +566,48 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     { key: 'mas', label: 'Más', Icono: List, on: abierta },
   ]
 
+  // La flecha para volver (18/12/2026): en la app, fuera de las páginas de las
+  // pestañas, la cabecera lleva «‹» y el título de la página, como en las apps
+  // del iPhone (lib/nawar/cabeceraApp.ts). Vuelve a la página de antes si se
+  // llegó navegando por la app; si se entró desde un aviso o un enlace, a la
+  // de arriba de esta.
+  const router = useRouter()
+  const raices = [
+    '/',
+    '/clases',
+    '/communities',
+    '/equipo',
+    ...arriba.map((it) => it.href),
+    ...(enDirecto || []).map((c: any) => `/course/${String(c.uuid).replace(/^course_/, '')}`),
+  ]
+  const conFlecha = conPestanas && !esRaiz(actual, raices)
+  const [tituloPagina, setTituloPagina] = useState('')
+  useEffect(() => {
+    if (!conFlecha) return
+    const leer = () => setTituloPagina(tituloLimpio(document.title, org?.name || '', actual))
+    leer()
+    const t = window.setTimeout(leer, 500)
+    const mo = new MutationObserver(leer)
+    mo.observe(document.head, { childList: true, subtree: true, characterData: true })
+    return () => {
+      window.clearTimeout(t)
+      mo.disconnect()
+    }
+  }, [conFlecha, actual, org?.name])
+  const pasos = React.useRef(-1)
+  useEffect(() => {
+    pasos.current += 1
+  }, [pathname])
+  const volver = () => {
+    vibrar()
+    if (pasos.current > 0 && window.history.length > 1) {
+      pasos.current = Math.max(-1, pasos.current - 2)
+      router.back()
+    } else {
+      router.push(ruta(padre(actual)))
+    }
+  }
+
   // Dos estilos de barra para comparar en la escuela de pruebas (08/11/2026):
   //  - «azul»: la de la escuela de siempre (fondo de marca, letra blanca), de
   //    arriba abajo, con la franja de arriba en blanco a su lado.
@@ -772,24 +816,48 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         className={`cabecera-app md:hidden fixed top-0 inset-x-0 h-14 flex items-center gap-3 px-3 ${azul ? 'bg-white border-b border-[#E6EAF3]' : ''}`}
         style={azul ? { zIndex: 'var(--z-nav)' } : { ...FONDO_MARCA, zIndex: 'var(--z-nav)' }}
       >
-        <button
-          onClick={() => setAbierta(true)}
-          data-visita="menu"
-          aria-label="Menú"
-          className={`${conPestanas ? 'hidden' : ''} p-1.5 -ml-1 rounded-lg ${azul ? 'text-[#3B4262] hover:text-[#0B1033]' : 'text-white/85 hover:text-white'}`}
-        >
-          <List size={22} weight="bold" />
-        </button>
-        <Link href={ruta('/')} className="flex items-center h-8 shrink-0">
-          <img src={logo} alt="" onError={sinRomper} className="h-full w-auto rounded-md" />
-        </Link>
-        <div className="ml-auto flex items-center gap-0.5 shrink-0">
-          <BotonColor claro={azul} />
-          <GuardadoBell orgslug={orgslug} claro={azul} />
-          <MessagesBell orgslug={orgslug} claro={azul} />
-          <NotificationsBell orgslug={orgslug} claro={azul} />
-          <MenuPerfil claro={azul} />
-        </div>
+        {conFlecha ? (
+          <>
+            <button
+              type="button"
+              onClick={volver}
+              aria-label="Volver"
+              className={`-ml-1.5 p-1.5 rounded-lg shrink-0 active:opacity-50 ${azul ? 'text-[#0b2da0]' : 'text-white'}`}
+            >
+              <CaretLeft size={26} weight="bold" />
+            </button>
+            <h1
+              className={`flex-1 min-w-0 -ml-1 truncate text-[17px] font-semibold tracking-[-0.01em] ${azul ? 'text-[#0B1033]' : 'text-white'}`}
+            >
+              {tituloPagina}
+            </h1>
+            <div className="flex items-center gap-0.5 shrink-0">
+              <MessagesBell orgslug={orgslug} claro={azul} />
+              <NotificationsBell orgslug={orgslug} claro={azul} />
+            </div>
+          </>
+        ) : (
+          <>
+            <button
+              onClick={() => setAbierta(true)}
+              data-visita="menu"
+              aria-label="Menú"
+              className={`${conPestanas ? 'hidden' : ''} p-1.5 -ml-1 rounded-lg ${azul ? 'text-[#3B4262] hover:text-[#0B1033]' : 'text-white/85 hover:text-white'}`}
+            >
+              <List size={22} weight="bold" />
+            </button>
+            <Link href={ruta('/')} className="flex items-center h-8 shrink-0">
+              <img src={logo} alt="" onError={sinRomper} className="h-full w-auto rounded-md" />
+            </Link>
+            <div className="ml-auto flex items-center gap-0.5 shrink-0">
+              <BotonColor claro={azul} />
+              <GuardadoBell orgslug={orgslug} claro={azul} />
+              <MessagesBell orgslug={orgslug} claro={azul} />
+              <NotificationsBell orgslug={orgslug} claro={azul} />
+              <MenuPerfil claro={azul} />
+            </div>
+          </>
+        )}
       </header>
 
       {/* Franja de arriba en el ordenador: blanca al lado de la barra azul, o azul de lado a lado con la barra blanca. */}

@@ -10712,6 +10712,18 @@ arriba no está pegada arriba… algo más user friendly», y «solo en la app»
 - **Sin acercar la página al tocar un campo**: `ponerViewport` en PuenteApp
   pone `maximum-scale=1` en la app (y `viewport-fit=cover` con la 2.0).
 
+### La flecha para volver en la app (18/12/2026, noche)
+En la app, fuera de las páginas de las pestañas (Inicio, Formación, cada clase
+en directo, Comunidad, la sala de profes), la cabecera de arriba lleva «‹»,
+el título de la página (el del navegador sin «— Holandés Nawar» ni el emoji
+del canal) y solo Mensajes y la campana. La flecha vuelve a la página de antes
+si se llegó navegando por la app; si se entró desde un aviso o un enlace, a la
+de arriba (lección → su curso, publicación → su canal, canal → Comunidad;
+`padre`). Lógica pura en `lib/nawar/cabeceraApp.ts` (test
+`cabeceraApp.test.ts`); la cabecera en OrgSidebar (`conFlecha`). Fuera de la
+app, nada cambia. Pendiente: algunas páginas traen su propio «← Canales» o su
+título repetido debajo; en la app se podrían esconder.
+
 ### Las versiones no llegaban a TestFlight (18/12/2026)
 Las versiones 7 y 8 se subieron bien y Apple las dio por buenas
 (`VALID`, `READY_FOR_BETA_TESTING`), pero **no estaban en el grupo de prueba
