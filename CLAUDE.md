@@ -10747,6 +10747,30 @@ cabecera de la app con «‹» y el nombre de con quién hablas
 Abrir una conversación deja un paso en el historial (`nawarAtras`): la flecha
 y deslizar atrás vuelven a la lista, no fuera de Mensajes.
 
+### Cristal de iOS 26, la hoja «Más» como Ajustes y menos web (18/12/2026, noche)
+Usuario, con la versión 11: «la barra lateral nueva no se desplaza bien… lo de
+abajo, el fondo sobre el botón… formato glass como las apps nuevas de Apple…
+aún hay 30 cosas que se ven de web embebida». Solo en la app (nada sale en la
+web): reglas `html.en-app` al final de `globals.css` y OrgSidebar.
+- **Barra de abajo**: pastilla de cristal más transparente (`cristal-app`:
+  blanco al 58 %, desenfoque, brillo y borde de luz) con las cuatro pestañas y
+  una **lente** que se desliza a la elegida (`lente-app`, `iPestana`); «Más»
+  va APARTE en un botón redondo de cristal, como el de buscar de iOS 26.
+- **Borde de abajo** (`borde-abajo-app`): lo que pasa por debajo de la barra se
+  difumina hacia el fondo de la página en vez de verse cortado.
+- **La hoja «Más»** ya no reutiliza la barra lateral (en el iPhone no se
+  desplazaba: el `h-full` dentro de un flex no tiene alto en Safari). Ahora es
+  `ListaApp`: grupos blancos redondeados como Ajustes del iPhone, filas de
+  50 px con raya fina y flecha, títulos de sección pequeños en gris, y se
+  desplaza solo la lista; la hoja (`hoja-cristal-app`, 88 % de alto) se
+  arrastra desde el asa. Siempre clara, sea la barra azul o blanca.
+- **Cabecera**: los iconos (guardado, mensajes, campana) juntos en una cápsula
+  de cristal (`capsula-app` sobre azul) y sin el botón de color de la barra.
+- **Menos web**: al tocar un botón o enlace se apaga un instante, sin barras de
+  desplazamiento, sin arrastrar imágenes, sin elegir texto en botones ni menús,
+  y cada página entra con un fundido corto (solo opacidad, en el layout de
+  `(withmenu)`: un desplazamiento movería lo que va fijo dentro).
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y
