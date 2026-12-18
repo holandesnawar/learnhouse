@@ -10680,6 +10680,26 @@ arriba no está pegada arriba… algo más user friendly», y «solo en la app»
   regla nueva de `globals.css` no aparece, borrar `apps/web/.next/dev` y
   arrancar otra vez.
 
+### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
+Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
+- **Mensajes internos con el estilo del chat de Claude**: limpio y
+  profesional, como los programas modernos (no burbujas de colores a lo
+  WhatsApp): mucho aire, letra cómoda, lo de cada persona sin cajas pesadas y
+  la caja de escribir abajo, redondeada y amplia. Aplica a Mensajes y,
+  si gusta, al chat de la comunidad.
+- **El cristal de Apple (Liquid Glass, iOS 26)** en botones y barras, para que
+  la app se sienta del iPhone: transparente con desenfoque, brillo en el borde
+  y algo de color de lo que pasa por debajo.
+- **La barra de abajo como una bola de cristal flotante** (como TikTok o
+  Instagram ahora): separada de los bordes, redondeada del todo, de cristal y
+  con la pestaña elegida resaltada dentro. Sustituiría a la barra blanca
+  pegada abajo de la build 2 (`pestanas-app` en OrgSidebar).
+- Cómo hacerlo: la escuela va dentro de un WebView, así que el cristal de
+  verdad de Apple no llega a la web; se imita con CSS (`backdrop-filter:
+  blur() saturate()`, un borde claro fino y un reflejo arriba). Solo dentro de
+  la app (`html.en-app`), como lo demás. La barra flotante necesita dejar su
+  hueco abajo (`--tabs-h` en globals.css) y la zona segura del iPhone.
+
 ## El correo de Rida al reservar, con urgencia (14/12/2026)
 Usuario: «meter urgencia, que es una oportunidad, que están seleccionados, que
 si no asiste avise y le damos la plaza a otro; ahora hay demasiado toque
