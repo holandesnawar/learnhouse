@@ -10599,6 +10599,16 @@ otra versión si cambia algo de `apps/movil` (icono, permisos, complementos).
 - Sin probar en un móvil de verdad: la barra de estado y los márgenes
   (`contentInset`, SystemBars), cámara y micro de Daily dentro de la app, los
   avisos de punta a punta y los enlaces universales.
+- **18/12/2026, cuentas puestas**: Apple Developer a NOMBRE PERSONAL (no hay
+  BV), Team ID `5TS28MQJNQ`; en la App Store la app se llama **«Nawar»** (el
+  subtítulo «Holandés para hispanohablantes»), también bajo el icono en
+  Android. Firebase `nawar-662ef` con los dos archivos ya en el proyecto y la
+  clave de avisos de Apple (Key ID `F9QA2W588X`) en desarrollo y producción.
+  `LEARNHOUSE_FCM_CUENTA` y `LEARNHOUSE_APPLE_TEAM_ID` puestas en Railway.
+  **Sin Mac**: el iPhone se compila en GitHub (`app-ios.yaml`, a mano) con
+  firma en la nube (clave de la API de App Store Connect, papel Admin, en los
+  secretos `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`). Google Play aún sin
+  cuenta.
 
 
 ## El correo de Rida al reservar, con urgencia (14/12/2026)

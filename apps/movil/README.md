@@ -17,6 +17,21 @@ Lo que la escuela hace distinto dentro de la app está en
 - Identificador: `com.holandesnawar.escuela`
 - Nombre en la tienda: «Holandés Nawar». Bajo el icono del iPhone: «Nawar» (el nombre largo no cabe).
 
+## Sin Mac: compilar el iPhone en GitHub (18/12/2026)
+
+No hay Mac: la app de iPhone se compila en un Mac de GitHub y se sube sola a
+App Store Connect (TestFlight). Actions → «App iPhone → TestFlight» → Run
+workflow (`.github/workflows/app-ios.yaml`, cabecera: leerla). Firma en la nube
+con una clave de la API de App Store Connect de papel «Admin», en los secretos
+`ASC_KEY_ID`, `ASC_ISSUER_ID` y `ASC_KEY_P8`. Team ID `5TS28MQJNQ`. Cada
+ejecución sube con el número de compilación de GitHub (`run_number`).
+
+La cuenta de Apple Developer está a nombre personal (no hay empresa). En la
+App Store la app se llama «Nawar», con el subtítulo «Holandés para
+hispanohablantes»; Android dice también «Nawar» bajo el icono. Firebase:
+proyecto `nawar-662ef`, clave de avisos de Apple (Key ID `F9QA2W588X`) subida
+en desarrollo y producción.
+
 ## Lo que hace falta en el Mac (una vez)
 
 1. **Node 24 o más**, desde nodejs.org. Capacitor 9 no arranca con una versión más vieja.
