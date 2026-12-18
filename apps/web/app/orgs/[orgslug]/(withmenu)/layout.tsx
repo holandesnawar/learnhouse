@@ -1,5 +1,5 @@
 'use client';
-import { use, useEffect, useLayoutEffect } from "react";
+import { use, useEffect, useLayoutEffect, useRef } from "react";
 import '@styles/globals.css'
 import Watermark from '@components/Objects/Watermark'
 import { SessionGate } from '@components/Contexts/LHSessionContext'
@@ -67,6 +67,17 @@ function LayoutContent({ children, orgslug }: { children: React.ReactNode; orgsl
   const primaryColor = org?.config?.config?.customization?.general?.color || org?.config?.config?.general?.color || ''
   const customFont = org?.config?.config?.customization?.general?.font || org?.config?.config?.general?.font || ''
   const pathname = usePathname()
+  // En la app, cada página nueva entra con un fundido corto (como al pasar de
+  // pantalla en el iPhone). Solo opacidad: un desplazamiento crearía un marco
+  // nuevo para lo que va fijo dentro de la página.
+  const entrada = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = entrada.current
+    if (!el || !document.documentElement.classList.contains('en-app')) return
+    el.classList.remove('entrada-pagina-app')
+    void el.offsetWidth
+    el.classList.add('entrada-pagina-app')
+  }, [pathname])
 
   // Inject Google Font stylesheet into document head
   useEffect(() => {
@@ -165,7 +176,7 @@ function LayoutContent({ children, orgslug }: { children: React.ReactNode; orgsl
       <div className={`flex min-h-[100dvh] ${isLessonPage ? '' : 'pt-14 contenido-app'}`}>
         {!isLessonPage && <OrgSidebar orgslug={orgslug} />}
         <div className={`flex flex-1 min-w-0 flex-col ${isLessonPage ? 'lg:pl-[var(--course-sidebar-w,340px)] transition-[padding] duration-200' : ''}`}>
-          <div className="flex-1 relative" style={{ zIndex: 'var(--z-content)' }}>
+          <div ref={entrada} className="flex-1 relative" style={{ zIndex: 'var(--z-content)' }}>
             {enPausa && acceso ? (
               <PantallaPausa acceso={acceso} orgslug={orgslug} />
             ) : formacionPausada && acceso?.formacion_pausa ? (

@@ -68,6 +68,7 @@ import {
   List,
   CaretDown,
   CaretLeft,
+  CaretRight,
   X,
   ChalkboardTeacher,
   SidebarSimple,
@@ -565,6 +566,8 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       })),
     { key: 'mas', label: 'Más', Icono: List, on: abierta },
   ]
+  const pestanasNav = pestanas.filter((p) => p.href)
+  const iPestana = pestanasNav.findIndex((p) => p.on)
 
   // La flecha para volver (18/12/2026): en la app, fuera de las páginas de las
   // pestañas, la cabecera lleva «‹» y el título de la página, como en las apps
@@ -776,6 +779,67 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     </div>
   )
 
+  // El menú «Más» de la app (18/12/2026, noche): las mismas secciones de la
+  // barra, pero como las listas de Ajustes del iPhone (grupos blancos con las
+  // esquinas redondeadas, filas con su raya fina y la flecha a la derecha). Se
+  // desplaza solo esta lista; la hoja se arrastra desde el asa.
+  const ListaApp = () => (
+    <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-2" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', paddingBottom: 'calc(1.75rem + var(--sa-bottom, 0px))' }}>
+      {bloques.map((b, i) => {
+        const cerrado = !!b.titulo && plegados.includes(b.titulo) && !b.items.some(activo)
+        if (!b.items.length && !b.fallo) return null
+        return (
+          <section key={b.titulo || i} className="mt-5 first:mt-2">
+            {b.titulo ? (
+              <button
+                type="button"
+                onClick={() => plegar(b.titulo!)}
+                aria-expanded={!cerrado}
+                className="w-full flex items-center justify-between px-4 pb-1.5 text-[13px] font-semibold text-[#6D7390]"
+              >
+                <span>{b.titulo}</span>
+                <CaretDown size={12} weight="bold" className={`transition-transform ${cerrado ? '-rotate-90' : ''}`} />
+              </button>
+            ) : null}
+            {!cerrado ? (
+              <div className="bg-white rounded-[18px] overflow-hidden shadow-[0_0_0_0.5px_rgba(16,24,64,0.06)]">
+                {b.items.map((it, j) => {
+                  const on = activo(it)
+                  return (
+                    <Link
+                      key={it.key}
+                      href={it.fuera ? it.href : ruta(it.href)}
+                      onClick={() => vibrar()}
+                      className={`flex items-center gap-3.5 pl-4 min-h-[50px]${it.soloMovil ? ' md:hidden' : ''}`}
+                    >
+                      <span className="w-6 shrink-0 flex justify-center text-[#0b2da0] text-[20px]">
+                        {it.emoji ? <span className="text-[18px] leading-none">{it.emoji}</span> : it.icon}
+                      </span>
+                      <span className={`flex-1 min-w-0 flex items-center gap-2 pr-4 self-stretch ${j ? 'border-t border-[#E9EBF2]' : ''}`}>
+                        <span className={`flex-1 truncate text-[16px] ${on ? 'font-semibold text-[#0b2da0]' : 'text-[#0B1033]'}`}>{it.label}</span>
+                        {it.badge ? (
+                          <span className={`shrink-0 min-w-[20px] h-5 px-1.5 rounded-full text-[11.5px] font-bold flex items-center justify-center ${it.alerta ? 'bg-[#E5484D] text-white' : 'bg-[#0b2da0] text-white'}`}>
+                            {it.badge > 99 ? '99+' : it.badge}
+                          </span>
+                        ) : null}
+                        <CaretRight size={14} weight="bold" className="shrink-0 text-[#C4C8D6]" />
+                      </span>
+                    </Link>
+                  )
+                })}
+                {b.fallo ? (
+                  <button type="button" onClick={b.fallo} className="w-full text-left px-4 min-h-[50px] text-[15px] text-[#0b2da0]">
+                    No se han podido cargar · Reintentar
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </section>
+        )
+      })}
+    </div>
+  )
+
   const LOGO_NAWAR = 'https://d1yei2z3i6k35z.cloudfront.net/9533860/671a9c9265e23_Logo_Nawar_2.png'
   const logo = org?.logo_image ? getOrgLogoMediaDirectory(org.org_uuid, org.logo_image) : LOGO_NAWAR
   // Si el logo de la escuela no carga, el de Nawar (nunca el icono roto).
@@ -842,7 +906,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             >
               {tituloPagina}
             </h1>
-            <div className="flex items-center gap-0.5 shrink-0">
+            <div className={`flex items-center h-10 px-1 rounded-full shrink-0 ${azul ? 'bg-[#F0F2F8]' : 'capsula-app'}`}>
               <MessagesBell orgslug={orgslug} claro={azul} />
               <NotificationsBell orgslug={orgslug} claro={azul} />
             </div>
@@ -860,11 +924,16 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             <Link href={ruta('/')} className="flex items-center h-8 shrink-0">
               <img src={logo} alt="" onError={sinRomper} className="h-full w-auto rounded-md" />
             </Link>
-            <div className="ml-auto flex items-center gap-0.5 shrink-0">
-              <BotonColor claro={azul} />
-              <GuardadoBell orgslug={orgslug} claro={azul} />
-              <MessagesBell orgslug={orgslug} claro={azul} />
-              <NotificationsBell orgslug={orgslug} claro={azul} />
+            <div className="ml-auto flex items-center gap-2 shrink-0">
+              {/* En la app, los iconos van juntos en una cápsula de cristal
+                  (iOS 26) y sin el botón de color de la barra, que ahí no hace
+                  nada (el menú es la hoja de «Más»). */}
+              <div className={conPestanas ? `flex items-center h-10 px-1 rounded-full ${azul ? 'bg-[#F0F2F8]' : 'capsula-app'}` : 'flex items-center gap-0.5'}>
+                {conPestanas ? null : <BotonColor claro={azul} />}
+                <GuardadoBell orgslug={orgslug} claro={azul} />
+                <MessagesBell orgslug={orgslug} claro={azul} />
+                <NotificationsBell orgslug={orgslug} claro={azul} />
+              </div>
               <MenuPerfil claro={azul} />
             </div>
           </>
@@ -959,8 +1028,8 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           de lado: sube una hoja desde abajo, como en las apps del iPhone. Se
           cierra tocando fuera, con la X o arrastrándola hacia abajo. */}
       {abierta && typeof document !== 'undefined' && conPestanas && createPortal(
-        <HojaMas azul={azul} logo={logo} onCerrar={() => setAbierta(false)}>
-          {Barra({})}
+        <HojaMas logo={logo} onCerrar={() => setAbierta(false)}>
+          {ListaApp()}
         </HojaMas>,
         document.body
       )}
@@ -969,48 +1038,61 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           (18/12/2026, «más cómodo, como una app»): lo de arriba de siempre a
           un toque del pulgar, y «Más» abre el menú entero. */}
       {conPestanas ? (
+        <div aria-hidden className="borde-abajo-app md:hidden fixed inset-x-0 bottom-0 pointer-events-none" style={{ zIndex: 'var(--z-nav)' }} />
+      ) : null}
+      {conPestanas ? (
         <nav
           aria-label="Secciones"
-          className="pestanas-app md:hidden fixed left-3 right-3"
+          className="pestanas-app md:hidden fixed left-3 right-3 flex items-center gap-2"
           style={{ zIndex: 'var(--z-nav)', bottom: 'calc(max(var(--sa-bottom, 0px), 1.125rem) - 0.375rem)' }}
         >
           {/* Una pastilla de cristal que flota sobre la página (como las
               barras de abajo de las apps del iPhone): lo de debajo se ve
               difuminado y la pestaña elegida lleva su fondo dentro. */}
-          <div className="cristal-app h-[62px] rounded-[31px] flex items-stretch px-1.5">
-            {pestanas.map((p) => {
+          <div className="cristal-app relative flex-1 min-w-0 h-[62px] rounded-[31px] flex items-stretch px-1.5">
+            {/* La lente de cristal de la pestaña elegida: se desliza de una a
+                otra al cambiar de pestaña, como en iOS 26. */}
+            {iPestana >= 0 ? (
+              <span
+                aria-hidden
+                className="lente-app absolute top-[6px] bottom-[6px] left-1.5 rounded-[25px]"
+                style={{ width: `calc((100% - 0.75rem) / ${pestanasNav.length})`, transform: `translateX(${iPestana * 100}%)` }}
+              />
+            ) : null}
+            {pestanasNav.map((p) => {
               const on = p.on
               const Icono = p.Icono
-              const contenido = (
-                <>
-                  {on ? <span aria-hidden className="absolute inset-x-1 inset-y-[6px] rounded-[22px] bg-[#0b2da0]/[0.09]" /> : null}
+              return (
+                <Link
+                  key={p.key}
+                  href={ruta(p.href!)}
+                  onClick={() => vibrar()}
+                  aria-current={on ? 'page' : undefined}
+                  className={`relative flex-1 flex flex-col items-center justify-center gap-1 transition-[color,transform] duration-150 active:scale-[0.92] ${on ? 'text-[#0b2da0]' : 'text-[#4A5272]'}`}
+                >
                   <span className="relative">
                     <Icono size={24} weight={on ? 'fill' : 'regular'} />
                     {p.punto ? <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#E5484D] ring-2 ring-white" /> : null}
                   </span>
                   <span className={`relative text-[10.5px] leading-none ${on ? 'font-semibold' : 'font-medium'}`}>{p.label}</span>
-                </>
-              )
-              const cls = `relative flex-1 flex flex-col items-center justify-center gap-1 transition-[color,transform] duration-150 active:scale-[0.92] ${on ? 'text-[#0b2da0]' : 'text-[#5B6382] active:text-[#0B1033]'}`
-              return p.href ? (
-                <Link key={p.key} href={ruta(p.href)} onClick={() => vibrar()} className={cls} aria-current={on ? 'page' : undefined}>
-                  {contenido}
                 </Link>
-              ) : (
-                <button
-                  key={p.key}
-                  type="button"
-                  onClick={() => {
-                    vibrar()
-                    setAbierta(true)
-                  }}
-                  className={cls}
-                >
-                  {contenido}
-                </button>
               )
             })}
           </div>
+          {/* «Más», aparte: un botón redondo de cristal (como el de buscar de
+              las apps de iOS 26). */}
+          <button
+            type="button"
+            aria-label="Más"
+            aria-expanded={abierta}
+            onClick={() => {
+              vibrar()
+              setAbierta(true)
+            }}
+            className={`cristal-app relative shrink-0 w-[62px] h-[62px] rounded-full flex items-center justify-center transition-transform duration-150 active:scale-[0.92] ${abierta ? 'text-[#0b2da0]' : 'text-[#4A5272]'}`}
+          >
+            <List size={25} weight={abierta ? 'bold' : 'regular'} />
+          </button>
         </nav>
       ) : null}
     </>
@@ -1051,12 +1133,10 @@ function useSinDesplazar(activo: boolean) {
  * (desde el asa o la cabecera); más de 110 px, o un tirón rápido, la cierra.
  */
 function HojaMas({
-  azul,
   logo,
   onCerrar,
   children,
 }: {
-  azul: boolean
   logo: string
   onCerrar: () => void
   children: React.ReactNode
@@ -1092,35 +1172,34 @@ function HojaMas({
   return (
     <div className="md:hidden fixed inset-0 overscroll-none" style={{ zIndex: 'var(--z-nav-menu)' }}>
       <div
-        className={`absolute inset-0 bg-[#0a1656]/40 touch-none ${saliendo ? 'fundido-fuera-app' : 'fundido-app'}`}
+        className={`absolute inset-0 bg-[#0a1656]/30 backdrop-blur-[2px] touch-none ${saliendo ? 'fundido-fuera-app' : 'fundido-app'}`}
         onClick={cerrar}
       />
       <div
         role="dialog"
         aria-label="Más"
-        className={`hoja-app absolute inset-x-0 bottom-0 max-h-[86dvh] flex flex-col rounded-t-[28px] overflow-hidden shadow-[0_-12px_40px_rgba(10,22,86,0.22)] ${azul ? '' : 'bg-white'} ${saliendo ? 'hoja-baja-app' : 'hoja-sube-app'}`}
+        className={`hoja-app hoja-cristal-app absolute inset-x-0 bottom-0 h-[88dvh] flex flex-col rounded-t-[32px] overflow-hidden shadow-[0_-12px_40px_rgba(10,22,86,0.22)] ${saliendo ? 'hoja-baja-app' : 'hoja-sube-app'}`}
         style={{
-          ...(azul ? FONDO_MARCA : {}),
           transform: dy && !saliendo ? `translateY(${dy}px)` : undefined,
-          transition: arrastrando ? 'none' : 'transform 200ms ease',
+          transition: arrastrando ? 'none' : 'transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1)',
         }}
       >
         <div {...tocar} className="shrink-0 touch-none">
           <div className="flex justify-center pt-2.5 pb-1">
-            <span className={`w-10 h-[5px] rounded-full ${azul ? 'bg-white/35' : 'bg-[#0B1033]/15'}`} />
+            <span className="w-10 h-[5px] rounded-full bg-[#0B1033]/18" />
           </div>
-          <div className={`h-12 flex items-center justify-between px-4 border-b ${azul ? 'border-white/10' : 'border-[#E6EAF3]'}`}>
+          <div className="h-12 flex items-center justify-between px-5">
             <img src={logo} alt="" onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} className="h-7 w-auto rounded-md" />
             <button
               onClick={cerrar}
               aria-label="Cerrar"
-              className={`p-2 -mr-2 rounded-lg ${azul ? 'text-white/75' : 'text-[#6B7393]'}`}
+              className="w-8 h-8 -mr-1 rounded-full bg-[#0B1033]/[0.07] text-[#4A5272] flex items-center justify-center"
             >
-              <X size={20} weight="bold" />
+              <X size={15} weight="bold" />
             </button>
           </div>
         </div>
-        <div className="flex-1 min-h-0 overscroll-contain flex flex-col" style={{ paddingBottom: 'var(--sa-bottom, 0px)' }}>
+        <div className="flex-1 min-h-0 flex flex-col">
           {children}
         </div>
       </div>
