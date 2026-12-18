@@ -116,7 +116,7 @@ jobs:
           os.chmod(ruta, 0o600)
           PY
 
-      - name: Un iPhone registrado en la cuenta (para la firma)
+      - name: Preparar la firma (iPhone registrado, certificados viejos fuera)
         # Al archivar, Xcode firma «para desarrollo» y Apple no deja crear ese
         # perfil sin ningún iPhone registrado en la cuenta. No hay Mac ni se ha
         # conectado ningún iPhone, así que se registra uno con la API (un
@@ -144,6 +144,17 @@ jobs:
                       return r.status, json.loads(r.read() or b"{}")
               except urllib.error.HTTPError as e:
                   return e.code, json.loads(e.read() or b"{}")
+          # Cada Mac de GitHub es nuevo: el certificado de DESARROLLO que creó
+          # Xcode en una compilación anterior se quedó sin su clave privada (se
+          # borró con aquel Mac) y Xcode se niega a seguir. Se quitan solo los
+          # de desarrollo: no sirven para nada fuera de la compilación. Los de
+          # distribución (App Store) no se tocan.
+          st, d = pedir("GET", "/v1/certificates?limit=200")
+          viejos = [c for c in d.get("data", [])
+                    if c.get("attributes", {}).get("certificateType") in ("DEVELOPMENT", "IOS_DEVELOPMENT")]
+          print("Certificados de desarrollo viejos:", len(viejos))
+          for c in viejos:
+              print("Quitar uno:", pedir("DELETE", "/v1/certificates/" + c["id"])[0])
           st, d = pedir("GET", "/v1/devices?filter[platform]=IOS&filter[status]=ENABLED&limit=1")
           print("Lista de iPhones:", st, "| registrados:", len(d.get("data", [])))
           if st == 200 and d.get("data"):
