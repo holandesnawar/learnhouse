@@ -2593,3 +2593,57 @@ html.sala-grande aside {
 .nov-texto h2 { font-size: 21px !important; margin-top: 26px !important; }
 .nov-texto h3 { font-size: 17px !important; margin-top: 20px !important; }
 .nov-texto p { margin: 10px 0 !important; }
+
+/* ── La app (18/12/2026) ─────────────────────────────────────────────────────
+   Nada de esto sale en la web: solo con las clases que pone PuenteApp dentro
+   de la app (`en-app`, `app-borde`, `con-pestanas`, `teclado-abierto`).
+   - `app-borde`: la app 2.0 del iPhone deja la escuela detrás de la hora y la
+     batería; la barra de arriba se alarga hasta el borde y lo demás baja.
+   - `con-pestanas`: la barra de pestañas de abajo (OrgSidebar); el contenido
+     deja su hueco. Con el teclado abierto se esconde. */
+html.en-app {
+  --sa-top: 0px;
+  --sa-bottom: 0px;
+  --tabs-h: 0px;
+  --abajo-total: calc(var(--sa-bottom) + var(--tabs-h));
+  -webkit-tap-highlight-color: transparent;
+}
+html.app-borde {
+  --sa-top: env(safe-area-inset-top, 0px);
+  --sa-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (max-width: 767px) {
+  html.con-pestanas:not(.teclado-abierto) { --tabs-h: 3.5rem; }
+}
+html.teclado-abierto .pestanas-app { display: none; }
+
+html.en-app .cabecera-app {
+  padding-top: var(--sa-top);
+  height: calc(3.5rem + var(--sa-top));
+}
+html.en-app .contenido-app {
+  padding-top: calc(3.5rem + var(--sa-top));
+  padding-bottom: var(--abajo-total);
+}
+html.en-app .cajon-app {
+  padding-top: var(--sa-top);
+  padding-bottom: var(--sa-bottom);
+}
+html.en-app .barra-app {
+  margin-top: calc(-3.5rem - var(--sa-top));
+  padding-top: var(--sa-top);
+}
+html.en-app .top-14 { top: calc(3.5rem + var(--sa-top)); }
+html.en-app .h-\[calc\(100dvh-3\.5rem\)\] { height: calc(100dvh - 3.5rem - var(--sa-top) - var(--abajo-total)); }
+html.en-app .min-h-\[calc\(100dvh-3\.5rem\)\] { min-height: calc(100dvh - 3.5rem - var(--sa-top) - var(--abajo-total)); }
+/* Lo que va pegado arriba de la página (la cabecera de una lección) o fijo
+   abajo (la navegación de la lección, «Volver a mi cuenta», la llamada). */
+html.en-app .arriba-app { padding-top: calc(0.75rem + var(--sa-top)); }
+html.en-app .arriba-fija-app { padding-top: var(--sa-top); }
+html.en-app .abajo-app { margin-bottom: var(--abajo-total); }
+html.en-app .abajo-fijo-app { padding-bottom: var(--sa-bottom); }
+html.en-app .nawar-auth-shell { padding-top: var(--sa-top); padding-bottom: var(--sa-bottom); }
+/* En la app no se elige el texto al mantener el dedo en botones y menús (sí en
+   lo que se lee y se escribe). */
+html.en-app nav, html.en-app button, html.en-app header { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body:has(.nawar-auth-shell.auth-claro) { background-color: #FFFFFF; }

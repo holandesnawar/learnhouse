@@ -45,7 +45,7 @@ export default function LlamadaFlotante() {
 
   return (
     <div
-      className="fixed right-3 bottom-3 sm:right-5 sm:bottom-5 z-[950] w-[240px] sm:w-[360px] overflow-hidden rounded-2xl border border-[#2B3A8F] bg-[#0D1452] text-white shadow-[0_18px_50px_rgba(7,11,51,0.45)]"
+      className="abajo-app fixed right-3 bottom-3 sm:right-5 sm:bottom-5 z-[950] w-[240px] sm:w-[360px] overflow-hidden rounded-2xl border border-[#2B3A8F] bg-[#0D1452] text-white shadow-[0_18px_50px_rgba(7,11,51,0.45)]"
       role="region"
       aria-label="Tu clase en directo"
     >

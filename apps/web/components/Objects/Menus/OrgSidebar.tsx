@@ -80,6 +80,7 @@ import {
 } from '@phosphor-icons/react'
 
 import { FONDO_MARCA, ACTIVO_SOBRE_MARCA } from '@/lib/nawar/marca'
+import { useEsApp, barraEstado, vibrar } from '@/lib/nawar/app'
 
 type Item = {
   key: string
@@ -192,6 +193,16 @@ export const OrgSidebar = (props: { orgslug: string }) => {
 
   useEffect(() => setAbierta(false), [pathname])
   useSinDesplazar(abierta)
+  // Dentro de la app (18/12/2026): pestañas abajo en vez del ☰ (OrgSidebar
+  // pinta la barra; globals.css deja su hueco con `con-pestanas`).
+  const enApp = useEsApp()
+  const conPestanas = enApp && autenticado
+  useEffect(() => {
+    if (!conPestanas) return
+    const html = document.documentElement
+    html.classList.add('con-pestanas')
+    return () => html.classList.remove('con-pestanas')
+  }, [conPestanas])
 
   // Bloques plegados: abiertos de serie; cada uno decide y se recuerda en el navegador.
   const [plegados, setPlegados] = useState<string[]>([])
@@ -529,6 +540,30 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       ? actual.startsWith('/clases') || (enDirecto || []).some((c) => actual.startsWith(`/course/${String(c.uuid).replace(/^course_/, '')}`))
       : activo(it)
 
+  // Las pestañas de abajo de la app (18/12/2026): las mismas secciones de
+  // arriba (sin Calendario ni Clasificación, que van en «Más»).
+  const ICONO_PESTANA: Record<string, React.ElementType> = {
+    inicio: House,
+    formacion: Books,
+    clases: ChalkboardTeacher,
+    comunidad: UsersThree,
+  }
+  const hayComunidadNueva = (sinLeer || []).some((r) => (r.unread || 0) > 0)
+  const hayClaseNueva = Object.values(novedades || {}).some((n) => Number(n) > 0)
+  const pestanas: { key: string; href?: string; label: string; Icono: React.ElementType; on: boolean; punto?: boolean }[] = [
+    ...arriba
+      .filter((it) => ICONO_PESTANA[it.key])
+      .map((it) => ({
+        key: it.key,
+        href: it.href,
+        label: esProfe && it.key === 'inicio' ? 'Sala' : it.label,
+        Icono: ICONO_PESTANA[it.key],
+        on: !abierta && arribaActivo(it),
+        punto: it.key === 'comunidad' ? hayComunidadNueva : it.key === 'clases' ? hayClaseNueva : false,
+      })),
+    { key: 'mas', label: 'Más', Icono: List, on: abierta },
+  ]
+
   // Dos estilos de barra para comparar en la escuela de pruebas (08/11/2026):
   //  - «azul»: la de la escuela de siempre (fondo de marca, letra blanca), de
   //    arriba abajo, con la franja de arriba en blanco a su lado.
@@ -555,6 +590,12 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     return () => window.removeEventListener('nawar-barra', alCambiar)
   }, [])
   const azul = estilo === 'azul'
+  // La hora y la batería, del color que toca según lo que tienen debajo: con
+  // la barra azul, la franja de arriba del móvil es blanca (y el menú abierto,
+  // azul); con la blanca, al revés.
+  useEffect(() => {
+    if (enApp) barraEstado(abierta ? !azul : azul)
+  }, [enApp, azul, abierta])
   // Un clic para cambiar el color de la barra (arriba, al lado de los avisos).
   const cambiarColor = () => {
     const v = azul ? 'blanca' : 'azul'
@@ -728,14 +769,14 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       {/* Franja de arriba en el móvil (08/11: con el botón de color, como en el
           ordenador): con la barra azul, la franja blanca; con la blanca, azul. */}
       <header
-        className={`md:hidden fixed top-0 inset-x-0 h-14 flex items-center gap-3 px-3 ${azul ? 'bg-white border-b border-[#E6EAF3]' : ''}`}
+        className={`cabecera-app md:hidden fixed top-0 inset-x-0 h-14 flex items-center gap-3 px-3 ${azul ? 'bg-white border-b border-[#E6EAF3]' : ''}`}
         style={azul ? { zIndex: 'var(--z-nav)' } : { ...FONDO_MARCA, zIndex: 'var(--z-nav)' }}
       >
         <button
           onClick={() => setAbierta(true)}
           data-visita="menu"
           aria-label="Menú"
-          className={`p-1.5 -ml-1 rounded-lg ${azul ? 'text-[#3B4262] hover:text-[#0B1033]' : 'text-white/85 hover:text-white'}`}
+          className={`${conPestanas ? 'hidden' : ''} p-1.5 -ml-1 rounded-lg ${azul ? 'text-[#3B4262] hover:text-[#0B1033]' : 'text-white/85 hover:text-white'}`}
         >
           <List size={22} weight="bold" />
         </button>
@@ -754,7 +795,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       {/* Franja de arriba en el ordenador: blanca al lado de la barra azul, o azul de lado a lado con la barra blanca. */}
       {azul ? (
         <header
-          className={`hidden md:flex fixed top-0 right-0 ${cerrada ? 'left-0 pl-2.5' : 'left-[260px] pl-5'} h-14 items-center gap-3 pr-5 bg-white border-b border-[#E6EAF3]`}
+          className={`cabecera-app hidden md:flex fixed top-0 right-0 ${cerrada ? 'left-0 pl-2.5' : 'left-[260px] pl-5'} h-14 items-center gap-3 pr-5 bg-white border-b border-[#E6EAF3]`}
           style={{ zIndex: 'var(--z-nav)' }}
         >
           {cerrada ? (
@@ -775,7 +816,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           </div>
         </header>
       ) : (
-        <header className="hidden md:flex fixed top-0 inset-x-0 h-14 items-center gap-3 pl-2.5 pr-5" style={{ ...FONDO_MARCA, zIndex: 'var(--z-nav)' }}>
+        <header className="cabecera-app hidden md:flex fixed top-0 inset-x-0 h-14 items-center gap-3 pl-2.5 pr-5" style={{ ...FONDO_MARCA, zIndex: 'var(--z-nav)' }}>
           <div className="flex items-center gap-1 shrink-0 w-[246px]">
             <BotonBarra claro={false} />
             <Link href={ruta('/')} className="flex items-center h-8">
@@ -795,7 +836,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
 
       {/* La barra del ordenador (nada si está cerrada). */}
       {cerrada ? null : azul ? (
-        <aside className="hidden md:flex flex-col w-[260px] shrink-0 sticky top-0 -mt-14 h-[100dvh] border-r border-white/10" style={FONDO_MARCA}>
+        <aside className="barra-app hidden md:flex flex-col w-[260px] shrink-0 sticky top-0 -mt-14 h-[100dvh] border-r border-white/10" style={FONDO_MARCA}>
           {Barra({ conLogo: true })}
         </aside>
       ) : (
@@ -816,7 +857,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             onClick={() => setAbierta(false)}
           />
           <aside
-            className={`absolute left-0 top-0 h-full w-[280px] max-w-[85%] flex flex-col shadow-xl ${azul ? '' : 'bg-white'}`}
+            className={`cajon-app absolute left-0 top-0 h-full w-[280px] max-w-[85%] flex flex-col shadow-xl ${azul ? '' : 'bg-white'}`}
             style={azul ? FONDO_MARCA : undefined}
           >
             <div className={`h-14 flex items-center justify-between px-3 border-b ${azul ? 'border-white/10' : 'border-[#E6EAF3]'}`}>
@@ -834,6 +875,51 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         </div>,
         document.body
       )}
+
+      {/* Las pestañas de abajo, solo dentro de la app y en el móvil
+          (18/12/2026, «más cómodo, como una app»): lo de arriba de siempre a
+          un toque del pulgar, y «Más» abre el menú entero. */}
+      {conPestanas ? (
+        <nav
+          aria-label="Secciones"
+          className="pestanas-app md:hidden fixed inset-x-0 bottom-0 bg-white/95 backdrop-blur-xl border-t border-[#E6EAF3] abajo-fijo-app"
+          style={{ zIndex: 'var(--z-nav)' }}
+        >
+          <div className="h-14 flex items-stretch">
+            {pestanas.map((p) => {
+              const on = p.on
+              const Icono = p.Icono
+              const contenido = (
+                <>
+                  <span className="relative">
+                    <Icono size={24} weight={on ? 'fill' : 'regular'} />
+                    {p.punto ? <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#E5484D] ring-2 ring-white" /> : null}
+                  </span>
+                  <span className={`text-[10.5px] leading-none ${on ? 'font-semibold' : 'font-medium'}`}>{p.label}</span>
+                </>
+              )
+              const cls = `flex-1 flex flex-col items-center justify-center gap-1 transition-colors ${on ? 'text-[#0b2da0]' : 'text-[#6B7393] active:text-[#0B1033]'}`
+              return p.href ? (
+                <Link key={p.key} href={ruta(p.href)} onClick={() => vibrar()} className={cls} aria-current={on ? 'page' : undefined}>
+                  {contenido}
+                </Link>
+              ) : (
+                <button
+                  key={p.key}
+                  type="button"
+                  onClick={() => {
+                    vibrar()
+                    setAbierta(true)
+                  }}
+                  className={cls}
+                >
+                  {contenido}
+                </button>
+              )
+            })}
+          </div>
+        </nav>
+      ) : null}
     </>
   )
 }

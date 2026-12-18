@@ -162,7 +162,7 @@ function LayoutContent({ children, orgslug }: { children: React.ReactNode; orgsl
     >
       <PageViewTracker />
       <OrgJoinBanner />
-      <div className={`flex min-h-[100dvh] ${isLessonPage ? '' : 'pt-14'}`}>
+      <div className={`flex min-h-[100dvh] ${isLessonPage ? '' : 'pt-14 contenido-app'}`}>
         {!isLessonPage && <OrgSidebar orgslug={orgslug} />}
         <div className={`flex flex-1 min-w-0 flex-col ${isLessonPage ? 'lg:pl-[var(--course-sidebar-w,340px)] transition-[padding] duration-200' : ''}`}>
           <div className="flex-1 relative" style={{ zIndex: 'var(--z-content)' }}>

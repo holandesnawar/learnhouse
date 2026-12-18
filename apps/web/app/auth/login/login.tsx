@@ -15,7 +15,7 @@ import { resendVerificationEmail } from '@services/auth/auth'
 import { getOrgLogoMediaDirectory } from '@services/media/media'
 import AuthShell from '@components/Auth/AuthShell'
 import InstallAppPrompt from '@components/PWA/InstallAppPrompt'
-import { useEsApp } from '@/lib/nawar/app'
+import { useEsApp, barraEstado } from '@/lib/nawar/app'
 import { rutaParaVolver } from '@/lib/auth/volver'
 
 /** El puente de después de entrar, con la ruta a la que volver si la hay. */
@@ -36,6 +36,38 @@ const LoginClient = (props: LoginClientProps) => {
   const [ssoEnabled, setSsoEnabled] = useState(false)
   const [ssoLoading, setSsoLoading] = useState(false)
   const enApp = useEsApp()
+  // En la app (18/12/2026), la pantalla de entrar es blanca, como la de
+  // cualquier programa; en la web sigue en azul. `c` = las clases de cada una.
+  const c = enApp
+    ? {
+        bloque: 'w-full',
+        sub: 'text-center text-[15px] text-[#5B6382] mt-3 mb-7',
+        label: 'text-[13px] font-semibold text-[#2B3150] tracking-[0.01em]',
+        input:
+          'w-full px-4 py-3.5 rounded-xl bg-white text-[#0B1033] placeholder:text-[#8A93A3] outline-none border border-[#DCE2EF] focus:border-[#0b2da0] focus:ring-[3px] focus:ring-[#0b2da0]/12 text-[16px] transition-colors',
+        ojo: 'text-[#8A93A3] hover:text-[#0B1033]',
+        error: 'text-xs text-rose-600',
+        olvido: 'text-[13px] font-semibold text-[#0b2da0]',
+        boton: 'mt-2 w-full inline-flex items-center justify-center gap-2.5 bg-[#0b2da0] active:bg-[#0a2690] text-white font-semibold py-3.5 rounded-xl transition-colors text-[16px]',
+        ayuda: 'text-center text-[13px] text-[#6B7393]',
+        ayudaLink: 'text-[#0b2da0] font-semibold',
+      }
+    : {
+        bloque: 'w-full text-white/95',
+        sub: 'text-center text-[15px] text-white/70 mt-4 mb-7',
+        label: 'text-[13px] font-semibold text-white/90 tracking-[0.01em]',
+        input:
+          'w-full px-4 py-3.5 rounded-xl bg-[#F0F5FF] hover:bg-[#E5ECFF] focus:bg-white text-[#1D0084] placeholder:text-[#1D0084]/45 outline-none border border-transparent focus:border-[#4da3ff] focus:ring-[3px] focus:ring-[#4da3ff]/22 text-[15px] transition-colors',
+        ojo: 'text-[#1D0084]/60 hover:text-[#1D0084]',
+        error: 'text-xs text-rose-300',
+        olvido: 'text-[12.5px] text-white/75 hover:text-white underline underline-offset-2',
+        boton: 'mt-2 w-full inline-flex items-center justify-center gap-2.5 bg-[#4da3ff] hover:bg-[#5eb4ff] text-[#1D0084] font-bold py-3.5 rounded-xl transition-colors text-[15px]',
+        ayuda: 'text-center text-[13px] text-white/55',
+        ayudaLink: 'text-white/85 underline underline-offset-2 hover:text-white',
+      }
+  useEffect(() => {
+    if (enApp) barraEstado(true)
+  }, [enApp])
   const router = useRouter();
   const session = useLHSession() as any;
 
@@ -233,11 +265,11 @@ const LoginClient = (props: LoginClientProps) => {
   }, [])
 
   return (
-    <AuthShell>
+    <AuthShell claro={enApp}>
         {/* Error Top Bar */}
         {showErrorModal && (
           <div className={`
-            absolute top-0 inset-x-0 z-10 w-full px-4 py-3 flex items-center justify-between gap-3 animate-in slide-in-from-top duration-200
+            arriba-fija-app absolute top-0 inset-x-0 z-10 w-full px-4 py-3 flex items-center justify-between gap-3 animate-in slide-in-from-top duration-200
             ${errorType === 'EMAIL_NOT_VERIFIED' && !verificationResent ? 'bg-amber-500 text-white' : ''}
             ${verificationResent ? 'bg-green-500 text-white' : ''}
             ${errorType === 'ACCOUNT_LOCKED' ? 'bg-red-500 text-white' : ''}
@@ -302,7 +334,7 @@ const LoginClient = (props: LoginClientProps) => {
           {/* Open block — no glass card, matches the nawar-web look.
               Logo intentionally omitted: the AuthShell navbar already
               carries the Nawar logo at the top of every auth screen. */}
-          <div className="w-full text-white/95">
+          <div className={c.bloque}>
             {/* Title — same treatment as nawar-web hero on the landing:
                 Poppins 700, -0.03em tracking, white→45%-white gradient
                 identical to .text-gradient-white in the brand stylesheet.
@@ -316,23 +348,26 @@ const LoginClient = (props: LoginClientProps) => {
               }}
             >
               <span
-                style={{
-                  background:
-                    'linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0.45) 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                }}
+                style={
+                  enApp
+                    ? { color: '#0B1033' }
+                    : {
+                        background: 'linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0.45) 100%)',
+                        WebkitBackgroundClip: 'text',
+                        WebkitTextFillColor: 'transparent',
+                        backgroundClip: 'text',
+                      }
+                }
               >
                 Bienvenid@
               </span>{' '}
-              <span style={{ color: '#4da3ff' }}>de vuelta</span>
+              <span style={{ color: enApp ? '#0b2da0' : '#4da3ff' }}>de vuelta</span>
             </h1>
             {/* "Tu escuela", no "tu plataforma de alumno": la palabra del
                 producto es escuela (y "plataforma de alumno" suena a programa,
                 no a un sitio al que perteneces). `mt-4` en vez de `mt-2`: iba
                 pegada al titular y se leía como parte de él. */}
-            <p className="text-center text-[15px] text-white/70 mt-4 mb-7">
+            <p className={c.sub}>
               Accede a tu escuela.
             </p>
 
@@ -340,7 +375,7 @@ const LoginClient = (props: LoginClientProps) => {
           <FormLayout onSubmit={formik.handleSubmit}>
             <div className="flex flex-col gap-4 text-left">
               <Form.Field name="email" className="flex flex-col gap-1.5">
-                <Form.Label className="text-[13px] font-semibold text-white/90 tracking-[0.01em]">
+                <Form.Label className={c.label}>
                   {t('auth.email')}
                 </Form.Label>
                 <Form.Control asChild>
@@ -351,16 +386,16 @@ const LoginClient = (props: LoginClientProps) => {
                     onBlur={formik.handleBlur}
                     value={formik.values.email}
                     autoComplete="email"
-                    className="w-full px-4 py-3.5 rounded-xl bg-[#F0F5FF] hover:bg-[#E5ECFF] focus:bg-white text-[#1D0084] placeholder:text-[#1D0084]/45 outline-none border border-transparent focus:border-[#4da3ff] focus:ring-[3px] focus:ring-[#4da3ff]/22 text-[15px] transition-colors"
+                    className={c.input}
                   />
                 </Form.Control>
                 {formik.touched.email && formik.errors.email && (
-                  <p className="text-xs text-rose-300">{formik.errors.email as string}</p>
+                  <p className={c.error}>{formik.errors.email as string}</p>
                 )}
               </Form.Field>
 
               <Form.Field name="password" className="flex flex-col gap-1.5">
-                <Form.Label className="text-[13px] font-semibold text-white/90 tracking-[0.01em]">
+                <Form.Label className={c.label}>
                   {t('auth.password')}
                 </Form.Label>
                 <div className="relative">
@@ -372,7 +407,7 @@ const LoginClient = (props: LoginClientProps) => {
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
                       value={formik.values.password}
-                      className="w-full px-4 py-3.5 pr-11 rounded-xl bg-[#F0F5FF] hover:bg-[#E5ECFF] focus:bg-white text-[#1D0084] placeholder:text-[#1D0084]/45 outline-none border border-transparent focus:border-[#4da3ff] focus:ring-[3px] focus:ring-[#4da3ff]/22 text-[15px] transition-colors"
+                      className={`${c.input} pr-11`}
                     />
                   </Form.Control>
                   <button
@@ -380,13 +415,13 @@ const LoginClient = (props: LoginClientProps) => {
                     onClick={() => setShowPassword((v) => !v)}
                     tabIndex={-1}
                     aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#1D0084]/60 hover:text-[#1D0084] transition-colors"
+                    className={`absolute right-3 top-1/2 -translate-y-1/2 transition-colors ${c.ojo}`}
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
                 {formik.touched.password && formik.errors.password && (
-                  <p className="text-xs text-rose-300">{formik.errors.password as string}</p>
+                  <p className={c.error}>{formik.errors.password as string}</p>
                 )}
               </Form.Field>
 
@@ -401,14 +436,14 @@ const LoginClient = (props: LoginClientProps) => {
               <div className="flex items-center justify-end pt-1">
                 <Link
                   href="/forgot"
-                  className="text-[12.5px] text-white/75 hover:text-white underline underline-offset-2 transition-colors"
+                  className={`${c.olvido} transition-colors`}
                 >
                   {t('auth.forgot_password')}
                 </Link>
               </div>
 
               <Form.Submit asChild>
-                <button className="mt-2 w-full inline-flex items-center justify-center gap-2.5 bg-[#4da3ff] hover:bg-[#5eb4ff] text-[#1D0084] font-bold py-3.5 rounded-xl transition-colors text-[15px]">
+                <button className={c.boton}>
                   {isSubmitting ? t('common.loading') : (
                     <>
                       Entrar
@@ -424,18 +459,19 @@ const LoginClient = (props: LoginClientProps) => {
                   El componente se esconde solo si ya está instalada, si el
                   alumno la descartó, o en un escritorio que no puede
                   instalarla. */}
-              <InstallAppPrompt />
+              {/* Dentro de la app no se ofrece instalar la app. */}
+              {!enApp ? <InstallAppPrompt /> : null}
 
               {/* Sin `mt-4`. Ese margen, sumado al hueco que ya pone el `gap-4`
                   del formulario, dejaba "¿Problemas para entrar?" descolgado al
                   final. Y el envoltorio del botón de instalar se ha quitado
                   porque en escritorio ese componente no pinta nada: quedaba un
                   div vacío ocupando otro hueco entero. */}
-              <p className="text-center text-[13px] text-white/55">
+              <p className={c.ayuda}>
                 ¿Problemas para entrar?{' '}
                 <a
                   href="https://www.holandesnawar.com/contacto"
-                  className="text-white/85 underline underline-offset-2 hover:text-white transition-colors"
+                  className={`${c.ayudaLink} transition-colors`}
                 >
                   Escríbenos
                 </a>
