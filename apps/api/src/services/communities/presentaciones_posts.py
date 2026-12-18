@@ -173,6 +173,14 @@ async def pasar_si_toca() -> None:
                         hechos.setdefault(org_id, [])
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudieron colgar los vídeos de Gezondheid")
+                # La presentación de cada lección en su vídeo, en cada arranque (17/12/2026).
+                try:
+                    from src.services.courses.presentaciones_leccion import colgar_si_toca as presentaciones
+
+                    for org_id in await presentaciones(db):
+                        hechos.setdefault(org_id, [])
+                except Exception:  # noqa: BLE001
+                    logger.exception("No se pudieron colgar las presentaciones de las lecciones")
                 # Los procesos para la auditoría, en borrador, una vez (16/12/2026).
                 try:
                     from src.services.equipo.procesos_auditoria import crear_si_toca as procesos_arp
