@@ -62,7 +62,12 @@ def apple_app_site_association() -> dict | None:
     if not t:
         return None
     componentes = [{"/": r, "exclude": True} for r in RUTAS_FUERA] + [{"/": "/*"}]
-    return {"applinks": {"details": [{"appIDs": [f"{t}.{APP_ID}"], "components": componentes}]}}
+    # `webcredentials` (18/12/2026): que el llavero del iPhone ofrezca en la
+    # app las contraseñas guardadas de la escuela (con Face ID).
+    return {
+        "applinks": {"details": [{"appIDs": [f"{t}.{APP_ID}"], "components": componentes}]},
+        "webcredentials": {"apps": [f"{t}.{APP_ID}"]},
+    }
 
 
 def assetlinks() -> list | None:

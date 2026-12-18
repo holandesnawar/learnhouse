@@ -9,6 +9,8 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:app.holandesnawar.com</string>
+		<!-- Las contraseñas guardadas de la escuela, con Face ID, en la app. -->
+		<string>webcredentials:app.holandesnawar.com</string>
 	</array>
 </dict>
 </plist>

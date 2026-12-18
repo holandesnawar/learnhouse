@@ -1049,14 +1049,14 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           {/* Una pastilla de cristal que flota sobre la página (como las
               barras de abajo de las apps del iPhone): lo de debajo se ve
               difuminado y la pestaña elegida lleva su fondo dentro. */}
-          <div className="cristal-app relative flex-1 min-w-0 h-[62px] rounded-[31px] flex items-stretch px-1.5">
+          <div className="cristal-app relative flex-1 min-w-0 h-[64px] rounded-[32px] flex items-stretch px-1">
             {/* La lente de cristal de la pestaña elegida: se desliza de una a
                 otra al cambiar de pestaña, como en iOS 26. */}
             {iPestana >= 0 ? (
               <span
                 aria-hidden
-                className="lente-app absolute top-[6px] bottom-[6px] left-1.5 rounded-[25px]"
-                style={{ width: `calc((100% - 0.75rem) / ${pestanasNav.length})`, transform: `translateX(${iPestana * 100}%)` }}
+                className="lente-app absolute top-1 bottom-1 left-1 rounded-[28px]"
+                style={{ width: `calc((100% - 0.5rem) / ${pestanasNav.length})`, transform: `translateX(${iPestana * 100}%)` }}
               />
             ) : null}
             {pestanasNav.map((p) => {
@@ -1068,13 +1068,13 @@ export const OrgSidebar = (props: { orgslug: string }) => {
                   href={ruta(p.href!)}
                   onClick={() => vibrar()}
                   aria-current={on ? 'page' : undefined}
-                  className={`relative flex-1 flex flex-col items-center justify-center gap-1 transition-[color,transform] duration-150 active:scale-[0.92] ${on ? 'text-[#0b2da0]' : 'text-[#4A5272]'}`}
+                  className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-[3px] transition-[color,transform] duration-150 active:scale-[0.92] ${on ? 'text-[#0b2da0]' : 'text-[#3C4360]'}`}
                 >
                   <span className="relative">
                     <Icono size={24} weight={on ? 'fill' : 'regular'} />
                     {p.punto ? <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#E5484D] ring-2 ring-white" /> : null}
                   </span>
-                  <span className={`relative text-[10.5px] leading-none ${on ? 'font-semibold' : 'font-medium'}`}>{p.label}</span>
+                  <span className={`relative max-w-full truncate text-[10.5px] leading-[1.15] tracking-[-0.01em] ${on ? 'font-semibold' : 'font-medium'}`}>{p.label}</span>
                 </Link>
               )
             })}
@@ -1089,7 +1089,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               vibrar()
               setAbierta(true)
             }}
-            className={`cristal-app relative shrink-0 w-[62px] h-[62px] rounded-full flex items-center justify-center transition-transform duration-150 active:scale-[0.92] ${abierta ? 'text-[#0b2da0]' : 'text-[#4A5272]'}`}
+            className={`cristal-app relative shrink-0 w-[64px] h-[64px] rounded-full flex items-center justify-center transition-transform duration-150 active:scale-[0.92] ${abierta ? 'text-[#0b2da0]' : 'text-[#3C4360]'}`}
           >
             <List size={25} weight={abierta ? 'bold' : 'regular'} />
           </button>

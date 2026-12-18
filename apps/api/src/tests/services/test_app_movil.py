@@ -17,6 +17,7 @@ def test_archivos_de_enlaces(monkeypatch):
     monkeypatch.setenv("LEARNHOUSE_APPLE_TEAM_ID", "ab12cd34ef")
     d = APP.apple_app_site_association()["applinks"]["details"][0]
     assert d["appIDs"] == ["AB12CD34EF.com.holandesnawar.escuela"]
+    assert APP.apple_app_site_association()["webcredentials"]["apps"] == ["AB12CD34EF.com.holandesnawar.escuela"]
     assert d["components"][-1] == {"/": "/*"} and all(c.get("exclude") for c in d["components"][:-1])
     huella = ":".join(["AB"] * 32)
     monkeypatch.setenv("LEARNHOUSE_ANDROID_SHA256", huella.lower() + ", no-vale")

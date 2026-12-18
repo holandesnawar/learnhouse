@@ -7,6 +7,7 @@ import '@styles/globals.css'
 import Footer from '@components/Footer/Footer'
 import LlamadaFlotante from '@components/Objects/LlamadaFlotante/LlamadaFlotante'
 import AvisosEnLaApp from '@components/Objects/App/AvisosEnLaApp'
+import RecordarCuenta from '@components/Objects/App/RecordarCuenta'
 import { getOrganizationContextInfo } from '@services/organizations/orgs'
 import { getOrgFaviconMediaDirectory, getOrgLogoMediaDirectory } from '@services/media/media'
 
@@ -53,6 +54,7 @@ export default async function RootLayout(props: {
         {/* La clase sigue en una esquina al salir de la sala (10/12/2026). */}
         <LlamadaFlotante />
         <AvisosEnLaApp />
+        <RecordarCuenta />
         <Footer />
       </OrgProvider>
     </div>

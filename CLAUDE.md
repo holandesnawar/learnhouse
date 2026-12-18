@@ -10771,6 +10771,28 @@ web): reglas `html.en-app` al final de `globals.css` y OrgSidebar.
   y cada página entra con un fundido corto (solo opacidad, en el layout de
   `(withmenu)`: un desplazamiento movería lo que va fijo dentro).
 
+### Entrar como en Duolingo y la barra sin azul clarito (18/12/2026, noche)
+Usuario, con capturas de Duolingo: «que se sienta en su propio ambiente…
+entrar con tu cuenta y que salga ahí, antes que Face ID». Solo en la app.
+- **Cuentas recordadas en el móvil** (`lib/nawar/cuentasApp.ts`, con test):
+  correo, nombre y foto, NUNCA la contraseña; como mucho 5, la última primero.
+  Las apunta `Objects/App/RecordarCuenta.tsx` (layout de la escuela) con la
+  sesión abierta dentro de la app; «Ver como» no se apunta.
+- **«Iniciar sesión»** (`app/auth/login/CuentasGuardadas.tsx`): una tarjeta por
+  cuenta, «Añadir otra cuenta» y «Administrar cuentas» (quitarlas del móvil).
+  Al tocar una: «Hola, Marta», su tarjeta con «Cambiar» y solo la contraseña.
+  El correo va en un campo escondido `autocomplete=username` para que el
+  llavero del iPhone ofrezca la contraseña guardada.
+- **Face ID para la contraseña**: `webcredentials:app.holandesnawar.com` en
+  `App.entitlements` y en el archivo de Apple (`apple_app_site_association`).
+  Necesita una versión nueva de la app.
+- El logo de la app (pantalla de entrar) tiene vida: `Objects/App/LogoVivo.tsx`
+  (las letras saltan cada pocos segundos).
+- **La barra de abajo**: la pestaña elegida ya NO lleva fondo azul clarito
+  (usuario: «queda feo»): es una burbuja de cristal más clara que cubre la
+  pestaña de arriba abajo; el color va solo en el icono y el texto. Cristal
+  más transparente (`cristal-app`).
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

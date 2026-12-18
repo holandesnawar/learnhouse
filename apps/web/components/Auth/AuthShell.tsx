@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import LogoVivo from '@components/Objects/App/LogoVivo'
 
 // Focused auth screen (login, forgot, reset, crear-cuenta): no marketing
 // navbar, no footer — a sign-in screen is a task, not a page to browse.
@@ -28,7 +29,8 @@ export default function AuthShell({ children, claro = false }: { children: React
         }}
       >
         <div className="min-h-full flex flex-col items-center justify-center px-6 py-12">
-          <img src="/logo-nawar.webp" alt="Holandés Nawar" className="h-12 w-auto object-contain mb-8 shrink-0" />
+          {/* El logo con vida (las letras saltan), como la mascota de Duolingo. */}
+          <LogoVivo ancho={180} className="mb-8 shrink-0" />
           {children}
         </div>
       </div>
