@@ -90,6 +90,11 @@ jobs:
           st, g = pedir("GET", f"/v1/betaGroups?filter[app]={app}&limit=50")
           grupos = [x for x in g.get("data", []) if x["attributes"].get("isInternalGroup")]
           print("Grupos internos:", len(grupos), [x["attributes"].get("hasAccessToAllBuilds") for x in grupos])
+          if os.environ.get("REPARTIR") == "true":
+              for gr in grupos:
+                  if not gr["attributes"].get("hasAccessToAllBuilds"):
+                      print("Grupo interno: que reciba solo las versiones nuevas:", pedir("PATCH", f"/v1/betaGroups/{gr['id']}",
+                            {"data": {"type": "betaGroups", "id": gr["id"], "attributes": {"hasAccessToAllBuilds": True}}})[0])
           for b in d.get("data", []):
               a = b["attributes"]; r = b["relationships"]
               pv = inc.get(("preReleaseVersions", (r["preReleaseVersion"]["data"] or {}).get("id")), {}).get("attributes", {})
