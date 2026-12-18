@@ -679,7 +679,7 @@ function PostComposer({
   // demás.
   const modal = (
     <div
-      className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 sm:p-6"
+      className="ventana-app fixed inset-0 bg-black/40 flex items-center justify-center p-4 sm:p-6"
       style={{ zIndex: 'var(--z-modal-content, 220)' }}
       onClick={onClose}
     >

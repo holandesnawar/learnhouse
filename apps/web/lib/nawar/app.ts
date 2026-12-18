@@ -117,6 +117,8 @@ export const Compartir = registerPlugin<{ share(o: { title?: string; text?: stri
 export const Archivos = registerPlugin<{
   writeFile(o: { path: string; data: string; directory: 'CACHE' | 'DOCUMENTS' | 'DATA'; recursive?: boolean }): Promise<{ uri: string }>
 }>('Filesystem')
+/** El teclado nativo: sin la barra de «‹ › OK» de encima (cosa de web). */
+export const Teclado = registerPlugin<{ setAccessoryBarVisible(o: { isVisible: boolean }): Promise<void> }>('Keyboard')
 export const Vibrar = registerPlugin<{ impact(o: { style: 'LIGHT' | 'MEDIUM' | 'HEAVY' }): Promise<void> }>('Haptics')
 
 /** Una vibración corta (al ganar puntos, al marcar algo hecho). Fuera de la app, nada. */

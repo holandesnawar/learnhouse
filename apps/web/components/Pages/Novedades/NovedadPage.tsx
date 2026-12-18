@@ -135,7 +135,7 @@ function Lectura({ n, org, token, onEditar, onCambio }: { n: Novedad; org: any; 
 
   return (
     <div className="mx-auto w-full max-w-[760px] px-4 py-6 sm:py-8 space-y-5">
-      <Link href={ruta('/novedades')} className="inline-flex items-center gap-1.5 text-[13.5px] text-[#4B5565] hover:text-[#0B1020]">
+      <Link href={ruta('/novedades')} className="solo-web inline-flex items-center gap-1.5 text-[13.5px] text-[#4B5565] hover:text-[#0B1020]">
         <ArrowLeft size={16} /> Novedades
       </Link>
 

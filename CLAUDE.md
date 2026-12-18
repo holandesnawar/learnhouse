@@ -10793,6 +10793,29 @@ entrar con tu cuenta y que salga ahí, antes que Face ID». Solo en la app.
   pestaña de arriba abajo; el color va solo en el icono y el texto. Cristal
   más transparente (`cristal-app`).
 
+### Menos web dentro de la app, segunda tanda (18/12/2026, noche)
+Usuario: «sigue dejando actualizar como una web si haces scroll hacia abajo…
+son muchas cosas que mejorar». Solo en la app:
+- **Fuera «tirar para recargar»** (se borró `TirarParaRecargar` y su lógica) y
+  el rebote de web: `overscroll-behavior: none` y, en el marco del iPhone
+  (`CapacitorView.swift`), `scrollView.bounces = false` y sin la vista previa
+  de Safari al mantener el dedo en un enlace (`allowsLinkPreview = false`).
+- Sin la raya de carga de arriba (`#nprogress`), sin la barra «‹ › OK» encima
+  del teclado (`Teclado.setAccessoryBarVisible`), sin anillo azul al tocar y
+  sin elegir el texto de los enlaces.
+- **Las ventanas suben desde abajo** (móvil): las de LearnHouse
+  (`.lh-modal-content`), las preguntas de `confirmar()` (`confirmar-app`) y las
+  propias de la escuela marcadas `ventana-app` (publicar en la comunidad,
+  «Tu plan», avisos, «Avisar de un fallo», consultas, semanas…). **Una ventana
+  nueva para alumnos: ponerle `ventana-app` en el fondo oscuro.**
+- **Cargando entre secciones** (`PageLoading` en la app): el logo con vida,
+  «Cargando tu formación…» según la sección y un consejo de neerlandés
+  (`lib/nawar/cargandoApp.ts`, con test). Sale a los 250 ms.
+- `solo-web`: lo que en la app ya hace la flecha de arriba («← Canales»,
+  «← Novedades», volver de una tarea o una presentación) no sale.
+- Lo nativo (rebote, vista previa, barra del teclado, Face ID de
+  `webcredentials`) necesita la versión nueva de la app.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

@@ -16,9 +16,9 @@ import {
   esDeOtraApp,
   pareceDescarga,
   plataformaApp,
+  Teclado,
 } from '@/lib/nawar/app'
 import IntroApp from './IntroApp'
-import TirarParaRecargar from './TirarParaRecargar'
 
 /**
  * Lo que la escuela hace solo cuando se abre DENTRO de la app (14/12/2026;
@@ -29,8 +29,8 @@ import TirarParaRecargar from './TirarParaRecargar'
  * - Al tocar un aviso del móvil, va a su página.
  * - Un enlace a la escuela que abre la app («universal link») va a su página.
  * - Los enlaces y las descargas: ver `lib/nawar/app.ts`.
- * - (18/12/2026) La entrada animada (IntroApp), tirar para recargar
- *   (TirarParaRecargar), la escuela hasta el borde de arriba del iPhone
+ * - (18/12/2026) La entrada animada (IntroApp), la escuela hasta el borde de
+ *   arriba del iPhone
  *   (`app-borde`, solo la app 2.0) y las pestañas de abajo sin el teclado.
  */
 export default function PuenteApp() {
@@ -50,6 +50,9 @@ export default function PuenteApp() {
       escuelaHastaArriba()
     }
     ponerViewport(conBorde)
+    // En el iPhone, el teclado sin la barra de «‹ › OK» de encima: eso es de
+    // web (18/12/2026). En Android no existe.
+    if (plataformaApp() === 'ios') Teclado.setAccessoryBarVisible({ isVisible: false }).catch(() => {})
     let conIntro = false
     try {
       conIntro = sessionStorage.getItem('nawar.app.intro') !== 'si'
@@ -194,7 +197,6 @@ export default function PuenteApp() {
   return (
     <>
       {intro ? <IntroApp alTerminar={() => setIntro(false)} /> : null}
-      <TirarParaRecargar />
     </>
   )
 }

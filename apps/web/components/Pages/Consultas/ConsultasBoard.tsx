@@ -587,7 +587,7 @@ function Overlay({ children, onClose }: { children: React.ReactNode; onClose: ()
   return (
     <EnElCuerpo>
       <div
-        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-sm"
+        className="ventana-app fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-sm"
         onClick={onClose}
       >
         <div onClick={(e) => e.stopPropagation()} className="w-full flex justify-center">
