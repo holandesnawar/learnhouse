@@ -10697,6 +10697,17 @@ arriba no está pegada arriba… algo más user friendly», y «solo en la app»
   página ha cargado y ha dado una vuelta entera; tope 7 s. El icono sale
   también del SVG (más nítido).
 
+### Las versiones no llegaban a TestFlight (18/12/2026)
+Las versiones 7 y 8 se subieron bien y Apple las dio por buenas
+(`VALID`, `READY_FOR_BETA_TESTING`), pero **no estaban en el grupo de prueba
+interno**, así que el iPhone seguía en la 6 toda la tarde. Apple no deja poner
+el reparto automático del grupo por la API (409): o se activa a mano en App
+Store Connect → TestFlight → el grupo interno, o tras cada compilación se lanza
+«App iPhone → TestFlight» con **«solo mirar» + «repartir»** (job `mirar`, en
+Ubuntu, sin compilar): dice el estado de cada versión y añade las que estén
+listas al grupo interno. Una versión recién subida tarda unos minutos en estar
+`VALID`: si «repartir» corre antes, hay que volver a lanzarlo.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y
