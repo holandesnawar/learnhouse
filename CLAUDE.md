@@ -10680,6 +10680,23 @@ arriba no está pegada arriba… algo más user friendly», y «solo en la app»
   regla nueva de `globals.css` no aparece, borrar `apps/web/.next/dev` y
   arrancar otra vez.
 
+### La app 2.1: la barra de estado y la entrada con el logo en vectores (18/12/2026, noche)
+- **Por qué la barra no llegaba arriba en la build 7**: el plugin de la barra
+  de estado iba con `StatusBar.overlaysWebView: false` en
+  `capacitor.config.ts`. En iOS eso BAJA la escuela entera por debajo de la
+  hora y pinta una franja azul nativa encima (con el menú abierto, la hora
+  salía oscura sobre azul). Ahora `true`, y además la escuela se lo pide al
+  arrancar (`escuelaHastaArriba` en `lib/nawar/app.ts`) para que valga también
+  en la app ya instalada. **No volver a ponerlo en `false`.**
+- **La pantalla de carga** es la animación que pasó el usuario: azul claro
+  (`radial-gradient(120% 80% at 50% 45%, #2fd0ff, #1c9cf2 38%, #1663d6)`) y el
+  logo en VECTORES (`apps/web/public/nawar-logo.svg` = `apps/movil/recursos/logo-nawar.svg`;
+  cada letra en `nw-letter`, el brillo en `nw-shine`). La foto nativa
+  (`generar.cjs`) es el primer fotograma; `IntroApp` la sustituye sin que se
+  note y anima EN BUCLE (letras que saltan, brillo, respira) hasta que la
+  página ha cargado y ha dado una vuelta entera; tope 7 s. El icono sale
+  también del SVG (más nítido).
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

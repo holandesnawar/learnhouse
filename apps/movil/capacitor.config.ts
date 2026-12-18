@@ -44,7 +44,8 @@ const config: CapacitorConfig = {
       launchShowDuration: 8000,
       launchAutoHide: true,
       launchFadeOutDuration: 300,
-      backgroundColor: '#1D0084',
+      // El azul claro de la pantalla de carga (18/12/2026, recursos/generar.cjs).
+      backgroundColor: '#1C9CF2',
       showSpinner: false,
       androidScaleType: 'CENTER_CROP',
       splashFullScreen: false,
