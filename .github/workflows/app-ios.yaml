@@ -30,6 +30,16 @@ on:
           - macos-15-intel
           - macos-15
           - macos-latest
+      solo_mirar:
+        description: "Solo mirar en Apple cómo están las versiones subidas (no compila nada)."
+        required: false
+        type: boolean
+        default: false
+      repartir:
+        description: "Con «solo mirar»: añadir a los grupos de prueba internos las versiones listas que no estén."
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -39,7 +49,65 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Solo lectura (y, si se pide, añadir versiones listas a los grupos de
+  # prueba internos). Escribe números y estados, nunca nombres ni correos.
+  mirar:
+    if: ${{ inputs.solo_mirar }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cómo están las versiones en Apple
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          REPARTIR: ${{ inputs.repartir }}
+        run: |
+          python3 -m pip install -q pyjwt cryptography
+          python3 - <<'PY'
+          import base64, json, os, re, time, urllib.request, urllib.error, jwt
+          crudo = os.environ["ASC_KEY_P8"].replace("\r", "")
+          cuerpo = re.sub(r"-----(BEGIN|END)[A-Z ]*-----", "", crudo)
+          cuerpo = re.sub(r"[^A-Za-z0-9+/=]", "", cuerpo)
+          clave = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(cuerpo[i:i+64] for i in range(0, len(cuerpo), 64)) + "\n-----END PRIVATE KEY-----\n"
+          kid = "".join(os.environ["ASC_KEY_ID"].split()); iss = "".join(os.environ["ASC_ISSUER_ID"].split())
+          ahora = int(time.time())
+          token = jwt.encode({"iss": iss, "iat": ahora, "exp": ahora + 900, "aud": "appstoreconnect-v1"},
+                             clave, algorithm="ES256", headers={"kid": kid, "typ": "JWT"})
+          def pedir(metodo, ruta, cuerpo=None):
+              req = urllib.request.Request("https://api.appstoreconnect.apple.com" + ruta, method=metodo,
+                  data=json.dumps(cuerpo).encode() if cuerpo else None,
+                  headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return r.status, json.loads(r.read() or b"{}")
+              except urllib.error.HTTPError as e:
+                  return e.code, json.loads(e.read() or b"{}")
+          st, d = pedir("GET", "/v1/apps?filter[bundleId]=com.holandesnawar.escuela")
+          print("App:", st, len(d.get("data", [])))
+          app = d["data"][0]["id"]
+          st, d = pedir("GET", f"/v1/builds?filter[app]={app}&sort=-uploadedDate&limit=15&include=preReleaseVersion,buildBetaDetail")
+          inc = {(x["type"], x["id"]): x for x in d.get("included", [])}
+          st, g = pedir("GET", f"/v1/betaGroups?filter[app]={app}&limit=50")
+          grupos = [x for x in g.get("data", []) if x["attributes"].get("isInternalGroup")]
+          print("Grupos internos:", len(grupos), [x["attributes"].get("hasAccessToAllBuilds") for x in grupos])
+          for b in d.get("data", []):
+              a = b["attributes"]; r = b["relationships"]
+              pv = inc.get(("preReleaseVersions", (r["preReleaseVersion"]["data"] or {}).get("id")), {}).get("attributes", {})
+              bd = inc.get(("buildBetaDetails", (r["buildBetaDetail"]["data"] or {}).get("id")), {}).get("attributes", {})
+              stg, gg = pedir("GET", f"/v1/builds/{b['id']}/relationships/betaGroups")
+              en = {x["id"] for x in gg.get("data", [])}
+              print(f"Versión {pv.get('version')} ({a.get('version')}): proceso={a.get('processingState')} caducada={a.get('expired')} "
+                    f"interna={bd.get('internalBuildState')} cifrado={a.get('usesNonExemptEncryption')} subida={a.get('uploadedDate')} "
+                    f"en_grupos_internos={len([x for x in grupos if x['id'] in en])}")
+              if os.environ.get("REPARTIR") == "true" and a.get("processingState") == "VALID" and not a.get("expired"):
+                  for gr in grupos:
+                      if gr["id"] not in en and not gr["attributes"].get("hasAccessToAllBuilds"):
+                          print("  Añadir al grupo interno:", pedir("POST", f"/v1/betaGroups/{gr['id']}/relationships/builds",
+                                {"data": [{"type": "builds", "id": b["id"]}]})[0])
+          PY
+
   ios:
+    if: ${{ !inputs.solo_mirar }}
     # 18/12/2026: los Mac arm64 (macos-latest) se quedaban sin libre y GitHub
     # cancelaba a los 15 min sin empezar: de serie, el Mac Intel.
     runs-on: ${{ inputs.mac || 'macos-15-intel' }}
