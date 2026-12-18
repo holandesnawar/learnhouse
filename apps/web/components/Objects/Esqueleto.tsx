@@ -26,6 +26,7 @@ export function Esqueleto({
   return (
     <span
       aria-hidden
+      data-cargando
       className={`block bg-[#EEF1F7] animate-pulse ${className}`}
       style={{
         width: css(ancho) ?? '100%',

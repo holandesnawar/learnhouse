@@ -567,7 +567,19 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     { key: 'mas', label: 'Más', Icono: List, on: abierta },
   ]
   const pestanasNav = pestanas.filter((p) => p.href)
-  const iPestana = pestanasNav.findIndex((p) => p.on)
+  // Al tocar una pestaña, la burbuja va YA a ella (18/12/2026): esperar a que
+  // cargue la página nueva para moverla se sentía de web. Se suelta en cuanto
+  // cambia la ruta (o a los 4 s, si la navegación no llega).
+  const [tocada, setTocada] = useState<string | null>(null)
+  useEffect(() => setTocada(null), [actual])
+  useEffect(() => {
+    if (!tocada) return
+    const t = window.setTimeout(() => setTocada(null), 4000)
+    return () => window.clearTimeout(t)
+  }, [tocada])
+  const iReal = pestanasNav.findIndex((p) => p.on)
+  const iTocada = tocada ? pestanasNav.findIndex((p) => p.key === tocada) : -1
+  const iPestana = iTocada >= 0 ? iTocada : iReal
 
   // La flecha para volver (18/12/2026): en la app, fuera de las páginas de las
   // pestañas, la cabecera lleva «‹» y el título de la página, como en las apps
@@ -1059,14 +1071,24 @@ export const OrgSidebar = (props: { orgslug: string }) => {
                 style={{ width: `calc((100% - 0.5rem) / ${pestanasNav.length})`, transform: `translateX(${iPestana * 100}%)` }}
               />
             ) : null}
-            {pestanasNav.map((p) => {
-              const on = p.on
+            {pestanasNav.map((p, i) => {
+              const on = i === iPestana
               const Icono = p.Icono
               return (
                 <Link
                   key={p.key}
                   href={ruta(p.href!)}
-                  onClick={() => vibrar()}
+                  onClick={(e) => {
+                    vibrar()
+                    // En la pestaña en la que ya estás: sube arriba del todo,
+                    // como en las apps del iPhone.
+                    if (p.on && tocada === null) {
+                      e.preventDefault()
+                      window.scrollTo({ top: 0, behavior: 'smooth' })
+                      return
+                    }
+                    setTocada(p.key)
+                  }}
                   aria-current={on ? 'page' : undefined}
                   className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-[3px] transition-[color,transform] duration-150 active:scale-[0.92] ${on ? 'text-[#0b2da0]' : 'text-[#3C4360]'}`}
                 >
