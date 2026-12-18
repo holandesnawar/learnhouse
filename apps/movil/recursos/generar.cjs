@@ -48,7 +48,9 @@ const navegador = await chromium.launch()
 const pagina = await navegador.newPage({ deviceScaleFactor: 1 })
 
 // El icono (iPhone y Android viejo): cuadrado entero, sin transparencia.
-const fondoIcono = `<div class="fondo" style="--p:2.2px;--r:34px"></div>`
+// 18/12/2026: el icono, como el logo final que pasó el usuario: azul claro
+// con la luz en el centro (el mismo azul de la pantalla de carga).
+const fondoIcono = `<div style="position:absolute;inset:0;background:radial-gradient(85% 85% at 50% 45%,#2fd0ff 0%,#1c9cf2 42%,#1663d6 100%)"></div>`
 await foto(pagina, `${fondoIcono}<img class="logo" src="${logo64}" style="width:780px;--s:10px">`, 1024, 1024, 'icon-only.png')
 // Android (icono adaptable): el fondo y, aparte, el logo dentro de la zona segura.
 await foto(pagina, fondoIcono, 1024, 1024, 'icon-background.png')
