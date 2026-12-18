@@ -10610,6 +10610,24 @@ otra versión si cambia algo de `apps/movil` (icono, permisos, complementos).
   secretos `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`). Google Play aún sin
   cuenta.
 
+- **Primera subida a TestFlight, 18/12/2026** (build 1). Lo que hubo que
+  arreglar en `app-ios.yaml`, para no volver a tropezar:
+  - Los Mac arm64 de GitHub (`macos-latest`) se quedaban sin hueco y GitHub
+    cancelaba a los 15 min: de serie va en **`macos-15-intel`** (entrada `mac`
+    para elegir otro).
+  - El secreto `ASC_KEY_P8` se pegó sin las líneas BEGIN/END: el paso de la
+    clave rehace el `.p8` y dice qué falla sin enseñarlo.
+  - Al archivar, Xcode firma «para desarrollo»: Apple exige **un iPhone
+    registrado** (se registró uno inventado por la API, con permiso del
+    usuario) y el certificado de desarrollo de la compilación anterior se queda
+    sin clave (cada Mac se borra), así que **cada compilación quita los
+    certificados de DESARROLLO** de la cuenta. A Rida le llega un correo de
+    Apple de «certificado revocado» cada vez: es normal. Los de distribución no
+    se tocan. Forzar `CODE_SIGN_IDENTITY="Apple Distribution"` NO vale (choca
+    con los paquetes de Firebase).
+  - Aviso de Apple: desde abril de 2027 hay que compilar con un SDK más nuevo
+    (lo da el Xcode del Mac de GitHub; `latest-stable`).
+
 
 ## El correo de Rida al reservar, con urgencia (14/12/2026)
 Usuario: «meter urgencia, que es una oportunidad, que están seleccionados, que
