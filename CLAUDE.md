@@ -10813,3 +10813,32 @@ vez (`services/equipo/procesos_equipo.py`, marca `equipo-v1` en
 Lo que es propuesta lo dice el texto («Propuesta»). Nombran botones de la
 escuela: si se cambia uno, cambiar también el texto. Un proceso con el mismo
 título ya escrito no se duplica. Test `test_procesos_equipo.py`.
+
+## La presentación de cada lección grabada, colgada sola (17/12/2026)
+Usuario: «para las lecciones grabadas te falta el botón de ver la presentación…
+coge las presentaciones finales (las que doy yo para hacer el vídeo, no las de
+la profe)… antes lo hacía yo manualmente». El botón es «Ver la presentación
+(PDF)» debajo del vídeo (`LessonExtras.tsx`, `content.pdf_url` de la clase
+«N - Video | …»).
+- ⚠️ **Las clases de vídeo de los módulos 6 y 7 se crearon copiando la del
+  módulo 5** (`videos_gezondheid.py`) y se llevaron su presentación, su
+  descripción y sus tareas: el botón abría la del módulo 5.
+- `services/courses/presentaciones_leccion.py` (cabecera: leerla), en cada
+  arranque y sin marca: los PDF de `presentaciones_leccion/` (en el repo,
+  nombre `m<módulo>-les-<lección>.pdf`, el módulo como lo numera la escuela)
+  se copian al volumen (`content/orgs/<uuid>/presentaciones/`, público por
+  /content) y su vídeo recibe el enlace con `?v=<huella>`. No pisa un enlace
+  puesto a mano. En los módulos 6 y 7 quita lo copiado del 5 (el PDF solo si
+  no hay uno nuestro). Test `test_presentaciones_leccion.py`.
+- **Cloudflare no se usa**: desde la sesión no se puede escribir en el bucket
+  de docs.holandesnawar.com. Para una presentación nueva: dejar el PDF en esa
+  carpeta con su nombre y desplegar.
+- **18/12/2026: las presentaciones finales de los módulos 5, 6 y 7 enteros y la
+  1 del 8** (las que da el usuario para grabar el vídeo, no las de la profe),
+  19 PDF. Las que llegaron en HTML (diapositivas `<section>` de 1920 × 1080
+  apiladas) se pasaron a PDF haciendo una foto de cada diapositiva con
+  Playwright y montándolas en un PDF con Chromium; las de 12 y 21 MB, igual
+  desde `pdftoppm`. **La primera vez que llega el PDF de una lección gana al
+  enlace puesto a mano** (marca `presentaciones_tomadas` en org_config); luego
+  un enlace cambiado a mano se respeta. El M8 L1 espera a que exista su
+  capítulo con «1 - Video | …».
