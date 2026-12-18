@@ -21,6 +21,15 @@ on:
         description: "Versión que ve la gente (1.0, 1.1…). Vacío = la del proyecto."
         required: false
         default: ""
+      mac:
+        description: "Tipo de Mac de GitHub. Si uno se queda en cola sin empezar, probar el otro."
+        required: false
+        type: choice
+        default: macos-15-intel
+        options:
+          - macos-15-intel
+          - macos-15
+          - macos-latest
 
 permissions:
   contents: read
@@ -31,7 +40,9 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: macos-latest
+    # 18/12/2026: los Mac arm64 (macos-latest) se quedaban sin libre y GitHub
+    # cancelaba a los 15 min sin empezar: de serie, el Mac Intel.
+    runs-on: ${{ inputs.mac || 'macos-15-intel' }}
     timeout-minutes: 60
     env:
       TEAM_ID: 5TS28MQJNQ
@@ -74,9 +85,88 @@ jobs:
       - name: La clave de App Store Connect
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        # Rehace el archivo .p8 aunque al pegarlo en GitHub se hayan perdido
+        # los saltos de línea, sobren espacios o falten las líneas BEGIN/END.
+        # Solo escribe en el registro SÍ/NO y longitudes, nunca la clave.
         run: |
-          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
-          chmod 600 "$RUNNER_TEMP/AuthKey.p8"
+          python3 - <<'PY'
+          import base64, os, re
+          crudo = os.environ["ASC_KEY_P8"].replace("\r", "")
+          cuerpo = re.sub(r"-----(BEGIN|END)[A-Z ]*-----", "", crudo)
+          cuerpo = re.sub(r"[^A-Za-z0-9+/=]", "", cuerpo)
+          try:
+              der = base64.b64decode(cuerpo, validate=True)
+              ok = len(der) > 100
+          except Exception:
+              ok = False
+          kid = os.environ["ASC_KEY_ID"].strip()
+          iss = os.environ["ASC_ISSUER_ID"].strip()
+          print("Clave .p8: traía BEGIN:", "BEGIN" in crudo, "| letras del cuerpo:", len(cuerpo), "| se puede leer:", ok)
+          print("Key ID con 10 letras y números:", bool(re.fullmatch(r"[A-Z0-9]{10}", kid)))
+          print("Issuer ID con forma de código con guiones:", bool(re.fullmatch(r"[0-9a-f-]{36}", iss)))
+          if not ok:
+              print("::error::El secreto ASC_KEY_P8 no es una clave .p8 válida: vuelve a pegar el texto entero del archivo AuthKey_XXXX.p8.")
+              raise SystemExit(1)
+          lineas = "\n".join(cuerpo[i:i+64] for i in range(0, len(cuerpo), 64))
+          ruta = os.path.join(os.environ["RUNNER_TEMP"], "AuthKey.p8")
+          with open(ruta, "w") as f:
+              f.write("-----BEGIN PRIVATE KEY-----\n" + lineas + "\n-----END PRIVATE KEY-----\n")
+          os.chmod(ruta, 0o600)
+          PY
+
+      - name: Preparar la firma (iPhone registrado, certificados viejos fuera)
+        # Al archivar, Xcode firma «para desarrollo» y Apple no deja crear ese
+        # perfil sin ningún iPhone registrado en la cuenta. No hay Mac ni se ha
+        # conectado ningún iPhone, así que se registra uno con la API (un
+        # número de serie inventado, siempre el mismo: ocupa uno de los 100
+        # sitios del año). La firma de la App Store, al exportar, no lo usa.
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          python3 -m pip install -q --break-system-packages pyjwt cryptography 2>/dev/null || python3 -m pip install -q pyjwt cryptography
+          python3 - <<'PY'
+          import json, os, time, urllib.request, urllib.error, jwt
+          kid = "".join(os.environ["ASC_KEY_ID"].split())
+          iss = "".join(os.environ["ASC_ISSUER_ID"].split())
+          clave = open(os.path.join(os.environ["RUNNER_TEMP"], "AuthKey.p8")).read()
+          ahora = int(time.time())
+          token = jwt.encode({"iss": iss, "iat": ahora, "exp": ahora + 600, "aud": "appstoreconnect-v1"},
+                             clave, algorithm="ES256", headers={"kid": kid, "typ": "JWT"})
+          def pedir(metodo, ruta, cuerpo=None):
+              req = urllib.request.Request("https://api.appstoreconnect.apple.com" + ruta, method=metodo,
+                  data=json.dumps(cuerpo).encode() if cuerpo else None,
+                  headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return r.status, json.loads(r.read() or b"{}")
+              except urllib.error.HTTPError as e:
+                  return e.code, json.loads(e.read() or b"{}")
+          # Cada Mac de GitHub es nuevo: el certificado de DESARROLLO que creó
+          # Xcode en una compilación anterior se quedó sin su clave privada (se
+          # borró con aquel Mac) y Xcode se niega a seguir. Se quitan solo los
+          # de desarrollo: no sirven para nada fuera de la compilación. Los de
+          # distribución (App Store) no se tocan.
+          st, d = pedir("GET", "/v1/certificates?limit=200")
+          viejos = [c for c in d.get("data", [])
+                    if c.get("attributes", {}).get("certificateType") in ("DEVELOPMENT", "IOS_DEVELOPMENT")]
+          print("Certificados de desarrollo viejos:", len(viejos))
+          for c in viejos:
+              print("Quitar uno:", pedir("DELETE", "/v1/certificates/" + c["id"])[0])
+          st, d = pedir("GET", "/v1/devices?filter[platform]=IOS&filter[status]=ENABLED&limit=1")
+          print("Lista de iPhones:", st, "| registrados:", len(d.get("data", [])))
+          if st == 200 and d.get("data"):
+              raise SystemExit(0)
+          st, d = pedir("POST", "/v1/devices", {"data": {"type": "devices", "attributes": {
+              "name": "Compilación en la nube", "platform": "IOS", "udid": "00008110-001A2C3E0E68802E"}}})
+          print("Registrar iPhone:", st)
+          if st not in (200, 201, 409):
+              for e in d.get("errors", []):
+                  print("Apple dice:", e.get("title"), "-", e.get("detail"))
+              raise SystemExit(1)
+          PY
 
       - name: Compilar (archive)
         env:
@@ -94,8 +184,8 @@ jobs:
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            -authenticationKeyID "$(printf %s "$ASC_KEY_ID" | tr -d "[:space:]")" \
+            -authenticationKeyIssuerID "$(printf %s "$ASC_ISSUER_ID" | tr -d "[:space:]")" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
             CODE_SIGN_STYLE=Automatic \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
@@ -126,8 +216,8 @@ jobs:
             -exportPath "$RUNNER_TEMP/export" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            -authenticationKeyID "$(printf %s "$ASC_KEY_ID" | tr -d "[:space:]")" \
+            -authenticationKeyIssuerID "$(printf %s "$ASC_ISSUER_ID" | tr -d "[:space:]")"
           echo "Subida la versión número ${{ github.run_number }}. En unos minutos sale en App Store Connect → TestFlight."
 
       - name: Borrar la clave
