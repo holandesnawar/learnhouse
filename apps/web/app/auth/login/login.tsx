@@ -17,6 +17,8 @@ import AuthShell from '@components/Auth/AuthShell'
 import InstallAppPrompt from '@components/PWA/InstallAppPrompt'
 import { useEsApp, barraEstado } from '@/lib/nawar/app'
 import { rutaParaVolver } from '@/lib/auth/volver'
+import { CuentaApp, cuentasGuardadas, nombreDePila, olvidarCuenta } from '@/lib/nawar/cuentasApp'
+import CuentasGuardadas, { Avatar } from './CuentasGuardadas'
 
 /** El puente de después de entrar, con la ruta a la que volver si la hay. */
 function puenteTrasEntrar(): string {
@@ -67,6 +69,21 @@ const LoginClient = (props: LoginClientProps) => {
       }
   useEffect(() => {
     if (enApp) barraEstado(true)
+  }, [enApp])
+  // Las cuentas de este móvil (18/12/2026, como Duolingo): si hay, primero se
+  // elige la cuenta y luego solo se pone la contraseña.
+  const [cuentas, setCuentas] = useState<CuentaApp[]>([])
+  const [vista, setVista] = useState<'cuentas' | 'form'>('form')
+  const [elegida, setElegida] = useState<CuentaApp | null>(null)
+  useEffect(() => {
+    if (!enApp) return
+    const l = cuentasGuardadas()
+    setCuentas(l)
+    let conCorreo = false
+    try {
+      conCorreo = !!new URLSearchParams(window.location.search).get('email')
+    } catch {}
+    if (l.length && !conCorreo) setVista('cuentas')
   }, [enApp])
   const router = useRouter();
   const session = useLHSession() as any;
@@ -330,6 +347,27 @@ const LoginClient = (props: LoginClientProps) => {
           </div>
         )}
 
+        {enApp && vista === 'cuentas' ? (
+          <CuentasGuardadas
+            cuentas={cuentas}
+            onElegir={(c) => {
+              setElegida(c)
+              formik.setFieldValue('email', c.email)
+              formik.setFieldValue('password', '')
+              setVista('form')
+            }}
+            onOtra={() => {
+              setElegida(null)
+              formik.setFieldValue('email', '')
+              setVista('form')
+            }}
+            onQuitar={(email) => {
+              const l = olvidarCuenta(email)
+              setCuentas(l)
+              if (!l.length) setVista('form')
+            }}
+          />
+        ) : (
         <div className="relative z-0 w-full max-w-[420px] flex flex-col items-center gap-8">
           {/* Open block — no glass card, matches the nawar-web look.
               Logo intentionally omitted: the AuthShell navbar already
@@ -359,21 +397,46 @@ const LoginClient = (props: LoginClientProps) => {
                       }
                 }
               >
-                Bienvenid@
+                {enApp && elegida ? 'Hola,' : 'Bienvenid@'}
               </span>{' '}
-              <span style={{ color: enApp ? '#0b2da0' : '#4da3ff' }}>de vuelta</span>
+              <span style={{ color: enApp ? '#0b2da0' : '#4da3ff' }}>
+                {enApp && elegida ? nombreDePila(elegida.nombre) || 'de vuelta' : 'de vuelta'}
+              </span>
             </h1>
             {/* "Tu escuela", no "tu plataforma de alumno": la palabra del
                 producto es escuela (y "plataforma de alumno" suena a programa,
                 no a un sitio al que perteneces). `mt-4` en vez de `mt-2`: iba
                 pegada al titular y se leía como parte de él. */}
             <p className={c.sub}>
-              Accede a tu escuela.
+              {enApp && elegida ? 'Pon tu contraseña para entrar.' : 'Accede a tu escuela.'}
             </p>
 
           {/* Form — open block (no card), inputs in #F0F5FF with brand-blue text */}
           <FormLayout onSubmit={formik.handleSubmit}>
             <div className="flex flex-col gap-4 text-left">
+              {enApp && elegida ? (
+                <div className="flex items-center gap-3 rounded-2xl border-2 border-[#E3E8F3] bg-white px-3.5 py-3">
+                  {/* El correo va en un campo (escondido) para que el llavero
+                      del iPhone sepa de qué cuenta es la contraseña. */}
+                  <input type="email" name="email" autoComplete="username" value={elegida.email} readOnly tabIndex={-1} className="sr-only" aria-hidden />
+                  <Avatar c={elegida} tam={40} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-bold text-[#0B1033] truncate">{elegida.nombre}</span>
+                    <span className="block text-[13px] text-[#7A8299] truncate">{elegida.email}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setElegida(null)
+                      formik.setFieldValue('email', '')
+                      setVista(cuentas.length ? 'cuentas' : 'form')
+                    }}
+                    className="text-[13px] font-semibold text-[#0b2da0] shrink-0 active:opacity-60"
+                  >
+                    Cambiar
+                  </button>
+                </div>
+              ) : (
               <Form.Field name="email" className="flex flex-col gap-1.5">
                 <Form.Label className={c.label}>
                   {t('auth.email')}
@@ -393,6 +456,7 @@ const LoginClient = (props: LoginClientProps) => {
                   <p className={c.error}>{formik.errors.email as string}</p>
                 )}
               </Form.Field>
+              )}
 
               <Form.Field name="password" className="flex flex-col gap-1.5">
                 <Form.Label className={c.label}>
@@ -403,6 +467,7 @@ const LoginClient = (props: LoginClientProps) => {
                     <input
                       type={showPassword ? 'text' : 'password'}
                       autoComplete="current-password"
+                      autoFocus={enApp && !!elegida}
                       placeholder="••••••••"
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -467,6 +532,11 @@ const LoginClient = (props: LoginClientProps) => {
                   final. Y el envoltorio del botón de instalar se ha quitado
                   porque en escritorio ese componente no pinta nada: quedaba un
                   div vacío ocupando otro hueco entero. */}
+              {enApp && !elegida && cuentas.length ? (
+                <button type="button" onClick={() => setVista('cuentas')} className="text-center text-[14px] font-semibold text-[#0b2da0] active:opacity-60">
+                  Volver a mis cuentas
+                </button>
+              ) : null}
               <p className={c.ayuda}>
                 ¿Problemas para entrar?{' '}
                 <a
@@ -491,6 +561,7 @@ const LoginClient = (props: LoginClientProps) => {
             </a>
           ) : null}
         </div>
+        )}
     </AuthShell>
   )
 }
