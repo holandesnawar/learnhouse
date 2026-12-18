@@ -52,8 +52,11 @@ const config: CapacitorConfig = {
     },
     StatusBar: {
       style: 'DARK',
-      backgroundColor: '#1D0084',
-      overlaysWebView: false,
+      // La escuela va DEBAJO de la hora y la batería (18/12/2026). Con
+      // `false`, el plugin bajaba la escuela entera y pintaba una franja azul
+      // propia encima: la barra no llegaba arriba y, con el menú abierto, la
+      // hora salía oscura sobre azul. Lo aparta la escuela (app-borde).
+      overlaysWebView: true,
     },
     SystemBars: {
       insetsHandling: 'native',

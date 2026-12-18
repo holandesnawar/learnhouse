@@ -9,6 +9,7 @@ import {
   StatusBar,
   abrirFuera,
   appConBorde,
+  escuelaHastaArriba,
   barraEstado,
   descargarEnApp,
   esApp,
@@ -46,6 +47,7 @@ export default function PuenteApp() {
     if (appConBorde()) {
       html.classList.add('app-borde')
       ponerCover()
+      escuelaHastaArriba()
     }
     let conIntro = false
     try {
