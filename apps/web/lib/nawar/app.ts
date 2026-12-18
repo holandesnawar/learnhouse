@@ -76,6 +76,17 @@ export function barraEstado(claro: boolean): void {
   if (plataformaApp() === 'android') StatusBar.setBackgroundColor({ color: claro ? '#FFFFFF' : '#1D0084' }).catch(() => {})
 }
 
+/**
+ * La escuela, debajo de la hora y la batería (18/12/2026). La app 2.0 salió
+ * con el plugin de la barra de estado en `overlaysWebView: false`: bajaba la
+ * escuela entera y pintaba su propia franja azul encima. Desde la escuela se
+ * le pide que no lo haga, así vale también para la app ya instalada.
+ */
+export function escuelaHastaArriba(): void {
+  if (!appConBorde()) return
+  StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {})
+}
+
 type Escucha = { remove: () => Promise<void> }
 
 export interface FirebaseMessagingPlugin {
@@ -94,6 +105,7 @@ export const SplashScreen = registerPlugin<{ hide(o?: { fadeOutDuration?: number
 export const StatusBar = registerPlugin<{
   setStyle(o: { style: 'DARK' | 'LIGHT' | 'DEFAULT' }): Promise<void>
   setBackgroundColor(o: { color: string }): Promise<void>
+  setOverlaysWebView(o: { overlay: boolean }): Promise<void>
 }>('StatusBar')
 export const AppNativa = registerPlugin<{
   addListener(evento: 'appUrlOpen', f: (e: { url: string }) => void): Promise<Escucha>

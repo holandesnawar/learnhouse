@@ -9,6 +9,7 @@ import {
   StatusBar,
   abrirFuera,
   appConBorde,
+  escuelaHastaArriba,
   barraEstado,
   descargarEnApp,
   esApp,
@@ -43,10 +44,12 @@ export default function PuenteApp() {
     setEnApp(true)
     const html = document.documentElement
     html.classList.add('en-app', `app-${plataformaApp()}`)
-    if (appConBorde()) {
+    const conBorde = appConBorde()
+    if (conBorde) {
       html.classList.add('app-borde')
-      ponerCover()
+      escuelaHastaArriba()
     }
+    ponerViewport(conBorde)
     let conIntro = false
     try {
       conIntro = sessionStorage.getItem('nawar.app.intro') !== 'si'
@@ -201,14 +204,22 @@ export default function PuenteApp() {
  * (env(safe-area-inset-*) vale 0). Solo dentro de la app 2.0: en la web
  * normal, la página se metería debajo de la muesca al girar el móvil.
  */
-function ponerCover() {
+/**
+ * La etiqueta viewport de la app: `maximum-scale=1` para que el iPhone no
+ * acerque la página al tocar un campo de texto (en una app nativa no pasa) y,
+ * con la app 2.0, `viewport-fit=cover` para llegar hasta el borde. Si Next
+ * vuelve a escribir la etiqueta al cambiar de página, se vuelve a poner.
+ */
+function ponerViewport(conBorde: boolean) {
   const poner = () => {
     const meta = document.querySelector('meta[name="viewport"]')
     if (!meta) return
-    const c = meta.getAttribute('content') || ''
-    if (!/viewport-fit\s*=\s*cover/.test(c)) meta.setAttribute('content', c ? `${c}, viewport-fit=cover` : 'width=device-width, initial-scale=1, viewport-fit=cover')
+    const c = meta.getAttribute('content') || 'width=device-width, initial-scale=1'
+    let n = c
+    if (!/maximum-scale/.test(n)) n = `${n}, maximum-scale=1`
+    if (conBorde && !/viewport-fit\s*=\s*cover/.test(n)) n = `${n}, viewport-fit=cover`
+    if (n !== c) meta.setAttribute('content', n)
   }
   poner()
-  // Si Next vuelve a escribir la etiqueta al cambiar de página, se vuelve a poner.
   new MutationObserver(poner).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['content'] })
 }

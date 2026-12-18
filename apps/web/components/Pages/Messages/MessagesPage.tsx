@@ -33,8 +33,10 @@ import ComposerButton from '@components/Objects/Communities/ComposerButton'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { COMPOSER_EMOJIS } from '@/lib/chat/emojis'
 import toast from 'react-hot-toast'
+import { useEsApp } from '@/lib/nawar/app'
 import {
   ArrowLeft,
+  ArrowUp,
   BadgeCheck,
   BellRing,
   Check,
@@ -126,6 +128,35 @@ export default function MessagesPage() {
   const [sending, setSending] = useState(false)
   // Móvil: qué se ve ahora mismo.
   const [mobileView, setMobileView] = useState<'list' | 'chat'>('list')
+  // En la app (18/12/2026): la conversación con el estilo del chat de Claude
+  // (lo del otro sin burbuja, lo tuyo en una pastilla gris, la caja de
+  // escribir grande y redonda abajo). En la web, como siempre.
+  const claude = useEsApp()
+  // En la app, abrir una conversación es un paso más en el historial: la
+  // flecha de arriba (o deslizar desde el borde) vuelve a la bandeja.
+  useEffect(() => {
+    if (!claude) return
+    const enChat = mobileView === 'chat'
+    if (enChat && !window.history.state?.nawarAtras) {
+      window.history.pushState({ ...(window.history.state || {}), nawarAtras: true }, '')
+    }
+    const alVolver = () => {
+      if (!window.history.state?.nawarAtras) setMobileView('list')
+    }
+    window.addEventListener('popstate', alVolver)
+    return () => window.removeEventListener('popstate', alVolver)
+  }, [claude, mobileView])
+  // Y arriba, en la cabecera de la app, el nombre de con quién hablas.
+  useEffect(() => {
+    if (!claude || mobileView !== 'chat' || !activeTitle) return
+    // La cabecera de la app escucha este aviso (el <title> lo rehace Next).
+    const poner = (t: string) => {
+      ;(window as any).__nawarTituloApp = t
+      window.dispatchEvent(new Event('nawar-titulo-app'))
+    }
+    poner(activeTitle)
+    return () => poner('')
+  }, [claude, mobileView, activeTitle])
   // Buscador de personas.
   const [pickerOpen, setPickerOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -563,7 +594,7 @@ export default function MessagesPage() {
   const conversation = (
     <div className="h-full min-h-0 flex flex-col bg-white">
       {/* Cabecera: en móvil lleva la flecha para volver a la bandeja */}
-      <div className="shrink-0 flex items-center gap-2 px-3 sm:px-4 py-2.5 border-b border-[#EEF3FB]">
+      <div className={`${claude ? 'hidden lg:flex' : 'flex'} shrink-0 items-center gap-2 px-3 sm:px-4 py-2.5 border-b border-[#EEF3FB]`}>
         <button
           onClick={() => setMobileView('list')}
           aria-label="Volver a mis mensajes"
@@ -586,8 +617,9 @@ export default function MessagesPage() {
 
       <div
         ref={scrollRef}
-        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden lh-thin-scroll px-3 sm:px-6 py-5"
+        className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden lh-thin-scroll ${claude ? 'px-4 sm:px-6 pt-5 pb-3' : 'px-3 sm:px-6 py-5'}`}
       >
+        <div className={claude ? 'max-w-[720px] mx-auto' : ''}>
         {cargandoHilo && messages.length === 0 ? (
           <EsqueletoConversacion />
         ) : messages.length === 0 ? (
@@ -664,6 +696,7 @@ export default function MessagesPage() {
                 onCitar={() => setCitando(m)}
                 onEditar={() => { setEditandoId(m.id); setTextoEdicion(m.body || '') }}
                 onBorrar={() => setBorrandoMsg(m.id)}
+                claude={claude}
               />
             )
             return (
@@ -680,6 +713,7 @@ export default function MessagesPage() {
             )
           })
         )}
+        </div>
       </div>
 
       {emojiOpen && (
@@ -713,7 +747,8 @@ export default function MessagesPage() {
       {/* El mismo compositor que la comunidad: el texto arriba, los iconos
           debajo y sin bolitas grises. Que Mis mensajes y la comunidad se
           escriban igual es lo que hace que la escuela parezca una sola cosa. */}
-      <div className="shrink-0 border-t border-[#EEF3FB] px-3 py-3">
+      <div className={`shrink-0 ${claude ? 'px-3 pt-1 pb-3' : 'border-t border-[#EEF3FB] px-3 py-3'}`}>
+        <div className={claude ? 'max-w-[720px] mx-auto' : ''}>
         {/* A quién estás contestando, encima del cuadro de escribir: si la cita
             no se ve mientras escribes, se manda sin querer una respuesta a un
             mensaje que ya no recuerdas. */}
@@ -795,7 +830,13 @@ export default function MessagesPage() {
           </div>
         )}
 
-        <div className="rounded-xl border border-[#E3E8EF] bg-white transition-colors focus-within:border-[#0b2da0] focus-within:ring-[3px] focus-within:ring-[#0b2da0]/15">
+        <div
+          className={
+            claude
+              ? 'rounded-[24px] border border-[#E3E6EC] bg-white shadow-[0_2px_14px_rgba(16,24,64,0.07)] transition-colors focus-within:border-[#C9D3E6]'
+              : 'rounded-xl border border-[#E3E8EF] bg-white transition-colors focus-within:border-[#0b2da0] focus-within:ring-[3px] focus-within:ring-[#0b2da0]/15'
+          }
+        >
           <CajaNegrita
             ref={cajaRef}
             value={text}
@@ -807,11 +848,11 @@ export default function MessagesPage() {
               }
             }}
             rows={1}
-            placeholder="Escribe tu mensaje…"
-            className="w-full resize-none bg-transparent text-base sm:text-[14.5px] text-gray-900 placeholder:text-[#9CA3AF] outline-none leading-relaxed px-3.5 pt-3 pb-1.5"
+            placeholder={claude ? 'Escribe un mensaje…' : 'Escribe tu mensaje…'}
+            className={`w-full resize-none bg-transparent text-base text-gray-900 placeholder:text-[#9CA3AF] outline-none leading-relaxed ${claude ? 'px-4 pt-3.5 pb-1' : 'sm:text-[14.5px] px-3.5 pt-3 pb-1.5'}`}
           />
 
-          <div className="flex items-center gap-0.5 px-2 pb-2">
+          <div className={`flex items-center gap-0.5 ${claude ? 'px-2.5 pb-2.5' : 'px-2 pb-2'}`}>
             {/* Archivo */}
             <input ref={fileInputRef} type="file" hidden onChange={(e) => attach(e.target.files)} />
             <ComposerButton
@@ -876,15 +917,28 @@ export default function MessagesPage() {
               disabled={(!text.trim() && !pending.length) || sending || uploading}
               aria-label="Enviar"
               title="Enviar"
-              className="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors bg-[#0b2da0] text-white hover:bg-[#08217a] disabled:bg-transparent disabled:text-[#C3C9D6] disabled:cursor-default"
+              className={
+                claude
+                  ? 'shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors bg-[#0b2da0] text-white active:scale-95 disabled:bg-[#E6E9F0] disabled:text-white disabled:cursor-default'
+                  : 'shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors bg-[#0b2da0] text-white hover:bg-[#08217a] disabled:bg-transparent disabled:text-[#C3C9D6] disabled:cursor-default'
+              }
             >
-              {sending ? <Loader2 size={17} className="animate-spin" /> : <Send size={17} className="-ml-0.5 mt-px" />}
+              {sending ? (
+                <Loader2 size={17} className="animate-spin" />
+              ) : claude ? (
+                <ArrowUp size={19} strokeWidth={2.5} />
+              ) : (
+                <Send size={17} className="-ml-0.5 mt-px" />
+              )}
             </button>
           </div>
         </div>
-        <p className="mt-1.5 text-[11px] text-[#9CA3AF] hidden sm:block">
-          Enter envía · Shift + Enter salta de línea
-        </p>
+        {!claude && (
+          <p className="mt-1.5 text-[11px] text-[#9CA3AF] hidden sm:block">
+            Enter envía · Shift + Enter salta de línea
+          </p>
+        )}
+        </div>
       </div>
     </div>
   )
@@ -1227,9 +1281,12 @@ function Bubble({
   onCitar,
   onEditar,
   onBorrar,
+  claude = false,
 }: {
   m: DirectMessage
   mine: boolean
+  /** En la app: el estilo del chat de Claude. */
+  claude?: boolean
   /** Va pegado al anterior de la misma persona: sin foto ni nombre. */
   seguido?: boolean
   /** Último del grupo: lleva la hora debajo. */
@@ -1258,18 +1315,30 @@ function Bubble({
   const esquina = mine
     ? ultimo ? 'rounded-2xl rounded-br-md' : 'rounded-2xl'
     : ultimo ? 'rounded-2xl rounded-bl-md' : 'rounded-2xl'
+  // El estilo del chat de Claude (app): lo tuyo, a la derecha en una pastilla
+  // gris clara; lo del otro, sin burbuja, con su foto y su nombre encima.
+  const caja = claude
+    ? mine
+      ? 'rounded-[20px] bg-[#F1F3F7] px-4 py-2.5 text-[#0B1020]'
+      : 'px-0.5 text-[#1F2433]'
+    : `${esquina} px-4 py-2.5 text-[#0B1020] ${mine ? 'bg-[#E9EFFE]' : 'bg-[#F3F5F9]'}`
+  const nombreArriba = claude ? !mine && !seguido : showName
   return (
     <div
       className={`group/msg flex gap-2.5 ${mine ? 'justify-end' : 'justify-start'} ${
-        seguido ? 'mt-1' : 'mt-4 first:mt-0'
+        seguido ? (claude ? 'mt-1.5' : 'mt-1') : claude ? 'mt-6 first:mt-0' : 'mt-4 first:mt-0'
       }`}
     >
       {/* La foto solo en los mensajes del otro y solo en el primero del grupo;
           en los seguidos queda el hueco para que el texto no baile. */}
-      {!mine && (seguido ? <span className="w-8 shrink-0" /> : <Avatar src={m.author_avatar} name={m.author_name} />)}
-      <div className={`relative min-w-0 max-w-[85%] sm:max-w-[68%] flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
-        {showName && (
-          <p className="mb-1 px-1 text-[12.5px] font-semibold text-[#0B1020]">
+      {!mine && (seguido ? <span className={`${claude ? 'w-7' : 'w-8'} shrink-0`} /> : <Avatar src={m.author_avatar} name={m.author_name} size={claude ? 28 : 32} />)}
+      <div
+        className={`relative min-w-0 flex flex-col ${mine ? 'items-end' : 'items-start'} ${
+          claude ? (mine ? 'max-w-[82%]' : 'flex-1') : 'max-w-[85%] sm:max-w-[68%]'
+        }`}
+      >
+        {nombreArriba && (claude ? !!m.author_name : true) && (
+          <p className={`px-1 font-semibold text-[#0B1020] ${claude ? 'mb-0.5 mt-1 text-[13.5px]' : 'mb-1 text-[12.5px]'}`}>
             {m.author_name}
             {m.author_title && <span className="ml-1.5 font-normal text-[#8A93A3]">{m.author_title}</span>}
           </p>
@@ -1317,10 +1386,7 @@ function Bubble({
             </button>
           )}
         </div>
-        <div
-          title={completa}
-          className={`${esquina} px-4 py-2.5 text-[#0B1020] ${mine ? 'bg-[#E9EFFE]' : 'bg-[#F3F5F9]'}`}
-        >
+        <div title={completa} className={caja}>
           {!!m.attachments?.length && (
             <div className="space-y-1.5 mb-1.5">
               {m.attachments.map((f, i) => {
@@ -1367,7 +1433,7 @@ function Bubble({
             </div>
           )}
           {m.body && (
-            <p className="text-[14.5px] whitespace-pre-wrap break-words leading-relaxed">
+            <p className={`whitespace-pre-wrap break-words ${claude ? 'text-[16px] leading-[1.6]' : 'text-[14.5px] leading-relaxed'}`}>
               <ConNegrita texto={m.body} />
               {m.edited_at && <span className="ml-1.5 text-[11px] text-[#8A93A3]">· editado</span>}
             </p>

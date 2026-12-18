@@ -44,7 +44,8 @@ const config: CapacitorConfig = {
       launchShowDuration: 8000,
       launchAutoHide: true,
       launchFadeOutDuration: 300,
-      backgroundColor: '#1D0084',
+      // El azul claro de la pantalla de carga (18/12/2026, recursos/generar.cjs).
+      backgroundColor: '#1C9CF2',
       showSpinner: false,
       androidScaleType: 'CENTER_CROP',
       splashFullScreen: false,
@@ -52,8 +53,11 @@ const config: CapacitorConfig = {
     },
     StatusBar: {
       style: 'DARK',
-      backgroundColor: '#1D0084',
-      overlaysWebView: false,
+      // La escuela va DEBAJO de la hora y la batería (18/12/2026). Con
+      // `false`, el plugin bajaba la escuela entera y pintaba una franja azul
+      // propia encima: la barra no llegaba arriba y, con el menú abierto, la
+      // hora salía oscura sobre azul. Lo aparta la escuela (app-borde).
+      overlaysWebView: true,
     },
     SystemBars: {
       insetsHandling: 'native',

@@ -21,7 +21,7 @@
 import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getNotifications, type NotificationFeed } from '@services/communities/engagement'
 import { claveClase, novedadesPorClase } from '@/lib/nawar/novedadesClase'
@@ -67,6 +67,7 @@ import {
   FolderSimple,
   List,
   CaretDown,
+  CaretLeft,
   X,
   ChalkboardTeacher,
   SidebarSimple,
@@ -80,6 +81,7 @@ import {
 } from '@phosphor-icons/react'
 
 import { FONDO_MARCA, ACTIVO_SOBRE_MARCA } from '@/lib/nawar/marca'
+import { esRaiz, padre, tituloLimpio } from '@/lib/nawar/cabeceraApp'
 import { useEsApp, barraEstado, vibrar } from '@/lib/nawar/app'
 
 type Item = {
@@ -564,6 +566,59 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     { key: 'mas', label: 'Más', Icono: List, on: abierta },
   ]
 
+  // La flecha para volver (18/12/2026): en la app, fuera de las páginas de las
+  // pestañas, la cabecera lleva «‹» y el título de la página, como en las apps
+  // del iPhone (lib/nawar/cabeceraApp.ts). Vuelve a la página de antes si se
+  // llegó navegando por la app; si se entró desde un aviso o un enlace, a la
+  // de arriba de esta.
+  const router = useRouter()
+  const raices = [
+    '/',
+    '/clases',
+    '/communities',
+    '/equipo',
+    ...arriba.map((it) => it.href),
+    ...(enDirecto || []).map((c: any) => `/course/${String(c.uuid).replace(/^course_/, '')}`),
+  ]
+  const conFlecha = conPestanas && !esRaiz(actual, raices)
+  const [tituloPagina, setTituloPagina] = useState('')
+  useEffect(() => {
+    if (!conFlecha) return
+    const leer = () =>
+      setTituloPagina(
+        (window as any).__nawarTituloApp || tituloLimpio(document.title, org?.name || '', actual),
+      )
+    leer()
+    const t = window.setTimeout(leer, 500)
+    const mo = new MutationObserver(leer)
+    mo.observe(document.head, { childList: true, subtree: true, characterData: true })
+    window.addEventListener('nawar-titulo-app', leer)
+    return () => {
+      window.clearTimeout(t)
+      mo.disconnect()
+      window.removeEventListener('nawar-titulo-app', leer)
+    }
+  }, [conFlecha, actual, org?.name])
+  const pasos = React.useRef(-1)
+  useEffect(() => {
+    pasos.current += 1
+  }, [pathname])
+  const volver = () => {
+    vibrar()
+    // Un paso dentro de la misma página (una conversación abierta en
+    // Mensajes): se deshace ese paso, sin salir de la página.
+    if (window.history.state?.nawarAtras) {
+      window.history.back()
+      return
+    }
+    if (pasos.current > 0 && window.history.length > 1) {
+      pasos.current = Math.max(-1, pasos.current - 2)
+      router.back()
+    } else {
+      router.push(ruta(padre(actual)))
+    }
+  }
+
   // Dos estilos de barra para comparar en la escuela de pruebas (08/11/2026):
   //  - «azul»: la de la escuela de siempre (fondo de marca, letra blanca), de
   //    arriba abajo, con la franja de arriba en blanco a su lado.
@@ -594,8 +649,8 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   // la barra azul, la franja de arriba del móvil es blanca (y el menú abierto,
   // azul); con la blanca, al revés.
   useEffect(() => {
-    if (enApp) barraEstado(abierta ? !azul : azul)
-  }, [enApp, azul, abierta])
+    if (enApp) barraEstado(abierta && !conPestanas ? !azul : azul)
+  }, [enApp, azul, abierta, conPestanas])
   // Un clic para cambiar el color de la barra (arriba, al lado de los avisos).
   const cambiarColor = () => {
     const v = azul ? 'blanca' : 'azul'
@@ -772,24 +827,48 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         className={`cabecera-app md:hidden fixed top-0 inset-x-0 h-14 flex items-center gap-3 px-3 ${azul ? 'bg-white border-b border-[#E6EAF3]' : ''}`}
         style={azul ? { zIndex: 'var(--z-nav)' } : { ...FONDO_MARCA, zIndex: 'var(--z-nav)' }}
       >
-        <button
-          onClick={() => setAbierta(true)}
-          data-visita="menu"
-          aria-label="Menú"
-          className={`${conPestanas ? 'hidden' : ''} p-1.5 -ml-1 rounded-lg ${azul ? 'text-[#3B4262] hover:text-[#0B1033]' : 'text-white/85 hover:text-white'}`}
-        >
-          <List size={22} weight="bold" />
-        </button>
-        <Link href={ruta('/')} className="flex items-center h-8 shrink-0">
-          <img src={logo} alt="" onError={sinRomper} className="h-full w-auto rounded-md" />
-        </Link>
-        <div className="ml-auto flex items-center gap-0.5 shrink-0">
-          <BotonColor claro={azul} />
-          <GuardadoBell orgslug={orgslug} claro={azul} />
-          <MessagesBell orgslug={orgslug} claro={azul} />
-          <NotificationsBell orgslug={orgslug} claro={azul} />
-          <MenuPerfil claro={azul} />
-        </div>
+        {conFlecha ? (
+          <>
+            <button
+              type="button"
+              onClick={volver}
+              aria-label="Volver"
+              className={`-ml-1.5 p-1.5 rounded-lg shrink-0 active:opacity-50 ${azul ? 'text-[#0b2da0]' : 'text-white'}`}
+            >
+              <CaretLeft size={26} weight="bold" />
+            </button>
+            <h1
+              className={`flex-1 min-w-0 -ml-1 truncate text-[17px] font-semibold tracking-[-0.01em] ${azul ? 'text-[#0B1033]' : 'text-white'}`}
+            >
+              {tituloPagina}
+            </h1>
+            <div className="flex items-center gap-0.5 shrink-0">
+              <MessagesBell orgslug={orgslug} claro={azul} />
+              <NotificationsBell orgslug={orgslug} claro={azul} />
+            </div>
+          </>
+        ) : (
+          <>
+            <button
+              onClick={() => setAbierta(true)}
+              data-visita="menu"
+              aria-label="Menú"
+              className={`${conPestanas ? 'hidden' : ''} p-1.5 -ml-1 rounded-lg ${azul ? 'text-[#3B4262] hover:text-[#0B1033]' : 'text-white/85 hover:text-white'}`}
+            >
+              <List size={22} weight="bold" />
+            </button>
+            <Link href={ruta('/')} className="flex items-center h-8 shrink-0">
+              <img src={logo} alt="" onError={sinRomper} className="h-full w-auto rounded-md" />
+            </Link>
+            <div className="ml-auto flex items-center gap-0.5 shrink-0">
+              <BotonColor claro={azul} />
+              <GuardadoBell orgslug={orgslug} claro={azul} />
+              <MessagesBell orgslug={orgslug} claro={azul} />
+              <NotificationsBell orgslug={orgslug} claro={azul} />
+              <MenuPerfil claro={azul} />
+            </div>
+          </>
+        )}
       </header>
 
       {/* Franja de arriba en el ordenador: blanca al lado de la barra azul, o azul de lado a lado con la barra blanca. */}
@@ -850,7 +929,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           marco de la escuela, en el iPhone instalado, al deslizar por la parte
           oscura se movía la página de detrás y el menú se iba con ella
           (salía cortado, con la página por encima). */}
-      {abierta && typeof document !== 'undefined' && createPortal(
+      {abierta && typeof document !== 'undefined' && !conPestanas && createPortal(
         <div className="md:hidden fixed inset-0 overscroll-none" style={{ zIndex: 'var(--z-nav-menu)' }}>
           <div
             className="absolute inset-0 bg-[#0a1656]/40 touch-none"
@@ -876,29 +955,43 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         document.body
       )}
 
+      {/* En la app (18/12/2026, «más app y menos web»), «Más» no abre el menú
+          de lado: sube una hoja desde abajo, como en las apps del iPhone. Se
+          cierra tocando fuera, con la X o arrastrándola hacia abajo. */}
+      {abierta && typeof document !== 'undefined' && conPestanas && createPortal(
+        <HojaMas azul={azul} logo={logo} onCerrar={() => setAbierta(false)}>
+          {Barra({})}
+        </HojaMas>,
+        document.body
+      )}
+
       {/* Las pestañas de abajo, solo dentro de la app y en el móvil
           (18/12/2026, «más cómodo, como una app»): lo de arriba de siempre a
           un toque del pulgar, y «Más» abre el menú entero. */}
       {conPestanas ? (
         <nav
           aria-label="Secciones"
-          className="pestanas-app md:hidden fixed inset-x-0 bottom-0 bg-white/95 backdrop-blur-xl border-t border-[#E6EAF3] abajo-fijo-app"
-          style={{ zIndex: 'var(--z-nav)' }}
+          className="pestanas-app md:hidden fixed left-3 right-3"
+          style={{ zIndex: 'var(--z-nav)', bottom: 'calc(max(var(--sa-bottom, 0px), 1.125rem) - 0.375rem)' }}
         >
-          <div className="h-14 flex items-stretch">
+          {/* Una pastilla de cristal que flota sobre la página (como las
+              barras de abajo de las apps del iPhone): lo de debajo se ve
+              difuminado y la pestaña elegida lleva su fondo dentro. */}
+          <div className="cristal-app h-[62px] rounded-[31px] flex items-stretch px-1.5">
             {pestanas.map((p) => {
               const on = p.on
               const Icono = p.Icono
               const contenido = (
                 <>
+                  {on ? <span aria-hidden className="absolute inset-x-1 inset-y-[6px] rounded-[22px] bg-[#0b2da0]/[0.09]" /> : null}
                   <span className="relative">
                     <Icono size={24} weight={on ? 'fill' : 'regular'} />
                     {p.punto ? <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#E5484D] ring-2 ring-white" /> : null}
                   </span>
-                  <span className={`text-[10.5px] leading-none ${on ? 'font-semibold' : 'font-medium'}`}>{p.label}</span>
+                  <span className={`relative text-[10.5px] leading-none ${on ? 'font-semibold' : 'font-medium'}`}>{p.label}</span>
                 </>
               )
-              const cls = `flex-1 flex flex-col items-center justify-center gap-1 transition-colors ${on ? 'text-[#0b2da0]' : 'text-[#6B7393] active:text-[#0B1033]'}`
+              const cls = `relative flex-1 flex flex-col items-center justify-center gap-1 transition-[color,transform] duration-150 active:scale-[0.92] ${on ? 'text-[#0b2da0]' : 'text-[#5B6382] active:text-[#0B1033]'}`
               return p.href ? (
                 <Link key={p.key} href={ruta(p.href)} onClick={() => vibrar()} className={cls} aria-current={on ? 'page' : undefined}>
                   {contenido}
@@ -951,3 +1044,87 @@ function useSinDesplazar(activo: boolean) {
     }
   }, [activo])
 }
+
+/**
+ * La hoja de «Más» de la app (18/12/2026): sube desde abajo con las mismas
+ * secciones que el menú de siempre. Se arrastra hacia abajo para cerrarla
+ * (desde el asa o la cabecera); más de 110 px, o un tirón rápido, la cierra.
+ */
+function HojaMas({
+  azul,
+  logo,
+  onCerrar,
+  children,
+}: {
+  azul: boolean
+  logo: string
+  onCerrar: () => void
+  children: React.ReactNode
+}) {
+  const [dy, setDy] = useState(0)
+  const [saliendo, setSaliendo] = useState(false)
+  const [arrastrando, setArrastrando] = useState(false)
+  const inicio = React.useRef<{ y: number; t: number } | null>(null)
+  const cerrar = () => {
+    if (saliendo) return
+    setSaliendo(true)
+    window.setTimeout(onCerrar, 220)
+  }
+  const tocar = {
+    onTouchStart: (e: React.TouchEvent) => {
+      inicio.current = { y: e.touches[0].clientY, t: Date.now() }
+      setArrastrando(true)
+    },
+    onTouchMove: (e: React.TouchEvent) => {
+      if (!inicio.current) return
+      setDy(Math.max(0, e.touches[0].clientY - inicio.current.y))
+    },
+    onTouchEnd: () => {
+      const i = inicio.current
+      inicio.current = null
+      setArrastrando(false)
+      if (!i) return
+      const rapido = dy > 40 && Date.now() - i.t < 220
+      if (dy > 110 || rapido) cerrar()
+      else setDy(0)
+    },
+  }
+  return (
+    <div className="md:hidden fixed inset-0 overscroll-none" style={{ zIndex: 'var(--z-nav-menu)' }}>
+      <div
+        className={`absolute inset-0 bg-[#0a1656]/40 touch-none ${saliendo ? 'fundido-fuera-app' : 'fundido-app'}`}
+        onClick={cerrar}
+      />
+      <div
+        role="dialog"
+        aria-label="Más"
+        className={`hoja-app absolute inset-x-0 bottom-0 max-h-[86dvh] flex flex-col rounded-t-[28px] overflow-hidden shadow-[0_-12px_40px_rgba(10,22,86,0.22)] ${azul ? '' : 'bg-white'} ${saliendo ? 'hoja-baja-app' : 'hoja-sube-app'}`}
+        style={{
+          ...(azul ? FONDO_MARCA : {}),
+          transform: dy && !saliendo ? `translateY(${dy}px)` : undefined,
+          transition: arrastrando ? 'none' : 'transform 200ms ease',
+        }}
+      >
+        <div {...tocar} className="shrink-0 touch-none">
+          <div className="flex justify-center pt-2.5 pb-1">
+            <span className={`w-10 h-[5px] rounded-full ${azul ? 'bg-white/35' : 'bg-[#0B1033]/15'}`} />
+          </div>
+          <div className={`h-12 flex items-center justify-between px-4 border-b ${azul ? 'border-white/10' : 'border-[#E6EAF3]'}`}>
+            <img src={logo} alt="" onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} className="h-7 w-auto rounded-md" />
+            <button
+              onClick={cerrar}
+              aria-label="Cerrar"
+              className={`p-2 -mr-2 rounded-lg ${azul ? 'text-white/75' : 'text-[#6B7393]'}`}
+            >
+              <X size={20} weight="bold" />
+            </button>
+          </div>
+        </div>
+        <div className="flex-1 min-h-0 overscroll-contain flex flex-col" style={{ paddingBottom: 'var(--sa-bottom, 0px)' }}>
+          {children}
+        </div>
+      </div>
+    </div>
+  )
+}
+

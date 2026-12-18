@@ -10680,6 +10680,73 @@ arriba no está pegada arriba… algo más user friendly», y «solo en la app»
   regla nueva de `globals.css` no aparece, borrar `apps/web/.next/dev` y
   arrancar otra vez.
 
+### La app 2.1: la barra de estado y la entrada con el logo en vectores (18/12/2026, noche)
+- **Por qué la barra no llegaba arriba en la build 7**: el plugin de la barra
+  de estado iba con `StatusBar.overlaysWebView: false` en
+  `capacitor.config.ts`. En iOS eso BAJA la escuela entera por debajo de la
+  hora y pinta una franja azul nativa encima (con el menú abierto, la hora
+  salía oscura sobre azul). Ahora `true`, y además la escuela se lo pide al
+  arrancar (`escuelaHastaArriba` en `lib/nawar/app.ts`) para que valga también
+  en la app ya instalada. **No volver a ponerlo en `false`.**
+- **La pantalla de carga** es la animación que pasó el usuario: azul claro
+  (`radial-gradient(120% 80% at 50% 45%, #2fd0ff, #1c9cf2 38%, #1663d6)`) y el
+  logo en VECTORES (`apps/web/public/nawar-logo.svg` = `apps/movil/recursos/logo-nawar.svg`;
+  cada letra en `nw-letter`, el brillo en `nw-shine`). La foto nativa
+  (`generar.cjs`) es el primer fotograma; `IntroApp` la sustituye sin que se
+  note y anima EN BUCLE (letras que saltan, brillo, respira) hasta que la
+  página ha cargado y ha dado una vuelta entera; tope 7 s. El icono sale
+  también del SVG (más nítido).
+
+### Más app y menos web: barra de cristal, hoja «Más» e icono (18/12/2026, noche)
+- **El icono**, como el logo final del usuario: el logo en vectores sobre el
+  azul claro con la luz en el centro (el de la pantalla de carga),
+  `fondoIcono` en `generar.cjs`. Sale con la build siguiente.
+- **La barra de abajo flota**: pastilla de cristal (`cristal-app` en
+  globals.css: blanco al 86 %, desenfoque, borde claro y brillo) a 12 px de
+  los lados, encima de la raya de inicio del iPhone; la pestaña elegida lleva
+  su fondo dentro. `--tabs-h` pasa a 4.75rem.
+- **«Más» sube una hoja desde abajo** (`HojaMas` en OrgSidebar, solo con
+  `conPestanas`): asa, logo y X, las mismas secciones del menú, se cierra
+  tocando fuera o arrastrándola hacia abajo. Fuera de la app, el menú de lado
+  de siempre.
+- **Sin acercar la página al tocar un campo**: `ponerViewport` en PuenteApp
+  pone `maximum-scale=1` en la app (y `viewport-fit=cover` con la 2.0).
+
+### La flecha para volver en la app (18/12/2026, noche)
+En la app, fuera de las páginas de las pestañas (Inicio, Formación, cada clase
+en directo, Comunidad, la sala de profes), la cabecera de arriba lleva «‹»,
+el título de la página (el del navegador sin «— Holandés Nawar» ni el emoji
+del canal) y solo Mensajes y la campana. La flecha vuelve a la página de antes
+si se llegó navegando por la app; si se entró desde un aviso o un enlace, a la
+de arriba (lección → su curso, publicación → su canal, canal → Comunidad;
+`padre`). Lógica pura en `lib/nawar/cabeceraApp.ts` (test
+`cabeceraApp.test.ts`); la cabecera en OrgSidebar (`conFlecha`). Fuera de la
+app, nada cambia. Pendiente: algunas páginas traen su propio «← Canales» o su
+título repetido debajo; en la app se podrían esconder.
+
+### Las versiones no llegaban a TestFlight (18/12/2026)
+Las versiones 7 y 8 se subieron bien y Apple las dio por buenas
+(`VALID`, `READY_FOR_BETA_TESTING`), pero **no estaban en el grupo de prueba
+interno**, así que el iPhone seguía en la 6 toda la tarde. Apple no deja poner
+el reparto automático del grupo por la API (409): o se activa a mano en App
+Store Connect → TestFlight → el grupo interno, o tras cada compilación se lanza
+«App iPhone → TestFlight» con **«solo mirar» + «repartir»** (job `mirar`, en
+Ubuntu, sin compilar): dice el estado de cada versión y añade las que estén
+listas al grupo interno. Una versión recién subida tarda unos minutos en estar
+`VALID`: si «repartir» corre antes, hay que volver a lanzarlo.
+
+### Mensajes con el estilo del chat de Claude, en la app (18/12/2026, noche)
+Solo en la app (`useEsApp()` en `MessagesPage.tsx`; la web no cambia). Los
+mensajes del otro van sin burbuja (foto y nombre al empezar cada grupo, texto
+de 16 px); los tuyos, en una burbuja gris clara redondeada a la derecha. Todo
+en una columna de 720 px. La caja de escribir es una tarjeta redondeada con
+sombra suave y el botón de enviar es una flecha hacia arriba en un círculo
+(gris si está vacía). Sin la cabecera propia de la conversación: arriba, la
+cabecera de la app con «‹» y el nombre de con quién hablas
+(`window.__nawarTituloApp` + evento `nawar-titulo-app`, que lee OrgSidebar).
+Abrir una conversación deja un paso en el historial (`nawarAtras`): la flecha
+y deslizar atrás vuelven a la lista, no fuera de Mensajes.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

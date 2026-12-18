@@ -12,10 +12,9 @@ const aqui = __dirname
 const salida = join(aqui, '..', 'assets')
 mkdirSync(salida, { recursive: true })
 
-const LOGO = join(aqui, 'logo-nawar.webp')
-// El logo, agrandado con cuidado (el que hay es de 360 px).
-const logoGrande = await sharp(LOGO).resize({ width: 1800, kernel: 'lanczos3' }).png().toBuffer()
-const logo64 = 'data:image/png;base64,' + logoGrande.toString('base64')
+// El logo en vectores (18/12/2026, el de la animación de entrada): nítido a
+// cualquier tamaño. Es el mismo archivo que apps/web/public/nawar-logo.svg.
+const logo64 = 'data:image/svg+xml;base64,' + readFileSync(join(aqui, 'logo-nawar.svg')).toString('base64')
 const fuente = (f) => 'data:font/woff2;base64,' + readFileSync(join(aqui, f)).toString('base64')
 
 const base = `
@@ -49,18 +48,23 @@ const navegador = await chromium.launch()
 const pagina = await navegador.newPage({ deviceScaleFactor: 1 })
 
 // El icono (iPhone y Android viejo): cuadrado entero, sin transparencia.
-const fondoIcono = `<div class="fondo" style="--p:2.2px;--r:34px"></div>`
+// 18/12/2026: el icono, como el logo final que pasó el usuario: azul claro
+// con la luz en el centro (el mismo azul de la pantalla de carga).
+const fondoIcono = `<div style="position:absolute;inset:0;background:radial-gradient(85% 85% at 50% 45%,#2fd0ff 0%,#1c9cf2 42%,#1663d6 100%)"></div>`
 await foto(pagina, `${fondoIcono}<img class="logo" src="${logo64}" style="width:780px;--s:10px">`, 1024, 1024, 'icon-only.png')
 // Android (icono adaptable): el fondo y, aparte, el logo dentro de la zona segura.
 await foto(pagina, fondoIcono, 1024, 1024, 'icon-background.png')
 await foto(pagina, `<img class="logo" src="${logo64}" style="width:600px;--s:8px">`, 1024, 1024, 'icon-foreground.png', true)
 
-// La pantalla de carga: el logo y, debajo, de qué va.
-const splash = (oscuro) => `<div class="fondo" style="--p:3px;--r:56px"><div class="arco" style="--g:10px;width:3600px;height:3600px;left:-430px;top:-2700px"></div></div>
-<img class="logo" src="${logo64}" style="width:980px;top:46%;--s:14px">
-<p style="position:absolute;left:0;right:0;top:54.5%;text-align:center;font-family:I;font-weight:500;font-size:64px;letter-spacing:0.01em;color:rgba(255,255,255,${oscuro ? 0.72 : 0.82})">Tu escuela de neerlandés</p>`
-await foto(pagina, splash(false), 2732, 2732, 'splash.png')
-await foto(pagina, splash(true), 2732, 2732, 'splash-dark.png')
+// La pantalla de carga (18/12/2026): el azul claro con luz en el centro y el
+// logo quieto, EXACTAMENTE el primer fotograma de la entrada animada de la
+// escuela (apps/web/components/Objects/App/IntroApp.tsx: mismo lienzo de
+// 2732 px, mismo degradado, mismo logo y mismo sitio). Si se cambia aquí,
+// cambiarlo allí.
+const splash = `<div style="position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 45%,#2fd0ff 0%,#1c9cf2 38%,#1663d6 100%)"></div>
+<img src="${logo64}" style="position:absolute;left:50%;top:50%;width:1000px;transform:translate(-50%,-50%)">`
+await foto(pagina, splash, 2732, 2732, 'splash.png')
+await foto(pagina, splash, 2732, 2732, 'splash-dark.png')
 
 await navegador.close()
 
