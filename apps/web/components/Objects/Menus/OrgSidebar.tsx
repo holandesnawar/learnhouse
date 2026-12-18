@@ -584,14 +584,19 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const [tituloPagina, setTituloPagina] = useState('')
   useEffect(() => {
     if (!conFlecha) return
-    const leer = () => setTituloPagina(tituloLimpio(document.title, org?.name || '', actual))
+    const leer = () =>
+      setTituloPagina(
+        (window as any).__nawarTituloApp || tituloLimpio(document.title, org?.name || '', actual),
+      )
     leer()
     const t = window.setTimeout(leer, 500)
     const mo = new MutationObserver(leer)
     mo.observe(document.head, { childList: true, subtree: true, characterData: true })
+    window.addEventListener('nawar-titulo-app', leer)
     return () => {
       window.clearTimeout(t)
       mo.disconnect()
+      window.removeEventListener('nawar-titulo-app', leer)
     }
   }, [conFlecha, actual, org?.name])
   const pasos = React.useRef(-1)
@@ -600,6 +605,12 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   }, [pathname])
   const volver = () => {
     vibrar()
+    // Un paso dentro de la misma página (una conversación abierta en
+    // Mensajes): se deshace ese paso, sin salir de la página.
+    if (window.history.state?.nawarAtras) {
+      window.history.back()
+      return
+    }
     if (pasos.current > 0 && window.history.length > 1) {
       pasos.current = Math.max(-1, pasos.current - 2)
       router.back()

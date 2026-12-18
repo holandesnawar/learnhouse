@@ -10735,6 +10735,18 @@ Ubuntu, sin compilar): dice el estado de cada versión y añade las que estén
 listas al grupo interno. Una versión recién subida tarda unos minutos en estar
 `VALID`: si «repartir» corre antes, hay que volver a lanzarlo.
 
+### Mensajes con el estilo del chat de Claude, en la app (18/12/2026, noche)
+Solo en la app (`useEsApp()` en `MessagesPage.tsx`; la web no cambia). Los
+mensajes del otro van sin burbuja (foto y nombre al empezar cada grupo, texto
+de 16 px); los tuyos, en una burbuja gris clara redondeada a la derecha. Todo
+en una columna de 720 px. La caja de escribir es una tarjeta redondeada con
+sombra suave y el botón de enviar es una flecha hacia arriba en un círculo
+(gris si está vacía). Sin la cabecera propia de la conversación: arriba, la
+cabecera de la app con «‹» y el nombre de con quién hablas
+(`window.__nawarTituloApp` + evento `nawar-titulo-app`, que lee OrgSidebar).
+Abrir una conversación deja un paso en el historial (`nawarAtras`): la flecha
+y deslizar atrás vuelven a la lista, no fuera de Mensajes.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y
