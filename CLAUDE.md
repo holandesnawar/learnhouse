@@ -11151,6 +11151,15 @@ y acaba todo». Lo de cada tanda:
   de Calendly, no piden nada. Los administradores no tienen que escribirlo.
   `preguntarTexto` acepta `largo` (caja de 500 letras) y `placeholder`.
 
+### Volver atrás sin el circulito (19/12/2026, noche)
+Usuario: «para ir atrás a Mensajes tiene que cargar… ¿es normal?». No: era el
+circulito de `CargandoApp`, que salía SIEMPRE al ir atrás, aunque fuera dentro
+de la misma página (de un chat a la bandeja) o la página ya estuviera entera.
+Ahora, a los 150 ms solo sale si la dirección aún no ha cambiado o la página
+nueva sigue cargando (`mostrarSiFalta`), y atrás sin cambiar de página no lo
+enseña nunca. La bandeja de Mensajes se guarda en memoria (`memoriaBandeja` en
+`services/messages/direct.ts`) y al volver sale al momento.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

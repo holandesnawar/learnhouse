@@ -100,12 +100,20 @@ export function mediaSrc(url: string): string {
 /** Nombre antiguo, para no tocar quien ya lo usaba. */
 export const audioSrc = mediaSrc
 
+/**
+ * La bandeja de la última vez (19/12/2026: «vuelvo atrás a Mensajes y se pone
+ * a cargar para enseñarme los chats»). Al volver a Mensajes se pinta al
+ * momento con esto y se pone al día por detrás.
+ */
+export const memoriaBandeja: { lista: DirectThread[] | null } = { lista: null }
+
 export async function getThreads(accessToken: string | undefined): Promise<DirectThread[]> {
   if (!accessToken) return []
   try {
     const r = await fetch(`${base()}/threads`, RequestBodyWithAuthHeader('GET', null, null, accessToken))
     if (!r.ok) return []
     const data = await r.json()
+    if (Array.isArray(data)) memoriaBandeja.lista = data
     return Array.isArray(data) ? data : []
   } catch {
     return []
