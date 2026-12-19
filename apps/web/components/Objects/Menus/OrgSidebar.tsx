@@ -614,6 +614,59 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       window.removeEventListener('nawar-titulo-app', leer)
     }
   }, [conFlecha, actual, org?.name])
+  // Título grande como en el iPhone (19/12/2026): si la página ya lleva su
+  // título grande arriba («Mis mensajes», «Consultas»), el de la cabecera no
+  // se repite; sale cuando ese título se va por debajo de la cabecera, y
+  // entonces dice lo mismo que él.
+  const [conTituloGrande, setConTituloGrande] = useState(false)
+  const [tituloGrandeVisto, setTituloGrandeVisto] = useState(true)
+  const [textoTituloGrande, setTextoTituloGrande] = useState('')
+  useEffect(() => {
+    setConTituloGrande(false)
+    setTituloGrandeVisto(true)
+    setTextoTituloGrande('')
+    if (!conFlecha) return
+    let io: IntersectionObserver | null = null
+    let visto: Element | null = null
+    const buscar = () => {
+      // Una página que pone su propio título (una conversación abierta en
+      // Mensajes, un canal) lo enseña siempre arriba.
+      if ((window as any).__nawarTituloApp) {
+        io?.disconnect()
+        visto = null
+        setConTituloGrande(false)
+        return
+      }
+      const h1 = Array.from(document.querySelectorAll('h1')).find((h) => {
+        if (h.closest('.cabecera-app') || !(h as HTMLElement).offsetParent) return false
+        const top = h.getBoundingClientRect().top + window.scrollY
+        return top < 520 && (h.textContent || '').trim().length > 1
+      })
+      if (!h1 || h1 === visto) return
+      visto = h1
+      io?.disconnect()
+      setConTituloGrande(true)
+      setTextoTituloGrande((h1.textContent || '').trim())
+      const cab = document.querySelector('.cabecera-app') as HTMLElement | null
+      const alto = cab ? cab.getBoundingClientRect().bottom : 56
+      io = new IntersectionObserver(
+        ([e]) => setTituloGrandeVisto(e.isIntersecting),
+        { rootMargin: `-${Math.round(alto)}px 0px 0px 0px` },
+      )
+      io.observe(h1)
+    }
+    const tiempos = [0, 300, 900, 1800, 3500].map((ms) => window.setTimeout(buscar, ms))
+    const otraVez = () => {
+      visto = null
+      buscar()
+    }
+    window.addEventListener('nawar-titulo-app', otraVez)
+    return () => {
+      tiempos.forEach((t) => window.clearTimeout(t))
+      window.removeEventListener('nawar-titulo-app', otraVez)
+      io?.disconnect()
+    }
+  }, [conFlecha, actual])
   // Al bajar, la cabecera de la app se vuelve de cristal (19/12/2026).
   useEffect(() => {
     if (!conPestanas) return
@@ -932,8 +985,16 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             >
               <CaretLeft size={22} weight="bold" />
             </button>
-            <h1 className="letra-titulo-app absolute inset-x-[104px] text-center truncate text-[17px] text-[#0B1033]" style={{ top: 'var(--sa-top, 0px)', lineHeight: '3.5rem' }}>
-              {tituloPagina}
+            <h1
+              className="letra-titulo-app absolute inset-x-[104px] text-center truncate text-[17px] text-[#0B1033] transition-[opacity,transform] duration-200"
+              style={{
+                top: 'var(--sa-top, 0px)',
+                lineHeight: '3.5rem',
+                opacity: conTituloGrande && tituloGrandeVisto ? 0 : 1,
+                transform: conTituloGrande && tituloGrandeVisto ? 'translateY(4px)' : 'none',
+              }}
+            >
+              {conTituloGrande && textoTituloGrande ? textoTituloGrande : tituloPagina}
             </h1>
             <div className="relative z-10 ml-auto flex items-center h-10 px-1 rounded-full shrink-0 boton-redondo-app">
               <MessagesBell orgslug={orgslug} claro />

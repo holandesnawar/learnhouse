@@ -34,6 +34,7 @@ import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { COMPOSER_EMOJIS } from '@/lib/chat/emojis'
 import toast from 'react-hot-toast'
 import { useEsApp } from '@/lib/nawar/app'
+import { horaDeLista } from '@/lib/nawar/haceCuanto'
 import {
   ArrowLeft,
   ArrowUp,
@@ -132,6 +133,13 @@ export default function MessagesPage() {
   // (lo del otro sin burbuja, lo tuyo en una pastilla gris, la caja de
   // escribir grande y redonda abajo). En la web, como siempre.
   const claude = useEsApp()
+  // En la app la página entera es blanca, también detrás de la cabecera
+  // (19/12/2026): si no, arriba quedaba una franja gris.
+  useEffect(() => {
+    if (!claude) return
+    document.documentElement.classList.add('pagina-blanca')
+    return () => document.documentElement.classList.remove('pagina-blanca')
+  }, [claude])
   // En la app, abrir una conversación es un paso más en el historial: la
   // flecha de arriba (o deslizar desde el borde) vuelve a la bandeja.
   useEffect(() => {
@@ -459,9 +467,9 @@ export default function MessagesPage() {
   /* ── Bandeja (columna izquierda en escritorio, pantalla entera en móvil) ── */
   const inbox = (
     <div className="h-full min-h-0 flex flex-col">
-      <div className="shrink-0 px-4 sm:px-5 pt-4 pb-3 border-b border-[#EEF3FB]">
+      <div className={claude ? 'shrink-0 px-4 pt-3 pb-2' : 'shrink-0 px-4 sm:px-5 pt-4 pb-3 border-b border-[#EEF3FB]'}>
         <div className="flex items-center gap-2">
-          <h1 className="text-[20px] font-bold text-[#0B1033] flex-1 min-w-0 truncate" style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif' }}>
+          <h1 className={`${claude ? 'text-[30px] tracking-[-0.02em]' : 'text-[20px]'} font-bold text-[#0B1033] flex-1 min-w-0 truncate`} style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif' }}>
             Mis mensajes
           </h1>
           {/* Los ajustes guardan en la escuela: solo administradores (el servidor da 403 al profe, 16/11/2026). */}
@@ -498,7 +506,7 @@ export default function MessagesPage() {
         )}
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden lh-thin-scroll px-3 py-3 space-y-1.5">
+      <div className={claude ? 'flex-1 min-h-0 overflow-y-auto overflow-x-hidden pb-4' : 'flex-1 min-h-0 overflow-y-auto overflow-x-hidden lh-thin-scroll px-3 py-3 space-y-1.5'}>
         {bandejaCargando ? (
           <EsqueletoBandeja />
         ) : threads.length === 0 ? (
@@ -550,6 +558,38 @@ export default function MessagesPage() {
                 <Trash2 size={14} />
               </button>
             )}
+            {claude ? (
+              /* En la app (19/12/2026): una fila de lista de chats, como
+                 Comunidad: foto, nombre, hora a la derecha, la última línea
+                 debajo y una raya fina; sin fondo azul. */
+              <button
+                onClick={() => openThread(t.id, t.title, t.title_avatar, t.title_role)}
+                onTouchStart={() => precargarHilo(t.id, accessToken)}
+                className="w-full text-left flex items-center gap-3 pl-4 active:bg-[#F3F5F9]"
+              >
+                <Avatar src={t.title_avatar} name={t.title || t.student_name} size={48} />
+                <span className="min-w-0 flex-1 py-3 pr-4 border-b border-[#EEF1F6]">
+                  <span className="flex items-baseline gap-2">
+                    <span className="flex-1 min-w-0 truncate text-[16px] font-semibold text-[#0B1020]">
+                      {t.title || t.student_name}
+                    </span>
+                    <span className={`shrink-0 text-[13px] ${t.unread > 0 ? 'text-[#0b2da0] font-semibold' : 'text-[#8A93A3]'}`}>
+                      {horaDeLista(t.last_message_at)}
+                    </span>
+                  </span>
+                  <span className="flex items-center gap-2 mt-0.5">
+                    <span className={`flex-1 min-w-0 truncate text-[14.5px] ${t.unread > 0 ? 'text-[#2B3040] font-medium' : 'text-[#6B7280]'}`}>
+                      {t.last_message_preview || t.title_role || 'Escríbenos lo que necesites'}
+                    </span>
+                    {t.unread > 0 && (
+                      <span className="shrink-0 min-w-[20px] h-5 px-1.5 rounded-full bg-[#0b2da0] text-white text-[11px] font-bold flex items-center justify-center">
+                        {t.unread}
+                      </span>
+                    )}
+                  </span>
+                </span>
+              </button>
+            ) : (
             <button
               onClick={() => openThread(t.id, t.title, t.title_avatar, t.title_role)}
               onMouseEnter={() => precargarHilo(t.id, accessToken)}
@@ -582,6 +622,7 @@ export default function MessagesPage() {
                 </span>
               )}
             </button>
+            )}
             </div>
             )
           )

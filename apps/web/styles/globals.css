@@ -2841,6 +2841,9 @@ html.en-app.desplazado .cabecera-nueva-app {
   backdrop-filter: blur(20px) saturate(180%);
   border-bottom-color: rgba(11, 16, 51, 0.08);
 }
+/* Páginas blancas de arriba abajo en la app (Mensajes, 19/12/2026). */
+html.en-app.pagina-blanca, html.en-app.pagina-blanca body, html.en-app.pagina-blanca [data-platform-bg] { background-color: #fff !important; }
+html.en-app.pagina-blanca.desplazado .cabecera-nueva-app { background-color: rgba(255, 255, 255, 0.85); }
 /* Los títulos de arriba, con la letra de los títulos de la web (Poppins). */
 html.en-app .letra-titulo-app { font-family: var(--font-poppins), system-ui, sans-serif; font-weight: 600; letter-spacing: -0.01em; }
 html.en-app .titulo-cabecera-app {
