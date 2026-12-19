@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { ArrowLeft, MoreHorizontal, Pin, Search, X } from 'lucide-react'
 import { ChannelChat } from '@components/Objects/Communities/ChannelChat'
@@ -14,6 +15,7 @@ import { DiscussionWithAuthor } from '@services/communities/discussions'
 import { splitChannelEmoji } from '@/lib/communities/channelEmoji'
 import { IconoCanal } from '@components/Objects/Communities/IconoCanal'
 import { esCanalDeInicio } from '@/lib/nawar/empiezaAqui'
+import { useEsApp } from '@/lib/nawar/app'
 
 interface CommunityClientProps {
   community: Community
@@ -44,6 +46,37 @@ const PINNED_PREF_KEY = 'nawar_channel_pinned_open'
 const CommunityClient = ({ community, orgslug }: CommunityClientProps) => {
   const { text } = splitChannelEmoji(community.name)
   const isBoard = community.kind === 'posts'
+  const enApp = useEsApp()
+
+  // En la app (19/12/2026, «sale doble»): el nombre del canal va arriba, en
+  // la cabecera de la app, y la lupa y «⋯» se pasan a su lado derecho (en el
+  // sitio de Mensajes y la campana). Así no hay una segunda cabecera debajo.
+  // En un tablón no: ahí la portada lleva el título grande.
+  const [hueco, setHueco] = React.useState<HTMLElement | null>(null)
+  React.useEffect(() => {
+    if (!enApp || isBoard) return
+    const poner = (t: string) => {
+      ;(window as any).__nawarTituloApp = t
+      window.dispatchEvent(new Event('nawar-titulo-app'))
+    }
+    poner(text)
+    let n = 0
+    const buscar = () => {
+      const el = document.getElementById('acciones-cabecera-app')
+      if (el) setHueco(el)
+      else if (n++ < 20) t = window.setTimeout(buscar, 100)
+    }
+    let t = window.setTimeout(buscar, 0)
+    // Página blanca de arriba abajo, como un chat (sin la franja gris debajo
+    // de la caja de escribir).
+    document.documentElement.classList.add('pagina-blanca')
+    return () => {
+      window.clearTimeout(t)
+      document.documentElement.classList.remove('pagina-blanca')
+      setHueco(null)
+      poner('')
+    }
+  }, [enApp, isBoard, text])
 
   // Qué enseña la columna derecha. El hilo manda sobre los fijados: si abres
   // uno, ocupa el panel; al cerrarlo vuelven los fijados si los tenías.
@@ -148,15 +181,8 @@ const CommunityClient = ({ community, orgslug }: CommunityClientProps) => {
   /* ── Chat: la página entera, sin desplazamiento ── */
   const sidePanelOpen = Boolean(threadUuid) || pinnedOpen
 
-  return (
-    <div className="h-[calc(100dvh-3.5rem)] flex flex-col overflow-hidden bg-white">
-      {/* Cabecera del canal */}
-      <header className="shrink-0 border-b border-[#EEF3FB] px-4 sm:px-6 py-3">
-        <div className="mb-2">{backLink}</div>
-        <div className="flex items-center gap-3">
-          {title}
-          <div className="flex-1" />
-
+  const acciones = (
+    <>
           <button
             type="button"
             onClick={() => setSearching((v) => !v)}
@@ -212,6 +238,20 @@ const CommunityClient = ({ community, orgslug }: CommunityClientProps) => {
               </div>
             )}
           </div>
+    </>
+  )
+
+  return (
+    <div className="h-[calc(100dvh-3.5rem)] flex flex-col overflow-hidden bg-white">
+      {/* Cabecera del canal */}
+      {hueco ? createPortal(<div className="flex items-center text-[#0B1033]">{acciones}</div>, hueco) : null}
+      <header className={`shrink-0 border-b border-[#EEF3FB] px-4 sm:px-6 py-3 ${hueco ? 'hidden' : ''}`}>
+        <div className="mb-2">{backLink}</div>
+        <div className="flex items-center gap-3">
+          {title}
+          <div className="flex-1" />
+
+          {hueco ? null : acciones}
         </div>
       </header>
 

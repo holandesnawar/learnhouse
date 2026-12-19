@@ -599,9 +599,14 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const [tituloPagina, setTituloPagina] = useState('')
   useEffect(() => {
     if (!conFlecha) return
+    // En la comunidad el título del navegador va por detrás (al entrar a una
+    // publicación decía un segundo su título entero y luego el canal, y en un
+    // canal salía «Community»): ahí manda lo que pone la propia página.
+    const enComunidad = /\/community\//.test(actual)
     const leer = () =>
       setTituloPagina(
-        (window as any).__nawarTituloApp || tituloLimpio(document.title, org?.name || '', actual),
+        (window as any).__nawarTituloApp ||
+          (enComunidad ? '' : tituloLimpio(document.title, org?.name || '', actual)),
       )
     leer()
     const t = window.setTimeout(leer, 500)
@@ -996,9 +1001,15 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             >
               {conTituloGrande && textoTituloGrande ? textoTituloGrande : tituloPagina}
             </h1>
-            <div className="relative z-10 ml-auto flex items-center h-10 px-1 rounded-full shrink-0 boton-redondo-app">
-              <MessagesBell orgslug={orgslug} claro />
-              <NotificationsBell orgslug={orgslug} claro />
+            <div className="capsula-acciones-app relative z-10 ml-auto flex items-center h-10 px-1 rounded-full shrink-0 boton-redondo-app">
+              {/* Una página puede poner aquí sus botones (el canal: buscar y
+                  «⋯»), con un portal; entonces Mensajes y la campana se
+                  esconden y no queda una segunda cabecera debajo. */}
+              <div id="acciones-cabecera-app" className="contents" />
+              <span className="iconos-generales-app flex items-center">
+                <MessagesBell orgslug={orgslug} claro />
+                <NotificationsBell orgslug={orgslug} claro />
+              </span>
             </div>
           </>
         ) : conPestanas ? (
@@ -1145,44 +1156,59 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           (18/12/2026, «más cómodo, como una app»): lo de arriba de siempre a
           un toque del pulgar, y «Más» abre el menú entero. */}
       {conPestanas ? (
+        <div aria-hidden className="borde-abajo-app md:hidden fixed inset-x-0 bottom-0 pointer-events-none" style={{ zIndex: 'var(--z-nav)' }} />
+      ) : null}
+      {conPestanas ? (
         <nav
           aria-label="Secciones"
-          className="pestanas-app barra-pestanas-app md:hidden fixed inset-x-0 bottom-0 flex items-stretch px-1"
-          style={{ zIndex: 'var(--z-nav)' }}
+          className="pestanas-app md:hidden fixed left-2 right-2 flex items-center gap-1.5"
+          style={{ zIndex: 'var(--z-nav)', bottom: 'calc(max(var(--sa-bottom, 0px), 1.125rem) - 0.375rem)' }}
         >
-          {/* La barra de abajo (19/12/2026, «no me convence… Comunidad casi se
-              sale»): pegada al borde, como la de las apps del iPhone, con las
-              cinco pestañas dentro y sin sombras. La elegida, en el azul de la
-              escuela; las demás, en gris oscuro. */}
-          {pestanasNav.map((p, i) => {
-            const on = i === iPestana
-            const Icono = p.Icono
-            return (
-              <Link
-                key={p.key}
-                href={ruta(p.href!)}
-                onClick={(e) => {
-                  vibrar()
-                  // En la pestaña en la que ya estás: sube arriba del todo,
-                  // como en las apps del iPhone.
-                  if (p.on && tocada === null) {
-                    e.preventDefault()
-                    window.scrollTo({ top: 0, behavior: 'smooth' })
-                    return
-                  }
-                  setTocada(p.key)
-                }}
-                aria-current={on ? 'page' : undefined}
-                className={`pestana-app relative flex-1 min-w-0 flex flex-col items-center justify-center gap-[3px] pt-[7px] pb-[5px] ${on ? 'text-[#0b2da0]' : 'text-[#5B6380]'}`}
-              >
-                <span className="relative">
-                  <Icono size={24} weight={on ? 'fill' : 'regular'} />
-                  {p.punto ? <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#E5484D] ring-2 ring-white" /> : null}
-                </span>
-                <span className={`relative max-w-full truncate text-[10px] leading-[1.15] ${on ? 'font-semibold' : 'font-medium'}`}>{p.label}</span>
-              </Link>
-            )
-          })}
+          {/* La pastilla de cristal que flota (volvió el 19/12/2026: «la de
+              cristal sí me gustó, solo que Comunidad casi se salía»). La lente
+              de la pestaña elegida es un rectángulo redondeado, no una cápsula:
+              con las puntas en semicírculo, «Comunidad» quedaba tocando el
+              borde curvo. */}
+          <div className="cristal-app relative flex-1 min-w-0 h-[62px] rounded-[31px] flex items-stretch px-1">
+            {iPestana >= 0 ? (
+              <span
+                aria-hidden
+                className="lente-app absolute top-1 bottom-1 left-1 rounded-[24px]"
+                style={{ width: `calc((100% - 0.5rem) / ${pestanasNav.length})`, transform: `translateX(${iPestana * 100}%)` }}
+              />
+            ) : null}
+            {pestanasNav.map((p, i) => {
+              const on = i === iPestana
+              const Icono = p.Icono
+              return (
+                <Link
+                  key={p.key}
+                  href={ruta(p.href!)}
+                  onClick={(e) => {
+                    vibrar()
+                    // En la pestaña en la que ya estás: sube arriba del todo,
+                    // como en las apps del iPhone.
+                    if (p.on && tocada === null) {
+                      e.preventDefault()
+                      window.scrollTo({ top: 0, behavior: 'smooth' })
+                      return
+                    }
+                    setTocada(p.key)
+                  }}
+                  aria-current={on ? 'page' : undefined}
+                  className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-[3px] px-0.5 transition-[color,transform] duration-150 active:scale-[0.92] ${on ? 'text-[#0b2da0]' : 'text-[#2F3B6B]'}`}
+                >
+                  <span className="relative">
+                    <Icono size={24} weight={on ? 'fill' : 'regular'} />
+                    {p.punto ? <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#E5484D] ring-2 ring-white" /> : null}
+                  </span>
+                  <span className={`relative max-w-full truncate text-[10px] leading-[1.15] tracking-[-0.01em] ${on ? 'font-semibold' : 'font-medium'}`}>{p.label}</span>
+                </Link>
+              )
+            })}
+          </div>
+          {/* «Más», aparte: un botón redondo de cristal (como el de buscar de
+              las apps de iOS 26). */}
           <button
             type="button"
             aria-label="Más"
@@ -1191,10 +1217,9 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               vibrar()
               setAbierta(true)
             }}
-            className={`pestana-app relative flex-1 min-w-0 flex flex-col items-center justify-center gap-[3px] pt-[7px] pb-[5px] ${abierta ? 'text-[#0b2da0]' : 'text-[#5B6380]'}`}
+            className={`cristal-app relative shrink-0 w-[54px] h-[54px] rounded-full flex items-center justify-center transition-transform duration-150 active:scale-[0.92] ${abierta ? 'text-[#0b2da0]' : 'text-[#2F3B6B]'}`}
           >
-            <List size={24} weight={abierta ? 'bold' : 'regular'} />
-            <span className={`text-[10px] leading-[1.15] ${abierta ? 'font-semibold' : 'font-medium'}`}>Más</span>
+            <List size={24} weight="bold" />
           </button>
         </nav>
       ) : null}

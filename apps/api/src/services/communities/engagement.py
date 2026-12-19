@@ -296,12 +296,15 @@ def extracto_ultimo(title: str, content: str) -> str:
     """El extracto del último mensaje de un canal para la lista de la app
     (19/12/2026): el título si es una publicación del tablón; si no, el texto;
     y si solo lleva un adjunto, qué es. Función pura, con test."""
-    titulo = (title or "").strip()
+    # La negrita de WhatsApp (*así*) no se pinta aquí: sin los asteriscos
+    # (también en el título: en un chat, el título es la primera línea).
+    def sin_negrita(t: str) -> str:
+        return re.sub(r"\*(\S(?:[^*]*\S)?)\*", r"\1", t)
+
+    titulo = sin_negrita(re.sub(r"\s+", " ", title or "").strip())
     if titulo:
         return _short(titulo, 120)
-    texto = re.sub(r"\s+", " ", message_text(content)).strip()
-    # La negrita de WhatsApp (*así*) no se pinta aquí: sin los asteriscos.
-    texto = re.sub(r"\*(\S(?:[^*]*\S)?)\*", r"\1", texto)
+    texto = sin_negrita(re.sub(r"\s+", " ", message_text(content)).strip())
     if texto:
         return _short(texto, 120)
     tipos = []
