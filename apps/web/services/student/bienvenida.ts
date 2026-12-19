@@ -10,6 +10,10 @@ export interface Bienvenida {
   /** La dirección del reproductor de Bunny. */
   url: string
   titulo: string
+  /** Días que lleva dentro (0 = entró hoy; -1 si no se sabe). 19/12/2026. */
+  dias_dentro?: number
+  /** Si es alumno (rol 4). */
+  alumno?: boolean
 }
 
 const NADA: Bienvenida = { toca: false, visto: false, url: '', titulo: '' }

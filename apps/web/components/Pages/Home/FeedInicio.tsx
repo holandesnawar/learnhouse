@@ -19,7 +19,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getUriWithOrg } from '@services/config/config'
 import { getCommunities, type Community } from '@services/communities/communities'
 import { getDiscussions, toggleReaction, type DiscussionWithAuthor } from '@services/communities/discussions'
-import { EMOJI_ME_GUSTA, conMeGusta, meGusta, repartirFeed } from '@/lib/nawar/inicioFeed'
+import { EMOJI_ME_GUSTA, conMeGusta, meGusta, ultimasPublicaciones } from '@/lib/nawar/inicioFeed'
 import { hiloDe, sinTituloRepetido } from '@/lib/communities/delChat'
 import { getMiSemana, diaCorto, type MiSemana } from '@services/tareas/tareas'
 import { textosDeClase } from '@/lib/nawar/palabraClase'
@@ -36,7 +36,6 @@ import useAdminStatus from '@components/Hooks/useAdminStatus'
 import EscribirEnComunidad from './EscribirEnComunidad'
 import ConNegrita from '@components/Objects/Communities/ConNegrita'
 import { Cargando, Esqueleto, EsqueletoLineas } from '@components/Objects/Esqueleto'
-import { useEsApp } from '@/lib/nawar/app'
 
 const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
 const TARJETA = 'rounded-2xl border border-[#E4E8F2] bg-white'
@@ -301,8 +300,9 @@ function useTablonesInicio() {
     enabled: !!org?.id && !!token && canales !== undefined,
     staleTime: 60_000,
   })
-  const reparto = React.useMemo(() => repartirFeed(q.data || []), [q.data])
-  return { ...q, canales: canales || [], tablones, ...reparto, cargando: canales === undefined || q.isLoading }
+  const ultimas = React.useMemo(() => ultimasPublicaciones(q.data || [], 3), [q.data])
+  const hayMas = (q.data || []).filter((d) => !d.is_pinned).length > ultimas.length
+  return { ...q, canales: canales || [], tablones, ultimas, hayMas, cargando: canales === undefined || q.isLoading }
 }
 
 /** El corazón de una publicación: da o quita el ❤️ del tablón, con su cifra. */
@@ -343,93 +343,28 @@ function MeGusta({ d }: { d: Entrada }) {
   )
 }
 
-/** Lo destacado: lo fijado por el equipo y lo que más gustó en dos semanas. */
-export function DestacadosComunidad({ orgslug }: { orgslug: string }) {
-  const { destacadas: data } = useTablonesInicio()
-  if (!data?.length) return null
-  const canalHref = (c: Community) => getUriWithOrg(orgslug, `/community/${c.community_uuid.replace('community_', '')}`)
-  return (
-    <section>
-      <h2 className="text-[16px] font-bold text-[#0B1033] mb-3" style={POPPINS}>
-        Destacado en la comunidad
-      </h2>
-      <div className="grid sm:grid-cols-2 gap-3">
-        {data.map((d) => {
-          const { text } = splitChannelEmoji(d.canal.name)
-          const autor = [d.author?.first_name, d.author?.last_name].filter(Boolean).join(' ') || d.author?.username || 'Alguien'
-          return (
-            <Link
-              key={d.discussion_uuid}
-              href={`${canalHref(d.canal)}/discussion/${d.discussion_uuid.replace('discussion_', '')}`}
-              className={`${TARJETA} p-4 hover:border-[#C9D4EC] flex flex-col`}
-            >
-              <span className="text-[12px] font-semibold text-[#8A91AD]">
-                {text}
-              </span>
-              <span className="mt-1.5 text-[15px] font-bold text-[#0B1033] leading-snug line-clamp-2">{d.title || textoPlano(d.content).slice(0, 80)}</span>
-              <span className="mt-1 text-[13.5px] text-[#4A5272] line-clamp-2"><ConNegrita texto={sinTituloRepetido(d.title || '', textoPlano(d.content))} /></span>
-              <span className="mt-auto pt-3 flex items-center gap-2 text-[12.5px] text-[#8A91AD]">
-                <Avatar a={d.author} size={22} />
-                <span className="truncate">{autor}</span>
-                <span className="ml-auto inline-flex items-center gap-1">
-                  <Heart size={13} /> {meGusta(d).total}
-                </span>
-              </span>
-            </Link>
-          )
-        })}
-      </div>
-    </section>
-  )
-}
-
 // ── Lo último de la comunidad ───────────────────────────────────────────────
 
 type Entrada = DiscussionWithAuthor & { canal: Community }
 
 
 export function FeedComunidad({ orgslug }: { orgslug: string }) {
-  const { ultimas, tablones, canales, cargando: isLoading, refetch } = useTablonesInicio()
-  const data = { entradas: ultimas, tablones, canales }
+  const { ultimas, hayMas, tablones, canales, cargando: isLoading, refetch } = useTablonesInicio()
   const ruta = (p: string) => getUriWithOrg(orgslug, p)
   const canalHref = (c: Community) => ruta(`/community/${c.community_uuid.replace('community_', '')}`)
-  const primero = data?.tablones?.[0]
-  const [filtro, setFiltro] = React.useState('')
-  // En la app, el Inicio no es otra comunidad (19/12/2026: «el Inicio son seis
-  // pantallas»): las tres últimas, sin los filtros, y «Ver más» a Comunidad.
-  const enApp = useEsApp()
-  const todas = (data?.entradas || []).filter((d) => !filtro || d.canal.community_uuid === filtro)
-  const entradas = enApp ? todas.slice(0, 3) : todas
+  const primero = tablones?.[0]
+  // 19/12/2026: las TRES últimas publicaciones de los tablones (presentaciones,
+  // victorias…), sin las fijadas ni el chat, y «Ver más» a Comunidad. Antes
+  // salían todas, con filtros, y encima un bloque «Destacado» que las repetía.
+  const entradas = ultimas
+  const data = { canales }
 
   return (
     <section>
-      <div className="flex items-end justify-between mb-3">
-        <h2 className="text-[18px] font-bold text-[#0B1033]" style={POPPINS}>
-          Lo último en la comunidad
-        </h2>
-        <Link href={ruta('/communities')} className="text-[13px] font-semibold text-[#025dc7] hover:underline">
-          Ver todo
-        </Link>
-      </div>
+      <h2 className="mb-3 text-[18px] font-bold text-[#0B1033]" style={POPPINS}>
+        Últimas publicaciones
+      </h2>
       <EscribirEnComunidad canales={data?.canales || []} respaldo={primero} hrefDe={(c) => canalHref(c as Community)} onPublicado={() => refetch()} />
-      {(data?.tablones || []).length > 1 && !enApp ? (
-        <div className="flex gap-2 overflow-x-auto pb-1 mb-3 -mx-1 px-1">
-          {[{ community_uuid: '', name: 'Todo' } as Community, ...(data?.tablones || [])].map((c) => {
-            const { text } = splitChannelEmoji(c.name)
-            const on = filtro === c.community_uuid
-            return (
-              <button
-                key={c.community_uuid || 'todo'}
-                type="button"
-                onClick={() => setFiltro(c.community_uuid)}
-                className={`shrink-0 h-8 px-3 rounded-full text-[13px] font-semibold border ${on ? 'bg-[#0b2da0] border-[#0b2da0] text-white' : 'bg-white border-[#DDE3F0] text-[#3B4262] hover:border-[#C9D4EC]'}`}
-              >
-                {text}
-              </button>
-            )
-          })}
-        </div>
-      ) : null}
       {isLoading ? (
         <Cargando className="space-y-3">
           {[0, 1].map((i) => (
@@ -487,9 +422,9 @@ export function FeedComunidad({ orgslug }: { orgslug: string }) {
           })}
         </div>
       )}
-      {enApp && todas.length > entradas.length ? (
+      {hayMas ? (
         <Link href={ruta('/communities')} className="mt-3 flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#E4E8F2] bg-white text-[14.5px] font-semibold text-[#0b2da0]">
-          Ver más en la comunidad <ArrowRight size={16} />
+          Ver más publicaciones <ArrowRight size={16} />
         </Link>
       ) : null}
     </section>

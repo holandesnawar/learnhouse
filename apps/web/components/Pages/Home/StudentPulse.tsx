@@ -157,64 +157,50 @@ export function ContinueCard({
 
   const pct = sections.length > 0 ? Math.round((doneSections.length / sections.length) * 100) : 0
 
+  // 19/12/2026: en orden y sin columnas («Continúa donde lo dejaste» salía
+  // partido en dos líneas con el módulo a la derecha). Arriba una línea
+  // pequeña, el título de la lección, debajo módulo y parte, la barra y el botón.
+  const titulo = (allDone && next ? next.title : lessonTitle).replace(/^Les\s*(\d+)\s*[—-]\s*/i, 'Lección $1 · ')
+  const modDestino = allDone && next ? getModule(next.moduleId) : mod
+  const meta = [
+    modDestino ? `${modDestino.level || 'Módulo'} · ${modDestino.title}` : '',
+    !allDone && sectionId && SECTION_LABEL[sectionId] ? `Ibas por ${SECTION_LABEL[sectionId]}` : '',
+  ].filter(Boolean)
+
   return (
     <Link
       href={href}
-      className="block group rounded-2xl overflow-hidden nice-shadow border border-[#DDE6F5] dark:border-white/10 bg-white dark:bg-white/5 hover:border-[#0b2da0]/70 transition-colors"
+      className="block group rounded-2xl border border-[#DDE6F5] bg-white hover:border-[#0b2da0]/50 transition-colors"
     >
       <div className="p-5 sm:p-6">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-[11px] font-semibold text-[#0b2da0] uppercase tracking-[0.08em] flex items-center gap-1.5">
-            <Play size={12} strokeWidth={3} />
-            {allDone && next ? 'Tu siguiente paso' : 'Continúa donde lo dejaste'}
-          </p>
-          {mod && (
-            <span className="text-[11px] font-semibold text-gray-400 dark:text-white/50 shrink-0">
-              {mod.emoji} {mod.title}
-            </span>
-          )}
-        </div>
-
-        <p
-          className="mt-1.5 text-[18px] sm:text-[20px] font-bold text-gray-900 dark:text-white leading-tight"
-          style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif, "Apple Color Emoji", var(--font-emoji, "Segoe UI Emoji")' }}
-        >
-          {allDone && next ? next.title : lessonTitle}
+        <p className="text-[12.5px] font-semibold text-[#0b2da0]">
+          {allDone && next ? 'Tu siguiente paso' : 'Continúa donde lo dejaste'}
         </p>
-
-        {!allDone && sectionId && SECTION_LABEL[sectionId] && (
-          <p className="text-[13px] text-[#0b2da0] font-semibold mt-0.5">
-            Estabas en: {SECTION_LABEL[sectionId]}
-          </p>
-        )}
+        <p
+          className="mt-1 text-[19px] sm:text-[21px] font-bold text-gray-900 leading-snug"
+          style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif' }}
+        >
+          {titulo}
+        </p>
+        {meta.length > 0 && <p className="mt-1 text-[13.5px] text-[#5A6380]">{meta.join(' · ')}</p>}
         {allDone && next && (
-          <p className="text-[13px] text-[#0b2da0] font-semibold mt-0.5">
-            ¡Terminaste “{lessonTitle.replace(/^Les\s*\d+\s*[—-]\s*/i, '')}”! Esta es la siguiente.
+          <p className="mt-1 text-[13.5px] text-[#5A6380]">
+            Terminaste «{lessonTitle.replace(/^Les\s*\d+\s*[—-]\s*/i, '')}». Esta es la siguiente.
           </p>
         )}
 
-        {/* Section progress of the current lesson */}
         {!allDone && sections.length > 0 && (
-          <div className="mt-3.5">
-            <div className="flex items-center justify-between text-[11px] text-gray-400 dark:text-white/50 mb-1">
-              <span>
-                {doneSections.length} de {sections.length} secciones hechas
-              </span>
-              <span className="tabular-nums">{pct}%</span>
+          <div className="mt-4 flex items-center gap-3">
+            <div className="h-1.5 flex-1 rounded-full bg-[#EDF2FC] overflow-hidden">
+              <div className="h-full bg-[#0b2da0] rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
             </div>
-            <div className="h-2 rounded-full bg-[#F0F5FF] dark:bg-white/10 overflow-hidden">
-              <div
-                className="h-full bg-[#0b2da0] rounded-full transition-all duration-500"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
+            <span className="shrink-0 text-[12.5px] tabular-nums text-[#6B7393]">
+              {doneSections.length} de {sections.length} partes
+            </span>
           </div>
         )}
 
-        {/* Mismo diseño de botón de marca que "Continuar donde lo dejaste" en
-            Formación (colores, sombra, icono) — pero compacto, no a todo el ancho */}
-        <div className="mt-4 inline-flex items-center justify-center gap-2 py-3 px-5 rounded-lg nice-shadow font-semibold text-sm leading-tight transition-colors bg-[#0b2da0] text-white group-hover:bg-[#0a2690]">
-          <BookOpen className="w-4 h-4 shrink-0" />
+        <div className="mt-4 flex h-11 w-full sm:w-auto sm:inline-flex items-center justify-center gap-2 px-5 rounded-xl font-semibold text-[14.5px] bg-[#0b2da0] text-white group-hover:bg-[#0a2690]">
           <span>
             {allDone
               ? goesToCourse && !next
@@ -224,6 +210,7 @@ export function ContinueCard({
                 ? 'Seguir con la lección'
                 : 'Seguir practicando'}
           </span>
+          <ArrowRight className="w-4 h-4 shrink-0" />
         </div>
       </div>
     </Link>

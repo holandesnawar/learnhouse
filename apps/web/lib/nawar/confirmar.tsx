@@ -83,12 +83,16 @@ function Pregunta({
   inicial,
   boton,
   fin,
+  largo = false,
+  placeholder,
 }: {
   titulo: string
   ayuda?: string
   inicial: string
   boton: string
   fin: (texto: string | null) => void
+  largo?: boolean
+  placeholder?: string
 }) {
   const [texto, setTexto] = React.useState(inicial)
   React.useEffect(() => {
@@ -115,14 +119,27 @@ function Pregunta({
       >
         <p className="text-[15px] font-semibold text-gray-900">{titulo}</p>
         {ayuda ? <p className="mt-1 text-[13px] text-[#5A6480] leading-relaxed">{ayuda}</p> : null}
-        <input
-          autoFocus
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-          onFocus={(e) => e.currentTarget.select()}
-          maxLength={80}
-          className="mt-3 w-full rounded-lg border border-[#DDE3EF] px-3 py-2.5 text-[15px] text-gray-900 outline-none focus:border-[#0b2da0]"
-        />
+        {largo ? (
+          <textarea
+            autoFocus
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            maxLength={500}
+            rows={3}
+            placeholder={placeholder}
+            className="mt-3 w-full resize-none rounded-lg border border-[#DDE3EF] px-3 py-2.5 text-[15px] text-gray-900 outline-none focus:border-[#0b2da0]"
+          />
+        ) : (
+          <input
+            autoFocus
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            onFocus={(e) => e.currentTarget.select()}
+            maxLength={80}
+            placeholder={placeholder}
+            className="mt-3 w-full rounded-lg border border-[#DDE3EF] px-3 py-2.5 text-[15px] text-gray-900 outline-none focus:border-[#0b2da0]"
+          />
+        )}
         <div className="mt-4 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
           <button
             type="button"
@@ -148,7 +165,7 @@ function Pregunta({
  *  Devuelve null si se cancela. */
 export function preguntarTexto(
   titulo: string,
-  opciones: { inicial?: string; boton?: string; ayuda?: string } = {}
+  opciones: { inicial?: string; boton?: string; ayuda?: string; largo?: boolean; placeholder?: string } = {}
 ): Promise<string | null> {
   if (typeof document === 'undefined') return Promise.resolve(null)
   return new Promise((resolver) => {
@@ -170,6 +187,8 @@ export function preguntarTexto(
         inicial={opciones.inicial ?? ''}
         boton={opciones.boton ?? 'Guardar'}
         fin={fin}
+        largo={opciones.largo}
+        placeholder={opciones.placeholder}
       />
     )
   })

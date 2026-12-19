@@ -10,7 +10,7 @@ import { useTrail } from '@/hooks/queries/useTrail'
 import { useCourses } from '@/hooks/queries/useCourses'
 import TuSemana from '@components/Pages/Home/TuSemana'
 import UpcomingEvents from '@components/Pages/Home/UpcomingEvents'
-import { SiguienteClase, ProximaClase, FeedComunidad, DestacadosComunidad } from '@components/Pages/Home/FeedInicio'
+import { SiguienteClase, ProximaClase, FeedComunidad } from '@components/Pages/Home/FeedInicio'
 import { getUriWithOrg } from '@services/config/config'
 import CommunityChannelsCards from '@components/Objects/Communities/CommunityChannelsCards'
 import dynamic from 'next/dynamic'
@@ -28,6 +28,7 @@ import { InsigniaNueva } from '@components/Pages/Insignias/Insignias'
 import UltimaConsulta from '@components/Pages/Home/UltimaConsulta'
 import { PlanEnInicio, PlanLateral } from '@components/Pages/Plan/PlanEstudio'
 import { VideoBienvenidaInicio } from '@components/Pages/Home/VideoBienvenida'
+import PrimeraSemana, { usePrimeraSemana } from '@components/Pages/Home/PrimeraSemana'
 import VentanaAvisos from '@components/Objects/AvisosMovil/VentanaAvisos'
 import { TarjetaPuntos } from '@components/Pages/Puntos/TusPuntos'
 import { AvisoPausa } from '@components/Pages/Acceso/AccesoPausa'
@@ -133,6 +134,9 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
   const insights = insightsCrudos
     ? { ...insightsCrudos, week: semanaConClases(insightsCrudos.week, fechasDeClases(runs)) }
     : insightsCrudos
+  // «Tu primera semana» (19/12/2026): en sus 7 primeros días, la tarjeta con
+  // los primeros pasos sustituye a la del vídeo (el vídeo es su paso 1).
+  const primeraSemana = usePrimeraSemana()
 
   // Rediseño (rama diseno, 07/11/2026): el Inicio es un feed, como Circle.
   // A la izquierda lo que toca hoy (la clase, seguir, la comunidad); a la
@@ -158,7 +162,11 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
           {/* El vídeo de bienvenida (24/11/2026): arriba del todo, solo para los
               alumnos nuevos que aún no lo han visto. */}
           <SafeArea nombre="Vídeo de bienvenida" fallback={null}>
-            <VideoBienvenidaInicio />
+            {primeraSemana ? (
+              <PrimeraSemana orgslug={orgslug} empezoFormacion={runs.length > 0 || !!(insights?.progress?.current_position as any)?.lesson_id} />
+            ) : (
+              <VideoBienvenidaInicio />
+            )}
           </SafeArea>
           <SafeArea nombre="Acceso en pausa" fallback={null}>
             <AvisoPausa orgslug={orgslug} />
@@ -204,9 +212,6 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
           </SafeArea>
           <SafeArea nombre="Consulta respondida" fallback={null}>
             <UltimaConsulta orgslug={orgslug} />
-          </SafeArea>
-          <SafeArea nombre="Destacado" fallback={null}>
-            <DestacadosComunidad orgslug={orgslug} />
           </SafeArea>
           <SafeArea nombre="Comunidad" fallback={null}>
             <FeedComunidad orgslug={orgslug} />

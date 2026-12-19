@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { conMeGusta, meGusta, repartirFeed, rutaContinuar } from '../inicioFeed'
+import { conMeGusta, meGusta, ultimasPublicaciones, rutaContinuar } from '../inicioFeed'
 
 describe('Me gusta del Inicio', () => {
   test('cuenta reacciones y votos, y sabe si el ❤️ es mío', () => {
@@ -20,19 +20,16 @@ describe('Me gusta del Inicio', () => {
   })
 })
 
-describe('Destacado y lo último', () => {
-  const ahora = Date.parse('2026-11-16T12:00:00Z')
-  const p = (id: string, dia: string, likes = 0, fijada = false) => ({
+describe('Últimas publicaciones', () => {
+  const p = (id: string, dia: string, fijada = false) => ({
     discussion_uuid: id,
     creation_date: `2026-11-${dia}T10:00:00`,
     is_pinned: fijada,
-    reactions: likes ? [{ emoji: '❤️', count: likes, has_reacted: false }] : [],
+    reactions: [],
   })
-  test('lo destacado no se repite abajo', () => {
-    const todas = [p('a', '15'), p('b', '14', 5), p('c', '13'), p('d', '01', 9, true), p('e', '01', 50)]
-    const { destacadas, ultimas } = repartirFeed(todas, ahora)
-    expect(destacadas.map((d) => d.discussion_uuid)).toEqual(['d', 'b'])
-    expect(ultimas.map((d) => d.discussion_uuid)).toEqual(['a', 'c', 'e'])
+  test('tres, por fecha y sin las fijadas', () => {
+    const todas = [p('a', '15'), p('b', '14'), p('c', '13'), p('d', '20', true), p('e', '01')]
+    expect(ultimasPublicaciones(todas).map((d) => d.discussion_uuid)).toEqual(['a', 'b', 'c'])
   })
 })
 

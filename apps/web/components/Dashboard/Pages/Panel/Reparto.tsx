@@ -110,7 +110,7 @@ export function BotonesReparto({
     const r = await asignarCloser(org?.id, email, id, accessToken, mesa)
     setEnviando(0)
     if (!r.ok) {
-      toast.error(r.error || 'No se ha podido asignar')
+      if (!r.cancelado) toast.error(r.error || 'No se ha podido asignar')
       return
     }
     if (!m) toast.success(mesa === 'leads' ? 'Sin closer' : 'Vuelve a «Por asignar»')
@@ -236,7 +236,7 @@ export function EtiquetaCloser({
     const r = await asignarCloser(org?.id, email, id, accessToken, mesa)
     setEnviando(false)
     if (!r.ok) {
-      toast.error(r.error || 'No se ha podido asignar')
+      if (!r.cancelado) toast.error(r.error || 'No se ha podido asignar')
       return
     }
     if (!id) toast.success(mesa === 'ventas' ? 'Vuelve a «Por asignar»' : 'Sin closer')

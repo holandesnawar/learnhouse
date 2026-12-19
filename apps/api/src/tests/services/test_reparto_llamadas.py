@@ -240,3 +240,19 @@ async def test_el_cambio_de_closer_queda_en_su_ficha_sin_ser_lo_ultimo_que_hizo(
     assert any("pasó su closer de Diego a Belén" in x for x in textos), textos
     assert "closer" not in (ficha.get("ultimo_contacto") or {}).get("que", "")
     assert (await _tablero(db))["ana@x.com"]["closer_id"] == 8
+
+
+def test_el_cambio_de_closer_lleva_su_motivo():
+    from src.services.panel.pipeline import texto_cambio_closer
+    from src.services.users.emails import send_cambio_closer_email
+
+    t = texto_cambio_closer({"autor": "Belén", "antes": "Diego", "despues": "Belén", "motivo": "Me escribió a mí"})
+    assert t == "Belén pasó su closer de Diego a Belén. Motivo: Me escribió a mí"
+    assert texto_cambio_closer({"autor": "Belén", "despues": "Belén"}) == "Belén le puso de closer a Belén"
+    r = send_cambio_closer_email(
+        "admin@ejemplo.com",
+        {"nombre": "Ana", "email": "ana@ejemplo.com", "antes": "Diego", "despues": "Belén", "por": "Belén", "motivo": "<b>x</b>"},
+        preview=True,
+    )
+    assert "Diego" in r["subject"] and "Belén" in r["subject"]
+    assert "&lt;b&gt;x&lt;/b&gt;" in r["html"]

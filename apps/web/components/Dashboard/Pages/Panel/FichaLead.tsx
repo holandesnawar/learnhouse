@@ -131,7 +131,7 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
     const m = reparto.equipo.find((x) => x.id === id)
     const mesa = t.mesa === 'ventas' ? 'ventas' : 'leads'
     const r = await asignarCloser(org?.id, ficha.email, id, token, mesa)
-    if (!r.ok) return toast.error(r.error || 'No se ha podido asignar')
+    if (!r.ok) return r.cancelado ? undefined : toast.error(r.error || 'No se ha podido asignar')
     if (!m) toast.success(mesa === 'leads' ? 'Sin closer' : 'Vuelve a «Por asignar»')
     else if (m.id === reparto.yo) toast.success('Para ti')
     else toast.success(r.datos?.avisado ? `Para ${nombreCorto(m.nombre)}: le ha llegado un correo` : `Para ${nombreCorto(m.nombre)}`)

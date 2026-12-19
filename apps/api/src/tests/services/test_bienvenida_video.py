@@ -17,3 +17,11 @@ def test_el_enlace_de_compartir_de_bunny_pasa_a_reproductor():
     assert u.startswith("https://iframe.mediadelivery.net/embed/675650/abc?")
     assert "responsive=true" in u
     assert url_de_reproductor("") == ""
+
+
+def test_dias_desde():
+    from src.services.student_progress.bienvenida import dias_desde
+
+    assert dias_desde("2026-12-15", "2026-12-19") == 4
+    assert dias_desde("2026-12-19", "2026-12-19") == 0
+    assert dias_desde("", "2026-12-19") == -1
