@@ -2616,6 +2616,14 @@ html.app-borde {
   html.con-pestanas:not(.teclado-abierto) { --tabs-h: 4.75rem; }
 }
 html.teclado-abierto .pestanas-app { display: none; }
+/* Con el teclado abierto, el hueco de abajo es lo que tapa el teclado
+   (`--teclado`, lo mide PuenteApp): la zona del iPhone y las pestañas quedan
+   debajo del teclado. */
+html.en-app.teclado-abierto { --abajo-total: var(--teclado, 0px); }
+/* Las hojas a pantalla completa con caja de escribir (el hilo del chat en el
+   móvil): debajo de la hora y, abajo, encima del teclado o de la raya. */
+html.en-app .hoja-app { padding-top: var(--sa-top); padding-bottom: var(--sa-bottom); }
+html.en-app.teclado-abierto .hoja-app { padding-bottom: var(--teclado, 0px); }
 
 html.en-app .cabecera-app {
   padding-top: var(--sa-top);

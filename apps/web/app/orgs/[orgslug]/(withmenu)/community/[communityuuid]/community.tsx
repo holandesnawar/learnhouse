@@ -114,7 +114,8 @@ const CommunityClient = ({ community, orgslug }: CommunityClientProps) => {
         <IconoCanal nombre={text} size={21} className="text-[#0b2da0]" />
       </span>
       <div className="min-w-0">
-        <h1 className="text-[17px] sm:text-[19px] font-bold text-gray-900 leading-tight truncate">
+        {/* En la app el nombre ya va en la barra de arriba, con la flecha. */}
+        <h1 className="solo-web text-[17px] sm:text-[19px] font-bold text-gray-900 leading-tight truncate">
           {text}
         </h1>
         {community.description && (
@@ -230,7 +231,7 @@ const CommunityClient = ({ community, orgslug }: CommunityClientProps) => {
         {/* Móvil: el hilo ocupa la pantalla, que no hay sitio para dos columnas */}
         {threadUuid && (
           <div
-            className="lg:hidden fixed inset-0 bg-white flex flex-col"
+            className="hoja-app lg:hidden fixed inset-0 bg-white flex flex-col"
             style={{ zIndex: 'var(--z-modal-content, 220)' }}
           >
             <ThreadPanel
@@ -254,7 +255,7 @@ const CommunityClient = ({ community, orgslug }: CommunityClientProps) => {
              hoja y se comía el botón de cerrar: quedabas dentro de los fijados
              sin ninguna forma de salir. Le pasaba lo mismo al hilo. */
           <div
-            className="lg:hidden fixed inset-0 bg-white flex flex-col"
+            className="hoja-app lg:hidden fixed inset-0 bg-white flex flex-col"
             style={{ zIndex: 'var(--z-modal-content, 220)' }}
           >
             <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-3 border-b border-[#EEF3FB]">
