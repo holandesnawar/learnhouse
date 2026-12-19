@@ -40,6 +40,11 @@ on:
         required: false
         type: boolean
         default: false
+      fallos:
+        description: "Con «solo mirar»: leer los informes de fallo que mandan los de TestFlight (qué rompió la app)."
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -61,6 +66,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           REPARTIR: ${{ inputs.repartir }}
+          FALLOS: ${{ inputs.fallos }}
         run: |
           python3 -m pip install -q pyjwt cryptography
           python3 - <<'PY'
@@ -109,6 +115,42 @@ jobs:
                       if gr["id"] not in en and not gr["attributes"].get("hasAccessToAllBuilds"):
                           print("  Añadir al grupo interno:", pedir("POST", f"/v1/betaGroups/{gr['id']}/relationships/builds",
                                 {"data": [{"type": "builds", "id": b["id"]}]})[0])
+          # Los informes de fallo de TestFlight (19/12/2026). El registro de
+          # GitHub es PÚBLICO: nada de correos, nombres, comentarios ni nombres
+          # de dispositivo; solo el modelo, la versión y las líneas del fallo.
+          if os.environ.get("FALLOS") == "true":
+              st, fx = pedir("GET", f"/v1/apps/{app}/betaFeedbackCrashSubmissions?limit=10&sort=-createdDate")
+              if st == 400:
+                  st, fx = pedir("GET", f"/v1/apps/{app}/betaFeedbackCrashSubmissions?limit=10")
+              print("Informes de fallo:", st, len(fx.get("data", [])))
+              if st != 200:
+                  print(json.dumps(fx)[:600])
+              for f in fx.get("data", []):
+                  at = f.get("attributes", {})
+                  print("\n=== Fallo", at.get("createdDate"), at.get("deviceModel"), "iOS", at.get("osVersion"),
+                        "app", at.get("appPlatform"), "build", at.get("buildBundleId") or "")
+                  stl, lg = pedir("GET", f"/v1/betaFeedbackCrashSubmissions/{f['id']}/crashLog")
+                  texto = ((lg.get("data") or {}).get("attributes") or {}).get("logText") or ""
+                  if not texto:
+                      print("  (sin informe:", stl, ")"); continue
+                  lineas = texto.splitlines()
+                  claves = ("Exception Type", "Exception Codes", "Exception Reason", "Termination Reason",
+                            "Triggered by Thread", "Crashed Thread", "Application Specific Information", "Version:", "OS Version:")
+                  for l in lineas:
+                      if any(l.startswith(c) for c in claves):
+                          print("  " + l[:240])
+                  # El hilo que falló: sus 30 primeras líneas.
+                  for i, l in enumerate(lineas):
+                      if re.match(r"^Thread \d+( name:.*)? Crashed", l) or ("Crashed:" in l and l.startswith("Thread")):
+                          for x in lineas[i:i+30]:
+                              print("  | " + x[:200])
+                          break
+                  # Lo que se ve de «Last Exception Backtrace» (fallos de Objective-C/Swift).
+                  for i, l in enumerate(lineas):
+                      if l.startswith("Last Exception Backtrace"):
+                          for x in lineas[i:i+25]:
+                              print("  > " + x[:200])
+                          break
           PY
 
   ios:

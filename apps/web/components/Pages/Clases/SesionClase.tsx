@@ -39,8 +39,11 @@ export default function SesionClase({ courseuuid, semanaId }: { courseuuid: stri
 
   return (
     <div className="min-h-[calc(100dvh-3.5rem)] bg-[#F4F6FB]">
-      <div className="border-b border-[#E6EAF2] bg-white">
-        <div className="mx-auto flex w-full max-w-[760px] flex-col gap-3 px-4 py-4 sm:px-6 sm:py-5">
+      {/* Sin clase que enseñar (no es suya, se quitó), la tarjeta vacía sobra:
+          el aviso de abajo ya lleva «Volver a la clase». */}
+      {isError || (!isLoading && !sem) ? null : (
+      <div className="mx-auto w-full max-w-[760px] px-3 pt-4 sm:px-6 sm:pt-8">
+        <div className="flex flex-col gap-3 rounded-2xl border border-[#E4E8F2] bg-white px-5 py-5 sm:px-6">
           <Link href={volver} prefetch={false} className="solo-web inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[#0b2da0] hover:underline">
             <ArrowLeft size={15} /> {nombreCurso || t('La clase')}
           </Link>
@@ -63,8 +66,9 @@ export default function SesionClase({ courseuuid, semanaId }: { courseuuid: stri
           ) : null}
         </div>
       </div>
+      )}
 
-      <div className="mx-auto w-full max-w-[760px] px-3 py-5 sm:px-6 sm:py-8">
+      <div className="mx-auto w-full max-w-[760px] px-3 pb-5 pt-3 sm:px-6 sm:pb-8 sm:pt-4">
         {!data && isLoading ? (
           <Cargando className="rounded-2xl border border-[#E4E8F2] bg-white p-5 space-y-4">
             {[0, 1, 2].map((i) => (
