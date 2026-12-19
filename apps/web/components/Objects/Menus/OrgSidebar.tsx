@@ -558,7 +558,9 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       .filter((it) => ICONO_PESTANA[it.key])
       .map((it) => ({
         key: it.key,
-        href: it.href,
+        // Con varias clases, la pestaña «Clases» de la app abre la lista para
+        // elegir (19/12/2026); con una, va directa a ella.
+        href: it.key === 'clases' && itemsClases.length > 1 ? '/clases' : it.href,
         label: esProfe && it.key === 'inicio' ? 'Sala' : it.label,
         Icono: ICONO_PESTANA[it.key],
         on: !abierta && arribaActivo(it),
@@ -808,7 +810,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               it.alerta ? 'bg-rose-500 text-white' : on ? 'bg-white/25 text-white' : azul ? 'bg-[#4da3ff] text-[#0a1656]' : 'bg-[#E6ECFA] text-[#0b2da0]'
             }`}
           >
-            {it.badge > 99 ? '99+' : it.badge}
+            <i className="cifra-centrada">{it.badge > 99 ? '99+' : it.badge}</i>
           </span>
         ) : null}
       </Link>
@@ -902,7 +904,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
                         <span className={`flex-1 truncate text-[16px] ${on ? 'font-semibold text-[#0b2da0]' : 'text-[#0B1033]'}`}>{it.label}</span>
                         {it.badge ? (
                           <span className={`shrink-0 min-w-[20px] h-5 px-1.5 rounded-full text-[11.5px] font-bold flex items-center justify-center ${it.alerta ? 'bg-[#E5484D] text-white' : 'bg-[#0b2da0] text-white'}`}>
-                            {it.badge > 99 ? '99+' : it.badge}
+                            <i className="cifra-centrada">{it.badge > 99 ? '99+' : it.badge}</i>
                           </span>
                         ) : null}
                         <CaretRight size={14} weight="bold" className="shrink-0 text-[#C4C8D6]" />
@@ -1001,12 +1003,12 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             >
               {conTituloGrande && textoTituloGrande ? textoTituloGrande : tituloPagina}
             </h1>
-            <div className="capsula-acciones-app relative z-10 ml-auto flex items-center h-10 px-1 rounded-full shrink-0 boton-redondo-app">
+            <div className="capsula-acciones-app iconos-grandes-app relative z-10 ml-auto flex items-center h-11 px-1.5 rounded-full shrink-0 boton-redondo-app">
               {/* Una página puede poner aquí sus botones (el canal: buscar y
                   «⋯»), con un portal; entonces Mensajes y la campana se
                   esconden y no queda una segunda cabecera debajo. */}
               <div id="acciones-cabecera-app" className="contents" />
-              <span className="iconos-generales-app flex items-center">
+              <span className="iconos-generales-app flex items-center gap-1">
                 <MessagesBell orgslug={orgslug} claro />
                 <NotificationsBell orgslug={orgslug} claro />
               </span>
@@ -1024,7 +1026,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               {pestanasNav.find((p) => p.on)?.label || ''}
             </span>
             <div className="ml-auto flex items-center gap-2 shrink-0">
-              <div className="flex items-center h-10 px-1 rounded-full boton-redondo-app">
+              <div className="iconos-grandes-app flex items-center gap-1 h-11 px-1.5 rounded-full boton-redondo-app">
                 <GuardadoBell orgslug={orgslug} claro />
                 <MessagesBell orgslug={orgslug} claro />
                 <NotificationsBell orgslug={orgslug} claro />
@@ -1161,8 +1163,8 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       {conPestanas ? (
         <nav
           aria-label="Secciones"
-          className="pestanas-app md:hidden fixed left-2 right-2 flex items-center gap-1.5"
-          style={{ zIndex: 'var(--z-nav)', bottom: 'calc(max(var(--sa-bottom, 0px), 1.125rem) - 0.375rem)' }}
+          className="pestanas-app md:hidden fixed left-4 right-4 flex items-center gap-2"
+          style={{ zIndex: 'var(--z-nav)', bottom: 'calc(max(var(--sa-bottom, 0px), 0.75rem) + 0.25rem)' }}
         >
           {/* La pastilla de cristal que flota (volvió el 19/12/2026: «la de
               cristal sí me gustó, solo que Comunidad casi se salía»). La lente
@@ -1188,7 +1190,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
                     vibrar()
                     // En la pestaña en la que ya estás: sube arriba del todo,
                     // como en las apps del iPhone.
-                    if (p.on && tocada === null) {
+                    if (p.on && tocada === null && !(p.key === 'clases' && p.href === '/clases' && !actual.startsWith('/clases'))) {
                       e.preventDefault()
                       window.scrollTo({ top: 0, behavior: 'smooth' })
                       return
@@ -1306,7 +1308,7 @@ function HojaMas({
       <div
         role="dialog"
         aria-label="Más"
-        className={`hoja-app hoja-cristal-app absolute inset-x-0 bottom-0 h-[88dvh] flex flex-col rounded-t-[32px] overflow-hidden shadow-[0_-12px_40px_rgba(10,22,86,0.22)] ${saliendo ? 'hoja-baja-app' : 'hoja-sube-app'}`}
+        className={`hoja-cristal-app absolute inset-x-0 bottom-0 h-[86dvh] flex flex-col rounded-t-[32px] overflow-hidden shadow-[0_-12px_40px_rgba(10,22,86,0.22)] ${saliendo ? 'hoja-baja-app' : 'hoja-sube-app'}`}
         style={{
           transform: dy && !saliendo ? `translateY(${dy}px)` : undefined,
           transition: arrastrando ? 'none' : 'transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1)',
@@ -1327,7 +1329,7 @@ function HojaMas({
             </button>
           </div>
         </div>
-        <div className="flex-1 min-h-0 flex flex-col">
+        <div className="flex-1 min-h-0 flex flex-col" style={{ paddingBottom: 'var(--sa-bottom, 0px)' }}>
           {children}
         </div>
       </div>

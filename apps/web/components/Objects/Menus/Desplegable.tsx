@@ -264,7 +264,7 @@ export function BotonIcono({
       {children}
       {cifra && cifra > 0 ? (
         <span className={`absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 ring-2 ${claro ? 'ring-white' : 'ring-[#0b2da0]'} text-white text-[10px] font-bold flex items-center justify-center`}>
-          {cifra > 9 ? '9+' : cifra}
+          <i className="cifra-centrada">{cifra > 9 ? '9+' : cifra}</i>
         </span>
       ) : null}
     </button>

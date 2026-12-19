@@ -11004,6 +11004,36 @@ segundo su título y luego Presentaciones; y pone Community».
 - La vista previa de la lista de Comunidad quita también los asteriscos del
   título (en un chat, el título es la primera línea).
 
+### Cristal de verdad, elegir clase y el banner que vuelve (19/12/2026, tarde)
+Solo en la app (la web no cambia), salvo el banner, que vale para todos:
+- **La lente de la pestaña elegida ya no sale beige**: era blanco casi opaco
+  encima de un desenfoque saturado (210 %) que cogía el tono cálido de lo de
+  debajo. Ahora `.lente-app` es luz fría transparente con borde de luz y
+  `.cristal-app` satura al 140 % sin `brightness`.
+- **La barra de abajo, más dentro**: 16 px a los lados y 4 px más arriba de la
+  zona del iPhone (`--tabs-h` 5rem).
+- **Iconos de la cápsula de arriba** un poco más grandes (21 px) y separados
+  (`iconos-grandes-app`).
+- **La hoja «Más»** no lleva ya el margen de la hora arriba (era el hueco
+  vacío encima del asa: llevaba `hoja-app`). Se queda como hoja que sube desde
+  abajo: es lo normal en iOS.
+- **Los números de los círculos, centrados**: `.cifra-centrada` (`text-box:
+  trim-both cap alphabetic`, línea 1) en la barra, la hoja «Más», Comunidad y
+  los iconos de arriba.
+- **Comunidad**: cada canal en su tarjeta redondeada y separada.
+- **Las guías del módulo 0** (`SchoolGuide`, clase `guia-app`) con más aire a
+  los lados y arriba.
+- **La pestaña «Clases» deja elegir** cuando hay varias clases en directo:
+  `/clases` en la app enseña una tarjeta por clase (icono por tipo, la próxima
+  sesión con su tema o qué es) (`ElegirClase` en `MisClasesAlumno.tsx`). Con
+  una sola, o en la web, va directa como antes.
+- **El banner de las clases (vídeo de portada) que a veces no salía**
+  (`VideoPortada.tsx`, para todos): si a los 8 s no tenía imagen y el curso no
+  tenía foto, se DESMONTABA el vídeo y ya no podía volver. Ahora la caja se
+  encoge a 0 pero el vídeo sigue, se reintenta cada 12 s (4 veces) y al volver
+  la app del fondo, y si llega imagen la caja vuelve sola. El servidor ya
+  servía el vídeo por trozos (Starlette 0.50 `FileResponse` acepta `Range`).
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

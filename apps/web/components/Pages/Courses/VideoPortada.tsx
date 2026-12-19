@@ -154,6 +154,48 @@ export default function VideoPortada({ src, poster, children, sinMarco = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src, listo, perdido, parado])
 
+  // Perdido no es para siempre: se vuelve a intentar unas veces (cada 12 s) y
+  // cada vez que la pantalla vuelve a estar a la vista (la app que vuelve del
+  // fondo, el móvil que se desbloquea). Si llega imagen, la caja vuelve.
+  const reintentos = useRef(0)
+  useEffect(() => {
+    reintentos.current = 0
+  }, [src])
+  useEffect(() => {
+    const probar = () => {
+      const v = ref.current
+      if (!v || document.hidden) return
+      if (v.readyState >= 2 && !v.paused) return
+      v.muted = true
+      v.play().catch(() => {})
+    }
+    const alVolver = () => {
+      if (!document.hidden) probar()
+    }
+    document.addEventListener('visibilitychange', alVolver)
+    window.addEventListener('pageshow', alVolver)
+    let t: number | undefined
+    if (perdido && !listo) {
+      t = window.setInterval(() => {
+        if (reintentos.current >= 4) return
+        reintentos.current += 1
+        const v = ref.current
+        if (!v) return
+        try {
+          if (v.readyState < 1) v.load()
+        } catch {
+          /* nada */
+        }
+        probar()
+      }, 12000)
+    }
+    return () => {
+      document.removeEventListener('visibilitychange', alVolver)
+      window.removeEventListener('pageshow', alVolver)
+      if (t) window.clearInterval(t)
+    }
+  }, [src, perdido, listo])
+
   const arrancar = () => {
     const v = ref.current
     if (!v) return
@@ -166,13 +208,18 @@ export default function VideoPortada({ src, poster, children, sinMarco = false }
       .catch(() => {})
   }
 
-  // Sin imagen que enseñar: mejor nada que un rectángulo en blanco.
-  if (perdido && !listo && !foto) return null
+  // Sin imagen que enseñar: mejor nada que un rectángulo en blanco. Pero el
+  // vídeo NO se quita de la página (19/12/2026, «en la app a veces no carga
+  // el banner»): antes se desmontaba y, si llegaba tarde (red lenta del
+  // móvil, la app que vuelve del fondo), ya no había vídeo que lo enseñara.
+  // Ahora la caja se encoge a 0 y vuelve sola en cuanto el vídeo tiene imagen.
+  const oculto = perdido && !listo && !foto
 
   return (
     <div
-      className={`relative w-full overflow-hidden bg-[#F0F5FF] ${sinMarco ? '' : 'rounded-2xl ring-1 ring-inset ring-black/10 shadow-xl'} ${parado ? 'cursor-pointer' : ''}`}
-      style={{ aspectRatio: aspecto }}
+      className={`relative w-full overflow-hidden bg-[#F0F5FF] ${oculto ? '' : sinMarco ? '' : 'rounded-2xl ring-1 ring-inset ring-black/10 shadow-xl'} ${parado ? 'cursor-pointer' : ''}`}
+      style={oculto ? { height: 0 } : { aspectRatio: aspecto }}
+      aria-hidden={oculto || undefined}
       onClick={parado ? arrancar : undefined}
     >
       {foto ? (
