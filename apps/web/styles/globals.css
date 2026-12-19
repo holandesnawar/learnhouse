@@ -2808,3 +2808,47 @@ html.en-app *:focus:not(:focus-visible) { outline: none; }
 }
 /* Lo que en la app ya hace la flecha de arriba («← Canales», «← Novedades»…). */
 html.en-app .solo-web { display: none !important; }
+
+/* La cabecera de la app como Circle (19/12/2026): en las pestañas, del mismo
+   color que la página y sin raya; al bajar (html.desplazado, lo pone
+   OrgSidebar) se vuelve de cristal y el logo deja sitio al nombre de la
+   sección. En las páginas de dentro, el volver es un círculo de cristal y el
+   título va centrado. Solo dentro de la app. */
+html.en-app .cabecera-nueva-app {
+  background-color: rgba(245, 247, 251, 0);
+  border-bottom: 0.5px solid transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+html.en-app.desplazado .cabecera-nueva-app {
+  background-color: rgba(245, 247, 251, 0.8);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom-color: rgba(11, 16, 51, 0.08);
+}
+html.en-app .titulo-cabecera-app {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+html.en-app.desplazado .titulo-cabecera-app { opacity: 1; transform: none; }
+html.en-app .logo-cabecera-app { transition: opacity 0.2s ease; }
+html.en-app.desplazado .logo-cabecera-app { opacity: 0; pointer-events: none; }
+html.en-app .boton-redondo-app {
+  background: rgba(255, 255, 255, 0.75);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: inset 0 0 0 0.5px rgba(11, 16, 51, 0.09), 0 1px 3px rgba(11, 16, 51, 0.05);
+}
+/* El menú de la foto, como los del iPhone. */
+html.en-app .menu-app {
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 0.5px solid rgba(11, 16, 51, 0.08);
+  box-shadow: 0 20px 50px -12px rgba(11, 16, 51, 0.3);
+}
+/* El botón que se queda abajo al bajar por una página (Formación). */
+html.en-app .accion-flotante-app {
+  bottom: calc(var(--abajo-total) + 12px);
+}

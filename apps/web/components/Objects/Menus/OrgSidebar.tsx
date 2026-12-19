@@ -614,6 +614,18 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       window.removeEventListener('nawar-titulo-app', leer)
     }
   }, [conFlecha, actual, org?.name])
+  // Al bajar, la cabecera de la app se vuelve de cristal (19/12/2026).
+  useEffect(() => {
+    if (!conPestanas) return
+    const html = document.documentElement
+    const mirar = () => html.classList.toggle('desplazado', window.scrollY > 6)
+    mirar()
+    window.addEventListener('scroll', mirar, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', mirar)
+      html.classList.remove('desplazado')
+    }
+  }, [conPestanas, actual])
   const pasos = React.useRef(-1)
   useEffect(() => {
     pasos.current += 1
@@ -664,7 +676,8 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   // la barra azul, la franja de arriba del móvil es blanca (y el menú abierto,
   // azul); con la blanca, al revés.
   useEffect(() => {
-    if (enApp) barraEstado(abierta && !conPestanas ? !azul : azul)
+    // Con las pestañas, la cabecera de la app es siempre clara (19/12/2026).
+    if (enApp) barraEstado(conPestanas ? true : abierta ? !azul : azul)
   }, [enApp, azul, abierta, conPestanas])
   // Un clic para cambiar el color de la barra (arriba, al lado de los avisos).
   const cambiarColor = () => {
@@ -900,27 +913,51 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       {/* Franja de arriba en el móvil (08/11: con el botón de color, como en el
           ordenador): con la barra azul, la franja blanca; con la blanca, azul. */}
       <header
-        className={`cabecera-app md:hidden fixed top-0 inset-x-0 h-14 flex items-center gap-3 px-3 ${azul ? 'bg-white border-b border-[#E6EAF3]' : ''}`}
-        style={azul ? { zIndex: 'var(--z-nav)' } : { ...FONDO_MARCA, zIndex: 'var(--z-nav)' }}
+        className={
+          conPestanas
+            ? 'cabecera-app cabecera-nueva-app md:hidden fixed top-0 inset-x-0 h-14 flex items-center gap-3 px-3'
+            : `cabecera-app md:hidden fixed top-0 inset-x-0 h-14 flex items-center gap-3 px-3 ${azul ? 'bg-white border-b border-[#E6EAF3]' : ''}`
+        }
+        style={azul || conPestanas ? { zIndex: 'var(--z-nav)' } : { ...FONDO_MARCA, zIndex: 'var(--z-nav)' }}
       >
         {conFlecha ? (
           <>
+            {/* Como Circle (19/12/2026): el botón de volver es un círculo de
+                cristal y el título va en el centro. */}
             <button
               type="button"
               onClick={volver}
               aria-label="Volver"
-              className={`-ml-1.5 p-1.5 rounded-lg shrink-0 active:opacity-50 ${azul ? 'text-[#0b2da0]' : 'text-white'}`}
+              className="relative z-10 w-10 h-10 rounded-full shrink-0 flex items-center justify-center text-[#0B1033] boton-redondo-app active:scale-[0.92] transition-transform"
             >
-              <CaretLeft size={26} weight="bold" />
+              <CaretLeft size={22} weight="bold" />
             </button>
-            <h1
-              className={`flex-1 min-w-0 -ml-1 truncate text-[17px] font-semibold tracking-[-0.01em] ${azul ? 'text-[#0B1033]' : 'text-white'}`}
-            >
+            <h1 className="absolute inset-x-[104px] text-center truncate text-[17px] font-semibold tracking-[-0.01em] text-[#0B1033]" style={{ top: 'var(--sa-top, 0px)', lineHeight: '3.5rem' }}>
               {tituloPagina}
             </h1>
-            <div className={`flex items-center h-10 px-1 rounded-full shrink-0 ${azul ? 'bg-[#F0F2F8]' : 'capsula-app'}`}>
-              <MessagesBell orgslug={orgslug} claro={azul} />
-              <NotificationsBell orgslug={orgslug} claro={azul} />
+            <div className="relative z-10 ml-auto flex items-center h-10 px-1 rounded-full shrink-0 boton-redondo-app">
+              <MessagesBell orgslug={orgslug} claro />
+              <NotificationsBell orgslug={orgslug} claro />
+            </div>
+          </>
+        ) : conPestanas ? (
+          <>
+            {/* La cabecera de las pestañas en la app (19/12/2026, «como
+                Circle»): del color de la página y sin raya; al bajar se vuelve
+                de cristal y el logo deja sitio al nombre de la sección. */}
+            <Link href={ruta('/')} className="relative flex items-center h-8 shrink-0 logo-cabecera-app">
+              <img src={logo} alt="" onError={sinRomper} className="h-full w-auto rounded-md" />
+            </Link>
+            <span className="titulo-cabecera-app absolute left-4 text-[17px] font-semibold tracking-[-0.01em] text-[#0B1033] truncate max-w-[45%]" style={{ top: 'var(--sa-top, 0px)', lineHeight: '3.5rem' }}>
+              {pestanasNav.find((p) => p.on)?.label || ''}
+            </span>
+            <div className="ml-auto flex items-center gap-2 shrink-0">
+              <div className="flex items-center h-10 px-1 rounded-full boton-redondo-app">
+                <GuardadoBell orgslug={orgslug} claro />
+                <MessagesBell orgslug={orgslug} claro />
+                <NotificationsBell orgslug={orgslug} claro />
+              </div>
+              <MenuPerfil claro />
             </div>
           </>
         ) : (
@@ -929,7 +966,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               onClick={() => setAbierta(true)}
               data-visita="menu"
               aria-label="Menú"
-              className={`${conPestanas ? 'hidden' : ''} p-1.5 -ml-1 rounded-lg ${azul ? 'text-[#3B4262] hover:text-[#0B1033]' : 'text-white/85 hover:text-white'}`}
+              className={`p-1.5 -ml-1 rounded-lg ${azul ? 'text-[#3B4262] hover:text-[#0B1033]' : 'text-white/85 hover:text-white'}`}
             >
               <List size={22} weight="bold" />
             </button>
@@ -937,11 +974,8 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               <img src={logo} alt="" onError={sinRomper} className="h-full w-auto rounded-md" />
             </Link>
             <div className="ml-auto flex items-center gap-2 shrink-0">
-              {/* En la app, los iconos van juntos en una cápsula de cristal
-                  (iOS 26) y sin el botón de color de la barra, que ahí no hace
-                  nada (el menú es la hoja de «Más»). */}
-              <div className={conPestanas ? `flex items-center h-10 px-1 rounded-full ${azul ? 'bg-[#F0F2F8]' : 'capsula-app'}` : 'flex items-center gap-0.5'}>
-                {conPestanas ? null : <BotonColor claro={azul} />}
+              <div className="flex items-center gap-0.5">
+                <BotonColor claro={azul} />
                 <GuardadoBell orgslug={orgslug} claro={azul} />
                 <MessagesBell orgslug={orgslug} claro={azul} />
                 <NotificationsBell orgslug={orgslug} claro={azul} />

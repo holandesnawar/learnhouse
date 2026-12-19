@@ -17,6 +17,7 @@ import { getUriWithOrg } from '@services/config/config'
 import { UserCircle, GearSix, LockKey, ChatCircleDots, SquaresFour, SignOut, CaretDown, Signpost as SignpostIcon, PencilSimple, Sparkle } from '@phosphor-icons/react'
 import { abrirVisita } from '@components/Objects/VisitaGuiada/VisitaGuiada'
 import { useLoNuevo } from '@services/novedades/novedades'
+import { useEsApp } from '@/lib/nawar/app'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,11 +42,17 @@ export default function MenuPerfil({ claro = false }: { claro?: boolean }) {
   // Lo nuevo (04/12/2026, en pruebas): «Mi perfil» abre la página del perfil
   // con la actividad, y los datos de la cuenta pasan a «Editar mi perfil».
   const loNuevo = useLoNuevo()
+  // En la app (19/12/2026, «como Circle»): sin la flechita, y el menú como los
+  // del iPhone: más grande, redondeado y de cristal (.menu-app en globals.css).
+  const enApp = useEsApp()
   if (session?.status !== 'authenticated') return null
   const u = session?.data?.user || {}
   const nombre = [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || ''
   const ruta = (p: string) => getUriWithOrg(org?.slug || '', p)
-  const item = 'flex items-center gap-2.5 px-2.5 py-2 text-[14px] text-[#565D78] cursor-pointer transition-colors duration-100 hover:text-[#0B1033] focus:text-[#0B1033]'
+  const item = enApp
+    ? 'flex items-center gap-3.5 px-3 py-3 text-[16px] font-medium text-[#0B1033] cursor-pointer rounded-xl active:bg-black/[0.05]'
+    : 'flex items-center gap-2.5 px-2.5 py-2 text-[14px] text-[#565D78] cursor-pointer transition-colors duration-100 hover:text-[#0B1033] focus:text-[#0B1033]'
+  const tam = enApp ? 21 : 18
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -54,11 +61,11 @@ export default function MenuPerfil({ claro = false }: { claro?: boolean }) {
           data-visita="perfil"
           className={`ml-1 flex items-center gap-1.5 rounded-full pl-0.5 pr-1.5 py-0.5 transition-colors `}
         >
-          <UserAvatar border="border-2" rounded="rounded-full" width={32} />
-          <CaretDown size={12} weight="bold" className={claro ? 'text-[#6B7393]' : 'text-white/80'} />
+          <UserAvatar border="border-2" rounded="rounded-full" width={enApp ? 36 : 32} />
+          {enApp ? null : <CaretDown size={12} weight="bold" className={claro ? 'text-[#6B7393]' : 'text-white/80'} />}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={8} className="w-64 p-1.5 rounded-xl">
+      <DropdownMenuContent align="end" sideOffset={8} className={enApp ? 'menu-app w-[278px] p-2 rounded-[24px]' : 'w-64 p-1.5 rounded-xl'}>
         <DropdownMenuLabel className="px-2.5 py-2">
           <div className="flex items-center gap-3">
             <UserAvatar border="border-2" rounded="rounded-full" width={40} />
@@ -72,47 +79,47 @@ export default function MenuPerfil({ claro = false }: { claro?: boolean }) {
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href={ruta(loNuevo ? '/perfil' : '/account/profile')} className={item}>
-            <UserCircle size={18} /> Mi perfil
+            <UserCircle size={tam} /> Mi perfil
           </Link>
         </DropdownMenuItem>
         {loNuevo ? (
           <DropdownMenuItem asChild>
             <Link href={ruta('/account/profile')} className={item}>
-              <PencilSimple size={18} /> Editar mi perfil
+              <PencilSimple size={tam} /> Editar mi perfil
             </Link>
           </DropdownMenuItem>
         ) : null}
         {loNuevo ? (
           <DropdownMenuItem asChild>
             <Link href={ruta('/novedades')} className={item}>
-              <Sparkle size={18} /> Novedades
+              <Sparkle size={tam} /> Novedades
             </Link>
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem asChild>
           <Link href={ruta('/account/general')} className={item}>
-            <GearSix size={18} /> Ajustes de la cuenta
+            <GearSix size={tam} /> Ajustes de la cuenta
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href={ruta('/account/security')} className={item}>
-            <LockKey size={18} /> Contraseña y seguridad
+            <LockKey size={tam} /> Contraseña y seguridad
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href={ruta('/mis-consultas')} className={item}>
-            <ChatCircleDots size={18} /> Mis consultas
+            <ChatCircleDots size={tam} /> Mis consultas
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => abrirVisita()} className={item}>
-          <SignpostIcon size={18} /> Visita por la escuela
+          <SignpostIcon size={tam} /> Visita por la escuela
         </DropdownMenuItem>
         {estado?.isAdmin || estado?.isCloser ? (
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link href={estado?.isAdmin ? '/dash' : '/dash/estadisticas?tab=matriculas'} className={item}>
-                <SquaresFour size={18} /> {estado?.isAdmin ? 'Panel de la escuela' : 'Panel de ventas'}
+                <SquaresFour size={tam} /> {estado?.isAdmin ? 'Panel de la escuela' : 'Panel de ventas'}
               </Link>
             </DropdownMenuItem>
           </>
@@ -123,7 +130,7 @@ export default function MenuPerfil({ claro = false }: { claro?: boolean }) {
           onClick={() => (nombreVerComo() ? volverDeVerComo() : signOut({ callbackUrl: '/login' }))}
           className={`${item} text-[#B42323] focus:text-[#B42323]`}
         >
-          <SignOut size={18} /> {typeof document !== 'undefined' && nombreVerComo() ? 'Volver a mi cuenta' : 'Cerrar sesión'}
+          <SignOut size={tam} /> {typeof document !== 'undefined' && nombreVerComo() ? 'Volver a mi cuenta' : 'Cerrar sesión'}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
