@@ -11060,6 +11060,23 @@ Solo en la app (la web no cambia), salvo el banner, que vale para todos:
   despliega dentro de la lista. En una clase pasada la presentación dice
   «Repasa la presentación». La flecha de la app vuelve al curso (`padre`).
 
+### El circulito al cambiar de página, el teclado al comentar y la entrada (19/12/2026, tarde)
+- **Al cambiar de página en la app sale UN circulito en el centro** hasta que la
+  página nueva está entera (`components/Objects/App/CargandoApp.tsx`, cabecera:
+  leerla; montado en `PuenteApp`). Usuario: «se queda en blanco, luego parece
+  que carga la clase pero no, y luego sale el símbolo de cargando». Tapa el
+  contenido (no la cabecera ni las pestañas) a los 150 ms de tocar un enlace o
+  de volver atrás, y se va cuando la dirección ha cambiado y llevan 300 ms sin
+  `data-cargando`, sin circulito girando y sin huecos `animate-pulse` a la
+  vista (tope 12 s). **Un sitio nuevo que carga algo: marcarlo con
+  `data-cargando` (o usar `Esqueleto`/`Cargando`)** y el circulito lo espera.
+- **Al responder a un post, el teclado ya no tapa el botón**: `asomar` (PuenteApp)
+  sube el formulario entero (o lo marcado `data-asomar`) y no solo la caja.
+  Botón «Responder» de los comentarios un poco más grande.
+- **La entrada animada**: sus imágenes se piden nada más empezar la página
+  (script en `app/layout.tsx`, solo con `NawarApp` en el navegador) y espera
+  hasta 4 s a tenerlas (antes 1,5 s y a veces arrancaba sin el logo).
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

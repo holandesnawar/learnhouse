@@ -19,6 +19,7 @@ import {
   Teclado,
 } from '@/lib/nawar/app'
 import IntroApp from './IntroApp'
+import CargandoApp from './CargandoApp'
 
 /**
  * Lo que la escuela hace solo cuando se abre DENTRO de la app (14/12/2026;
@@ -97,14 +98,21 @@ export default function PuenteApp() {
       const limite = window.innerHeight - alto - 12
       const arriba = 120
       const falta = (r: DOMRect) => Math.min(r.bottom - limite, r.top - arriba)
-      let r = el.getBoundingClientRect()
+      // Lo que se sube no es solo la caja: también su botón de enviar, que va
+      // debajo (19/12/2026: «al responder a un post, el teclado tapa el botón»).
+      // Se sube el formulario entero (o lo marcado `data-asomar`) si cabe.
+      const conBoton = el.closest('[data-asomar], form') as HTMLElement | null
+      const objetivo =
+        conBoton && conBoton.getBoundingClientRect().height < (window.innerHeight - alto) * 0.6 ? conBoton : el
+      const medir = () => objetivo.getBoundingClientRect()
+      let r = medir()
       if (r.bottom <= limite) return
       let p = el.parentElement
       while (p && p !== document.body && falta(r) > 0) {
         const oy = getComputedStyle(p).overflowY
         if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight) {
           p.scrollTop += falta(r)
-          r = el.getBoundingClientRect()
+          r = medir()
         }
         p = p.parentElement
       }
@@ -287,6 +295,7 @@ export default function PuenteApp() {
   return (
     <>
       {intro ? <IntroApp alTerminar={() => setIntro(false)} /> : null}
+      <CargandoApp />
     </>
   )
 }
