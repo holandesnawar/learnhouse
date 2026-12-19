@@ -11160,6 +11160,22 @@ nueva sigue cargando (`mostrarSiFalta`), y atrás sin cambiar de página no lo
 enseña nunca. La bandeja de Mensajes se guarda en memoria (`memoriaBandeja` en
 `services/messages/direct.ts`) y al volver sale al momento.
 
+### Clase, grabación y presentación con la misma cara; el informe de fallos (19/12/2026, noche)
+Usuario, con capturas: «arriba fondo blanco hasta el final de la página y
+abajo el borde redondo… se ve diferente… el layout del vídeo no es 16/9» y
+la app se cerró viendo una grabación (TestFlight: «Error de Nawar»).
+- **La cabecera de `/sesion`, `/grabacion` y `/presentacion` es una tarjeta
+  redondeada como las de debajo** (antes una franja blanca de lado a lado con
+  raya). Para todos. Con la clase de la que viene encima del título. Si no hay
+  clase que enseñar (no es suya), no sale la tarjeta vacía.
+- **El reproductor de las grabaciones toma la forma del vídeo**
+  (`ReproductorRecortado`, `forma` por `videoWidth/videoHeight`, entre 4:3 y
+  21:9): las de la sala no siempre son 16:9 y salían con franjas negras.
+- **Los informes de fallo de TestFlight** se leen con «App iPhone →
+  TestFlight» → «solo mirar» + **«fallos»** (`betaFeedbackCrashSubmissions`
+  y su `crashLog`): imprime solo el modelo, la versión y las líneas del fallo
+  (el registro de GitHub es público). Así se ve qué rompió la app nativa.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

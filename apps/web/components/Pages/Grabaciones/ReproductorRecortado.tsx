@@ -77,6 +77,10 @@ export default function ReproductorRecortado({
   const [intento, setIntento] = useState(0)
   const [error, setError] = useState('')
   const [fin, setFin] = useState(false)
+  // La forma de la caja = la del vídeo (19/12/2026: «el layout no cuadra, no es
+  // 16/9»). Las grabaciones de la sala no siempre son 16:9 y salían con franjas
+  // negras arriba y abajo. Hasta saberlo, 16:9; entre 4:3 y 21:9 como mucho.
+  const [forma, setForma] = useState(56.25)
 
   // Las partes con su duración (la de Daily; si faltara, la del propio vídeo).
   const efectivas = useMemo<Parte[]>(
@@ -240,7 +244,7 @@ export default function ReproductorRecortado({
 
   return (
     <div ref={caja} className="relative w-full overflow-hidden rounded-xl bg-black select-none [&:fullscreen]:rounded-none [&:fullscreen]:flex [&:fullscreen]:flex-col [&:fullscreen]:justify-center">
-      <div className="relative w-full" style={{ paddingTop: '56.25%' }}>
+      <div className="relative w-full [:fullscreen_&]:!pt-0 [:fullscreen_&]:flex-1" style={{ paddingTop: `${forma}%` }}>
         <video
           ref={video}
           key={`${parte.id}-${intento}`}
@@ -248,7 +252,13 @@ export default function ReproductorRecortado({
           preload="metadata"
           className="absolute inset-0 h-full w-full"
           onClick={alternar}
-          onLoadedMetadata={alCargar}
+          onLoadedMetadata={(e) => {
+            const v = e.currentTarget
+            if (v.videoWidth > 0 && v.videoHeight > 0) {
+              setForma(Math.min(75, Math.max(42.85, (v.videoHeight / v.videoWidth) * 100)))
+            }
+            alCargar()
+          }}
           onTimeUpdate={alAvanzar}
           onPlay={() => setSonando(true)}
           onPause={() => setSonando(false)}

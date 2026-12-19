@@ -192,9 +192,9 @@ export default function VerGrabacion({ courseuuid, clave }: { courseuuid: string
 
   return (
     <div className="min-h-[calc(100dvh-3.5rem)] bg-[#F4F6FB]">
-      <div className="border-b border-[#E6EAF2] bg-white">
-        <div className="mx-auto flex w-full max-w-[960px] flex-col gap-3 px-4 py-4 sm:px-6 sm:py-5">
-          <Link href={volver} prefetch={false} className="inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[#0b2da0] hover:underline">
+      <div className="mx-auto w-full max-w-[960px] px-3 pt-4 sm:px-6 sm:pt-8">
+        <div className="flex flex-col gap-3 rounded-2xl border border-[#E4E8F2] bg-white px-5 py-5 sm:px-6">
+          <Link href={volver} prefetch={false} className="solo-web inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-[#0b2da0] hover:underline">
             <ArrowLeft size={15} /> {nombreCurso || t('La clase')}
           </Link>
           <div className="min-w-0">
@@ -205,10 +205,11 @@ export default function VerGrabacion({ courseuuid, clave }: { courseuuid: string
               </Cargando>
             ) : (
               <>
-                <h1 className="break-words text-[23px] font-bold leading-tight text-[#0B1033] sm:text-[27px]" style={POPPINS}>
+                {nombreCurso ? <p className="text-[13px] font-semibold text-[#0b2da0]">{nombreCurso}</p> : null}
+                <h1 className="mt-1 break-words text-[24px] font-bold leading-tight text-[#0B1033] sm:text-[28px]" style={POPPINS}>
                   {titulo || t('Grabación de la clase')}
                 </h1>
-                {cuando ? <p className="mt-1 text-[13.5px] text-[#6B7393] first-letter:uppercase">{cuando}</p> : null}
+                {cuando ? <p className="mt-1 text-[14px] text-[#6B7393] first-letter:uppercase">{cuando}</p> : null}
                 {g ? <p className="mt-1 text-[12.5px] text-[#6B7393]">{t('La grabación de la clase, por si no pudiste venir o quieres repasar.')}</p> : null}
               </>
             )}
@@ -216,7 +217,7 @@ export default function VerGrabacion({ courseuuid, clave }: { courseuuid: string
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-[960px] px-3 py-5 sm:px-6 sm:py-8">
+      <div className="mx-auto w-full max-w-[960px] px-3 pb-5 pt-3 sm:px-6 sm:pb-8 sm:pt-4">
         {cargando ? (
           <p className="animate-pulse py-24 text-center text-[14px] text-[#6B7393]">Abriendo la grabación…</p>
         ) : semanas.isError ? (
