@@ -31,7 +31,9 @@ import {
   X,
   Clock,
   Users,
+  ChevronRight,
 } from 'lucide-react'
+import { ChalkboardTeacher, ChatsCircle, PresentationChart } from '@phosphor-icons/react'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
@@ -45,6 +47,8 @@ const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
 const TARJETA = 'rounded-2xl border border-[#E4E8F2] bg-white'
 import { DIAS, MESES, dia, sinPrefijo, pasosDeSemana, FilaPaso } from './pasosSemana'
 import { rutaDeClase } from '@/lib/nawar/verGrabacion'
+import { useEsApp } from '@/lib/nawar/app'
+import { tipoDeClase } from '@/lib/nawar/visitaGuiada'
 
 /** El recuadro de cada clase: hora, profe y duración (lo de siempre). */
 function useRecuadro(uuid: string) {
@@ -402,10 +406,15 @@ export function IrAMiClase() {
   const { data: cursos } = useCursosEnDirecto()
   const org = useOrg() as any
   const router = useRouter()
+  const enApp = useEsApp()
   const primera = (cursos || [])[0]
+  // En la app, con varias clases (19/12/2026, «puede ser la de conversación, la
+  // masterclass…»), la pestaña «Clases» deja ELEGIR en vez de meterte en la
+  // primera. En la web, y con una sola, sigue llevando directa.
+  const elegir = enApp && (cursos || []).length > 1
   React.useEffect(() => {
-    if (primera && org?.slug) router.replace(getUriWithOrg(org.slug, `/course/${String(primera.uuid).replace(/^course_/, '')}`))
-  }, [primera, org?.slug, router])
+    if (!elegir && primera && org?.slug) router.replace(getUriWithOrg(org.slug, `/course/${String(primera.uuid).replace(/^course_/, '')}`))
+  }, [elegir, primera, org?.slug, router])
   if (cursos && !cursos.length) {
     return (
       <Envoltorio>
@@ -413,5 +422,53 @@ export function IrAMiClase() {
       </Envoltorio>
     )
   }
+  if (elegir) return <ElegirClase cursos={cursos || []} />
   return <Envoltorio><div className="py-16 text-center text-[14px] text-[#6B7393]">Abriendo tu clase…</div></Envoltorio>
+}
+
+const QUE_ES: Record<string, string> = {
+  semanal: 'La clase de cada semana con tu grupo',
+  masterclass: 'Un tema explicado en directo',
+  conversacion: 'Sesión de conversación',
+}
+
+function ElegirClase({ cursos }: { cursos: { uuid: string; nombre: string }[] }) {
+  return (
+    <div className="pt-4 pb-8 max-w-xl mx-auto">
+      <h1 className="px-4 mb-3 text-[30px] font-bold leading-tight text-[#0B1033] tracking-[-0.02em]" style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif' }}>
+        Clases
+      </h1>
+      <div className="px-4 space-y-2.5">
+        {cursos.map((c) => (
+          <TarjetaClase key={c.uuid} c={c} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function TarjetaClase({ c }: { c: { uuid: string; nombre: string } }) {
+  const org = useOrg() as any
+  const { data } = useSemanasClase(c.uuid)
+  const hoy = new Date().toISOString().slice(0, 10)
+  const proxima = (data?.semanas || [])
+    .filter((s) => s.fecha && s.fecha.slice(0, 10) >= hoy)
+    .sort((a, b) => a.fecha.localeCompare(b.fecha))[0]
+  const tipo = tipoDeClase(c.nombre)
+  const Icono = tipo === 'masterclass' ? PresentationChart : tipo === 'conversacion' ? ChatsCircle : ChalkboardTeacher
+  return (
+    <Link
+      href={getUriWithOrg(org?.slug || '', `/course/${String(c.uuid).replace(/^course_/, '')}`)}
+      className="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl bg-white border border-[#E9ECF3] shadow-[0_1px_2px_rgba(11,16,51,0.04)] transition-transform duration-150 active:scale-[0.985]"
+    >
+      <Icono size={26} weight="regular" className="shrink-0 text-[#0b2da0]" />
+      <div className="flex-1 min-w-0">
+        <p className="text-[16px] leading-tight truncate text-[#0B1033] font-semibold">{c.nombre}</p>
+        <p className="mt-1 text-[14px] leading-snug truncate text-[#7A8199]">
+          {proxima ? `Próxima: ${diaCorto(proxima.fecha)}${proxima.tema ? ` · ${proxima.tema}` : ''}` : QUE_ES[tipo]}
+        </p>
+      </div>
+      <ChevronRight size={18} className="shrink-0 text-[#A3AAC0]" />
+    </Link>
+  )
 }

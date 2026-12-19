@@ -80,8 +80,8 @@ const CommunitiesClient = ({ communities, orgslug, org_id }: CommunitiesClientPr
           {communities.length === 0 ? (
             <p className="py-12 text-center text-[14px] text-[#6B7393]">{t('communities.no_communities')}</p>
           ) : (
-            <div className="bg-white border-y border-[#E9ECF3]">
-              {ordenados.map((community, i) => {
+            <div className="px-4 space-y-2.5">
+              {ordenados.map((community) => {
                 const { text } = splitChannelEmoji(community.name)
                 const u = unreadOf(community.community_uuid)
                 const nuevos = u && u.unread > 0 ? u : null
@@ -91,10 +91,10 @@ const CommunitiesClient = ({ communities, orgslug, org_id }: CommunitiesClientPr
                   <Link
                     key={community.community_uuid}
                     href={getUriWithOrg(orgslug, `/community/${channelId(community.community_uuid)}`)}
-                    className="flex items-center gap-3.5 pl-4 active:bg-[#F2F4F9]"
+                    className="flex items-center gap-3.5 px-4 py-3.5 rounded-2xl bg-white border border-[#E9ECF3] shadow-[0_1px_2px_rgba(11,16,51,0.04)] transition-transform duration-150 active:scale-[0.985]"
                   >
                     <IconoCanal nombre={text} size={26} className="shrink-0 text-[#0b2da0]" />
-                    <div className={`flex-1 min-w-0 py-3.5 pr-4 ${i > 0 ? 'border-t border-[#EEF0F5]' : ''}`}>
+                    <div className="flex-1 min-w-0">
                       <div className="flex items-baseline gap-2">
                         <p className="flex-1 min-w-0 text-[16px] leading-tight truncate text-[#0B1033] font-semibold">{text}</p>
                         {ult?.at ? (
@@ -109,7 +109,7 @@ const CommunitiesClient = ({ communities, orgslug, org_id }: CommunitiesClientPr
                           <span
                             className={`shrink-0 min-w-[20px] h-[20px] px-1.5 rounded-full text-[11.5px] font-bold flex items-center justify-center text-white ${nuevos.mentions > 0 ? 'bg-[#E5484D]' : 'bg-[#0b2da0]'}`}
                           >
-                            {nuevos.mentions > 0 ? '@' : nuevos.unread > 99 ? '99+' : nuevos.unread}
+                            <i className="cifra-centrada">{nuevos.mentions > 0 ? '@' : nuevos.unread > 99 ? '99+' : nuevos.unread}</i>
                           </span>
                         ) : null}
                       </div>
@@ -119,7 +119,7 @@ const CommunitiesClient = ({ communities, orgslug, org_id }: CommunitiesClientPr
               })}
             </div>
           )}
-          <div className="mt-6 bg-white border-y border-[#E9ECF3]">
+          <div className="mt-5 mx-4 rounded-2xl bg-white border border-[#E9ECF3] overflow-hidden">
             <button
               type="button"
               onClick={() => setNormas((v) => !v)}
