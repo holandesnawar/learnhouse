@@ -292,6 +292,91 @@ async def get_unread(
     return out
 
 
+def extracto_ultimo(title: str, content: str) -> str:
+    """El extracto del último mensaje de un canal para la lista de la app
+    (19/12/2026): el título si es una publicación del tablón; si no, el texto;
+    y si solo lleva un adjunto, qué es. Función pura, con test."""
+    titulo = (title or "").strip()
+    if titulo:
+        return _short(titulo, 120)
+    texto = re.sub(r"\s+", " ", message_text(content)).strip()
+    # La negrita de WhatsApp (*así*) no se pinta aquí: sin los asteriscos.
+    texto = re.sub(r"\*(\S(?:[^*]*\S)?)\*", r"\1", texto)
+    if texto:
+        return _short(texto, 120)
+    tipos = []
+    try:
+        doc = json.loads(content or "")
+        tipos = [str((a or {}).get("kind") or "") for a in (doc.get("attachments") or [])] if isinstance(doc, dict) else []
+    except Exception:
+        tipos = []
+    if "image" in tipos:
+        return "📷 Foto"
+    if "audio" in tipos:
+        return "🎤 Nota de voz"
+    if tipos:
+        return "📎 Archivo"
+    return ""
+
+
+async def ultimos_por_canal(current_user, db_session: AsyncSession) -> List[dict]:
+    """El último mensaje de cada canal que esta persona ve (19/12/2026), para
+    que la lista de Comunidad de la app sea como la de una app de chats:
+    quién escribió, qué y cuándo. Dos consultas: la fecha del último por canal
+    y esos mensajes con el nombre de quien los escribió."""
+    from sqlalchemy import and_, func, or_
+
+    user_id = _user_id_or_401(current_user)
+    org_ids = await _user_org_ids(user_id, db_session)
+    if not org_ids:
+        return []
+    communities = (
+        await db_session.execute(select(Community).where(Community.org_id.in_(org_ids)))  # type: ignore
+    ).scalars().all()
+    vistos = await _canales_que_ve(user_id, org_ids, db_session)
+    if vistos is not None:
+        communities = [c for c in communities if c.id in vistos]
+    if not communities:
+        return []
+    por_id = {c.id: c for c in communities}
+    maximos = (
+        await db_session.execute(
+            select(Discussion.community_id, func.max(Discussion.creation_date))
+            .where(Discussion.community_id.in_(list(por_id)))  # type: ignore
+            .group_by(Discussion.community_id)
+        )
+    ).all()
+    maximos = [(cid, m) for cid, m in maximos if m]
+    if not maximos:
+        return []
+    filas = (
+        await db_session.execute(
+            select(
+                Discussion.community_id,
+                Discussion.creation_date,
+                Discussion.title,
+                Discussion.content,
+                Discussion.author_id,
+                User.first_name,
+                User.username,
+            )
+            .join(User, User.id == Discussion.author_id, isouter=True)  # type: ignore
+            .where(or_(*[and_(Discussion.community_id == cid, Discussion.creation_date == m) for cid, m in maximos]))  # type: ignore
+        )
+    ).all()
+    out: dict = {}
+    for cid, fecha, title, content, autor_id, nombre, usuario in filas:
+        if cid in out:
+            continue
+        out[cid] = {
+            "community_uuid": por_id[cid].community_uuid,
+            "at": fecha or "",
+            "autor": "Tú" if autor_id == user_id else ((nombre or usuario or "").strip().split(" ")[0]),
+            "texto": extracto_ultimo(title or "", content or ""),
+        }
+    return list(out.values())
+
+
 async def _es_alumno(user_id: int, org_ids: List[int], db_session: AsyncSession) -> bool:
     from src.security.rbac.constants import STUDENT_ROLE_ID
 

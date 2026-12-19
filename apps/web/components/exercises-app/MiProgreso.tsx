@@ -134,10 +134,11 @@ export default function MiProgreso({ orgslug }: { orgslug: string }) {
 
   return (
     <div className="max-w-[920px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
-      <h1 className="text-[26px] sm:text-[30px] font-bold text-[#0B1033] tracking-tight" style={POPPINS}>
+      {/* En la app el título ya va arriba, con la flecha (19/12/2026). */}
+      <h1 className="solo-web text-[26px] sm:text-[30px] font-bold text-[#0B1033] tracking-tight" style={POPPINS}>
         Mi progreso
       </h1>
-      <p className="mt-1 text-[14.5px] text-[#5B6382]">Tu formación, módulo a módulo: lo que llevas hecho y lo que te conviene repasar.</p>
+      <p className="solo-web mt-1 text-[14.5px] text-[#5B6382]">Tu formación, módulo a módulo: lo que llevas hecho y lo que te conviene repasar.</p>
 
       {loading ? (
         <div className="mt-6 space-y-4">

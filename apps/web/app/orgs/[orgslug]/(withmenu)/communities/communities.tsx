@@ -7,7 +7,11 @@ import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/Ge
 import { CreateCommunityModal } from '@components/Objects/Modals/Communities/CreateCommunityModal'
 import ContentPlaceHolderIfUserIsNotAdmin from '@components/Objects/ContentPlaceHolder'
 import { getUriWithOrg } from '@services/config/config'
-import { Plus, ChevronRight, MessagesSquare } from 'lucide-react'
+import { Plus, ChevronRight, ChevronDown, MessagesSquare, ShieldCheck } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { useLHSession } from '@components/Contexts/LHSessionContext'
+import { getUltimos, type UltimoDeCanal } from '@services/communities/engagement'
+import { horaDeLista, msDeFecha } from '@/lib/nawar/haceCuanto'
 import Link from 'next/link'
 import { Community } from '@services/communities/communities'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
@@ -33,67 +37,104 @@ const CommunitiesClient = ({ communities, orgslug, org_id }: CommunitiesClientPr
   const unreadOf = (uuid: string) =>
     (unreadRows || []).find((r) => r.community_uuid === uuid)
   const enApp = useEsApp()
+  const [normas, setNormas] = useState(false)
+  const session = useLHSession() as any
+  const token = session?.data?.tokens?.access_token as string | undefined
+  const { data: ultimos } = useQuery<UltimoDeCanal[]>({
+    queryKey: ['community', 'ultimos'],
+    queryFn: () => getUltimos(token),
+    enabled: enApp && !!token,
+    staleTime: 20_000,
+    refetchInterval: enApp ? 30_000 : false,
+    refetchOnWindowFocus: true,
+  })
 
-  // En la app (19/12/2026, «muy cutre, no como Circle»): una sola lista
-  // agrupada como las de Ajustes del iPhone, sin tarjetas con sombra ni el
-  // botón azul grande; «Nuevo canal» es un «+» redondo para el equipo.
+  // En la app (19/12/2026, segunda vuelta: «no me gusta mucho así»): como la
+  // lista de una app de chats. Cada canal con quién escribió lo último, qué y
+  // cuándo, ordenados por lo más reciente; lo que tiene algo nuevo, en negrita
+  // con su número. Las normas, plegadas abajo.
   if (enApp) {
+    const ultimoDe = (uuid: string) => (ultimos || []).find((u) => u.community_uuid === uuid)
+    const ordenados = [...communities].sort((x, y) => {
+      const ax = msDeFecha(ultimoDe(x.community_uuid)?.at)
+      const ay = msDeFecha(ultimoDe(y.community_uuid)?.at)
+      return (Number.isNaN(ay) ? 0 : ay) - (Number.isNaN(ax) ? 0 : ax)
+    })
     return (
       <FeatureGate feature="communities" orgslug={orgslug} context="public">
-        <div className="px-4 pt-5 pb-8 max-w-xl mx-auto">
-          <div className="flex items-end justify-between gap-3 mb-1">
-            <h1 className="text-[28px] font-bold leading-tight text-[#0B1033] tracking-[-0.02em]" style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif' }}>
+        <div className="pt-4 pb-8 max-w-xl mx-auto">
+          <div className="px-4 flex items-center justify-between gap-3 mb-3">
+            <h1 className="text-[30px] font-bold leading-tight text-[#0B1033] tracking-[-0.02em]" style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif' }}>
               Comunidad
             </h1>
             <AuthenticatedClientElement ressourceType="communities" action="create" checkMethod="roles" orgId={org_id}>
               <button
                 onClick={() => setIsCreateModalOpen(true)}
                 aria-label="Nuevo canal"
-                className="mb-1 w-9 h-9 rounded-full bg-[#0b2da0] text-white flex items-center justify-center active:scale-95 transition-transform"
+                className="w-9 h-9 rounded-full text-[#0b2da0] flex items-center justify-center active:opacity-50"
               >
-                <Plus size={19} strokeWidth={2.5} />
+                <Plus size={24} strokeWidth={2.2} />
               </button>
             </AuthenticatedClientElement>
           </div>
-          <p className="text-[14px] text-[#6B7393] mb-5">Entra en un canal para escribir y charlar con el resto.</p>
           {communities.length === 0 ? (
             <p className="py-12 text-center text-[14px] text-[#6B7393]">{t('communities.no_communities')}</p>
           ) : (
-            <div className="rounded-2xl bg-white border border-[#E6EAF2] overflow-hidden divide-y divide-[#EEF1F6]">
-              {communities.map((community) => {
+            <div className="bg-white border-y border-[#E9ECF3]">
+              {ordenados.map((community, i) => {
                 const { text } = splitChannelEmoji(community.name)
                 const u = unreadOf(community.community_uuid)
                 const nuevos = u && u.unread > 0 ? u : null
+                const ult = ultimoDe(community.community_uuid)
+                const linea = ult && ult.texto ? `${ult.autor ? `${ult.autor}: ` : ''}${ult.texto}` : community.description || ''
                 return (
                   <Link
                     key={community.community_uuid}
                     href={getUriWithOrg(orgslug, `/community/${channelId(community.community_uuid)}`)}
-                    className="flex items-center gap-3.5 pl-4 pr-3 py-3.5 active:bg-[#F4F6FB]"
+                    className="flex items-center gap-3.5 pl-4 active:bg-[#F2F4F9]"
                   >
-                    <IconoCanal nombre={text} size={24} className="shrink-0 text-[#0b2da0]" />
-                    <div className="flex-1 min-w-0 flex items-center gap-3">
-                      <div className="flex-1 min-w-0">
-                        <p className={`text-[16px] leading-tight truncate text-[#0B1033] ${nuevos ? 'font-bold' : 'font-semibold'}`}>{text}</p>
-                        {community.description ? (
-                          <p className="mt-0.5 text-[13px] text-[#6B7393] leading-snug truncate">{community.description}</p>
+                    <IconoCanal nombre={text} size={26} className="shrink-0 text-[#0b2da0]" />
+                    <div className={`flex-1 min-w-0 py-3.5 pr-4 ${i > 0 ? 'border-t border-[#EEF0F5]' : ''}`}>
+                      <div className="flex items-baseline gap-2">
+                        <p className="flex-1 min-w-0 text-[16px] leading-tight truncate text-[#0B1033] font-semibold">{text}</p>
+                        {ult?.at ? (
+                          <span className={`shrink-0 text-[12.5px] ${nuevos ? 'text-[#0b2da0] font-semibold' : 'text-[#8A91AD]'}`}>{horaDeLista(ult.at)}</span>
                         ) : null}
                       </div>
-                      {nuevos ? (
-                        <span
-                          className={`shrink-0 min-w-[22px] h-[22px] px-1.5 rounded-full text-[12px] font-bold flex items-center justify-center text-white ${nuevos.mentions > 0 ? 'bg-[#E5484D]' : 'bg-[#0b2da0]'}`}
-                        >
-                          {nuevos.unread > 99 ? '99+' : nuevos.unread}
-                        </span>
-                      ) : null}
-                      <ChevronRight size={18} className="shrink-0 text-[#C2C8D6]" />
+                      <div className="mt-1 flex items-center gap-2">
+                        <p className={`flex-1 min-w-0 text-[14px] leading-snug truncate ${nuevos ? 'text-[#3B4260] font-medium' : 'text-[#7A8199]'}`}>
+                          {linea || 'Aún no ha escrito nadie'}
+                        </p>
+                        {nuevos ? (
+                          <span
+                            className={`shrink-0 min-w-[20px] h-[20px] px-1.5 rounded-full text-[11.5px] font-bold flex items-center justify-center text-white ${nuevos.mentions > 0 ? 'bg-[#E5484D]' : 'bg-[#0b2da0]'}`}
+                          >
+                            {nuevos.mentions > 0 ? '@' : nuevos.unread > 99 ? '99+' : nuevos.unread}
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
                   </Link>
                 )
               })}
             </div>
           )}
-          <div className="mt-6">
-            <CommunityInfoPanel org_id={org_id} />
+          <div className="mt-6 bg-white border-y border-[#E9ECF3]">
+            <button
+              type="button"
+              onClick={() => setNormas((v) => !v)}
+              aria-expanded={normas}
+              className="w-full flex items-center gap-3.5 px-4 py-3.5 text-left active:bg-[#F2F4F9]"
+            >
+              <ShieldCheck size={24} className="shrink-0 text-[#0b2da0]" />
+              <span className="flex-1 min-w-0 text-[16px] font-semibold text-[#0B1033]">Normas de la comunidad</span>
+              <ChevronDown size={18} className={`shrink-0 text-[#A3AAC0] transition-transform ${normas ? 'rotate-180' : ''}`} />
+            </button>
+            {normas ? (
+              <div className="pb-3">
+                <CommunityInfoPanel org_id={org_id} plano />
+              </div>
+            ) : null}
           </div>
         </div>
         <CreateCommunityModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} orgId={org_id} orgSlug={orgslug} />

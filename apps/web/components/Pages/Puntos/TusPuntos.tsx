@@ -141,7 +141,7 @@ export function SeccionPuntos() {
       <InsigniaNivel nivel={n.numero} size={48} borde={false} />
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold text-[#0B1033]">
-          Nivel {n.numero} · {n.nombre} <span className="font-normal text-[#8A91AD]">· {p.puntos_total} puntos</span>
+          Nivel {n.numero} · {n.nombre} <span className="whitespace-nowrap font-normal text-[#8A91AD]">· {p.puntos_total} puntos</span>
         </span>
         <span className="mt-1.5 block h-1.5 max-w-[320px] overflow-hidden rounded-full bg-[#EEF2FA]">
           <span className="block h-full rounded-full bg-[#0b2da0]" style={{ width: `${pct}%` }} />
@@ -150,7 +150,9 @@ export function SeccionPuntos() {
           {n.siguiente ? `${n.faltan} para ${n.siguiente}` : 'El nivel más alto'} · {p.sorteo.empieza ? `sorteo de ${p.sorteo.mes_nombre.split(' ')[0]}` : `${p.sorteo.papeletas} ${p.sorteo.papeletas === 1 ? 'papeleta' : 'papeletas'} para el sorteo`}
         </span>
       </span>
-      <span className="shrink-0 text-[13.5px] font-semibold text-[#0b2da0] group-hover:underline">Ver tus logros →</span>
+      {/* En el móvil, solo la flecha: el texto apretaba la tarjeta (19/12/2026). */}
+      <span className="hidden shrink-0 text-[13.5px] font-semibold text-[#0b2da0] group-hover:underline sm:inline">Ver tus logros →</span>
+      <ArrowRight size={18} className="shrink-0 text-[#9AA3BD] sm:hidden" />
     </a>
   )
 }

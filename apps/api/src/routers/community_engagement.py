@@ -14,6 +14,7 @@ from src.services.communities.engagement import (
     dismiss_notification,
     get_read_states,
     get_unread,
+    ultimos_por_canal,
     list_notifications,
     mark_channel_read,
     mark_notifications_seen,
@@ -31,6 +32,14 @@ async def api_unread(
     db_session: AsyncSession = Depends(get_db_session),
 ) -> List[UnreadCount]:
     return await get_unread(request, current_user, db_session)
+
+
+@router.get("/ultimos", summary="El último mensaje de cada canal (la lista de la app).")
+async def api_ultimos(
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+) -> list:
+    return await ultimos_por_canal(current_user, db_session)
 
 
 @router.get("/read-states", summary="Última lectura de cada canal.")
