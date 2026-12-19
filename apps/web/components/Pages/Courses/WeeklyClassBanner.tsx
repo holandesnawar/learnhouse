@@ -333,7 +333,8 @@ export default function WeeklyClassBanner({
           {grabadas ? (
             <button
               onClick={goToRecordings}
-              className="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#0b2da0] hover:text-[#0B1033] transition-colors"
+              // En la app ya están las pestañas justo debajo (19/12/2026).
+              className="solo-web inline-flex items-center gap-1.5 text-[14px] font-bold text-[#0b2da0] hover:text-[#0B1033] transition-colors"
             >
               <ListVideo size={15} /> {textosDeClase(nombreCurso)('Clases anteriores')}
             </button>

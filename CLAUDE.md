@@ -10961,6 +10961,27 @@ Regla: **cualquier pantalla que guarde algo de la configuración de la escuela
 o de las semanas tiene que invalidar su consulta** (`queryKeys.org.detail`,
 `claveSemanas`), o se verá lo viejo un rato.
 
+### Títulos grandes como el iPhone, Mensajes y el calendario en la app (19/12/2026)
+Solo en la app (la web no cambia):
+- **Sin títulos repetidos arriba**: en las páginas de dentro (con flecha), si
+  la página ya lleva su título grande arriba («Mis mensajes», «Consultas»,
+  «Mis puntos»), la cabecera no lo repite; sale, con ese mismo texto, cuando el
+  título grande se va por debajo de la cabecera (`conTituloGrande` en
+  OrgSidebar: el primer `h1` visible a menos de 520 px del principio,
+  vigilado con un IntersectionObserver). Si la página pone su propio título
+  (`__nawarTituloApp`: una conversación), ese manda siempre.
+- **Mensajes**: la bandeja es una lista de chats como Comunidad (foto, nombre,
+  hora a la derecha, la última línea y una raya fina, sin fondo azul) y la
+  página es blanca de arriba abajo (`pagina-blanca` en `<html>`).
+- **Calendario**: mes compacto como el del iPhone (`MesApp` en
+  `CalendarView.tsx`): número en el centro, punto azul si hay evento y ámbar en
+  vacaciones; se toca un día y debajo sale lo de ese día (el equipo, «+» para
+  añadir ahí).
+- **Mi cuenta** ya no se titula «General Settings» (también en la web: los
+  títulos de `account/[subpage]` en español).
+- En la clase en directo, sin el enlace «Clases anteriores» de la tarjeta: ya
+  están las pestañas justo debajo.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

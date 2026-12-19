@@ -27,6 +27,7 @@ import {
 import toast from 'react-hot-toast'
 import { confirmar } from '@lib/nawar/confirmar'
 import { cubre, esVacaciones, finDe, rangoCorto, sigue, textoRango } from '@/lib/nawar/vacaciones'
+import { useEsApp } from '@/lib/nawar/app'
 
 interface LhEvent {
   id: string
@@ -150,6 +151,10 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
   const [cursor, setCursor] = useState(() => dayjs().startOf('month'))
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState<LhEvent | null>(null)
+  // En la app (19/12/2026), el mes compacto como el calendario del iPhone:
+  // se toca un día y debajo sale lo que hay ese día.
+  const enApp = useEsApp()
+  const [elegido, setElegido] = useState(() => dayjs().format('YYYY-MM-DD'))
 
   const visibles = useMemo(() => events.filter((e) => eventoParaMi(e, yo)), [events, yo])
 
@@ -222,6 +227,11 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
     }
   }
 
+  // Al cambiar de mes, en la app queda elegido hoy (si es este mes) o el día 1.
+  const irAMes = (m: dayjs.Dayjs) => {
+    setCursor(m)
+    setElegido(m.isSame(dayjs(), 'month') ? dayjs().format('YYYY-MM-DD') : m.format('YYYY-MM-DD'))
+  }
   const openNew = (date?: string) =>
     setEditing({ id: newId(), title: '', date: date || todayStr, time: '', link: '', description: '' })
   const openVacaciones = () => setEditing({ id: newId(), tipo: 'vacaciones', title: 'Vacaciones', date: todayStr, hasta: todayStr, description: '' })
@@ -257,18 +267,35 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
           {MONTHS[monthIndex]} {cursor.year()}
         </h2>
         <div className="flex items-center gap-1">
-          <button onClick={() => setCursor((c) => c.subtract(1, 'month'))} className="p-2 rounded-lg text-gray-500" aria-label="Mes anterior">
+          <button onClick={() => irAMes(cursor.subtract(1, 'month'))} className="p-2 rounded-lg text-gray-500" aria-label="Mes anterior">
             <ChevronLeft size={18} />
           </button>
-          <button onClick={() => setCursor(dayjs().startOf('month'))} className="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600">
+          <button onClick={() => irAMes(dayjs().startOf('month'))} className="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600">
             Hoy
           </button>
-          <button onClick={() => setCursor((c) => c.add(1, 'month'))} className="p-2 rounded-lg text-gray-500" aria-label="Mes siguiente">
+          <button onClick={() => irAMes(cursor.add(1, 'month'))} className="p-2 rounded-lg text-gray-500" aria-label="Mes siguiente">
             <ChevronRight size={18} />
           </button>
         </div>
       </div>
 
+      {enApp ? (
+        <MesApp
+          dias={gridDays}
+          mes={monthIndex}
+          hoy={todayStr}
+          elegido={elegido}
+          onElegir={setElegido}
+          eventosDe={(d) => eventsByDay[d] || []}
+          vacacionDe={(d) => vacaciones.find((v) => cubre(v, d))}
+          onAbrir={(ev) => {
+            if (canEdit) setEditing(ev)
+            else if (ev.link) window.open(ev.link, '_blank')
+          }}
+          onNuevo={canEdit ? () => openNew(elegido) : undefined}
+        />
+      ) : (
+      <>
       {/* Month grid */}
       <div className="bg-white nice-shadow rounded-lg overflow-hidden">
         <div className="grid grid-cols-7 border-b border-gray-100">
@@ -346,9 +373,12 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
         </div>
       </div>
 
+      </>
+      )}
+
       {/* Upcoming agenda */}
       <div className="mt-8">
-        <h2 className="text-lg font-bold text-gray-900 mb-3">Próximos eventos</h2>
+        <h2 className={`${enApp ? 'text-[20px]' : 'text-lg'} font-bold text-gray-900 mb-3`}>Próximos eventos</h2>
         {upcoming.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 px-4 border-2 border-dashed border-gray-100 rounded-2xl bg-gray-50/30 text-center">
             <CalendarDays size={26} className="text-gray-300 mb-2" />
@@ -561,6 +591,123 @@ function EventModal({
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  )
+}
+
+
+/* El mes en la app (19/12/2026): sin casillas con borde, el número en el
+   centro, un punto si ese día hay algo y debajo lo del día que se toca. */
+function MesApp({
+  dias, mes, hoy, elegido, onElegir, eventosDe, vacacionDe, onAbrir, onNuevo,
+}: {
+  dias: dayjs.Dayjs[]
+  mes: number
+  hoy: string
+  elegido: string
+  onElegir: (d: string) => void
+  eventosDe: (d: string) => LhEvent[]
+  vacacionDe: (d: string) => LhEvent | undefined
+  onAbrir: (ev: LhEvent) => void
+  onNuevo?: () => void
+}) {
+  // Solo las semanas que tienen algún día del mes.
+  const semanas: dayjs.Dayjs[][] = []
+  for (let i = 0; i < dias.length; i += 7) {
+    const semana = dias.slice(i, i + 7)
+    if (semana.some((d) => d.month() === mes)) semanas.push(semana)
+  }
+  const delDia = eventosDe(elegido)
+  const vac = vacacionDe(elegido)
+  const d = dayjs(elegido)
+  const titulo = elegido === hoy
+    ? `Hoy, ${WEEKDAYS_FULL[(d.day() + 6) % 7].toLowerCase()} ${d.date()}`
+    : `${WEEKDAYS_FULL[(d.day() + 6) % 7]} ${d.date()} de ${MONTHS[d.month()].toLowerCase()}`
+  return (
+    <div>
+      <div className="grid grid-cols-7 mb-1">
+        {WEEKDAYS.map((w) => (
+          <div key={w} className="text-center text-[12px] font-medium text-[#8A93A3]">{w.charAt(0)}</div>
+        ))}
+      </div>
+      {semanas.map((semana, i) => (
+        <div key={i} className="grid grid-cols-7">
+          {semana.map((dia) => {
+            const ds = dia.format('YYYY-MM-DD')
+            const enMes = dia.month() === mes
+            const esHoy = ds === hoy
+            const esElegido = ds === elegido
+            const hay = eventosDe(ds).length > 0
+            const enVac = !!vacacionDe(ds)
+            return (
+              <button
+                key={ds}
+                type="button"
+                onClick={() => onElegir(ds)}
+                className="h-[52px] flex flex-col items-center justify-start pt-1.5"
+              >
+                <span
+                  className={`w-9 h-9 rounded-full flex items-center justify-center text-[17px] tabular-nums ${
+                    esElegido
+                      ? esHoy ? 'bg-[#0b2da0] text-white font-semibold' : 'bg-[#0B1033] text-white font-semibold'
+                      : esHoy ? 'text-[#0b2da0] font-semibold' : enMes ? 'text-[#0B1033]' : 'text-[#C4C9D4]'
+                  }`}
+                >
+                  {dia.date()}
+                </span>
+                <span className="h-1.5 mt-0.5 flex items-center gap-0.5">
+                  {hay && <span className="w-1.5 h-1.5 rounded-full bg-[#0b2da0]" />}
+                  {enVac && <span className="w-1.5 h-1.5 rounded-full bg-[#E4B252]" />}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      ))}
+
+      <div className="mt-4 border-t border-[#E6E8EE] pt-4">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-[17px] font-semibold text-[#0B1033] first-letter:uppercase">{titulo}</h2>
+          {onNuevo && (
+            <button type="button" onClick={onNuevo} aria-label="Añadir evento este día" className="w-9 h-9 -mr-1 flex items-center justify-center text-[#0b2da0]">
+              <Plus size={22} />
+            </button>
+          )}
+        </div>
+        {vac && (
+          <div className="flex items-center gap-2.5 py-2 text-[15px] text-[#8A6A2A]">
+            <Sun size={18} className="shrink-0" />
+            <span className="font-medium">{vac.title || 'Vacaciones'}</span>
+            <span className="text-[13px] text-[#A88B4E]">{rangoCorto(vac)}</span>
+          </div>
+        )}
+        {delDia.length === 0 && !vac ? (
+          <p className="py-2 text-[15px] text-[#8A93A3]">Nada este día.</p>
+        ) : (
+          <div className="divide-y divide-[#EEF1F6]">
+            {delDia
+              .slice()
+              .sort((a, b) => (a.time || '').localeCompare(b.time || ''))
+              .map((ev) => (
+                <button
+                  key={ev.id}
+                  type="button"
+                  onClick={() => onAbrir(ev)}
+                  className="w-full text-left flex items-start gap-3 py-3"
+                >
+                  <span className="w-1 self-stretch rounded-full bg-[#0b2da0] shrink-0" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[16px] font-semibold text-[#0B1033]">{ev.title}</span>
+                    <span className="block text-[14px] text-[#6B7393]">
+                      {ev.time ? ev.time : 'Todo el día'}
+                      {ev.link ? ' · Toca para abrir' : ''}
+                    </span>
+                  </span>
+                </button>
+              ))}
+          </div>
+        )}
       </div>
     </div>
   )
