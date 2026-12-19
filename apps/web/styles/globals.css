@@ -2613,7 +2613,7 @@ html.app-borde {
   --sa-bottom: env(safe-area-inset-bottom, 0px);
 }
 @media (max-width: 767px) {
-  html.con-pestanas:not(.teclado-abierto) { --tabs-h: 3.25rem; }
+  html.con-pestanas:not(.teclado-abierto) { --tabs-h: 4.75rem; }
 }
 html.teclado-abierto .pestanas-app { display: none; }
 /* Con el teclado abierto, el hueco de abajo es lo que tapa el teclado
@@ -2877,16 +2877,7 @@ html.en-app .accion-flotante-app {
    con el teclado abierto, en la app, se esconde para dejar sitio al texto. */
 html.en-app.teclado-abierto .sin-teclado-app { display: none !important; }
 
-/* La barra de pestañas de abajo (19/12/2026): pegada al borde, como la de las
-   apps del iPhone. Blanca casi opaca con un poco de desenfoque, una raya fina
-   arriba y sin sombras; por debajo, la zona de la raya de inicio. */
-html.en-app .barra-pestanas-app {
-  height: calc(var(--tabs-h) + var(--sa-bottom));
-  padding-bottom: var(--sa-bottom);
-  background: rgba(255, 255, 255, 0.94);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  border-top: 0.5px solid rgba(11, 16, 51, 0.12);
-}
-html.en-app .pestana-app { transition: opacity 120ms ease; }
-html.en-app .pestana-app:active { opacity: 0.55; }
+
+/* Botones de la página en la cabecera de la app (19/12/2026): con ellos,
+   Mensajes y la campana se esconden. */
+html.en-app .capsula-acciones-app:has(#acciones-cabecera-app:not(:empty)) .iconos-generales-app { display: none; }

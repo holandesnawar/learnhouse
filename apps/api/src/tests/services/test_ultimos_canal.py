@@ -22,3 +22,9 @@ def test_extracto_ultimo():
     assert extracto_ultimo("", "") == ""
     assert len(extracto_ultimo("", _doc("a" * 400))) <= 120
     assert extracto_ultimo("", _doc("Una *negrita* aquí")) == "Una negrita aquí"
+
+
+def test_sin_asteriscos_tambien_en_el_titulo():
+    from src.services.communities.engagement import extracto_ultimo
+
+    assert extracto_ultimo("Prueba de *negrita* aquí", "") == "Prueba de negrita aquí"

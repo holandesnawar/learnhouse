@@ -10982,6 +10982,28 @@ Solo en la app (la web no cambia):
 - En la clase en directo, sin el enlace «Clases anteriores» de la tarjeta: ya
   están las pestañas justo debajo.
 
+### La barra de cristal vuelve y el canal sin cabecera doble (19/12/2026, tarde)
+Usuario: «la barra inferior con efecto glass sí me gustó, solo que Comunidad
+casi se salía», «en el canal sale doble arriba» y «al entrar a un post sale un
+segundo su título y luego Presentaciones; y pone Community».
+- **Vuelve la pastilla de cristal flotante** (la de antes de #525: cuatro
+  pestañas con su lente y «Más» en un círculo aparte; `--tabs-h` 4.75rem y el
+  difuminado de abajo). La lente ya no es una cápsula sino un rectángulo
+  redondeado (`rounded-[24px]`): con las puntas en semicírculo, «Comunidad»
+  tocaba el borde curvo. Fuera `barra-pestanas-app`.
+- **Un canal de chat en la app no tiene segunda cabecera**: el nombre va en la
+  cabecera de la app (`__nawarTituloApp`) y la lupa y «⋯» se meten por un
+  portal en el hueco `#acciones-cabecera-app` de la cápsula de la derecha;
+  mientras tienen algo, Mensajes y la campana se esconden (regla `:has` en
+  globals.css). Cualquier página puede poner ahí sus botones igual. La página
+  del chat va en blanco (`pagina-blanca`).
+- **En `/community/…` la cabecera de la app no usa el título del navegador**:
+  solo lo que pone la página (el canal). Antes, al abrir una publicación, salía
+  un segundo su título entero, y un canal salía «Community» (el título de
+  reserva del servidor, ahora «Comunidad»).
+- La vista previa de la lista de Comunidad quita también los asteriscos del
+  título (en un chat, el título es la primera línea).
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y
