@@ -17,6 +17,17 @@
  */
 import { useEffect, useRef, useState } from 'react'
 
+/*
+ * 19/12/2026, noche: «para ir atrás a Mensajes tiene que cargar también…
+ * para cualquier pequeña cosa que te muevas ya tiene que cargar». Salía
+ * siempre: al volver atrás dentro de la MISMA página (de un chat a la
+ * bandeja) y aunque la página nueva ya estuviera entera. Ahora solo sale si,
+ * pasados los 150 ms, de verdad falta algo: la dirección aún no ha cambiado
+ * o la página nueva sigue cargando. Volver atrás sin cambiar de página
+ * (solo la búsqueda o un paso del historial de la propia pantalla) no lo
+ * enseña nunca.
+ */
+
 const RETRASO = 150
 const TOPE = 12000
 
@@ -63,9 +74,12 @@ export default function CargandoApp() {
     let retraso = 0
     let raf = 0
     let quietoDesde = 0
+    // La página en la que estábamos, para saber si «atrás» cambia de página.
+    let ruta = location.pathname
 
     const terminar = () => {
       activo = false
+      ruta = location.pathname
       window.clearTimeout(retraso)
       cancelAnimationFrame(raf)
       setVer(false)
@@ -84,6 +98,12 @@ export default function CargandoApp() {
       } else quietoDesde = 0
       raf = requestAnimationFrame(vigilar)
     }
+    // A los 150 ms: solo si aún no se ha movido o la página nueva sigue a medias.
+    const mostrarSiFalta = () => {
+      if (!activo) return
+      const cambio = location.pathname + location.search !== desde
+      if (!cambio || sigueCargando(caja.current)) setVer(true)
+    }
     const alTocar = (e: MouseEvent) => {
       const destino = destinoDe(e)
       if (!destino) return
@@ -92,18 +112,21 @@ export default function CargandoApp() {
       empezo = Date.now()
       quietoDesde = 0
       window.clearTimeout(retraso)
-      retraso = window.setTimeout(() => activo && setVer(true), RETRASO)
+      retraso = window.setTimeout(mostrarSiFalta, RETRASO)
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(vigilar)
     }
     // También al ir hacia atrás (la flecha, deslizar desde el borde).
     const alVolver = () => {
+      // Atrás dentro de la misma página (un chat → la bandeja): nada.
+      if (location.pathname === ruta) return
+      ruta = location.pathname
       activo = true
       desde = '\u0000'
       empezo = Date.now()
       quietoDesde = 0
       window.clearTimeout(retraso)
-      retraso = window.setTimeout(() => activo && setVer(true), RETRASO)
+      retraso = window.setTimeout(mostrarSiFalta, RETRASO)
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(vigilar)
     }

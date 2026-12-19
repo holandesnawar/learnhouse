@@ -17,6 +17,7 @@ import {
   getThread,
   getThreads,
   mediaSrc,
+  memoriaBandeja,
   memoriaHilos,
   openThreadWith,
   precargarHilo,
@@ -105,7 +106,7 @@ export default function MessagesPage() {
   const [citando, setCitando] = useState<DirectMessage | null>(null)
   const [borrandoMsg, setBorrandoMsg] = useState<number | null>(null)
   const [borrandoHilo, setBorrandoHilo] = useState<number | null>(null)
-  const [threads, setThreads] = useState<DirectThread[]>([])
+  const [threads, setThreads] = useState<DirectThread[]>(() => memoriaBandeja.lista || [])
   const [activeId, setActiveId] = useState<number | null>(null)
   const [activeTitle, setActiveTitle] = useState('')
   const [activeAvatar, setActiveAvatar] = useState('')
