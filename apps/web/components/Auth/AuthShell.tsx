@@ -30,7 +30,7 @@ export default function AuthShell({ children, claro = false }: { children: React
       >
         <div className="min-h-full flex flex-col items-center justify-center px-6 py-12">
           {/* El logo con vida (las letras saltan), como la mascota de Duolingo. */}
-          <LogoVivo ancho={180} className="mb-8 shrink-0" />
+          <LogoVivo ancho={140} className="mb-7 shrink-0" />
           {children}
         </div>
       </div>

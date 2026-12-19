@@ -10913,7 +10913,8 @@ la web» y «la intro solo sale la luz, no las letras flotantes que subí».
   descubre con una ventana que se mueve (no clip-path). Desde la **app 2.1**
   (`NawarApp/2.1`, `splashSinLogo`) la foto nativa es solo el azul
   (`generar.cjs` sin logo); en la 2.0 se pinta el logo entero y se desvanece
-  mientras entran las letras.
+  mientras entran las letras. El logo de la entrada mide 720 px del lienzo
+  (`LOGO`; antes 1000, «algo grande») y el de la pantalla de entrar 140 px.
 - Lo nativo (2.1, foto sin logo, `resize: 'none'`) necesita una versión nueva;
   lo demás llega ya.
 

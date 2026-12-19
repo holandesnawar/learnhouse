@@ -37,6 +37,10 @@ const LADO = 2732
 const ENTERA = 2900 // lo que dura la animación del usuario antes de irse
 const TOPE = 7000
 const SALIDA = 600
+// El ancho del logo en el lienzo (19/12/2026: «algo grande»; antes 1000, el
+// de la foto nativa). En la app 2.0 la foto trae el logo a 1000: ese se pinta
+// aparte a su tamaño y se desvanece mientras entran las letras, más pequeñas.
+const LOGO = 720
 const LETRAS = [
   // centro de abajo de cada letra, en % del logo (para que salte desde su base)
   { x: 13.6, y: 82.1 },
@@ -142,9 +146,13 @@ export default function IntroApp({ alTerminar }: { alTerminar: () => void }) {
       <style>{CSS}</style>
       <div className="intro-lienzo" style={{ transform: `translate(-50%, -50%) scale(${escala})` }}>
         <div className="intro-fondo" />
+        {conLogo ? (
+          <div className="intro-escena intro-escena-foto">
+            <img className="intro-capa intro-entero" src="/nawar-logo.svg" alt="" />
+          </div>
+        ) : null}
         <div className="intro-escena">
           <div className="intro-respira">
-            {conLogo ? <img className="intro-capa intro-entero" src="/nawar-logo.svg" alt="" /> : null}
             <div className="intro-ventana">
               <div className="intro-mueve">
                 <img className="intro-bandera" src="/nawar-intro-bandera.svg" alt="" />
@@ -174,7 +182,8 @@ const CSS = `
 .intro-app { position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; background: #1c9cf2; pointer-events: none; will-change: opacity; }
 .intro-lienzo { position: absolute; left: 50%; top: 50%; width: ${LADO}px; height: ${LADO}px; transform-origin: 50% 50%; }
 .intro-fondo { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 45%, #2fd0ff 0%, #1c9cf2 38%, #1663d6 100%); }
-.intro-escena { position: absolute; left: 50%; top: 50%; width: 1000px; aspect-ratio: 3060 / 1110; transform: translate(-50%, -50%); will-change: transform; }
+.intro-escena { position: absolute; left: 50%; top: 50%; width: ${LOGO}px; aspect-ratio: 3060 / 1110; transform: translate(-50%, -50%); will-change: transform; }
+.intro-escena-foto { width: 1000px; }
 .intro-respira { position: absolute; inset: 0; will-change: transform; }
 .intro-capa { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .intro-letra { opacity: 0; will-change: transform, opacity; }
