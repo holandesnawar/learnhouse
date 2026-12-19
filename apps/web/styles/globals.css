@@ -2912,3 +2912,31 @@ html.en-app .iconos-grandes-app button > svg { width: 21px; height: 21px; }
   html.en-app .guia-app { padding: 1.25rem 0.75rem 0; }
   html.en-app .guia-app h1 { margin-top: 0.25rem; }
 }
+
+/* El circulito al cambiar de página en la app (19/12/2026, CargandoApp.tsx):
+   tapa el contenido con el fondo de la página entre la cabecera y las
+   pestañas, que se quedan a la vista. */
+html.en-app .cargando-app {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(var(--sa-top, 0px) + 3.5rem);
+  bottom: 0;
+  z-index: calc(var(--z-nav) - 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F5F6FA;
+  animation: fundido-app 160ms ease;
+}
+html.en-app.pagina-blanca .cargando-app { background: #fff; }
+html.en-app .cargando-app-circulo {
+  width: 30px;
+  height: 30px;
+  margin-bottom: calc(var(--tabs-h, 0px) / 2);
+  border-radius: 9999px;
+  border: 3px solid rgba(29, 0, 132, 0.14);
+  border-top-color: #1D0084;
+  animation: girar-app 720ms linear infinite;
+}
+@keyframes girar-app { to { transform: rotate(360deg); } }

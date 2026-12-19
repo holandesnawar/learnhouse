@@ -130,7 +130,10 @@ export default function IntroApp({ alTerminar }: { alTerminar: () => void }) {
     }
     const imgs = Array.from(caja.current?.querySelectorAll('img') || [])
     Promise.all(imgs.map((i) => (typeof i.decode === 'function' ? i.decode().catch(() => {}) : Promise.resolve()))).then(arrancar, arrancar)
-    relojes.push(window.setTimeout(arrancar, 1500))
+    // Hasta 4 s esperando a que lleguen las imágenes: mientras, se ve la foto
+    // nativa (el mismo fondo). Antes, a los 1,5 s arrancaba sin ellas y salía
+    // solo el fondo («a veces el logo no fluye»).
+    relojes.push(window.setTimeout(arrancar, 4000))
 
     return () => {
       vivo = false

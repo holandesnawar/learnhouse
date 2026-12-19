@@ -115,6 +115,16 @@ export default function RootLayout({
             completa. Se escribe a mano porque el API de metadatos ya no la
             genera. */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
+        {/* En la app (19/12/2026), las imágenes de la entrada animada se piden
+            nada más empezar a leer la página, antes de que llegue el JS: si
+            no, a veces la entrada arrancaba sin el logo («sale el fondo»). En
+            la web no se piden. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "if(/NawarApp/.test(navigator.userAgent)){['/nawar-logo.svg','/nawar-intro-bandera.svg','/nawar-intro-letra0.svg','/nawar-intro-letra1.svg','/nawar-intro-letra2.svg','/nawar-intro-letra3.svg','/nawar-intro-letra4.svg'].forEach(function(h){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=h;document.head.appendChild(l)})}",
+          }}
+        />
       </head>
       <body suppressHydrationWarning>
         {

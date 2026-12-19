@@ -157,7 +157,7 @@ export function CommentCard({ comment, canManage = false, onDeleted, onUpdated }
           {/* Content */}
           <div className="flex-1 min-w-0">
             {isEditing ? (
-              <div className="space-y-2">
+              <div className="space-y-2" data-asomar>
                 {error && (
                   <div className="flex items-center gap-2 px-3 py-2 bg-red-50 rounded-lg text-red-700 text-sm">
                     <AlertCircle size={14} className="flex-shrink-0" />
