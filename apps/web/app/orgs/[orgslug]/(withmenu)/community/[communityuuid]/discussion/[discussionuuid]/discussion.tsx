@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import { DiscussionDetail } from '@components/Objects/Communities/DiscussionDetail'
@@ -26,6 +26,15 @@ const DiscussionPageClient = ({
   const router = useRouter()
   const [discussion, setDiscussion] = useState(initialDiscussion)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
+  // En la app, arriba sale el canal, no la publicación entera (19/12/2026).
+  useEffect(() => {
+    const poner = (t: string) => {
+      ;(window as any).__nawarTituloApp = t
+      window.dispatchEvent(new Event('nawar-titulo-app'))
+    }
+    poner(String(community?.name || '').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '').trim())
+    return () => poner('')
+  }, [community?.name])
 
   const handleDiscussionUpdated = (updated: DiscussionWithAuthor) => {
     setDiscussion(updated)
@@ -34,8 +43,8 @@ const DiscussionPageClient = ({
 
   return (
     <GeneralWrapperStyled>
-      {/* Breadcrumbs */}
-      <div className="pb-4">
+      {/* Breadcrumbs (en la app no: arriba ya está la flecha) */}
+      <div className="pb-4 solo-web">
         <Breadcrumbs items={[
           { label: 'Communities', href: getUriWithOrg(orgslug, '/communities'), icon: <MessageCircle size={14} /> },
           { label: community.name, href: getUriWithOrg(orgslug, `/community/${community.community_uuid.replace('community_', '')}`) },

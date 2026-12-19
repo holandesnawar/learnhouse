@@ -932,7 +932,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             >
               <CaretLeft size={22} weight="bold" />
             </button>
-            <h1 className="absolute inset-x-[104px] text-center truncate text-[17px] font-semibold tracking-[-0.01em] text-[#0B1033]" style={{ top: 'var(--sa-top, 0px)', lineHeight: '3.5rem' }}>
+            <h1 className="letra-titulo-app absolute inset-x-[104px] text-center truncate text-[17px] text-[#0B1033]" style={{ top: 'var(--sa-top, 0px)', lineHeight: '3.5rem' }}>
               {tituloPagina}
             </h1>
             <div className="relative z-10 ml-auto flex items-center h-10 px-1 rounded-full shrink-0 boton-redondo-app">
@@ -948,7 +948,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             <Link href={ruta('/')} className="relative flex items-center h-8 shrink-0 logo-cabecera-app">
               <img src={logo} alt="" onError={sinRomper} className="h-full w-auto rounded-md" />
             </Link>
-            <span className="titulo-cabecera-app absolute left-4 text-[17px] font-semibold tracking-[-0.01em] text-[#0B1033] truncate max-w-[45%]" style={{ top: 'var(--sa-top, 0px)', lineHeight: '3.5rem' }}>
+            <span className="titulo-cabecera-app letra-titulo-app absolute left-4 text-[17px] text-[#0B1033] truncate max-w-[45%]" style={{ top: 'var(--sa-top, 0px)', lineHeight: '3.5rem' }}>
               {pestanasNav.find((p) => p.on)?.label || ''}
             </span>
             <div className="ml-auto flex items-center gap-2 shrink-0">

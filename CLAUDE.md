@@ -10878,6 +10878,45 @@ moderno, fácil de usar». Solo en la app (la web no cambia; todo cuelga de
   para cualquier botón principal: envolverlo con `<AccionFlotanteApp>`.
 - Sin cambios nativos: llega a la app sin compilar otra versión.
 
+### La app 2.1: el teclado, la ventana de publicar, el post y la entrada entera (19/12/2026)
+Usuario, con capturas del iPhone: «sigo sin poder escribir… el teclado tapa…
+publicar sale abajo como en web, debe salir en medio como Circle… el guardar
+corta medio post… arriba no debe salir todo el mensaje… la letra no es la de
+la web» y «la intro solo sale la luz, no las letras flotantes que subí».
+- ⚠️ **El teclado del iPhone**: el plugin del teclado de Capacitor le QUITA a
+  WKWebView su forma de apartarse del teclado y su modo «native» encoge el
+  marco a destiempo (o nada, dentro del marco SwiftUI): `visualViewport` no
+  cambiaba y el teclado tapaba la caja. Ahora (`PuenteApp`): al arrancar
+  `Teclado.setResizeMode({ mode: 'none' })` (y `resize: 'none'` en
+  capacitor.config), y el alto del teclado sale de los avisos del propio
+  plugin (`keyboardWillShow` / `keyboardDidShow` traen `keyboardHeight`;
+  `keyboardWillHide`) → `--teclado` y `teclado-abierto`. Luego `asomar` sube lo
+  que se escribe si quedó debajo (primero la caja que se desplaza, luego la
+  página) y las listas que estaban abajo del todo (un chat) se quedan abajo.
+  `visualViewport` sigue solo para Android. Funciona ya con la app instalada.
+- **Ventanas `ventana-app`** (publicar en un canal y las demás): en la app, una
+  tarjeta en el CENTRO, como Circle, y con el teclado abierto se queda encima
+  del teclado y encoge; lo de dentro se desplaza. `sin-teclado-app` esconde lo
+  que sobra mientras se escribe (la ayuda de «Cuéntalo todo…»). Los «¿seguro?»
+  (`confirmar-app`) suben también encima del teclado.
+- **La página de un post en la app**: sin migas (`solo-web`), «Guardar» junto
+  al autor (al lado del título lo partía en dos columnas) y arriba el nombre del
+  CANAL, no la publicación entera (`__nawarTituloApp` desde `discussion.tsx`).
+- **Los títulos de arriba de la app**, con la letra de los títulos de la web
+  (Poppins, `letra-titulo-app`).
+- **La entrada, la animación del usuario ENTERA** (`IntroApp`, cuarta versión):
+  las letras suben una a una, la bandera se dibuja, el brillo cruza, respira y
+  se va (≈2,9 s siempre; si la escuela tarda, sigue respirando hasta 7 s). Cada
+  letra y la bandera son su propia imagen (`public/nawar-intro-letra0..4.svg`,
+  `nawar-intro-bandera.svg`, recortadas de `nawar-logo.svg`, sueltas en /public
+  por el middleware) y solo se mueven con transform/opacity; la bandera se
+  descubre con una ventana que se mueve (no clip-path). Desde la **app 2.1**
+  (`NawarApp/2.1`, `splashSinLogo`) la foto nativa es solo el azul
+  (`generar.cjs` sin logo); en la 2.0 se pinta el logo entero y se desvanece
+  mientras entran las letras.
+- Lo nativo (2.1, foto sin logo, `resize: 'none'`) necesita una versión nueva;
+  lo demás llega ya.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

@@ -2,6 +2,7 @@
 import ConNegrita from '@components/Objects/Communities/ConNegrita'
 import NivelEnFoto from '@components/Pages/Puntos/NivelEnFoto'
 import BotonGuardar from './BotonGuardar'
+import { useEsApp } from '@/lib/nawar/app'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
@@ -178,6 +179,7 @@ export function DiscussionDetail({
   orgslug,
   onEdit,
 }: DiscussionDetailProps) {
+  const enApp = useEsApp()
   const { t } = useTranslation()
   const session = useLHSession() as any
   const router = useRouter()
@@ -227,13 +229,14 @@ export function DiscussionDetail({
             </h1>
           </div>
 
-          {/* Guardar (04/12/2026, en pruebas): sale en Guardado, arriba. */}
-          <BotonGuardar
+          {/* Guardar (04/12/2026, en pruebas): sale en Guardado, arriba. En la
+              app va debajo, con el autor: al lado partía el título en dos. */}
+          {enApp ? null : <BotonGuardar
             refId={discussion.discussion_uuid}
             titulo={discussion.title}
             url={`/community/${communityUuid.replace('community_', '')}/discussion/${discussion.discussion_uuid.replace('discussion_', '')}`}
             conTexto
-          />
+          />}
 
           {puedeTocar && (
             <DropdownMenu>
@@ -283,6 +286,16 @@ export function DiscussionDetail({
             <div className="text-sm font-medium text-gray-900">{authorName}</div>
             <div className="text-xs text-gray-500">{timeAgo}</div>
           </div>
+          {enApp ? (
+            <div className="ml-auto">
+              <BotonGuardar
+                refId={discussion.discussion_uuid}
+                titulo={discussion.title}
+                url={`/community/${communityUuid.replace('community_', '')}/discussion/${discussion.discussion_uuid.replace('discussion_', '')}`}
+                conTexto
+              />
+            </div>
+          ) : null}
         </div>
       </div>
 

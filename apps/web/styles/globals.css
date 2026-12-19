@@ -2793,18 +2793,34 @@ html.en-app *:focus:not(:focus-visible) { outline: none; }
   html.en-app .confirmar-app button { padding-top: 14px; padding-bottom: 14px; font-size: 16px; border-radius: 14px; }
 }
 /* Las ventanas propias de la escuela (marcadas `ventana-app`): en el móvil,
-   dentro de la app, también suben desde abajo, pegadas al borde. */
+   dentro de la app, una tarjeta en el centro, como Circle (19/12/2026: «debe
+   salir en medio, no abajo, porque entonces no va al escribir»). Con el
+   teclado abierto, la tarjeta se queda ENCIMA del teclado (`--teclado`) y
+   encoge; lo de dentro se desplaza. */
 @media (max-width: 767px) {
-  html.en-app .ventana-app { align-items: flex-end !important; padding: 0 !important; }
+  html.en-app .ventana-app {
+    align-items: center !important;
+    justify-content: center !important;
+    padding: calc(var(--sa-top) + 12px) 12px calc(max(var(--sa-bottom), 12px) + 12px) !important;
+  }
+  html.en-app.teclado-abierto .ventana-app { padding-bottom: calc(var(--teclado, 0px) + 10px) !important; }
   html.en-app .ventana-app > div:not([aria-hidden]) {
     width: 100% !important;
     max-width: 100% !important;
-    max-height: 92dvh;
+    max-height: 100% !important;
+    min-height: 0 !important;
     margin: 0 !important;
-    border-radius: 28px 28px 0 0 !important;
-    padding-bottom: var(--sa-bottom);
-    animation: subir-hoja-app 300ms cubic-bezier(0.2, 0.9, 0.25, 1);
+    border-radius: 24px !important;
+    overflow-y: auto;
+    box-shadow: 0 24px 60px -12px rgba(11, 16, 51, 0.35) !important;
+    animation: aparecer-ventana-app 240ms cubic-bezier(0.2, 0.9, 0.25, 1);
   }
+  html.en-app .confirmar-app > div { transition: margin-bottom 0.2s ease; }
+  html.en-app.teclado-abierto .confirmar-app > div { margin-bottom: var(--teclado, 0px) !important; padding-bottom: 18px !important; }
+}
+@keyframes aparecer-ventana-app {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: none; }
 }
 /* Lo que en la app ya hace la flecha de arriba («← Canales», «← Novedades»…). */
 html.en-app .solo-web { display: none !important; }
@@ -2825,6 +2841,8 @@ html.en-app.desplazado .cabecera-nueva-app {
   backdrop-filter: blur(20px) saturate(180%);
   border-bottom-color: rgba(11, 16, 51, 0.08);
 }
+/* Los títulos de arriba, con la letra de los títulos de la web (Poppins). */
+html.en-app .letra-titulo-app { font-family: var(--font-poppins), system-ui, sans-serif; font-weight: 600; letter-spacing: -0.01em; }
 html.en-app .titulo-cabecera-app {
   opacity: 0;
   transform: translateY(4px);
@@ -2852,3 +2870,6 @@ html.en-app .menu-app {
 html.en-app .accion-flotante-app {
   bottom: calc(var(--abajo-total) + 12px);
 }
+/* Lo que sobra mientras se escribe (la ayuda de encima de un formulario):
+   con el teclado abierto, en la app, se esconde para dejar sitio al texto. */
+html.en-app.teclado-abierto .sin-teclado-app { display: none !important; }
