@@ -11034,6 +11034,32 @@ Solo en la app (la web no cambia), salvo el banner, que vale para todos:
   la app del fondo, y si llega imagen la caja vuelve sola. El servidor ya
   servía el vídeo por trozos (Starlette 0.50 `FileResponse` acepta `Range`).
 
+### Clases que se eligen bien, hojas que siguen al dedo y cada clase en su página (19/12/2026, tarde)
+- **La pestaña «Clases» ya no salta a la de conversación**: `useEsApp()` empieza
+  en «no» y la redirección de `/clases` (`IrAMiClase`) salía antes de saber que
+  era la app. Ahora pregunta en el momento (`esApp()`), y la pestaña lleva
+  siempre a `/clases` salvo con UNA sola clase ya cargada.
+- **Deslizar para cerrar, siguiendo al dedo** (`components/Objects/App/useHojaArrastrable.ts`,
+  cabecera: leerla): oyentes nativos con `passive: false`, la hoja se mueve
+  escribiendo `transform` en el elemento y se cierra DESDE DONDE ESTÁ (antes la
+  animación de cerrar empezaba en 0: «da un salto, se abre entero y luego se
+  cierra»). Se arrastra desde cualquier sitio; desde una lista, solo si está
+  arriba del todo. Lo usan la hoja «Más» (`useHojaArrastrable`) y, en la app y
+  en el móvil, todas las ventanas `.lh-modal-content` (`arrastrarParaCerrar`
+  en `components/ui/dialog.tsx`, que pulsa su botón de cerrar).
+- **«Comunidad» ya no toca el borde de la barra**: etiquetas a 9,5 px, la
+  pastilla menos redonda (26 px), «Más» de 52 px. Medido: 16 px hasta el borde.
+- **Cada clase anterior tiene su página** (`/sesion/<curso>/<semana>`,
+  `Pages/Clases/SesionClase.tsx`; para todos, también en la web y el equipo):
+  arriba la clase, el tema, el día y el profe; debajo la misma lista que «Esta
+  semana» (`SemanasClase vista="sesion"`, el `bloque` sin cabecera) y la clase
+  anterior y la siguiente. «Clases anteriores» es una lista de clases con la
+  fecha a la izquierda (día de la semana, número grande, mes) e iconos de lo
+  que tuvo (presentación, grabación, ejercicios, tarea, el otro grupo), en
+  verde lo hecho; **ya no dice «Tarea sin entregar» desde fuera** ni se
+  despliega dentro de la lista. En una clase pasada la presentación dice
+  «Repasa la presentación». La flecha de la app vuelve al curso (`padre`).
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

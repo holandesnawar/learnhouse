@@ -56,6 +56,7 @@ const NOMBRES: [RegExp, string][] = [
   [/^\/events|^\/calendario/, 'Calendario'],
   [/^\/presentacion\//, 'Presentación'],
   [/^\/grabacion\//, 'Grabación'],
+  [/^\/sesion\//, 'Clase'],
   [/^\/tarea\//, 'Tarea'],
   [/^\/empieza-aqui/, 'Empieza aquí'],
 ]
@@ -77,6 +78,8 @@ export function padre(actual: string): string {
   m = a.match(/^(\/community\/[^/]+)\/discussion\//)
   if (m) return m[1]
   if (/^\/community\//.test(a)) return '/communities'
+  m = a.match(/^\/(?:sesion|grabacion)\/([^/]+)\//)
+  if (m) return `/course/${m[1]}`
   if (/^\/novedades\/.+/.test(a)) return '/novedades'
   if (/^\/account\/.+/.test(a)) return '/account'
   return '/'

@@ -47,7 +47,7 @@ const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
 const TARJETA = 'rounded-2xl border border-[#E4E8F2] bg-white'
 import { DIAS, MESES, dia, sinPrefijo, pasosDeSemana, FilaPaso } from './pasosSemana'
 import { rutaDeClase } from '@/lib/nawar/verGrabacion'
-import { useEsApp } from '@/lib/nawar/app'
+import { esApp, useEsApp } from '@/lib/nawar/app'
 import { tipoDeClase } from '@/lib/nawar/visitaGuiada'
 
 /** El recuadro de cada clase: hora, profe y duración (lo de siempre). */
@@ -411,10 +411,16 @@ export function IrAMiClase() {
   // En la app, con varias clases (19/12/2026, «puede ser la de conversación, la
   // masterclass…»), la pestaña «Clases» deja ELEGIR en vez de meterte en la
   // primera. En la web, y con una sola, sigue llevando directa.
+  // `useEsApp` empieza en «no» y se pone al día después del primer pintado:
+  // con eso la redirección salía antes que la lista y unas veces se elegía y
+  // otras se abría la primera clase (19/12/2026). Aquí se pregunta en el
+  // momento (`esApp()`), que ya sabe si es la app.
   const elegir = enApp && (cursos || []).length > 1
   React.useEffect(() => {
-    if (!elegir && primera && org?.slug) router.replace(getUriWithOrg(org.slug, `/course/${String(primera.uuid).replace(/^course_/, '')}`))
-  }, [elegir, primera, org?.slug, router])
+    if (!cursos || !primera || !org?.slug) return
+    if (esApp() && cursos.length > 1) return
+    router.replace(getUriWithOrg(org.slug, `/course/${String(primera.uuid).replace(/^course_/, '')}`))
+  }, [cursos, primera, org?.slug, router])
   if (cursos && !cursos.length) {
     return (
       <Envoltorio>
