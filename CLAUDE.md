@@ -11176,6 +11176,22 @@ la app se cerró viendo una grabación (TestFlight: «Error de Nawar»).
   y su `crashLog`): imprime solo el modelo, la versión y las líneas del fallo
   (el registro de GitHub es público). Así se ve qué rompió la app nativa.
 
+### La app se cerraba al poner un vídeo a pantalla completa (19/12/2026, noche)
+El informe de TestFlight (versión 15, «Error de Nawar»): `EXC_CRASH (SIGABRT)`
+en `WKFullScreenWindowController _enterFullScreen` → `UIView
+_associatedViewControllerForwardsAppearanceCallbacks`. Capacitor enciende la
+pantalla completa «de elemento» de WebKit (`isElementFullscreenEnabled`) y,
+con la app hecha en SwiftUI, al sacar la página a su ventana UIKit lanza una
+excepción. Arreglo doble:
+- **Nativo** (`NawarViewController.webViewConfiguration` en
+  `CapacitorView.swift`): la apaga. Necesita versión nueva.
+- **Web, ya para las instaladas** (`sinPantallaCompletaDeElemento` en
+  `PuenteApp.tsx`, solo iPhone en la app): `requestFullscreen` de cualquier
+  elemento pasa a `webkitEnterFullscreen` del vídeo de dentro (el reproductor
+  del iPhone) y los iframes nacen sin `fullscreen` en `allow` ni
+  `allowfullscreen` (se filtra en `setAttribute`).
+**No volver a encender la pantalla completa de elemento en la app.**
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y
