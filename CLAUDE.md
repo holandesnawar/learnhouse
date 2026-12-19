@@ -10943,6 +10943,24 @@ me gusta así». Solo en la app (la web no cambia):
   con sombra. Mi progreso ya no repite el título debajo de la cabecera, y su
   tarjeta del nivel deja solo la flecha en el móvil.
 
+### «Pongo la fecha, guardo y se queda la antigua» (19/12/2026)
+Tres causas, arregladas juntas (el servidor sí guardaba bien):
+- **La fecha concreta del recuadro perdía** contra una sesión ya creada
+  antes (`proximaFecha` cogía la más temprana de las dos). Ahora una fecha
+  escrita en «Editar el recuadro» manda siempre, mientras no haya pasado.
+  Test en `weeklyClass.test.ts`.
+- **El navegador guarda la configuración de la escuela 5 minutos**
+  (`OrgContext`, `staleTime`) y el recuadro se quedaba con la primera que
+  leía: al volver a la página salía la vieja. Ahora el recuadro se pone al
+  día cuando llega una configuración nueva, y al guardar se manda volver a
+  pedir la configuración y las semanas de esa clase.
+- **La ficha de la clase y «Nueva clase»** (sala de profes) no avisaban a la
+  página de la clase ni a la franja: seguían con su copia de las semanas
+  hasta 30 s. Ahora invalidan `['tareas', 'semanas']` al guardar.
+Regla: **cualquier pantalla que guarde algo de la configuración de la escuela
+o de las semanas tiene que invalidar su consulta** (`queryKeys.org.detail`,
+`claveSemanas`), o se verá lo viejo un rato.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y
