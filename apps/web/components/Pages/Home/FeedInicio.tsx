@@ -36,6 +36,7 @@ import useAdminStatus from '@components/Hooks/useAdminStatus'
 import EscribirEnComunidad from './EscribirEnComunidad'
 import ConNegrita from '@components/Objects/Communities/ConNegrita'
 import { Cargando, Esqueleto, EsqueletoLineas } from '@components/Objects/Esqueleto'
+import { useEsApp } from '@/lib/nawar/app'
 
 const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
 const TARJETA = 'rounded-2xl border border-[#E4E8F2] bg-white'
@@ -394,7 +395,11 @@ export function FeedComunidad({ orgslug }: { orgslug: string }) {
   const canalHref = (c: Community) => ruta(`/community/${c.community_uuid.replace('community_', '')}`)
   const primero = data?.tablones?.[0]
   const [filtro, setFiltro] = React.useState('')
-  const entradas = (data?.entradas || []).filter((d) => !filtro || d.canal.community_uuid === filtro)
+  // En la app, el Inicio no es otra comunidad (19/12/2026: «el Inicio son seis
+  // pantallas»): las tres últimas, sin los filtros, y «Ver más» a Comunidad.
+  const enApp = useEsApp()
+  const todas = (data?.entradas || []).filter((d) => !filtro || d.canal.community_uuid === filtro)
+  const entradas = enApp ? todas.slice(0, 3) : todas
 
   return (
     <section>
@@ -407,7 +412,7 @@ export function FeedComunidad({ orgslug }: { orgslug: string }) {
         </Link>
       </div>
       <EscribirEnComunidad canales={data?.canales || []} respaldo={primero} hrefDe={(c) => canalHref(c as Community)} onPublicado={() => refetch()} />
-      {(data?.tablones || []).length > 1 ? (
+      {(data?.tablones || []).length > 1 && !enApp ? (
         <div className="flex gap-2 overflow-x-auto pb-1 mb-3 -mx-1 px-1">
           {[{ community_uuid: '', name: 'Todo' } as Community, ...(data?.tablones || [])].map((c) => {
             const { text } = splitChannelEmoji(c.name)
@@ -482,6 +487,11 @@ export function FeedComunidad({ orgslug }: { orgslug: string }) {
           })}
         </div>
       )}
+      {enApp && todas.length > entradas.length ? (
+        <Link href={ruta('/communities')} className="mt-3 flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#E4E8F2] bg-white text-[14.5px] font-semibold text-[#0b2da0]">
+          Ver más en la comunidad <ArrowRight size={16} />
+        </Link>
+      ) : null}
     </section>
   )
 }

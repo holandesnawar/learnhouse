@@ -45,6 +45,12 @@ const nextConfig = {
     ],
   },
   experimental: {
+    // Volver a una página ya vista en los últimos 30 s no vuelve a pedirla al
+    // servidor (19/12/2026): cambiar de pestaña en la app tardaba porque cada
+    // vez se volvía a montar la página entera en el servidor. Lo que se
+    // guarda es la parte del servidor; los datos de cada pantalla los sigue
+    // pidiendo cada pantalla. `router.refresh()` lo vacía.
+    staleTimes: { dynamic: 30, static: 300 },
     optimizePackageImports: [
       '@phosphor-icons/react',
       'framer-motion',

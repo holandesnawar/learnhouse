@@ -81,6 +81,7 @@ export function padre(actual: string): string {
   m = a.match(/^\/(?:sesion|grabacion)\/([^/]+)\//)
   if (m) return `/course/${m[1]}`
   if (/^\/novedades\/.+/.test(a)) return '/novedades'
-  if (/^\/account\/.+/.test(a)) return '/account'
+  // Mi cuenta no tiene página de arriba (`/account` solo redirige a General:
+  // volver ahí era volver a la misma, o un 404): vuelve al Inicio.
   return '/'
 }

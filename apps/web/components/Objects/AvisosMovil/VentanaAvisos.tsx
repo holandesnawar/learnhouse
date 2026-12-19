@@ -1,13 +1,12 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
-import { BellRinging, Check, X } from '@phosphor-icons/react'
+import { X } from '@phosphor-icons/react'
 import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import { useOrg } from '@components/Contexts/OrgContext'
-import { getUriWithOrg } from '@services/config/config'
 import { usePlan } from '@components/Pages/Plan/PlanEstudio'
 import { CLAVE_VENTANA, conPrimera, leerEstado, tocaVentana, trasEnsenarla } from '@/lib/nawar/ventanaAvisos'
-import PasosAvisos, { esMovil } from './PasosAvisos'
+import BloqueAvisos from './BloqueAvisos'
+import { esMovil } from './PasosAvisos'
 import { useAvisosMovil } from './useAvisosMovil'
 
 /**
@@ -22,15 +21,14 @@ import { useAvisosMovil } from './useAvisosMovil'
  * del plan.
  *
  * Para probarla (el administrador): abrir el Inicio con `?avisos=1`.
+ *
+ * Desde el 19/12/2026, CORTA (usuario: «da muchas explicaciones y es un popup
+ * enorme… sube las posibilidades de que la gente lo rechace por no leerlo»):
+ * un icono, el título, una frase, «Activar avisos» y «Ahora no». Lo que se
+ * avisa y cómo quitarlos está en Mi cuenta. `BloqueAvisos` es lo de dentro;
+ * lo usa también «Tu plan» tras guardar.
  */
-const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
 
-const LO_QUE_AVISAMOS: [string, string][] = [
-  ['Tu rato de neerlandés', ', los días y a la hora que elegiste'],
-  ['Tu clase en directo', ', una hora antes'],
-  ['Tu tarea corregida', ' y la respuesta a tus consultas'],
-  ['Cada módulo nuevo', ' en cuanto se te abre'],
-]
 
 function leer(clave: string): string | null {
   try {
@@ -94,58 +92,12 @@ export default function VentanaAvisos() {
           aria-modal="true"
           aria-label="Avisos en el móvil"
           onClick={(e) => e.stopPropagation()}
-          className="max-h-[92dvh] w-full max-w-[460px] overflow-y-auto rounded-t-2xl bg-white px-5 pb-6 pt-5 sm:rounded-2xl"
+          className="relative max-h-[92dvh] w-full max-w-[400px] overflow-y-auto rounded-t-2xl bg-white px-6 pb-6 pt-7 sm:rounded-2xl"
         >
-          <div className="flex items-start gap-3">
-            <BellRinging size={30} weight="fill" className="mt-0.5 shrink-0 text-[#0b2da0]" />
-            <h2 className="min-w-0 flex-1 text-[20px] font-bold leading-snug text-[#0B1033]" style={POPPINS}>
-              {a.activo ? '¡Listo! Ya te avisamos en el móvil' : '¿Te avisamos en el móvil?'}
-            </h2>
-            <button type="button" onClick={cerrar} aria-label="Cerrar" className="-mr-1.5 shrink-0 p-1.5 text-[#6B7393] hover:text-[#0B1033]">
-              <X size={20} />
-            </button>
-          </div>
-
-          {a.activo ? (
-            <>
-              <p className="mt-3 text-[14.5px] leading-relaxed text-[#374151]">
-                {a.aviso && !a.aviso.startsWith('Listo') ? a.aviso : 'Te acabamos de mandar un aviso de prueba.'} Elige cuáles quieres cuando quieras en{' '}
-                <Link href={getUriWithOrg(org?.slug || '', '/account/general')} className="font-semibold text-[#0b2da0]" onClick={cerrar}>
-                  Mi cuenta
-                </Link>
-                .
-              </p>
-              <button type="button" onClick={cerrar} className="mt-5 h-11 w-full rounded-lg bg-[#0b2da0] text-[15px] font-semibold text-white">
-                Perfecto
-              </button>
-            </>
-          ) : (
-            <>
-              <p className="mt-3 text-[14.5px] leading-relaxed text-[#374151]">
-                La escuela te recuerda lo importante, sin que tengas que entrar a mirar:
-              </p>
-              <ul className="mt-3 space-y-2.5">
-                {LO_QUE_AVISAMOS.map(([que, cuando]) => (
-                  <li key={que} className="flex items-start gap-2.5 text-[14.5px] leading-snug text-[#374151]">
-                    <Check size={18} weight="bold" className="mt-0.5 shrink-0 text-[#16A34A]" />
-                    <span>
-                      <strong className="font-semibold text-[#0B1033]">{que}</strong>
-                      {cuando}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 text-[13px] leading-relaxed text-[#6B7393]">
-                Nada de publicidad. Eliges cuáles o los quitas cuando quieras en Mi cuenta.
-              </p>
-              <div className="mt-3 border-t border-[#EEF1F7]">
-                <PasosAvisos a={a} />
-              </div>
-              <button type="button" onClick={cerrar} className="mt-1 text-[14px] font-medium text-[#6B7393]">
-                Ahora no
-              </button>
-            </>
-          )}
+          <button type="button" onClick={cerrar} aria-label="Cerrar" className="absolute right-3 top-3 p-1.5 text-[#8A93A3] hover:text-[#0B1033]">
+            <X size={20} />
+          </button>
+          <BloqueAvisos a={a} onCerrar={cerrar} slug={org?.slug || ''} />
         </div>
       </div>
     </EnElCuerpo>

@@ -4,6 +4,7 @@ import { AlertTriangle, HomeIcon, RefreshCcw } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React from 'react'
+import { useEsApp } from '@/lib/nawar/app'
 
 // Branded Nawar variant of the generic LearnHouse error UI. Renders inside
 // any page wrapper, so it inherits the platform layout (sidebar stays put).
@@ -12,6 +13,7 @@ import React from 'react'
 function ErrorUI(params: { message?: string; submessage?: string; reset?: () => void }) {
   const router = useRouter()
   const [retrying, setRetrying] = React.useState(false)
+  const enApp = useEsApp()
 
   function reloadPage() {
     router.refresh()
@@ -72,6 +74,28 @@ function ErrorUI(params: { message?: string; submessage?: string; reset?: () => 
           <RefreshCcw className="animate-spin text-[#4da3ff]" size={18} strokeWidth={2.5} />
           <span className="text-sm font-medium">Reconectando…</span>
         </div>
+      </div>
+    )
+  }
+
+  // Dentro de la app (19/12/2026): sin tarjeta ni correo, como una pantalla
+  // del móvil: un icono, una frase y dos botones.
+  if (enApp) {
+    return (
+      <div className="flex min-h-[60dvh] w-full flex-col items-center justify-center px-8 text-center">
+        <AlertTriangle size={40} strokeWidth={1.75} className="text-[#0b2da0]" />
+        <h2 className="mt-4 text-[20px] font-bold text-[#0B1033]" style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif' }}>
+          {params.message || 'No se ha podido cargar'}
+        </h2>
+        <p className="mt-2 max-w-[300px] text-[15px] leading-relaxed text-[#4B5565]">
+          {params.submessage || 'Puede ser la conexión. Vuelve a intentarlo en un momento.'}
+        </p>
+        <button onClick={() => reloadPage()} className="mt-6 h-12 w-full max-w-[300px] rounded-xl bg-[#0b2da0] text-[15.5px] font-semibold text-white">
+          Volver a intentarlo
+        </button>
+        <Link href={getUriWithoutOrg('/home')} className="mt-2 flex h-11 w-full max-w-[300px] items-center justify-center text-[15px] font-medium text-[#6B7393]">
+          Ir al Inicio
+        </Link>
       </div>
     )
   }

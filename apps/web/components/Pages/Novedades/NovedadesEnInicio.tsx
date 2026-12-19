@@ -28,18 +28,23 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { mutate as mutar } from 'swr'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
-import { Sparkle, ArrowRight } from '@phosphor-icons/react'
+import { Sparkle, ArrowRight, X } from '@phosphor-icons/react'
+import { useEsApp } from '@/lib/nawar/app'
 
 export default function NovedadesEnInicio({ orgslug, franja = false, destacada = false, enlace = false }: { orgslug: string; franja?: boolean; destacada?: boolean; enlace?: boolean }) {
   const { lista } = useNovedades()
   const session = useLHSession() as any
   const org = useOrg() as any
+  const enApp = useEsApp()
   const pub = (lista?.novedades || []).filter((n) => n.publicada_at)
   if (!pub.length) return null
   const ruta = (p: string) => getUriWithOrg(orgslug, p)
 
   if (enlace) {
     const n = pub[0]
+    // En la app (una sola columna) la novedad sin leer ya sale arriba en su
+    // tarjeta: no se repite aquí (19/12/2026, «sale dos veces»).
+    if (enApp && !n.leida && Date.now() - new Date(n.publicada_at).getTime() < 30 * 86400_000) return null
     return (
       <Link
         href={ruta(`/novedades/${n.id}`)}
@@ -67,6 +72,28 @@ export default function NovedadesEnInicio({ orgslug, franja = false, destacada =
       mutar(['novedades', org.id])
     }
     const foto = n.portada ? srcDeImagen(n.portada) : ''
+    // En la app, una tarjeta corta que se toca entera, con su X (19/12/2026:
+    // el bloque grande con «Leer», «Ahora no» y «Todas» parecía una web).
+    if (enApp) {
+      return (
+        <div className="relative">
+          <Link href={ruta(`/novedades/${n.id}`)} className="flex items-center gap-3 rounded-2xl border border-[#E4E8F2] bg-white p-3 pr-11 active:bg-[#F7F8FB]">
+            {foto ? (
+              <img src={foto} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
+            ) : (
+              <Sparkle size={26} weight="fill" className="ml-1 shrink-0 text-[#0b2da0]" />
+            )}
+            <span className="min-w-0 flex-1">
+              <span className="block text-[12.5px] font-semibold text-[#0b2da0]">Novedad · <span className="font-normal text-[#6B7393]">{haceCuanto(n.publicada_at)}</span></span>
+              <span className="mt-0.5 block text-[15px] font-semibold leading-snug text-[#0B1033] line-clamp-2">{n.titulo}</span>
+            </span>
+          </Link>
+          <button type="button" onClick={ahoraNo} aria-label="Quitar" className="absolute right-1.5 top-1.5 p-2 text-[#9AA1B2]">
+            <X size={16} weight="bold" />
+          </button>
+        </div>
+      )
+    }
     return (
       <section className="overflow-hidden rounded-2xl border border-[#E4E8F2] bg-white sm:flex">
         {foto ? (

@@ -22,6 +22,7 @@ import HiloConsulta from './HiloConsulta'
 import { UnaSolicitud } from '@components/Pages/Soporte/SoportePage'
 import { crearSolicitud, getMisSolicitudes, marcarVista, type Solicitud } from '@services/soporte/soporte'
 import { Lock } from 'lucide-react'
+import { useEsApp } from '@/lib/nawar/app'
 
 function formatDate(iso: string): string {
   try {
@@ -104,6 +105,7 @@ export default function ConsultasBoard({
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [status, setStatus] = useState<StatusFilter>('all')
+  const enApp = useEsApp()
   const [category, setCategory] = useState<string>('')
   const [query, setQuery] = useState<string>(effQuery)
 
@@ -303,13 +305,16 @@ export default function ConsultasBoard({
       </div>
 
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-white border border-[#DDE6F5] shadow-sm">
+      {/* En la app (19/12/2026), menos controles a la vista: las pestañas a lo
+          ancho, «Nueva consulta» debajo a lo ancho y las categorías en UNA fila
+          que se desliza. */}
+      <div className={enApp ? 'flex flex-col gap-3 mb-3' : 'flex flex-wrap items-center justify-between gap-3 mb-4'}>
+        <div className={`flex items-center gap-1.5 p-1 rounded-xl bg-white border border-[#DDE6F5] ${enApp ? '' : 'shadow-sm'}`}>
           {STATUS_PILLS.map((p) => (
             <button
               key={p.id}
               onClick={() => setStatus(p.id)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
+              className={`${enApp ? 'flex-1 py-2' : 'py-1.5'} px-3 rounded-lg text-sm font-semibold transition-colors ${
                 status === p.id ? 'bg-[#0b2da0] text-white' : 'text-[#5A6480] hover:text-[#0b2da0]'
               }`}
             >
@@ -319,17 +324,17 @@ export default function ConsultasBoard({
         </div>
         <button
           onClick={openNew}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0b2da0] hover:bg-[#0a2690] text-white text-sm font-bold transition-colors"
+          className={`inline-flex items-center justify-center gap-2 px-4 bg-[#0b2da0] hover:bg-[#0a2690] text-white font-bold transition-colors ${enApp ? 'h-12 rounded-xl text-[15px]' : 'py-2.5 rounded-lg text-sm'}`}
         >
           <Plus size={17} /> Nueva consulta
         </button>
       </div>
 
       {/* Category filter */}
-      <div className="flex flex-wrap gap-2 mb-6">
+      <div className={enApp ? 'sin-barra -mx-4 mb-4 flex gap-2 overflow-x-auto px-4' : 'flex flex-wrap gap-2 mb-6'}>
         <button
           onClick={() => setCategory('')}
-          className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+          className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
             !category ? 'bg-[#0b2da0] text-white border-[#0b2da0]' : 'bg-white text-[#5A6480] border-[#DDE6F5] hover:border-[#0b2da0]'
           }`}
         >
@@ -339,7 +344,7 @@ export default function ConsultasBoard({
           <button
             key={c.id}
             onClick={() => setCategory(c.id === category ? '' : c.id)}
-            className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+            className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
               category === c.id ? `${catClasses(c.color)} ring-1 ring-current` : 'bg-white text-[#5A6480] border-[#DDE6F5] hover:border-[#0b2da0]'
             }`}
           >

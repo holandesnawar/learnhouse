@@ -975,6 +975,15 @@ function ActivityClient(props: ActivityClientProps) {
                     <div className="arriba-app sticky top-0 z-20 -mx-4 sm:-mx-6 lg:-mx-8 -mt-5 px-4 sm:px-6 lg:px-8 py-3 bg-white/95 backdrop-blur-md border-b border-[#DDE6F5]">
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2 min-w-0 lg:[padding-left:var(--course-focus-pad,0px)] transition-[padding] duration-200">
+                          {/* En la app (19/12/2026): un círculo para volver al curso,
+                              como en el resto de páginas de dentro. */}
+                          <Link
+                            href={getUriWithOrg(orgslug, `/course/${String(course?.course_uuid || courseuuid).replace(/^course_/, '')}`)}
+                            aria-label="Volver al curso"
+                            className="solo-app boton-redondo-app -ml-1 mr-0.5 h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#0B1033]"
+                          >
+                            <ChevronLeft size={20} strokeWidth={2.25} />
+                          </Link>
                           {/* Móvil: icono que abre el listado de lecciones a pantalla completa */}
                           <MobileCourseLessons
                             course={course}
@@ -1399,7 +1408,7 @@ function NextActivityButton({ course, currentActivityId, orgslug, canAdvance = t
       )}
       <div
         onClick={handleClick}
-        className={`w-full rounded-lg px-3 sm:px-4 nice-shadow flex flex-col p-2 sm:p-2.5 text-[#1D0084] hover:cursor-pointer transition-colors ${
+        className={`siguiente-app w-full rounded-lg px-3 sm:px-4 nice-shadow flex flex-col p-2 sm:p-2.5 text-[#1D0084] hover:cursor-pointer transition-colors ${
           canAdvance ? 'bg-[#4da3ff] hover:bg-[#6cb5ff]' : 'bg-[#4da3ff]/45'
         }`}
       >

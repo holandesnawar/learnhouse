@@ -62,12 +62,12 @@ const AccountSubPage = async (props: { params: Promise<{ orgslug: string; subpag
 
   // Redirect to login if not authenticated
   if (!session) {
-    redirect(`/${params.orgslug}`)
+    redirect(`/`)
   }
 
   // Redirect to general if invalid subpage
   if (!VALID_SUBPAGES.includes(params.subpage)) {
-    redirect(`/${params.orgslug}/account/general`)
+    redirect(`/account/general`)
   }
 
   const org = await getOrganizationContextInfo(params.orgslug, {

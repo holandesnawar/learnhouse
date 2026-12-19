@@ -244,6 +244,16 @@ async def _org_logo(org_id: int, db_session: AsyncSession) -> str:
     return f"/content/orgs/{org.org_uuid}/logos/{org.logo_image}"
 
 
+def _nombre_equipo(user: Optional[User]) -> str:
+    """El nombre con el que el alumno ve al equipo. La cuenta de la escuela es
+    el usuario «admin», sin nombre puesto, y el alumno leía «admin»
+    (19/12/2026): sin nombre de verdad, «Equipo Nawar»."""
+    if not user:
+        return "Equipo Nawar"
+    name = " ".join([p for p in [user.first_name, user.last_name] if p]).strip()
+    return name or "Equipo Nawar"
+
+
 def _display_name(user: Optional[User]) -> str:
     if not user:
         return "Equipo Nawar"
@@ -452,7 +462,7 @@ async def _thread_rows(
         # alumno; el alumno ve el equipo (la cuenta de la escuela, con su
         # nombre y su foto) o el moderador que eligió.
         quien = staff or (None if thread.staff_id else team)
-        staff_name = _display_name(staff) if staff else (_display_name(team) if team else "Equipo Nawar")
+        staff_name = _display_name(staff) if staff else _nombre_equipo(team)
         title = _display_name(student) if for_staff else staff_name
         if for_staff:
             title_avatar = _avatar_path(student)
@@ -602,7 +612,7 @@ async def get_thread(
     # Identidad de respaldo para los mensajes automáticos antiguos (los que se
     # guardaron sin autor): la cuenta admin de la escuela. Se pide una sola vez.
     fallback = await _org_admin(org_id, db_session)
-    fallback_name = _display_name(fallback) if fallback else "Equipo Nawar"
+    fallback_name = _nombre_equipo(fallback)
     fallback_avatar = _avatar_path(fallback) or await _org_logo(org_id, db_session)
     titles = await staff_titles(org_id, db_session)
     fallback_title = _title_of(fallback, titles)
