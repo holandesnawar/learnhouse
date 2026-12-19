@@ -18,6 +18,7 @@
  * cuál era la suya. Ahora «Mis clases» enseña SOLO las suyas y nunca el
  * nombre del grupo.
  */
+import { useHojaArrastrable } from '@/components/Objects/App/useHojaArrastrable'
 import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
@@ -560,7 +561,9 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         key: it.key,
         // Con varias clases, la pestaña «Clases» de la app abre la lista para
         // elegir (19/12/2026); con una, va directa a ella.
-        href: it.key === 'clases' && itemsClases.length > 1 ? '/clases' : it.href,
+        // Siempre la lista salvo con UNA sola clase ya cargada (19/12/2026:
+        // «a veces me deja elegir y otras me abre la de conversación»).
+        href: it.key === 'clases' && itemsClases.length !== 1 ? '/clases' : it.href,
         label: esProfe && it.key === 'inicio' ? 'Sala' : it.label,
         Icono: ICONO_PESTANA[it.key],
         on: !abierta && arribaActivo(it),
@@ -1163,7 +1166,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       {conPestanas ? (
         <nav
           aria-label="Secciones"
-          className="pestanas-app md:hidden fixed left-4 right-4 flex items-center gap-2"
+          className="pestanas-app md:hidden fixed left-4 right-4 flex items-center gap-1.5"
           style={{ zIndex: 'var(--z-nav)', bottom: 'calc(max(var(--sa-bottom, 0px), 0.75rem) + 0.25rem)' }}
         >
           {/* La pastilla de cristal que flota (volvió el 19/12/2026: «la de
@@ -1171,11 +1174,11 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               de la pestaña elegida es un rectángulo redondeado, no una cápsula:
               con las puntas en semicírculo, «Comunidad» quedaba tocando el
               borde curvo. */}
-          <div className="cristal-app relative flex-1 min-w-0 h-[62px] rounded-[31px] flex items-stretch px-1">
+          <div className="cristal-app relative flex-1 min-w-0 h-[62px] rounded-[26px] flex items-stretch px-1">
             {iPestana >= 0 ? (
               <span
                 aria-hidden
-                className="lente-app absolute top-1 bottom-1 left-1 rounded-[24px]"
+                className="lente-app absolute top-1 bottom-1 left-1 rounded-[22px]"
                 style={{ width: `calc((100% - 0.5rem) / ${pestanasNav.length})`, transform: `translateX(${iPestana * 100}%)` }}
               />
             ) : null}
@@ -1204,7 +1207,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
                     <Icono size={24} weight={on ? 'fill' : 'regular'} />
                     {p.punto ? <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#E5484D] ring-2 ring-white" /> : null}
                   </span>
-                  <span className={`relative max-w-full truncate text-[10px] leading-[1.15] tracking-[-0.01em] ${on ? 'font-semibold' : 'font-medium'}`}>{p.label}</span>
+                  <span className={`relative max-w-full truncate text-[9.5px] leading-[1.15] tracking-[-0.015em] ${on ? 'font-semibold' : 'font-medium'}`}>{p.label}</span>
                 </Link>
               )
             })}
@@ -1219,7 +1222,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               vibrar()
               setAbierta(true)
             }}
-            className={`cristal-app relative shrink-0 w-[54px] h-[54px] rounded-full flex items-center justify-center transition-transform duration-150 active:scale-[0.92] ${abierta ? 'text-[#0b2da0]' : 'text-[#2F3B6B]'}`}
+            className={`cristal-app relative shrink-0 w-[52px] h-[52px] rounded-full flex items-center justify-center transition-transform duration-150 active:scale-[0.92] ${abierta ? 'text-[#0b2da0]' : 'text-[#2F3B6B]'}`}
           >
             <List size={24} weight="bold" />
           </button>
@@ -1259,8 +1262,9 @@ function useSinDesplazar(activo: boolean) {
 
 /**
  * La hoja de «Más» de la app (18/12/2026): sube desde abajo con las mismas
- * secciones que el menú de siempre. Se arrastra hacia abajo para cerrarla
- * (desde el asa o la cabecera); más de 110 px, o un tirón rápido, la cierra.
+ * secciones que el menú de siempre. Desde el 19/12/2026 sigue al dedo al
+ * deslizarla hacia abajo (desde el asa, la cabecera o la lista arriba del
+ * todo) y se cierra desde donde está, sin saltar (useHojaArrastrable).
  */
 function HojaMas({
   logo,
@@ -1271,50 +1275,18 @@ function HojaMas({
   onCerrar: () => void
   children: React.ReactNode
 }) {
-  const [dy, setDy] = useState(0)
-  const [saliendo, setSaliendo] = useState(false)
-  const [arrastrando, setArrastrando] = useState(false)
-  const inicio = React.useRef<{ y: number; t: number } | null>(null)
-  const cerrar = () => {
-    if (saliendo) return
-    setSaliendo(true)
-    window.setTimeout(onCerrar, 220)
-  }
-  const tocar = {
-    onTouchStart: (e: React.TouchEvent) => {
-      inicio.current = { y: e.touches[0].clientY, t: Date.now() }
-      setArrastrando(true)
-    },
-    onTouchMove: (e: React.TouchEvent) => {
-      if (!inicio.current) return
-      setDy(Math.max(0, e.touches[0].clientY - inicio.current.y))
-    },
-    onTouchEnd: () => {
-      const i = inicio.current
-      inicio.current = null
-      setArrastrando(false)
-      if (!i) return
-      const rapido = dy > 40 && Date.now() - i.t < 220
-      if (dy > 110 || rapido) cerrar()
-      else setDy(0)
-    },
-  }
+  const { hoja, fondo, cerrar } = useHojaArrastrable(onCerrar)
   return (
     <div className="md:hidden fixed inset-0 overscroll-none" style={{ zIndex: 'var(--z-nav-menu)' }}>
+      <div ref={fondo} className="absolute inset-0 bg-[#0a1656]/30 backdrop-blur-[2px] touch-none" style={{ opacity: 0 }} onClick={cerrar} />
       <div
-        className={`absolute inset-0 bg-[#0a1656]/30 backdrop-blur-[2px] touch-none ${saliendo ? 'fundido-fuera-app' : 'fundido-app'}`}
-        onClick={cerrar}
-      />
-      <div
+        ref={hoja}
         role="dialog"
         aria-label="Más"
-        className={`hoja-cristal-app absolute inset-x-0 bottom-0 h-[86dvh] flex flex-col rounded-t-[32px] overflow-hidden shadow-[0_-12px_40px_rgba(10,22,86,0.22)] ${saliendo ? 'hoja-baja-app' : 'hoja-sube-app'}`}
-        style={{
-          transform: dy && !saliendo ? `translateY(${dy}px)` : undefined,
-          transition: arrastrando ? 'none' : 'transform 220ms cubic-bezier(0.2, 0.9, 0.25, 1)',
-        }}
+        className="hoja-cristal-app absolute inset-x-0 bottom-0 h-[86dvh] flex flex-col rounded-t-[32px] overflow-hidden shadow-[0_-12px_40px_rgba(10,22,86,0.22)] will-change-transform"
+        style={{ transform: 'translate3d(0, 100%, 0)' }}
       >
-        <div {...tocar} className="shrink-0 touch-none">
+        <div className="shrink-0 touch-none">
           <div className="flex justify-center pt-2.5 pb-1">
             <span className="w-10 h-[5px] rounded-full bg-[#0B1033]/18" />
           </div>
@@ -1329,9 +1301,7 @@ function HojaMas({
             </button>
           </div>
         </div>
-        <div className="flex-1 min-h-0 flex flex-col" style={{ paddingBottom: 'var(--sa-bottom, 0px)' }}>
-          {children}
-        </div>
+        <div className="flex-1 min-h-0 flex flex-col">{children}</div>
       </div>
     </div>
   )

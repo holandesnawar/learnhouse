@@ -22,11 +22,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CalendarDays,
   Check,
-  ChevronDown,
   ChevronRight,
   FileText,
   Layers,
   Megaphone,
+  NotebookPen,
   Mic,
   PenLine,
   Pencil,
@@ -404,58 +404,85 @@ function CabeceraAdmin({
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 
-/** El día, en texto: «2 nov». Sin ficha de calendario (10/11/2026: "menos
- * cosas que hagan verlo IA"). */
-function ChipFecha({ fecha }: { fecha: string }) {
-  const [, m, d] = (fecha || '').split('-').map(Number)
+const DIAS_SEMANA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
+
+/**
+ * La fecha de cada clase anterior, a la izquierda (19/12/2026: «que se sepa
+ * que cada fecha es una clase»): el día de la semana, el número grande y el
+ * mes. Sin ficha de fondo (10/11/2026: «menos cosas que hagan verlo IA»).
+ */
+function FechaClase({ fecha }: { fecha: string }) {
+  const [y, m, d] = (fecha || '').split('-').map(Number)
+  if (!y || !m || !d) return <span className="w-11 shrink-0" />
+  const dia = DIAS_SEMANA[new Date(y, m - 1, d).getDay()]
   return (
-    <span className="w-[52px] shrink-0 text-[13.5px] font-medium text-[#6B7280] tabular-nums">
-      {m && d ? `${d} ${MESES[m - 1].toLowerCase()}` : ''}
+    <span className="w-11 shrink-0 flex flex-col items-center leading-none">
+      <span className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#8A91AD]">{dia}</span>
+      <span className="mt-1 text-[21px] font-semibold text-[#0B1033] tabular-nums" style={POPPINS}>
+        {d}
+      </span>
+      <span className="mt-0.5 text-[11px] font-medium text-[#8A91AD]">{MESES[m - 1]}</span>
     </span>
   )
 }
 
-/** Lo de la derecha de cada línea: texto suelto, sin pastilla (08/11: «Vista
- * en una pastilla verde es lo que hace todo el mundo»). Hecho = marca verde
- * pequeña y texto gris; pendiente = gris; «Ver» = enlace azul. */
-function Etiqueta({ tono, children }: { tono: 'hecho' | 'azul' | 'gris' | 'ambar'; children: React.ReactNode }) {
-  const color =
-    tono === 'hecho' ? 'text-[#5B6382] [&_svg]:text-[#16A34A]' : tono === 'azul' ? 'text-[#0b2da0]' : tono === 'ambar' ? 'text-[#8A6A2A]' : 'text-[#8A91AD]'
-  // Todas con el mismo peso (10/11/2026: «el mes en bold, "Sin entregar" no»).
-  return <span className={`shrink-0 inline-flex items-center gap-1.5 text-[13px] font-medium ${color}`}>{children}</span>
+/**
+ * Lo que tuvo la clase, en iconos pequeños (presentación, grabación,
+ * ejercicios, tarea) en vez de una línea de texto; en verde lo que ya hizo.
+ * Sin «Tarea sin entregar» desde fuera (19/12/2026: salía en todas): el
+ * estado de la tarea se ve dentro de la clase.
+ */
+function IconosClase({ items }: { items: { Icono: React.ElementType; hecho: boolean; titulo: string }[] }) {
+  if (!items.length) return null
+  return (
+    <span className="mt-1.5 flex items-center gap-2.5">
+      {items.map(({ Icono, hecho, titulo }) => (
+        <span key={titulo} title={titulo + (hecho ? ' · hecho' : '')} className="relative inline-flex">
+          <Icono size={15} strokeWidth={1.9} className={hecho ? 'text-[#16A34A]' : 'text-[#9AA3BE]'} />
+          <span className="sr-only">{titulo + (hecho ? ' (hecho)' : '')}</span>
+        </span>
+      ))}
+    </span>
+  )
 }
 
-/** Qué tuvo una semana, en una línea: «Presentación · Grabación · Tarea». */
-function queTuvo(s: Semana): string {
-  const tipos = new Set((s.clases || []).map((c) => c.tipo))
-  const partes = [
-    tipos.has('presentacion') ? 'Presentación' : '',
-    tipos.has('grabacion') || s.grabacion_sala ? 'Grabación' : '',
-    tipos.has('ejercicios') ? 'Ejercicios' : '',
-    s.tiene_tarea ? 'Tarea' : '',
-  ].filter(Boolean)
-  const profe = (s.clases || []).find((c) => c.profe)?.profe
-  return [partes.join(' · '), profe ? `con ${profe}` : ''].filter(Boolean).join(' · ')
+function FilaClaseAnterior({
+  href,
+  fecha,
+  titulo,
+  detalle,
+  iconos,
+}: {
+  href: string
+  fecha: string
+  titulo: string
+  detalle: string
+  iconos: { Icono: React.ElementType; hecho: boolean; titulo: string }[]
+}) {
+  return (
+    <Link href={href} prefetch={false} className="group flex items-center gap-3.5 px-4 py-3.5 transition-colors active:bg-[#F6F8FC]">
+      <FechaClase fecha={fecha} />
+      <span aria-hidden className="w-px self-stretch bg-[#EEF1F7]" />
+      <div className="min-w-0 flex-1">
+        <p className="text-[15px] font-semibold text-[#0B1033] truncate transition-colors group-hover:text-[#0b2da0]">{titulo}</p>
+        {detalle ? <p className="mt-0.5 text-[12.5px] text-[#6B7280] truncate first-letter:uppercase">{detalle}</p> : null}
+        <IconosClase items={iconos} />
+      </div>
+      <ChevronRight size={17} className="shrink-0 text-[#B9C6DC] transition-colors group-hover:text-[#0b2da0]" />
+    </Link>
+  )
 }
 
 /** Una grabación de antes sin semana, con la misma forma que una semana. */
 function FilaArchivo({ c, href }: { c: ClaseArchivo; href: string }) {
   return (
-    <Link href={href} prefetch={false} className="group flex items-center gap-3.5 px-4 py-3 transition-colors">
-      <ChipFecha fecha={c.fecha} />
-      <div className="min-w-0 flex-1">
-        <p className="text-[14.5px] font-semibold text-gray-900 truncate transition-colors group-hover:text-[#0b2da0]">{c.tema || c.nombre}</p>
-        <p className="text-[12.5px] text-[#6B7280] truncate">{['Grabación', c.profe ? `con ${c.profe}` : ''].filter(Boolean).join(' · ')}</p>
-      </div>
-      {c.hecha ? (
-        <Etiqueta tono="hecho">
-          <Check size={14} strokeWidth={3} /> Vista
-        </Etiqueta>
-      ) : (
-        <Etiqueta tono="azul">Ver</Etiqueta>
-      )}
-      <ChevronRight size={15} className="shrink-0 text-[#B9C6DC]" />
-    </Link>
+    <FilaClaseAnterior
+      href={href}
+      fecha={c.fecha}
+      titulo={c.tema || c.nombre}
+      detalle={c.profe ? `con ${c.profe}` : ''}
+      iconos={[{ Icono: PlayCircle, hecho: !!c.hecha, titulo: 'Grabación' }]}
+    />
   )
 }
 
@@ -492,6 +519,7 @@ export default function SemanasClase({
   curso,
   conGrabadas = true,
   vista = 'todo',
+  sesionId,
 }: {
   courseUuid: string
   courseuuid: string
@@ -504,11 +532,12 @@ export default function SemanasClase({
    * semana y la próxima; «anteriores» = solo «Clases anteriores». Sin decir
    * nada, todo junto, como siempre.
    */
-  vista?: 'todo' | 'semana' | 'anteriores'
+  vista?: 'todo' | 'semana' | 'anteriores' | 'sesion'
+  /** Con `vista="sesion"` (19/12/2026): la clase que enseña su propia página. */
+  sesionId?: number
 }) {
   const { data, isLoading } = useSemanasClase(courseUuid)
   const queryClient = useQueryClient()
-  const [abiertas, setAbiertas] = useState<Record<number, boolean>>({})
   const [todas, setTodas] = useState(false)
   const [nueva, setNueva] = useState(false)
   const [editando, setEditando] = useState<Semana | null>(null)
@@ -613,11 +642,22 @@ export default function SemanasClase({
       )
     })
   }
-  const bloque = (titulo: string, semana: Semana) => {
+  const bloque = (titulo: string, semana: Semana, sinCabecera = false) => {
     const pasos = equipo ? [] : pasosDeSemana(semana, courseUuid, rutaOrg, hoy, curso?.name)
     const hechos = pasos.filter((p) => p.estado === 'hecho').length
+    const viene = !equipo && (semana.fecha || '') >= hoy
     return (
-      <section key={`b-${semana.id}`} className="mt-6 rounded-2xl border border-[#E4E8F2] bg-white overflow-hidden">
+      <section key={`b-${semana.id}`} className={`${sinCabecera ? 'mt-0' : 'mt-6'} rounded-2xl border border-[#E4E8F2] bg-white overflow-hidden`}>
+        {/* En la página de la clase (`vista="sesion"`) el título va arriba,
+            en la cabecera: aquí solo «¿Vienes?» si aún no ha llegado. */}
+        {sinCabecera ? (
+          viene ? (
+            <div className="px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[14px] font-semibold text-[#0B1033]">{t('¿Vienes a la clase?')}</p>
+              <Vienes semana={semana} courseUuid={courseUuid} segmento textos={['Asistiré', 'No puedo']} />
+            </div>
+          ) : null
+        ) : (
         <div className="px-5 sm:px-6 pt-5 pb-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
           <div className="min-w-0">
             {/* Sin mayúsculas ni el día pegado con un punto (04/12/2026, "me
@@ -640,10 +680,11 @@ export default function SemanasClase({
             </span>
           ) : null}
         </div>
+        )}
         {/* Esta semana va a la clase del otro grupo (08/11/2026): sus tareas
             siguen aquí; solo cambia el día de la clase y la sala. */}
         {!equipo && semana.cambio ? (
-          <div className="mx-5 sm:mx-6 mb-4 rounded-xl border border-[#CFE0FB] bg-[#F3F7FE] px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+          <div className={`mx-5 sm:mx-6 mb-4 ${sinCabecera && !viene ? 'mt-4' : ''} rounded-xl border border-[#CFE0FB] bg-[#F3F7FE] px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4`}>
             <p className="flex-1 text-[14px] text-[#0B1033]">
               Esta semana vas a la clase del <b>{semana.cambio.dia}</b>, con el otro grupo. Tu tarea y tus ejercicios siguen aquí.
             </p>
@@ -657,7 +698,7 @@ export default function SemanasClase({
             ) : null}
           </div>
         ) : null}
-        <div className="border-t border-[#EEF1F7]">
+        <div className={sinCabecera && !viene && !(!equipo && semana.cambio) ? '' : 'border-t border-[#EEF1F7]'}>
           {equipo ? (
             <>
               <ContenidoSemana semana={semana} hoy={hoy} rutaClase={rutaClase} orgslug={orgslug} admin={equipo} onCambio={recargar} />
@@ -676,52 +717,33 @@ export default function SemanasClase({
     )
   }
 
+  // Cada clase anterior es una línea que abre SU página (19/12/2026: «que se
+  // sepa que cada fecha es una clase… otro diseño más profesional para entrar
+  // en la clase»). Antes se desplegaba dentro de la lista en tres columnas.
+  const iconosDe = (s: Semana) => {
+    const clases = s.clases || []
+    const de = (tipo: string) => clases.filter((c) => c.tipo === tipo)
+    const out: { Icono: React.ElementType; hecho: boolean; titulo: string }[] = []
+    if (de('presentacion').length || s.notas_clase) out.push({ Icono: FileText, hecho: de('presentacion').some((c) => c.hecha), titulo: 'Presentación' })
+    if (de('grabacion').length || s.grabacion_sala)
+      out.push({ Icono: PlayCircle, hecho: de('grabacion').some((c) => c.hecha) || !!s.grabacion_sala?.vista, titulo: 'Grabación' })
+    if (de('ejercicios').length) out.push({ Icono: PenLine, hecho: de('ejercicios').every((c) => c.hecha), titulo: 'Ejercicios' })
+    if (s.tiene_tarea)
+      out.push({ Icono: NotebookPen, hecho: ['entregada', 'corregida'].includes(s.tarea?.estado || ''), titulo: 'Tarea' })
+    if (deLaMismaSemana(hermanas?.clases, s.fecha, s.tema).length) out.push({ Icono: Users, hecho: false, titulo: 'Grabación del otro grupo' })
+    return out
+  }
   const filaSemana = (s: Semana) => {
-    const abierta = !!abiertas[s.id]
-    const est = s.tarea?.estado || 'sin-tarea'
-    const grabacionVista = (s.clases || []).some((c) => c.tipo === 'grabacion' && c.hecha) || !!s.grabacion_sala?.vista
+    const profe = (s.clases || []).find((c) => c.profe)?.profe || ''
     return (
-      <div key={s.id}>
-        <button
-          onClick={() => setAbiertas((a) => ({ ...a, [s.id]: !abierta }))}
-          className="group w-full flex items-center gap-3.5 px-4 py-3 text-left transition-colors"
-        >
-          <ChipFecha fecha={s.fecha} />
-          <div className="min-w-0 flex-1">
-            <p className="text-[14.5px] font-semibold text-gray-900 truncate transition-colors group-hover:text-[#0b2da0]">{t(tituloDeClase(s.tema, s.fecha))}</p>
-            <p className="text-[12.5px] text-[#6B7280] truncate">
-              {[queTuvo(s) || t('Clase'), deLaMismaSemana(hermanas?.clases, s.fecha, s.tema).length ? 'Grabación del otro grupo' : ''].filter(Boolean).join(' · ')}
-            </p>
-          </div>
-          {/* Un solo estado por línea. Lo de antes de que entrara no cuenta
-              como «Sin entregar» (10/11/2026): sale «Ver», como una grabación. */}
-          {est === 'corregida' ? (
-            <Etiqueta tono="hecho">
-              <Check size={14} strokeWidth={3} /> Tarea corregida
-            </Etiqueta>
-          ) : est === 'entregada' ? (
-            <Etiqueta tono="hecho">
-              <Check size={14} strokeWidth={3} /> Tarea entregada
-            </Etiqueta>
-          ) : est === 'pendiente' ? (
-            <Etiqueta tono="ambar">{s.limite < hoy ? 'Tarea sin entregar' : 'Tarea pendiente'}</Etiqueta>
-          ) : grabacionVista ? (
-            <Etiqueta tono="hecho">
-              <Check size={14} strokeWidth={3} /> Vista
-            </Etiqueta>
-          ) : (
-            <Etiqueta tono="azul">Ver</Etiqueta>
-          )}
-          <ChevronDown size={16} className={`shrink-0 text-[#B9C6DC] transition-transform ${abierta ? '' : '-rotate-90'}`} />
-        </button>
-        {abierta ? (
-          <div className="mx-4 mb-3 rounded-xl border border-[#EEF2F9] overflow-hidden">
-            <ContenidoSemana semana={s} hoy={hoy} rutaClase={rutaClase} orgslug={orgslug} admin={equipo} onCambio={recargar} />
-            {otroGrupo(s, true)}
-            {equipo ? <CabeceraAdmin semana={s} courseUuid={courseUuid} orgslug={orgslug} onEditar={() => setEditando(s)} onCambio={recargar} esAdmin={!!admin} /> : null}
-          </div>
-        ) : null}
-      </div>
+      <FilaClaseAnterior
+        key={s.id}
+        href={rutaOrg(`/sesion/${String(courseuuid).replace(/^course_/, '')}/${s.id}`)}
+        fecha={s.fecha}
+        titulo={t(tituloDeClase(s.tema, s.fecha))}
+        detalle={profe ? `con ${profe}` : ''}
+        iconos={iconosDe(s)}
+      />
     )
   }
 
@@ -782,6 +804,73 @@ export default function SemanasClase({
       </div>
     </div>
   ) : null
+
+  // La página de UNA clase (`/sesion/<curso>/<semana>`, 19/12/2026): lo que
+  // tuvo (presentación, grabación, ejercicios, tarea), la del otro grupo y,
+  // abajo, la clase anterior y la siguiente.
+  if (vista === 'sesion') {
+    const sem = semanas.find((x) => x.id === sesionId)
+    if (!sem) return null
+    const orden = semanas
+      .filter((x) => x.fecha && (equipo || seVe(x)) && (equipo || x.fecha <= hoy || x.id === actual))
+      .sort((a, b) => (a.fecha || '').localeCompare(b.fecha || ''))
+    const i = orden.findIndex((x) => x.id === sem.id)
+    const antes = i > 0 ? orden[i - 1] : null
+    const despues = i >= 0 && i < orden.length - 1 ? orden[i + 1] : null
+    const ruta = (x: Semana) => rutaOrg(`/sesion/${String(courseuuid).replace(/^course_/, '')}/${x.id}`)
+    const vecina = (x: Semana | null, lado: 'antes' | 'despues') =>
+      x ? (
+        <Link
+          href={ruta(x)}
+          prefetch={false}
+          className={`group flex min-w-0 items-center gap-3 rounded-xl border border-[#E2E7F0] bg-white px-4 py-3 transition-colors hover:border-[#0b2da0] ${lado === 'despues' ? 'justify-end text-right sm:col-start-2' : ''}`}
+        >
+          {lado === 'antes' ? <ChevronRight size={17} className="shrink-0 rotate-180 text-[#6B7393]" /> : null}
+          <span className="min-w-0">
+            <span className="block text-[12px] font-medium text-[#6B7393]">{lado === 'antes' ? t('Clase anterior') : t('Clase siguiente')}</span>
+            <span className="block truncate text-[14.5px] font-semibold text-[#0B1033]">{t(tituloDeClase(x.tema, x.fecha))}</span>
+            <span className="block text-[12.5px] text-[#6B7393] first-letter:uppercase">{diaCorto(x.fecha)}</span>
+          </span>
+          {lado === 'despues' ? <ChevronRight size={17} className="shrink-0 text-[#6B7393]" /> : null}
+        </Link>
+      ) : null
+    return (
+      <Palabra.Provider value={t}>
+        <div className="w-full">
+          {seVe(sem) ? (
+            bloque('', sem, true)
+          ) : (
+            <section className="rounded-2xl border border-[#E4E8F2] bg-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[14px] text-[#4A5272]">{t('Lo de esta clase se abre cuando se dé.')}</p>
+              {(sem.fecha || '') >= hoy ? <Vienes semana={sem} courseUuid={courseUuid} segmento textos={['Asistiré', 'No puedo']} /> : null}
+            </section>
+          )}
+          {antes || despues ? (
+            <nav aria-label={t('Otras clases')} className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {vecina(antes, 'antes')}
+              {vecina(despues, 'despues')}
+            </nav>
+          ) : null}
+          {editando ? (
+            <EditarSemana
+              semana={editando}
+              courseUuid={courseUuid}
+              hoy={hoy}
+              ruta={rutaOrg}
+              onCambio={recargar}
+              puedeQuitar={admin}
+              onClose={() => setEditando(null)}
+              onGuardada={() => {
+                setEditando(null)
+                recargar()
+              }}
+            />
+          ) : null}
+          {viendo ? <Reproductor courseUuid={courseUuid} g={viendo} onClose={() => setViendo(null)} /> : null}
+        </div>
+      </Palabra.Provider>
+    )
+  }
 
   return (
     <Palabra.Provider value={t}>

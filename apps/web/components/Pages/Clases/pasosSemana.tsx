@@ -79,7 +79,13 @@ function pasosSinPalabra(semana: Semana, courseUuid: string, ruta: (p: string) =
     })
   else
     for (const c of pres)
-      out.push({ key: c.activity_uuid, tipo: 'presentacion', titulo: NOMBRE.presentacion, detalle: 'Antes de la clase, para llegar con el tema visto', href: ruta(`/presentacion/${semana.id}`), estado: c.hecha ? 'hecho' : 'pendiente' })
+      out.push({
+        key: c.activity_uuid,
+        tipo: 'presentacion',
+        // Una clase que ya pasó (19/12/2026, la página de cada clase): «repasa»,
+        // no «antes de la clase».
+        titulo: semana.fecha && semana.fecha < hoy ? 'Repasa la presentación' : NOMBRE.presentacion,
+        detalle: semana.fecha && semana.fecha < hoy ? 'La presentación de esta clase' : 'Antes de la clase, para llegar con el tema visto', href: ruta(`/presentacion/${semana.id}`), estado: c.hecha ? 'hecho' : 'pendiente' })
   // Si esa semana va a la clase del otro grupo (08/11/2026), su día y su sala.
   const fechaClase = semana.cambio?.fecha || semana.fecha
   const pasada = !!fechaClase && fechaClase < hoy

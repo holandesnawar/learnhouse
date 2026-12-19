@@ -5,6 +5,8 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { Cross2Icon } from "@radix-ui/react-icons"
 
 import { cn } from "@/lib/utils"
+import { esApp } from "@/lib/nawar/app"
+import { arrastrarParaCerrar } from "@components/Objects/App/useHojaArrastrable"
 
 const Dialog = DialogPrimitive.Root
 
@@ -30,7 +32,29 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, ...props }, ref) => {
+  // En la app, en el móvil, la ventana sube desde abajo (globals.css) y se
+  // cierra deslizándola hacia abajo, siguiendo al dedo (19/12/2026).
+  // Se engancha al montarse la ventana (se monta y se desmonta con cada
+  // apertura; este componente sigue montado), por eso va en la referencia.
+  const soltar = React.useRef<(() => void) | null>(null)
+  const juntar = React.useCallback(
+    (el: HTMLDivElement | null) => {
+      soltar.current?.()
+      soltar.current = null
+      if (el && esApp() && window.innerWidth < 768) {
+        soltar.current = arrastrarParaCerrar(el, () => {
+          const boton = el.querySelector<HTMLButtonElement>('[aria-label="Close dialog"]')
+          if (boton) boton.click()
+          else document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+        })
+      }
+      if (typeof ref === "function") ref(el)
+      else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = el
+    },
+    [ref]
+  )
+  return (
   // NOTE: Overlay and Content are rendered as direct, sibling children of
   // DialogPortal. Radix wraps *each* child in <Presence> so it can defer
   // unmount until the exit animation finishes. Wrapping them in a single
@@ -39,7 +63,7 @@ const DialogContent = React.forwardRef<
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
-      ref={ref}
+      ref={juntar}
       // Centering uses the standalone `translate` CSS property (not `transform`)
       // so the keyframes can animate `scale` and `opacity` independently
       // without ever touching the centering translate. Keeps shrink-to-fit
@@ -75,7 +99,8 @@ const DialogContent = React.forwardRef<
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
   </DialogPortal>
-))
+  )
+})
 DialogContent.displayName = DialogPrimitive.Content.displayName
 
 const DialogHeader = ({
