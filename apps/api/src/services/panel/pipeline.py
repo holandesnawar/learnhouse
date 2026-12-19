@@ -859,16 +859,20 @@ def texto_cambio_closer(extra: dict) -> str:
     quien = (extra or {}).get("autor") or "El equipo"
     antes = ((extra or {}).get("antes") or "").strip()
     despues = ((extra or {}).get("despues") or "").strip()
+    motivo = ((extra or {}).get("motivo") or "").strip()
+    cola = f". Motivo: {motivo}" if motivo else ""
     if antes and despues:
-        return f"{quien} pasó su closer de {antes} a {despues}"
+        return f"{quien} pasó su closer de {antes} a {despues}{cola}"
     if despues:
         return f"{quien} le puso de closer a {despues}"
     if antes:
-        return f"{quien} le quitó el closer ({antes})"
+        return f"{quien} le quitó el closer ({antes}){cola}"
     return f"{quien} cambió su closer"
 
 
-async def apuntar_cambio_closer(email: str, antes: str, despues: str, autor: str, db_session: AsyncSession) -> None:
+async def apuntar_cambio_closer(
+    email: str, antes: str, despues: str, autor: str, db_session: AsyncSession, motivo: str = ""
+) -> None:
     import json
 
     from src.db.contact_event import ContactEvent
@@ -879,7 +883,13 @@ async def apuntar_cambio_closer(email: str, antes: str, despues: str, autor: str
     fila = ContactEvent(email=clave, kind=KIND_CLOSER)
     fila.source = "equipo"
     fila.extra = json.dumps(
-        {"antes": (antes or "")[:120], "despues": (despues or "")[:120], "autor": (autor or "")[:120]}, ensure_ascii=False
+        {
+            "antes": (antes or "")[:120],
+            "despues": (despues or "")[:120],
+            "autor": (autor or "")[:120],
+            "motivo": (motivo or "").strip()[:500],
+        },
+        ensure_ascii=False,
     )
     fila.created_at = _ahora()
     db_session.add(fila)

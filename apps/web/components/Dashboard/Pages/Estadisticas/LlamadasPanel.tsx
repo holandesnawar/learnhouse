@@ -983,7 +983,7 @@ function CitaDialogo({
     const r = await asignarCloser(org?.id, cita.email, cita.calendly_closer_id, accessToken, 'ventas')
     setPasando(false)
     if (!r.ok) {
-      toast.error(r.error || 'No se ha podido cambiar')
+      if (!r.cancelado) toast.error(r.error || 'No se ha podido cambiar')
       return
     }
     toast.success(`Ahora la lleva ${deCalendly || 'el closer de Calendly'}`)

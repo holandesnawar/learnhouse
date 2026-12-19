@@ -607,7 +607,7 @@ export default function KanbanPanel() {
     const r = await asignarCloser(org?.id, tarjeta.email, closerId, accessToken, 'ventas')
     if (!r.ok) {
       asignada(tarjeta.id, tarjeta.closer_id || 0, tarjeta.closer || '', false)
-      toast.error(r.error || 'No se ha podido asignar')
+      if (!r.cancelado) toast.error(r.error || 'No se ha podido asignar')
       return
     }
     if (moviendo.current === 0) cargar()
@@ -650,7 +650,10 @@ export default function KanbanPanel() {
       const quien = reparto.equipo.find((m) => m.id === closerNuevo)
       asignada(tarjeta.id, closerNuevo, quien?.nombre ?? '', false)
       const a = await asignarCloser(org?.id, tarjeta.email, closerNuevo, accessToken, 'ventas')
-      if (!a.ok) toast.error(a.error || 'Movida, pero no se ha podido asignar')
+      if (!a.ok) {
+        asignada(tarjeta.id, tarjeta.closer_id || 0, tarjeta.closer || '', false)
+        if (!a.cancelado) toast.error(a.error || 'Movida, pero no se ha podido asignar')
+      }
     }
     moviendo.current--
     if (!res.ok) {

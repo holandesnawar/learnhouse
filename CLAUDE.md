@@ -11120,6 +11120,37 @@ y acaba todo». Lo de cada tanda:
   aviso ámbar con 💡 ni «🔄 Repetir test» (iconos de la escuela).
 - **No hecho a propósito**: tirar para recargar (el usuario lo quitó el 18/12).
 
+### Inicio: últimas publicaciones, «Continúa», primera semana y el motivo del closer (19/12/2026, noche)
+- **«Últimas publicaciones»** en el Inicio (web y app): las TRES últimas de los
+  tablones (presentaciones, victorias…), sin las fijadas (una fijada es una
+  instrucción, «Cómo presentarte») y sin el chat; debajo «Ver más
+  publicaciones» a Comunidad. Fuera el bloque «Destacado en la comunidad» (las
+  repetía) y los filtros por canal. `ultimasPublicaciones` en
+  `lib/nawar/inicioFeed.ts` (con test; `repartirFeed` ya no existe).
+- **«Continúa donde lo dejaste»** en orden: una línea pequeña, el título
+  («Lección 1 · Jezelf voorstellen»), «Módulo 1 · Over jou · Ibas por Lezen»,
+  la barra con «2 de 4 partes» y el botón (`ContinueCard` en `StudentPulse.tsx`).
+- **«Tu primera semana»** (`Pages/Home/PrimeraSemana.tsx`): a los alumnos en
+  sus 7 primeros días, una tarjeta arriba del Inicio (no otra ventana) con
+  cuatro pasos (vídeo de bienvenida, primera lección, preséntate, tu clase), el
+  siguiente con su explicación, «¿Te has perdido? Escríbenos» (Mensajes) y
+  «Todos los primeros pasos». Se va a los 7 días, al hacer los cuatro o con la
+  X (navegador). Mientras sale, la tarjeta del vídeo de bienvenida no sale (es
+  su paso 1). `/student/bienvenida` da `dias_dentro` y `alumno`. `?primera=1`
+  la enseña a cualquiera para probar. La visita guiada sigue sin salir sola.
+- **Motivo al cambiar el closer** (usuario: «que salga un pop-up… que dé un
+  motivo… y que a mí me llegue un email con el cambio y el motivo»): cambiar o
+  quitar el closer de un lead que YA tenía uno pide un motivo a quien no es
+  administrador. El servidor contesta 409 «Falta el motivo del cambio de
+  closer (Diego)» y `asignarCloser` (`services/panel/panel.ts`) abre la
+  ventana, vuelve a mandar con el motivo y, si se cancela, no cambia nada
+  (`cancelado`). Vale en todos los sitios que cambian el closer (tarjetas,
+  ficha, Llamadas, arrastrar). A cada administrador le llega «Cambio de
+  closer» (`send_cambio_closer_email`) y la ficha dice «Belén pasó su closer de
+  Diego a Belén. Motivo: …». Ponerle closer a uno que no tenía, o el reparto
+  de Calendly, no piden nada. Los administradores no tienen que escribirlo.
+  `preguntarTexto` acepta `largo` (caja de 500 letras) y `placeholder`.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

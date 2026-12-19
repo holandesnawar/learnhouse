@@ -1342,6 +1342,37 @@ def send_plazo_fallido_email(
     )
 
 
+def send_cambio_closer_email(email: EmailStr, datos: dict, preview: bool = False):
+    """Aviso A LOS ADMINISTRADORES (19/12/2026): alguien del equipo ha cambiado
+    el closer de un lead que ya tenía uno, con el motivo que escribió. Así el
+    administrador sabe qué pasa y, si el motivo no tiene sentido, le escribe.
+    datos: nombre, email (del lead), antes, despues, por, motivo."""
+    nombre = html.escape(datos.get("nombre") or datos.get("email") or "Un lead")
+    correo = html.escape(datos.get("email") or "")
+    antes = html.escape(datos.get("antes") or "nadie")
+    despues = html.escape(datos.get("despues") or "nadie (vuelve a «Por asignar»)")
+    por = html.escape(datos.get("por") or "Alguien del equipo")
+    motivo = html.escape((datos.get("motivo") or "").strip()) or "<em>No ha escrito ningún motivo.</em>"
+    body_content = f"""
+        <h1 style="{STYLES['h1']}">Cambio de closer</h1>
+        <p style="{STYLES['p']}"><strong>{nombre}</strong><br>{correo}</p>
+        <p style="{STYLES['p']}"><strong>{por}</strong> ha pasado este lead de <strong>{antes}</strong> a <strong>{despues}</strong>.</p>
+        <p style="{STYLES['p']}">Motivo:</p>
+        <p style="{STYLES['p']} padding: 12px 16px; background: #F0F5FF; border-radius: 10px;">{motivo}</p>
+        <a href="{ACADEMY_URL}/dash/estadisticas?tab=matriculas" class="brand-btn" style="{STYLES['button']}">Ver en Matrículas</a>
+    """
+    return send_email(
+        dry_run=preview,
+        to=email,
+        subject=f"Cambio de closer: {datos.get('nombre') or datos.get('email') or 'un lead'} ({datos.get('antes') or 'nadie'} → {datos.get('despues') or 'nadie'})",
+        body=_email_layout(
+            title="Cambio de closer",
+            body_content=body_content,
+            footer_note="Recibes esto porque eres administrador de la escuela.",
+        ),
+    )
+
+
 def send_plazo_fallido_alumno_email(
     email: EmailStr,
     datos: dict,

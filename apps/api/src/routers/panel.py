@@ -141,6 +141,8 @@ class Asignacion(BaseModel):
     # Desde qué mesa se asigna (31/10): en Leads aún no hay llamada, y el
     # correo al closer habla de una matrícula que llamar, no de una llamada.
     mesa: str = ""
+    # Por qué se cambia el closer de un lead que ya tenía uno (19/12/2026).
+    motivo: str = ""
 
 
 def _cuando(inicio: str) -> str:
@@ -179,6 +181,17 @@ async def api_asignar(
     # (`_solo_si_la_ve`), y cada cambio queda en la línea de tiempo de la ficha.
     filas = await pipeline.filas_de(data.email, db_session)
     ya = int(getattr(pipeline._la_asignada(filas), "closer_id", 0) or 0) if filas else 0
+    # 19/12/2026 (usuario: "que salga un pop-up… que dé un motivo sobre el
+    # cambio de closer… y que a mí me llegue un email con el cambio junto con
+    # el motivo"): cambiar (o quitar) el closer de un lead que YA tenía uno
+    # pide un motivo a quien no es administrador, y a los administradores les
+    # llega un correo. Ponerle closer a uno que no tenía no pide nada: ya es suyo.
+    motivo = (data.motivo or "").strip()[:500]
+    cambia_de_closer = bool(ya) and ya != int(data.closer_id or 0)
+    es_admin = await _es_admin(current_user, org_id, db_session)
+    if cambia_de_closer and not es_admin and not motivo:
+        quien = next((m.get("nombre") for m in eq if m["id"] == ya), "") or "otro closer"
+        raise HTTPException(status_code=409, detail=f"{FALTA_MOTIVO} ({quien})")
     r = await pipeline.asignar(
         data.email, data.closer_id, (closer or {}).get("nombre", ""), _nombre(current_user), db_session
     )
@@ -188,10 +201,14 @@ async def api_asignar(
         antes = next((m.get("nombre") for m in eq if m["id"] == ya), "") if ya else ""
         try:
             await pipeline.apuntar_cambio_closer(
-                data.email, antes, (closer or {}).get("nombre", ""), _nombre(current_user), db_session
+                data.email, antes, (closer or {}).get("nombre", ""), _nombre(current_user), db_session, motivo=motivo
             )
         except Exception:  # noqa: BLE001 — el rastro no puede tumbar el cambio
             await db_session.rollback()
+        if cambia_de_closer and not es_admin:
+            r["admins_avisados"] = await _avisar_cambio_closer(
+                data.email, antes, (closer or {}).get("nombre", ""), _nombre(current_user), motivo, db_session
+            )
     # Al closer que la recibe, un correo, salvo que se la quede quien reparte.
     if closer and r.get("cambia") and closer["id"] != current_user.id:
         from src.services.panel.reparto import avisar_asignada
@@ -229,6 +246,44 @@ async def api_asignar(
             },
         )
     return r
+
+
+FALTA_MOTIVO = "Falta el motivo del cambio de closer"
+
+
+async def _avisar_cambio_closer(email: str, antes: str, despues: str, por: str, motivo: str, db_session: AsyncSession) -> int:
+    """Correo a cada administrador con el cambio de closer y su motivo. En
+    blando: un fallo del correo no deshace el cambio. Devuelve cuántos salieron."""
+    from src.services.contactos.llamadas import emails_de_administradores
+    from src.services.users.emails import send_cambio_closer_email
+
+    clave = (email or "").strip().lower()
+    nombre = ""
+    try:
+        ficha = next(
+            (
+                f
+                for f in fusionar_contactos(
+                    await _todos_los_eventos(db_session, clave), await _emails_con_cuenta(db_session, clave)
+                )
+                if f["email"] == clave
+            ),
+            {},
+        )
+        nombre = ficha.get("nombre") or ""
+        destinos = await emails_de_administradores(db_session)
+    except Exception:  # noqa: BLE001
+        await db_session.rollback()
+        return 0
+    datos = {"nombre": nombre, "email": clave, "antes": antes, "despues": despues, "por": por, "motivo": motivo}
+    n = 0
+    for correo in destinos:
+        try:
+            await en_hilo(send_cambio_closer_email, correo, datos)
+            n += 1
+        except Exception:  # noqa: BLE001
+            pass
+    return n
 
 
 @router.get("/org/{org_id}/reparto", summary="Quién reparte las llamadas y el equipo entre el que se reparten.")

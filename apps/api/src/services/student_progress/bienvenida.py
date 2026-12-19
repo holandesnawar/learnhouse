@@ -159,7 +159,30 @@ async def estado(user_id: int, db_session: AsyncSession) -> dict:
     # «Empieza aquí» lo enseña a todos (también a quien ya estaba): por eso se
     # devuelven siempre el vídeo y si lo vio; `toca` es solo la tarjeta del Inicio.
     visto = user_id in await vistos_de([user_id], db_session)
-    return {"toca": toca(rol, dia, aj["desde"], visto), "visto": visto, "url": aj["url"], "titulo": aj["titulo"]}
+    return {
+        "toca": toca(rol, dia, aj["desde"], visto),
+        "visto": visto,
+        "url": aj["url"],
+        "titulo": aj["titulo"],
+        # Para «Tu primera semana» del Inicio (19/12/2026): cuántos días lleva
+        # dentro (0 = hoy) y si es alumno; -1 si no se sabe.
+        "dias_dentro": dias_desde(dia),
+        "alumno": rol == 4,
+    }
+
+
+def dias_desde(dia: str, hoy: Optional[str] = None) -> int:
+    """Días desde `dia` (AAAA-MM-DD) hasta hoy en hora de Países Bajos; -1 si no hay fecha."""
+    from datetime import date, datetime
+
+    from src.services.panel.tandas import ZONA
+
+    try:
+        d = date.fromisoformat(dia[:10])
+    except (TypeError, ValueError):
+        return -1
+    h = date.fromisoformat(hoy) if hoy else datetime.now(ZONA).date()
+    return max(0, (h - d).days)
 
 
 async def marcar_visto(user_id: int, db_session: AsyncSession) -> dict:

@@ -48,6 +48,36 @@ function textoPlano(c: string | null): string {
 
 type Paso = { id: string; titulo: string; texto: string; href: string; boton: string; icono: React.ReactNode }
 
+/** Los canales, lo fijado de «Empieza aquí» y si ya se presentó. La usan esta
+ *  página y «Tu primera semana» del Inicio (misma clave: una sola petición). */
+export function useEmpiezaAquiDatos() {
+  const org = useOrg() as any
+  const session = useLHSession() as any
+  const token: string = session?.data?.tokens?.access_token || ''
+  const yo = session?.data?.user
+  return useQuery<{ canales: Community[]; fijadas: (DiscussionWithAuthor & { canal: Community })[]; presentado: boolean }>({
+    queryKey: ['empieza-aqui', org?.id, yo?.id],
+    queryFn: async () => {
+      const canales: Community[] = (await getCommunities(org.id, 1, 50, null, token)) || []
+      const inicio = canales.find((c) => esCanalEsencial(c.name))
+      const presentaciones = canales.find((c) => esCanalDePresentarse(c.name))
+      const [fijadas, pres] = await Promise.all([
+        inicio ? getDiscussions(inicio.community_uuid, 'recent', 1, 6, null, token).catch(() => []) : Promise.resolve([]),
+        presentaciones ? getDiscussions(presentaciones.community_uuid, 'recent', 1, 50, null, token).catch(() => []) : Promise.resolve([]),
+      ])
+      const presentado = (pres || []).some((d: any) => d?.author?.id === yo?.id || d?.author_id === yo?.id)
+      return {
+        canales,
+        fijadas: ((fijadas || []) as DiscussionWithAuthor[]).map((d) => ({ ...d, canal: inicio as Community })).reverse(),
+        presentado,
+      }
+    },
+    enabled: !!org?.id && !!token,
+    staleTime: 60_000,
+  })
+
+}
+
 export default function EmpiezaAqui({ orgslug }: { orgslug: string }) {
   const org = useOrg() as any
   const session = useLHSession() as any
@@ -74,26 +104,7 @@ export default function EmpiezaAqui({ orgslug }: { orgslug: string }) {
     })
   }
 
-  const { data } = useQuery<{ canales: Community[]; fijadas: (DiscussionWithAuthor & { canal: Community })[]; presentado: boolean }>({
-    queryKey: ['empieza-aqui', org?.id, yo?.id],
-    queryFn: async () => {
-      const canales: Community[] = (await getCommunities(org.id, 1, 50, null, token)) || []
-      const inicio = canales.find((c) => esCanalEsencial(c.name))
-      const presentaciones = canales.find((c) => esCanalDePresentarse(c.name))
-      const [fijadas, pres] = await Promise.all([
-        inicio ? getDiscussions(inicio.community_uuid, 'recent', 1, 6, null, token).catch(() => []) : Promise.resolve([]),
-        presentaciones ? getDiscussions(presentaciones.community_uuid, 'recent', 1, 50, null, token).catch(() => []) : Promise.resolve([]),
-      ])
-      const presentado = (pres || []).some((d: any) => d?.author?.id === yo?.id || d?.author_id === yo?.id)
-      return {
-        canales,
-        fijadas: ((fijadas || []) as DiscussionWithAuthor[]).map((d) => ({ ...d, canal: inicio as Community })).reverse(),
-        presentado,
-      }
-    },
-    enabled: !!org?.id && !!token,
-    staleTime: 60_000,
-  })
+  const { data } = useEmpiezaAquiDatos()
 
   const canalHref = (c?: Community) => (c ? ruta(`/community/${c.community_uuid.replace('community_', '')}`) : ruta('/communities'))
   const presentaciones = (data?.canales || []).find((c) => esCanalDePresentarse(c.name))

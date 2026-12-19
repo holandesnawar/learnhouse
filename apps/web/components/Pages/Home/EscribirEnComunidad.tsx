@@ -104,7 +104,7 @@ export default function EscribirEnComunidad({
               publicar()
             }
           }}
-          placeholder="Comparte algo con la comunidad…"
+          placeholder="¿Qué quieres compartir?"
           aria-label={`Escribir en ${nombreCanal}`}
           className="flex-1 min-w-0 resize-none bg-transparent py-2 text-[14.5px] leading-snug text-[#0B1033] placeholder:text-[#8A91AD] outline-none"
         />

@@ -287,13 +287,44 @@ export const moverTarjeta = (
 
 /** Le pone (o le quita, con 0) el closer que lleva su llamada. `mesa`: desde
  *  qué mesa se asigna (en Leads aún no hay llamada y el correo lo dice). */
-export const asignarCloser = (orgId: number, email: string, closerId: number, t: string, mesa: 'leads' | 'ventas' | '' = '') =>
-  pedir<{ ok: boolean; closer_id: number; closer: string; avisado?: boolean }>(
-    `panel/org/${orgId}/tablero/asignar`,
-    'PUT',
-    { email, closer_id: closerId, mesa },
-    t
-  )
+/** Lo que contesta el servidor cuando un closer cambia el closer de un lead que
+ *  ya tenía uno sin decir por qué (19/12/2026). Empieza siempre igual. */
+export const FALTA_MOTIVO = 'Falta el motivo del cambio de closer'
+
+/**
+ * Le pone (o le quita) el closer. Si el lead YA tenía otro closer y quien lo
+ * cambia no es administrador, el servidor pide un motivo: aquí se pregunta en
+ * una ventana y se vuelve a mandar con él (a los administradores les llega un
+ * correo con el cambio y el motivo). Si se cancela la ventana, no se cambia
+ * nada y vuelve `{ ok: false, cancelado: true }`, sin mensaje de error.
+ */
+export const asignarCloser = async (
+  orgId: number,
+  email: string,
+  closerId: number,
+  t: string,
+  mesa: 'leads' | 'ventas' | '' = ''
+): Promise<Resp<{ ok: boolean; closer_id: number; closer: string; avisado?: boolean }> & { cancelado?: boolean }> => {
+  const mandar = (motivo = '') =>
+    pedir<{ ok: boolean; closer_id: number; closer: string; avisado?: boolean }>(
+      `panel/org/${orgId}/tablero/asignar`,
+      'PUT',
+      { email, closer_id: closerId, mesa, motivo },
+      t
+    )
+  const r = await mandar()
+  if (r.ok || !String(r.error || '').startsWith(FALTA_MOTIVO)) return r
+  const { preguntarTexto } = await import('@/lib/nawar/confirmar')
+  const lleva = String(r.error).slice(FALTA_MOTIVO.length).replace(/^[\s:(]+|[)\s.]+$/g, '')
+  const motivo = await preguntarTexto(lleva ? `Este lead ya lo lleva ${lleva}` : 'Este lead ya tiene closer', {
+    ayuda: '¿Por qué cambias el closer? Escribe el motivo antes de cambiarlo.',
+    boton: 'Cambiar el closer',
+    largo: true,
+    placeholder: 'Por ejemplo: me escribió a mí por WhatsApp y ya estoy hablando con él.',
+  })
+  if (!motivo) return { ok: false, error: '', cancelado: true }
+  return mandar(motivo)
+}
 
 /** Quién reparte las llamadas (0 = nadie: avisa a los administradores) y el equipo. */
 export const getReparto = (orgId: number, t: string) =>

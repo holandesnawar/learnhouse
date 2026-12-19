@@ -3,8 +3,7 @@
  *
  *  - «Me gusta» de una publicación: es la reacción ❤️ del tablón (la misma que
  *    sale en el canal), así que darla en el Inicio se ve también allí.
- *  - Lo destacado y lo último salen de UNA sola lectura de los tablones, y lo
- *    destacado no se repite en la lista de abajo.
+ *  - Las últimas publicaciones de los tablones, sin las fijadas.
  *  - «Tu siguiente paso»: a dónde lleva el botón.
  */
 
@@ -43,27 +42,17 @@ type Publicacion = ConReacciones & {
 }
 
 /**
- * Reparte las publicaciones de los tablones: arriba las destacadas (lo fijado
- * y lo que más gustó en 14 días) y abajo lo último, SIN las destacadas.
+ * Las últimas publicaciones de los tablones para el Inicio (19/12/2026): solo
+ * las de verdad de los alumnos y el equipo, por fecha, SIN las fijadas (una
+ * fijada es una instrucción del canal, «Cómo presentarte», no algo nuevo) y
+ * como mucho `cuantas`. Antes había además un bloque «Destacado» que repetía
+ * las mismas publicaciones.
  */
-export function repartirFeed<T extends Publicacion>(
-  todas: T[],
-  ahora: number = Date.now(),
-  cuantasDestacadas = 2,
-  cuantasUltimas = 12
-): { destacadas: T[]; ultimas: T[] } {
-  const hace = new Date(ahora - 14 * 864e5).toISOString()
-  const puntos = (d: T) => (d.is_pinned ? 1000 : 0) + meGusta(d).total
-  const destacadas = todas
-    .filter((d) => d.is_pinned || (d.creation_date || '') >= hace)
-    .sort((a, b) => puntos(b) - puntos(a))
-    .slice(0, cuantasDestacadas)
-  const fuera = new Set(destacadas.map((d) => d.discussion_uuid))
-  const ultimas = todas
-    .filter((d) => !fuera.has(d.discussion_uuid))
+export function ultimasPublicaciones<T extends Publicacion>(todas: T[], cuantas = 3): T[] {
+  return todas
+    .filter((d) => !d.is_pinned)
     .sort((a, b) => (b.creation_date || '').localeCompare(a.creation_date || ''))
-    .slice(0, cuantasUltimas)
-  return { destacadas, ultimas }
+    .slice(0, cuantas)
 }
 
 /**
