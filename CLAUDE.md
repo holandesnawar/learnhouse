@@ -10857,6 +10857,27 @@ Comunidad casi no entra en la burbuja… muy cutre, no como Circle».
   equipo. Dentro de un canal, el nombre ya no se repite (va arriba con la
   flecha). La web no cambia.
 
+### La app como Circle: cabecera de cristal, volver redondo, menú del iPhone y «Continuar» flotante (19/12/2026)
+Usuario, con capturas de Circle: «todo clean… más app… más profesional y
+moderno, fácil de usar». Solo en la app (la web no cambia; todo cuelga de
+`conPestanas` en OrgSidebar o de `useEsApp()`):
+- **Cabecera de las pestañas** (`cabecera-nueva-app`): del color de la página y
+  sin raya; al bajar 6 px (`html.desplazado`, lo pone OrgSidebar) pasa a
+  cristal con desenfoque y raya fina, el logo se va y sale el nombre de la
+  sección («Inicio», «Formación»). Guardado, Mensajes y la campana en una
+  cápsula de cristal (`boton-redondo-app`) y la foto al lado. En la app la
+  cabecera es siempre clara: la hora y la batería, siempre oscuras.
+- **Subpáginas**: botón redondo de cristal para volver, el título centrado y
+  Mensajes y la campana en su cápsula.
+- **El menú de la foto** (`MenuPerfil`): en la app, tarjeta de cristal
+  (`menu-app`) con filas grandes de 16 px, como un menú del iPhone.
+- **«Continuar» flotante en la Formación**
+  (`components/Objects/App/AccionFlotanteApp.tsx`): cuando el botón
+  «Continuar donde lo dejaste» se va por arriba al bajar por la lista, sale
+  una pastilla azul encima de las pestañas que lleva al mismo sitio. Sirve
+  para cualquier botón principal: envolverlo con `<AccionFlotanteApp>`.
+- Sin cambios nativos: llega a la app sin compilar otra versión.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

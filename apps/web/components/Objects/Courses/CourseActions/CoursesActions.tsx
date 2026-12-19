@@ -1,3 +1,4 @@
+import AccionFlotanteApp from '@components/Objects/App/AccionFlotanteApp'
 import React, { useState } from 'react'
 import { removeCourse, startCourse } from '@services/courses/activity'
 import { revalidateTags } from '@services/utils/ts/requests'
@@ -456,6 +457,7 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
           if (!next?.activity_uuid) return null
           const cleanUuid = next.activity_uuid.replace('activity_', '')
           return (
+            <AccionFlotanteApp href={getUriWithOrg(orgslug, '') + `/course/${cleanCourseUuid}/activity/${cleanUuid}`} texto="Continuar" icono={<BookOpen className="w-[18px] h-[18px] shrink-0" />}>
             <Link
               href={getUriWithOrg(orgslug, '') + `/course/${cleanCourseUuid}/activity/${cleanUuid}`}
               className="w-full py-3 px-3 rounded-lg font-semibold text-sm leading-tight text-center transition-colors flex items-center justify-center gap-2 cursor-pointer bg-[#0b2da0] text-white hover:bg-[#0a2690]"
@@ -463,6 +465,7 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
               <BookOpen className="w-4 h-4 shrink-0" />
               <span>Continuar donde lo dejaste</span>
             </Link>
+            </AccionFlotanteApp>
           )
         })()}
 
