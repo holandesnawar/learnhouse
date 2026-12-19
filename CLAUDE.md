@@ -10836,6 +10836,27 @@ pestañas es cutre y tan corta que no renta, el circulito es suficiente».
   OrgSidebar; se suelta al cambiar de ruta o a los 4 s), y tocar la pestaña en
   la que estás sube arriba del todo, como en el iPhone.
 
+### El teclado del chat, la presentación que se rompía y Comunidad como Circle (19/12/2026)
+Usuario: «en el chat sale el teclado pero tapa la barra donde se escribe… la
+presentación a veces se rompe y no se puede volver atrás… el botón de
+Comunidad casi no entra en la burbuja… muy cutre, no como Circle».
+- **El teclado**: PuenteApp mide lo que tapa el teclado con `visualViewport`
+  (`--teclado`) y, con el teclado abierto, `--abajo-total` pasa a ser eso: el
+  chat, Mensajes y todo lo que mide `100dvh-3.5rem` sube encima del teclado.
+  Si el marco nativo ya encoge la página, sale 0. Las hojas a pantalla
+  completa del chat en el móvil (hilo y Fijados) llevan `hoja-app`. Probado
+  simulando el teclado; no en un iPhone de verdad.
+- **La presentación** (`PaginasPdf`, también en la web): las páginas lejanas
+  se sueltan y se vuelven a pintar al volver, en JPEG, con un respiro entre
+  página y página; en el móvil, densidad 2 como mucho. Con un dossier largo el
+  iPhone se quedaba sin memoria y no respondía ni la flecha.
+- **Pestañas de abajo**: iconos más gruesos (`bold`, 25 px), letra más firme,
+  márgenes más estrechos y «Más» de 56 px: «Comunidad» cabe en su burbuja.
+- **Comunidad en la app**: una lista agrupada (como Ajustes del iPhone), con
+  icono sin fondo, nombre, descripción, sin leer y flecha; «+» redondo para el
+  equipo. Dentro de un canal, el nombre ya no se repite (va arriba con la
+  flecha). La web no cambia.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

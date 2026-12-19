@@ -15,6 +15,7 @@ import { splitChannelEmoji } from '@/lib/communities/channelEmoji'
 import { IconoCanal } from '@components/Objects/Communities/IconoCanal'
 import CommunityInfoPanel from '@components/Objects/Communities/CommunityInfoPanel'
 import { useUnreadCommunity } from '@/hooks/queries/useUnreadCommunity'
+import { useEsApp } from '@/lib/nawar/app'
 
 interface CommunitiesClientProps {
   communities: Community[]
@@ -31,6 +32,74 @@ const CommunitiesClient = ({ communities, orgslug, org_id }: CommunitiesClientPr
   const { data: unreadRows } = useUnreadCommunity()
   const unreadOf = (uuid: string) =>
     (unreadRows || []).find((r) => r.community_uuid === uuid)
+  const enApp = useEsApp()
+
+  // En la app (19/12/2026, «muy cutre, no como Circle»): una sola lista
+  // agrupada como las de Ajustes del iPhone, sin tarjetas con sombra ni el
+  // botón azul grande; «Nuevo canal» es un «+» redondo para el equipo.
+  if (enApp) {
+    return (
+      <FeatureGate feature="communities" orgslug={orgslug} context="public">
+        <div className="px-4 pt-5 pb-8 max-w-xl mx-auto">
+          <div className="flex items-end justify-between gap-3 mb-1">
+            <h1 className="text-[28px] font-bold leading-tight text-[#0B1033] tracking-[-0.02em]" style={{ fontFamily: 'var(--font-poppins), Poppins, sans-serif' }}>
+              Comunidad
+            </h1>
+            <AuthenticatedClientElement ressourceType="communities" action="create" checkMethod="roles" orgId={org_id}>
+              <button
+                onClick={() => setIsCreateModalOpen(true)}
+                aria-label="Nuevo canal"
+                className="mb-1 w-9 h-9 rounded-full bg-[#0b2da0] text-white flex items-center justify-center active:scale-95 transition-transform"
+              >
+                <Plus size={19} strokeWidth={2.5} />
+              </button>
+            </AuthenticatedClientElement>
+          </div>
+          <p className="text-[14px] text-[#6B7393] mb-5">Entra en un canal para escribir y charlar con el resto.</p>
+          {communities.length === 0 ? (
+            <p className="py-12 text-center text-[14px] text-[#6B7393]">{t('communities.no_communities')}</p>
+          ) : (
+            <div className="rounded-2xl bg-white border border-[#E6EAF2] overflow-hidden divide-y divide-[#EEF1F6]">
+              {communities.map((community) => {
+                const { text } = splitChannelEmoji(community.name)
+                const u = unreadOf(community.community_uuid)
+                const nuevos = u && u.unread > 0 ? u : null
+                return (
+                  <Link
+                    key={community.community_uuid}
+                    href={getUriWithOrg(orgslug, `/community/${channelId(community.community_uuid)}`)}
+                    className="flex items-center gap-3.5 pl-4 pr-3 py-3.5 active:bg-[#F4F6FB]"
+                  >
+                    <IconoCanal nombre={text} size={24} className="shrink-0 text-[#0b2da0]" />
+                    <div className="flex-1 min-w-0 flex items-center gap-3">
+                      <div className="flex-1 min-w-0">
+                        <p className={`text-[16px] leading-tight truncate text-[#0B1033] ${nuevos ? 'font-bold' : 'font-semibold'}`}>{text}</p>
+                        {community.description ? (
+                          <p className="mt-0.5 text-[13px] text-[#6B7393] leading-snug truncate">{community.description}</p>
+                        ) : null}
+                      </div>
+                      {nuevos ? (
+                        <span
+                          className={`shrink-0 min-w-[22px] h-[22px] px-1.5 rounded-full text-[12px] font-bold flex items-center justify-center text-white ${nuevos.mentions > 0 ? 'bg-[#E5484D]' : 'bg-[#0b2da0]'}`}
+                        >
+                          {nuevos.unread > 99 ? '99+' : nuevos.unread}
+                        </span>
+                      ) : null}
+                      <ChevronRight size={18} className="shrink-0 text-[#C2C8D6]" />
+                    </div>
+                  </Link>
+                )
+              })}
+            </div>
+          )}
+          <div className="mt-6">
+            <CommunityInfoPanel org_id={org_id} />
+          </div>
+        </div>
+        <CreateCommunityModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} orgId={org_id} orgSlug={orgslug} />
+      </FeatureGate>
+    )
+  }
 
   return (
     <FeatureGate feature="communities" orgslug={orgslug} context="public">

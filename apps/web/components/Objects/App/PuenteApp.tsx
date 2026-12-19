@@ -75,16 +75,46 @@ export default function PuenteApp() {
       const t = ((el as HTMLInputElement).type || 'text').toLowerCase()
       return !['checkbox', 'radio', 'button', 'submit', 'range', 'file', 'color', 'reset', 'image'].includes(t)
     }
+    // Lo que tapa el teclado (19/12/2026, «en el chat el teclado tapa la caja
+    // de escribir»): la parte de la página que queda por debajo de lo que se
+    // ve. Va a `--teclado` y, con el teclado abierto, sustituye al hueco de
+    // abajo (`--abajo-total`): la caja de escribir del chat y de Mensajes sube
+    // justo encima del teclado. Si el marco ya encoge la página (el teclado
+    // nativo de Capacitor), sale 0 y no se resta dos veces.
+    const medirTeclado = () => {
+      const vv = window.visualViewport
+      if (!vv) return
+      const abierto = html.classList.contains('teclado-abierto')
+      const tapa = abierto ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0
+      html.style.setProperty('--teclado', `${tapa}px`)
+      // En una página que no se desplaza (el chat), iOS corre la vista hacia
+      // arriba para enseñar la caja y la cabecera se va fuera: se devuelve.
+      const doc = document.scrollingElement
+      if (abierto && vv.offsetTop > 0 && doc && doc.scrollHeight <= window.innerHeight + 2) window.scrollTo(0, 0)
+    }
+    const remedir = () => {
+      medirTeclado()
+      // El teclado sube en unos 300 ms: se vuelve a medir al terminar.
+      ;[120, 320, 600].forEach((ms) => window.setTimeout(medirTeclado, ms))
+    }
     const alEnfocar = (e: FocusEvent) => {
-      if (escribe(e.target as Element)) html.classList.add('teclado-abierto')
+      if (escribe(e.target as Element)) {
+        html.classList.add('teclado-abierto')
+        remedir()
+      }
     }
     const alDesenfocar = () => {
       window.setTimeout(() => {
-        if (!escribe(document.activeElement)) html.classList.remove('teclado-abierto')
+        if (!escribe(document.activeElement)) {
+          html.classList.remove('teclado-abierto')
+          medirTeclado()
+        }
       }, 80)
     }
     document.addEventListener('focusin', alEnfocar)
     document.addEventListener('focusout', alDesenfocar)
+    window.visualViewport?.addEventListener('resize', medirTeclado)
+    window.visualViewport?.addEventListener('scroll', medirTeclado)
 
     capturarBlobs()
     const origen = window.location.origin
@@ -184,6 +214,8 @@ export default function PuenteApp() {
     } as typeof window.open
 
     return () => {
+      window.visualViewport?.removeEventListener('resize', medirTeclado)
+      window.visualViewport?.removeEventListener('scroll', medirTeclado)
       document.removeEventListener('focusin', alEnfocar)
       document.removeEventListener('focusout', alDesenfocar)
       document.removeEventListener('click', alTocar, true)
