@@ -24,6 +24,18 @@ import {
  * `motivo`: 'cargando' · 'sin-acceso' (no puede) · 'iphone-sin-instalar' ·
  * 'no-soporta' · '' (puede activarlos aquí).
  */
+/** Lo que se dice si el aviso de prueba no sale. Al alumno, nada de códigos:
+ * que nos escriba si no le llegan. Al administrador, lo que dijo Firebase
+ * (el servidor ya lo da explicado: `fcm.motivo_de`). */
+export function textoDeFallo(
+  p: { error?: string; datos?: { motivos?: string[] } | null },
+  admin: boolean
+): string {
+  if (!admin) return 'Los avisos están activados, pero el de prueba no ha llegado a salir. Si en un rato no te llega ninguno, escríbenos desde Mensajes y lo miramos.'
+  const motivo = p.error || (p.datos?.motivos || []).filter(Boolean)[0] || 'sin motivo'
+  return 'El aviso de prueba no ha salido. ' + motivo
+}
+
 export function useAvisosMovil() {
   const session = useLHSession() as any
   const org = useOrg() as any
@@ -40,6 +52,8 @@ export function useAvisosMovil() {
   const [ocupado, setOcupado] = useState(false)
   const [aviso, setAviso] = useState('')
   const [firebase, setFirebase] = useState(true)
+  /** El aviso de prueba no ha salido (los avisos quedan activados igual). */
+  const [fallo, setFallo] = useState(false)
 
   const leer = useCallback(async () => {
     const m = motivoSinAvisos()
@@ -81,6 +95,18 @@ export function useAvisosMovil() {
     leer()
   }, [leer])
 
+  /** Tras el aviso de prueba de «Activar»: si no ha salido, NO se dice
+   * «¡Listo!» (19/12/2026: salía «¡Listo!» con «UNAUTHENTICATED, 401»
+   * debajo). Al alumno, sin códigos; al administrador, el motivo en claro. */
+  const trasPrueba = useCallback(
+    (p: { ok: boolean; error?: string; datos?: { enviados?: number; motivos?: string[] } | null }) => {
+      const bien = !!(p.ok && p.datos?.enviados)
+      setFallo(!bien)
+      setAviso(bien ? 'Te acabamos de mandar un aviso de prueba.' : textoDeFallo(p, admin))
+    },
+    [admin]
+  )
+
   /** Pide el permiso (en el iPhone, justo al tocar el botón), suscribe y manda uno de prueba. */
   const activar = useCallback(async () => {
     if (!org?.id || !token || !clave) return false
@@ -101,7 +127,7 @@ export function useAvisosMovil() {
           return true
         }
         const p = await avisoDePrueba(org.id, r.endpoint, token)
-        setAviso(p.ok && p.datos?.enviados ? 'Listo. Te acabamos de mandar un aviso de prueba.' : 'Activado, pero el aviso de prueba no ha salido: ' + (p.error || p.datos?.motivos?.join(', ') || ''))
+        trasPrueba(p)
         return true
       } finally {
         setOcupado(false)
@@ -135,7 +161,7 @@ export function useAvisosMovil() {
       setMiEndpoint(sub.endpoint)
       setActivo(true)
       const p = await avisoDePrueba(org.id, sub.endpoint, token)
-      setAviso(p.ok && p.datos?.enviados ? 'Listo. Te acabamos de mandar un aviso de prueba.' : 'Activado, pero el aviso de prueba no ha salido: ' + (p.error || p.datos?.motivos?.join(', ') || ''))
+      trasPrueba(p)
       return true
     } catch (e: any) {
       setAviso('No se ha podido activar: ' + (e?.message || String(e)))
@@ -143,7 +169,7 @@ export function useAvisosMovil() {
     } finally {
       setOcupado(false)
     }
-  }, [org?.id, token, clave])
+  }, [org?.id, token, clave, trasPrueba])
 
   const probar = useCallback(
     async (tipo = '') => {
@@ -151,9 +177,11 @@ export function useAvisosMovil() {
       setOcupado(true)
       const p = await avisoDePrueba(org.id, miEndpoint, token, tipo)
       setOcupado(false)
-      setAviso(p.ok && p.datos?.enviados ? 'Aviso de prueba enviado: te tiene que llegar en unos segundos.' : 'No ha salido: ' + (p.error || p.datos?.motivos?.join(', ') || ''))
+      const bien = !!(p.ok && p.datos?.enviados)
+      setFallo(!bien)
+      setAviso(bien ? 'Aviso de prueba enviado: te tiene que llegar en unos segundos.' : textoDeFallo(p, admin))
     },
-    [org?.id, token, miEndpoint]
+    [org?.id, token, miEndpoint, admin]
   )
 
   const desactivar = useCallback(async () => {
@@ -199,5 +227,5 @@ export function useAvisosMovil() {
     [org?.id, token, apagados]
   )
 
-  return { motivo, admin, alumno, activo, ocupado, aviso, tipos, apagados, permisoBloqueado, firebase, activar, probar, desactivar, cambiarTipo }
+  return { motivo, admin, alumno, activo, ocupado, aviso, fallo, tipos, apagados, permisoBloqueado, firebase, activar, probar, desactivar, cambiarTipo }
 }

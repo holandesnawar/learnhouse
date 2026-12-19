@@ -2830,6 +2830,9 @@ html.en-app *:focus:not(:focus-visible) { outline: none; }
 }
 /* Lo que en la app ya hace la flecha de arriba («← Canales», «← Novedades»…). */
 html.en-app .solo-web { display: none !important; }
+/* Lo contrario: solo dentro de la app (19/12/2026, la página de «no existe»). */
+html:not(.en-app) .solo-app { display: none !important; }
+html.en-app .solo-app { display: flex; }
 
 /* La cabecera de la app como Circle (19/12/2026): en las pestañas, del mismo
    color que la página y sin raya; al bajar (html.desplazado, lo pone
@@ -2940,3 +2943,22 @@ html.en-app .cargando-app-circulo {
   animation: girar-app 720ms linear infinite;
 }
 @keyframes girar-app { to { transform: rotate(360deg); } }
+
+/* El botón «Siguiente» de la lección en la app (19/12/2026): el azul de la
+   escuela con letra blanca, como el resto de botones principales de la app
+   (el azul clarito con letra oscura era de la web). */
+html.en-app .siguiente-app {
+  background: #0b2da0 !important;
+  color: #fff !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+html.en-app .siguiente-app > span:first-child { color: rgba(255, 255, 255, 0.72) !important; }
+html.en-app .siguiente-app[class*="/45"] { opacity: 0.5; }
+/* Igual con el resto de botones azul clarito de la web dentro de la app
+   («Repetir test», «Ir a los ejercicios»…): el azul de la escuela. */
+html.en-app button.bg-\[\#4da3ff\],
+html.en-app a.bg-\[\#4da3ff\] {
+  background-color: #0b2da0 !important;
+  color: #fff !important;
+}

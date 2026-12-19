@@ -11077,6 +11077,49 @@ Solo en la app (la web no cambia), salvo el banner, que vale para todos:
   (script en `app/layout.tsx`, solo con `NawarApp` en el navegador) y espera
   hasta 4 s a tenerlas (antes 1,5 s y a veces arrancaba sin el logo).
 
+### La auditoría de la app, hecha entera: 4 tandas (19/12/2026, noche)
+Usuario, tras la auditoría (Claude Doc «Auditoría de la app Nawar»): «empieza
+y acaba todo». Lo de cada tanda:
+- **Avisos que no salen («UNAUTHENTICATED, 401»)**: el motivo de Firebase sale
+  ahora explicado (`fcm.motivo_de`: su `errorCode` y qué hacer; con iOS casi
+  siempre es la clave .p8 de Apple subida en Firebase → Configuración del
+  proyecto → Cloud Messaging). La app ya no dice «¡Listo!» si el de prueba
+  falla (`fallo` en `useAvisosMovil`) y al ALUMNO nunca le salen códigos
+  (`textoDeFallo`). ⚠️ El arreglo de verdad está en Firebase (lo hace el
+  usuario): volver a subir la .p8 con Key ID F9QA2W588X y Team ID 5TS28MQJNQ.
+- **Mi cuenta daba 404 con la flecha**: `/account` redirigía a
+  `/<slug>/account/general` (en single tenancy, sin slug) y la flecha de
+  `/account/x` iba a `/account`. Ahora redirige a `/account/general` y la
+  flecha vuelve al Inicio.
+- **«admin» en Mensajes**: la cuenta de la escuela no tiene nombre; al alumno
+  le sale «Equipo Nawar» (`_nombre_equipo` en `messages/direct.py`).
+- **Página de error y de «no existe» en la app**: clara, un icono, una frase y
+  «Ir al Inicio» (`ErrorUI` con `useEsApp`; `not-found.tsx` con `solo-app` /
+  `solo-web`). Clase nueva `.solo-app` en globals.css (lo contrario de
+  `.solo-web`).
+- **Ventanas cortas**: «¿Te avisamos en el móvil?» es un icono, un título, una
+  frase, «Activar avisos» y «Ahora no» (`AvisosMovil/BloqueAvisos.tsx`, lo usan
+  la ventana del Inicio y «Tu plan» tras guardar). «Tu plan» va en tres pasos
+  con puntos arriba y los botones fijos abajo (antes se cortaba bajo la barra).
+  En la app, la novedad del Inicio es una tarjeta que se toca entera con su X y
+  no se repite en la columna.
+- **Velocidad**: las pestañas de la app se precargan (`prefetch` en su
+  `Link`), Next guarda 30 s la página ya vista (`experimental.staleTimes` en
+  `next.config.js`: vale para la web también) y cada pestaña vuelve al punto
+  donde estaba (`lib/nawar/scrollPestanas.ts`, en OrgSidebar). El Inicio hace
+  33 peticiones pequeñas en paralelo, ninguna lenta (en local < 0,5 s): no se
+  juntaron en una.
+- **Pantallas (solo app)**: tocar la pestaña en la que estás desde dentro (una
+  lección, un canal) vuelve a su principio; el Inicio sin «Empieza aquí» ni
+  «¿Tienes una duda?» (están en «Más») y con las 3 últimas de la comunidad y
+  «Ver más»; los canales y Recursos con título grande en vez del cartel azul
+  (`Portada`); Consultas con las pestañas a lo ancho, «Nueva consulta» a lo
+  ancho y las categorías en una fila que se desliza; la lección con un círculo
+  para volver al curso y «Siguiente» (`siguiente-app`) y los botones azul
+  clarito en el azul de la escuela. Para TODOS: la lección ya no lleva el
+  aviso ámbar con 💡 ni «🔄 Repetir test» (iconos de la escuela).
+- **No hecho a propósito**: tirar para recargar (el usuario lo quitó el 18/12).
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

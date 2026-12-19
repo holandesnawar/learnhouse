@@ -18,7 +18,9 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import { DIAS_CORTOS, diasEnTexto, getPlan, guardarPlan, type MiPlan } from '@services/student/plan'
 import { useAvisosMovil } from '@components/Objects/AvisosMovil/useAvisosMovil'
-import PasosAvisos, { tocaExplicarAvisos } from '@components/Objects/AvisosMovil/PasosAvisos'
+import { tocaExplicarAvisos } from '@components/Objects/AvisosMovil/PasosAvisos'
+import { useOrg } from '@components/Contexts/OrgContext'
+import BloqueAvisos from '@components/Objects/AvisosMovil/BloqueAvisos'
 
 const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
 const VISTA = 'nawar.plan.ventana'
@@ -62,6 +64,10 @@ export function VentanaPlan({ inicial, onCerrar, sinAvisos = false }: { inicial:
   // como aviso (pantalla de inicio + activar avisos), explicados.
   const avisos = useAvisosMovil()
   const [fase, setFase] = useState<'plan' | 'avisos'>('plan')
+  // Tres pasos cortos en vez de una ventana larga (19/12/2026: en el móvil
+  // «Tu plan» se cortaba por debajo y no se veía el botón de guardar).
+  const [paso, setPaso] = useState(1)
+  const org = useOrg() as any
   const elegido = inicial.opciones.objetivos.find((o) => o.id === objetivo)
 
   const guardar = async () => {
@@ -94,174 +100,174 @@ export function VentanaPlan({ inicial, onCerrar, sinAvisos = false }: { inicial:
           aria-modal="true"
           aria-label="Tu plan"
           onClick={(e) => e.stopPropagation()}
-          className="w-full sm:max-w-[560px] max-h-[92dvh] overflow-y-auto bg-white rounded-t-2xl sm:rounded-2xl px-5 sm:px-7 py-6"
+          className={`w-full sm:max-w-[520px] max-h-[92dvh] bg-white rounded-t-2xl sm:rounded-2xl ${fase === 'avisos' ? 'max-w-[400px] overflow-y-auto' : 'flex flex-col !overflow-hidden'}`}
         >
           {fase === 'avisos' ? (
-            <>
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-[13px] font-semibold text-[#16A34A]">Plan guardado</p>
-                  <h2 className="mt-1 text-[21px] font-bold text-[#0B1033] leading-tight" style={POPPINS}>
-                    Para que te lo recordemos en el móvil
-                  </h2>
-                  <p className="mt-1.5 text-[14px] leading-relaxed text-[#374151]">
-                    {recordar
-                      ? `Los ${diasEnTexto(dias)} a las ${hora}, si ese día aún no has entrado, te llega un aviso. Y también cuando te corrijan una tarea o vaya a empezar tu clase.`
-                      : 'Te avisamos cuando te corrijan una tarea, te respondan una consulta o vaya a empezar tu clase.'}{' '}
-                    Nunca más de lo necesario.
-                  </p>
-                </div>
-                <button type="button" onClick={onCerrar} aria-label="Cerrar" className="shrink-0 p-1.5 -mr-1.5 text-[#6B7393] hover:text-[#0B1033]">
-                  <X size={20} />
-                </button>
-              </div>
-              <div className="mt-3">
-                <PasosAvisos a={avisos} />
-              </div>
-              <div className="mt-4 flex justify-end">
-                <button
-                  type="button"
-                  onClick={onCerrar}
-                  className={`h-11 px-5 rounded-lg text-[14.5px] font-semibold ${avisos.activo ? 'bg-[#0b2da0] text-white hover:bg-[#0a2690]' : 'text-[#4A5272] hover:text-[#0B1033]'}`}
-                >
-                  {avisos.activo ? 'Listo' : 'Ahora no'}
-                </button>
-              </div>
-            </>
-          ) : (
-          <>
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 className="text-[21px] font-bold text-[#0B1033] leading-tight" style={POPPINS}>
-                Tu plan
-              </h2>
-              <p className="mt-1 text-[14px] text-[#4A5272]">Dos preguntas y, si quieres, unas pocas más para conocerte. Lo puedes cambiar cuando quieras.</p>
-            </div>
-            <button type="button" onClick={onCerrar} aria-label="Cerrar" className="shrink-0 p-1.5 -mr-1.5 text-[#6B7393] hover:text-[#0B1033]">
-              <X size={20} />
-            </button>
-          </div>
-
-          <p className="mt-5 text-[15px] font-semibold text-[#0B1033]">1. ¿Para qué quieres el neerlandés?</p>
-          <div className="mt-2.5 grid grid-cols-2 gap-2">
-            {inicial.opciones.objetivos.map((o) => (
-              <button key={o.id} type="button" onClick={() => setObjetivo(o.id)} className={`${pastilla(objetivo === o.id)} px-3 py-2.5 text-left text-[13.5px] sm:text-[14px] leading-snug`}>
-                {o.nombre}
-              </button>
-            ))}
-          </div>
-          {objetivo ? (
-            <div className="mt-3">
-              <label className="block text-[13px] font-semibold text-[#3B4262] mb-1.5">
-                {objetivo === 'otro' ? 'Cuéntalo en una frase' : 'Si quieres, dilo con tus palabras'}
-              </label>
-              <input
-                value={texto}
-                onChange={(e) => setTexto(e.target.value)}
-                maxLength={240}
-                placeholder={elegido?.ejemplo || 'Lo que quiero poder hacer'}
-                className="w-full h-11 rounded-lg border border-[#DDE3F0] px-3 text-[14.5px] text-[#0B1033] placeholder:text-[#9AA1BC] outline-none focus:border-[#0b2da0]"
+            <div className="relative px-6 pb-6 pt-7">
+              <BloqueAvisos
+                a={avisos}
+                onCerrar={onCerrar}
+                slug={org?.slug || ''}
+                titulo="Plan guardado. ¿Te lo recordamos?"
+                frase={recordar ? `Los ${diasEnTexto(dias)} a las ${hora}, solo si ese día no has entrado.` : 'Tu clase, tu tarea corregida y lo importante de la escuela.'}
               />
             </div>
-          ) : null}
-
-          <p className="mt-6 text-[15px] font-semibold text-[#0B1033]">2. ¿Qué días te viene bien estudiar?</p>
-          <p className="mt-0.5 text-[13.5px] text-[#6B7393]">Mejor pocos días que cumplas que muchos que no.</p>
-          <div className="mt-2.5 flex gap-1.5">
-            {DIAS_CORTOS.map((d, i) => {
-              const on = dias.includes(i)
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setDias((v) => (on ? v.filter((x) => x !== i) : [...v, i]))}
-                  className={`${pastilla(on)} flex-1 h-11`}
-                >
-                  {d}
-                </button>
-              )
-            })}
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <label className="block">
-              <span className="block text-[13px] font-semibold text-[#3B4262] mb-1.5">A qué hora</span>
-              <select value={hora} onChange={(e) => setHora(e.target.value)} className="w-full h-11 rounded-lg border border-[#DDE3F0] bg-white px-3 text-[14.5px] text-[#0B1033] outline-none focus:border-[#0b2da0]">
-                {(HORAS.includes(hora) ? HORAS : [...HORAS, hora].sort()).map((h) => (
-                  <option key={h} value={h}>
-                    {h}
-                  </option>
+          ) : (
+          <>
+          <div className="shrink-0 px-5 sm:px-7 pt-5 pb-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-1.5" aria-label={`Paso ${paso} de 3`}>
+                {[1, 2, 3].map((n) => (
+                  <span key={n} className={`h-1.5 rounded-full transition-all ${n === paso ? 'w-6 bg-[#0b2da0]' : n < paso ? 'w-3 bg-[#0b2da0]/45' : 'w-3 bg-[#DDE3F0]'}`} />
                 ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className="block text-[13px] font-semibold text-[#3B4262] mb-1.5">Cuánto rato</span>
-              <select value={minutos} onChange={(e) => setMinutos(Number(e.target.value))} className="w-full h-11 rounded-lg border border-[#DDE3F0] bg-white px-3 text-[14.5px] text-[#0B1033] outline-none focus:border-[#0b2da0]">
-                {inicial.opciones.minutos.map((m) => (
-                  <option key={m} value={m}>
-                    {m} minutos
-                  </option>
+              </div>
+              <button type="button" onClick={onCerrar} aria-label="Cerrar" className="shrink-0 p-1.5 -mr-1.5 text-[#8A93A3] hover:text-[#0B1033]">
+                <X size={20} />
+              </button>
+            </div>
+            <h2 className="mt-3 text-[21px] font-bold text-[#0B1033] leading-tight" style={POPPINS}>
+              {paso === 1 ? '¿Para qué quieres el neerlandés?' : paso === 2 ? '¿Cuándo te viene bien estudiar?' : 'Cuéntanos un poco de ti'}
+            </h2>
+            <p className="mt-1 text-[14px] text-[#6B7393]">
+              {paso === 1 ? 'Tu objetivo. Lo puedes cambiar cuando quieras.' : paso === 2 ? 'Mejor pocos días que cumplas que muchos que no.' : 'Opcional. Lo lee tu profe para ayudarte mejor.'}
+            </p>
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 sm:px-7 pb-4">
+          {paso === 1 ? (
+            <>
+              <div className="mt-1 grid grid-cols-2 gap-2">
+                {inicial.opciones.objetivos.map((o) => (
+                  <button key={o.id} type="button" onClick={() => setObjetivo(o.id)} className={`${pastilla(objetivo === o.id)} px-3 py-2.5 text-left text-[13.5px] sm:text-[14px] leading-snug`}>
+                    {o.nombre}
+                  </button>
                 ))}
-              </select>
-            </label>
-          </div>
-          <label className="mt-4 flex items-start gap-2.5 cursor-pointer">
-            <input type="checkbox" checked={recordar} onChange={(e) => setRecordar(e.target.checked)} className="mt-0.5 h-[18px] w-[18px] accent-[#0b2da0]" />
-            <span className="text-[14px] text-[#0B1033]">
-              Recuérdamelo si ese día no he entrado
-              <span className="block text-[13px] text-[#6B7393]">Con un aviso en el móvil, solo tus días, a tu hora, y como mucho uno al día.</span>
-            </span>
-          </label>
-
-          <p className="mt-7 text-[15px] font-semibold text-[#0B1033]">3. Para conocerte</p>
-          <p className="mt-0.5 text-[13.5px] text-[#6B7393]">
-            Opcional. Lo lee tu profe para ayudarte mejor, y dentro de unos meses lo miramos juntos para ver todo lo que has avanzado.
-          </p>
-          <div className="mt-2.5 grid grid-cols-2 gap-3">
-            <label className="block">
-              <span className="block text-[13px] font-semibold text-[#3B4262] mb-1.5">¿De dónde eres?</span>
-              <input value={deDonde} onChange={(e) => setDeDonde(e.target.value)} maxLength={80} placeholder="Colombia" className={CAMPO} />
-            </label>
-            <label className="block">
-              <span className="block text-[13px] font-semibold text-[#3B4262] mb-1.5">¿Dónde vives ahora?</span>
-              <input value={viveEn} onChange={(e) => setViveEn(e.target.value)} maxLength={80} placeholder="Rotterdam" className={CAMPO} />
-            </label>
-          </div>
-          <label className="mt-3 block">
-            <span className="block text-[13px] font-semibold text-[#3B4262] mb-1.5">¿Qué es lo que más te cuesta ahora del neerlandés?</span>
-            <textarea
-              value={problema}
-              onChange={(e) => setProblema(e.target.value)}
-              maxLength={400}
-              rows={2}
-              placeholder="Por ejemplo: entiendo algo leyendo, pero cuando me hablan me bloqueo"
-              className={`${CAMPO} h-auto py-2.5 resize-none leading-snug`}
-            />
-          </label>
-          <label className="mt-3 block">
-            <span className="block text-[13px] font-semibold text-[#3B4262] mb-1.5">Imagina que han pasado 4 meses. ¿Qué haces en neerlandés que hoy no puedes?</span>
-            <textarea
-              value={en4}
-              onChange={(e) => setEn4(e.target.value)}
-              maxLength={400}
-              rows={2}
-              placeholder="Por ejemplo: pedir cita en el médico yo sola, sin que me acompañe nadie"
-              className={`${CAMPO} h-auto py-2.5 resize-none leading-snug`}
-            />
-          </label>
-
+              </div>
+              {objetivo ? (
+                <div className="mt-3">
+                  <label className="block text-[13px] font-semibold text-[#3B4262] mb-1.5">
+                    {objetivo === 'otro' ? 'Cuéntalo en una frase' : 'Si quieres, dilo con tus palabras'}
+                  </label>
+                  <input
+                    value={texto}
+                    onChange={(e) => setTexto(e.target.value)}
+                    maxLength={240}
+                    placeholder={elegido?.ejemplo || 'Lo que quiero poder hacer'}
+                    className="w-full h-11 rounded-lg border border-[#DDE3F0] px-3 text-[14.5px] text-[#0B1033] placeholder:text-[#9AA1BC] outline-none focus:border-[#0b2da0]"
+                  />
+                </div>
+              ) : null}
+            </>
+          ) : paso === 2 ? (
+            <>
+              <div className="mt-1 flex gap-1.5">
+                {DIAS_CORTOS.map((d, i) => {
+                  const on = dias.includes(i)
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setDias((v) => (on ? v.filter((x) => x !== i) : [...v, i]))}
+                      className={`${pastilla(on)} flex-1 h-11`}
+                    >
+                      {d}
+                    </button>
+                  )
+                })}
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="block text-[13px] font-semibold text-[#3B4262] mb-1.5">A qué hora</span>
+                  <select value={hora} onChange={(e) => setHora(e.target.value)} className="w-full h-11 rounded-lg border border-[#DDE3F0] bg-white px-3 text-[14.5px] text-[#0B1033] outline-none focus:border-[#0b2da0]">
+                    {(HORAS.includes(hora) ? HORAS : [...HORAS, hora].sort()).map((h) => (
+                      <option key={h} value={h}>
+                        {h}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="block text-[13px] font-semibold text-[#3B4262] mb-1.5">Cuánto rato</span>
+                  <select value={minutos} onChange={(e) => setMinutos(Number(e.target.value))} className="w-full h-11 rounded-lg border border-[#DDE3F0] bg-white px-3 text-[14.5px] text-[#0B1033] outline-none focus:border-[#0b2da0]">
+                    {inicial.opciones.minutos.map((m) => (
+                      <option key={m} value={m}>
+                        {m} minutos
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <label className="mt-4 flex items-start gap-2.5 cursor-pointer">
+                <input type="checkbox" checked={recordar} onChange={(e) => setRecordar(e.target.checked)} className="mt-0.5 h-[18px] w-[18px] accent-[#0b2da0]" />
+                <span className="text-[14px] text-[#0B1033]">
+                  Recuérdamelo si ese día no he entrado
+                  <span className="block text-[13px] text-[#6B7393]">Solo tus días, a tu hora, uno al día como mucho.</span>
+                </span>
+              </label>
+            </>
+          ) : (
+            <>
+              <div className="mt-1 grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="block text-[13px] font-semibold text-[#3B4262] mb-1.5">¿De dónde eres?</span>
+                  <input value={deDonde} onChange={(e) => setDeDonde(e.target.value)} maxLength={80} placeholder="Colombia" className={CAMPO} />
+                </label>
+                <label className="block">
+                  <span className="block text-[13px] font-semibold text-[#3B4262] mb-1.5">¿Dónde vives ahora?</span>
+                  <input value={viveEn} onChange={(e) => setViveEn(e.target.value)} maxLength={80} placeholder="Rotterdam" className={CAMPO} />
+                </label>
+              </div>
+              <label className="mt-3 block">
+                <span className="block text-[13px] font-semibold text-[#3B4262] mb-1.5">¿Qué es lo que más te cuesta ahora?</span>
+                <textarea
+                  value={problema}
+                  onChange={(e) => setProblema(e.target.value)}
+                  maxLength={400}
+                  rows={2}
+                  placeholder="Entiendo algo leyendo, pero cuando me hablan me bloqueo"
+                  className={`${CAMPO} h-auto py-2.5 resize-none leading-snug`}
+                />
+              </label>
+              <label className="mt-3 block">
+                <span className="block text-[13px] font-semibold text-[#3B4262] mb-1.5">Dentro de 4 meses, ¿qué harás en neerlandés que hoy no puedes?</span>
+                <textarea
+                  value={en4}
+                  onChange={(e) => setEn4(e.target.value)}
+                  maxLength={400}
+                  rows={2}
+                  placeholder="Pedir cita en el médico yo sola"
+                  className={`${CAMPO} h-auto py-2.5 resize-none leading-snug`}
+                />
+              </label>
+            </>
+          )}
           {error ? <p className="mt-4 rounded-lg bg-red-50 border border-red-200 text-red-700 px-3 py-2.5 text-[13.5px]">{error}</p> : null}
-          <div className="mt-6 flex items-center justify-end gap-3">
-            <button type="button" onClick={onCerrar} className="h-11 px-4 text-[14.5px] font-semibold text-[#4A5272] hover:text-[#0B1033]">
-              Ahora no
-            </button>
+          </div>
+
+          <div className="shrink-0 flex items-center gap-3 border-t border-[#EEF1F7] px-5 sm:px-7 py-3.5">
+            {paso > 1 ? (
+              <button type="button" onClick={() => setPaso((n) => n - 1)} className="h-11 px-2 text-[14.5px] font-semibold text-[#4A5272] hover:text-[#0B1033]">
+                Atrás
+              </button>
+            ) : (
+              <button type="button" onClick={onCerrar} className="h-11 px-2 text-[14.5px] font-semibold text-[#4A5272] hover:text-[#0B1033]">
+                Ahora no
+              </button>
+            )}
+            <span className="flex-1" />
+            {paso === 3 && !(deDonde || viveEn || problema || en4) ? (
+              <button type="button" onClick={guardar} disabled={ocupado} className="h-11 px-3 text-[14.5px] font-semibold text-[#4A5272] hover:text-[#0B1033] disabled:opacity-50">
+                Saltar
+              </button>
+            ) : null}
             <button
               type="button"
-              onClick={guardar}
-              disabled={ocupado || !objetivo || !dias.length}
-              className="inline-flex items-center gap-2 h-11 px-5 rounded-lg bg-[#0b2da0] text-white text-[14.5px] font-semibold hover:bg-[#0a2690] disabled:opacity-50"
+              onClick={() => (paso < 3 ? setPaso((n) => n + 1) : guardar())}
+              disabled={ocupado || (paso === 1 && !objetivo) || (paso === 2 && !dias.length)}
+              className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-[#0b2da0] text-white text-[14.5px] font-semibold hover:bg-[#0a2690] disabled:opacity-50"
             >
-              {ocupado ? <Loader2 size={16} className="animate-spin" /> : null} Guardar mi plan
+              {ocupado ? <Loader2 size={16} className="animate-spin" /> : null} {paso < 3 ? 'Siguiente' : 'Guardar mi plan'}
             </button>
           </div>
           </>

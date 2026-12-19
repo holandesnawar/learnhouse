@@ -118,3 +118,14 @@ async def test_sin_firebase_la_app_no_recibe_pero_no_se_borra(monkeypatch):
     db = Db()
     r = await AM.mandar([app], {"titulo": "Hola"}, db)
     assert r["enviados"] == 0 and r["borrados"] == 0 and "sin-firebase" in r["motivos"]
+
+
+def test_el_motivo_de_firebase_se_explica():
+    """19/12/2026: «UNAUTHENTICATED, 401» no le decía nada a nadie. El
+    motivo lleva el errorCode de Firebase y qué hacer."""
+    from src.services.avisos_movil.fcm import motivo_de
+
+    m = motivo_de(401, {"error": {"status": "UNAUTHENTICATED", "details": [{"errorCode": "THIRD_PARTY_AUTH_ERROR"}]}})
+    assert m.startswith("THIRD_PARTY_AUTH_ERROR (401)") and ".p8" in m
+    assert motivo_de(401, {"error": {"status": "UNAUTHENTICATED"}}).startswith("UNAUTHENTICATED (401): casi siempre")
+    assert motivo_de(500, {}) == "500"

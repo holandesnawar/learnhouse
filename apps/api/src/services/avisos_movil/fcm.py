@@ -186,9 +186,42 @@ async def mandar_uno(cliente: httpx.AsyncClient, endpoint: str, aviso: dict) -> 
         cuerpo = {}
     if token_muerto(r.status_code, cuerpo):
         return 410, "token-viejo"
-    motivo = ""
+    return r.status_code, motivo_de(r.status_code, cuerpo)
+
+
+#: Qué quiere decir cada código de Firebase, para el administrador (19/12/2026:
+#: «UNAUTHENTICATED, 401» no le decía nada a nadie). El más habitual con el
+#: iPhone es THIRD_PARTY_AUTH_ERROR: Apple no acepta la clave .p8 que tiene
+#: Firebase (otra clave, otro Key ID, otro Team ID o la app de otro id).
+_EXPLICACION = {
+    "THIRD_PARTY_AUTH_ERROR": "Apple no acepta la clave de avisos que tiene Firebase: en Firebase → Configuración del proyecto → Cloud Messaging → la app de iOS, vuelve a subir la clave .p8 con su Key ID y el Team ID",
+    "SENDER_ID_MISMATCH": "el móvil se registró con otro proyecto de Firebase",
+    "QUOTA_EXCEEDED": "Firebase ha cortado por demasiados avisos seguidos; prueba en un rato",
+    "UNAVAILABLE": "Firebase no contesta ahora mismo; prueba en un rato",
+    "INTERNAL": "fallo dentro de Firebase; prueba en un rato",
+    "INVALID_ARGUMENT": "Firebase no entiende el aviso",
+    "UNREGISTERED": "este móvil ya no tiene la app registrada",
+    "UNAUTHENTICATED": "casi siempre es la clave de Apple en Firebase (Configuración del proyecto → Cloud Messaging → la app de iOS: vuelve a subir la .p8 con su Key ID y el Team ID)",
+    "PERMISSION_DENIED": "la cuenta de servicio de LEARNHOUSE_FCM_CUENTA no tiene permiso para mandar avisos en ese proyecto",
+}
+
+
+def motivo_de(estado: int, cuerpo: Any) -> str:
+    """El motivo de un fallo de Firebase, en claro: primero su `errorCode`
+    (lo que de verdad dice qué pasa), luego el `status` y el código HTTP."""
+    codigo = ""
+    estado_txt = ""
     try:
-        motivo = str((cuerpo or {}).get("error", {}).get("status") or "")
+        error = (cuerpo or {}).get("error", {}) or {}
+        estado_txt = str(error.get("status") or "")
+        for d in error.get("details", []) or []:
+            if d.get("errorCode"):
+                codigo = str(d["errorCode"])
+                break
     except Exception:  # noqa: BLE001
-        motivo = ""
-    return r.status_code, motivo or str(r.status_code)
+        pass
+    clave = codigo or estado_txt
+    if not clave:
+        return str(estado)
+    explicacion = _EXPLICACION.get(codigo) or _EXPLICACION.get(estado_txt) or ""
+    return f"{clave} ({estado})" + (f": {explicacion}" if explicacion else "")

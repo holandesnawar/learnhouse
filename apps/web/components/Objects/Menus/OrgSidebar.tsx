@@ -84,6 +84,7 @@ import {
 
 import { FONDO_MARCA, ACTIVO_SOBRE_MARCA } from '@/lib/nawar/marca'
 import { esRaiz, padre, tituloLimpio } from '@/lib/nawar/cabeceraApp'
+import { destinoSiCabe, guardarPosicion, limpiarRuta, posicionDe } from '@/lib/nawar/scrollPestanas'
 import { useEsApp, barraEstado, vibrar } from '@/lib/nawar/app'
 
 type Item = {
@@ -582,6 +583,60 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     const t = window.setTimeout(() => setTocada(null), 4000)
     return () => window.clearTimeout(t)
   }, [tocada])
+  // Cada pestaña vuelve a donde se quedó (19/12/2026): antes de cualquier
+  // navegación se apunta la posición de la página que se deja, y al volver
+  // tocando su pestaña se pone otra vez, en cuanto la página es lo bastante
+  // larga (lib/nawar/scrollPestanas.ts).
+  const actualRef = React.useRef(actual)
+  actualRef.current = actual
+  const restaurar = React.useRef<string | null>(null)
+  useEffect(() => {
+    if (!conPestanas) return
+    const alTocar = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement | null)?.closest?.('a[href]') as HTMLAnchorElement | null
+      if (!a || a.target === '_blank') return
+      try {
+        const u = new URL(a.href, window.location.href)
+        if (u.origin !== window.location.origin) return
+      } catch {
+        return
+      }
+      guardarPosicion(actualRef.current, window.scrollY)
+    }
+    document.addEventListener('click', alTocar, true)
+    return () => document.removeEventListener('click', alTocar, true)
+  }, [conPestanas])
+  useEffect(() => {
+    const destino = restaurar.current
+    if (!destino || limpiarRuta(destino) !== limpiarRuta(actual)) return
+    restaurar.current = null
+    const objetivo = posicionDe(actual)
+    if (objetivo <= 0) return
+    const fin = Date.now() + 3000
+    let bien = 0
+    let raf = 0
+    const paso = () => {
+      const y = destinoSiCabe(objetivo, document.documentElement.scrollHeight, window.innerHeight)
+      if (y !== null) {
+        if (Math.abs(window.scrollY - y) > 4) {
+          window.scrollTo(0, y)
+          bien = 0
+        } else if (++bien >= 4) return
+      }
+      if (Date.now() < fin) raf = requestAnimationFrame(paso)
+    }
+    raf = requestAnimationFrame(paso)
+    // Si la persona mueve la página mientras tanto, se deja de insistir.
+    const parar = () => cancelAnimationFrame(raf)
+    window.addEventListener('touchstart', parar, { once: true, passive: true })
+    window.addEventListener('wheel', parar, { once: true, passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('touchstart', parar)
+      window.removeEventListener('wheel', parar)
+    }
+  }, [actual])
+
   const iReal = pestanasNav.findIndex((p) => p.on)
   const iTocada = tocada ? pestanasNav.findIndex((p) => p.key === tocada) : -1
   const iPestana = iTocada >= 0 ? iTocada : iReal
@@ -1189,15 +1244,19 @@ export const OrgSidebar = (props: { orgslug: string }) => {
                 <Link
                   key={p.key}
                   href={ruta(p.href!)}
+                  prefetch
                   onClick={(e) => {
                     vibrar()
                     // En la pestaña en la que ya estás: sube arriba del todo,
-                    // como en las apps del iPhone.
-                    if (p.on && tocada === null && !(p.key === 'clases' && p.href === '/clases' && !actual.startsWith('/clases'))) {
+                    // como en las apps del iPhone. Si estás DENTRO de ella
+                    // (una lección, un canal), vuelve a su principio
+                    // (19/12/2026).
+                    if (p.on && tocada === null && limpiarRuta(actual) === limpiarRuta(p.href!)) {
                       e.preventDefault()
                       window.scrollTo({ top: 0, behavior: 'smooth' })
                       return
                     }
+                    if (!p.on) restaurar.current = p.href!
                     setTocada(p.key)
                   }}
                   aria-current={on ? 'page' : undefined}

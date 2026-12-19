@@ -220,9 +220,11 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
           <SafeArea nombre="Novedades" fallback={null}>
             <NovedadesEnInicio orgslug={orgslug} enlace />
           </SafeArea>
+          {/* En la app, «Empieza aquí» y «¿Tienes una duda?» están en «Más»: el
+              Inicio no los repite (19/12/2026, el Inicio era muy largo). */}
           <Link
             href={getUriWithOrg(orgslug, '/empieza-aqui')}
-            className="block rounded-2xl border border-[#E4E8F2] bg-white px-4 py-3.5 hover:border-[#C9D4EC]"
+            className="solo-web block rounded-2xl border border-[#E4E8F2] bg-white px-4 py-3.5 hover:border-[#C9D4EC]"
           >
             <span className="block text-[14.5px] font-semibold text-[#0B1033]">Empieza aquí</span>
             <span className="block text-[13px] text-[#6B7393]">Tus primeros pasos en la escuela</span>
@@ -259,7 +261,7 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
           )}
           <Link
             href={getUriWithOrg(orgslug, '/consultas')}
-            className="block rounded-2xl border border-[#E4E8F2] bg-white px-4 py-3.5 hover:border-[#C9D4EC]"
+            className="solo-web block rounded-2xl border border-[#E4E8F2] bg-white px-4 py-3.5 hover:border-[#C9D4EC]"
           >
             <span className="block text-[14.5px] font-semibold text-[#0B1033]">¿Tienes una duda?</span>
             <span className="block text-[13px] text-[#6B7393]">Pregúntala en Consultas y te respondemos.</span>

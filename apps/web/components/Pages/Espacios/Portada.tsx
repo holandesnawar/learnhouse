@@ -16,6 +16,7 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { getAPIUrl } from '@services/config/config'
+import { useEsApp } from '@/lib/nawar/app'
 
 export type PortadaDatos = { titulo: string; subtitulo: string; imagen: string }
 
@@ -48,6 +49,7 @@ export default function Portada({
   children?: React.ReactNode
 }) {
   const org = useOrg() as any
+  const enApp = useEsApp()
   const session = useLHSession() as any
   const { isAdmin } = useAdminStatus() as any
   const inicial = usePortada(clave, { titulo, subtitulo })
@@ -94,6 +96,22 @@ export default function Portada({
     ? { backgroundImage: `linear-gradient(rgba(6,18,80,0.45), rgba(6,18,80,0.45)), url('${datos.imagen}')`, backgroundSize: 'cover', backgroundPosition: 'center' }
     : undefined
   const frase = datos.subtitulo
+
+  // En la app, sin el cartel azul (19/12/2026: «parece una web»): un título
+  // grande como el de las apps del iPhone, la frase debajo y lo de dentro.
+  if (enApp) {
+    return (
+      <div>
+        <div className="px-1 pb-3 pt-1">
+          <h1 className="text-[28px] font-bold leading-tight text-[#0B1033]" style={POPPINS}>
+            {datos.titulo || titulo}
+          </h1>
+          {frase ? <p className="mt-1 text-[15px] leading-snug text-[#6B7393]">{frase}</p> : null}
+        </div>
+        {children ? <div className="rounded-2xl border border-[#E4E8F2] bg-white px-4 py-3.5">{children}</div> : null}
+      </div>
+    )
+  }
 
   return (
     <div className={children ? 'rounded-2xl overflow-hidden border border-[#E4E8F2] bg-white' : ''}>

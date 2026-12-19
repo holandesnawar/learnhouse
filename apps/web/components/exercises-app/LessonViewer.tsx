@@ -13,7 +13,7 @@ import AudioPlayer from './AudioPlayer';
 import TextoResaltable, { ProveedorResaltado } from './TextoResaltable';
 import { getConfig, getUriWithOrg } from '@services/config/config';
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs';
-import { Dumbbell } from 'lucide-react';
+import { Dumbbell, RotateCcw, Lightbulb } from 'lucide-react';
 import { useLHSession } from '@components/Contexts/LHSessionContext';
 import useAdminStatus from '@components/Hooks/useAdminStatus';
 import { saveItemResult } from '@/lib/exercises/exercises';
@@ -3768,7 +3768,7 @@ function LezenSection({
                 onClick={() => { resetExercises(); setStep('exercises'); }}
                 className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#4da3ff] text-[#1D0084] text-[12px] font-semibold hover:bg-[#6cb5ff] transition-colors"
               >
-                🔄 Repetir test
+                <RotateCcw size={13} strokeWidth={2.5} /> Repetir test
               </button>
             </div>
             {lastAttempt.failedLabels.length > 0 && (
@@ -3781,9 +3781,11 @@ function LezenSection({
           </div>
         )}
         {exercises.length > 0 && (
-          <div className="flex items-center gap-2.5 rounded-lg bg-[#FEF3C7] border border-[#FCD34D] px-4 py-2.5">
-            <span className="text-[18px] shrink-0 leading-none">💡</span>
-            <p className="text-[13px] text-[#92400E] leading-snug">
+          // Sin ámbar ni emoji (19/12/2026): en azul de la escuela, como el
+          // resto de avisos del alumno (regla de la marca).
+          <div className="flex items-center gap-2.5 rounded-lg bg-[#F0F5FF] border border-[#DDE6F5] px-4 py-2.5">
+            <Lightbulb size={17} className="shrink-0 text-[#0b2da0]" />
+            <p className="text-[13px] text-[#0a1656] leading-snug">
               <strong>Primero intenta entenderlo en neerlandés.</strong> Cuando completes los ejercicios, podrás ver la traducción al español.
             </p>
           </div>
@@ -4654,7 +4656,7 @@ function LuisterenSection({
                 onClick={() => { resetAttempt(); setView('exercises'); }}
                 className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#4da3ff] text-[#1D0084] text-[12px] font-semibold hover:bg-[#6cb5ff] transition-colors"
               >
-                🔄 Repetir test
+                <RotateCcw size={13} strokeWidth={2.5} /> Repetir test
               </button>
             </div>
             {lastAttempt.failedLabels.length > 0 && (
