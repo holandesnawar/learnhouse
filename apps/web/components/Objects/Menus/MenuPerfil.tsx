@@ -43,16 +43,17 @@ export default function MenuPerfil({ claro = false }: { claro?: boolean }) {
   // con la actividad, y los datos de la cuenta pasan a «Editar mi perfil».
   const loNuevo = useLoNuevo()
   // En la app (19/12/2026, «como Circle»): sin la flechita, y el menú como los
-  // del iPhone: más grande, redondeado y de cristal (.menu-app en globals.css).
+  // del iPhone (.menu-app en globals.css). 19/12/2026: más pequeño y sin la
+  // sombra tan marcada («grande y con sombra exterior… tan exagerado»).
   const enApp = useEsApp()
   if (session?.status !== 'authenticated') return null
   const u = session?.data?.user || {}
   const nombre = [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || ''
   const ruta = (p: string) => getUriWithOrg(org?.slug || '', p)
   const item = enApp
-    ? 'flex items-center gap-3.5 px-3 py-3 text-[16px] font-medium text-[#0B1033] cursor-pointer rounded-xl active:bg-black/[0.05]'
+    ? 'flex items-center gap-3 px-2.5 py-2.5 text-[15px] text-[#0B1033] cursor-pointer rounded-lg active:bg-black/[0.05]'
     : 'flex items-center gap-2.5 px-2.5 py-2 text-[14px] text-[#565D78] cursor-pointer transition-colors duration-100 hover:text-[#0B1033] focus:text-[#0B1033]'
-  const tam = enApp ? 21 : 18
+  const tam = enApp ? 19 : 18
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -65,7 +66,7 @@ export default function MenuPerfil({ claro = false }: { claro?: boolean }) {
           {enApp ? null : <CaretDown size={12} weight="bold" className={claro ? 'text-[#6B7393]' : 'text-white/80'} />}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={8} className={enApp ? 'menu-app w-[278px] p-2 rounded-[24px]' : 'w-64 p-1.5 rounded-xl'}>
+      <DropdownMenuContent align="end" sideOffset={8} className={enApp ? 'menu-app w-[248px] p-1.5 rounded-2xl' : 'w-64 p-1.5 rounded-xl'}>
         <DropdownMenuLabel className="px-2.5 py-2">
           <div className="flex items-center gap-3">
             <UserAvatar border="border-2" rounded="rounded-full" width={40} />

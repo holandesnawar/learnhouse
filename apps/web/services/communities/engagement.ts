@@ -180,3 +180,23 @@ export function readPoll(content: string | null | undefined): PollSpec | null {
   }
   return null
 }
+
+/** El último mensaje de cada canal (la lista de Comunidad de la app, 19/12/2026). */
+export interface UltimoDeCanal {
+  community_uuid: string
+  at: string
+  autor: string
+  texto: string
+}
+
+export async function getUltimos(accessToken: string | undefined): Promise<UltimoDeCanal[]> {
+  if (!accessToken) return []
+  try {
+    const r = await fetch(`${base()}/ultimos`, RequestBodyWithAuthHeader('GET', null, null, accessToken))
+    if (!r.ok) return []
+    const data = await r.json()
+    return Array.isArray(data) ? data : []
+  } catch {
+    return []
+  }
+}

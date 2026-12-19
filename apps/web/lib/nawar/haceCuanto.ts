@@ -43,3 +43,21 @@ export function haceCuanto(iso: string | null | undefined, ahora: number = Date.
   if (d < 7) return `hace ${d} ${d === 1 ? 'día' : 'días'}`
   return new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })
 }
+
+/**
+ * La hora de la lista de chats (19/12/2026), como en WhatsApp: de hoy, la
+ * hora («18:40»); de ayer, «Ayer»; de esta semana, el día («lun»); y si no, la
+ * fecha («12 dic»). En la hora del móvil.
+ */
+export function horaDeLista(fecha: string | null | undefined, ahora: number = Date.now()): string {
+  const t = msDeFecha(fecha)
+  if (Number.isNaN(t)) return ''
+  const d = new Date(t)
+  const hoy = new Date(ahora)
+  const dia = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const dias = Math.round((dia(hoy) - dia(d)) / 86400000)
+  if (dias <= 0) return d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+  if (dias === 1) return 'Ayer'
+  if (dias < 7) return d.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '')
+  return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '')
+}

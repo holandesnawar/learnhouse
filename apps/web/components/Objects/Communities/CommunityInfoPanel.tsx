@@ -20,9 +20,13 @@ function toLines(text: string): string[] {
 
 interface Props {
   org_id: number
+  /** En la app (19/12/2026): sin tarjeta con sombra ni cabecera, y los
+   * apartados en frase normal (no en mayúsculas). Va dentro de una fila que
+   * se despliega. */
+  plano?: boolean
 }
 
-export default function CommunityInfoPanel({ org_id }: Props) {
+export default function CommunityInfoPanel({ org_id, plano = false }: Props) {
   const org = useOrg() as any
   const session = useLHSession() as any
   const stored = org?.config?.config?.community_panel || {}
@@ -65,10 +69,10 @@ export default function CommunityInfoPanel({ org_id }: Props) {
 
   return (
     <aside className="w-full min-w-0">
-      <div className="lg:sticky lg:top-24 bg-white nice-shadow rounded-2xl border border-[#DDE6F5] overflow-hidden">
+      <div className={plano ? 'overflow-hidden' : 'lg:sticky lg:top-24 bg-white nice-shadow rounded-2xl border border-[#DDE6F5] overflow-hidden'}>
         {/* Header */}
-        <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-[#DDE6F5]">
-          <div className="flex items-center gap-2 text-[#0B1033]">
+        <div className={plano ? 'flex items-center justify-end px-4 pt-2' : 'flex items-center justify-between px-4 pt-4 pb-3 border-b border-[#DDE6F5]'}>
+          <div className={plano ? 'hidden' : 'flex items-center gap-2 text-[#0B1033]'}>
             <Sparkles size={16} className="text-[#0b2da0]" />
             <h3
               className="text-sm font-bold"
@@ -146,16 +150,16 @@ export default function CommunityInfoPanel({ org_id }: Props) {
           </div>
         ) : (
           <div className="p-4 space-y-4">
-            <p className="text-[13px] text-gray-700 leading-relaxed">{showWelcome}</p>
+            <p className={plano ? 'text-[14.5px] text-[#3B4260] leading-relaxed' : 'text-[13px] text-gray-700 leading-relaxed'}>{showWelcome}</p>
 
             <div>
               <div className="flex items-center gap-1.5 mb-1.5">
                 <ShieldCheck size={14} className="text-[#0b2da0]" />
-                <h4 className="text-[12px] font-bold text-[#0B1033] uppercase tracking-wide">Reglas</h4>
+                <h4 className={plano ? 'text-[14px] font-semibold text-[#0B1033]' : 'text-[12px] font-bold text-[#0B1033] uppercase tracking-wide'}>{plano ? 'Normas' : 'Reglas'}</h4>
               </div>
               <ul className="space-y-1">
                 {ruleLines.map((line, i) => (
-                  <li key={i} className="flex gap-2 text-[13px] text-gray-700 leading-snug">
+                  <li key={i} className={plano ? 'flex gap-2 text-[14.5px] text-[#3B4260] leading-snug' : 'flex gap-2 text-[13px] text-gray-700 leading-snug'}>
                     <span className="text-[#0b2da0] mt-px shrink-0">•</span>
                     <span>{line}</span>
                   </li>
@@ -166,11 +170,11 @@ export default function CommunityInfoPanel({ org_id }: Props) {
             <div>
               <div className="flex items-center gap-1.5 mb-1.5">
                 <Lightbulb size={14} className="text-[#0b2da0]" />
-                <h4 className="text-[12px] font-bold text-[#0B1033] uppercase tracking-wide">Consejos</h4>
+                <h4 className={plano ? 'text-[14px] font-semibold text-[#0B1033]' : 'text-[12px] font-bold text-[#0B1033] uppercase tracking-wide'}>Consejos</h4>
               </div>
               <ul className="space-y-1">
                 {tipLines.map((line, i) => (
-                  <li key={i} className="flex gap-2 text-[13px] text-gray-700 leading-snug">
+                  <li key={i} className={plano ? 'flex gap-2 text-[14.5px] text-[#3B4260] leading-snug' : 'flex gap-2 text-[13px] text-gray-700 leading-snug'}>
                     <span className="text-[#0b2da0] mt-px shrink-0">•</span>
                     <span>{line}</span>
                   </li>

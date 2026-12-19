@@ -1,4 +1,5 @@
 'use client'
+import { useEsApp } from '@/lib/nawar/app'
 
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -27,6 +28,7 @@ export default function CommunityChannelsCards({ orgslug, title = 'Comunidad', s
   const session = useLHSession() as any
   const orgId = org?.id as number | undefined
   const [channels, setChannels] = useState<Community[]>([])
+  const enApp = useEsApp()
 
   useEffect(() => {
     if (!orgId) return
@@ -42,14 +44,17 @@ export default function CommunityChannelsCards({ orgslug, title = 'Comunidad', s
   }, [orgId, session?.data?.tokens?.access_token])
 
   if (!channels.length) return null
+  // En la app (19/12/2026), también la lista limpia: las tarjetas con sombra
+  // se veían de web.
+  const lista = singleColumn || enApp
 
   // En la columna estrecha de la derecha (la página de una clase en directo):
   // una lista limpia en una sola caja, sin tarjetas con sombra ni la
   // descripción cortada (04/12/2026, usuario: "el tema comunidades en la
   // derecha no quedaba bien"). Al pasar el ratón, la letra se oscurece.
-  if (singleColumn)
+  if (lista)
     return (
-      <div className="rounded-2xl border border-[#E6E8EE] bg-white">
+      <div className={`rounded-2xl border border-[#E6E8EE] bg-white ${enApp && !singleColumn ? 'mb-8' : ''}`}>
         <p className="px-4 pb-1.5 pt-4 text-[15px] font-semibold text-[#0B1033]" style={{ fontFamily: "var(--font-poppins), system-ui, sans-serif" }}>{title}</p>
         <ul className="pb-2">
           {channels.map((c) => {
@@ -58,9 +63,9 @@ export default function CommunityChannelsCards({ orgslug, title = 'Comunidad', s
               <li key={c.community_uuid}>
                 <Link
                   href={getUriWithOrg(orgslug, `/community/${channelId(c.community_uuid)}`)}
-                  className="group flex items-center gap-3 px-4 py-2 text-[14px] font-medium text-[#3B4256] transition-colors duration-100 hover:text-[#0B1033]"
+                  className={`group flex items-center gap-3 px-4 font-medium text-[#3B4256] transition-colors duration-100 hover:text-[#0B1033] ${enApp ? 'py-3 text-[15.5px] active:opacity-60' : 'py-2 text-[14px]'}`}
                 >
-                  <IconoCanal nombre={text} size={18} className="shrink-0 text-[#0b2da0]" />
+                  <IconoCanal nombre={text} size={enApp ? 22 : 18} className="shrink-0 text-[#0b2da0]" />
                   <span className="min-w-0 flex-1 truncate">{text}</span>
                   <ChevronRight size={15} className="shrink-0 text-[#C3C8D6] transition-colors group-hover:text-[#0b2da0]" />
                 </Link>

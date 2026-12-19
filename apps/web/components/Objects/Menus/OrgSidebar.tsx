@@ -1084,59 +1084,44 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           (18/12/2026, «más cómodo, como una app»): lo de arriba de siempre a
           un toque del pulgar, y «Más» abre el menú entero. */}
       {conPestanas ? (
-        <div aria-hidden className="borde-abajo-app md:hidden fixed inset-x-0 bottom-0 pointer-events-none" style={{ zIndex: 'var(--z-nav)' }} />
-      ) : null}
-      {conPestanas ? (
         <nav
           aria-label="Secciones"
-          className="pestanas-app md:hidden fixed left-2.5 right-2.5 flex items-center gap-1.5"
-          style={{ zIndex: 'var(--z-nav)', bottom: 'calc(max(var(--sa-bottom, 0px), 1.125rem) - 0.375rem)' }}
+          className="pestanas-app barra-pestanas-app md:hidden fixed inset-x-0 bottom-0 flex items-stretch px-1"
+          style={{ zIndex: 'var(--z-nav)' }}
         >
-          {/* Una pastilla de cristal que flota sobre la página (como las
-              barras de abajo de las apps del iPhone): lo de debajo se ve
-              difuminado y la pestaña elegida lleva su fondo dentro. */}
-          <div className="cristal-app relative flex-1 min-w-0 h-[62px] rounded-[31px] flex items-stretch px-1">
-            {/* La lente de cristal de la pestaña elegida: se desliza de una a
-                otra al cambiar de pestaña, como en iOS 26. */}
-            {iPestana >= 0 ? (
-              <span
-                aria-hidden
-                className="lente-app absolute top-1 bottom-1 left-1 rounded-[28px]"
-                style={{ width: `calc((100% - 0.5rem) / ${pestanasNav.length})`, transform: `translateX(${iPestana * 100}%)` }}
-              />
-            ) : null}
-            {pestanasNav.map((p, i) => {
-              const on = i === iPestana
-              const Icono = p.Icono
-              return (
-                <Link
-                  key={p.key}
-                  href={ruta(p.href!)}
-                  onClick={(e) => {
-                    vibrar()
-                    // En la pestaña en la que ya estás: sube arriba del todo,
-                    // como en las apps del iPhone.
-                    if (p.on && tocada === null) {
-                      e.preventDefault()
-                      window.scrollTo({ top: 0, behavior: 'smooth' })
-                      return
-                    }
-                    setTocada(p.key)
-                  }}
-                  aria-current={on ? 'page' : undefined}
-                  className={`relative flex-1 min-w-0 flex flex-col items-center justify-center gap-[3px] transition-[color,transform] duration-150 active:scale-[0.92] ${on ? 'text-[#0b2da0]' : 'text-[#2F3B6B]'}`}
-                >
-                  <span className="relative">
-                    <Icono size={25} weight={on ? 'fill' : 'bold'} />
-                    {p.punto ? <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#E5484D] ring-2 ring-white" /> : null}
-                  </span>
-                  <span className={`relative max-w-full truncate text-[10.5px] leading-[1.15] tracking-[-0.02em] ${on ? 'font-bold' : 'font-semibold'}`}>{p.label}</span>
-                </Link>
-              )
-            })}
-          </div>
-          {/* «Más», aparte: un botón redondo de cristal (como el de buscar de
-              las apps de iOS 26). */}
+          {/* La barra de abajo (19/12/2026, «no me convence… Comunidad casi se
+              sale»): pegada al borde, como la de las apps del iPhone, con las
+              cinco pestañas dentro y sin sombras. La elegida, en el azul de la
+              escuela; las demás, en gris oscuro. */}
+          {pestanasNav.map((p, i) => {
+            const on = i === iPestana
+            const Icono = p.Icono
+            return (
+              <Link
+                key={p.key}
+                href={ruta(p.href!)}
+                onClick={(e) => {
+                  vibrar()
+                  // En la pestaña en la que ya estás: sube arriba del todo,
+                  // como en las apps del iPhone.
+                  if (p.on && tocada === null) {
+                    e.preventDefault()
+                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                    return
+                  }
+                  setTocada(p.key)
+                }}
+                aria-current={on ? 'page' : undefined}
+                className={`pestana-app relative flex-1 min-w-0 flex flex-col items-center justify-center gap-[3px] pt-[7px] pb-[5px] ${on ? 'text-[#0b2da0]' : 'text-[#5B6380]'}`}
+              >
+                <span className="relative">
+                  <Icono size={24} weight={on ? 'fill' : 'regular'} />
+                  {p.punto ? <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#E5484D] ring-2 ring-white" /> : null}
+                </span>
+                <span className={`relative max-w-full truncate text-[10px] leading-[1.15] ${on ? 'font-semibold' : 'font-medium'}`}>{p.label}</span>
+              </Link>
+            )
+          })}
           <button
             type="button"
             aria-label="Más"
@@ -1145,9 +1130,10 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               vibrar()
               setAbierta(true)
             }}
-            className={`cristal-app relative shrink-0 w-[56px] h-[56px] rounded-full flex items-center justify-center transition-transform duration-150 active:scale-[0.92] ${abierta ? 'text-[#0b2da0]' : 'text-[#2F3B6B]'}`}
+            className={`pestana-app relative flex-1 min-w-0 flex flex-col items-center justify-center gap-[3px] pt-[7px] pb-[5px] ${abierta ? 'text-[#0b2da0]' : 'text-[#5B6380]'}`}
           >
-            <List size={24} weight="bold" />
+            <List size={24} weight={abierta ? 'bold' : 'regular'} />
+            <span className={`text-[10px] leading-[1.15] ${abierta ? 'font-semibold' : 'font-medium'}`}>Más</span>
           </button>
         </nav>
       ) : null}

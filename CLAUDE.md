@@ -10918,6 +10918,31 @@ la web» y «la intro solo sale la luz, no las letras flotantes que subí».
 - Lo nativo (2.1, foto sin logo, `resize: 'none'`) necesita una versión nueva;
   lo demás llega ya.
 
+### La barra de abajo pegada, menos sombras y Comunidad como lista de chats (19/12/2026)
+Usuario, con capturas del iPhone: «la barra… todavía no me convence…
+Comunidad casi sale de la barra… el botón de continuar con sombras por fuera
+feas… el menú de ajustes grande y con sombra exagerada… la comunidad tampoco
+me gusta así». Solo en la app (la web no cambia):
+- **La barra de pestañas ya NO flota**: pegada al borde de abajo, como la de
+  las apps del iPhone (`barra-pestanas-app`): blanca casi opaca con
+  desenfoque, raya fina arriba, sin sombras ni lente; cinco pestañas iguales
+  con «Más» dentro. La elegida, en el azul de la escuela con el icono
+  relleno. `--tabs-h` = 3.25rem. Fuera el difuminado de abajo
+  (`borde-abajo-app`) y la pastilla de cristal.
+- «Continuar» flotante y el menú de la foto, más pequeños y con una sombra
+  muy suave.
+- **Comunidad, como una lista de chats**: cada canal con quién escribió lo
+  último y qué («Sanne: Esta semana…», «Tú: …», «📷 Foto»), la hora como
+  WhatsApp (`horaDeLista`: hoy la hora, «Ayer», el día, la fecha) y
+  ordenados por lo más reciente; con algo nuevo, el número (o «@» si te
+  mencionan). Ruta nueva `GET /community-engagement/ultimos`
+  (`ultimos_por_canal`, solo los canales que ves; `extracto_ultimo` puro,
+  test `test_ultimos_canal.py`). Las normas, plegadas en una fila abajo
+  (`CommunityInfoPanel plano`).
+- La lista de canales de la Formación y del Inicio, en la app, sin tarjetas
+  con sombra. Mi progreso ya no repite el título debajo de la cabecera, y su
+  tarjeta del nivel deja solo la flecha en el móvil.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

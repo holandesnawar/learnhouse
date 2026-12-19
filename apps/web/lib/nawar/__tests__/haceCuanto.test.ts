@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { haceCuanto, msDeFecha } from '../haceCuanto'
+import { haceCuanto, horaDeLista, msDeFecha } from '../haceCuanto'
 
 const utc = Date.UTC(2026, 10, 16, 10, 0, 0)
 
@@ -35,4 +35,14 @@ describe('haceCuanto', () => {
     expect(haceCuanto('2026-11-16T10:00:00', utc + 2 * 86400_000)).toBe('hace 2 días')
     expect(haceCuanto('2026-11-16T10:00:00', utc + 20_000)).toBe('ahora')
   })
+})
+
+
+test('horaDeLista: hoy la hora, ayer, el día de la semana y la fecha', () => {
+  const ahora = new Date(2026, 11, 19, 12, 0).getTime()
+  expect(horaDeLista(new Date(2026, 11, 19, 9, 5).toISOString(), ahora)).toMatch(/09:05/)
+  expect(horaDeLista(new Date(2026, 11, 18, 23, 0).toISOString(), ahora)).toBe('Ayer')
+  expect(horaDeLista(new Date(2026, 11, 15, 10, 0).toISOString(), ahora)).not.toMatch(/dic/)
+  expect(horaDeLista(new Date(2026, 11, 2, 10, 0).toISOString(), ahora)).toMatch(/dic/)
+  expect(horaDeLista('', ahora)).toBe('')
 })

@@ -43,7 +43,7 @@ export default function AccionFlotanteApp({
               onClick={() => vibrar()}
               aria-hidden={!fuera}
               tabIndex={fuera ? 0 : -1}
-              className={`accion-flotante-app md:hidden fixed left-1/2 -translate-x-1/2 h-12 px-6 rounded-full bg-[#0b2da0] text-white text-[15.5px] font-semibold inline-flex items-center gap-2 whitespace-nowrap shadow-[0_12px_30px_-8px_rgba(11,45,160,0.6)] transition-[opacity,transform] duration-200 active:scale-[0.96] ${
+              className={`accion-flotante-app md:hidden fixed left-1/2 -translate-x-1/2 h-11 px-5 rounded-full bg-[#0b2da0] text-white text-[15px] font-semibold inline-flex items-center gap-2 whitespace-nowrap shadow-[0_2px_8px_rgba(11,16,51,0.14)] transition-[opacity,transform] duration-200 active:scale-[0.96] ${
                 fuera ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'
               }`}
               style={{ zIndex: 'var(--z-nav)' }}
