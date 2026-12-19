@@ -90,17 +90,23 @@ function useSesion() {
 }
 
 /** ¿Veo lo nuevo? `undefined` mientras carga. */
-export function useLoNuevoEstado(): { ve: boolean; admin: boolean } | undefined {
+export function useLoNuevoEstado(): { ve: boolean; admin: boolean; pruebas?: boolean } | undefined {
   const { token, orgId } = useSesion()
   const { data } = useSWR(orgId && token ? ['lo-nuevo', orgId] : null, async () => {
-    const r = await pedir<{ ve: boolean; admin: boolean }>(`/org/${orgId}/yo`, 'GET', null, token!)
-    return r.ok && r.datos ? r.datos : { ve: false, admin: false }
+    const r = await pedir<{ ve: boolean; admin: boolean; pruebas?: boolean }>(`/org/${orgId}/yo`, 'GET', null, token!)
+    return r.ok && r.datos ? r.datos : { ve: false, admin: false, pruebas: false }
   }, { revalidateOnFocus: false, dedupingInterval: 60_000 })
   return data
 }
 
 export function useLoNuevo(): boolean {
   return !!useLoNuevoEstado()?.ve
+}
+
+/** Lo que aún se prueba solo con los administradores y la lista de pruebas,
+ *  aunque lo nuevo esté abierto a todos (el repaso diario, 20/12/2026). */
+export function useEnPruebas(): boolean {
+  return !!useLoNuevoEstado()?.pruebas
 }
 
 export function useNovedades() {

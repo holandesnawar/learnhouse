@@ -18,6 +18,9 @@ import { useLHSession } from '@components/Contexts/LHSessionContext';
 import useAdminStatus from '@components/Hooks/useAdminStatus';
 import { saveItemResult } from '@/lib/exercises/exercises';
 import { saveLastAttempt, getLastAttempt, type LastAttempt } from '@/lib/exercises-app/lastAttempts';
+import DiloTu from '@components/Objects/Grabar/DiloTu';
+import { frasesParaDecir } from '@/lib/nawar/repasoDiario';
+import { useEnPruebas } from '@services/novedades/novedades';
 import { aciertaEnEspanol, aciertaEscrito, respuestaValida } from '@/lib/exercises-app/answerCheck';
 import { barajar, barajarSinCoincidir, barajarSinResolver } from '@/lib/exercises-app/barajar';
 import { markLessonCompletedRemote, patchStudentProgress, listLessonCompletions } from '@services/student/progress';
@@ -1170,6 +1173,41 @@ function ClassifyStep({ groups, items, onDone, onBack }: { groups: ClassifyGroup
 
 /* ── Main vocab practice section ── */
 
+/** Al terminar la práctica: dos frases de la lección para decir en voz alta,
+ *  una detrás de otra (20/12/2026). Solo en pruebas por ahora. */
+function DiloTuLeccion({ frases, semilla }: { frases: PhraseItem[]; semilla: string }) {
+  const enPruebas = useEnPruebas();
+  const elegidas = useMemo(() => frasesParaDecir(frases, 2, semilla), [frases, semilla]);
+  const [n, setN] = useState(0);
+  const [hecho, setHecho] = useState(false);
+  if (!enPruebas || !elegidas.length) return null;
+  const f = elegidas[n];
+  return (
+    <div className="rounded-2xl border border-[#E4E8F2] bg-white px-5 py-6">
+      <p className="text-center text-[12px] font-semibold text-[#0b2da0]">
+        Ahora en voz alta · {Math.min(n + 1, elegidas.length)} de {elegidas.length}
+      </p>
+      {hecho ? (
+        <p className="mt-3 text-center text-[15px] font-semibold text-[#16A34A]">¡Hecho! Cada día tienes más en tu repaso diario.</p>
+      ) : (
+        <div className="mt-3">
+          <DiloTu
+            key={f.id}
+            es={f.spanish}
+            nl={f.dutch}
+            onResultado={() => {
+              setTimeout(() => {
+                if (n + 1 < elegidas.length) setN(n + 1);
+                else setHecho(true);
+              }, 900);
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
 function VocabPracticeSection({
   vocabItems,
   phraseItems,
@@ -1337,6 +1375,9 @@ function VocabPracticeSection({
           <p className="text-white font-bold text-[22px]" style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif, "Apple Color Emoji", var(--font-emoji, "Segoe UI Emoji")' }}>¡Práctica completada!</p>
           <p className="text-white/60 text-[14px]">Has repasado todo el vocabulario</p>
         </div>
+        {/* Dilo tú (20/12/2026, en pruebas): dos frases de la lección en voz
+            alta, grabándote y comparando con la versión correcta. */}
+        <DiloTuLeccion frases={phraseItems} semilla={cacheKey || ''} />
         <button
           onClick={() => handleReset(false)}
           className="w-full py-4 rounded-lg bg-[#4da3ff] text-[#1D0084] text-[16px] font-bold hover:bg-[#6cb5ff] transition-colors duration-200 flex items-center justify-center gap-2"

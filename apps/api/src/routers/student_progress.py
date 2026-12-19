@@ -351,6 +351,34 @@ async def api_plan_guardar(
         raise HTTPException(status_code=400, detail=str(e))
 
 
+@router.get("/repaso", summary="Mi repaso diario: si lo hice hoy, la racha y las palabras que fallo (20/12/2026).")
+async def api_repaso(
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.repaso.repaso import mi_repaso
+
+    if not getattr(current_user, "id", None):
+        raise HTTPException(status_code=401, detail="Authentication required")
+    return await mi_repaso(current_user.id, db_session)
+
+
+@router.post("/repaso", summary="Apuntar el repaso de hoy: qué acerté, qué fallé y cuántas frases dije.")
+async def api_repaso_guardar(
+    datos: dict,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.repaso.repaso import guardar
+
+    if not getattr(current_user, "id", None):
+        raise HTTPException(status_code=401, detail="Authentication required")
+    try:
+        return await guardar(current_user.id, datos, db_session)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @router.get("/bienvenida", summary="Si al alumno le toca la tarjeta del vídeo de bienvenida en el Inicio (24/11/2026).")
 async def api_bienvenida(
     current_user: PublicUser = Depends(get_current_user),

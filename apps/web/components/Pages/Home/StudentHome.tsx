@@ -1,4 +1,5 @@
 'use client'
+import RepasoEnInicio from '@components/Pages/Repaso/RepasoEnInicio'
 import ColumnaPegajosa from '@components/Objects/Columna/ColumnaPegajosa'
 import React, { useEffect, useState } from 'react'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
@@ -205,6 +206,10 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
           ) : (
             <HomeSkeleton className="h-[188px]" />
           )}
+          {/* El repaso diario de 5 minutos (20/12/2026, en pruebas). */}
+          <SafeArea nombre="Repaso diario" fallback={null}>
+            <RepasoEnInicio />
+          </SafeArea>
           {/* La última novedad sin leer, grande y con portada (06/12/2026: en
               lugar del bloque de la columna derecha). */}
           <SafeArea nombre="Novedades" fallback={null}>

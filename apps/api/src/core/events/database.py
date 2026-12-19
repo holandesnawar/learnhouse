@@ -392,6 +392,7 @@ _ADDED_COLUMNS = [
     "ALTER TABLE IF EXISTS student_progress ADD COLUMN IF NOT EXISTS plan TEXT DEFAULT ''",
     # Los resultados de los ejercicios de la lectura semanal (16/11/2026, services/lecturas/resultados.py).
     "ALTER TABLE IF EXISTS student_progress ADD COLUMN IF NOT EXISTS lecturas TEXT DEFAULT ''",
+    "ALTER TABLE IF EXISTS student_progress ADD COLUMN IF NOT EXISTS repaso TEXT DEFAULT ''",
     # Conversaciones con una persona concreta (antes solo existía "el equipo").
     'ALTER TABLE IF EXISTS direct_thread ADD COLUMN IF NOT EXISTS staff_id INTEGER',
     'ALTER TABLE IF EXISTS direct_thread DROP CONSTRAINT IF EXISTS uq_thread_org_student',
