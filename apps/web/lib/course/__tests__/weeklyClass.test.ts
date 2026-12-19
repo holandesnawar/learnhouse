@@ -116,3 +116,13 @@ describe('Spreek Club: dos sesiones a la semana (13/12/2026)', () => {
     expect(nextBroadcastLabel('1,5', '', '—', MARTES)).toBe('Viernes 18 de diciembre')
   })
 })
+
+describe('La fecha escrita en el recuadro manda (19/12/2026)', () => {
+  const MARTES = new Date('2026-12-15T10:00:00')
+  test('aunque haya una sesión creada antes', () => {
+    expect(proximaFecha('1', '2026-12-23', MARTES, ['2026-12-21'])).toBe('2026-12-23')
+  })
+  test('una fecha ya pasada no cuenta', () => {
+    expect(proximaFecha('1', '2026-12-01', MARTES, ['2026-12-21'])).toBe('2026-12-21')
+  })
+})

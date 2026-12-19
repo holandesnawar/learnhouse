@@ -13,6 +13,7 @@
  */
 import React, { useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
+import { useQueryClient } from '@tanstack/react-query'
 import { X } from 'lucide-react'
 import { crearClase, type ClaseCreada } from '@services/tareas/tareas'
 import { diaLegible, type SemanaEquipo } from '@/lib/nawar/salaProfes'
@@ -59,6 +60,7 @@ export default function NuevaClase({
   onCerrar: () => void
   onCreada: (creadas: ClaseCreada[]) => void
 }) {
+  const queryClient = useQueryClient()
   const primera = preset?.uuid || clases[0]?.uuid || ''
   const [uuid, setUuid] = useState(primera)
   const [fecha, setFecha] = useState(preset?.fecha || diaQueToca(primera, semanas, hoy))
@@ -95,6 +97,7 @@ export default function NuevaClase({
       )
       // El otro grupo ya tuvo su clase esa semana: no se crea en un día pasado (16/11/2026).
       if (pasadas.length) toast(`El otro grupo ya tuvo su clase esa semana (${pasadas.map((x) => x.curso).filter((c, i, a) => a.indexOf(c) === i).join(', ')}): allí no se ha creado.`)
+      queryClient.invalidateQueries({ queryKey: ['tareas', 'semanas'] })
       onCreada(r.creadas)
     } catch (e: any) {
       toast.error(e?.message || 'No se ha podido crear la clase')

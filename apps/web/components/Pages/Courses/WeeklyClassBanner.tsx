@@ -10,7 +10,9 @@ import toast from 'react-hot-toast'
 import { WEEKDAYS, nextBroadcastLabel, diasDelRecuadro } from '@/lib/course/weeklyClass'
 import { CURSO_CLASE_SEMANAL_UUID, ajustesDirecto } from '@/lib/nawar/cursos'
 import { getSala, guardarRecuadro, rutaSala } from '@services/salas/salas'
-import { useSemanasClase } from './SemanasClase'
+import { useSemanasClase, claveSemanas } from './SemanasClase'
+import { useQueryClient } from '@tanstack/react-query'
+import { queryKeys } from '@/lib/query/keys'
 import { textosDeClase } from '@/lib/nawar/palabraClase'
 
 // Cada clase en directo tiene su recuadro (27/10/2026: la clase semanal se
@@ -43,6 +45,7 @@ export default function WeeklyClassBanner({
   grabadas?: boolean
 }) {
   const org = useOrg() as any
+  const queryClient = useQueryClient()
   const session = useLHSession() as any
   const { isStaff } = useAdminStatus()
   const token: string = session?.data?.tokens?.access_token || ''
@@ -85,7 +88,7 @@ export default function WeeklyClassBanner({
     }
   }, [token, curso])
 
-  const [data, setData] = useState({
+  const desdeConfig = () => ({
     title: stored.title ?? '',
     subtitle: stored.subtitle ?? '',
     live_url: stored.live_url ?? '',
@@ -99,6 +102,15 @@ export default function WeeklyClassBanner({
     teacher: stored.teacher ?? '',
     duration: stored.duration ?? '',
   })
+  const [data, setData] = useState(desdeConfig)
+  // Si la configuración llega después (la de la página era una copia vieja y
+  // se vuelve a pedir), el recuadro se pone al día (19/12/2026: «pongo la
+  // fecha, guardo y se queda la antigua»). Antes se quedaba con la primera.
+  const firmaConfig = JSON.stringify(stored)
+  useEffect(() => {
+    setData(desdeConfig())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firmaConfig])
   const [draft, setDraft] = useState(data)
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -120,6 +132,10 @@ export default function WeeklyClassBanner({
     try {
       await guardarRecuadro(curso, draft, token)
       setData(draft)
+      // Que el resto de la escuela no siga con la copia vieja de la
+      // configuración (5 minutos en el navegador) ni de las semanas.
+      queryClient.invalidateQueries({ queryKey: queryKeys.org.detail(org?.slug || '') })
+      queryClient.invalidateQueries({ queryKey: claveSemanas(curso) })
       setEditing(false)
       toast.success('Recuadro actualizado')
     } catch (e: any) {

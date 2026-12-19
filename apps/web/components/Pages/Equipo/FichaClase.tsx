@@ -32,6 +32,7 @@
 import Confirmados from './Confirmados'
 import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { CalendarDays, Check, Clock3, FileText, Link2, Trash2, UploadCloud, User, X } from 'lucide-react'
 import ListaPresentaciones from '@components/Pages/Presentaciones/ListaPresentaciones'
@@ -139,6 +140,7 @@ function FichaDentro({
   /** Abrirla ya en una parte (desde el listado de presentaciones). */
   irA?: 'presentaciones'
 }) {
+  const queryClient = useQueryClient()
   const [tema, setTema] = useState(semana.tema)
   const [fecha, setFecha] = useState(semana.fecha)
   const [profe, setProfe] = useState(semana.material?.profe || '')
@@ -277,6 +279,10 @@ function FichaDentro({
       if (admin && profe.trim() !== (semana.material?.profe || '').trim()) await quienProfe(semana.semanaId, profe, token)
       if (admin && mensaje.trim() !== (semana.material?.mensaje?.texto || '').trim()) await mensajeProfe(semana.semanaId, mensaje, token)
       await igualar()
+      // La página de la clase, la franja «Próxima emisión» y el Inicio leen las
+      // semanas de una copia del navegador: que vuelvan a pedirlas ya
+      // (19/12/2026, «guardo y se queda la fecha antigua»).
+      queryClient.invalidateQueries({ queryKey: ['tareas', 'semanas'] })
       toast.success(gemela && tambien ? 'Guardado en las dos clases' : 'Guardado')
       onCambio()
       onCerrar()

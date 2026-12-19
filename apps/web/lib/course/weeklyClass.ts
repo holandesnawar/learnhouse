@@ -121,9 +121,10 @@ export function proximaFecha(
   const desde = horario && yaTermino(horario, horaLocal(today)) ? sumarDias(hoy, 1) : hoy
   const siguienteSesion = semanas.filter((f) => esFecha(f) && f >= desde).sort()[0] || ''
   const exacta = exactDate ? exactDate.slice(0, 10) : ''
-  if (esFecha(exacta) && exacta >= desde) {
-    return [exacta, siguienteSesion].filter(Boolean).sort()[0]
-  }
+  // Una fecha concreta escrita en el recuadro manda (19/12/2026, «pongo la
+  // fecha, guardo y se queda la antigua»): antes ganaba una sesión creada
+  // antes y la fecha que se acababa de poner no salía.
+  if (esFecha(exacta) && exacta >= desde) return exacta
   // Con sesiones creadas por delante, el día del recuadro no cuenta (16/11:
   // decía un día distinto del de las sesiones); los aprendidos, sí.
   const delRecuadro = siguienteSesion ? [] : diasDelRecuadro(weekday)
