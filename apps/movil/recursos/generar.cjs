@@ -56,13 +56,11 @@ await foto(pagina, `${fondoIcono}<img class="logo" src="${logo64}" style="width:
 await foto(pagina, fondoIcono, 1024, 1024, 'icon-background.png')
 await foto(pagina, `<img class="logo" src="${logo64}" style="width:600px;--s:8px">`, 1024, 1024, 'icon-foreground.png', true)
 
-// La pantalla de carga (18/12/2026): el azul claro con luz en el centro y el
-// logo quieto, EXACTAMENTE el primer fotograma de la entrada animada de la
-// escuela (apps/web/components/Objects/App/IntroApp.tsx: mismo lienzo de
-// 2732 px, mismo degradado, mismo logo y mismo sitio). Si se cambia aquí,
-// cambiarlo allí.
-const splash = `<div style="position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 45%,#2fd0ff 0%,#1c9cf2 38%,#1663d6 100%)"></div>
-<img src="${logo64}" style="position:absolute;left:50%;top:50%;width:1000px;transform:translate(-50%,-50%)">`
+// La pantalla de carga (19/12/2026, app 2.1): SOLO el azul claro con luz en
+// el centro, sin el logo: las letras entran luego con la animación de la
+// escuela (apps/web/components/Objects/App/IntroApp.tsx, mismo lienzo de
+// 2732 px y mismo degradado). Si se cambia aquí, cambiarlo allí.
+const splash = `<div style="position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 45%,#2fd0ff 0%,#1c9cf2 38%,#1663d6 100%)"></div>`
 await foto(pagina, splash, 2732, 2732, 'splash.png')
 await foto(pagina, splash, 2732, 2732, 'splash-dark.png')
 

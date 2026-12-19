@@ -703,7 +703,7 @@ function PostComposer({
 
         <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
           {esPresentacion ? (
-            <p className="mb-3 rounded-lg bg-[#F3F6FE] px-3 py-2 text-[13px] leading-relaxed text-[#2B3150]">
+            <p className="sin-teclado-app mb-3 rounded-lg bg-[#F3F6FE] px-3 py-2 text-[13px] leading-relaxed text-[#2B3150]">
               Cuéntalo todo en <b>una sola publicación</b>: cómo te llamas, de dónde eres, dónde vives y por qué aprendes neerlandés. Si quieres, añade una foto o una nota de voz.
             </p>
           ) : null}

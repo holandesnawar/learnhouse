@@ -15,7 +15,7 @@ const config: CapacitorConfig = {
   // 2.0 (18/12/2026) la escuela llega hasta el borde de arriba del iPhone y se
   // aparta ella de la hora y la batería (lib/nawar/app.ts, `app-borde`); la
   // 1.0 la ponía debajo de una franja azul.
-  appendUserAgent: 'NawarApp/2.0',
+  appendUserAgent: 'NawarApp/2.1',
   backgroundColor: '#1D0084',
   server: {
     url: 'https://app.holandesnawar.com',
@@ -68,6 +68,9 @@ const config: CapacitorConfig = {
       presentationOptions: ['alert', 'badge', 'sound'],
     },
     Keyboard: {
+      // El marco no cambia con el teclado: se aparta la escuela con lo que
+      // mide el teclado (PuenteApp, 19/12/2026). Lo pide también al arrancar.
+      resize: 'none' as any,
       resizeOnFullScreen: true,
     },
   },

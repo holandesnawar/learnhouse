@@ -51,6 +51,19 @@ export function versionApp(ua: string): number {
 }
 
 /**
+ * ¿La pantalla de carga nativa sale SIN el logo? (19/12/2026). Desde la app
+ * 2.1 la foto nativa es solo el degradado azul y las letras entran con la
+ * animación (IntroApp). En la 2.0 la foto ya trae el logo entero. Puro, con test.
+ */
+export function splashSinLogo(ua: string): boolean {
+  const m = /NawarApp\/(\d+)(?:\.(\d+))?/.exec(ua || '')
+  if (!m) return false
+  const mayor = Number(m[1])
+  const menor = Number(m[2] || 0)
+  return mayor > 2 || (mayor === 2 && menor >= 1)
+}
+
+/**
  * ¿La escuela llega hasta el borde de arriba del iPhone? (18/12/2026). Desde
  * la app 2.0 el marco nativo deja la escuela detrás de la hora y la batería
  * (`contentInset: 'never'`) y es la escuela la que se aparta con la zona
@@ -118,7 +131,10 @@ export const Archivos = registerPlugin<{
   writeFile(o: { path: string; data: string; directory: 'CACHE' | 'DOCUMENTS' | 'DATA'; recursive?: boolean }): Promise<{ uri: string }>
 }>('Filesystem')
 /** El teclado nativo: sin la barra de «‹ › OK» de encima (cosa de web). */
-export const Teclado = registerPlugin<{ setAccessoryBarVisible(o: { isVisible: boolean }): Promise<void> }>('Keyboard')
+export const Teclado = registerPlugin<{
+  setAccessoryBarVisible(o: { isVisible: boolean }): Promise<void>
+  setResizeMode(o: { mode: 'native' | 'body' | 'ionic' | 'none' }): Promise<void>
+}>('Keyboard')
 export const Vibrar = registerPlugin<{ impact(o: { style: 'LIGHT' | 'MEDIUM' | 'HEAVY' }): Promise<void> }>('Haptics')
 
 /** Una vibración corta (al ganar puntos, al marcar algo hecho). Fuera de la app, nada. */

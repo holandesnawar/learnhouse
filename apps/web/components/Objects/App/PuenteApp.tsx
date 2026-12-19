@@ -81,7 +81,62 @@ export default function PuenteApp() {
     // abajo (`--abajo-total`): la caja de escribir del chat y de Mensajes sube
     // justo encima del teclado. Si el marco ya encoge la página (el teclado
     // nativo de Capacitor), sale 0 y no se resta dos veces.
+    // En el iPhone (19/12/2026, «sigo sin poder escribir»): el plugin del
+    // teclado quita a WKWebView su manera de apartarse del teclado y su modo
+    // «native» encoge el marco a destiempo (o nada, dentro del marco SwiftUI):
+    // el teclado tapaba la caja de escribir y `visualViewport` no se enteraba.
+    // Ahora el marco NO cambia (`setResizeMode none`) y la escuela se aparta
+    // sola con lo que mide el teclado, que avisa el propio plugin
+    // (`keyboardWillShow` trae su alto). Luego, si lo que se escribe queda
+    // debajo, se sube (`asomar`).
+    const ios = plataformaApp() === 'ios'
+    let alto = 0
+    const asomar = () => {
+      const el = document.activeElement as HTMLElement | null
+      if (!el || !alto || !escribe(el)) return
+      const limite = window.innerHeight - alto - 12
+      const arriba = 120
+      const falta = (r: DOMRect) => Math.min(r.bottom - limite, r.top - arriba)
+      let r = el.getBoundingClientRect()
+      if (r.bottom <= limite) return
+      let p = el.parentElement
+      while (p && p !== document.body && falta(r) > 0) {
+        const oy = getComputedStyle(p).overflowY
+        if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight) {
+          p.scrollTop += falta(r)
+          r = el.getBoundingClientRect()
+        }
+        p = p.parentElement
+      }
+      if (falta(r) > 0) window.scrollBy(0, falta(r))
+    }
+    // Las listas que estaban abajo del todo (un chat) se quedan abajo del
+    // todo al encoger: si no, el último mensaje se esconde detrás de la caja.
+    const pegadasAbajo = () =>
+      Array.from(document.querySelectorAll<HTMLElement>('.overflow-y-auto, .overflow-auto, .overflow-y-scroll')).filter(
+        (el) => el.scrollHeight > el.clientHeight + 4 && el.scrollHeight - el.scrollTop - el.clientHeight < 48,
+      )
+    const tecladoSale = (e: Event) => {
+      const abajo = pegadasAbajo()
+      requestAnimationFrame(() => requestAnimationFrame(() => abajo.forEach((el) => (el.scrollTop = el.scrollHeight))))
+      alto = Math.max(0, Math.round(Number((e as any).keyboardHeight) || 0))
+      if (alto > 0) html.classList.add('teclado-abierto')
+      html.style.setProperty('--teclado', `${alto}px`)
+      ;[40, 260, 520].forEach((ms) => window.setTimeout(asomar, ms))
+    }
+    const tecladoSeVa = () => {
+      alto = 0
+      html.style.setProperty('--teclado', '0px')
+      html.classList.remove('teclado-abierto')
+    }
+    if (ios) {
+      Teclado.setResizeMode({ mode: 'none' }).catch(() => {})
+      window.addEventListener('keyboardWillShow', tecladoSale)
+      window.addEventListener('keyboardDidShow', tecladoSale)
+      window.addEventListener('keyboardWillHide', tecladoSeVa)
+    }
     const medirTeclado = () => {
+      if (ios) return
       const vv = window.visualViewport
       if (!vv) return
       const abierto = html.classList.contains('teclado-abierto')
@@ -105,7 +160,7 @@ export default function PuenteApp() {
     }
     const alDesenfocar = () => {
       window.setTimeout(() => {
-        if (!escribe(document.activeElement)) {
+        if (!escribe(document.activeElement) && !(ios && alto > 0)) {
           html.classList.remove('teclado-abierto')
           medirTeclado()
         }
@@ -214,6 +269,9 @@ export default function PuenteApp() {
     } as typeof window.open
 
     return () => {
+      window.removeEventListener('keyboardWillShow', tecladoSale)
+      window.removeEventListener('keyboardDidShow', tecladoSale)
+      window.removeEventListener('keyboardWillHide', tecladoSeVa)
       window.visualViewport?.removeEventListener('resize', medirTeclado)
       window.visualViewport?.removeEventListener('scroll', medirTeclado)
       document.removeEventListener('focusin', alEnfocar)
