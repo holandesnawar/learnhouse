@@ -51,6 +51,7 @@ export default function PuenteApp() {
       escuelaHastaArriba()
     }
     ponerViewport(conBorde)
+    if (plataformaApp() === 'ios') sinPantallaCompletaDeElemento()
     // En el iPhone, el teclado sin la barra de «‹ › OK» de encima: eso es de
     // web (18/12/2026). En Android no existe.
     if (plataformaApp() === 'ios') Teclado.setAccessoryBarVisible({ isVisible: false }).catch(() => {})
@@ -311,6 +312,53 @@ export default function PuenteApp() {
  * con la app 2.0, `viewport-fit=cover` para llegar hasta el borde. Si Next
  * vuelve a escribir la etiqueta al cambiar de página, se vuelve a poner.
  */
+/**
+ * La app del iPhone se cerraba al poner un vídeo a pantalla completa
+ * (19/12/2026, informe de TestFlight de la versión 15): la pantalla completa
+ * «de elemento» de WebKit saca la página a otra ventana y, con la app hecha en
+ * SwiftUI, UIKit lanza una excepción y la app muere (WKFullScreenWindowController
+ * → _associatedViewControllerForwardsAppearanceCallbacks). Desde la versión
+ * siguiente la app la apaga en nativo (NawarViewController); esto vale ya para
+ * las versiones instaladas:
+ * - `requestFullscreen` de cualquier elemento pasa a la pantalla completa del
+ *   propio vídeo (`webkitEnterFullscreen`, el reproductor del iPhone, que no
+ *   pasa por ahí). Sin vídeo dentro, no hace nada.
+ * - Los marcos de vídeo de fuera (Bunny, YouTube, Vimeo) nacen sin el permiso
+ *   de pantalla completa: su botón ya no la pide de esa forma.
+ */
+function sinPantallaCompletaDeElemento() {
+  const proto = Element.prototype as any
+  if (proto.__nawarSinPantallaCompleta) return
+  proto.__nawarSinPantallaCompleta = true
+  const poner = proto.setAttribute
+  proto.setAttribute = function (nombre: string, valor: string) {
+    if (this instanceof HTMLIFrameElement) {
+      const k = String(nombre).toLowerCase()
+      if (k === 'allowfullscreen') return
+      if (k === 'allow') {
+        valor = String(valor)
+          .split(';')
+          .filter((p) => p.trim().split(/\s+/)[0].toLowerCase() !== 'fullscreen')
+          .join(';')
+      }
+    }
+    return poner.call(this, nombre, valor)
+  }
+  const pedir = function (this: Element) {
+    const v = (this instanceof HTMLVideoElement ? this : this.querySelector('video')) as any
+    try {
+      if (v?.webkitEnterFullscreen) {
+        v.webkitEnterFullscreen()
+        return Promise.resolve()
+      }
+    } catch {}
+    return Promise.reject(new Error('Sin pantalla completa en la app'))
+  }
+  proto.requestFullscreen = pedir
+  proto.webkitRequestFullscreen = pedir
+  proto.webkitRequestFullScreen = pedir
+}
+
 function ponerViewport(conBorde: boolean) {
   const poner = () => {
     const meta = document.querySelector('meta[name="viewport"]')

@@ -17,7 +17,18 @@ public struct CapacitorView: UIViewControllerRepresentable {
 /// - sin el rebote de una web al llegar arriba o abajo del todo (las listas que
 ///   se desplazan por dentro siguen con el suyo);
 /// - mantener el dedo en un enlace no abre la vista previa de Safari.
+///
+/// Y sin la pantalla completa «de elemento» de WebKit (19/12/2026): con la app
+/// en SwiftUI, al sacar la página a su ventana de pantalla completa UIKit lanza
+/// una excepción y la app se cierra (pasó viendo una grabación). Capacitor la
+/// enciende; aquí se apaga y los vídeos usan el reproductor del iPhone.
 class NawarViewController: CAPBridgeViewController {
+    override func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
+        let config = super.webViewConfiguration(for: instanceConfiguration)
+        config.preferences.isElementFullscreenEnabled = false
+        return config
+    }
+
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         webView?.allowsBackForwardNavigationGestures = true
