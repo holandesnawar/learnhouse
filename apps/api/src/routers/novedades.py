@@ -72,9 +72,15 @@ class EstadoGuardados(BaseModel):
 @router.get("/org/{org_id}/yo", summary="¿Veo lo nuevo? (estilo Circle, en pruebas)")
 async def api_yo(request: Request, org_id: int, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
     if isinstance(current_user, AnonymousUser) or not getattr(current_user, "id", None):
-        return {"ve": False, "admin": False}
+        return {"ve": False, "admin": False, "pruebas": False}
     admin = await N.es_admin(current_user.id, org_id, db_session)
-    return {"ve": admin or await N.ve_lo_nuevo(current_user.id, org_id, db_session), "admin": admin}
+    return {
+        "ve": admin or await N.ve_lo_nuevo(current_user.id, org_id, db_session),
+        "admin": admin,
+        # En la lista de pruebas (o administrador): lo que se prueba antes de
+        # abrirlo a nadie más (el repaso diario, 20/12/2026).
+        "pruebas": admin or await N.en_pruebas(current_user.id, org_id, db_session),
+    }
 
 
 @router.get("/org/{org_id}/ajuste", summary="Quién prueba lo nuevo (administradores).")

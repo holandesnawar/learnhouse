@@ -11192,6 +11192,38 @@ excepción. Arreglo doble:
   `allowfullscreen` (se filtra en `setAttribute`).
 **No volver a encender la pantalla completa de elemento en la app.**
 
+## El repaso diario de 5 minutos y «Dilo tú» (20/12/2026, EN PRUEBAS)
+Usuario: «dale con el repaso diario de 5 minutos, grabar y oírse… igual al
+final de cada lección un mini ejercicio hablando y que escuche luego la
+versión correcta». **Solo lo ven los administradores y la lista de pruebas**
+(`useEnPruebas()`: `/novedades/org/{id}/yo` da ahora `pruebas`), aunque «lo
+nuevo» esté abierto a todos.
+- **`/repaso`** (`Pages/Repaso/RepasoDiario.tsx`): 10 preguntas cada día,
+  armadas en el navegador con `lib/nawar/repasoDiario.ts` (con test) SOLO con
+  lo que el alumno ya ha tocado de `courseData.ts` (las lecciones con algún
+  intento o terminadas; sin nada, la primera): hasta 3 ejercicios de la
+  práctica que falló (multiple_choice, fill_blank con opciones, true_false;
+  los de Lezen no, sin el texto no se entienden), palabras de sus lecciones
+  («¿Cómo se dice…?» y de oído) y 2 frases para decir en voz alta. Mismo día =
+  mismas preguntas (semilla día + alumno). Opciones con el mismo «núcleo»
+  (`nucleo`: sin paréntesis) nunca salen juntas.
+- **Servidor**: `services/repaso/repaso.py` (cabecera: leerla), columna
+  `student_progress.repaso` (JSON, `_ADDED_COLUMNS`): días hechos (hora NL),
+  la racha y lo acertado y fallado por pregunta (lo fallado vuelve antes).
+  Rutas `GET/POST /student/repaso`. Test `test_repaso.py`.
+- **«Dilo tú»** (`Objects/Grabar/DiloTu.tsx`): la frase en español, grabarse
+  (15 s como mucho), y al parar suena su grabación y luego la correcta
+  (`/api/tts`), con «Despacio», «Oír los dos seguidos» y «Grabar otra vez»; él
+  dice «Me ha salido / Me ha costado». **La voz no sale del móvil** (no se
+  sube). Sin micrófono: «Ahora no puedo hablar» enseña la frase para
+  repetirla. Se usa en el repaso y **al terminar la práctica (Oefening) de
+  cada lección** (`DiloTuLeccion` en `LessonViewer.tsx`: dos frases cortas de
+  esa lección).
+- Dónde se entra: tarjeta «Tu repaso de hoy · 5 min» en el Inicio (debajo de
+  «Continúa») y «Repaso diario» en Mi espacio de la barra.
+- Sin hacer: aviso al móvil a su hora si no ha repasado, puntos por el
+  repaso, abrirlo a los alumnos.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

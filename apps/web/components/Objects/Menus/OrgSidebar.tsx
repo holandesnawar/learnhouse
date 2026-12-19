@@ -47,7 +47,7 @@ import { claveDeBloque, tipoDeClase } from '@/lib/nawar/visitaGuiada'
 import NotificationsBell from '@components/Objects/Menus/NotificationsBell'
 import MessagesBell from '@components/Objects/Menus/MessagesBell'
 import GuardadoBell from '@components/Objects/Menus/GuardadoBell'
-import { useLoNuevo } from '@services/novedades/novedades'
+import { useLoNuevo, useEnPruebas } from '@services/novedades/novedades'
 import {
   House,
   Compass,
@@ -80,6 +80,7 @@ import {
   Kanban,
   Sparkle,
   Path,
+  Lightning,
 } from '@phosphor-icons/react'
 
 import { FONDO_MARCA, ACTIVO_SOBRE_MARCA } from '@/lib/nawar/marca'
@@ -327,6 +328,9 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   // podio) va arriba y en la barra lateral queda «Mis puntos» (tu nivel, cómo
   // sumar y el sorteo), en la misma página de siempre.
   const loNuevo = useLoNuevo()
+  // El repaso diario (20/12/2026, en pruebas: administradores y la lista).
+  const enPruebas = useEnPruebas()
+  const itemRepaso: Item[] = enPruebas ? [{ key: 'repaso', href: '/repaso', label: 'Repaso diario', icon: <Lightning size={20} weight="fill" /> }] : []
   const verLogros = puntosVisibles
   const verFormacion: Item = { key: 'formacion', href: `/course/${FORMACION_UUID}`, label: 'Formación A0-A1', icon: <Books size={20} weight="fill" /> }
 
@@ -362,6 +366,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     {
       titulo: 'Mi espacio',
       items: [
+        ...itemRepaso,
         { key: 'progreso', href: '/ejercicios/progreso', label: 'Mi progreso', icon: <ChartLineUp size={20} weight="fill" /> },
         ...itemPuntos,
         { key: 'notas', href: '/mis-notas', label: 'Mis notas', icon: <NotePencil size={20} weight="fill" /> },
@@ -437,7 +442,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             empiezaNuevo,
             formacionNueva,
             ...comunidad,
-            { titulo: 'Mi espacio', items: [...itemPuntos, { key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> }] },
+            { titulo: 'Mi espacio', items: [...itemRepaso, ...itemPuntos, { key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> }] },
           ]
         : [
             { titulo: 'Clases', items: [...itemsClases, { key: 'calendario', href: '/calendario', label: 'Calendario', icon: <CalendarBlank size={20} weight="fill" /> }], fallo: falloClases },
