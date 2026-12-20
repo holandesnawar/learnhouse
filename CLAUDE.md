@@ -11298,6 +11298,22 @@ A los demás «Dilo tú» no cambia y su voz no sale del móvil.
   `enPruebas` de `pedirCorreccion`, y pensar el gasto y el aviso de privacidad
   (la voz sale a ElevenLabs y el texto a Anthropic).
 
+### El icono de la app: la «N» con la hoja, y la clave de avisos de Apple (20/12/2026)
+- **El icono de la app es un símbolo, no el logo con letras**: la «N» blanca con
+  la hoja azul sobre el azul de la marca, que pasó el usuario
+  (`apps/movil/recursos/icono-app.png`, 1024 px, sin transparencia). Lo pone
+  `recursos/generar.cjs` tal cual en el iPhone; en Android, el icono adaptable
+  lleva el mismo dibujo al 72 % sobre un fondo con sus azules, para que la «N»
+  quepa también con máscara redonda. La pantalla de carga y la entrada animada
+  siguen con el logo «Nawar». La web (favicon) no cambió. Se ve en el móvil con
+  la versión siguiente de la app.
+- ⚠️ **Los avisos al iPhone fallaban con `THIRD_PARTY_AUTH_ERROR` (401)
+  porque la clave de avisos de Apple (.p8) era solo «Sandbox»**: TestFlight y
+  la App Store usan producción. Al crear la clave en developer.apple.com →
+  Keys hay que elegir **Sandbox & Production** (y mejor «Team Scoped»), y en
+  Firebase → Cloud Messaging subirla en desarrollo y producción con su Key ID.
+  Arreglado el 20/12 con una clave nueva: ya funcionan.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y
