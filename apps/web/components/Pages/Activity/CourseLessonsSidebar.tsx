@@ -8,7 +8,7 @@ const FOCUS_KEY = 'nawar_course_sidebar_collapsed'
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
-import { Check, FileText, Video, StickyNote, Backpack, ChevronDown, X, Search, ChevronLeft, PanelLeftClose, PanelLeftOpen, Lock, Layers, BookOpen, Headphones, NotebookText, Languages, MessagesSquare, ListChecks } from 'lucide-react'
+import { Check, FileText, Video, StickyNote, Backpack, ChevronDown, X, Search, ChevronLeft, PanelLeftClose, PanelLeftOpen, Lock, Layers, BookOpen, Headphones, NotebookText, Languages, MessagesSquare, ListChecks, Mic } from 'lucide-react'
 import { getUriWithOrg } from '@services/config/config'
 
 // Format an ISO unlock date for the "Se desbloquea el ..." note (Spanish).
@@ -32,6 +32,7 @@ export function getLessonIcon(name: string, activityType?: string, colorClass = 
   if (/luister|escucha|audio|listening/.test(n)) return <Headphones size={sz} className={cls} />
   if (/samenvatting|resumen|summary/.test(n)) return <NotebookText size={sz} className={cls} />
   if (/woordenschat|vocabular|woorden/.test(n)) return <Languages size={sz} className={cls} />
+  if (/uitspraak|pronuncia/.test(n)) return <Mic size={sz} className={cls} />
   if (/situaci|situatie|gesprek|conversa|spreek|real/.test(n)) return <MessagesSquare size={sz} className={cls} />
   if (/ejercicio|oefening|quiz|test|examen/.test(n)) return <ListChecks size={sz} className={cls} />
   switch (activityType) {

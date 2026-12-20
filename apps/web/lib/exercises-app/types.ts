@@ -161,8 +161,22 @@ export interface SprekenBlock {
   exercises: ExerciseItem[];
 }
 
+/**
+ * Uitspraak — decir frases en voz alta (20/12/2026, en pruebas en la lección 1
+ * del módulo 6). Cada frase: el español, el alumno la dice en neerlandés, se
+ * graba y se oye al lado de la versión correcta («Dilo tú»). `consejo`: qué
+ * mirar al decirla (un sonido difícil).
+ */
+export interface UitspraakBlock {
+  type: 'uitspraak';
+  title?: string;
+  intro?: string;
+  frases: { id: string; es: string; nl: string; consejo?: string }[];
+}
+
 export type LessonBlock =
   | SummaryBlock
+  | UitspraakBlock
   | { type: 'vocabulary'; title?: string; items: VocabularyItem[] }
   | { type: 'phrases';    title?: string; items: PhraseItem[] }
   | { type: 'practice';   title?: string; exercises: ExerciseItem[] }

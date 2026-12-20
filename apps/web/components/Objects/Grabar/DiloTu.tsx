@@ -31,6 +31,7 @@ const BOTON =
 import { useEffect, useRef, useState } from 'react'
 import { Microphone, Play, Stop, ArrowCounterClockwise, SpeakerHigh, Check, Gauge, Repeat } from '@phosphor-icons/react'
 import { pedirAudio, urlVoz } from '@/lib/nawar/vozPrecarga'
+import { ponerSuena, useSonando } from '@/lib/nawar/sonando'
 import { useEnPruebas } from '@services/novedades/novedades'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -40,30 +41,6 @@ const TOPE_SEG = 15
 
 let sonando: HTMLAudioElement | null = null
 
-/**
- * Si está sonando algo (21/12/2026, usuario: «que cuando se esté reproduciendo
- * un audio haya algo en pantalla… ahora no se sabe»). Lo escuchan los iconos
- * con `useSonando()` y se pintan las ondas (`OndasSonido`).
- */
-let suena = false
-const escuchas = new Set<(v: boolean) => void>()
-function ponerSuena(v: boolean) {
-  if (suena === v) return
-  suena = v
-  escuchas.forEach((f) => f(v))
-}
-export function useSonando() {
-  const [v, setV] = useState(suena)
-  useEffect(() => {
-    escuchas.add(setV)
-    setV(suena)
-    return () => {
-      escuchas.delete(setV)
-    }
-  }, [])
-  return v
-}
-
 function parar() {
   try {
     sonando?.pause()
@@ -71,13 +48,14 @@ function parar() {
   sonando = null
   ponerSuena(false)
 }
+export { useSonando }
 function sonar(url: string, rate = 1): Promise<void> {
   parar()
   return new Promise((ok) => {
     const a = new Audio(url)
     a.playbackRate = rate
     sonando = a
-    ponerSuena(true)
+    ponerSuena(true, parar)
     const fin = () => {
       if (sonando === a) {
         sonando = null
@@ -92,7 +70,7 @@ function sonar(url: string, rate = 1): Promise<void> {
 }
 
 export async function decirNl(texto: string, rate = 1) {
-  ponerSuena(true)
+  ponerSuena(true, parar)
   const url = (await pedirAudio(texto, urlVoz(texto))) || urlVoz(texto)
   await sonar(url, rate)
 }

@@ -9063,6 +9063,20 @@ El alquiler es de 1.250 euros al mes. El piso está libre a partir del 1 de marz
       ],
     },
     {
+      // Uitspraak (20/12/2026, en pruebas): seis frases de la lección en voz alta.
+      type: 'uitspraak',
+      title: 'Tu casa, en voz alta',
+      intro: 'Lee la frase en español, dila en neerlandés en voz alta y escúchate al lado de la versión correcta.',
+      frases: [
+        { id: 'tw1u-1', es: 'Vivo en una casa con jardín.', nl: 'Ik woon in een huis met een tuin.', consejo: '«huis» y «tuin» llevan la ui: redondea los labios, suena entre «au» y «ei».' },
+        { id: 'tw1u-2', es: 'La casa tiene tres dormitorios.', nl: 'Het huis heeft drie slaapkamers.', consejo: 'La «aa» de «slaap» es larga: alárgala un poco.' },
+        { id: 'tw1u-3', es: 'En el salón hay un sofá.', nl: 'In de woonkamer staat een bank.', consejo: 'La «oo» de «woonkamer» es una o larga y cerrada.' },
+        { id: 'tw1u-4', es: 'Hay un baño con ducha.', nl: 'Er is een badkamer met een douche.', consejo: '«douche» se dice «dush»: la ou aquí suena como una u.' },
+        { id: 'tw1u-5', es: 'La cocina es moderna.', nl: 'De keuken is modern.', consejo: 'La «eu» de «keuken»: di una e con los labios redondeados.' },
+        { id: 'tw1u-6', es: 'No tengo jardín.', nl: 'Ik heb geen tuin.', consejo: 'La g de «geen» sale de la garganta, como una j suave.' },
+      ],
+    },
+    {
       type: 'practice',
       exercises: [
         { id: 'tw1e-1', type: 'listen_and_choose', prompt: 'Escucha y elige qué significa: "de slaapkamer"', options: ['el dormitorio', 'el baño', 'la cocina', 'el salón'], correctAnswer: 'el dormitorio' },

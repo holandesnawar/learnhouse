@@ -2962,3 +2962,16 @@ html.en-app a.bg-\[\#4da3ff\] {
   background-color: #0b2da0 !important;
   color: #fff !important;
 }
+
+/* «Sonando» en la app (20/12/2026): pastilla arriba en el centro mientras
+   suena un audio (IndicadorSonando). Debajo de la cabecera y de la hora. */
+html.en-app .sonando-app {
+  top: calc(var(--sa-top, 0px) + 3.5rem + 8px);
+}
+html.en-app .capsula-sonando-app {
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 10px rgba(11, 16, 51, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
