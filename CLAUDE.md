@@ -11314,6 +11314,23 @@ A los demás «Dilo tú» no cambia y su voz no sale del móvil.
   Firebase → Cloud Messaging subirla en desarrollo y producción con su Key ID.
   Arreglado el 20/12 con una clave nueva: ya funcionan.
 
+### «Dilo tú» como un mensaje de Rida, corto y con una sola forma de botón (20/12/2026)
+Usuario, probándolo: «que fuese como una persona, una foto mía… textos más
+cortos… la letra más negra… cada botón tiene un diseño, el alumno se pierde».
+- La corrección sale como un mensaje de **Rida · tu profe**, con su foto
+  (`apps/web/public/rida-profe.webp`, la misma del equipo de la web) y un
+  globo; mientras espera, tres puntos como en un chat. Debajo, en pequeño, lo
+  que se entendió y **«corrección automática»**: a propósito, para no hacerla
+  pasar por una corrección hecha a mano por Rida.
+- **Más corta**: el prompt (`SISTEMA` en `services/voz/correccion.py`) pide una
+  frase de 12 palabras como mucho, DOS fallos como mucho con 10 palabras de
+  explicación, y el consejo casi siempre vacío. `limpiar_respuesta` corta a 2.
+- **Una sola forma de botón** (`BOTON` en `DiloTu.tsx`): Despacio, Los dos y
+  Otra vez, pastillas iguales en una fila; escuchar tu grabación y la correcta,
+  dos filas iguales con el icono SIN fondo. Letra de 15-18 px en casi negro.
+- Propuesto y sin hacer: que Rida diga la corrección con SU voz (clon de voz de
+  ElevenLabs con una grabación suya de 1-2 minutos).
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

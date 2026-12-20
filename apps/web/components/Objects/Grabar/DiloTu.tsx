@@ -13,9 +13,23 @@
  * de pruebas), la grabación se manda a la escuela, que la pasa a texto y le
  * pide a la IA una corrección de profe (`CorreccionIA`, abajo). A los demás,
  * nada cambia: la voz no sale del móvil.
+ *
+ * Diseño (20/12/2026, segunda vuelta; usuario: «que sea como una persona que
+ * te corrige… textos más cortos… letra más negra… cada botón con su propio
+ * diseño, no se siente todo de uno»): la corrección sale como un mensaje de
+ * Rida, con su foto (PROFE), corto; todos los botones de escuchar y repetir
+ * son la MISMA pastilla (BOTON), iconos sin fondo, letra de 15-16 px casi
+ * negra. Al cambiar algo aquí, mantener una sola forma de botón.
  */
+
+/** Quien firma la corrección. La foto, la misma de la web (equipo). */
+const PROFE = { nombre: 'Rida', foto: '/rida-profe.webp' }
+
+/** El único botón secundario de «Dilo tú»: pastilla blanca con borde fino. */
+const BOTON =
+  'inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D9DFEA] bg-white px-2 py-2 text-[14px] font-medium text-[#0B1020] transition-colors active:bg-[#F3F5FA] hover:border-[#B9C3D6]'
 import { useEffect, useRef, useState } from 'react'
-import { Microphone, Play, Stop, ArrowCounterClockwise, SpeakerHigh, Check, Sparkle, CircleNotch } from '@phosphor-icons/react'
+import { Microphone, Play, Stop, ArrowCounterClockwise, SpeakerHigh, Check, Gauge, Repeat } from '@phosphor-icons/react'
 import { pedirAudio, urlVoz } from '@/lib/nawar/vozPrecarga'
 import { useEnPruebas } from '@services/novedades/novedades'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -185,8 +199,8 @@ export default function DiloTu({
 
   return (
     <div className={compacto ? '' : 'flex flex-col items-center text-center'}>
-      <p className="text-[13px] font-semibold text-[#5A6480]">Dilo en neerlandés</p>
-      <p className="mt-1.5 text-[20px] font-semibold leading-snug text-[#0B1020] sm:text-[22px]" style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif' }}>
+      <p className="text-[14px] font-semibold text-[#3D4560]">Dilo en neerlandés</p>
+      <p className="mt-1.5 text-[21px] font-semibold leading-snug text-[#0B1020] sm:text-[23px]" style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif' }}>
         {es}
       </p>
 
@@ -200,8 +214,8 @@ export default function DiloTu({
           >
             <Microphone size={34} weight="fill" />
           </button>
-          <p className="text-[13px] text-[#5A6480]">Toca y dilo en voz alta</p>
-          <button type="button" onClick={() => setEstado('sinmicro')} className="mt-1 text-[12.5px] text-[#8A93A3] underline-offset-2 hover:underline">
+          <p className="text-[15px] text-[#3D4560]">Toca y dilo en voz alta</p>
+          <button type="button" onClick={() => setEstado('sinmicro')} className="mt-1 text-[14px] text-[#3D4560] underline underline-offset-2">
             Ahora no puedo hablar
           </button>
         </div>
@@ -218,77 +232,72 @@ export default function DiloTu({
             <span className="absolute inset-0 animate-ping rounded-full bg-[#DC2626]/30" />
             <Stop size={30} weight="fill" className="relative" />
           </button>
-          <p className="text-[13px] font-medium text-[#DC2626]">Grabando · {seg} s</p>
-          <p className="text-[12.5px] text-[#8A93A3]">Toca otra vez al terminar</p>
+          <p className="text-[15px] font-medium text-[#DC2626]">Grabando · {seg} s</p>
+          <p className="text-[14px] text-[#3D4560]">Toca otra vez al terminar</p>
         </div>
       )}
 
       {mostrarNl && (
-        <div className="mt-5 w-full max-w-[420px] text-left">
-          {estado === 'grabado' && miAudio && (
-            <button
-              type="button"
-              onClick={oirYo}
-              className="flex w-full items-center gap-3 rounded-xl border border-[#E4E8F2] bg-white px-4 py-3"
-            >
-              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${reproduciendo === 'yo' ? 'bg-[#0b2da0] text-white' : 'bg-[#F0F4FD] text-[#0b2da0]'}`}>
-                <Play size={16} weight="fill" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[14px] font-semibold text-[#0B1020]">Tú</span>
-                <span className="block text-[12.5px] text-[#5A6480]">Tu grabación</span>
-              </span>
-            </button>
-          )}
-          <div className="mt-2 flex w-full items-center gap-3 rounded-xl border border-[#E4E8F2] bg-white px-4 py-3">
-            <button
-              type="button"
+        <div className="mt-5 w-full max-w-[440px] text-left">
+          <div className="divide-y divide-[#EDF0F6] rounded-2xl border border-[#E4E8F2] bg-white">
+            {estado === 'grabado' && miAudio && (
+              <FilaAudio
+                icono={<Play size={20} weight="fill" />}
+                sonando={reproduciendo === 'yo'}
+                onClick={oirYo}
+                etiqueta="Tu grabación"
+                texto="Escúchate"
+                aria="Escuchar tu grabación"
+              />
+            )}
+            <FilaAudio
+              icono={<SpeakerHigh size={21} weight="fill" />}
+              sonando={reproduciendo === 'bien'}
               onClick={() => oirBien()}
-              aria-label="Escuchar la versión correcta"
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${reproduciendo === 'bien' ? 'bg-[#0b2da0] text-white' : 'bg-[#F0F4FD] text-[#0b2da0]'}`}
-            >
-              <SpeakerHigh size={17} weight="fill" />
-            </button>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[12.5px] text-[#5A6480]">Así se dice</span>
-              <span className="block text-[16px] font-semibold text-[#0B1020]">{nl}</span>
-            </span>
-            <button type="button" onClick={() => oirBien(0.75)} className="shrink-0 text-[12px] font-medium text-[#0b2da0]">
-              Despacio
-            </button>
+              etiqueta="Así se dice"
+              texto={nl}
+              fuerte
+              aria="Escuchar la versión correcta"
+            />
           </div>
-          {estado === 'grabado' && (
-            <div className="mt-2 flex items-center justify-between text-[13px]">
-              <button type="button" onClick={() => escucharLosDos()} className="font-medium text-[#0b2da0]">
-                Oír los dos seguidos
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setRespondido(null)
-                  vez.current++
-                  setIa({ estado: 'nada' })
-                  setEstado('listo')
-                }}
-                className="inline-flex items-center gap-1 text-[#5A6480]"
-              >
-                <ArrowCounterClockwise size={14} /> Grabar otra vez
-              </button>
-            </div>
-          )}
+
+          <div className={`mt-3 grid gap-2 ${estado === 'grabado' ? 'grid-cols-3' : 'grid-cols-1 sm:w-1/3'}`}>
+            <button type="button" onClick={() => oirBien(0.75)} className={BOTON}>
+              <Gauge size={16} className="text-[#0b2da0]" /> Despacio
+            </button>
+            {estado === 'grabado' && (
+              <>
+                <button type="button" onClick={() => escucharLosDos()} className={BOTON} title="Tu grabación y luego la correcta">
+                  <Repeat size={16} className="text-[#0b2da0]" /> Los dos
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRespondido(null)
+                    vez.current++
+                    setIa({ estado: 'nada' })
+                    setEstado('listo')
+                  }}
+                  className={BOTON}
+                >
+                  <ArrowCounterClockwise size={16} className="text-[#0b2da0]" /> Otra vez
+                </button>
+              </>
+            )}
+          </div>
           {estado === 'sinmicro' && (
-            <p className="mt-2 text-[13px] text-[#5A6480]">Escúchalo y repítelo en voz alta.</p>
+            <p className="mt-3 text-[15px] text-[#3D4560]">Escúchalo y repítelo en voz alta.</p>
           )}
 
           {estado === 'grabado' && ia.estado !== 'nada' && <CorreccionIA ia={ia} />}
 
           {onResultado && (
-            <div className="mt-4 grid grid-cols-2 gap-2">
+            <div className="mt-5 grid grid-cols-2 gap-2">
               <button
                 type="button"
                 disabled={respondido !== null}
                 onClick={() => responder(false)}
-                className={`rounded-xl border px-3 py-3 text-[14px] font-semibold ${respondido === false ? 'border-[#0B1020] bg-[#0B1020] text-white' : 'border-[#E4E8F2] bg-white text-[#0B1020]'} disabled:opacity-100`}
+                className={`rounded-xl border px-3 py-3 text-[15px] font-semibold ${respondido === false ? 'border-[#0B1020] bg-[#0B1020] text-white' : 'border-[#D9DFEA] bg-white text-[#0B1020]'} disabled:opacity-100`}
               >
                 Me ha costado
               </button>
@@ -296,7 +305,7 @@ export default function DiloTu({
                 type="button"
                 disabled={respondido !== null}
                 onClick={() => responder(true)}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-3 text-[14px] font-semibold ${respondido === true ? 'bg-[#16A34A] text-white' : 'bg-[#0b2da0] text-white'}`}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-3 text-[15px] font-semibold ${respondido === true ? 'bg-[#16A34A] text-white' : 'bg-[#0b2da0] text-white'}`}
               >
                 <Check size={16} weight="bold" /> Me ha salido
               </button>
@@ -308,60 +317,92 @@ export default function DiloTu({
   )
 }
 
-/** La corrección de la IA, debajo de «Así se dice». Solo en pruebas. */
+/** Una fila para escuchar: el icono suelto (sin fondo) y su texto. */
+function FilaAudio({
+  icono,
+  sonando,
+  onClick,
+  etiqueta,
+  texto,
+  fuerte,
+  aria,
+}: {
+  icono: React.ReactNode
+  sonando: boolean
+  onClick: () => void
+  etiqueta: string
+  texto: string
+  fuerte?: boolean
+  aria: string
+}) {
+  return (
+    <button type="button" onClick={onClick} aria-label={aria} className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left">
+      <span className={`shrink-0 text-[#0b2da0] ${sonando ? 'animate-pulse' : ''}`}>{icono}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] font-medium text-[#3D4560]">{etiqueta}</span>
+        <span className={`block ${fuerte ? 'text-[18px] font-semibold' : 'text-[15px] font-medium'} text-[#0B1020]`}>{texto}</span>
+      </span>
+    </button>
+  )
+}
+
+/**
+ * La corrección, como un mensaje de Rida: su foto, su nombre y un globo
+ * corto. Debajo, en pequeño, lo que se entendió y que es automática (no se
+ * hace pasar por una corrección hecha a mano). Solo en pruebas.
+ */
 function CorreccionIA({
   ia,
 }: {
   ia: { estado: 'cargando' } | { estado: 'ok'; datos: CorreccionVoz } | { estado: 'error'; motivo: string }
 }) {
   return (
-    <div className="mt-3 rounded-xl border border-[#E4E8F2] bg-white px-4 py-3" aria-live="polite">
-      <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#5A6480]">
-        <Sparkle size={13} weight="fill" className="text-[#0b2da0]" />
-        Tu corrección
-        <span className="font-normal text-[#8A93A3]">· en pruebas</span>
-      </p>
-      {ia.estado === 'cargando' && (
-        <p className="mt-2 flex items-center gap-2 text-[14px] text-[#5A6480]">
-          <CircleNotch size={16} className="animate-spin text-[#0b2da0]" /> Escuchando lo que has dicho…
+    <div className="mt-5 flex items-start gap-3" aria-live="polite">
+      <img src={PROFE.foto} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover object-top" />
+      <div className="min-w-0 flex-1">
+        <p className="text-[14px] font-semibold text-[#0B1020]">
+          {PROFE.nombre} <span className="font-normal text-[#3D4560]">· tu profe</span>
         </p>
-      )}
-      {ia.estado === 'error' && <p className="mt-2 text-[13.5px] text-[#5A6480]">{ia.motivo}</p>}
-      {ia.estado === 'ok' && <Correccion d={ia.datos} />}
+        <div className="mt-1 inline-block max-w-full rounded-2xl rounded-tl-md bg-[#EFF3FB] px-4 py-3">
+          {ia.estado === 'cargando' && (
+            <span className="flex h-5 items-center gap-1" aria-label="Escuchando">
+              {[0, 150, 300].map((d) => (
+                <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-[#7C8AA8]" style={{ animationDelay: `${d}ms` }} />
+              ))}
+            </span>
+          )}
+          {ia.estado === 'error' && <p className="text-[15px] leading-relaxed text-[#3D4560]">{ia.motivo}</p>}
+          {ia.estado === 'ok' && <Correccion d={ia.datos} />}
+        </div>
+        {ia.estado === 'ok' && (
+          <p className="mt-1.5 text-[12.5px] leading-snug text-[#5A6480]">
+            {ia.datos.transcripcion ? <>Se te ha entendido «{ia.datos.transcripcion}» · </> : null}
+            corrección automática
+          </p>
+        )}
+      </div>
     </div>
   )
 }
 
 function Correccion({ d }: { d: CorreccionVoz }) {
-  const titulo = d.nota === 'bien' ? 'Bien dicho' : d.nota === 'casi' ? 'Casi' : 'Vuelve a intentarlo'
-  const color = d.nota === 'bien' ? 'text-[#16A34A]' : d.nota === 'casi' ? 'text-[#0b2da0]' : 'text-[#8A6A2A]'
   return (
-    <div className="mt-2">
-      {d.transcripcion && (
-        <p className="text-[13px] text-[#5A6480]">
-          Te hemos entendido: <span className="font-medium text-[#0B1020]">«{d.transcripcion}»</span>
-        </p>
-      )}
-      <p className={`mt-2 flex items-center gap-1.5 text-[15px] font-semibold ${color}`}>
-        {d.nota === 'bien' && <Check size={16} weight="bold" />}
-        {titulo}
+    <div className="text-[16px] leading-relaxed text-[#0B1020]">
+      <p className="flex items-start gap-1.5">
+        {d.nota === 'bien' && <Check size={18} weight="bold" className="mt-[3px] shrink-0 text-[#16A34A]" />}
+        <span>{d.mensaje}</span>
       </p>
-      {d.mensaje && <p className="mt-1 text-[14px] leading-relaxed text-[#0B1020]">{d.mensaje}</p>}
-      {d.errores.length > 0 && (
-        <ul className="mt-2 divide-y divide-[#EEF1F7]">
-          {d.errores.map((e, i) => (
-            <li key={i} className="py-2">
-              <p className="text-[14px]">
-                <span className="text-[#8A93A3] line-through decoration-[#C9CFDB]">{e.dijiste}</span>
-                <span className="mx-1.5 text-[#8A93A3]">→</span>
-                <span className="font-semibold text-[#0B1020]">{e.correcto}</span>
-              </p>
-              {e.explicacion && <p className="mt-0.5 text-[13px] leading-relaxed text-[#5A6480]">{e.explicacion}</p>}
-            </li>
-          ))}
-        </ul>
-      )}
-      {d.consejo && <p className="mt-2 text-[13px] leading-relaxed text-[#5A6480]">Consejo: {d.consejo}</p>}
+      {d.errores.slice(0, 2).map((e, i) => (
+        <div key={i} className="mt-2">
+          <p>
+            <span className="text-[#5A6480] line-through decoration-[#B9C3D6]">{e.dijiste}</span>
+            <span className="mx-1.5 text-[#5A6480]">→</span>
+            <span className="font-semibold">{e.correcto}</span>
+          </p>
+          {e.explicacion && <p className="text-[14.5px] text-[#3D4560]">{e.explicacion}</p>}
+        </div>
+      ))}
+      {d.consejo && <p className="mt-2 text-[14.5px] text-[#3D4560]">{d.consejo}</p>}
     </div>
   )
 }
