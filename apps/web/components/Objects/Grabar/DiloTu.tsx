@@ -8,10 +8,19 @@
  * La grabación se queda en su móvil (no se sube a ningún sitio) y se tira al
  * salir. Sin micrófono (no hay, o no da permiso), sale la frase para
  * escucharla y repetirla en voz alta, sin grabar.
+ *
+ * EN PRUEBAS (20/12/2026): a quien está en pruebas (administradores y la lista
+ * de pruebas), la grabación se manda a la escuela, que la pasa a texto y le
+ * pide a la IA una corrección de profe (`CorreccionIA`, abajo). A los demás,
+ * nada cambia: la voz no sale del móvil.
  */
 import { useEffect, useRef, useState } from 'react'
-import { Microphone, Play, Stop, ArrowCounterClockwise, SpeakerHigh, Check } from '@phosphor-icons/react'
+import { Microphone, Play, Stop, ArrowCounterClockwise, SpeakerHigh, Check, Sparkle, CircleNotch } from '@phosphor-icons/react'
 import { pedirAudio, urlVoz } from '@/lib/nawar/vozPrecarga'
+import { useEnPruebas } from '@services/novedades/novedades'
+import { useLHSession } from '@components/Contexts/LHSessionContext'
+import { useOrg } from '@components/Contexts/OrgContext'
+import { corregirVoz, type CorreccionVoz } from '@services/student/repaso'
 
 const TOPE_SEG = 15
 
@@ -59,6 +68,26 @@ export default function DiloTu({
   const rec = useRef<MediaRecorder | null>(null)
   const trozos = useRef<BlobPart[]>([])
   const reloj = useRef<any>(null)
+  const enPruebas = useEnPruebas()
+  const session = useLHSession() as any
+  const org = useOrg() as any
+  const token: string | undefined = session?.data?.tokens?.access_token
+  const [ia, setIa] = useState<
+    | { estado: 'nada' }
+    | { estado: 'cargando' }
+    | { estado: 'ok'; datos: CorreccionVoz }
+    | { estado: 'error'; motivo: string }
+  >({ estado: 'nada' })
+  const vez = useRef(0)
+
+  async function pedirCorreccion(blob: Blob) {
+    if (!enPruebas || !token || !org?.id || !blob.size) return
+    const mia = ++vez.current
+    setIa({ estado: 'cargando' })
+    const r = await corregirVoz(token, org.id, blob, es, nl)
+    if (mia !== vez.current) return
+    setIa(r.ok ? { estado: 'ok', datos: r.datos } : { estado: 'error', motivo: r.motivo })
+  }
 
   // Pedir la voz correcta mientras habla: al terminar, suena al momento.
   useEffect(() => {
@@ -95,6 +124,7 @@ export default function DiloTu({
         const blob = new Blob(trozos.current, { type: r.mimeType || 'audio/mp4' })
         const url = blob.size ? URL.createObjectURL(blob) : null
         setMiAudio(url)
+        void pedirCorreccion(blob)
         setEstado('grabado')
         // Nada más parar: se oye él y luego la correcta.
         setTimeout(() => void escucharLosDos(url), 150)
@@ -236,6 +266,8 @@ export default function DiloTu({
                 type="button"
                 onClick={() => {
                   setRespondido(null)
+                  vez.current++
+                  setIa({ estado: 'nada' })
                   setEstado('listo')
                 }}
                 className="inline-flex items-center gap-1 text-[#5A6480]"
@@ -247,6 +279,8 @@ export default function DiloTu({
           {estado === 'sinmicro' && (
             <p className="mt-2 text-[13px] text-[#5A6480]">Escúchalo y repítelo en voz alta.</p>
           )}
+
+          {estado === 'grabado' && ia.estado !== 'nada' && <CorreccionIA ia={ia} />}
 
           {onResultado && (
             <div className="mt-4 grid grid-cols-2 gap-2">
@@ -270,6 +304,64 @@ export default function DiloTu({
           )}
         </div>
       )}
+    </div>
+  )
+}
+
+/** La corrección de la IA, debajo de «Así se dice». Solo en pruebas. */
+function CorreccionIA({
+  ia,
+}: {
+  ia: { estado: 'cargando' } | { estado: 'ok'; datos: CorreccionVoz } | { estado: 'error'; motivo: string }
+}) {
+  return (
+    <div className="mt-3 rounded-xl border border-[#E4E8F2] bg-white px-4 py-3" aria-live="polite">
+      <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#5A6480]">
+        <Sparkle size={13} weight="fill" className="text-[#0b2da0]" />
+        Tu corrección
+        <span className="font-normal text-[#8A93A3]">· en pruebas</span>
+      </p>
+      {ia.estado === 'cargando' && (
+        <p className="mt-2 flex items-center gap-2 text-[14px] text-[#5A6480]">
+          <CircleNotch size={16} className="animate-spin text-[#0b2da0]" /> Escuchando lo que has dicho…
+        </p>
+      )}
+      {ia.estado === 'error' && <p className="mt-2 text-[13.5px] text-[#5A6480]">{ia.motivo}</p>}
+      {ia.estado === 'ok' && <Correccion d={ia.datos} />}
+    </div>
+  )
+}
+
+function Correccion({ d }: { d: CorreccionVoz }) {
+  const titulo = d.nota === 'bien' ? 'Bien dicho' : d.nota === 'casi' ? 'Casi' : 'Vuelve a intentarlo'
+  const color = d.nota === 'bien' ? 'text-[#16A34A]' : d.nota === 'casi' ? 'text-[#0b2da0]' : 'text-[#8A6A2A]'
+  return (
+    <div className="mt-2">
+      {d.transcripcion && (
+        <p className="text-[13px] text-[#5A6480]">
+          Te hemos entendido: <span className="font-medium text-[#0B1020]">«{d.transcripcion}»</span>
+        </p>
+      )}
+      <p className={`mt-2 flex items-center gap-1.5 text-[15px] font-semibold ${color}`}>
+        {d.nota === 'bien' && <Check size={16} weight="bold" />}
+        {titulo}
+      </p>
+      {d.mensaje && <p className="mt-1 text-[14px] leading-relaxed text-[#0B1020]">{d.mensaje}</p>}
+      {d.errores.length > 0 && (
+        <ul className="mt-2 divide-y divide-[#EEF1F7]">
+          {d.errores.map((e, i) => (
+            <li key={i} className="py-2">
+              <p className="text-[14px]">
+                <span className="text-[#8A93A3] line-through decoration-[#C9CFDB]">{e.dijiste}</span>
+                <span className="mx-1.5 text-[#8A93A3]">→</span>
+                <span className="font-semibold text-[#0B1020]">{e.correcto}</span>
+              </p>
+              {e.explicacion && <p className="mt-0.5 text-[13px] leading-relaxed text-[#5A6480]">{e.explicacion}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {d.consejo && <p className="mt-2 text-[13px] leading-relaxed text-[#5A6480]">Consejo: {d.consejo}</p>}
     </div>
   )
 }

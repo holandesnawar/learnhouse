@@ -11263,6 +11263,41 @@ existían, y no había reacciones.
   ordenador, botón de carita en la barra que sale al pasar el ratón. Test
   `test_reacciones_mensajes.py`. Sin aviso en la campana por una reacción.
 
+## Corrección de la voz con IA en «Dilo tú» (20/12/2026, EN PRUEBAS)
+Usuario: «¿alguna IA que corrija de forma personalizada?» → «Montarla en
+pruebas». Solo para quien está en pruebas (`useEnPruebas()` en la pantalla y
+`novedades.en_pruebas` en el servidor: administradores y la lista de pruebas).
+A los demás «Dilo tú» no cambia y su voz no sale del móvil.
+- Al parar de grabar, la grabación va a `POST /student/voz/corregir`
+  (multipart: `org_id`, `es`, `nl`, `audio`) → `services/voz/correccion.py`
+  (cabecera: leerla): 1) ElevenLabs la pasa a texto (`/v1/speech-to-text`,
+  `language_code=nl`, modelo `ELEVENLABS_STT_MODEL`, de serie `scribe_v1`;
+  la misma `ELEVENLABS_API_KEY` de las voces); 2) **Claude Opus 5.5**
+  (`claude-opus-5-5`, SDK oficial `anthropic` añadido a `pyproject.toml`,
+  esfuerzo `low`, respuesta en JSON con `output_config.format`, y la red de
+  seguridad `fallbacks: "default"`; si esa petición da 400, se repite sin ella)
+  compara con la frase y contesta como un profe: nota (bien / casi / otra vez),
+  mensaje, hasta 3 errores (dijiste → correcto + por qué) y un consejo.
+- **Claude no escucha audio**: por eso la transcripción. Entiende QUÉ dijo, no
+  puntúa el acento (una palabra mal pronunciada sale como otra; el prompt lo
+  trata como «no se te ha entendido bien»).
+- **La clave**: `LEARNHOUSE_ANTHROPIC_API_KEY` (o `ANTHROPIC_API_KEY`) en
+  Railway, nunca en el chat. Sin ella, la tarjeta dice «Falta
+  LEARNHOUSE_ANTHROPIC_API_KEY en Railway» y NO se gasta la transcripción.
+- No se guarda nada (ni audio ni texto); el registro solo lleva la nota y
+  cuántos errores. Tope de 80 al día por persona (Redis `voz-ia:<id>:<día>`).
+  Audio de 3 MB como mucho.
+- Pantalla: `CorreccionIA` al final de `components/Objects/Grabar/DiloTu.tsx`
+  («Tu corrección · en pruebas»), `corregirVoz` en `services/student/repaso.ts`.
+  Sale en el repaso diario y al final de la práctica de cada lección.
+- Test `test_voz_correccion.py` (ElevenLabs y Claude falsos). Probado en local
+  con un micrófono falso: la tarjeta con una respuesta simulada y la ruta de
+  verdad (sin claves). **Sin probar contra ElevenLabs ni Anthropic de verdad**
+  (no se alcanzan desde aquí): si falla, la tarjeta enseña el motivo.
+- Para abrirlo a todos: quitar la puerta de `en_pruebas` en la ruta y el
+  `enPruebas` de `pedirCorreccion`, y pensar el gasto y el aviso de privacidad
+  (la voz sale a ElevenLabs y el texto a Anthropic).
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y
