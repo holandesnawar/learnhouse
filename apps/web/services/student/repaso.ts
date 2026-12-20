@@ -37,3 +37,48 @@ export async function guardarRepaso(
     return null
   }
 }
+
+/** Corrección de la voz con IA (EN PRUEBAS, 20/12/2026): `/student/voz/corregir`.
+ *  Ver apps/api/src/services/voz/correccion.py. */
+export interface CorreccionVoz {
+  transcripcion: string
+  nota: 'bien' | 'casi' | 'otra_vez'
+  mensaje: string
+  errores: { dijiste: string; correcto: string; explicacion: string }[]
+  consejo: string
+}
+
+export async function corregirVoz(
+  token: string,
+  orgId: number,
+  audio: Blob,
+  es: string,
+  nl: string,
+): Promise<{ ok: true; datos: CorreccionVoz } | { ok: false; motivo: string }> {
+  const form = new FormData()
+  form.append('org_id', String(orgId))
+  form.append('es', es)
+  form.append('nl', nl)
+  const tipo = audio.type || 'audio/mp4'
+  const ext = tipo.includes('webm') ? 'webm' : tipo.includes('ogg') ? 'ogg' : 'm4a'
+  form.append('audio', audio, `voz.${ext}`)
+  try {
+    const r = await fetch(`${getAPIUrl()}student/voz/corregir`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      credentials: 'include',
+      body: form,
+    })
+    if (!r.ok) {
+      let motivo = 'No se ha podido corregir ahora.'
+      try {
+        const j = await r.json()
+        if (typeof j?.detail === 'string') motivo = j.detail
+      } catch {}
+      return { ok: false, motivo }
+    }
+    return { ok: true, datos: (await r.json()) as CorreccionVoz }
+  } catch {
+    return { ok: false, motivo: 'Sin conexión. Prueba otra vez.' }
+  }
+}

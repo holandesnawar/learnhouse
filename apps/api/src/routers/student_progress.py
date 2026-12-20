@@ -2,7 +2,7 @@
 
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.events.database import get_db_session
@@ -377,6 +377,43 @@ async def api_repaso_guardar(
         return await guardar(current_user.id, datos, db_session)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/voz/corregir", summary="Corrección de la voz con IA (EN PRUEBAS, 20/12/2026): voz a texto y corrección de un profe.")
+async def api_voz_corregir(
+    org_id: int = Form(...),
+    es: str = Form(...),
+    nl: str = Form(...),
+    audio: UploadFile = File(...),
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    """Solo para quien está en pruebas (administradores y la lista de pruebas de
+    Novedades). Ver services/voz/correccion.py."""
+    from src.services.novedades.novedades import en_pruebas
+    from src.services.voz import correccion as V
+
+    uid = getattr(current_user, "id", None)
+    if not uid:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    if not await en_pruebas(uid, org_id, db_session):
+        raise HTTPException(status_code=403, detail="La corrección con IA aún está en pruebas.")
+    # La conexión a la base de datos no hace falta mientras se espera a la IA.
+    try:
+        await db_session.close()
+    except Exception:
+        pass
+    if not V.gastar_una(uid):
+        raise HTTPException(status_code=429, detail="Por hoy ya has usado todas las correcciones. Mañana más.")
+    contenido = await audio.read(V.TOPE_BYTES + 1)
+    try:
+        return await V.corregir_voz(contenido, audio.content_type or "", es, nl)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except V.SinConfigurar as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    except V.FalloServicio as e:
+        raise HTTPException(status_code=502, detail=str(e))
 
 
 @router.get("/bienvenida", summary="Si al alumno le toca la tarjeta del vídeo de bienvenida en el Inicio (24/11/2026).")
