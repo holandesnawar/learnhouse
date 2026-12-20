@@ -11327,6 +11327,17 @@ cortos… la letra más negra… cada botón tiene un diseño, el alumno se pier
 - **Una sola forma de botón** (`BOTON` en `DiloTu.tsx`): Despacio, Los dos y
   Otra vez, pastillas iguales en una fila; escuchar tu grabación y la correcta,
   dos filas iguales con el icono SIN fondo. Letra de 15-18 px en casi negro.
+- **«Antes de empezar»** (21/12/2026): tras «Empezar» del repaso sale una
+  pantalla con «Sube el volumen» (y «Probar el sonido»), «Busca un sitio
+  tranquilo» y «Ten el micrófono a mano»; luego «Estoy listo, empezar»
+  (`AntesDeEmpezar` en `RepasoDiario.tsx`).
+- **Se ve cuándo suena algo**: `useSonando()` y `OndasSonido` en `DiloTu.tsx`
+  (todo lo que suena por `decirNl`/`sonar`): el altavoz de arriba a la derecha
+  del repaso se enciende con ondas, el botón de «¿Qué significa?» late y las
+  filas de «Dilo tú» dicen «Sonando…». Lo de las lecciones (`speakDutch`) aún
+  no lo usa.
+- **La foto de Rida, con menos zoom**: `public/rida-profe-cara.webp` (cuadrada,
+  con hombros, el fondo azul alargado a los lados); la de 600 × 800 sigue igual.
 - Propuesto y sin hacer: que Rida diga la corrección con SU voz (clon de voz de
   ElevenLabs con una grabación suya de 1-2 minutos).
 

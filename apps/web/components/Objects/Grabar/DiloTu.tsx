@@ -23,7 +23,7 @@
  */
 
 /** Quien firma la corrección. La foto, la misma de la web (equipo). */
-const PROFE = { nombre: 'Rida', foto: '/rida-profe.webp' }
+const PROFE = { nombre: 'Rida', foto: '/rida-profe-cara.webp' }
 
 /** El único botón secundario de «Dilo tú»: pastilla blanca con borde fino. */
 const BOTON =
@@ -39,11 +39,37 @@ import { corregirVoz, type CorreccionVoz } from '@services/student/repaso'
 const TOPE_SEG = 15
 
 let sonando: HTMLAudioElement | null = null
+
+/**
+ * Si está sonando algo (21/12/2026, usuario: «que cuando se esté reproduciendo
+ * un audio haya algo en pantalla… ahora no se sabe»). Lo escuchan los iconos
+ * con `useSonando()` y se pintan las ondas (`OndasSonido`).
+ */
+let suena = false
+const escuchas = new Set<(v: boolean) => void>()
+function ponerSuena(v: boolean) {
+  if (suena === v) return
+  suena = v
+  escuchas.forEach((f) => f(v))
+}
+export function useSonando() {
+  const [v, setV] = useState(suena)
+  useEffect(() => {
+    escuchas.add(setV)
+    setV(suena)
+    return () => {
+      escuchas.delete(setV)
+    }
+  }, [])
+  return v
+}
+
 function parar() {
   try {
     sonando?.pause()
   } catch {}
   sonando = null
+  ponerSuena(false)
 }
 function sonar(url: string, rate = 1): Promise<void> {
   parar()
@@ -51,15 +77,40 @@ function sonar(url: string, rate = 1): Promise<void> {
     const a = new Audio(url)
     a.playbackRate = rate
     sonando = a
-    a.onended = () => ok()
-    a.onerror = () => ok()
-    a.play().catch(() => ok())
+    ponerSuena(true)
+    const fin = () => {
+      if (sonando === a) {
+        sonando = null
+        ponerSuena(false)
+      }
+      ok()
+    }
+    a.onended = fin
+    a.onerror = fin
+    a.play().catch(fin)
   })
 }
 
 export async function decirNl(texto: string, rate = 1) {
+  ponerSuena(true)
   const url = (await pedirAudio(texto, urlVoz(texto))) || urlVoz(texto)
   await sonar(url, rate)
+}
+
+/** Tres barras que suben y bajan: «está sonando». */
+export function OndasSonido({ className = '', color = 'currentColor' }: { className?: string; color?: string }) {
+  return (
+    <span className={`inline-flex h-[18px] items-end gap-[3px] ${className}`} aria-hidden>
+      <style>{`@keyframes nw-onda{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}`}</style>
+      {[0, 180, 90].map((d, i) => (
+        <span
+          key={i}
+          className="block h-full w-[3px] origin-bottom rounded-full"
+          style={{ background: color, animation: `nw-onda 0.8s ease-in-out ${d}ms infinite` }}
+        />
+      ))}
+    </span>
+  )
 }
 
 export default function DiloTu({
@@ -337,9 +388,9 @@ function FilaAudio({
 }) {
   return (
     <button type="button" onClick={onClick} aria-label={aria} className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left">
-      <span className={`shrink-0 text-[#0b2da0] ${sonando ? 'animate-pulse' : ''}`}>{icono}</span>
+      <span className="flex w-[22px] shrink-0 justify-center text-[#0b2da0]">{sonando ? <OndasSonido /> : icono}</span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-medium text-[#3D4560]">{etiqueta}</span>
+        <span className={`block text-[13px] font-medium ${sonando ? 'text-[#0b2da0]' : 'text-[#3D4560]'}`}>{sonando ? 'Sonando…' : etiqueta}</span>
         <span className={`block ${fuerte ? 'text-[18px] font-semibold' : 'text-[15px] font-medium'} text-[#0B1020]`}>{texto}</span>
       </span>
     </button>
@@ -358,7 +409,7 @@ function CorreccionIA({
 }) {
   return (
     <div className="mt-5 flex items-start gap-3" aria-live="polite">
-      <img src={PROFE.foto} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover object-top" />
+      <img src={PROFE.foto} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-semibold text-[#0B1020]">
           {PROFE.nombre} <span className="font-normal text-[#3D4560]">· tu profe</span>

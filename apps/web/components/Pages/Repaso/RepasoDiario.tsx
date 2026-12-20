@@ -9,13 +9,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, Check, X, SpeakerHigh, Microphone, Lightning, ArrowCounterClockwise } from '@phosphor-icons/react'
+import { ArrowRight, Check, X, SpeakerHigh, SpeakerSimpleHigh, Microphone, Lightning, ArrowCounterClockwise, Leaf } from '@phosphor-icons/react'
 import { LESSONS, MODULES } from '@/lib/exercises-app/courseData'
 import { armarRepaso, leccionesVistas, TOTAL_PREGUNTAS, type PreguntaRepaso } from '@/lib/nawar/repasoDiario'
 import { useStudentInsights } from '@/hooks/queries/useStudentInsights'
 import { useRepaso, guardarRepaso } from '@services/student/repaso'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import DiloTu, { decirNl } from '@components/Objects/Grabar/DiloTu'
+import DiloTu, { decirNl, useSonando, OndasSonido } from '@components/Objects/Grabar/DiloTu'
 import { pedirAudio, urlVoz } from '@/lib/nawar/vozPrecarga'
 
 const ordenModulo = new Map(MODULES.map((m) => [m.id, m.order]))
@@ -34,7 +34,7 @@ export default function RepasoDiario() {
   const userId = session?.data?.user?.id ?? ''
   const { data: insights, isLoading: cargandoInsights } = useStudentInsights()
   const { repaso, mutate, token } = useRepaso()
-  const [fase, setFase] = useState<'inicio' | 'jugando' | 'fin'>('inicio')
+  const [fase, setFase] = useState<'inicio' | 'preparar' | 'jugando' | 'fin'>('inicio')
   const [preguntas, setPreguntas] = useState<PreguntaRepaso[]>([])
   const [i, setI] = useState(0)
   const [resultados, setResultados] = useState<{ id: string; ok: boolean }[]>([])
@@ -129,7 +129,7 @@ export default function RepasoDiario() {
           <button
             type="button"
             disabled={!listo || !armadas?.length}
-            onClick={empezar}
+            onClick={() => setFase('preparar')}
             className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b2da0] px-5 py-3.5 text-[16px] font-semibold text-white disabled:opacity-50"
           >
             {listo ? (repaso?.hecho_hoy ? 'Repasar otra vez' : 'Empezar') : 'Preparando tu repaso…'}
@@ -141,6 +141,13 @@ export default function RepasoDiario() {
         </div>
       </div>
     )
+  }
+
+  // ── Antes de empezar (21/12/2026; usuario: «una pantalla antes de comenzar…
+  // sube el volumen… que esté en un lugar tranquilo para corregir mejor su
+  // pronunciación»). ──
+  if (fase === 'preparar') {
+    return <AntesDeEmpezar onEmpezar={empezar} onVolver={() => setFase('inicio')} />
   }
 
   // ── Al terminar ──
@@ -193,6 +200,7 @@ export default function RepasoDiario() {
         <span className="shrink-0 text-[13px] font-medium tabular-nums text-[#5A6480]">
           {i + 1}/{preguntas.length}
         </span>
+        <IndicadorSonido />
       </div>
       <div className={`${CAJA} px-5 py-6 sm:px-7`}>
         <p className="mb-3 text-[12px] font-medium text-[#8A93A3]">{p.leccion}</p>
@@ -208,6 +216,7 @@ export default function RepasoDiario() {
 
 function ElegirPaso({ p, onSiguiente }: { p: Extract<PreguntaRepaso, { tipo: 'elegir' | 'oir' }>; onSiguiente: (ok: boolean) => void }) {
   const [elegida, setElegida] = useState<string | null>(null)
+  const suena = useSonando()
   const sono = useRef(false)
 
   // De oído: suena al entrar (y siempre con el botón, por si el móvil no deja).
@@ -235,11 +244,13 @@ function ElegirPaso({ p, onSiguiente }: { p: Extract<PreguntaRepaso, { tipo: 'el
           <button
             type="button"
             onClick={() => void decirNl(p.nl)}
-            className="mt-3 flex h-20 w-20 items-center justify-center rounded-full bg-[#0b2da0] text-white active:scale-95"
+            className="relative mt-3 flex h-20 w-20 items-center justify-center rounded-full bg-[#0b2da0] text-white active:scale-95"
             aria-label="Escuchar otra vez"
           >
-            <SpeakerHigh size={34} weight="fill" />
+            {suena && <span className="absolute inset-0 animate-ping rounded-full bg-[#0b2da0]/25" />}
+            {suena ? <OndasSonido className="relative scale-150" /> : <SpeakerHigh size={34} weight="fill" />}
           </button>
+          <p className="mt-5 h-5 text-[13px] font-medium text-[#0b2da0]">{suena ? 'Sonando…' : ''}</p>
           <p className={`mt-3 min-h-[28px] text-[20px] font-semibold text-[#0B1020] transition-opacity ${elegida ? 'opacity-100' : 'opacity-0'}`}>{p.nl}</p>
         </div>
       ) : (
@@ -302,6 +313,87 @@ function DecirPaso({ p, onSiguiente }: { p: Extract<PreguntaRepaso, { tipo: 'dec
           Siguiente <ArrowRight size={18} weight="bold" />
         </button>
       )}
+    </div>
+  )
+}
+
+/** Arriba a la derecha mientras se juega: el altavoz se enciende al sonar. */
+function IndicadorSonido() {
+  const suena = useSonando()
+  return (
+    <span
+      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${suena ? 'bg-[#0b2da0] text-white' : 'text-[#B9C3D6]'}`}
+      aria-label={suena ? 'Está sonando' : 'En silencio'}
+    >
+      {suena ? <OndasSonido className="scale-75" /> : <SpeakerSimpleHigh size={18} weight="fill" />}
+    </span>
+  )
+}
+
+/** La pantalla de antes de empezar: volumen, sitio tranquilo y micrófono. */
+function AntesDeEmpezar({ onEmpezar, onVolver }: { onEmpezar: () => void; onVolver: () => void }) {
+  const suena = useSonando()
+  const [probado, setProbado] = useState(false)
+  const filas = [
+    {
+      icono: <SpeakerHigh size={26} weight="fill" />,
+      titulo: 'Sube el volumen',
+      texto: 'Vas a escuchar palabras y frases en neerlandés.',
+      extra: (
+        <button
+          type="button"
+          onClick={() => {
+            setProbado(true)
+            void decirNl('Goedemorgen! Hoe gaat het?')
+          }}
+          className="mt-2 inline-flex items-center gap-2 rounded-full border border-[#D9DFEA] bg-white px-3.5 py-1.5 text-[14px] font-medium text-[#0B1020] active:bg-[#F3F5FA]"
+        >
+          {suena ? <OndasSonido className="text-[#0b2da0]" /> : <SpeakerHigh size={16} weight="fill" className="text-[#0b2da0]" />}
+          {suena ? 'Sonando…' : probado ? 'Probar otra vez' : 'Probar el sonido'}
+        </button>
+      ),
+    },
+    {
+      icono: <Leaf size={26} weight="fill" />,
+      titulo: 'Busca un sitio tranquilo',
+      texto: 'Sin ruido de fondo se te oye mejor, y así corriges mejor tu pronunciación.',
+    },
+    {
+      icono: <Microphone size={26} weight="fill" />,
+      titulo: 'Ten el micrófono a mano',
+      texto: 'Al final dirás dos frases en voz alta. El móvil te pedirá permiso para usar el micrófono.',
+    },
+  ]
+  return (
+    <div className="mx-auto w-full max-w-[560px] px-4 pb-10 pt-6 sm:pt-10">
+      <div className={`${CAJA} px-5 py-6 sm:px-7 sm:py-8`}>
+        <p className="text-[13px] font-semibold text-[#0b2da0]">Antes de empezar</p>
+        <h1 className="mt-1 text-[26px] font-semibold leading-tight text-[#0B1020] sm:text-[30px]" style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif' }}>
+          Prepárate en 10 segundos
+        </h1>
+        <ul className="mt-6 space-y-5">
+          {filas.map((f) => (
+            <li key={f.titulo} className="flex items-start gap-4">
+              <span className="mt-0.5 shrink-0 text-[#0b2da0]">{f.icono}</span>
+              <span className="min-w-0">
+                <span className="block text-[16px] font-semibold text-[#0B1020]">{f.titulo}</span>
+                <span className="mt-0.5 block text-[14.5px] leading-relaxed text-[#3D4560]">{f.texto}</span>
+                {f.extra}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          onClick={onEmpezar}
+          className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b2da0] px-5 py-3.5 text-[16px] font-semibold text-white"
+        >
+          Estoy listo, empezar <ArrowRight size={18} weight="bold" />
+        </button>
+        <button type="button" onClick={onVolver} className="mt-3 w-full text-center text-[14px] text-[#3D4560]">
+          Volver
+        </button>
+      </div>
     </div>
   )
 }
