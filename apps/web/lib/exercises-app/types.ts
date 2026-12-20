@@ -78,6 +78,12 @@ export interface ExerciseItem {
    */
   alsoAccept?: string[];
   audio?: AudioTrack;
+  /**
+   * Palabras neerlandesas que se pueden escuchar junto al enunciado (un botón
+   * por palabra). Para las preguntas que hablan de un SONIDO: sin oírlo, el
+   * alumno no sabe de qué sonido se trata.
+   */
+  oir?: string[];
   hint?: string;
   explanation?: string;
   pairs?: { left: string; right: string }[];  // for match_pairs

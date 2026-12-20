@@ -11224,6 +11224,24 @@ nuevo» esté abierto a todos.
 - Sin hacer: aviso al móvil a su hora si no ha repasado, puntos por el
   repaso, abrirlo a los alumnos.
 
+## Ejercicios mal hechos por nuestra culpa: no cuentan como fallo (20/12/2026)
+Una alumna no entendía el Verdadero o falso del módulo 4, lección 6
+(«…que EMPIEZAN con ese sonido…»: no decía qué sonido). Se arregló el
+enunciado y, por petición del usuario, **a quien lo falló no se le cuenta**:
+- `services/exercise_attempts/anulados.py`: en `ANULADOS` va el enunciado
+  VIEJO de cada ejercicio anulado. Al arrancar se buscan los intentos
+  (`exercise_attempt.failed_labels`, que guarda enunciados) que lo llevan, se
+  quita de sus fallos y se cuenta como acierto (`score + 1`, como mucho
+  `total`). Idempotente, sin marca. Test `test_ejercicios_anulados.py`.
+  **Para anular otro ejercicio: arreglarlo en courseData y poner aquí su
+  enunciado de ANTES** (y un trozo sin acentos en `_TROZOS`).
+- **Campo `oir` en los ejercicios** (`types.ts`): palabras neerlandesas con un
+  botón para escucharlas bajo el enunciado («Escucha el sonido: goed, graag,
+  lachen»), en Verdadero o falso y en elegir respuesta (`PalabrasParaOir` en
+  `LessonViewer.tsx`). Para cualquier pregunta que hable de un sonido. Ojo: no
+  poner palabras que delaten la respuesta (por eso el de «-cht» no lleva
+  «licht»).
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y
