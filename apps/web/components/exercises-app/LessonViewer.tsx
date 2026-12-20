@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo, useCallback, Fragment } from 'react';
 import Link from 'next/link';
-import type { Lesson, CourseModule, VocabularyItem, PhraseItem, ExerciseItem, Dialogue, SummaryBlock, SprekenBlock } from '@/lib/exercises-app/types';
+import type { Lesson, CourseModule, VocabularyItem, PhraseItem, ExerciseItem, Dialogue, SummaryBlock, SprekenBlock, UitspraakBlock } from '@/lib/exercises-app/types';
 import {
   getLessonProgress,
   markLessonStarted,
@@ -28,6 +28,8 @@ import { audioListo, precargarVoz, siguientes } from '@/lib/nawar/vozPrecarga';
 import { trozosParaEscuchar } from '@/lib/nawar/escucharLectura';
 import { confirmar } from '@lib/nawar/confirmar'
 import AvisarFallo, { ContextoFallo } from './AvisarFallo';
+import { ponerSuena } from '@/lib/nawar/sonando';
+import { vibrar } from '@/lib/nawar/app';
 
 /* ─────────────────────────────────────────────────────────────────────────────
    HELPERS
@@ -48,13 +50,15 @@ export function setWordAudioMap(map: Record<string, string>) {
 }
 
 function _ttsFallback(text: string, onDone?: () => void, rate?: number) {
-  if (typeof window === 'undefined' || !window.speechSynthesis) { onDone?.(); return; }
+  if (typeof window === 'undefined' || !window.speechSynthesis) { ponerSuena(false); onDone?.(); return; }
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'nl-NL';
   u.rate = rate ?? 0.85;
   u.pitch = 1;
-  u.onend = () => onDone?.();
+  u.onend = () => { ponerSuena(false); onDone?.(); };
+  u.onerror = () => ponerSuena(false);
+  ponerSuena(true, stopDutch);
   window.speechSynthesis.speak(u);
 }
 
@@ -68,6 +72,7 @@ const _ttsBlobCache = new Map<string, string>();
 function stopDutch() {
   if (_currentAudio) { try { _currentAudio.pause(); } catch {} _currentAudio = null; }
   if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
+  ponerSuena(false);
 }
 
 function _playUrl(url: string, onFail: () => void, onDone?: () => void, rate?: number) {
@@ -75,8 +80,9 @@ function _playUrl(url: string, onFail: () => void, onDone?: () => void, rate?: n
     const audio = new Audio(url);
     if (rate && rate > 0) audio.playbackRate = rate; // versión "lenta" sin cambiar la voz
     _currentAudio = audio;
+    ponerSuena(true, stopDutch);
     audio.onerror = onFail;
-    audio.onended = () => onDone?.();
+    audio.onended = () => { if (_currentAudio === audio) { _currentAudio = null; ponerSuena(false); } onDone?.(); };
     audio.play().catch(onFail);
   } catch {
     onFail();
@@ -240,6 +246,8 @@ async function _dialogueClip(text: string, voice?: string, attempt = 0): Promise
 function speakDutch(text: string, onDone?: () => void, rate?: number) {
   // Para parar cualquier audio previo (TTS o MP3)
   stopDutch();
+  // Que se vea ya que va a sonar, mientras llega el audio (20/12/2026).
+  ponerSuena(true, stopDutch);
 
   const key = text.trim().toLowerCase();
 
@@ -292,6 +300,9 @@ function FeedbackBanner({
   /** @deprecated ya no se usa — se mantiene la firma para no romper llamadas */
   onHear?: () => void;
 }) {
+  // En la app, una vibración corta al contestar: suave si acierta, un poco
+  // más fuerte si falla (20/12/2026).
+  useEffect(() => { vibrar(!correct); }, [correct]);
   return (
     <div
       className={`rounded-lg px-4 py-3 text-[14px] font-medium ${
@@ -353,7 +364,7 @@ function GradientBar({ pct, label, subLabel }: { pct: number; label?: string; su
    SECTION TYPE
 ───────────────────────────────────────────────────────────────────────────── */
 
-type SectionId = 'resumen' | 'vocabulary' | 'flashcards' | 'lezen' | 'luisteren' | 'spreken';
+type SectionId = 'resumen' | 'vocabulary' | 'flashcards' | 'lezen' | 'luisteren' | 'spreken' | 'uitspraak';
 
 const SECTION_META: Record<SectionId, { label: string; emoji: string; desc: string }> = {
   resumen:     { label: 'Resumen',     emoji: '📋', desc: 'Los puntos clave de la lección' },
@@ -362,6 +373,7 @@ const SECTION_META: Record<SectionId, { label: string; emoji: string; desc: stri
   lezen:       { label: 'Lezen',       emoji: '📝', desc: 'Lee un texto y responde preguntas' },
   luisteren:   { label: 'Luisteren',   emoji: '🎧', desc: 'Escucha el diálogo' },
   spreken:     { label: 'Spreken',     emoji: '🗣️', desc: '¿Qué dices en esta situación?' },
+  uitspraak:   { label: 'Uitspraak',   emoji: '🎙️', desc: 'Dilo en voz alta y escúchate' },
 };
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -1204,6 +1216,76 @@ function DiloTuLeccion({ frases, semilla }: { frases: PhraseItem[]; semilla: str
           />
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Uitspraak (20/12/2026, en pruebas en la lección 1 del módulo 6): frase a
+ * frase, «Dilo tú». Primero qué mirar (el sonido difícil), luego se graba y se
+ * oye al lado de la versión correcta. Al final, cuántas le salieron.
+ */
+function UitspraakSection({ block, onComplete }: { block: UitspraakBlock; onComplete: () => void }) {
+  const frases = block.frases || [];
+  const [n, setN] = useState(0);
+  const [bien, setBien] = useState(0);
+  const [fin, setFin] = useState(false);
+  if (!frases.length) return null;
+  if (fin) {
+    return (
+      <div className="rounded-2xl border border-[#E4E8F2] bg-white px-6 py-10 text-center">
+        <p className="text-[13px] font-semibold text-[#0b2da0]">Uitspraak</p>
+        <p className="mt-2 text-[24px] font-bold text-[#0b1020]" style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif' }}>
+          ¡Hecho!
+        </p>
+        <p className="mt-1 text-[15px] text-[#5A6480]">
+          Te salieron bien {bien} de {frases.length}. Repetirlas en voz alta es lo que más ayuda a soltarse.
+        </p>
+        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+          <button onClick={onComplete} className="h-12 rounded-xl bg-[#0b2da0] px-6 text-[15px] font-semibold text-white">Terminar</button>
+          <button onClick={() => { setN(0); setBien(0); setFin(false); }} className="h-12 rounded-xl border border-[#E4E8F2] px-6 text-[15px] font-medium text-[#0b1020]">Otra vez</button>
+        </div>
+      </div>
+    );
+  }
+  const f = frases[n];
+  return (
+    <div className="space-y-4">
+      {n === 0 && (block.title || block.intro) && (
+        <div className="px-1">
+          {block.title && <p className="text-[18px] font-semibold text-[#0b1020]">{block.title}</p>}
+          {block.intro && <p className="mt-1 text-[14px] text-[#5A6480]">{block.intro}</p>}
+        </div>
+      )}
+      <div className="rounded-2xl border border-[#E4E8F2] bg-white px-5 py-6">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[12px] font-semibold text-[#0b2da0]">Frase {n + 1} de {frases.length}</p>
+          <div className="flex gap-1">
+            {frases.map((_, i) => (
+              <span key={i} className={`h-1.5 w-5 rounded-full ${i < n ? 'bg-[#16A34A]' : i === n ? 'bg-[#0b2da0]' : 'bg-[#E4E8F2]'}`} />
+            ))}
+          </div>
+        </div>
+        {f.consejo && (
+          <p className="mt-3 rounded-xl bg-[#F3F6FD] px-4 py-3 text-[14px] leading-snug text-[#0b1020]">
+            <span className="font-semibold">Fíjate: </span>{f.consejo}
+          </p>
+        )}
+        <div className="mt-4">
+          <DiloTu
+            key={f.id}
+            es={f.es}
+            nl={f.nl}
+            onResultado={(ok) => {
+              if (ok) setBien((b) => b + 1);
+              setTimeout(() => {
+                if (n + 1 < frases.length) setN(n + 1);
+                else setFin(true);
+              }, 900);
+            }}
+          />
+        </div>
+      </div>
     </div>
   );
 }
@@ -5324,6 +5406,8 @@ export default function LessonViewer({ lesson, module, prevLesson: _prev, nextLe
         result.push('luisteren');
       } else if (block.type === 'spreken') {
         result.push('spreken');
+      } else if (block.type === 'uitspraak') {
+        result.push('uitspraak');
       }
     }
     return result;
@@ -5424,6 +5508,7 @@ export default function LessonViewer({ lesson, module, prevLesson: _prev, nextLe
   const lezenBlock    = lesson.blocks.find(b => b.type === 'lezen');
   const dialogueBlock = lesson.blocks.find(b => b.type === 'dialogue');
   const sprekenBlock  = lesson.blocks.find(b => b.type === 'spreken');
+  const uitspraakBlock = lesson.blocks.find(b => b.type === 'uitspraak');
 
   const phraseItems    = phraseBlock   && phraseBlock.type   === 'phrases'  ? phraseBlock.items        : [];
   const practiceItems  = practiceBlock && practiceBlock.type === 'practice' ? practiceBlock.exercises  : [];
@@ -5636,6 +5721,10 @@ export default function LessonViewer({ lesson, module, prevLesson: _prev, nextLe
               cacheKey={`${lesson.id}-luisteren`}
               reviewOnly={reviewMode}
             />
+          )}
+
+          {activeSection === 'uitspraak' && uitspraakBlock && uitspraakBlock.type === 'uitspraak' && (
+            <UitspraakSection block={uitspraakBlock} onComplete={() => completeSection('uitspraak')} />
           )}
 
          </div>

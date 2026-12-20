@@ -32,6 +32,8 @@ const PARTES: Record<string, string> = {
   escuchar: 'luisteren',
   spreken: 'spreken',
   hablar: 'spreken',
+  uitspraak: 'uitspraak',
+  pronunciacion: 'uitspraak',
 }
 
 /** Sin parte en la dirección: las flashcards, que es lo que el papel no da (el sonido). */

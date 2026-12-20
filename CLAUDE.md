@@ -11341,6 +11341,48 @@ cortos… la letra más negra… cada botón tiene un diseño, el alumno se pier
 - Propuesto y sin hacer: que Rida diga la corrección con SU voz (clon de voz de
   ElevenLabs con una grabación suya de 1-2 minutos).
 
+### Más de app: «Sonando», fin de lección, vibración y sin conexión (20/12/2026)
+Solo en la app (la web no cambia):
+- **«Sonando»** (`Objects/App/IndicadorSonando.tsx`): pastilla de cristal
+  debajo de la cabecera mientras suena CUALQUIER audio (lecciones, repaso,
+  «Dilo tú»); al tocarla, se para. Todo el audio pasa por
+  `lib/nawar/sonando.ts` (`ponerSuena`, `useSonando`, `pararSonido`):
+  `speakDutch` de `LessonViewer` y `DiloTu` lo usan. El reproductor de los
+  diálogos (Luisteren) tiene su propia onda y no la enciende.
+- **Fin de lección** (`Pages/Activity/FinLeccionApp.tsx`, cuenta pura en
+  `lib/nawar/finLeccion.ts` con test): en la formación, al pulsar «Siguiente»
+  en la última clase de una lección («1.x» y la siguiente es de otra lección
+  u otro capítulo) sale «¡Lección 1 terminada!», partes hechas, «+N puntos en
+  esta lección» (1 por clase hecha, sin Werkboek ni PDF; solo si ve los
+  puntos), lo que falta y «Seguir: Lección 2» / «Quedarme aquí». Confeti solo
+  con todas las partes.
+- **Vibración** corta al contestar un ejercicio (`FeedbackBanner`): suave si
+  acierta, un poco más fuerte si falla. Y al terminar una lección.
+- **Sin conexión** (`Objects/App/SinConexion.tsx`): franja negra «Sin
+  conexión · lo que ya ves sigue aquí» y, al volver, «Conexión recuperada».
+
+### Uitspraak: pronunciación dentro de la lección (20/12/2026, EN PRUEBAS)
+Usuario: «¿cómo introducimos los ejercicios de pronunciación? en el repaso
+diario no me convence… prueba en el módulo 6, una más al final de la lección
+1». Bloque nuevo `uitspraak` en `courseData.ts` (tipo `UitspraakBlock`: frases
+con `es`, `nl` y un `consejo` del sonido difícil) y sección «Uitspraak» en
+`LessonViewer` (`UitspraakSection`: «Fíjate: …», «Dilo tú» frase a frase y
+«Te salieron bien X de N»). De momento solo `thuis-les-1-huis` (6 frases).
+La clase «1.N Uitspraak» (`nawar:thuis-wonen/thuis-les-1-huis/uitspraak`) la
+pone el arranque UNA vez detrás de la última clase de la lección 1 del módulo
+6 (`services/courses/uitspraak_m6.py`, marca `m6-uitspraak-v1`; test
+`test_uitspraak_m6.py`). Nadie más que el equipo tiene abierto el módulo 6.
+La corrección con IA dentro de «Dilo tú» sigue solo para quien está en pruebas.
+Para otras lecciones: su bloque `uitspraak` en courseData y su clase.
+
+### Prueba de los logos nuevos en la web (20/12/2026)
+`www.holandesnawar.com/zz-marca-q7x3k9` (nawar-web PR #227): la home tal cual
+con el logo «R con la N» blanco en la barra, «holandés nawar» blanco en el pie
+y la N sobre azul de icono de pestaña (sacada del SVG). `noindex` y fuera del
+mapa del sitio (regla `/zz-`). `NavbarLanding` (`logo`), `FooterNuevo`
+(`logoSrc`) y `Layout` (`favicon`) aceptan otro logo; sin él, todo igual. Los
+archivos, en `nawar-web/public/img/marca-nueva/`. Se borra al decidir.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

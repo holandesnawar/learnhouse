@@ -165,6 +165,14 @@ async def pasar_si_toca() -> None:
                         hechos.setdefault(org_id, [])
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudieron crear las clases de Thuis & wonen")
+                # La parte de pronunciación «Uitspraak» en la lección 1 del módulo 6 (20/12/2026).
+                try:
+                    from src.services.courses.uitspraak_m6 import crear_si_toca as uitspraak_m6
+
+                    for org_id in await uitspraak_m6(db):
+                        hechos.setdefault(org_id, [])
+                except Exception:  # noqa: BLE001
+                    logger.exception("No se pudo poner la parte de pronunciación del módulo 6")
                 # Y el vídeo de cada lección, de Bunny, delante de su N.1 (17/12/2026).
                 try:
                     from src.services.courses.videos_gezondheid import colgar_si_toca as videos_m7

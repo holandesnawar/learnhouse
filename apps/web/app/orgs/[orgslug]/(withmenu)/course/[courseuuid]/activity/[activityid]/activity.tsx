@@ -61,6 +61,10 @@ const SchoolGuide = lazy(() => import('@components/Pages/Guides/SchoolGuide'))
 import { getSituacion } from '@/lib/exercises-app/situaciones'
 import { useIrALaPresentacion } from '@components/Pages/Presentaciones/useIrALaPresentacion'
 import { useIrALaGrabacion } from '@components/Pages/Grabaciones/useIrALaGrabacion'
+import FinLeccionApp from '@components/Pages/Activity/FinLeccionApp'
+import { finDeLeccion, type FinLeccion } from '@/lib/nawar/finLeccion'
+import { esApp, vibrar } from '@/lib/nawar/app'
+import { CURSO_FORMACION_UUID } from '@/lib/nawar/cursos'
 
 // Loading fallback component
 const LoadingFallback = () => (
@@ -1333,6 +1337,10 @@ function NextActivityButton({ course, currentActivityId, orgslug, canAdvance = t
   const org = useOrg() as any;
   const queryClient = useQueryClient();
   const [showHint, setShowHint] = useState(false);
+  // Fin de lección en la app (20/12/2026): al terminar la última clase de una
+  // lección de la formación, una pantalla que lo celebra antes de seguir.
+  const { data: trailFin } = useTrail(org?.id);
+  const [fin, setFin] = useState<FinLeccion | null>(null);
 
   const findNextActivity = () => {
     let allActivities: any[] = [];
@@ -1395,11 +1403,24 @@ function NextActivityButton({ course, currentActivityId, orgslug, canAdvance = t
       return;
     }
     markCurrentDone();
+    if (esApp() && (course?.course_uuid || '').replace('course_', '') === CURSO_FORMACION_UUID) {
+      try {
+        const run = (trailFin as any)?.runs?.find((r: any) => r.course_uuid === course.course_uuid);
+        const hechas = new Set<number>((run?.steps ?? []).filter((x: any) => x.complete).map((x: any) => x.activity_id));
+        const f = finDeLeccion(course.chapters ?? [], currentActivityId as any, hechas);
+        if (f) {
+          vibrar(true);
+          setFin(f);
+          return;
+        }
+      } catch { /* si falla, se sigue como siempre */ }
+    }
     goNext();
   };
 
   return (
     <div className="relative w-full sm:w-[230px]">
+      {fin && <FinLeccionApp fin={fin} onSeguir={() => { setFin(null); goNext(); }} onQuedarme={() => setFin(null)} />}
       {showHint && !canAdvance && (
         <div className="absolute bottom-full right-0 mb-2 w-max max-w-[230px] rounded-lg bg-gray-900 text-white text-[12px] font-medium px-3 py-2 shadow-lg flex items-center gap-1.5 animate-in fade-in slide-in-from-bottom-1 duration-150">
           <Lock size={13} className="shrink-0" />
