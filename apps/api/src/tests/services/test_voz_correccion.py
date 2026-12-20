@@ -12,7 +12,7 @@ from src.services.voz import correccion as V
 def test_limpiar_respuesta_deja_la_forma_buena():
     d = V.limpiar_respuesta({"nota": "rara", "mensaje": "Bien", "errores": [{"dijiste": "a", "correcto": "b", "explicacion": "c"}] * 5})
     assert d["nota"] == "casi"
-    assert len(d["errores"]) == 3
+    assert len(d["errores"]) == 2
     assert d["consejo"] == ""
     assert V.limpiar_respuesta(None)["errores"] == []
 
