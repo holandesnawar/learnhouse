@@ -11375,27 +11375,29 @@ pone el arranque UNA vez detrás de la última clase de la lección 1 del módul
 La corrección con IA dentro de «Dilo tú» sigue solo para quien está en pruebas.
 Para otras lecciones: su bloque `uitspraak` en courseData y su clase.
 
-### La home nueva, en pruebas (20/12/2026)
-`www.holandesnawar.com/zz-marca-q7x3k9` (nawar-web PR #229; antes ahí se
-probaron logos nuevos y no gustaron: vuelve el logo de siempre). Es la home
-rehecha al estilo UDIA, sin tocar la de verdad: `src/pages/zz-marca-q7x3k9/`,
-estilos en `src/styles/home-v2.css` (todo bajo `.hv2`), la trama de píxeles en
-`components/home-v2/PixelArte.astro`. `noindex`, fuera del mapa del sitio.
-- **SEO: «holandés», no «neerlandés»** (usuario: «nos llamamos Holandés
-  Nawar»): título «Holandés para hispanohablantes | Escuela online», H1
-  «Holandés para hispanohablantes. Explicado en español.», JSON-LD Course y
-  FAQPage, y la pregunta «¿Holandés o neerlandés?». Se pasa a la home de
-  verdad cuando el usuario la apruebe.
-- Secciones: cabecera oscura con la escuela en sus pantallas y las caras del
-  equipo, cifras que cuentan (10 módulos, +360 lecciones, 3 clases en directo,
-  16 semanas), «por tu cuenta / con Nawar», **mini clase de 3 preguntas con
-  audio** (la voz sale de `app.holandesnawar.com/api/tts`, que guarda cada
-  frase en disco: se genera una vez), el método en 5 pasos con capturas que
-  pasan solas, seis frases para escuchar por situación, el equipo con fotos,
-  el programa en 4 fases con los 10 módulos, garantía + dudas + 3 artículos
-  del blog, cierre con la trama de píxeles y barra fija en el móvil.
-- **Sin opiniones ni cifras inventadas.** La frase de Rida en «El equipo» es
-  un BORRADOR escrito por mí en su voz: que la apruebe o la cambie.
+### La home nueva, en pruebas (rehecha el 21/12/2026)
+`www.holandesnawar.com/zz-marca-q7x3k9` (nawar-web PR #230). La primera
+versión (20/12, con mini clase y frases que sonaban) NO gustó: «se nota muy
+IA… estás muy lejos de UDIA… tampoco lo de sonidos en web». **Nada de audio ni
+juegos en la web.** Se rehízo mirando udia.es sección a sección con capturas y
+sus medidas (Inter 600, 68/56 px, letras -0,04 em, segunda parte del titular
+al 35 % de negro, fondo #f2f2f2, tarjetas blancas de 22-24 px, botón azul de
+12 px). Archivos: `src/pages/zz-marca-q7x3k9/index.astro`,
+`src/styles/home-v2.css` (todo bajo `.u`), `components/home-v2/PixelArte.astro`
+(la trama de cuadraditos de las tarjetas de programa de UDIA) y
+`public/img/home-v2/nawar-contorno.svg` (el logo en contorno del pie, sacado de
+los vectores del logo). Barra clara propia, no `NavbarLanding`.
+- Secciones, en el orden de UDIA: cabecera con las caras del equipo en cuatro
+  columnas (repetidas, como hace UDIA), franja «Así es la escuela», bloque
+  oscuro «El holandés no se te da mal» + tres tarjetas, formaciones (A0-A1 y
+  A1-A2 «próxima»), situaciones en lista numerada que pasa sola con su tarjeta
+  (frase en neerlandés por módulo), mosaico de la escuela, certificado dibujado,
+  equipo, para quién es, preguntas con panel, «Antes de empezar, hablamos
+  contigo» y pie oscuro con el logo en contorno y las caras.
+- SEO: «holandés para hispanohablantes» (título, H1, JSON-LD Course y FAQPage,
+  pregunta «¿Holandés o neerlandés?»). Se pasa a la home de verdad cuando el
+  usuario la apruebe.
+- Sin opiniones ni cifras inventadas. Sin testimonios hasta tenerlos.
 
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
@@ -11658,3 +11660,51 @@ la profe)… antes lo hacía yo manualmente». El botón es «Ver la presentaci�
   enlace puesto a mano** (marca `presentaciones_tomadas` en org_config); luego
   un enlace cambiado a mano se respeta. El M8 L1 espera a que exista su
   capítulo con «1 - Video | …».
+
+## «Mis palabras»: lo que el alumno marca «No la domino» vuelve otro día (20/12/2026)
+Lo pidió una alumna: en las flashcards, «Repasar» solo mandaba la palabra al
+final del mismo montón (volvía al minuto) y al cerrar la lección se perdía.
+Ahora el botón se llama **«No la domino»** y guarda la palabra en **Mis
+palabras**, con repetición espaciada: vuelve mañana y, cada vez que la acierta,
+a los 3, 7 y 14 días; un fallo la devuelve a mañana; acertada en las cuatro,
+sale de la lista como «aprendida». **Para todos los alumnos, sin avisos al
+móvil** (decisión del usuario). El repaso diario de 5 minutos y la corrección
+con IA siguen solo en pruebas.
+- Servidor: `services/palabras/palabras.py` (cabecera: leerla), columna
+  `student_progress.palabras` (JSON, en `_ADDED_COLUMNS`), rutas
+  `GET/POST /student/palabras` ({anadir}, {resultados}, {quitar}). Días en hora
+  NL. Test `test_mis_palabras.py`.
+- Pantalla: `FlashcardSection` en `LessonViewer.tsx` (guarda al pulsar, dice
+  «guardada en Mis palabras: vuelve mañana» y, al acabar la ronda, cuántas
+  guardó); `/mis-palabras` (`Pages/Palabras/MisPalabras.tsx`: para hoy /
+  mañana / aprendidas, «Repasar las N de hoy» en tarjetas con audio,
+  «Practicarlas igual» si hoy no toca (no cuenta), la lista por lección con
+  sus cuatro rayitas y quitar); tarjeta en el Inicio (`PalabrasEnInicio`, solo
+  si tiene alguna) y «Mis palabras» en la barra bajo Mi progreso. El emoji y el
+  ejemplo salen de `courseData.ts` por el id de la palabra.
+- Las palabras que falla en los ejercicios NO entran solas (los fallos se
+  guardan por enunciado, no por palabra).
+
+## La app 1.3: sonido en segundo plano, número en el icono, valorar y actualizar (20/12/2026)
+Lo nativo que el usuario quiso cerrar antes de mandar la app a revisión de
+Apple (lo demás sale desde la web sin revisión). Necesita una versión nueva
+(1.3, `MARKETING_VERSION` en el proyecto).
+- **El sonido sigue con la pantalla bloqueada o en otra app**: modo `audio` en
+  `UIBackgroundModes` y la sesión de audio en `.playback` al arrancar
+  (`AppDelegate.swift`). Vale para el audio de las lecciones; en la clase en
+  directo (Daily) no se ha podido probar: WebKit puede cortar el micro al salir.
+- **Imagen dentro de imagen** para los vídeos (`allowsPictureInPictureMediaPlayback`).
+  La clase en directo NO: el vídeo va dentro del iframe de Daily.
+- **Complemento propio `NawarNativo`** (en `CapacitorView.swift`, registrado en
+  `capacitorDidLoad`, sin paquetes de fuera): `ponerNumero` (el número rojo del
+  icono) y `pedirValoracion` (la ventanita de Apple). En la web,
+  `lib/nawar/app.ts` (`numeroEnIcono`, `pedirValoracionSiToca`) y
+  `Objects/App/NativoApp.tsx` (montado en el layout de la escuela): el número =
+  avisos sin ver + mensajes sin leer, puesto al cambiar y al salir de la app.
+  Con la app cerrada, un aviso nuevo NO lo sube (haría falta mandarlo en el
+  aviso de Firebase).
+- **Valorar**: tras una insignia o una lección entera, solo con 5 días de uso
+  en ese móvil y una vez cada 60 días (`lib/nawar/valoracion.ts`, con test).
+- **Aviso de actualizar**: `VERSION_MINIMA_APP` y `URL_APP_STORE` en
+  `NativoApp.tsx`. Vacío = nada. Al publicar una versión que hay que tener,
+  poner aquí su número y la dirección de la ficha de la App Store.

@@ -40,6 +40,8 @@ class StudentProgress(SQLModel, table=True):
     lecturas: Optional[str] = Field(default="", sa_column=Column(Text, default="", nullable=True))
     # El repaso diario (20/12/2026): días hechos y palabras falladas, JSON.
     repaso: Optional[str] = Field(default="", sa_column=Column(Text, default="", nullable=True))
+    # «Mis palabras» (20/12/2026): las que marca «No la domino», con su próximo repaso. JSON.
+    palabras: Optional[str] = Field(default="", sa_column=Column(Text, default="", nullable=True))
     creation_date: str = ""
     update_date: str = ""
 

@@ -1,6 +1,8 @@
 import SwiftUI
 import Capacitor
 import WebKit
+import StoreKit
+import UserNotifications
 
 public struct CapacitorView: UIViewControllerRepresentable {
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
@@ -26,6 +28,11 @@ class NawarViewController: CAPBridgeViewController {
     override func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
         let config = super.webViewConfiguration(for: instanceConfiguration)
         config.preferences.isElementFullscreenEnabled = false
+        // Imagen dentro de imagen (20/12/2026): un vídeo (las grabaciones, las
+        // lecciones) puede seguir en una ventanita al salir de la app. Necesita
+        // el modo «audio» en segundo plano (Info.plist).
+        config.allowsPictureInPictureMediaPlayback = true
+        config.allowsInlineMediaPlayback = true
         return config
     }
 
@@ -35,5 +42,41 @@ class NawarViewController: CAPBridgeViewController {
         webView?.allowsLinkPreview = false
         webView?.scrollView.bounces = false
         webView?.scrollView.alwaysBounceVertical = false
+        // Lo nativo propio de la escuela (20/12/2026): ver NawarNativoPlugin.
+        bridge?.registerPluginInstance(NawarNativoPlugin())
+    }
+}
+
+/// Lo nativo propio de la escuela (20/12/2026), sin paquetes de fuera. La web lo
+/// llama por su nombre (`registerPlugin('NawarNativo')`, lib/nawar/app.ts); en
+/// una app más vieja no existe y la web no hace nada.
+/// - `ponerNumero`: el número rojo del icono (mensajes y avisos sin ver).
+/// - `pedirValoracion`: la ventanita de Apple para valorar la app. Apple decide
+///   si la enseña (como mucho 3 veces al año) y nunca dice si se valoró.
+@objc(NawarNativoPlugin)
+public class NawarNativoPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "NawarNativoPlugin"
+    public let jsName = "NawarNativo"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "ponerNumero", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pedirValoracion", returnType: CAPPluginReturnPromise),
+    ]
+
+    @objc func ponerNumero(_ call: CAPPluginCall) {
+        let n = max(0, call.getInt("n") ?? 0)
+        UNUserNotificationCenter.current().setBadgeCount(n) { _ in
+            call.resolve()
+        }
+    }
+
+    @objc func pedirValoracion(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let escena = UIApplication.shared.connectedScenes
+                .first { $0.activationState == .foregroundActive } as? UIWindowScene
+            if let escena = escena {
+                SKStoreReviewController.requestReview(in: escena)
+            }
+            call.resolve()
+        }
     }
 }

@@ -11,7 +11,8 @@
  * colores (regla de la escuela: nada que parezca un juego infantil).
  */
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import { pedirValoracionSiToca } from '@/lib/nawar/app'
 import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
@@ -135,6 +136,11 @@ export function InsigniaNueva({ orgslug }: { orgslug: string }) {
     enabled: !!org?.id && !!token && !!nueva,
     staleTime: 5 * 60_000,
   })
+
+  // Una insignia nueva: buen momento para pedir que valoren la app (si toca).
+  useEffect(() => {
+    if (nueva) pedirValoracionSiToca()
+  }, [nueva?.id])
 
   if (publicada) {
     return (

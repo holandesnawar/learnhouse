@@ -1,5 +1,6 @@
 'use client'
 import RepasoEnInicio from '@components/Pages/Repaso/RepasoEnInicio'
+import PalabrasEnInicio from '@components/Pages/Palabras/PalabrasEnInicio'
 import ColumnaPegajosa from '@components/Objects/Columna/ColumnaPegajosa'
 import React, { useEffect, useState } from 'react'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
@@ -206,6 +207,10 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
           ) : (
             <HomeSkeleton className="h-[188px]" />
           )}
+          {/* «Mis palabras» (20/12/2026, para todos): las que marcó «No la domino». */}
+          <SafeArea nombre="Mis palabras" fallback={null}>
+            <PalabrasEnInicio />
+          </SafeArea>
           {/* El repaso diario de 5 minutos (20/12/2026, en pruebas). */}
           <SafeArea nombre="Repaso diario" fallback={null}>
             <RepasoEnInicio />

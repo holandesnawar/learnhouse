@@ -1,9 +1,15 @@
 import UIKit
+import AVFoundation
 import Capacitor
 import FirebaseMessagingPlugin
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        // El sonido sigue con la pantalla bloqueada o en otra app (20/12/2026):
+        // el audio de las lecciones y el de la clase en directo. Con la
+        // categoría por defecto (ambient) iOS lo cortaba al bloquear. Va con el
+        // modo «audio» de UIBackgroundModes (Info.plist).
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
         return true
     }
 
