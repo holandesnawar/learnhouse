@@ -24,6 +24,7 @@ import {
   sendDirectMessage,
   editDirectMessage,
   deleteDirectMessage,
+  reactDirectMessage,
   deleteDirectThread,
   updateDirectWelcome,
   updateStaffTitles,
@@ -37,11 +38,19 @@ import toast from 'react-hot-toast'
 import { useEsApp } from '@/lib/nawar/app'
 import { horaDeLista } from '@/lib/nawar/haceCuanto'
 import {
+  EMOJIS_RAPIDOS,
+  HojaAccionesMensaje,
+  PildorasReaccion,
+  useMantenerPulsado,
+  type AccionMensaje,
+} from '@components/Objects/Mensajes/HojaAccionesMensaje'
+import {
   ArrowLeft,
   ArrowUp,
   BadgeCheck,
   BellRing,
   Check,
+  Copy,
   FileText,
   ImageIcon,
   Loader2,
@@ -56,6 +65,7 @@ import {
   Send,
   Settings,
   Smile,
+  SmilePlus,
   Sparkles,
   Users,
   X,
@@ -237,6 +247,25 @@ export default function MessagesPage() {
   const puedoEditar = (m: DirectMessage) => esMio(m) && aTiempo(m)
   // Retirar: lo tuyo reciente, o cualquier cosa si atiendes alumnos.
   const puedoBorrar = (m: DirectMessage) => isStaff || (esMio(m) && aTiempo(m))
+
+  /** Poner o quitar una reacción; se ve al momento y se corrige con lo del servidor. */
+  const reaccionar = async (m: DirectMessage, emoji: string) => {
+    const antes = m.reactions || []
+    const ya = antes.find((r) => r.emoji === emoji)
+    const optimista = ya
+      ? antes
+          .map((r) => (r.emoji === emoji ? { ...r, count: r.count + (r.has_reacted ? -1 : 1), has_reacted: !r.has_reacted } : r))
+          .filter((r) => r.count > 0)
+      : [...antes, { emoji, count: 1, has_reacted: true }]
+    setMessages((xs) => xs.map((x) => (x.id === m.id ? { ...x, reactions: optimista } : x)))
+    const nuevas = await reactDirectMessage(m.id, emoji, accessToken)
+    if (nuevas === null) {
+      toast.error('No se pudo guardar la reacción.')
+      setMessages((xs) => xs.map((x) => (x.id === m.id ? { ...x, reactions: antes } : x)))
+      return
+    }
+    setMessages((xs) => xs.map((x) => (x.id === m.id ? { ...x, reactions: nuevas } : x)))
+  }
 
   const recargarConversacion = async () => {
     if (!activeId) return
@@ -738,6 +767,7 @@ export default function MessagesPage() {
                 onCitar={() => setCitando(m)}
                 onEditar={() => { setEditandoId(m.id); setTextoEdicion(m.body || '') }}
                 onBorrar={() => setBorrandoMsg(m.id)}
+                onReaccionar={(e) => reaccionar(m, e)}
                 claude={claude}
               />
             )
@@ -1323,6 +1353,7 @@ function Bubble({
   onCitar,
   onEditar,
   onBorrar,
+  onReaccionar,
   claude = false,
 }: {
   m: DirectMessage
@@ -1339,7 +1370,32 @@ function Bubble({
   onCitar: () => void
   onEditar: () => void
   onBorrar: () => void
+  onReaccionar?: (emoji: string) => void
 }) {
+  // Mantener pulsado (móvil y app) abre las acciones, como en WhatsApp.
+  const [hoja, setHoja] = useState(false)
+  const [emojisAbiertos, setEmojisAbiertos] = useState(false)
+  const pulsado = useMantenerPulsado(() => setHoja(true))
+  const marcadas = (m.reactions || []).filter((r) => r.has_reacted).map((r) => r.emoji)
+  const acciones: AccionMensaje[] = [
+    { clave: 'citar', texto: 'Responder', icono: <Reply size={18} />, onClick: onCitar },
+    ...(m.body
+      ? [{
+          clave: 'copiar',
+          texto: 'Copiar',
+          icono: <Copy size={18} />,
+          onClick: () => {
+            navigator.clipboard?.writeText(m.body).then(() => toast.success('Copiado')).catch(() => {})
+          },
+        }]
+      : []),
+    ...(puedeEditar
+      ? [{ clave: 'editar', texto: 'Editar', detalle: 'Durante las primeras 12 horas', icono: <Pencil size={18} />, onClick: onEditar }]
+      : []),
+    ...(puedeBorrar
+      ? [{ clave: 'borrar', texto: 'Eliminar', peligro: true, icono: <Trash2 size={18} />, onClick: onBorrar }]
+      : []),
+  ]
   // El nombre solo si NO es el de la cabecera: repetir "Team Nawar" en cada
   // burbuja de una conversación con Team Nawar es ruido. Si contesta otra
   // persona del equipo, entonces sí se enseña.
@@ -1396,6 +1452,33 @@ function Bubble({
             mine ? 'right-0' : 'left-0'
           }`}
         >
+          {onReaccionar && (
+            <span className="relative">
+              <button
+                type="button"
+                onClick={() => setEmojisAbiertos((v) => !v)}
+                aria-label="Reaccionar"
+                title="Reaccionar"
+                className="p-1.5 text-[#8A93A3] hover:text-[#0b2da0] transition-colors"
+              >
+                <SmilePlus size={14} />
+              </button>
+              {emojisAbiertos && (
+                <span className={`absolute bottom-full mb-1 flex gap-0.5 rounded-full border border-[#E6E8EE] bg-white px-1.5 py-1 shadow-sm ${mine ? 'right-0' : 'left-0'}`}>
+                  {EMOJIS_RAPIDOS.map((e) => (
+                    <button
+                      key={e}
+                      type="button"
+                      onClick={() => { onReaccionar(e); setEmojisAbiertos(false) }}
+                      className="p-1 text-[18px] leading-none transition-transform hover:scale-110"
+                    >
+                      {e}
+                    </button>
+                  ))}
+                </span>
+              )}
+            </span>
+          )}
           <button
             type="button"
             onClick={onCitar}
@@ -1428,7 +1511,11 @@ function Bubble({
             </button>
           )}
         </div>
-        <div title={completa} className={caja}>
+        <div
+          title={completa}
+          className={`${caja} [-webkit-touch-callout:none] [@media(pointer:coarse)]:select-none`}
+          {...pulsado.handlers}
+        >
           {!!m.attachments?.length && (
             <div className="space-y-1.5 mb-1.5">
               {m.attachments.map((f, i) => {
@@ -1484,6 +1571,15 @@ function Bubble({
             <audio src={mediaSrc(m.audio_url)} controls className="mt-1.5 h-9 w-[240px] max-w-full" />
           )}
         </div>
+        <PildorasReaccion reacciones={m.reactions} onToggle={onReaccionar} derecha={mine} />
+        <HojaAccionesMensaje
+          abierta={hoja}
+          onCerrar={() => setHoja(false)}
+          vistaPrevia={m.body || undefined}
+          marcadas={marcadas}
+          onReaccionar={onReaccionar}
+          acciones={acciones}
+        />
         {ultimo && <p className="mt-1 px-1 text-[11px] text-[#9AA1B2] tabular-nums">{horaDe(m.created_at)}</p>}
       </div>
     </div>

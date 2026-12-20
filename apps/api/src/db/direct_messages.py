@@ -83,6 +83,14 @@ class DirectMessage(SQLModel, table=True):
     # lado del mensaje: un texto que cambia sin avisar es peor que uno con
     # faltas.
     edited_at: str = ""
+    # Reacciones con emoji, como JSON {"👍": [user_id, …]} (20/12/2026).
+    reacciones: str = Field(default="", sa_column=Column(Text))
+
+
+class DirectReaction(BaseModel):
+    emoji: str
+    count: int
+    has_reacted: bool = False
 
 
 class DirectAttachment(BaseModel):
@@ -126,6 +134,7 @@ class DirectMessageRead(BaseModel):
     reply_to_text: str = ""
     # Vacío = sin editar.
     edited_at: str = ""
+    reactions: List[DirectReaction] = []
 
 
 class DirectThreadRead(BaseModel):

@@ -19,6 +19,7 @@ from src.services.messages.direct import (
     delete_thread,
     directory,
     edit_message,
+    react_message,
     get_thread,
     list_threads,
     mark_read,
@@ -123,6 +124,19 @@ async def api_edit_message(
     db_session: AsyncSession = Depends(get_db_session),
 ) -> dict:
     return await edit_message(message_id, body, current_user, db_session)
+
+
+@router.post(
+    "/message/{message_id}/reaccion",
+    summary="Poner o quitar una reacción con emoji.",
+)
+async def api_react_message(
+    message_id: int,
+    emoji: str = Body(..., embed=True),
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+) -> dict:
+    return await react_message(message_id, emoji, current_user, db_session)
 
 
 @router.delete(
