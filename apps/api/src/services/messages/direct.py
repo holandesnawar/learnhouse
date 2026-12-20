@@ -26,6 +26,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.direct_messages import (
     DirectAttachment,
+    DirectReaction,
     DirectMessage,
     DirectMessageRead,
     DirectThread,
@@ -692,6 +693,7 @@ async def get_thread(
                 reply_to_author=cita_autor,
                 reply_to_text=cita_texto,
                 edited_at=m.edited_at or "",
+                reactions=reacciones_para(m.reacciones, user_id),
             )
         )
 
@@ -1186,6 +1188,68 @@ async def edit_message(
     db_session.add(message)
     await db_session.commit()
     return {"detail": "ok", "id": message_id, "edited_at": message.edited_at}
+
+
+EMOJIS_REACCION = ("👍", "❤️", "😂", "😮", "🙏", "🎉", "👏", "🔥")
+
+
+def leer_reacciones(raw: str | None) -> dict:
+    """{emoji: [user_id, …]} desde la columna; vacío o roto = {}."""
+    if not raw:
+        return {}
+    try:
+        d = json.loads(raw)
+    except (ValueError, TypeError):
+        return {}
+    if not isinstance(d, dict):
+        return {}
+    return {str(e): [int(u) for u in us if isinstance(u, int)] for e, us in d.items() if isinstance(us, list)}
+
+
+def alternar_reaccion(raw: str | None, emoji: str, user_id: int) -> str:
+    """Pone o quita la reacción de esa persona. Devuelve el JSON nuevo."""
+    d = leer_reacciones(raw)
+    gente = d.get(emoji, [])
+    if user_id in gente:
+        gente = [u for u in gente if u != user_id]
+    else:
+        gente = gente + [user_id]
+    if gente:
+        d[emoji] = gente
+    else:
+        d.pop(emoji, None)
+    return json.dumps(d, ensure_ascii=False) if d else ""
+
+
+def reacciones_para(raw: str | None, user_id: int) -> List[DirectReaction]:
+    """Para pintar: cada emoji con cuántos y si quien mira ya reaccionó."""
+    return [
+        DirectReaction(emoji=e, count=len(us), has_reacted=user_id in us)
+        for e, us in leer_reacciones(raw).items()
+        if us
+    ]
+
+
+async def react_message(
+    message_id: int,
+    emoji: str,
+    current_user: PublicUser | AnonymousUser,
+    db_session: AsyncSession,
+) -> dict:
+    """Reaccionar a un mensaje de tu conversación (o quitar la reacción)."""
+    emoji = (emoji or "").strip()
+    if emoji not in EMOJIS_REACCION:
+        raise HTTPException(status_code=400, detail="Esa reacción no está disponible")
+    message, _thread, _staff, _mio = await _mensaje_y_permisos(message_id, current_user, db_session)
+    user_id = _uid(current_user)
+    message.reacciones = alternar_reaccion(message.reacciones, emoji, user_id)
+    db_session.add(message)
+    await db_session.commit()
+    return {
+        "detail": "ok",
+        "id": message_id,
+        "reactions": [r.model_dump() for r in reacciones_para(message.reacciones, user_id)],
+    }
 
 
 async def delete_message(

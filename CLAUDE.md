@@ -11242,6 +11242,27 @@ enunciado y, por petición del usuario, **a quien lo falló no se le cuenta**:
   poner palabras que delaten la respuesta (por eso el de «-cht» no lleva
   «licht»).
 
+## Mantener pulsado un mensaje y reacciones en Mensajes (20/12/2026)
+Usuario: «no está la posibilidad en chat de reacciones, editar, eliminar…».
+En el chat de la comunidad ya estaba (al tocar un mensaje), pero en
+**Mensajes** las acciones solo salían al pasar el ratón: en el móvil no
+existían, y no había reacciones.
+- **Mantener pulsado un mensaje** (móvil y app, en Mensajes y en el chat de la
+  comunidad) sube una hoja como WhatsApp: reacciones, responder (o hilo y citar
+  en la comunidad), copiar, editar (lo tuyo, 12 h), fijar (equipo) y eliminar.
+  `components/Objects/Mensajes/HojaAccionesMensaje.tsx` (`HojaAccionesMensaje`,
+  `useMantenerPulsado`, `useMantenerPulsadoLista`, `PildorasReaccion`).
+- ⚠️ **El clic fantasma**: al soltar el dedo tras mantener, el móvil manda un
+  clic donde estaba el dedo, que cerraba la hoja o pulsaba el botón de debajo
+  (podría ser «Eliminar»). La hoja no recibe toques los primeros 450 ms.
+  Cualquier ventana que se abra con un mantener pulsado necesita lo mismo.
+- **Reacciones en Mensajes**: columna `direct_message.reacciones` (JSON
+  {emoji: [user_id]}, en `_ADDED_COLUMNS`), `react_message` en
+  `services/messages/direct.py` (solo los emojis de `EMOJIS_REACCION`),
+  `POST /messages/message/{id}/reaccion`, `reactions` en cada mensaje. En el
+  ordenador, botón de carita en la barra que sale al pasar el ratón. Test
+  `test_reacciones_mensajes.py`. Sin aviso en la campana por una reacción.
+
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
 - **Mensajes internos con el estilo del chat de Claude**: limpio y

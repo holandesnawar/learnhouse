@@ -48,6 +48,8 @@ export interface DirectMessage {
   reply_to_text?: string
   /** Vacío = sin editar. */
   edited_at?: string
+  /** Reacciones con emoji (20/12/2026). */
+  reactions?: { emoji: string; count: number; has_reacted: boolean }[]
 }
 
 export interface DirectThread {
@@ -377,6 +379,28 @@ export async function editDirectMessage(
     return { ok: false, error: data?.detail || 'No se pudo editar el mensaje.' }
   } catch {
     return { ok: false, error: 'No se pudo editar el mensaje.' }
+  }
+}
+
+/** Poner o quitar una reacción. Devuelve las reacciones nuevas del mensaje. */
+export async function reactDirectMessage(
+  messageId: number,
+  emoji: string,
+  accessToken: string | undefined
+): Promise<DirectMessage['reactions'] | null> {
+  if (!accessToken) return null
+  try {
+    const r = await fetch(`${base()}/message/${messageId}/reaccion`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ emoji }),
+    })
+    if (!r.ok) return null
+    const data = await r.json().catch(() => null)
+    return data?.reactions ?? []
+  } catch {
+    return null
   }
 }
 

@@ -11,7 +11,7 @@ import relativeTime from 'dayjs/plugin/relativeTime'
 import utc from 'dayjs/plugin/utc'
 import 'dayjs/locale/es'
 import { PaperPlaneRight } from '@phosphor-icons/react'
-import { AtSign, ArrowDown, BarChart3, FileText, ImageIcon, Loader2, Mail, MessageCircle, MessageSquare, Mic, Paperclip, Pin, PinOff, Search, SmilePlus, Reply, X, Pencil, Trash2 } from 'lucide-react'
+import { AtSign, ArrowDown, BarChart3, FileText, ImageIcon, Loader2, Mail, MessageCircle, MessageSquare, Mic, Paperclip, Pin, PinOff, Search, SmilePlus, Reply, X, Pencil, Trash2, Copy } from 'lucide-react'
 import { COMPOSER_EMOJIS, QUICK_EMOJIS } from '@/lib/chat/emojis'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useDiscussions, useMutateDiscussions } from '@components/Hooks/useDiscussions'
@@ -31,6 +31,7 @@ import ComposerButton from './ComposerButton'
 import { useCommunityRights } from '@components/Hooks/useCommunityRights'
 import MessageAction from './MessageAction'
 import ConfirmDialog from './ConfirmDialog'
+import { HojaAccionesMensaje, useMantenerPulsadoLista, type AccionMensaje } from '@components/Objects/Mensajes/HojaAccionesMensaje'
 
 // Ventana en la que el autor puede editar/eliminar su propio mensaje (12 h).
 const EDIT_WINDOW_MS = 12 * 60 * 60 * 1000
@@ -400,6 +401,10 @@ export function ChannelChat({
       setDeleting(false)
     }
   }
+
+  // Mantener pulsado un mensaje (móvil y app) abre sus acciones en una hoja.
+  const [hojaUuid, setHojaUuid] = useState<string | null>(null)
+  const pulsado = useMantenerPulsadoLista((id) => { setActiveUuid(null); setHojaUuid(id) })
 
   const togglePin = async (uuid: string, next: boolean) => {
     if (!accessToken || pinningUuid) return
@@ -1055,10 +1060,12 @@ export function ChannelChat({
                             )
                           })()}
                           <p
-                            className="text-sm whitespace-pre-wrap break-words leading-relaxed cursor-pointer"
-                            onClick={() =>
+                            className="text-sm whitespace-pre-wrap break-words leading-relaxed cursor-pointer [-webkit-touch-callout:none] [@media(pointer:coarse)]:select-none"
+                            {...(accessToken ? pulsado.props(m.discussion_uuid) : {})}
+                            onClick={() => {
+                              if (pulsado.acabaDeMantener()) return
                               setActiveUuid((cur) => (cur === m.discussion_uuid ? null : m.discussion_uuid))
-                            }
+                            }}
                           >
                             {(() => {
                               const files = attachmentsOf(m)
@@ -1599,6 +1606,54 @@ export function ChannelChat({
         </div>
       </AuthenticatedClientElement>
       )}
+
+      {(() => {
+        const m = hojaUuid ? messages.find((x) => x.discussion_uuid === hojaUuid) : null
+        if (!m) return null
+        const texto = messageText(m)
+        const acciones: AccionMensaje[] = [
+          { clave: 'hilo', texto: 'Responder en un hilo', icono: <MessageSquare size={18} />, onClick: () => onOpenThread?.(m.discussion_uuid) },
+          {
+            clave: 'citar',
+            texto: 'Citar en el canal',
+            icono: <Reply size={18} />,
+            onClick: () => setReplyingTo({ author: authorName(m.author), text: texto.slice(0, 140), uuid: m.discussion_uuid }),
+          },
+          ...(texto
+            ? [{
+                clave: 'copiar',
+                texto: 'Copiar',
+                icono: <Copy size={18} />,
+                onClick: () => { navigator.clipboard?.writeText(texto).then(() => toast.success('Copiado')).catch(() => {}) },
+              }]
+            : []),
+          ...(canEdit(m)
+            ? [{ clave: 'editar', texto: 'Editar', detalle: 'Durante las primeras 12 horas', icono: <Pencil size={18} />, onClick: () => startEdit(m) }]
+            : []),
+          ...(isStaff
+            ? [{
+                clave: 'fijar',
+                texto: m.is_pinned ? 'Desfijar' : 'Fijar en el canal',
+                icono: m.is_pinned ? <PinOff size={18} /> : <Pin size={18} />,
+                onClick: () => togglePin(m.discussion_uuid, !m.is_pinned),
+              }]
+            : []),
+          ...(canDelete(m)
+            ? [{ clave: 'borrar', texto: 'Eliminar', peligro: true, icono: <Trash2 size={18} />, onClick: () => setPendingDelete(m.discussion_uuid) }]
+            : []),
+        ]
+        return (
+          <HojaAccionesMensaje
+            abierta
+            onCerrar={() => setHojaUuid(null)}
+            vistaPrevia={texto || undefined}
+            reacciones={QUICK_EMOJIS.slice(0, 6)}
+            marcadas={(m.reactions || []).filter((r) => r.has_reacted).map((r) => r.emoji)}
+            onReaccionar={soloLectura ? undefined : (e) => react(m.discussion_uuid, e)}
+            acciones={soloLectura ? acciones.filter((a) => a.clave === 'copiar') : acciones}
+          />
+        )
+      })()}
 
       <ConfirmDialog
         open={!!pendingDelete}
