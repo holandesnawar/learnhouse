@@ -11298,15 +11298,14 @@ A los demás «Dilo tú» no cambia y su voz no sale del móvil.
   `enPruebas` de `pedirCorreccion`, y pensar el gasto y el aviso de privacidad
   (la voz sale a ElevenLabs y el texto a Anthropic).
 
-### El icono de la app: la «N» con la hoja, y la clave de avisos de Apple (20/12/2026)
-- **El icono de la app es un símbolo, no el logo con letras**: la «N» blanca con
-  la hoja azul sobre el azul de la marca, que pasó el usuario
-  (`apps/movil/recursos/icono-app.png`, 1024 px, sin transparencia). Lo pone
-  `recursos/generar.cjs` tal cual en el iPhone; en Android, el icono adaptable
-  lleva el mismo dibujo al 72 % sobre un fondo con sus azules, para que la «N»
-  quepa también con máscara redonda. La pantalla de carga y la entrada animada
-  siguen con el logo «Nawar». La web (favicon) no cambió. Se ve en el móvil con
-  la versión siguiente de la app.
+### El icono de la app: el logo de siempre, sin sombra, y la clave de avisos de Apple (20/12/2026)
+- **El icono de la app es el logo «Nawar» de siempre** (vectores,
+  `recursos/logo-nawar.svg`) sobre el azul claro con la luz en el centro,
+  **sin la sombra** que llevaba antes (la dejaba difuminada). Hubo unas horas la
+  «N» blanca con la hoja (`recursos/icono-app.png`, se queda en el repo sin
+  usar) y el usuario pidió volver al de siempre. También se probaron dos rondas
+  de logos nuevos hechos con código y no valieron: el logo nuevo, si llega, lo
+  hará un diseñador. Se ve en el móvil con la versión siguiente de la app.
 - ⚠️ **Los avisos al iPhone fallaban con `THIRD_PARTY_AUTH_ERROR` (401)
   porque la clave de avisos de Apple (.p8) era solo «Sandbox»**: TestFlight y
   la App Store usan producción. Al crear la clave en developer.apple.com →
