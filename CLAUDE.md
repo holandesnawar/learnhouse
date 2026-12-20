@@ -11375,13 +11375,27 @@ pone el arranque UNA vez detrás de la última clase de la lección 1 del módul
 La corrección con IA dentro de «Dilo tú» sigue solo para quien está en pruebas.
 Para otras lecciones: su bloque `uitspraak` en courseData y su clase.
 
-### Prueba de los logos nuevos en la web (20/12/2026)
-`www.holandesnawar.com/zz-marca-q7x3k9` (nawar-web PR #227): la home tal cual
-con el logo «R con la N» blanco en la barra, «holandés nawar» blanco en el pie
-y la N sobre azul de icono de pestaña (sacada del SVG). `noindex` y fuera del
-mapa del sitio (regla `/zz-`). `NavbarLanding` (`logo`), `FooterNuevo`
-(`logoSrc`) y `Layout` (`favicon`) aceptan otro logo; sin él, todo igual. Los
-archivos, en `nawar-web/public/img/marca-nueva/`. Se borra al decidir.
+### La home nueva, en pruebas (20/12/2026)
+`www.holandesnawar.com/zz-marca-q7x3k9` (nawar-web PR #229; antes ahí se
+probaron logos nuevos y no gustaron: vuelve el logo de siempre). Es la home
+rehecha al estilo UDIA, sin tocar la de verdad: `src/pages/zz-marca-q7x3k9/`,
+estilos en `src/styles/home-v2.css` (todo bajo `.hv2`), la trama de píxeles en
+`components/home-v2/PixelArte.astro`. `noindex`, fuera del mapa del sitio.
+- **SEO: «holandés», no «neerlandés»** (usuario: «nos llamamos Holandés
+  Nawar»): título «Holandés para hispanohablantes | Escuela online», H1
+  «Holandés para hispanohablantes. Explicado en español.», JSON-LD Course y
+  FAQPage, y la pregunta «¿Holandés o neerlandés?». Se pasa a la home de
+  verdad cuando el usuario la apruebe.
+- Secciones: cabecera oscura con la escuela en sus pantallas y las caras del
+  equipo, cifras que cuentan (10 módulos, +360 lecciones, 3 clases en directo,
+  16 semanas), «por tu cuenta / con Nawar», **mini clase de 3 preguntas con
+  audio** (la voz sale de `app.holandesnawar.com/api/tts`, que guarda cada
+  frase en disco: se genera una vez), el método en 5 pasos con capturas que
+  pasan solas, seis frases para escuchar por situación, el equipo con fotos,
+  el programa en 4 fases con los 10 módulos, garantía + dudas + 3 artículos
+  del blog, cierre con la trama de píxeles y barra fija en el móvil.
+- **Sin opiniones ni cifras inventadas.** La frase de Rida en «El equipo» es
+  un BORRADOR escrito por mí en su voz: que la apruebe o la cambie.
 
 ### Estilos que le gustan para la app, apuntados para otro día (18/12/2026)
 Usuario: «apunta para ir haciendo otro día para la app». **Sin hacer.**
