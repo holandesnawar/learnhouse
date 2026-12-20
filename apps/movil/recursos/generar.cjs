@@ -33,7 +33,7 @@ html, body { width: 100%; height: 100%; }
   background-size: var(--r) var(--r);
   -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 0%, rgba(0,0,0,0.55) 55%, transparent 85%); }
 .arco { position: absolute; border-radius: 50%; border: var(--g) solid rgba(255,255,255,0.08); }
-.logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); filter: drop-shadow(0 var(--s) calc(var(--s) * 3) rgba(5,0,40,0.45)); }
+.logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 `
 
 async function foto(pagina, html, ancho, alto, archivo, transparente = false) {
@@ -48,19 +48,14 @@ const navegador = await chromium.launch()
 const pagina = await navegador.newPage({ deviceScaleFactor: 1 })
 
 // El icono (iPhone y Android viejo): cuadrado entero, sin transparencia.
-// 20/12/2026: el símbolo de la «N» con la hoja (recursos/icono-app.png, 1024 px,
-// lo pasó el usuario). Va tal cual: ya trae su fondo azul de la marca.
-const icono64 = 'data:image/png;base64,' + readFileSync(join(aqui, 'icono-app.png')).toString('base64')
-await sharp(join(aqui, 'icono-app.png')).resize(1024, 1024).removeAlpha().png().toFile(join(salida, 'icon-only.png'))
-console.log('✓ icon-only.png')
-// Android (icono adaptable): el fondo con los mismos azules y, aparte, el icono
-// al 72 %: así la «N» cae dentro de la zona segura (también con máscara redonda)
-// y los bordes del cuadrado quedan fuera de lo que se ve.
-const fondoIcono = `<div style="position:absolute;inset:0;background:
-  radial-gradient(70% 55% at 50% 0%, #0b4ed0 0%, rgba(11,78,208,0) 70%),
-  linear-gradient(180deg, #1620a3 0%, #1a0d90 50%, #1d0084 100%)"></div>`
+// El logo de siempre en vectores sobre el azul claro con la luz en el centro.
+// 20/12/2026: volvió este (la «N» con la hoja, recursos/icono-app.png, no
+// gustó al final) y SIN la sombra que llevaba el logo: lo dejaba difuminado.
+const fondoIcono = `<div style="position:absolute;inset:0;background:radial-gradient(85% 85% at 50% 45%,#2fd0ff 0%,#1c9cf2 42%,#1663d6 100%)"></div>`
+await foto(pagina, `${fondoIcono}<img class="logo" src="${logo64}" style="width:780px">`, 1024, 1024, 'icon-only.png')
+// Android (icono adaptable): el fondo y, aparte, el logo dentro de la zona segura.
 await foto(pagina, fondoIcono, 1024, 1024, 'icon-background.png')
-await foto(pagina, `<img src="${icono64}" style="position:absolute;left:50%;top:50%;width:737px;height:737px;transform:translate(-50%,-50%)">`, 1024, 1024, 'icon-foreground.png', true)
+await foto(pagina, `<img class="logo" src="${logo64}" style="width:600px">`, 1024, 1024, 'icon-foreground.png', true)
 
 // La pantalla de carga (19/12/2026, app 2.1): SOLO el azul claro con luz en
 // el centro, sin el logo: las letras entran luego con la animación de la
