@@ -14,6 +14,7 @@ import type { FinLeccion } from '@/lib/nawar/finLeccion'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { misPuntos } from '@services/puntos/puntos'
+import { pedirValoracionSiToca } from '@/lib/nawar/app'
 
 const COLORES = ['#4da3ff', '#0b2da0', '#16A34A', '#F5C451', '#9CC8FF']
 
@@ -36,8 +37,12 @@ export default function FinLeccionApp({
       .then((r: any) => setVePuntos(Boolean(r?.ok && r?.datos?.ve)))
       .catch(() => {})
   }, [org?.id, token])
-  if (typeof document === 'undefined') return null
   const completa = fin.partes > 0 && fin.hechas >= fin.partes
+  // Un buen momento para pedir que valoren la app (solo si toca, 20/12/2026).
+  useEffect(() => {
+    if (completa) pedirValoracionSiToca()
+  }, [completa])
+  if (typeof document === 'undefined') return null
   return createPortal(
     <div className="fixed inset-0 flex flex-col items-center justify-center bg-white px-6 fin-leccion-app" style={{ zIndex: 1000 }}>
       <style>{`

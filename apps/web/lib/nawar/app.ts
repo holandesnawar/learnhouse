@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { Capacitor, registerPlugin } from '@capacitor/core'
+import { apuntarDia as apuntarDiaValoracion, leerEstado as leerEstadoValoracion, tocaPedir as tocaPedirValoracion } from './valoracion'
 
 /**
  * La APP de la escuela (14/12/2026). La app (`apps/movil`, Capacitor) abre la
@@ -265,4 +266,48 @@ export function abrirFuera(url: string): void {
   Navegador.open({ url, toolbarColor: '#1D0084', presentationStyle: 'popover' }).catch(() => {
     window.location.href = url
   })
+}
+
+// ── Lo nativo propio (app 1.3, 20/12/2026) ──────────────────────────────────
+// `NawarNativoPlugin` en apps/movil/ios/App/App/CapacitorView.swift. En una app
+// más vieja no existe: las llamadas fallan y se ignoran.
+export const NawarNativo = registerPlugin<{
+  ponerNumero(o: { n: number }): Promise<void>
+  pedirValoracion(): Promise<void>
+}>('NawarNativo')
+
+/** El número rojo del icono (mensajes y avisos sin ver). Fuera de la app, nada. */
+export function numeroEnIcono(n: number): void {
+  if (plataformaApp() !== 'ios') return
+  NawarNativo.ponerNumero({ n: Math.max(0, Math.floor(n || 0)) }).catch(() => {})
+}
+
+// ── Valorar la app (20/12/2026) ─────────────────────────────────────────────
+const CLAVE_VALORACION = 'nawar.valoracion'
+
+function hoyLocal(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** Apunta que hoy se ha usado la app (para no pedir la valoración el primer día). */
+export function apuntarUsoApp(): void {
+  if (plataformaApp() !== 'ios') return
+  try {
+    const e = leerEstadoValoracion(localStorage.getItem(CLAVE_VALORACION))
+    localStorage.setItem(CLAVE_VALORACION, JSON.stringify(apuntarDiaValoracion(e, hoyLocal())))
+  } catch {}
+}
+
+/** En un buen momento (insignia, lección entera): la ventanita de Apple, si toca. */
+export function pedirValoracionSiToca(): void {
+  if (plataformaApp() !== 'ios') return
+  try {
+    const e = leerEstadoValoracion(localStorage.getItem(CLAVE_VALORACION))
+    const hoy = hoyLocal()
+    if (!tocaPedirValoracion(e, hoy)) return
+    localStorage.setItem(CLAVE_VALORACION, JSON.stringify({ ...e, ultima: hoy }))
+    // Un respiro: que se vea primero la celebración.
+    setTimeout(() => NawarNativo.pedirValoracion().catch(() => {}), 1800)
+  } catch {}
 }

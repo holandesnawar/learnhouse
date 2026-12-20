@@ -15,6 +15,7 @@ import { getConfig, getUriWithOrg } from '@services/config/config';
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs';
 import { Dumbbell, RotateCcw, Lightbulb } from 'lucide-react';
 import { useLHSession } from '@components/Contexts/LHSessionContext';
+import { cambiarPalabras } from '@services/student/palabras';
 import useAdminStatus from '@components/Hooks/useAdminStatus';
 import { saveItemResult } from '@/lib/exercises/exercises';
 import { saveLastAttempt, getLastAttempt, type LastAttempt } from '@/lib/exercises-app/lastAttempts';
@@ -1538,10 +1539,19 @@ function VocabPracticeSection({
 function FlashcardSection({
   items,
   onComplete,
+  leccionId,
 }: {
   items: VocabularyItem[];
   onComplete: () => void;
+  leccionId?: string;
 }) {
+  // «Mis palabras» (20/12/2026, lo pidió una alumna): «No la domino» guarda la
+  // palabra y vuelve OTRO día (mañana, 3, 7 y 14 días). Ver
+  // services/student/palabras.ts.
+  const sesionFc = useLHSession() as any;
+  const tokenFc: string | undefined = sesionFc?.data?.tokens?.access_token;
+  const [guardadas, setGuardadas] = useState<Set<string>>(new Set());
+  const [avisoGuardada, setAvisoGuardada] = useState('');
   const [mode, setMode] = useState<'nl-es' | 'es-nl'>('nl-es');
   const [queue, setQueue] = useState<VocabularyItem[]>(() => barajar(items));
   const [index, setIndex] = useState(0);
@@ -1569,12 +1579,21 @@ function FlashcardSection({
   useEffect(() => _precargarLeccion(paraPrecargar.split('\u0000')), [paraPrecargar]);
 
   function handleKnown() {
+    setAvisoGuardada('');
     setKnownCount(k => k + 1);
     advance();
   }
 
   function handleRepeat() {
     if (isAdvancing) return;
+    const actual = queue[index];
+    if (actual && tokenFc && !guardadas.has(actual.id)) {
+      setGuardadas((g) => new Set(g).add(actual.id));
+      cambiarPalabras(tokenFc, {
+        anadir: [{ id: actual.id, nl: joinDutch(actual.article, actual.dutch), es: actual.spanish, leccion: leccionId }],
+      });
+      setAvisoGuardada(joinDutch(actual.article, actual.dutch));
+    }
     setIsAdvancing(true);
     setFlipped(false);
     // Wait for flip-back animation (0.45s) before moving the card to end of queue
@@ -1631,6 +1650,20 @@ function FlashcardSection({
           </p>
           <p className="text-white/60 text-[14px]">{knownCount} de {items.length} palabras dominadas</p>
         </div>
+        {guardadas.size > 0 && (
+          <a
+            href="/mis-palabras"
+            className="flex items-center gap-3 rounded-2xl border border-[#DDE6F5] bg-white px-5 py-4 text-left"
+          >
+            <span className="flex-1 text-[14.5px] leading-snug text-[#0B1020]">
+              <span className="font-semibold">
+                {guardadas.size === 1 ? 'Has guardado 1 palabra' : `Has guardado ${guardadas.size} palabras`} en Mis palabras.
+              </span>{' '}
+              Te volverán a salir mañana, y luego cada vez más separadas, hasta que se queden.
+            </span>
+            <span className="shrink-0 text-[14px] font-semibold text-[#0b2da0]">Ver →</span>
+          </a>
+        )}
         <button onClick={handleRestart} className="w-full py-3.5 rounded-lg bg-[#F0F5FF] text-gray-900 text-[15px] font-semibold border border-[#DDE6F5] hover:bg-[#e0eaff] transition-colors duration-200">
           Repetir flashcards 🔄
         </button>
@@ -1767,7 +1800,7 @@ function FlashcardSection({
             disabled={isAdvancing}
             className="py-3.5 rounded-lg bg-[#FFF5F5] border border-red-100 text-red-600 text-[15px] font-semibold hover:bg-red-50 transition-colors duration-200 disabled:opacity-40"
           >
-            🔄 Repasar
+            No la domino
           </button>
           <button
             onClick={handleKnown}
@@ -1779,7 +1812,9 @@ function FlashcardSection({
         </div>
       ) : !isAdvancing ? (
         <p className="w-full text-center text-[13px] text-[#9CA3AF]">
-          Primero mira la tarjeta, luego decide
+          {avisoGuardada
+            ? `«${avisoGuardada}» guardada en Mis palabras: vuelve mañana`
+            : 'Primero mira la tarjeta, luego decide'}
         </p>
       ) : null}
       </div>
@@ -5684,6 +5719,7 @@ export default function LessonViewer({ lesson, module, prevLesson: _prev, nextLe
           {activeSection === 'flashcards' && vocabBlock && vocabBlock.type === 'vocabulary' && (
             <FlashcardSection
               items={vocabBlock.items}
+              leccionId={lesson.id}
               onComplete={() => completeSection('flashcards')}
             />
           )}

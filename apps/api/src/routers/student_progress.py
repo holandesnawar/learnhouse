@@ -379,6 +379,34 @@ async def api_repaso_guardar(
         raise HTTPException(status_code=400, detail=str(e))
 
 
+@router.get("/palabras", summary="Mis palabras: las que marqué «No la domino» y cuándo vuelven (20/12/2026).")
+async def api_palabras(
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.palabras.palabras import mis_palabras
+
+    if not getattr(current_user, "id", None):
+        raise HTTPException(status_code=401, detail="Authentication required")
+    return await mis_palabras(current_user.id, db_session)
+
+
+@router.post("/palabras", summary="Mis palabras: añadir («No la domino»), apuntar un repaso o quitar.")
+async def api_palabras_cambiar(
+    datos: dict,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.palabras.palabras import cambiar
+
+    if not getattr(current_user, "id", None):
+        raise HTTPException(status_code=401, detail="Authentication required")
+    try:
+        return await cambiar(current_user.id, datos, db_session)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @router.post("/voz/corregir", summary="Corrección de la voz con IA (EN PRUEBAS, 20/12/2026): voz a texto y corrección de un profe.")
 async def api_voz_corregir(
     org_id: int = Form(...),

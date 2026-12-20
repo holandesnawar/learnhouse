@@ -59,6 +59,7 @@ import {
   Student,
   Books,
   ChartLineUp,
+  Cards,
   Trophy,
   NotePencil,
   VideoCamera,
@@ -370,6 +371,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       items: [
         ...itemRepaso,
         { key: 'progreso', href: '/ejercicios/progreso', label: 'Mi progreso', icon: <ChartLineUp size={20} weight="fill" /> },
+          { key: 'palabras', href: '/mis-palabras', label: 'Mis palabras', icon: <Cards size={20} weight="fill" /> },
         ...itemPuntos,
         { key: 'notas', href: '/mis-notas', label: 'Mis notas', icon: <NotePencil size={20} weight="fill" /> },
         { key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> },
@@ -387,6 +389,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         items: [
           verFormacion,
           { key: 'progreso', href: '/ejercicios/progreso', label: 'Mi progreso', icon: <ChartLineUp size={20} weight="fill" /> },
+          { key: 'palabras', href: '/mis-palabras', label: 'Mis palabras', icon: <Cards size={20} weight="fill" /> },
           // Logros (29/11/2026): solo si el servidor dice que esta cuenta los ve (en pruebas).
           ...(verLogros ? [{ key: 'logros', href: '/logros', label: loNuevo ? 'Mis puntos' : 'Logros', icon: <Trophy size={20} weight="fill" /> }, ...itemClasificacion] : []),
           { key: 'notas', href: '/mis-notas', label: 'Mis notas', icon: <NotePencil size={20} weight="fill" /> },
