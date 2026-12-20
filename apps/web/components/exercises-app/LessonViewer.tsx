@@ -1755,6 +1755,7 @@ function MultipleChoiceExercise({
     <div className="space-y-4">
       <div className="rounded-2xl p-5 border border-[#DDE6F5] bg-white">
         <p className="text-[17px] font-semibold text-gray-900 leading-snug">{exercise.prompt}</p>
+        <PalabrasParaOir palabras={exercise.oir} />
       </div>
       <div className="grid grid-cols-1 gap-2">
         {shuffledOptions.map((opt, idx) => (
@@ -2810,6 +2811,32 @@ function MatchPairsExercise({ exercise, onAnswer }: { exercise: ExerciseItem; on
    Test Lab formats: true_false, emoji_choice, odd_one_out, letter_dash, pair_memory
 ──────────────────────────────────────────────────────────────────────────── */
 
+/** Botones para escuchar las palabras de `exercise.oir` (preguntas sobre un sonido). */
+function PalabrasParaOir({ palabras }: { palabras?: string[] }) {
+  const [sonando, setSonando] = useState<string | null>(null);
+  if (!palabras?.length) return null;
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+      <span className="text-[12px] text-gray-500">Escucha el sonido:</span>
+      {palabras.map((w) => (
+        <button
+          key={w}
+          type="button"
+          onClick={() => { setSonando(w); speakDutch(w, () => setSonando(null), 0.85); }}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[14px] font-semibold transition-colors ${
+            sonando === w ? 'border-[#025dc7] text-[#025dc7]' : 'border-[#DDE6F5] text-gray-900 hover:text-[#025dc7]'
+          }`}
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M19 5a10 10 0 0 1 0 14" />
+          </svg>
+          {w}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function TrueFalseExercise({
   exercise,
   onAnswer,
@@ -2851,6 +2878,7 @@ function TrueFalseExercise({
       <div className="rounded-2xl p-5 border border-[#DDE6F5] bg-white">
         <p className="text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-widest mb-2">¿Es verdadero o falso?</p>
         <p className="text-[20px] font-bold text-gray-900 leading-snug text-center py-2">{exercise.prompt}</p>
+        <PalabrasParaOir palabras={exercise.oir} />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <button onClick={() => pick('verdadero')} disabled={isAnswered} className={styleFor('verdadero')}>

@@ -221,6 +221,14 @@ async def pasar_si_toca() -> None:
                         hechos.setdefault(org_id, [])
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudieron crear los procesos de ventas y cobros")
+                # Los ejercicios mal hechos por nuestra culpa no cuentan como fallo (20/12/2026).
+                try:
+                    from src.services.exercise_attempts.anulados import limpiar_si_toca as anulados
+
+                    await anulados(db)
+                except Exception:  # noqa: BLE001
+                    await db.rollback()
+                    logger.exception("No se pudieron limpiar los ejercicios anulados")
         finally:
             await motor.dispose()
         try:
