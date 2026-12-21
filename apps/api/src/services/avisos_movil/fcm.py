@@ -92,7 +92,7 @@ def configurado() -> bool:
 
 def mensaje(token: str, aviso: dict) -> dict:
     """El cuerpo para la API v1 de Firebase (puro, con test)."""
-    titulo = str(aviso.get("titulo") or "Holandés Nawar")[:120]
+    titulo = str(aviso.get("titulo") or "Nawar")[:120]
     texto = str(aviso.get("texto") or "")[:300]
     url = str(aviso.get("url") or "/")[:300]
     etiqueta = str(aviso.get("etiqueta") or "")[:80]
