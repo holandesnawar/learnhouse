@@ -11708,3 +11708,27 @@ Apple (lo demás sale desde la web sin revisión). Necesita una versión nueva
 - **Aviso de actualizar**: `VERSION_MINIMA_APP` y `URL_APP_STORE` en
   `NativoApp.tsx`. Vacío = nada. Al publicar una versión que hay que tener,
   poner aquí su número y la dirección de la ficha de la App Store.
+
+## La app de Android y Google Play (21/12/2026)
+- **Cuenta de Google Play de EMPRESA** («Nawar ES», eenmanszaak con D-U-N-S de
+  Altares/Dun & Bradstreet): Google la aceptó como organización, así que NO
+  hace falta la prueba cerrada de 12 probadores y 14 días (eso es de las cuentas
+  personales). Apple, en cambio, no acepta una eenmanszaak como empresa: la
+  cuenta de Apple sigue siendo personal.
+- **Compilación en GitHub**: Actions → «App Android → Google Play»
+  (`.github/workflows/app-android.yaml`, a mano). Sale el `.aab` como artefacto
+  (el número de versión = número de ejecución + 100). Firma con la clave de
+  subida de los secretos `ANDROID_KEYSTORE_B64` y `ANDROID_KEYSTORE_PASSWORD`
+  (alias `nawar`, la misma contraseña para la clave); sin ellos compila sin
+  firmar. La clave la tiene el usuario guardada; si se pierde, Play Console →
+  Integridad de la app → restablecer la clave de subida.
+- La PRIMERA subida a Google Play es a mano (Pruebas internas). Después puede
+  subir sola con `subir` = interna/cerrada y el secreto
+  `PLAY_SERVICE_ACCOUNT_JSON`.
+- `minifyEnabled false` a propósito (los complementos de Capacitor se buscan
+  por nombre). Desde esta sesión no se pueden bajar los artefactos de GitHub
+  (el almacén de Azure está bloqueado): el usuario los baja de la página de la
+  ejecución.
+- Pendiente: con la app en Google Play, poner en Railway
+  `LEARNHOUSE_ANDROID_SHA256` con la huella SHA-256 de la clave de FIRMA de la
+  app (Play Console → Integridad de la app), para que los enlaces abran la app.
