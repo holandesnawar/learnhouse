@@ -24,6 +24,7 @@ from src.routers.salas import _curso, _roles
 from src.security.auth import get_current_user
 from src.security.rbac.resource_access import check_resource_access
 from src.security.rbac.types import AccessAction, AccessContext
+from src.services.tareas import rubrica as R
 from src.services.tareas import tareas as T
 
 router = APIRouter()
@@ -163,7 +164,14 @@ async def api_tarea(
 ):
     t, curso = await _tarea_y_curso(request, tarea_id, current_user, db_session)
     equipo, admin = await _roles(current_user, curso.org_id, db_session, curso.course_uuid)
-    return {**await T.tarea_para(t, curso, current_user.id, db_session, equipo=equipo), "equipo": equipo, "admin": admin}
+    # La rúbrica (21/12/2026): apagada, solo la ven los administradores.
+    ve = R.puede_ver(await R.config(curso.org_id, db_session), equipo, admin)
+    con = ve["preparar"] if equipo else ve["alumno"]
+    return {
+        **await T.tarea_para(t, curso, current_user.id, db_session, equipo=equipo, con_rubrica=con),
+        "equipo": equipo,
+        "admin": admin,
+    }
 
 
 @router.post("/tarea/{tarea_id}/entrega", summary="Entrega (o cambia) la tarea: texto y/o nota de voz.")
@@ -953,3 +961,100 @@ async def api_checkin_hecho(
         return await T.marcar_checkin(org_id, data.user_id, data.hito, data.nota, _nombre(current_user), db_session)
     except T.TareaError as exc:
         raise _error(exc)
+
+
+# ── La rúbrica de las tareas semanales (21/12/2026, services/tareas/rubrica.py) ──
+
+
+class RubricaConfigIn(BaseModel):
+    activo: bool = False
+    desde: str = ""
+
+
+class RubricaTareaIn(BaseModel):
+    tipo: str = "escrita"
+    estandares: list[int] = []
+    situacion: str = ""
+    incluir: list[str] = []
+    formato: str = ""
+    frases: list[str] = []
+
+
+class RubricaPuntosIn(BaseModel):
+    tarea: Optional[int] = None
+    vocabulario: Optional[int] = None
+    gramatica: Optional[int] = None
+    comunicacion: Optional[int] = None
+
+
+async def _puede_preparar(current_user, org_id: int, db_session: AsyncSession, course_uuid: Optional[str] = None) -> None:
+    """Equipo y, con la rúbrica apagada, solo administradores (o 403)."""
+    admin = await _equipo(current_user, org_id, db_session, course_uuid)
+    ve = R.puede_ver(await R.config(org_id, db_session), True, admin)
+    if not ve["preparar"]:
+        raise HTTPException(status_code=403, detail="La rúbrica aún no está encendida")
+
+
+@router.get("/rubrica/org/{org_id}", summary="La rúbrica: si está encendida, qué ve quien pregunta y los estándares.")
+async def api_rubrica(
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    _con_sesion(current_user)
+    equipo, admin = await _roles(current_user, org_id, db_session)
+    cfg = await R.config(org_id, db_session)
+    return {**cfg, "puede": R.puede_ver(cfg, equipo, admin), "admin": admin, **R.catalogo()}
+
+
+@router.put("/rubrica/org/{org_id}", summary="Enciende o apaga la rúbrica (administradores).")
+async def api_rubrica_poner(
+    org_id: int,
+    data: RubricaConfigIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _admin(current_user, org_id, db_session)
+    return await R.poner_activo(org_id, data.activo, data.desde, db_session)
+
+
+@router.get("/semana/{semana_id}/rubrica", summary="La tarea con rúbrica de una semana (equipo).")
+async def api_rubrica_semana(
+    semana_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    try:
+        s = await T.tarea(semana_id, db_session)
+    except T.TareaError as exc:
+        raise _error(exc)
+    await _equipo(current_user, s.org_id, db_session, s.course_uuid)
+    return {"rubrica": R.leer_tarea(getattr(s, "rubrica", ""))}
+
+
+@router.put("/semana/{semana_id}/rubrica", summary="Guarda la tarea con rúbrica: sus cinco partes (equipo).")
+async def api_rubrica_semana_poner(
+    semana_id: int,
+    data: RubricaTareaIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    try:
+        s = await T.tarea(semana_id, db_session)
+    except T.TareaError as exc:
+        raise _error(exc)
+    await _puede_preparar(current_user, s.org_id, db_session, s.course_uuid)
+    return await T.guardar_rubrica_tarea(s, data.model_dump(), db_session)
+
+
+@router.put("/entrega/{entrega_id}/rubrica", summary="Puntúa una entrega con los 4 criterios de la rúbrica (equipo).")
+async def api_rubrica_entrega(
+    entrega_id: int,
+    data: RubricaPuntosIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    e = await _entrega_del_equipo(entrega_id, current_user, db_session)
+    t = await T.tarea(e.tarea_id, db_session)
+    await _puede_preparar(current_user, t.org_id, db_session, t.course_uuid)
+    return await T.puntuar_entrega(e, data.model_dump(), _nombre(current_user), db_session)

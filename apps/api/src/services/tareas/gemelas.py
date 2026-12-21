@@ -97,6 +97,9 @@ def igualar(origen, destino, ahora: str) -> list[str]:
     if (origen.enunciado or "").strip() and (destino.enunciado or "") != (origen.enunciado or ""):
         destino.enunciado = origen.enunciado
         cambios.append("tarea")
+    if (getattr(origen, "rubrica", "") or "").strip() and (getattr(destino, "rubrica", "") or "") != origen.rubrica:
+        destino.rubrica = origen.rubrica
+        cambios.append("rubrica")
     plazo = plazo_corrido(origen.fecha, origen.fecha_limite, destino.fecha)
     if plazo and (destino.fecha_limite or "") != plazo:
         destino.fecha_limite = plazo

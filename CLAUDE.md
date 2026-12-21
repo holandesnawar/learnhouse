@@ -8936,6 +8936,35 @@ empresa nuestra local, sin meter corporate por meter».
   `procesos_auditoria_v1.py` solo para eso. **Si se cambia un botón de la
   escuela que nombran los procesos, cambiar el texto también ahí.**
 
+## La rúbrica de las tareas semanales (21/12/2026, APAGADA hasta el 1 de enero)
+Decidido con el usuario (documento de Claude «Estándares A1, rúbrica y
+diploma · Formación Nawar», con su pestaña «Banco de tareas»): 12 estándares
+A1, una rúbrica de 4 criterios (Tarea, Vocabulario, Gramática, Comunicación)
+de 0 a 3 (nota sobre 12; 7 o más = logrado; un 0 en «Tarea» deja como mucho
+«En camino») y una tarea seria cada semana con cinco partes (situación, lo que
+tiene que incluir, formato, frases útiles y los estándares que trabaja, de 1 a
+4). Es el paso 2 de 4: después vienen la tabla horizontal de estándares por
+alumno y el examen final con el Diploma Nawar A1 (distinto del certificado de
+participación).
+- Todo APARTE de lo que había: `tarea_semana.rubrica` (las cinco partes) y
+  `tarea_entrega.rubrica` (los 4 criterios, los estándares de ese momento,
+  quién y cuándo), en `_ADDED_COLUMNS`. El enunciado, la entrega y la
+  corrección de siempre no cambian. Si una semana solo tiene las cinco partes,
+  se escribe sola su enunciado (`texto_de`), así las pantallas de antes la ven.
+- `services/tareas/rubrica.py` (cabecera: leerla) + rutas en
+  `routers/tareas.py`: `GET/PUT /tareas/rubrica/org/{id}` (interruptor,
+  administradores), `GET/PUT /tareas/semana/{id}/rubrica`, `PUT
+  /tareas/entrega/{id}/rubrica`. Test `test_rubrica.py`.
+- **Interruptor** org_config `rubrica.activo`, apagado de serie: apagado, solo
+  los administradores ven el editor y la puntuación (el servidor no manda la
+  rúbrica a nadie más). Encendido: el equipo prepara y corrige, y el alumno ve
+  la tarea con sus partes, «Así se corrige» y su nota. Se enciende desde el
+  propio editor («Encender para todos»).
+- Pantallas (`components/Pages/Tareas/Rubrica.tsx`): el editor va en «Editar
+  semana» (página de la clase o de la sesión), la puntuación en el corrector de
+  Seguimiento (se guarda al pulsar «Marcar corregida»), y la vista del alumno
+  en `/tarea/<id>`. «Guardar también en el otro grupo» copia la rúbrica.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.

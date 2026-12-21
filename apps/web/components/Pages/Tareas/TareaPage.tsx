@@ -18,7 +18,8 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'
 import VoiceRecorder from '@components/Pages/Messages/VoiceRecorder'
 import AudioPrivado from './AudioPrivado'
-import { diaCorto, entregarTarea, getTarea, marcarVista, type TareaDetalle } from '@services/tareas/tareas'
+import { VerPuntosRubrica, VerTareaRubrica, useRubrica } from './Rubrica'
+import { diaCorto, entregarTarea, getTarea, marcarVista, tieneRubrica, type TareaDetalle, type TareaRubrica } from '@services/tareas/tareas'
 
 function fechaHora(iso: string): string {
   if (!iso) return ''
@@ -32,6 +33,7 @@ export default function TareaPage({ tareaId }: { tareaId: string }) {
   const org = useOrg() as any
   const orgslug = org?.slug || ''
   const queryClient = useQueryClient()
+  const rubrica = useRubrica()
   const clave = ['tareas', 'tarea', String(tareaId)]
   const { data, error, isLoading } = useQuery<TareaDetalle>({
     queryKey: clave,
@@ -136,11 +138,16 @@ export default function TareaPage({ tareaId }: { tareaId: string }) {
           </p>
         ) : null}
 
-        <div className="mt-5 rounded-xl bg-[#F0F5FF] px-4 py-3.5 text-[14.5px] leading-relaxed text-[#0a1656] whitespace-pre-wrap">
-          {antesDeLaClase
-            ? `La tarea se abre el ${diaCorto(data.fecha)}, el día de la clase. Mientras, mira la presentación.`
-            : data.enunciado || 'Esta semana no hay tarea.'}
-        </div>
+        {/* La tarea con rúbrica (21/12/2026): solo si el servidor la manda (apagada, ni la manda). */}
+        {!antesDeLaClase && rubrica && tieneRubrica(data.rubrica) ? (
+          <VerTareaRubrica tarea={data.rubrica as TareaRubrica} cfg={rubrica} />
+        ) : (
+          <div className="mt-5 rounded-xl bg-[#F0F5FF] px-4 py-3.5 text-[14.5px] leading-relaxed text-[#0a1656] whitespace-pre-wrap">
+            {antesDeLaClase
+              ? `La tarea se abre el ${diaCorto(data.fecha)}, el día de la clase. Mientras, mira la presentación.`
+              : data.enunciado || 'Esta semana no hay tarea.'}
+          </div>
+        )}
 
         {/* Lo que entregó (sin formulario abierto). */}
         {entrega && !formulario ? (
@@ -189,6 +196,9 @@ export default function TareaPage({ tareaId }: { tareaId: string }) {
             ) : null}
             {!entrega.correccion_texto && !entrega.tiene_correccion_audio ? (
               <p className="mt-2 text-[14px] text-[#1F2937]">¡Todo bien! Sigue así.</p>
+            ) : null}
+            {rubrica && entrega.rubrica && (entrega.rubrica as any).total != null ? (
+              <VerPuntosRubrica puntos={entrega.rubrica as any} cfg={rubrica} />
             ) : null}
           </div>
         ) : null}

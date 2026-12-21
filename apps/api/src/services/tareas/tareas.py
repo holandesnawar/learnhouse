@@ -970,7 +970,9 @@ async def bloquear_semana(s: TareaSemana, db_session: AsyncSession) -> TareaSema
     return fila if fila is not None else s
 
 
-async def tarea_para(t: TareaSemana, course: Course, user_id: int, db_session: AsyncSession, equipo: bool = False) -> dict:
+async def tarea_para(
+    t: TareaSemana, course: Course, user_id: int, db_session: AsyncSession, equipo: bool = False, con_rubrica: bool = False
+) -> dict:
     """La tarea para su página. Antes del día de la clase, al alumno sin el
     enunciado (la página dice cuándo se abre)."""
     from src.services.panel.tandas import hoy_nl
@@ -983,11 +985,24 @@ async def tarea_para(t: TareaSemana, course: Course, user_id: int, db_session: A
     semana = {**_semana_dict(t), "abierta": abierta(t.fecha, hoy_nl())}
     if not semana["abierta"] and not equipo:
         semana["enunciado"] = ""
+    entrega = _entrega_dict(e)
+    rubrica: dict = {}
+    if con_rubrica:
+        # La tarea con rúbrica (21/12/2026): sus cinco partes y, si ya está
+        # corregida con rúbrica, los puntos. Antes del día de la clase, al
+        # alumno nada (igual que el enunciado).
+        from src.services.tareas import rubrica as R
+
+        if semana["abierta"] or equipo:
+            rubrica = R.leer_tarea(getattr(t, "rubrica", ""))
+        if entrega is not None and e is not None and e.estado == "corregida":
+            entrega["rubrica"] = R.leer_puntos(getattr(e, "rubrica", ""))
     return {
         **semana,
+        "rubrica": rubrica,
         "curso": course.name,
         "course_uuid": uuid_curso(course.course_uuid),
-        "entrega": _entrega_dict(e),
+        "entrega": entrega,
     }
 
 
@@ -1095,8 +1110,11 @@ async def entrega_con_tarea(e: TareaEntrega, db_session: AsyncSession) -> dict:
     """Una entrega con su tarea y el nombre del alumno, para corregirla."""
     t = await tarea(e.tarea_id, db_session)
     u = (await db_session.execute(select(User).where(User.id == e.user_id))).scalars().first()
+    from src.services.tareas import rubrica as R
+
     return {
-        "entrega": _entrega_dict(e),
+        "entrega": {**_entrega_dict(e), "rubrica": R.leer_puntos(getattr(e, "rubrica", ""))},
+        "rubrica_tarea": R.leer_tarea(getattr(t, "rubrica", "")),
         "tarea_id": t.id,
         "tema": t.tema,
         "enunciado": t.enunciado,
@@ -1365,6 +1383,44 @@ async def seguimiento(org_id: int, course_uuid: str, semana_id: Optional[int], d
     }
 
 
+def _rubrica_de(t: TareaSemana) -> dict:
+    from src.services.tareas import rubrica as R
+
+    return R.leer_tarea(getattr(t, "rubrica", ""))
+
+
+async def guardar_rubrica_tarea(t: TareaSemana, datos: dict, db_session: AsyncSession) -> dict:
+    """Las cinco partes de la tarea con rúbrica (21/12/2026). Vacías = se
+    quita (la semana sigue con su enunciado de siempre)."""
+    import json as _json
+
+    from src.services.tareas import rubrica as R
+
+    limpia = R.limpiar_tarea(datos)
+    t.rubrica = _json.dumps(limpia, ensure_ascii=False) if limpia else ""
+    # Sin enunciado de siempre, se escribe con las cinco partes (así la semana
+    # «tiene tarea» y la ven también las pantallas de antes).
+    if limpia and not (t.enunciado or "").strip():
+        t.enunciado = R.texto_de(limpia)
+    t.updated_at = _ahora()
+    db_session.add(t)
+    await db_session.commit()
+    return {"ok": True, "rubrica": limpia, "enunciado": t.enunciado}
+
+
+async def puntuar_entrega(e: TareaEntrega, datos: dict, autor: str, db_session: AsyncSession) -> dict:
+    """Los 4 criterios de la rúbrica de una entrega (21/12/2026). Va aparte de
+    la corrección de siempre (texto y nota de voz), que no cambia."""
+    from src.services.tareas import rubrica as R
+
+    t = await tarea(e.tarea_id, db_session)
+    est = R.leer_tarea(getattr(t, "rubrica", "")).get("estandares") or []
+    e.rubrica = R.guardar_puntos(datos, est, autor)
+    db_session.add(e)
+    await db_session.commit()
+    return {"ok": True, "rubrica": R.leer_puntos(e.rubrica)}
+
+
 async def por_corregir(org_id: int, db_session: AsyncSession) -> list[dict]:
     """Todas las entregas sin corregir de la escuela, la más antigua primero."""
     filas = (
@@ -1383,6 +1439,7 @@ async def por_corregir(org_id: int, db_session: AsyncSession) -> list[dict]:
     salida = [
         {
             "entrega": _entrega_dict(e),
+            "rubrica_tarea": _rubrica_de(t),
             "tarea_id": t.id,
             "tema": t.tema,
             "enunciado": t.enunciado,

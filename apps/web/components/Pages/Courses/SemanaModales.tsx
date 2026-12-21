@@ -25,6 +25,7 @@ import { revalidateTags } from '@services/utils/ts/requests'
 import { queryKeys } from '@/lib/query/keys'
 import { getAllLessonsForModule, getLessonSections, getModules } from '@/lib/exercises-app/courseService'
 import { borrarSemana, crearSemana, diaCorto, editarSemana, type Hermana, type Semana } from '@services/tareas/tareas'
+import { EditorTareaRubrica } from '@components/Pages/Tareas/Rubrica'
 import { confirmar } from '@lib/nawar/confirmar'
 import { diaEnLaOtraClase } from '@/lib/nawar/otraClase'
 
@@ -488,6 +489,14 @@ export function EditarSemana({
             <span className="text-[12px] text-[#9CA3AF]">{limite ? '' : 'Vacío = el domingo'}</span>
           </div>
         </div>
+        {/* La tarea con rúbrica (21/12/2026): apagada, solo administradores. */}
+        <EditorTareaRubrica
+          semanaId={semana.id}
+          onGuardada={(texto) => {
+            if (!enunciado.trim() && texto) setEnunciado(texto)
+            onCambio?.()
+          }}
+        />
         <CasillasCampana presentacion={avisarP} grabacion={avisarG} onPresentacion={setAvisarP} onGrabacion={setAvisarG} />
         {courseUuid && semana.chapter_id ? (
           <div>
