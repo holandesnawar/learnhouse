@@ -13,8 +13,9 @@ android {
     defaultConfig {
         applicationId "com.holandesnawar.escuela"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // Los pone la compilación de GitHub (app-android.yaml); en local, 1 y 1.0.
+        versionCode Integer.parseInt(System.getenv("NAWAR_VERSION_CODE") ?: "1")
+        versionName System.getenv("NAWAR_VERSION_NAME") ?: "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,9 +23,28 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // La clave de subida a Google Play. Solo existe en la compilación de GitHub
+    // (secretos ANDROID_KEYSTORE_B64 y ANDROID_KEYSTORE_PASSWORD); sin ella,
+    // el paquete sale sin firmar y solo sirve para ver que compila.
+    signingConfigs {
+        release {
+            def almacen = System.getenv("NAWAR_KEYSTORE")
+            if (almacen) {
+                storeFile file(almacen)
+                storePassword System.getenv("NAWAR_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("NAWAR_KEY_ALIAS") ?: "nawar"
+                keyPassword System.getenv("NAWAR_KEYSTORE_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled true
+            if (System.getenv("NAWAR_KEYSTORE")) {
+                signingConfig signingConfigs.release
+            }
+            // Sin encoger el código: los complementos de Capacitor se buscan por
+            // su nombre y R8 podría quitarlos. La app es solo el marco.
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
