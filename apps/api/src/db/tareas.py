@@ -65,6 +65,10 @@ class TareaSemana(SQLModel, table=True):
     # aquí va QUÉ se enseña. JSON {partes: [{id, dur, trozos: [[desde, hasta]]}],
     # titulo, publicada_at, por, vistas: {user_id: iso}}. Vacío = sin publicar.
     grabacion_sala: str = ""
+    # La tarea con rúbrica (21/12/2026, services/tareas/rubrica.py): sus cinco
+    # partes en JSON {tipo, estandares, situacion, incluir, formato, frases}.
+    # Vacío = una tarea de antes, solo con su enunciado.
+    rubrica: str = ""
 
 
 class TareaEntrega(SQLModel, table=True):
@@ -89,3 +93,6 @@ class TareaEntrega(SQLModel, table=True):
     corregida_at: str = ""
     # Cuándo vio el alumno la corrección (apaga el aviso de la campana).
     vista_at: str = ""
+    # La corrección con rúbrica (21/12/2026): los 4 criterios de 0 a 3, los
+    # estándares que trabajaba la tarea, quién y cuándo. Vacío = sin rúbrica.
+    rubrica: str = ""

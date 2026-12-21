@@ -26,6 +26,7 @@ import { numeroWhatsApp } from '@/lib/nawar/telefono'
 import {
   corregirEntrega,
   diaCorto,
+  puntuarEntrega,
   getCheckins,
   getClasesEnDirecto,
   getEntrega,
@@ -41,6 +42,7 @@ import {
   type Seguimiento,
 } from '@services/tareas/tareas'
 import { AvisarClase } from '@components/Pages/Courses/AvisarClase'
+import { PuntuarRubrica, useRubrica } from '@components/Pages/Tareas/Rubrica'
 import { PasarLista } from '@components/Pages/Profes/ListaYGrupo'
 import { confirmar } from '@lib/nawar/confirmar'
 import { BOTON, BOTON_PRINCIPAL, META, Plegable, TARJETA } from './ui'
@@ -102,15 +104,23 @@ function Corrector({ entregaId, onClose, onHecho }: { entregaId: number; onClose
   const [texto, setTexto] = useState('')
   const [audio, setAudio] = useState<{ blob: Blob; seg: number; url: string } | null>(null)
   const [guardando, setGuardando] = useState(false)
+  // La rúbrica (21/12/2026): apagada, solo la ven los administradores.
+  const rubrica = useRubrica()
+  const [puntos, setPuntos] = useState<Record<string, number>>({})
 
   useEffect(() => {
     setDato(null)
     setError('')
     setAudio(null)
+    setPuntos({})
     getEntrega(entregaId, token)
       .then((d) => {
         setDato(d)
         setTexto(d.entrega.correccion_texto || '')
+        const r: any = d.entrega.rubrica || {}
+        const p: Record<string, number> = {}
+        for (const k of ['tarea', 'vocabulario', 'gramatica', 'comunicacion']) if (typeof r[k] === 'number') p[k] = r[k]
+        setPuntos(p)
       })
       .catch((e) => setError(e?.message || 'No se pudo abrir'))
   }, [entregaId, token])
@@ -118,6 +128,7 @@ function Corrector({ entregaId, onClose, onHecho }: { entregaId: number; onClose
   async function guardar() {
     setGuardando(true)
     try {
+      if (rubrica?.puede?.preparar && Object.keys(puntos).length) await puntuarEntrega(entregaId, puntos, token)
       await corregirEntrega(entregaId, { texto, audio: audio?.blob || null, audioSeg: audio?.seg || 0 }, token)
       toast.success('Corregida: le llega el aviso en la campana')
       onHecho()
@@ -158,6 +169,14 @@ function Corrector({ entregaId, onClose, onHecho }: { entregaId: number; onClose
             <summary className="cursor-pointer font-medium">La tarea</summary>
             <p className="mt-1 whitespace-pre-wrap">{dato.enunciado}</p>
           </details>
+          {rubrica?.puede?.preparar ? (
+            <PuntuarRubrica
+              cfg={rubrica}
+              estandares={((dato.rubrica_tarea as any)?.estandares as number[]) || []}
+              valor={puntos as any}
+              onChange={(v) => setPuntos(v as Record<string, number>)}
+            />
+          ) : null}
           {dato.entrega.texto ? (
             <div className="rounded-md bg-[#F9FAFB] px-3 py-2.5 text-[14px] leading-relaxed whitespace-pre-wrap text-gray-900">{dato.entrega.texto}</div>
           ) : (

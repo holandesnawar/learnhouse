@@ -388,6 +388,9 @@ _ADDED_COLUMNS = [
     "ALTER TABLE IF EXISTS tarea_semana ADD COLUMN IF NOT EXISTS material_profe TEXT DEFAULT ''",
     # La grabación de la sala publicada en la semana (10/11/2026, estudio_grabaciones.py).
     "ALTER TABLE IF EXISTS tarea_semana ADD COLUMN IF NOT EXISTS grabacion_sala TEXT DEFAULT ''",
+    # La rúbrica de las tareas semanales (21/12/2026, services/tareas/rubrica.py).
+    "ALTER TABLE IF EXISTS tarea_semana ADD COLUMN IF NOT EXISTS rubrica TEXT DEFAULT ''",
+    "ALTER TABLE IF EXISTS tarea_entrega ADD COLUMN IF NOT EXISTS rubrica TEXT DEFAULT ''",
     # El objetivo y los días de estudio de cada alumno (14/11/2026, services/plan/plan.py).
     "ALTER TABLE IF EXISTS student_progress ADD COLUMN IF NOT EXISTS plan TEXT DEFAULT ''",
     # Los resultados de los ejercicios de la lectura semanal (16/11/2026, services/lecturas/resultados.py).

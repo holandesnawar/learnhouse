@@ -187,7 +187,9 @@ export interface Entrega {
 
 export interface TareaDetalle extends Semana {
   curso: string
-  entrega: Entrega | null
+  /** La tarea con rúbrica (21/12/2026): vacía si no la tiene o si aún no se ve. */
+  rubrica?: TareaRubrica | Record<string, never>
+  entrega: (Entrega & { rubrica?: PuntosRubrica | Record<string, never> }) | null
   equipo: boolean
   admin: boolean
 }
@@ -300,7 +302,8 @@ export const getGrupo = (orgId: number, courseUuid: string, token: string) =>
   pedir<GrupoClase>(`${base()}/org/${orgId}/grupo?course_uuid=${encodeURIComponent(courseUuid)}`, token)
 
 export interface PorCorregir {
-  entrega: Entrega
+  entrega: Entrega & { rubrica?: PuntosRubrica | Record<string, never> }
+  rubrica_tarea?: TareaRubrica | Record<string, never>
   tarea_id: number
   tema: string
   enunciado: string
@@ -599,3 +602,69 @@ export function diaCorto(dia: string): string {
   const f = new Date(Date.UTC(a, m - 1, d, 12))
   return f.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '').replace(',', '')
 }
+
+
+// ── La rúbrica de las tareas semanales (21/12/2026, services/tareas/rubrica.py) ──
+
+export type TipoTareaRubrica = 'escrita' | 'oral' | 'interaccion'
+
+export interface TareaRubrica {
+  tipo: TipoTareaRubrica
+  estandares: number[]
+  situacion: string
+  incluir: string[]
+  formato: string
+  frases: string[]
+}
+
+export interface PuntosRubrica {
+  tarea?: number
+  vocabulario?: number
+  gramatica?: number
+  comunicacion?: number
+  total: number | null
+  nivel: number | null
+  estandares: number[]
+  por: string
+  at: string
+}
+
+export interface Estandar {
+  n: number
+  habilidad: string
+  texto: string
+}
+
+export interface CriterioRubrica {
+  id: 'tarea' | 'vocabulario' | 'gramatica' | 'comunicacion'
+  nombre: string
+  niveles: string[]
+}
+
+export interface ConfigRubrica {
+  activo: boolean
+  desde: string
+  puede: { preparar: boolean; alumno: boolean }
+  admin: boolean
+  estandares: Estandar[]
+  criterios: CriterioRubrica[]
+  niveles: string[]
+  tipos: Record<TipoTareaRubrica, string>
+}
+
+export const getRubrica = (orgId: number, token: string) => pedir<ConfigRubrica>(`${base()}/rubrica/org/${orgId}`, token)
+
+export const ponerRubrica = (orgId: number, activo: boolean, token: string) =>
+  pedir<{ activo: boolean }>(`${base()}/rubrica/org/${orgId}`, token, 'PUT', { activo, desde: '' })
+
+export const getRubricaSemana = (semanaId: number, token: string) =>
+  pedir<{ rubrica: TareaRubrica | Record<string, never> }>(`${base()}/semana/${semanaId}/rubrica`, token)
+
+export const guardarRubricaSemana = (semanaId: number, datos: TareaRubrica, token: string) =>
+  pedir<{ ok: boolean; rubrica: TareaRubrica | Record<string, never>; enunciado: string }>(`${base()}/semana/${semanaId}/rubrica`, token, 'PUT', datos)
+
+export const puntuarEntrega = (entregaId: number, puntos: Partial<Record<CriterioRubrica['id'], number>>, token: string) =>
+  pedir<{ ok: boolean; rubrica: PuntosRubrica }>(`${base()}/entrega/${entregaId}/rubrica`, token, 'PUT', puntos)
+
+/** Pura: ¿la tarea con rúbrica tiene algo? */
+export const tieneRubrica = (r: any): r is TareaRubrica => !!r && (!!r.situacion || (Array.isArray(r.incluir) && r.incluir.length > 0))
