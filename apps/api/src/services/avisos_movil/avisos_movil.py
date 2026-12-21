@@ -288,7 +288,7 @@ async def mandar(filas: list[AvisoMovil], aviso: dict, db_session: AsyncSession)
     servicio da por muertos (404, 410) se borran; los demás fallos se cuentan."""
     mensaje = json.dumps(
         {
-            "title": str(aviso.get("titulo") or "Holandés Nawar")[:120],
+            "title": str(aviso.get("titulo") or "Nawar")[:120],
             "body": str(aviso.get("texto") or "")[:300],
             "url": str(aviso.get("url") or "/dash")[:300],
             "tag": str(aviso.get("etiqueta") or "")[:80],
@@ -568,7 +568,7 @@ def encendidos_escuela(cfg: Any) -> set[str]:
 def ejemplo(tipo: str) -> dict:
     t = TIPOS.get(tipo)
     if not t:
-        return {"titulo": "Holandés Nawar", "texto": "Los avisos funcionan en este móvil ✅", "url": "/", "etiqueta": "prueba"}
+        return {"titulo": "Nawar", "texto": "Los avisos funcionan en este móvil ✅", "url": "/", "etiqueta": "prueba"}
     titulo, texto, url = t["ejemplo"]
     return {"titulo": titulo, "texto": texto + " (ejemplo)", "url": url, "etiqueta": f"prueba-{tipo}"}
 
