@@ -1,0 +1,116 @@
+# La app de Android, compilada en GitHub. Se lanza a mano: Actions →
+# «App Android → Google Play» → Run workflow. Sale un paquete .aab que se sube
+# a Google Play (la PRIMERA vez a mano, en Play Console → Pruebas internas).
+#
+# Firma con la «clave de subida» de Google Play. Dos secretos del repo
+# (Settings → Secrets and variables → Actions):
+#   ANDROID_KEYSTORE_B64       el archivo nawar-upload.jks en base64
+#   ANDROID_KEYSTORE_PASSWORD  su contraseña (la misma para la clave)
+# Sin ellos compila igual, sin firmar, solo para ver que todo va bien.
+# Si la clave se pierde, Google deja cambiarla (Play Console → Integridad de
+# la app → Solicitar restablecimiento de la clave de subida).
+#
+# Subir sola a Google Play (a partir de la segunda versión): secreto
+# PLAY_SERVICE_ACCOUNT_JSON (una cuenta de servicio de Google Cloud con acceso a
+# la app en Play Console → Usuarios y permisos) y «subir» = interna.
+#
+# El registro es público (el repo lo es): aquí no se escribe ninguna clave.
+name: App Android → Google Play
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión que ve la gente (1.3, 1.4…)."
+        required: false
+        default: "1.3"
+      subir:
+        description: "Subirla sola a Google Play (necesita PLAY_SERVICE_ACCOUNT_JSON). La primera vez, «no» y subirla a mano."
+        required: false
+        type: choice
+        default: "no"
+        options:
+          - "no"
+          - interna
+          - cerrada
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-android
+  cancel-in-progress: false
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: apps/movil
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/movil/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Instalar y preparar el proyecto de Android
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: La clave de subida
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        # Solo dice SÍ o NO en el registro, nunca la clave.
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_B64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/nawar-upload.jks"
+            echo "NAWAR_KEYSTORE=$RUNNER_TEMP/nawar-upload.jks" >> "$GITHUB_ENV"
+            echo "Clave de subida: SÍ"
+          else
+            echo "::warning::Sin los secretos ANDROID_KEYSTORE_B64 y ANDROID_KEYSTORE_PASSWORD: el paquete sale SIN FIRMAR (Google Play no lo acepta). Sirve solo para ver que compila."
+          fi
+
+      - name: Compilar el paquete (.aab)
+        env:
+          NAWAR_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          NAWAR_VERSION_NAME: ${{ inputs.version || '1.3' }}
+          # Google Play pide un número que siempre suba: el de esta ejecución
+          # más 100 (por si algún día se sube una a mano con otro número).
+          NAWAR_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          export NAWAR_VERSION_CODE=$((NAWAR_VERSION_CODE + 100))
+          echo "Versión $NAWAR_VERSION_NAME (número $NAWAR_VERSION_CODE)"
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease
+          ls -la app/build/outputs/bundle/release/
+
+      - name: Guardar el paquete
+        uses: actions/upload-artifact@v4
+        with:
+          name: nawar-android-${{ inputs.version || '1.3' }}-${{ github.run_number }}
+          path: apps/movil/android/app/build/outputs/bundle/release/*.aab
+          retention-days: 30
+
+      - name: Subirla a Google Play
+        if: ${{ inputs.subir != 'no' }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.holandesnawar.escuela
+          releaseFiles: apps/movil/android/app/build/outputs/bundle/release/*.aab
+          track: ${{ inputs.subir == 'interna' && 'internal' || 'alpha' }}
+          status: completed
