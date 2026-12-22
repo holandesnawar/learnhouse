@@ -1,0 +1,28 @@
+{
+  "rama": "claude/nifty-allen-bPkds",
+  "versiones": [
+    { "id": "2026-12-22", "titulo": "La app, lista para las tiendas", "fecha": "2026-12-22" },
+    { "id": "2026-12-21", "titulo": "Tareas con rúbrica y Android", "fecha": "2026-12-21" },
+    { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
+  ],
+  "cambios": [
+    { "id": "logo-nuevo", "titulo": "El logo nuevo en todas partes", "que": "La escuela en el navegador, los correos, los PDF de Procesos, el certificado y la web pasan al logo nuevo, el mismo que ya lleva la app.", "donde": ["escuela", "web"], "tipo": "mejora", "estado": "listo", "version": "", "dia": "2026-12-22" },
+    { "id": "actualizaciones", "titulo": "Esta página: Actualizaciones", "que": "Todo lo que pides, con su título y su estado, para subirlo junto una vez a la semana.", "donde": ["escuela"], "tipo": "nuevo", "estado": "listo", "version": "", "dia": "2026-12-22" },
+    { "id": "iphone-nueva", "titulo": "Versión nueva del iPhone para Apple", "que": "La que se manda a revisión, con el archivo de privacidad que pide Apple.", "donde": ["app"], "tipo": "mejora", "estado": "apuntado", "version": "", "dia": "2026-12-22" },
+    { "id": "repaso-consultas", "titulo": "Repaso de las consultas", "que": "Revisar el tablón de consultas a fondo antes de abrir la app a todos.", "donde": ["escuela"], "tipo": "arreglo", "estado": "apuntado", "version": "", "dia": "2026-12-22" },
+
+    { "id": "repaso-tiendas", "titulo": "Repaso de permisos y datos", "que": "Cada persona recibe solo lo suyo, y las cuentas se crean pagando o con invitación.", "donde": ["escuela", "app"], "tipo": "arreglo", "estado": "publicado", "version": "2026-12-22", "dia": "2026-12-22" },
+    { "id": "legales", "titulo": "Privacidad, condiciones y borrar la cuenta", "que": "Las páginas que piden Apple y Google, y el borrado completo de la cuenta de un alumno.", "donde": ["escuela", "app"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-22", "dia": "2026-12-22" },
+    { "id": "borradores", "titulo": "Lo que escribe un alumno ya no se pierde", "que": "Se guarda un borrador, se pregunta antes de cerrar y, si algo no carga, sale «Reintentar».", "donde": ["escuela", "app"], "tipo": "arreglo", "estado": "publicado", "version": "2026-12-22", "dia": "2026-12-22" },
+    { "id": "reportar", "titulo": "Reportar y bloquear", "que": "En la comunidad, en Mensajes y en las consultas. Los reportes llegan a Panel → Reportes.", "donde": ["escuela", "app"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-22", "dia": "2026-12-22" },
+    { "id": "dos-espacios", "titulo": "Trabajo y Escuela, y el chat del equipo", "que": "Dos espacios para profes y dirección con el mismo inicio de sesión. En pruebas.", "donde": ["escuela", "app"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-22", "dia": "2026-12-22" },
+    { "id": "carga-3d", "titulo": "Logo nuevo y carga en 3D en la app", "que": "El icono, la pantalla de carga y la entrada con la N que gira.", "donde": ["app"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-22", "dia": "2026-12-22" },
+
+    { "id": "rubrica", "titulo": "Tareas semanales con rúbrica", "que": "Cuatro criterios y nota sobre 12. Está apagada: se enciende desde «Editar semana».", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-21", "dia": "2026-12-21" },
+    { "id": "android", "titulo": "La app de Android", "que": "Primera versión para Google Play.", "donde": ["app"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-21", "dia": "2026-12-21" },
+
+    { "id": "mis-palabras", "titulo": "Mis palabras", "que": "Lo que marcan «No la domino» en las flashcards vuelve otro día.", "donde": ["escuela", "app"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-20", "dia": "2026-12-20" },
+    { "id": "mantener-pulsado", "titulo": "Reacciones y opciones al mantener pulsado un mensaje", "que": "Responder, copiar, editar y reaccionar, también en Mensajes.", "donde": ["escuela", "app"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-20", "dia": "2026-12-20" },
+    { "id": "app-13", "titulo": "Más de app: sonido, fin de lección y sin conexión", "que": "El audio sigue con la pantalla bloqueada, se celebra cada lección y avisa si no hay internet.", "donde": ["app"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-20", "dia": "2026-12-20" }
+  ]
+}

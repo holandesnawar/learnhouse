@@ -14,6 +14,7 @@ import ProcesosPanel from '../Panel/ProcesosPanel'
 import ResenasPanel from '../Panel/ResenasPanel'
 import PuntosPanel from '../Panel/PuntosPanel'
 import EstadoPanel from '../Panel/EstadoPanel'
+import ActualizacionesPanel from '../Panel/ActualizacionesPanel'
 import AuditoriaPanel from '../Panel/AuditoriaPanel'
 import SoportePanel from '../Panel/SoportePanel'
 import KanbanPanel from '../Panel/KanbanPanel'
@@ -100,6 +101,7 @@ import {
   BookOpenCheck,
   Video,
   Activity,
+  PackageCheck,
   ShieldCheck,
   LifeBuoy,
   Flag,
@@ -149,6 +151,7 @@ const SECCIONES: Record<string, { titulo: string; icono: React.ReactNode; que: s
   resenas: { titulo: 'Reseñas', icono: <Video {...ICONO} />, que: 'Pide a tus alumnos su opinión, por escrito con foto o en vídeo, con su permiso. Revísala, cópiala o bájala. El regalo es por hacerla, no por hablar bien.' },
   estado: { titulo: 'Estado de la escuela', icono: <Activity {...ICONO} />, que: 'Qué ha fallado, qué va lento y qué pantallas se han roto, para enterarte antes que los alumnos.' },
   soporte: { titulo: 'Soporte', icono: <LifeBuoy {...ICONO} />, que: 'Las solicitudes de ayuda de los alumnos, su estado y cuánto tardamos en responder.' },
+  actualizaciones: { titulo: 'Actualizaciones', icono: <PackageCheck {...ICONO} />, que: 'Lo que se va a subir, todo junto, y lo que ya se ha subido a la escuela, la web y las apps.' },
   auditoria: { titulo: 'Auditoría', icono: <ShieldCheck {...ICONO} />, que: 'La cuenta con la que un auditor externo (ARP) ve la escuela como un alumno: todo abierto y sin poder escribir.' },
   reportes: { titulo: 'Reportes', icono: <Flag {...ICONO} />, que: 'Lo que alguien ha reportado en la comunidad, en Consultas o en Mensajes. Revísalo el mismo día: quítalo de la escuela o descártalo.' },
   fallos: { titulo: 'Fallos avisados', icono: <Flag {...ICONO} />, que: 'Lo que los alumnos avisan con «¿Ves un fallo? Avísanos» de cada ejercicio, agrupado por ejercicio y listo para copiar.' },
@@ -316,7 +319,7 @@ export default function EstadisticasPage() {
   // ?tab= va a Matrículas, no a Números, o saltaría de una a otra sin parar.
   const esCloserRef = React.useRef(false)
   esCloserRef.current = isCloser
-  const [tab, setTab] = useState<'numeros' | 'contactos' | 'llamadas' | 'grabaciones' | 'facturas' | 'gastos' | 'guion' | 'paginas' | 'utm' | 'matriculas' | 'tareas' | 'clientes' | 'anuncios' | 'progreso' | 'recursos' | 'vision' | 'kpis' | 'plazos' | 'tandas' | 'fallos' | 'enfoque' | 'camino' | 'notas' | 'seguimiento' | 'correos' | 'profes' | 'estudio' | 'procesos' | 'resenas' | 'puntos' | 'estado' | 'campanas' | 'auditoria' | 'soporte' | 'reportes'>('numeros')
+  const [tab, setTab] = useState<'numeros' | 'contactos' | 'llamadas' | 'grabaciones' | 'facturas' | 'gastos' | 'guion' | 'paginas' | 'utm' | 'matriculas' | 'tareas' | 'clientes' | 'anuncios' | 'progreso' | 'recursos' | 'vision' | 'kpis' | 'plazos' | 'tandas' | 'fallos' | 'enfoque' | 'camino' | 'notas' | 'seguimiento' | 'correos' | 'profes' | 'estudio' | 'procesos' | 'resenas' | 'puntos' | 'estado' | 'campanas' | 'auditoria' | 'actualizaciones' | 'soporte' | 'reportes'>('numeros')
   // El closer arranca en Matrículas, que es lo suyo. Contactos también lo ve
   // desde el 03/11 (del 08/10 al 03/11 era solo del administrador).
   useEffect(() => {
@@ -328,7 +331,7 @@ export default function EstadisticasPage() {
   useEffect(() => {
     const leer = () => {
       const pedida = new URLSearchParams(window.location.search).get('tab')
-      if (pedida === 'numeros' || pedida === 'contactos' || pedida === 'llamadas' || pedida === 'grabaciones' || pedida === 'facturas' || pedida === 'gastos' || pedida === 'guion' || pedida === 'paginas' || pedida === 'utm' || pedida === 'matriculas' || pedida === 'tareas' || pedida === 'clientes' || pedida === 'anuncios' || pedida === 'progreso' || pedida === 'recursos' || pedida === 'vision' || pedida === 'kpis' || pedida === 'plazos' || pedida === 'tandas' || pedida === 'fallos' || pedida === 'enfoque' || pedida === 'camino' || pedida === 'notas' || pedida === 'seguimiento' || pedida === 'correos' || pedida === 'profes' || pedida === 'estudio' || pedida === 'procesos' || pedida === 'resenas' || pedida === 'puntos' || pedida === 'estado' || pedida === 'campanas' || pedida === 'auditoria' || pedida === 'soporte' || pedida === 'reportes') setTab(pedida)
+      if (pedida === 'numeros' || pedida === 'contactos' || pedida === 'llamadas' || pedida === 'grabaciones' || pedida === 'facturas' || pedida === 'gastos' || pedida === 'guion' || pedida === 'paginas' || pedida === 'utm' || pedida === 'matriculas' || pedida === 'tareas' || pedida === 'clientes' || pedida === 'anuncios' || pedida === 'progreso' || pedida === 'recursos' || pedida === 'vision' || pedida === 'kpis' || pedida === 'plazos' || pedida === 'tandas' || pedida === 'fallos' || pedida === 'enfoque' || pedida === 'camino' || pedida === 'notas' || pedida === 'seguimiento' || pedida === 'correos' || pedida === 'profes' || pedida === 'estudio' || pedida === 'procesos' || pedida === 'resenas' || pedida === 'puntos' || pedida === 'estado' || pedida === 'campanas' || pedida === 'auditoria' || pedida === 'actualizaciones' || pedida === 'soporte' || pedida === 'reportes') setTab(pedida)
       // Sin ?tab= (el enlace «Estadísticas» de la barra) = los números.
       else if (!pedida) setTab(esCloserRef.current ? 'matriculas' : 'numeros')
     }
@@ -499,6 +502,8 @@ export default function EstadisticasPage() {
         <EstadoPanel key={vuelta} />
       ) : tab === 'auditoria' ? (
         <AuditoriaPanel key={vuelta} />
+      ) : tab === 'actualizaciones' ? (
+        <ActualizacionesPanel key={vuelta} />
       ) : tab === 'soporte' ? (
         <SoportePanel key={vuelta} />
       ) : tab === 'profes' ? (

@@ -1052,3 +1052,34 @@ export const pararAcceso = (orgId: number, userId: number, datos: { motivo: stri
 
 export const abrirAcceso = (orgId: number, userId: number, t: string) =>
   pedir<AccesoParado>(`panel/org/${orgId}/alumnos/${userId}/acceso/parar`, 'DELETE', null, t)
+
+// ─── Actualizaciones (22/12/2026) ──────────────────────────────────────────
+// Servidor: services/actualizaciones/actualizaciones.py. Solo administradores.
+export type CambioEscuela = {
+  id: string
+  titulo: string
+  que: string
+  donde: ('escuela' | 'web' | 'app')[]
+  tipo: 'nuevo' | 'mejora' | 'arreglo'
+  estado: 'apuntado' | 'haciendo' | 'listo' | 'publicado'
+  dia: string
+  decision?: '' | 'siguiente' | 'no'
+  nota?: string
+}
+export type Actualizaciones = {
+  semana: CambioEscuela[]
+  siguiente: CambioEscuela[]
+  fuera: CambioEscuela[]
+  versiones: { id: string; titulo: string; fecha: string; cambios: CambioEscuela[] }[]
+  apuntes: { id: string; texto: string; por: string; at: string }[]
+  /** Falso si no se ha podido leer lo que está sin publicar. */
+  al_dia: boolean
+}
+export const getActualizaciones = (orgId: number, t: string) =>
+  pedir<Actualizaciones>(`panel/org/${orgId}/actualizaciones`, 'GET', null, t)
+export const decidirCambio = (orgId: number, id: string, datos: { decision: string; nota: string }, t: string) =>
+  pedir<Actualizaciones>(`panel/org/${orgId}/actualizaciones/cambio/${id}`, 'PUT', datos, t)
+export const apuntarCambio = (orgId: number, texto: string, t: string) =>
+  pedir<Actualizaciones>(`panel/org/${orgId}/actualizaciones/apuntes`, 'POST', { texto }, t)
+export const borrarApunte = (orgId: number, id: string, t: string) =>
+  pedir<Actualizaciones>(`panel/org/${orgId}/actualizaciones/apuntes/${id}`, 'DELETE', {}, t)

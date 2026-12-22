@@ -76,6 +76,7 @@ import {
   Lightbulb,
   BookOpenText,
   Pulse,
+  RocketLaunch,
   ShieldCheck,
 } from '@phosphor-icons/react'
 
@@ -206,6 +207,7 @@ export const GRUPOS_DEL_PANEL: Grupo[] = [
       { href: '/dash/users/settings/usergroups', label: 'Equipo y grupos', icon: I(UsersThree), es: (p) => p.includes('/usergroups'), claves: 'profes closers testers' },
       { href: '/dash/workflows', label: 'Automatizaciones', icon: I(Lightning), claves: 'workflows' },
       { href: '/dash/estadisticas?tab=estado', label: 'Estado de la escuela', icon: I(Pulse), claves: 'errores fallos lento caida algo salio mal velocidad' },
+      { href: '/dash/estadisticas?tab=actualizaciones', label: 'Actualizaciones', icon: I(RocketLaunch), claves: 'developer cambios arreglos versiones subir publicar app web novedades' },
       { href: '/dash/estadisticas?tab=auditoria', label: 'Auditoría', icon: I(ShieldCheck), claves: 'auditor arp certificacion calidad acceso' },
       { href: '/dash/org/settings/general', label: 'Ajustes', icon: I(GearSix), es: (p) => p.includes('/dash/org'), claves: 'logo favicon organizacion' },
     ],

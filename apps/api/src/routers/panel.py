@@ -1775,3 +1775,76 @@ async def api_quitar_auditoria(
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return {"ok": True}
+
+
+# ─── Actualizaciones (22/12/2026) ───────────────────────────────────────────
+# Ver services/actualizaciones/actualizaciones.py. Solo administradores.
+class DecisionIn(BaseModel):
+    decision: str = ""
+    nota: str = ""
+
+
+class ApunteIn(BaseModel):
+    texto: str = ""
+
+
+@router.get("/org/{org_id}/actualizaciones", summary="Lo que se va a subir y lo ya subido (administradores).")
+async def api_actualizaciones(
+    request: Request,
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.actualizaciones import actualizaciones as AC
+
+    await _solo_admin_auditoria(request, org_id, current_user, db_session)
+    return await AC.listar(org_id, db_session)
+
+
+@router.put("/org/{org_id}/actualizaciones/cambio/{cambio_id}", summary="Dejar un cambio para la siguiente, quitarlo o ponerle una nota (administradores).")
+async def api_decidir_cambio(
+    request: Request,
+    org_id: int,
+    cambio_id: str,
+    datos: DecisionIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.actualizaciones import actualizaciones as AC
+
+    await _solo_admin_auditoria(request, org_id, current_user, db_session)
+    try:
+        return await AC.decidir(org_id, cambio_id, datos.decision, datos.nota, db_session)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/org/{org_id}/actualizaciones/apuntes", summary="Apuntar algo para cambiar (administradores).")
+async def api_apuntar_cambio(
+    request: Request,
+    org_id: int,
+    datos: ApunteIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.actualizaciones import actualizaciones as AC
+
+    await _solo_admin_auditoria(request, org_id, current_user, db_session)
+    try:
+        return await AC.apuntar(org_id, datos.texto, (getattr(current_user, "first_name", "") or "").strip(), db_session)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.delete("/org/{org_id}/actualizaciones/apuntes/{apunte_id}", summary="Borrar algo apuntado (administradores).")
+async def api_borrar_apunte(
+    request: Request,
+    org_id: int,
+    apunte_id: str,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.actualizaciones import actualizaciones as AC
+
+    await _solo_admin_auditoria(request, org_id, current_user, db_session)
+    return await AC.borrar_apunte(org_id, apunte_id, db_session)

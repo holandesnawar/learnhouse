@@ -11906,3 +11906,24 @@ nada.**
   `notification_seen.trabajo_at`. Test `test_espacios_equipo.py`.
 - Sin hacer: los closers en el chat del equipo, y separar los avisos de Mensajes
   (la burbuja de arriba sale en los dos espacios).
+
+## Actualizaciones: una subida a la semana (22/12/2026)
+Usuario: «una parte de developer en la escuela, con todos los mini cambios que te
+voy diciendo, para subir 1 vez a la semana todo junto… con un título que yo
+conozca». **Desde ahora los cambios NO se publican uno a uno**: se hacen y se
+guardan en la rama de trabajo, y se mezclan a `dev` (y `main` en la web) cuando el
+usuario dice «sube la semana», por la mañana y sin clases. **Lo urgente no
+espera** (fallos en clase, pagos, seguridad): se sube el mismo día y se apunta igual.
+- Panel → Ajustes → **Actualizaciones** (`?tab=actualizaciones`, solo
+  administradores; `Panel/ActualizacionesPanel.tsx`): la próxima subida, lo que
+  se deja para la siguiente, lo ya subido por versiones y «Apuntar algo».
+  «Copiar para Claude» monta el texto que el usuario pega en el chat (la sesión
+  no llega a la base de datos).
+- **La lista es `apps/api/src/services/actualizaciones/cambios.json`**: apuntar ahí
+  CADA cosa que pida el usuario, en el mismo commit, con un título que él
+  reconozca. Cabecera de `actualizaciones.py`: leerla. Lo pendiente se lee de la
+  rama de trabajo en GitHub (`rama` en el archivo: **cambiarla si la sesión usa
+  otra**); publicado es solo lo que dice el archivo de la escuela que corre.
+- Al publicar: `estado: publicado` + `version` en cada cambio que entra y la
+  versión en `versiones`. Test `test_actualizaciones.py`.
+- ⚠️ El repo es público: en la lista, nunca un hueco de seguridad ni nada privado.
