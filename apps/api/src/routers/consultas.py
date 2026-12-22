@@ -202,8 +202,10 @@ async def api_ultima_respondida(
     db_session: AsyncSession = Depends(get_db_session),
 ):
     await _de_la_escuela_or_403(org_id, current_user, db_session)
+    from src.services.moderacion.moderacion import correos_bloqueados
+
     try:
-        return {"consulta": await ultima_respondida()}
+        return {"consulta": await ultima_respondida(await correos_bloqueados(current_user.id, db_session))}
     except HTTPException:
         return {"consulta": None}
 

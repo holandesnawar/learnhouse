@@ -204,3 +204,86 @@ async def test_lo_del_bloqueado_no_sale(db, monkeypatch):
     with pytest.raises(HTTPException) as e:
         await direct.post_message(1, "¿Hola?", None, 0, quien(PROFE), db)
     assert e.value.status_code == 403
+
+
+# ── Las consultas del tablón (Supabase, aquí de mentira) ─────────────────────
+
+
+@pytest.fixture
+def tablon(monkeypatch):
+    from src.services.consultas import admin as A
+
+    filas = {
+        "q1": {"id": "q1", "title": "¿De o het?", "content": "<p>Sois <b>unos</b></p>inútiles", "author_name": "Luis", "author_email": "LUIS@e.com"},
+        "q2": {"id": "q2", "title": "De Ana", "content": "x", "author_name": "Ana", "author_email": "ana@e.com"},
+        "q3": {"id": "q3", "title": "De nadie", "content": "x", "author_name": "Pepe", "author_email": "ya@no.esta"},
+    }
+    estado = {"caido": False}
+
+    def _cae():
+        if estado["caido"]:
+            raise HTTPException(status_code=502, detail="Supabase no contesta")
+
+    async def una(cid):
+        _cae()
+        return filas.get(cid)
+
+    async def todas(status=None):
+        _cae()
+        return list(filas.values())
+
+    async def borra(cid):
+        _cae()
+        if not filas.pop(cid, None):
+            raise HTTPException(status_code=404, detail="Esa consulta ya no existe")
+
+    monkeypatch.setattr(A, "una_consulta", una)
+    monkeypatch.setattr(A, "list_consultas", todas)
+    monkeypatch.setattr(A, "delete_consulta", borra)
+    return SimpleNamespace(filas=filas, estado=estado)
+
+
+async def _tabla_de_mensajes(db):
+    from src.db.consulta_mensaje import ConsultaMensaje
+
+    con = await db.connection()
+    await con.run_sync(lambda s: ConsultaMensaje.__table__.create(s))
+    db.add(ConsultaMensaje(id=1, org_id=1, consulta_id="q1", user_id=LUIS, nombre="Luis", equipo=False, texto="Y tontos", created_at="1"))
+    db.add(ConsultaMensaje(id=2, org_id=1, consulta_id="q1", user_id=PROFE, nombre="Paul", equipo=True, texto="Respuesta del profe", created_at="2"))
+    await db.commit()
+    return ConsultaMensaje
+
+
+async def test_reportar_una_consulta_y_quitarla(db, tablon):
+    ana = SimpleNamespace(id=ANA, email="Ana@e.com")
+    Mensaje = await _tabla_de_mensajes(db)
+    r = await M.reportar(1, ana, "consulta", "q1", "ofensivo", "", True, db)
+    assert r["bloqueada"] and await M.consultas_ocultas(ANA, db) == ["q1"]
+    assert await M.consultas_ocultas(LUIS, db) == []
+    uno = (await M.lista(1, db))["reportes"][0]
+    assert uno["autor"] == "Luis" and uno["donde"] == "Consultas" and uno["url"] == "/consultas?id=q1" and uno["sigue"]
+    assert uno["texto"] == "¿De o het?\nSois unos\ninútiles\nY tontos"  # sin HTML ni lo del equipo
+
+    # Si Supabase no contesta: la lista sale igual y quitar da el error sin cerrar el reporte.
+    tablon.estado["caido"] = True
+    assert (await M.lista(1, db))["reportes"][0]["sigue"]
+    assert await M.consultas_ocultas(ANA, db) == []
+    with pytest.raises(HTTPException):
+        await M.resolver(1, uno["id"], "quitar", ADMIN, db)
+    tablon.estado["caido"] = False
+    assert (await M.lista(1, db))["pendientes"] == 1
+
+    assert (await M.resolver(1, uno["id"], "quitar", ADMIN, db))["pendientes"] == 0
+    assert "q1" not in tablon.filas and await db.get(Mensaje, 1) is None
+
+
+async def test_consulta_propia_borrada_o_de_quien_no_tiene_cuenta(db, tablon):
+    await _tabla_de_mensajes(db)
+    ana = SimpleNamespace(id=ANA, email="Ana@e.com")
+    for cid, codigo in (("q2", 400), ("no-existe", 404)):
+        with pytest.raises(HTTPException) as e:
+            await M.reportar(1, ana, "consulta", cid, "otro", "", False, db)
+        assert e.value.status_code == codigo
+    r = await M.reportar(1, ana, "consulta", "q3", "spam", "", True, db)
+    assert not r["bloqueada"] and "ya no tiene cuenta" in r["aviso"]
+    assert (await M.lista(1, db))["reportes"][0]["donde"] == "Consultas · firmada por Pepe"

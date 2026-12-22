@@ -150,7 +150,7 @@ const SECCIONES: Record<string, { titulo: string; icono: React.ReactNode; que: s
   estado: { titulo: 'Estado de la escuela', icono: <Activity {...ICONO} />, que: 'Qué ha fallado, qué va lento y qué pantallas se han roto, para enterarte antes que los alumnos.' },
   soporte: { titulo: 'Soporte', icono: <LifeBuoy {...ICONO} />, que: 'Las solicitudes de ayuda de los alumnos, su estado y cuánto tardamos en responder.' },
   auditoria: { titulo: 'Auditoría', icono: <ShieldCheck {...ICONO} />, que: 'La cuenta con la que un auditor externo (ARP) ve la escuela como un alumno: todo abierto y sin poder escribir.' },
-  reportes: { titulo: 'Reportes', icono: <Flag {...ICONO} />, que: 'Lo que alguien ha reportado en la comunidad o en Mensajes. Revísalo el mismo día: quítalo de la escuela o descártalo.' },
+  reportes: { titulo: 'Reportes', icono: <Flag {...ICONO} />, que: 'Lo que alguien ha reportado en la comunidad, en Consultas o en Mensajes. Revísalo el mismo día: quítalo de la escuela o descártalo.' },
   fallos: { titulo: 'Fallos avisados', icono: <Flag {...ICONO} />, que: 'Lo que los alumnos avisan con «¿Ves un fallo? Avísanos» de cada ejercicio, agrupado por ejercicio y listo para copiar.' },
   procesos: { titulo: 'Procesos del equipo', icono: <BookOpenCheck {...ICONO} />, que: 'Cómo se hace cada cosa en la escuela, por áreas: cada proceso con sus pasos, asignado a quien lo tiene que hacer y con quién lo ha leído.' },
   estudio: { titulo: 'Estudio', icono: <Lightbulb {...ICONO} />, que: 'Tu pizarra para apuntar deprisa, el banco de ideas de contenido y los prompts ya preparados para Claude.' },

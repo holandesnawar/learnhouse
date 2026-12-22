@@ -398,11 +398,13 @@ def elegir_ultima_respondida(filas: list[dict], ahora: datetime) -> dict | None:
     }
 
 
-async def ultima_respondida() -> dict | None:
+async def ultima_respondida(sin: set[str] | None = None) -> dict | None:
+    """`sin`: correos (en minúsculas) de quien ha bloqueado la persona que mira."""
     r = await _llamar(
         "GET",
         params={"select": "*", "resolved": "is.true", "order": "created_at.desc", "limit": "40"},
     )
     if r.status_code >= 400:
         return None
-    return elegir_ultima_respondida(_filas(r), datetime.now(timezone.utc))
+    filas = [f for f in _filas(r) if (f.get("author_email") or "").strip().lower() not in (sin or set())]
+    return elegir_ultima_respondida(filas, datetime.now(timezone.utc))

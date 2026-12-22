@@ -6,7 +6,7 @@ import { getAPIUrl } from '@services/config/config'
  * apps/api/src/services/moderacion/moderacion.py.
  */
 
-export type TipoReporte = 'publicacion' | 'comentario' | 'mensaje'
+export type TipoReporte = 'publicacion' | 'comentario' | 'mensaje' | 'consulta'
 
 /** Los mismos motivos que `MOTIVOS` del servidor. */
 export const MOTIVOS_REPORTE: Array<{ id: string; texto: string }> = [
@@ -64,6 +64,10 @@ export const listarReportes = (orgId: number, token: string) => pedir<ListaRepor
 export const resolverReporte = (orgId: number, id: number, accion: 'quitar' | 'descartar', token: string) =>
   pedir<ListaReportes>(`org/${orgId}/reportes/${id}`, token, 'PUT', { accion })
 export const misBloqueos = (orgId: number, token: string) => pedir<Bloqueo[]>(`org/${orgId}/bloqueos`, token)
+/** Las consultas del tablón de quien he bloqueado: el tablón se lee de Supabase
+ *  y ahí no se sabe de quién son. En blando: sin respuesta, no se esconde nada. */
+export const consultasOcultas = (orgId: number, token: string): Promise<Set<string>> =>
+  pedir<string[]>(`org/${orgId}/consultas-ocultas`, token).then((l) => new Set(l), () => new Set<string>())
 export const bloquear = (orgId: number, userId: number, token: string) =>
   pedir<{ ok: boolean }>(`org/${orgId}/bloqueos/${userId}`, token, 'POST')
 export const desbloquear = (orgId: number, userId: number, token: string) =>

@@ -11807,7 +11807,13 @@ leerla), `routers/moderacion.py` (`/api/v1/moderacion/…`), tablas nuevas
   escritas por personas tiene que pasar por `bloqueados_de`.**
 - Pantalla: `components/Objects/Moderacion/` (`useModeracion`, `MenuModeracion`
   para donde no hay menú propio).
-- Sin hacer: reportar una consulta del tablón de Consultas (viven en Supabase).
+- **También las consultas del tablón** (tipo `consulta`): «Reportar» al abrir una
+  de otra persona. Viven en Supabase y el navegador las lee de allí sin saber de
+  quién son: el autor se busca por el correo que dejó, y a quien ha bloqueado a
+  alguien el servidor le dice cuáles esconder (`GET
+  /moderacion/org/{id}/consultas-ocultas`; tablón, buscador de las lecciones y la
+  última respondida del Inicio). «Quitar» la borra en Supabase con su
+  conversación; si Supabase no deja, el reporte sigue pendiente.
 - **La app es solo para iPhone** en la primera versión
   (`TARGETED_DEVICE_FAMILY = 1`): con iPad, Apple pide capturas de iPad y la
   revisa allí. En un iPad se instala igual, en pequeño. Una vez publicada con

@@ -17,9 +17,9 @@ class ModeracionReporte(SQLModel, table=True):
     # Quién lo reporta y de quién es lo reportado.
     user_id: int = Field(default=0, index=True)
     autor_id: int = Field(default=0, index=True)
-    # publicacion (también un mensaje de un chat) · comentario · mensaje (directo)
+    # publicacion (también un mensaje de un chat) · comentario · mensaje (directo) · consulta (del tablón)
     tipo: str = Field(default="", max_length=20)
-    # uuid de la publicación o del comentario; id del mensaje directo.
+    # uuid de la publicación o del comentario; id del mensaje directo o de la consulta.
     objeto: str = Field(default="", max_length=80, index=True)
     # Lo que ponía al reportarlo (por si luego se edita o se borra).
     texto: str = Field(default="", sa_column=Column(Text, default=""))
