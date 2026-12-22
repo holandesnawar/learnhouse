@@ -13,7 +13,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.core.events.database import get_db_session
 from src.db.novedades import Guardado, Novedad, NovedadLeida  # noqa: F401 — que create_all vea las tablas
 from src.db.users import AnonymousUser, PublicUser
-from src.security.auth import get_current_user
+from src.security.auth import get_current_user, solo_mira
 from src.services.novedades import novedades as N
 
 router = APIRouter()
@@ -114,7 +114,7 @@ async def api_listar(request: Request, org_id: int, current_user: PublicUser = D
 @router.get("/org/{org_id}/una/{novedad_id}", summary="Una novedad (la da por leída).")
 async def api_una(request: Request, org_id: int, novedad_id: int, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
     _con_sesion(current_user)
-    return await N.obtener(current_user.id, org_id, novedad_id, db_session)
+    return await N.obtener(current_user.id, org_id, novedad_id, db_session, marcar=not solo_mira(request))
 
 
 @router.post("/org/{org_id}/una", summary="Escribir una novedad (administradores).")

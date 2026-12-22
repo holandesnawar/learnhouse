@@ -320,6 +320,12 @@ def _mark_refresh_jti_used(user_id: int, jti: str) -> bool:
         return True
 
 
+def solo_mira(request: Request) -> bool:
+    """True cuando un administrador está viendo la escuela como un alumno
+    («Ver como»): leer no puede dejar nada por leído ni por visto."""
+    return getattr(request.state, "ver_como", False) is True
+
+
 async def _verify_api_token_org_boundary(
     request: Request,
     api_token_user: APITokenUser,
@@ -433,6 +439,9 @@ async def get_current_user(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="Estás viendo la escuela como otra persona: solo se puede mirar.",
                 )
+            # Y las rutas de leer que de paso apuntan algo («leído», «visto»)
+            # lo miran con `solo_mira(request)`.
+            request.state.ver_como = bool(payload.get("ver_como"))
             username = payload.get("sub")
 
     token_data = TokenData(username=username)

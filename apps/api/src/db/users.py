@@ -57,13 +57,27 @@ class UserRead(UserBase):
     is_superadmin: bool = False
 
 
-class UserReadPublic(UserBase):
-    """User model for public-facing endpoints — excludes sensitive fields."""
+class PersonaPublica(SQLModel):
+    """Lo que cualquiera ve de otra persona de la escuela: su nombre, su foto y
+    su presentación (22/12/2026). Es lo que va en publicaciones, comentarios,
+    autores de cursos y el buscador. Sin correo ni datos de la cuenta: para
+    eso, `UserRead`, solo en rutas de administradores."""
     id: int
     user_uuid: str
-    email_verified: bool = False
+    username: str = ""
+    first_name: str = ""
+    last_name: str = ""
     avatar_image: Optional[str] = ""
     bio: Optional[str] = ""
+
+
+class UserReadPublic(PersonaPublica):
+    """La página de perfil de una persona: además, lo que ella misma ha puesto
+    en su perfil. `email` solo va relleno para un administrador o para uno
+    mismo (`puede_ver_correos` en services/users/users.py)."""
+    details: Optional[dict] = Field(default_factory=dict)
+    profile: Optional[dict] = Field(default_factory=dict)
+    email: Optional[str] = None
 
 
 class PublicUser(UserRead):

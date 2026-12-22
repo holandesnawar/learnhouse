@@ -96,18 +96,20 @@ class VotePayload(BaseModel):
 
 @router.post("/polls/{discussion_uuid}/vote", summary="Votar en una encuesta.")
 async def api_vote(
+    request: Request,
     discussion_uuid: str,
     payload: VotePayload,
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ) -> PollResults:
-    return await vote_poll(discussion_uuid, payload.option_index, current_user, db_session)
+    return await vote_poll(discussion_uuid, payload.option_index, request, current_user, db_session)
 
 
 @router.get("/polls/{discussion_uuid}", summary="Resultados de una encuesta.")
 async def api_poll_results(
+    request: Request,
     discussion_uuid: str,
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ) -> PollResults:
-    return await poll_results(discussion_uuid, current_user, db_session)
+    return await poll_results(discussion_uuid, request, current_user, db_session)

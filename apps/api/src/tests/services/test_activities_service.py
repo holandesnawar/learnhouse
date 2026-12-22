@@ -105,6 +105,10 @@ class TestGetEditorBootstrap:
         ), patch(
             "src.services.orgs.orgs._build_org_read_with_resolved",
             return_value=fake_org_read,
+        ), patch(
+            "src.services.orgs.config_publica.para_quien_pide",
+            new_callable=AsyncMock,
+            return_value=fake_org_read,
         ):
             result = await get_editor_bootstrap(
                 mock_request, activity.activity_uuid, admin_user, db
@@ -132,6 +136,10 @@ class TestGetEditorBootstrap:
             new_callable=AsyncMock,
         ), patch(
             "src.services.orgs.orgs._build_org_read_with_resolved",
+            return_value=fake_org_read,
+        ), patch(
+            "src.services.orgs.config_publica.para_quien_pide",
+            new_callable=AsyncMock,
             return_value=fake_org_read,
         ):
             result = await get_editor_bootstrap(

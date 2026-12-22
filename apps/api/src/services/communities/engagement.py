@@ -1392,6 +1392,7 @@ async def mark_notifications_seen(
 async def vote_poll(
     discussion_uuid: str,
     option_index: int,
+    request: Request,
     current_user: PublicUser | AnonymousUser,
     db_session: AsyncSession,
 ) -> PollResults:
@@ -1406,6 +1407,7 @@ async def vote_poll(
     ).scalars().first()
     if not discussion:
         raise HTTPException(status_code=404, detail="Message not found")
+    await _solo_si_ve_el_canal(discussion, request, current_user, db_session)
 
     row = (
         await db_session.execute(
@@ -1428,15 +1430,33 @@ async def vote_poll(
     db_session.add(row)
     await db_session.commit()
 
-    return await poll_results(discussion_uuid, current_user, db_session)
+    return await poll_results(discussion_uuid, request, current_user, db_session)
+
+
+async def _solo_si_ve_el_canal(discussion: Discussion, request: Request, current_user, db_session: AsyncSession) -> None:
+    from src.security.rbac import AccessAction, check_resource_access
+
+    canal = (
+        await db_session.execute(select(Community).where(Community.id == discussion.community_id))
+    ).scalars().first()
+    if not canal:
+        raise HTTPException(status_code=404, detail="Message not found")
+    await check_resource_access(request, db_session, current_user, canal.community_uuid, AccessAction.READ)
 
 
 async def poll_results(
     discussion_uuid: str,
+    request: Request,
     current_user: PublicUser | AnonymousUser,
     db_session: AsyncSession,
 ) -> PollResults:
     user_id = getattr(current_user, "id", None)
+    discussion = (
+        await db_session.execute(select(Discussion).where(Discussion.discussion_uuid == discussion_uuid))
+    ).scalars().first()
+    if not discussion:
+        raise HTTPException(status_code=404, detail="Message not found")
+    await _solo_si_ve_el_canal(discussion, request, current_user, db_session)
     rows = (
         await db_session.execute(
             select(PollVote.user_id, PollVote.option_index).where(

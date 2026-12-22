@@ -96,9 +96,9 @@ async def _set_user_email_state(db, *, user_id: int, email: str, verified: bool)
 
 @pytest.mark.asyncio
 async def test_update_user_resets_email_verified_when_email_changes(
-    db, org, regular_user, mock_request
+    db, org, admin_user, regular_user, mock_request
 ):
-    """Changing the email flips email_verified back to False."""
+    """Changing the email (un administrador) flips email_verified back to False."""
     await _set_user_email_state(db, user_id=regular_user.id, email="regular@test.com", verified=True)
 
     with patch("src.services.users.users.rbac_check", new=AsyncMock()):
@@ -106,7 +106,7 @@ async def test_update_user_resets_email_verified_when_email_changes(
             mock_request,
             db,
             regular_user.id,
-            regular_user,
+            admin_user,
             UserUpdate(
                 username="regular",
                 first_name="Regular",

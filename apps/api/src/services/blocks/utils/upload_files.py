@@ -41,10 +41,11 @@ async def upload_file_and_return_file_object(
         filename_prefix=f"block_{file_id}"
     )
 
-    # Get file metadata
+    # Cuánto pesa, sin volver a cargarlo en memoria.
+    file.file.seek(0, 2)
+    peso = file.file.tell()
     file.file.seek(0)
-    content = await file.read()
-    
+
     # Extract actual name on disk and extension
     parts = filename.rsplit(".", 1)
     name_on_disk = parts[0]
@@ -54,7 +55,7 @@ async def upload_file_and_return_file_object(
         file_id=name_on_disk,
         file_format=ext,
         file_name=file.filename,
-        file_size=len(content),
+        file_size=peso,
         file_type=file.content_type,
         activity_uuid=activity_uuid,
     )

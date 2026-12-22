@@ -5,7 +5,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from fastapi import HTTPException, Request
 
-from src.db.users import PublicUser, AnonymousUser, APITokenUser, User, UserRead
+from src.db.users import PublicUser, AnonymousUser, APITokenUser, User, PersonaPublica
 from src.db.communities.communities import Community
 from src.db.communities.discussions import Discussion
 from src.db.communities.discussion_comments import (
@@ -105,7 +105,7 @@ async def create_comment(
 
     return DiscussionCommentReadWithVoteStatus(
         **comment.model_dump(),
-        author=UserRead.model_validate(author.model_dump()) if author else None,
+        author=PersonaPublica.model_validate(author.model_dump()) if author else None,
         has_voted=False,  # User just created it, hasn't voted yet
     )
 
@@ -181,7 +181,7 @@ async def get_comments_by_discussion(
         result.append(
             DiscussionCommentReadWithVoteStatus(
                 **comment.model_dump(),
-                author=UserRead.model_validate(author.model_dump()) if author else None,
+                author=PersonaPublica.model_validate(author.model_dump()) if author else None,
                 has_voted=user_votes.get(comment.id, False),
             )
         )
@@ -252,7 +252,7 @@ async def update_comment(
 
     return DiscussionCommentReadWithVoteStatus(
         **comment.model_dump(),
-        author=UserRead.model_validate(author.model_dump()) if author else None,
+        author=PersonaPublica.model_validate(author.model_dump()) if author else None,
         has_voted=user_votes.get(comment.id, False),
     )
 
@@ -338,10 +338,12 @@ async def delete_comment(
 
 async def get_comment_count(
     discussion_uuid: str,
+    request: Request,
+    current_user: Union[PublicUser, AnonymousUser, APITokenUser],
     db_session: AsyncSession,
 ) -> int:
     """
-    Get the count of comments for a discussion.
+    Get the count of comments for a discussion (de un canal que puede leer).
     """
     discussion_statement = select(Discussion).where(
         Discussion.discussion_uuid == discussion_uuid
@@ -350,6 +352,13 @@ async def get_comment_count(
 
     if not discussion:
         return 0
+
+    canal = (
+        await db_session.execute(select(Community).where(Community.id == discussion.community_id))
+    ).scalars().first()
+    if not canal:
+        return 0
+    await check_resource_access(request, db_session, current_user, canal.community_uuid, AccessAction.READ)
 
     from sqlalchemy import func
     count_statement = select(func.count(DiscussionComment.id)).where(

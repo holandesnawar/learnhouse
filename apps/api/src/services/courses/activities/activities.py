@@ -19,6 +19,7 @@ import logging
 
 from src.core.ee_hooks import check_ee_activity_paid_access
 from src.security.rbac import check_resource_access, AccessAction
+from src.services.courses.sin_publicar import ve_sin_publicar
 from src.services.courses.activities.versioning import create_activity_version
 from src.services.courses.locks import (
     batch_accessible_restricted_uuids,
@@ -141,6 +142,8 @@ async def get_activity(
 
     # RBAC check
     await check_resource_access(request, db_session, current_user, course.course_uuid, AccessAction.READ)
+    if not activity.published and not await ve_sin_publicar(request, db_session, current_user, course.course_uuid):
+        raise HTTPException(status_code=404, detail="Activity not found")
 
     # Paid access check (via EE hook with fallback to True if EE not available)
     has_paid_access = await check_ee_activity_paid_access(
@@ -211,6 +214,8 @@ async def get_editor_bootstrap(
     await check_resource_access(
         request, db_session, current_user, course.course_uuid, AccessAction.READ
     )
+    if not activity.published and not await ve_sin_publicar(request, db_session, current_user, course.course_uuid):
+        raise HTTPException(status_code=404, detail="Activity not found")
 
     has_paid_access = await check_ee_activity_paid_access(
         request=request,
@@ -237,8 +242,9 @@ async def get_editor_bootstrap(
 
     # Build org with resolved_features (same shape the existing /orgs/uuid/{uuid}
     # endpoint returns, so the frontend doesn't have to reshape anything).
+    from src.services.orgs.config_publica import para_quien_pide
     from src.services.orgs.orgs import _build_org_read_with_resolved
-    org_read = _build_org_read_with_resolved(org, org_config)
+    org_read = await para_quien_pide(_build_org_read_with_resolved(org, org_config), current_user, db_session)
 
     return EditorBootstrapResponse(
         activity=activity_read,
@@ -378,8 +384,13 @@ async def get_activityby_id(
 
     # RBAC check
     await check_resource_access(request, db_session, current_user, course.course_uuid, AccessAction.READ)
+    if not activity.published and not await ve_sin_publicar(request, db_session, current_user, course.course_uuid):
+        raise HTTPException(status_code=404, detail="Activity not found")
 
-    return ActivityRead.model_validate(activity)
+    # Los mismos candados que al abrirla por su dirección.
+    activity_read = ActivityRead.model_validate(activity)
+    await _apply_activity_lock(activity_read, activity, course, current_user, db_session)
+    return activity_read
 
 
 async def update_activity(
@@ -560,4 +571,11 @@ async def get_activities(
     _, chapter, course = results[0]
     await check_resource_access(request, db_session, current_user, course.course_uuid, AccessAction.READ)
 
-    return [ActivityRead.model_validate(activity) for activity, _, _ in results]
+    salida = []
+    for activity, _, _ in results:
+        activity_read = ActivityRead.model_validate(activity)
+        await _apply_activity_lock(
+            activity_read, activity, course, current_user, db_session, parent_chapter=chapter
+        )
+        salida.append(activity_read)
+    return salida

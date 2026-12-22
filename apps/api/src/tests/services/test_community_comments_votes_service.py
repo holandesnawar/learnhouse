@@ -140,8 +140,8 @@ class TestCommunityCommentsAndVotes:
         assert created.content == "First comment"
         assert comments[0].author.username == regular_user.username
         assert updated.content == "Edited comment"
-        assert await get_comment_count(discussion.discussion_uuid, db) == 1
-        assert await get_comment_count("missing", db) == 0
+        assert await get_comment_count(discussion.discussion_uuid, mock_request, regular_user, db) == 1
+        assert await get_comment_count("missing", mock_request, regular_user, db) == 0
 
     @pytest.mark.asyncio
     async def test_comment_error_and_delete_paths(

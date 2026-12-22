@@ -799,7 +799,7 @@ class TestUserPasswordAvatarSession:
                     mock_request,
                     db,
                     regular_user.id,
-                    regular_user,
+                    admin_user,
                     UserUpdate(
                         username="regular-unique",
                         first_name="Regular",
@@ -817,7 +817,7 @@ class TestUserPasswordAvatarSession:
                     mock_request,
                     db,
                     regular_user.id,
-                    regular_user,
+                    admin_user,
                     UserUpdate(
                         username="admin",
                         first_name="Regular",

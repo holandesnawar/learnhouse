@@ -2,7 +2,7 @@ from datetime import datetime
 from fastapi import HTTPException, Request
 from sqlmodel import select, and_
 from sqlmodel.ext.asyncio.session import AsyncSession
-from src.db.users import PublicUser, AnonymousUser, APITokenUser, User, UserRead
+from src.db.users import PublicUser, AnonymousUser, APITokenUser, User, PersonaPublica
 from src.db.courses.courses import Course
 from src.db.resource_authors import ResourceAuthor, ResourceAuthorshipEnum, ResourceAuthorshipStatusEnum
 from src.security.auth import resolve_acting_user_id
@@ -157,6 +157,8 @@ async def get_course_contributors(
     SECURITY NOTES:
     - Requires read access to the course
     - Contributors are visible to anyone with course read access
+    - Su correo, solo para quien puede cambiar el curso (la pestaña
+      Colaboradores del panel)
     """
     # Check if course exists
     statement = select(Course).where(Course.course_uuid == course_uuid)
@@ -170,6 +172,12 @@ async def get_course_contributors(
 
     # SECURITY: Require read access to the course
     await check_resource_access(request, db_session, current_user, course_uuid, AccessAction.READ)
+
+    con_correo = (
+        await check_resource_access(
+            request, db_session, current_user, course_uuid, AccessAction.UPDATE, raise_on_deny=False
+        )
+    ).allowed
 
     # Get all contributors for this course with user information
     statement = (
@@ -186,7 +194,10 @@ async def get_course_contributors(
             "authorship_status": contributor.authorship_status,
             "creation_date": contributor.creation_date,
             "update_date": contributor.update_date,
-            "user": UserRead.model_validate(user).model_dump()
+            "user": {
+                **PersonaPublica.model_validate(user).model_dump(),
+                **({"email": user.email} if con_correo else {}),
+            },
         }
         for contributor, user in results
     ]
