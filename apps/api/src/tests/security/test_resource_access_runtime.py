@@ -118,8 +118,8 @@ class TestResourceAccessRuntime:
 
         decision = await checker.check_access("community_1", AccessAction.READ)
 
-        assert decision.allowed is True
-        assert decision.via_public is True
+        # Nawar (22/12/2026): la comunidad es solo de quien entra.
+        assert decision.allowed is False
 
     @pytest.mark.asyncio
     async def test_check_access_authenticated_user_community_public_view(self, mock_request, session, public_user):
@@ -143,7 +143,7 @@ class TestResourceAccessRuntime:
         decision = await checker.check_access("community_4", AccessAction.READ)
 
         assert decision.allowed is False
-        assert "not public" in decision.reason.lower()
+        assert "only for members" in decision.reason.lower()
 
     @pytest.mark.asyncio
     async def test_check_access_community_private_read_for_anonymous_user(self, mock_request, session, anonymous_user):
@@ -154,7 +154,7 @@ class TestResourceAccessRuntime:
         decision = await checker.check_access("community_2", AccessAction.READ)
 
         assert decision.allowed is False
-        assert "not public" in decision.reason.lower()
+        assert "only for members" in decision.reason.lower()
 
     @pytest.mark.asyncio
     async def test_public_view_authorship_admin_role_and_usergroup_paths(self, mock_request, session, public_user):

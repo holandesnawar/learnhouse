@@ -1,4 +1,5 @@
 'use client';
+import useAdminStatus from '@components/Hooks/useAdminStatus'
 import AvisosEnCuenta from '@components/Objects/AvisosMovil/AvisosEnCuenta'
 import PersonasBloqueadas from '@components/Objects/Moderacion/PersonasBloqueadas'
 import BorrarCuenta from '@components/Objects/App/BorrarCuenta'
@@ -257,6 +258,7 @@ const UserEditForm = ({
   };
 }) => {
   const { t } = useTranslation();
+  const { isAdmin } = useAdminStatus() as any
 
   return (
     <Form>
@@ -282,7 +284,11 @@ const UserEditForm = ({
                 value={values.email}
                 onChange={handleChange}
                 placeholder={t('user.settings.general.email_placeholder')}
+                // El correo es con lo que se entra y se cobra: lo cambia la escuela.
+                readOnly={!isAdmin}
+                className={!isAdmin ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : undefined}
               />
+              {!isAdmin && <p className="mt-1 text-sm text-gray-600">Para cambiarlo, escríbenos.</p>}
               {touched.email && errors.email && (
                 <p className="text-red-500 text-sm mt-1">{errors.email}</p>
               )}

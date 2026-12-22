@@ -249,6 +249,16 @@ class ResourceAccessChecker:
         config: ResourceConfig,
     ) -> AccessDecision:
         """Check if anonymous user can read the resource."""
+        # Nawar (22/12/2026): la comunidad es de los alumnos. Sin entrar no se lee
+        # ningún canal, aunque esté marcado como público.
+        if str(resource_uuid).startswith("community_"):
+            return AccessDecision(
+                allowed=False,
+                reason="The community is only for members",
+                resource_uuid=resource_uuid,
+                user_id=0,
+                action="read",
+            )
         is_public, is_published = await self._is_public_and_published(resource_uuid, config)
 
         # For resources with published field, both must be true

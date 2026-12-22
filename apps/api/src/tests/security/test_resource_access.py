@@ -300,8 +300,8 @@ class TestResourceAccessChecker:
 
         decision = await checker.check_access("community_123", AccessAction.READ)
 
-        assert decision.allowed is True
-        assert decision.via_public is True
+        # Nawar (22/12/2026): sin entrar no se lee la comunidad, ni la «pública».
+        assert decision.allowed is False
 
 
 class TestCheckResourceAccessFunction:
