@@ -11754,8 +11754,8 @@ siguen con el de siempre** hasta que se cambie en todos lados. Sustituye a lo de
   `public/nawar-marca.svg` (fondo claro); `nawar-marca-oscuro.svg`, para fondo oscuro.
 - Lo nativo sale con una versión nueva: Android, compilación 3 en adelante;
   iPhone, la siguiente que se compile (`app-ios.yaml`).
-- **Google Play**: la ficha, los cuestionarios y la primera subida (Prueba
-  interna) se hicieron el 22/12. El `.aab` sale en Actions → «App Android →
+- **Google Play**: la ficha y los cuestionarios se hicieron el 22/12; la
+  primera subida va a Prueba interna. El `.aab` sale en Actions → «App Android →
   Google Play» → la ejecución → Artifacts (solo valen las firmadas).
 
 ## La app de Android y Google Play (21/12/2026)
