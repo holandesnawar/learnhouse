@@ -125,6 +125,7 @@ export function CommentSection({ discussionUuid, communityUuid, isLocked = false
               canManage={canManageCommunity}
               onDeleted={handleCommentDeleted}
               onUpdated={handleCommentUpdated}
+              onBloqueada={fetchComments}
             />
           ))}
         </>

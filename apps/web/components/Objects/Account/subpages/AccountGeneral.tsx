@@ -1,5 +1,6 @@
 'use client';
 import AvisosEnCuenta from '@components/Objects/AvisosMovil/AvisosEnCuenta'
+import PersonasBloqueadas from '@components/Objects/Moderacion/PersonasBloqueadas'
 import BorrarCuenta from '@components/Objects/App/BorrarCuenta'
 import { updateProfile } from '@services/settings/profile'
 import { getUser } from '@services/users/users'
@@ -648,6 +649,7 @@ function AccountGeneral() {
       </Formik>
     </div>
     <AvisosEnCuenta />
+    <PersonasBloqueadas />
     <BorrarCuenta />
     </>
   );

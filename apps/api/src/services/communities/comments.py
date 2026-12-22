@@ -153,6 +153,12 @@ async def get_comments_by_discussion(
         .offset(offset)
         .limit(limit)
     )
+    # Quien has bloqueado no sale (22/12/2026, services/moderacion).
+    from src.services.moderacion.moderacion import bloqueados_de
+
+    bloqueados = await bloqueados_de(current_user.id, db_session) if current_user.id else set()
+    if bloqueados:
+        query = query.where(DiscussionComment.author_id.not_in(bloqueados))  # type: ignore
 
     comments = (await db_session.execute(query)).scalars().all()
 

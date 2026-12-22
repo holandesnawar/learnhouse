@@ -519,7 +519,12 @@ async def list_threads(
                 .order_by(DirectThread.last_message_at.desc())  # type: ignore
             )
         ).scalars().all()
-        return await _thread_rows(list(mine), False, db_session)
+        # La conversación con alguien del equipo a quien has bloqueado no sale.
+        from src.services.moderacion.moderacion import bloqueados_de
+
+        bloqueados = await bloqueados_de(user_id, db_session)
+        mine = [t for t in mine if not t.staff_id or t.staff_id not in bloqueados]
+        return await _thread_rows(mine, False, db_session)
 
     admin = await is_admin_user(user_id, org_id, db_session)
     statement = select(DirectThread).where(DirectThread.org_id == org_id)
@@ -750,6 +755,15 @@ async def post_message(
     org_id = await _default_org_id(user_id, db_session)
     staff = await is_staff(user_id, org_id, db_session)
     thread = await _thread_for_user(thread_id, user_id, org_id, staff, db_session)
+
+    # Quien te ha bloqueado no recibe tus mensajes en vuestra conversación
+    # (la de «el equipo» no es de nadie en concreto y sigue abierta).
+    if thread.staff_id:
+        from src.services.moderacion.moderacion import ha_bloqueado
+
+        otro = thread.student_id if staff else thread.staff_id
+        if await ha_bloqueado(otro, user_id, db_session) or await ha_bloqueado(user_id, otro, db_session):
+            raise HTTPException(status_code=403, detail="No se pueden mandar mensajes en esta conversación")
 
     text = (body or "").strip()
     audio_file = ""

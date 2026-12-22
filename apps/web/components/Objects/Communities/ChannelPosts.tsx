@@ -2,6 +2,7 @@
 
 import ConNegrita from '@components/Objects/Communities/ConNegrita'
 import BotonGuardar from './BotonGuardar'
+import { MenuModeracion } from '@components/Objects/Moderacion/useModeracion'
 import NivelEnFoto from '@components/Pages/Puntos/NivelEnFoto'
 import React, { useEffect, useMemo, useState } from 'react'
 import { useCajaQueCrece } from '@/lib/nawar/cajaQueCrece'
@@ -412,6 +413,12 @@ export default function ChannelPosts({
                         <Trash2 size={14} />
                       </button>
                     )}
+                    <MenuModeracion
+                      tipo="publicacion"
+                      objeto={d.discussion_uuid}
+                      texto={d.title}
+                      autor={{ id: d.author_id, nombre: authorName(d) }}
+                    />
                   </div>
 
                   <Link href={href} className="block">

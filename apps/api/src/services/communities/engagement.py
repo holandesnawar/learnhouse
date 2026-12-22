@@ -342,10 +342,14 @@ async def ultimos_por_canal(current_user, db_session: AsyncSession) -> List[dict
     if not communities:
         return []
     por_id = {c.id: c for c in communities}
+    # Lo de quien has bloqueado no es «lo último» (22/12/2026).
+    from src.services.moderacion.moderacion import bloqueados_de
+
+    bloqueados = await bloqueados_de(user_id, db_session)
     maximos = (
         await db_session.execute(
             select(Discussion.community_id, func.max(Discussion.creation_date))
-            .where(Discussion.community_id.in_(list(por_id)))  # type: ignore
+            .where(Discussion.community_id.in_(list(por_id)), Discussion.author_id.not_in(bloqueados))  # type: ignore
             .group_by(Discussion.community_id)
         )
     ).all()
@@ -364,7 +368,10 @@ async def ultimos_por_canal(current_user, db_session: AsyncSession) -> List[dict
                 User.username,
             )
             .join(User, User.id == Discussion.author_id, isouter=True)  # type: ignore
-            .where(or_(*[and_(Discussion.community_id == cid, Discussion.creation_date == m) for cid, m in maximos]))  # type: ignore
+            .where(
+                Discussion.author_id.not_in(bloqueados),  # type: ignore
+                or_(*[and_(Discussion.community_id == cid, Discussion.creation_date == m) for cid, m in maximos]),
+            )
         )
     ).all()
     out: dict = {}
@@ -393,7 +400,7 @@ async def _es_alumno(user_id: int, org_ids: List[int], db_session: AsyncSession)
     return any(r == STUDENT_ROLE_ID for r in roles)
 
 
-def _condicion_nuevos(user_id: int, communities, read_map: dict, alta: str):
+def _condicion_nuevos(user_id: int, communities, read_map: dict, alta: str, bloqueados=()):
     """La misma condición que `_nuevos_por_canal`: mensajes de otros, de cada
     canal, después de su última lectura (o del alta). None = sin canales."""
     from sqlalchemy import and_, or_
@@ -407,7 +414,7 @@ def _condicion_nuevos(user_id: int, communities, read_map: dict, alta: str):
         condiciones.append(condicion)
     if not condiciones:
         return None
-    return and_(Discussion.author_id != user_id, or_(*condiciones))
+    return and_(Discussion.author_id.not_in({user_id, *bloqueados}), or_(*condiciones))  # type: ignore
 
 
 async def _resumen_nuevos(
@@ -431,7 +438,10 @@ async def _resumen_nuevos(
     `ultimo` = (título, contenido) del último mensaje nuevo."""
     from sqlalchemy import and_, func, or_
 
-    condicion = _condicion_nuevos(user_id, communities, read_map, alta)
+    from src.services.moderacion.moderacion import bloqueados_de
+
+    bloqueados = await bloqueados_de(user_id, db_session)
+    condicion = _condicion_nuevos(user_id, communities, read_map, alta, bloqueados)
     if condicion is None:
         return {}
     filas = (
@@ -471,7 +481,7 @@ async def _resumen_nuevos(
     ultimos = (
         await db_session.execute(
             select(Discussion.community_id, Discussion.creation_date, Discussion.title, Discussion.content).where(
-                Discussion.author_id != user_id,
+                Discussion.author_id.not_in({user_id, *bloqueados}),  # type: ignore
                 or_(*[
                     and_(Discussion.community_id == cid, Discussion.creation_date == r["ultima"])  # type: ignore
                     for cid, r in out.items()
@@ -671,8 +681,13 @@ async def _mention_items(
         )
     ).scalars().all()
     es_alumno = any(r == STUDENT_ROLE_ID for r in roles)
+    from src.services.moderacion.moderacion import bloqueados_de
+
+    bloqueados = await bloqueados_de(user.id, db_session)
     out: List[dict] = []
     for discussion, community, author in rows:
+        if discussion.author_id in bloqueados:
+            continue
         if vistos is not None and community.id not in vistos:
             continue
         if not mentions_user(texto_para_menciones(discussion), user, con_all=es_alumno):
@@ -830,6 +845,11 @@ async def _comment_items(user: User, org_ids: List[int], db_session: AsyncSessio
     vistos = await _canales_que_ve(user.id, org_ids, db_session)
     if vistos is not None:
         filas = [f for f in filas if f[2].id in vistos]
+    from src.services.moderacion.moderacion import bloqueados_de
+
+    bloqueados = await bloqueados_de(user.id, db_session)
+    if bloqueados:
+        filas = [f for f in filas if f[0].author_id not in bloqueados]
     return avisos_de_comentarios(filas, user.id)
 
 
@@ -1056,6 +1076,13 @@ async def _tareas_items(user_id: int, org_ids: List[int], db_session: AsyncSessi
                     from src.services.ejercicios.avisos import para_la_campana
 
                     out.extend(await para_la_campana(org_id, db_session))
+                except Exception:  # noqa: BLE001
+                    await db_session.rollback()
+                # Reportes de la comunidad sin revisar (22/12/2026).
+                try:
+                    from src.services.moderacion.moderacion import avisos_campana as _reportes
+
+                    out.extend(await _reportes(org_id, db_session))
                 except Exception:  # noqa: BLE001
                     await db_session.rollback()
             # El mensaje del administrador para el profe de esa clase (09/11/2026).

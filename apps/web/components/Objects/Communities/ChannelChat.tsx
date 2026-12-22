@@ -11,7 +11,30 @@ import relativeTime from 'dayjs/plugin/relativeTime'
 import utc from 'dayjs/plugin/utc'
 import 'dayjs/locale/es'
 import { PaperPlaneRight } from '@phosphor-icons/react'
-import { AtSign, ArrowDown, BarChart3, FileText, ImageIcon, Loader2, Mail, MessageCircle, MessageSquare, Mic, Paperclip, Pin, PinOff, Search, SmilePlus, Reply, X, Pencil, Trash2, Copy } from 'lucide-react'
+import {
+  AtSign,
+  ArrowDown,
+  BarChart3,
+  FileText,
+  ImageIcon,
+  Loader2,
+  Mail,
+  MessageCircle,
+  MessageSquare,
+  Mic,
+  Paperclip,
+  Pin,
+  PinOff,
+  Search,
+  SmilePlus,
+  Reply,
+  X,
+  Pencil,
+  Trash2,
+  Copy,
+  Flag,
+  UserX,
+} from 'lucide-react'
 import { COMPOSER_EMOJIS, QUICK_EMOJIS } from '@/lib/chat/emojis'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useDiscussions, useMutateDiscussions } from '@components/Hooks/useDiscussions'
@@ -30,6 +53,7 @@ import VoiceRecorder from '@components/Pages/Messages/VoiceRecorder'
 import ComposerButton from './ComposerButton'
 import { useCommunityRights } from '@components/Hooks/useCommunityRights'
 import MessageAction from './MessageAction'
+import { useModeracion } from '@components/Objects/Moderacion/useModeracion'
 import ConfirmDialog from './ConfirmDialog'
 import { HojaAccionesMensaje, useMantenerPulsadoLista, type AccionMensaje } from '@components/Objects/Mensajes/HojaAccionesMensaje'
 
@@ -274,6 +298,7 @@ export function ChannelChat({
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
   const { isAdmin, isStaff } = useAdminStatus() as any
+  const moderacion = useModeracion()
   const org = useOrg() as any
   // Solo para el equipo: publicar un mensaje Y avisar por email. Es para las
   // novedades que de verdad importan (un cambio de horario, el arranque de un
@@ -336,6 +361,13 @@ export function ChannelChat({
    *  panel de administración. Mandar el aviso por correo a toda la escuela sí
    *  sigue siendo cosa de administradores, y por eso aquello no se tocó. */
   const canDelete = (m: DiscussionWithAuthor) => isStaff || canEdit(m)
+  const reportarMensaje = (m: DiscussionWithAuthor) =>
+    moderacion.reportar({
+      tipo: 'publicacion',
+      objeto: m.discussion_uuid,
+      texto: messageText(m),
+      autor: { id: m.author_id, nombre: authorName(m.author) },
+    })
 
   // Toggle an emoji reaction on a message and refresh the list.
   const react = async (uuid: string, emoji: string) => {
@@ -1211,6 +1243,15 @@ export function ChannelChat({
                                 <Trash2 size={14} />
                               </MessageAction>
                             )}
+                            {moderacion.puedeReportar(m.author_id) && (
+                              <MessageAction
+                                label="Reportar"
+                                align={aLaDerecha ? 'right' : 'left'}
+                                onClick={() => reportarMensaje(m)}
+                              >
+                                <Flag size={14} />
+                              </MessageAction>
+                            )}
                             {/* Fijar vivía suelto, flotando sobre la esquina del
                                 mensaje, lejos del resto de acciones. Es una
                                 acción sobre el mensaje como editar o borrar y va
@@ -1638,6 +1679,18 @@ export function ChannelChat({
                 onClick: () => togglePin(m.discussion_uuid, !m.is_pinned),
               }]
             : []),
+          ...(moderacion.puedeReportar(m.author_id)
+            ? [{ clave: 'reportar', texto: 'Reportar', icono: <Flag size={18} />, onClick: () => reportarMensaje(m) }]
+            : []),
+          ...(moderacion.puedeBloquear(m.author_id)
+            ? [{
+                clave: 'bloquear',
+                texto: `Bloquear a ${authorName(m.author)}`,
+                peligro: true,
+                icono: <UserX size={18} />,
+                onClick: () => { moderacion.bloquear({ id: m.author_id, nombre: authorName(m.author) }) },
+              }]
+            : []),
           ...(canDelete(m)
             ? [{ clave: 'borrar', texto: 'Eliminar', peligro: true, icono: <Trash2 size={18} />, onClick: () => setPendingDelete(m.discussion_uuid) }]
             : []),
@@ -1650,7 +1703,7 @@ export function ChannelChat({
             reacciones={QUICK_EMOJIS.slice(0, 6)}
             marcadas={(m.reactions || []).filter((r) => r.has_reacted).map((r) => r.emoji)}
             onReaccionar={soloLectura ? undefined : (e) => react(m.discussion_uuid, e)}
-            acciones={soloLectura ? acciones.filter((a) => a.clave === 'copiar') : acciones}
+            acciones={soloLectura ? acciones.filter((a) => ['copiar', 'reportar', 'bloquear'].includes(a.clave)) : acciones}
           />
         )
       })()}

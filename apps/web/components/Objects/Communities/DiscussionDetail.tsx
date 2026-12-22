@@ -10,6 +10,7 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 
 dayjs.extend(relativeTime)
+import { MenuModeracion } from '@components/Objects/Moderacion/useModeracion'
 import { Edit, Trash2, MoreVertical } from 'lucide-react'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import toast from 'react-hot-toast'
@@ -165,6 +166,13 @@ function RespuestasDelChat({
                 </p>
                 <Adjuntos content={r.content as any} />
               </div>
+              <MenuModeracion
+                tipo="publicacion"
+                objeto={r.discussion_uuid}
+                texto={textoDe(r.content as any)}
+                autor={{ id: r.author_id, nombre }}
+                className="self-start"
+              />
             </li>
           )
         })}
@@ -237,6 +245,14 @@ export function DiscussionDetail({
             url={`/community/${communityUuid.replace('community_', '')}/discussion/${discussion.discussion_uuid.replace('discussion_', '')}`}
             conTexto
           />}
+
+          <MenuModeracion
+            tipo="publicacion"
+            objeto={discussion.discussion_uuid}
+            texto={discussion.title}
+            autor={{ id: discussion.author_id, nombre: authorName || 'esta persona' }}
+            onBloqueada={() => router.push(getUriWithOrg(orgslug, `/community/${communityId}`))}
+          />
 
           {puedeTocar && (
             <DropdownMenu>

@@ -28,6 +28,7 @@ from src.security.rbac import (
     authorization_verify_if_user_is_anon,
     authorization_verify_based_on_org_admin_status,
 )
+from src.services.moderacion.moderacion import bloqueados_de
 from src.services.communities.moderation import (
     validate_discussion_content,
     enforce_posting_limits,
@@ -228,6 +229,10 @@ async def get_discussion(
 
     await check_resource_access(request, db_session, current_user, community.community_uuid, AccessAction.READ)
 
+    # Lo de alguien a quien has bloqueado no se abre (22/12/2026).
+    if current_user.id and discussion.author_id in await bloqueados_de(current_user.id, db_session):
+        raise HTTPException(status_code=404, detail="Has bloqueado a esta persona")
+
     # Get author info
     author_statement = select(User).where(User.id == discussion.author_id)
     author = (await db_session.execute(author_statement)).scalars().first()
@@ -278,6 +283,8 @@ async def get_discussions_by_community(
         raise HTTPException(status_code=404, detail="Community not found")
 
     offset = (page - 1) * limit
+    # Quien has bloqueado no sale (22/12/2026, services/moderacion).
+    bloqueados = await bloqueados_de(current_user.id, db_session) if current_user.id else set()
 
     # Base query
     query = select(Discussion).where(Discussion.community_id == community.id)
@@ -295,6 +302,8 @@ async def get_discussions_by_community(
         )
         if label:
             pinned_query = pinned_query.where(Discussion.label == label)
+        if bloqueados:
+            pinned_query = pinned_query.where(Discussion.author_id.not_in(bloqueados))  # type: ignore
         pinned_discussions = list((await db_session.execute(pinned_query)).scalars().all())
 
     # Get non-pinned discussions with sorting
@@ -304,6 +313,8 @@ async def get_discussions_by_community(
     )
     if label:
         non_pinned_query = non_pinned_query.where(Discussion.label == label)
+    if bloqueados:
+        non_pinned_query = non_pinned_query.where(Discussion.author_id.not_in(bloqueados))  # type: ignore
 
     # Apply sorting
     if sort_by == DiscussionSortBy.RECENT:

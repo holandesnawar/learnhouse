@@ -5,6 +5,7 @@ import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
+import { MenuModeracion } from '@components/Objects/Moderacion/useModeracion'
 import { MoreHorizontal, Pencil, Trash2, X, Check, Loader2, AlertCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -46,10 +47,12 @@ interface CommentCardProps {
   comment: DiscussionCommentWithAuthor
   canManage?: boolean
   onDeleted: (commentUuid: string) => void
+  /** Se ha bloqueado a quien lo escribió: hay que volver a pedir la lista. */
+  onBloqueada?: () => void
   onUpdated: (comment: DiscussionCommentWithAuthor) => void
 }
 
-export function CommentCard({ comment, canManage = false, onDeleted, onUpdated }: CommentCardProps) {
+export function CommentCard({ comment, canManage = false, onDeleted, onUpdated, onBloqueada }: CommentCardProps) {
   const { t } = useTranslation()
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
@@ -208,6 +211,16 @@ export function CommentCard({ comment, canManage = false, onDeleted, onUpdated }
           </div>
         </div>
       </div>
+
+      {!showMenu ? (
+        <MenuModeracion
+          tipo="comentario"
+          objeto={comment.comment_uuid}
+          texto={comment.content}
+          autor={{ id: comment.author_id, nombre: authorName || 'esta persona' }}
+          onBloqueada={onBloqueada}
+        />
+      ) : null}
 
       {/* Actions - Right side */}
       {showMenu && !isEditing && (

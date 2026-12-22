@@ -52,6 +52,7 @@ import {
   ChalkboardTeacher,
   ChartBar,
   ChatsCircle,
+  Flag,
   EnvelopeSimple,
   GearSix,
   House,
@@ -178,6 +179,7 @@ export const GRUPOS_DEL_PANEL: Grupo[] = [
     titulo: 'Comunicación',
     items: [
       { href: '/dash/communities', label: 'Comunidad', icon: I(ChatsCircle), claves: 'canales chat' },
+      { href: '/dash/estadisticas?tab=reportes', label: 'Reportes', icon: I(Flag), claves: 'reportar bloquear denuncias moderar comunidad' },
       { href: '/dash/consultas', label: 'Consultas', icon: I(Question), claves: 'dudas responder privadas soporte ayuda tiempos de respuesta' },
       {
         href: '/dash/avisos',
