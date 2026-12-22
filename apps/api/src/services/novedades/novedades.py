@@ -525,6 +525,7 @@ async def perfil(user_id: int, org_id: int, db: AsyncSession) -> dict:
     from src.db.student_progress import StudentProgress
     from src.db.user_organizations import UserOrganization
     from src.db.users import User
+    from src.services.communities.communities import SIN_EQUIPO
     from src.services.communities.engagement import _canales_que_ve, ruta_canal
     from src.services.messages.direct import _avatar_path
 
@@ -538,7 +539,7 @@ async def perfil(user_id: int, org_id: int, db: AsyncSession) -> dict:
 
     canales = {
         c.id: c
-        for c in (await db.execute(select(Community).where(Community.org_id == org_id))).scalars().all()
+        for c in (await db.execute(select(Community).where(Community.org_id == org_id, SIN_EQUIPO))).scalars().all()
     }
     ve = await _canales_que_ve(user_id, [org_id], db)
     tablones = {cid for cid, c in canales.items() if (c.kind or "chat") == "posts" and (ve is None or cid in ve)}

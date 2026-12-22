@@ -760,7 +760,9 @@ async def resumen(org_id: int, db_session: AsyncSession) -> dict:
         ]
         fila["aviso"] = " ".join(a for a in avisos if a)
     canales = []
-    for c in (await db_session.execute(select(Community).where(Community.org_id == org_id))).scalars().all():
+    from src.services.communities.communities import SIN_EQUIPO
+
+    for c in (await db_session.execute(select(Community).where(Community.org_id == org_id, SIN_EQUIPO))).scalars().all():
         g = sorted(grupos_de.get(c.community_uuid, []))
         canales.append({"nombre": c.name, "uuid": c.community_uuid, "grupos": g, **quien_lo_ve(bool(c.public), g)})
 

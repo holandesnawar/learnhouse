@@ -26,6 +26,10 @@ from src.security.rbac import (
     authorization_verify_based_on_roles,
 )
 
+# Los canales del chat del equipo (22/12/2026) no salen nunca en la comunidad,
+# ni a los administradores: tienen su sitio en el espacio de Trabajo.
+SIN_EQUIPO = or_(Community.equipo.is_(None), Community.equipo == "")  # type: ignore
+
 
 async def create_community(
     request: Request,
@@ -130,7 +134,8 @@ async def get_communities_by_org(
     if isinstance(current_user, AnonymousUser) or acting_user_id == 0:
         query = select(Community).where(
             Community.org_id == org_id,
-            Community.public == True
+            Community.public == True,
+            SIN_EQUIPO,
         )
         query = query.order_by(Community.creation_date.desc()).offset(offset).limit(limit)  # type: ignore
         communities = (await db_session.execute(query)).scalars().all()
@@ -138,7 +143,7 @@ async def get_communities_by_org(
 
     # Superadmins bypass admin check — they can see all communities
     if await is_user_superadmin(acting_user_id, db_session):
-        query = select(Community).where(Community.org_id == org_id)
+        query = select(Community).where(Community.org_id == org_id, SIN_EQUIPO)
         query = query.order_by(Community.creation_date.desc()).offset(offset).limit(limit)  # type: ignore
         communities = (await db_session.execute(query)).scalars().all()
         return [CommunityRead.model_validate(c.model_dump()) for c in communities]
@@ -154,7 +159,7 @@ async def get_communities_by_org(
 
     if is_admin_or_maintainer:
         # Admins see all communities
-        query = select(Community).where(Community.org_id == org_id)
+        query = select(Community).where(Community.org_id == org_id, SIN_EQUIPO)
         query = query.order_by(Community.creation_date.desc()).offset(offset).limit(limit)  # type: ignore
         communities = (await db_session.execute(query)).scalars().all()
         return [CommunityRead.model_validate(c.model_dump()) for c in communities]
@@ -168,7 +173,7 @@ async def get_communities_by_org(
     from src.services.equipo.auditores import es_auditor
 
     if await es_auditor(acting_user_id, org_id, db_session):
-        query = select(Community).where(Community.org_id == org_id)
+        query = select(Community).where(Community.org_id == org_id, SIN_EQUIPO)
         query = query.order_by(Community.creation_date.desc()).offset(offset).limit(limit)  # type: ignore
         communities = (await db_session.execute(query)).scalars().all()
         return [CommunityRead.model_validate(c.model_dump()) for c in communities]
@@ -177,7 +182,7 @@ async def get_communities_by_org(
     # Get IDs of communities the user has access to
     accessible_community_ids_query = (
         select(Community.id)
-        .where(Community.org_id == org_id)
+        .where(Community.org_id == org_id, SIN_EQUIPO)
         .outerjoin(UserGroupResource, UserGroupResource.resource_uuid == Community.community_uuid)
         .outerjoin(UserGroupUser, and_(
             UserGroupUser.usergroup_id == UserGroupResource.usergroup_id,
@@ -439,6 +444,13 @@ async def get_community_user_rights(
             "has_usergroup_restriction": False,
         },
     }
+
+    # El chat del equipo (22/12/2026): a quien no le toca, ningún permiso.
+    if community.equipo:
+        from src.services.equipo.chat_equipo import puerta
+
+        if not await puerta(community, current_user, db_session):
+            return rights
 
     # Handle anonymous users
     if acting_user_id == 0:

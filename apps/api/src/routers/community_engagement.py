@@ -83,10 +83,11 @@ async def api_dismiss_notification(
 
 @router.put("/notifications/seen", summary="Marcar las notificaciones como vistas.")
 async def api_notifications_seen(
+    espacio: str = "",
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ) -> dict:
-    return await mark_notifications_seen(current_user, db_session)
+    return await mark_notifications_seen(current_user, db_session, espacio)
 
 
 class VotePayload(BaseModel):

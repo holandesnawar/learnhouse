@@ -62,6 +62,9 @@ class NotificationSeen(SQLModel, table=True):
         sa_column=Column(Integer, ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
     )
     last_seen_at: str = ""
+    # Lo mismo para los avisos de trabajo del equipo (22/12/2026): con los dos
+    # espacios, abrir la campana de uno no apaga la del otro. "" = la de arriba.
+    trabajo_at: str = Field(default="", sa_column=Column(String, default="", server_default=""))
 
 
 class NotificationDismissed(SQLModel, table=True):
@@ -121,6 +124,9 @@ class NotificationItem(BaseModel):
     date: str
     # True si llegó después de la última vez que abrió la campana.
     is_new: bool
+    # Es de trabajo del equipo (22/12/2026): con los dos espacios, la campana
+    # de cada uno enseña lo suyo.
+    trabajo: bool = False
     # La clase de la que es (presentación y grabación nuevas): para el
     # número junto a esa clase en la barra lateral (01/12/2026).
     course_uuid: str = ""
@@ -135,6 +141,8 @@ class UnreadCount(BaseModel):
     community_uuid: str
     unread: int
     mentions: int
+    # Es del chat del equipo (22/12/2026), no de la comunidad.
+    equipo: bool = False
 
 
 class PollResults(BaseModel):

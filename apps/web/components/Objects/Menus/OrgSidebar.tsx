@@ -84,7 +84,16 @@ import {
   Sparkle,
   Path,
   Lightning,
+  CalendarCheck,
+  SlidersHorizontal,
+  ListChecks,
+  Checks,
+  Note,
+  Presentation as IconoPresentacion,
+  Archive,
 } from '@phosphor-icons/react'
+import { espacioAlEntrar, espacioDeRuta, INICIO_DE, type Espacio } from '@/lib/nawar/espacios'
+import { ponerEspacios, useEspacio } from '@/lib/nawar/espacioStore'
 
 import { FONDO_MARCA, ACTIVO_SOBRE_MARCA } from '@/lib/nawar/marca'
 import { esRaiz, padre, tituloLimpio } from '@/lib/nawar/cabeceraApp'
@@ -157,13 +166,34 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     let vivo = true
     fetch(`${getAPIUrl()}equipo/org/${org.id}/yo`, { headers: { Authorization: `Bearer ${tokenSesion}` }, credentials: 'include' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => vivo && setMonitor(!!d?.monitor))
+      .then((d) => {
+        if (!vivo) return
+        setMonitor(!!d?.monitor)
+        if (!d) return
+        // Los dos espacios (22/12/2026, en pruebas): lo decide el servidor. Se
+        // recuerda para que la próxima vez la barra salga ya bien.
+        ponerEspacios({ activo: !!d.espacios })
+        try {
+          if (d.espacios) localStorage.setItem('nawar.espacios.cuenta', String(session?.data?.user?.id || ''))
+          else localStorage.removeItem('nawar.espacios.cuenta')
+        } catch {}
+      })
       .catch(() => {})
     return () => {
       vivo = false
     }
   }, [autenticado, isStaff, org?.id, tokenSesion])
   const isAdmin = autenticado && puedeEntrarAlPanel
+  const { activo: conEspacios, espacio } = useEspacio()
+  const miId = String(session?.data?.user?.id || '')
+  useEffect(() => {
+    if (!miId) return
+    let guardada = ''
+    try {
+      guardada = localStorage.getItem('nawar.espacios.cuenta') || ''
+    } catch {}
+    ponerEspacios({ activo: isStaff && guardada === miId })
+  }, [miId, isStaff])
   // Tableros compartidos con esta persona (11/12/2026): a quien no es profe
   // (closer, alumno, monitor) le sale «Tableros» si alguien le compartió uno.
   const [tablerosMios, setTablerosMios] = useState(0)
@@ -262,6 +292,34 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     for (const clave of ['vista', 'ver']) if ((pide.get(clave) || '') !== (hay.get(clave) || '')) return false
     return true
   }
+
+  // Los dos espacios: cada página es de uno (lib/nawar/espacios.ts) y lo que
+  // vale en los dos (Mensajes, una clase) se queda en el que estaba. Al entrar
+  // en la escuela por el Inicio, el profe empieza en Trabajo.
+  const enrutador = useRouter()
+  useEffect(() => {
+    if (!conEspacios) return
+    let guardado: string | null = null
+    let primera = false
+    try {
+      guardado = localStorage.getItem('nawar.espacio')
+      primera = !sessionStorage.getItem('nawar.espacio.entrada')
+      sessionStorage.setItem('nawar.espacio.entrada', '1')
+    } catch {}
+    const deInicio = espacioAlEntrar(guardado, isStaff && !isAdmin)
+    if (primera && actual === '/' && deInicio === 'trabajo') {
+      ponerEspacios({ espacio: 'trabajo' })
+      enrutador.replace(ruta('/equipo'))
+      return
+    }
+    const e: Espacio = espacioDeRuta(actual) || (primera ? deInicio : espacio)
+    ponerEspacios({ espacio: e })
+    try {
+      localStorage.setItem('nawar.espacio', e)
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conEspacios, actual, isAdmin])
+  const enTrabajo = conEspacios && espacio === 'trabajo'
 
   const sinLeerDe = (uuid: string) => (sinLeer || []).find((r) => r.community_uuid === uuid)
   const tieneClases = (enDirecto || []).length > 0 || isStaff
@@ -420,8 +478,74 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       },
   ]
 
+  // ── El espacio de Trabajo (22/12/2026) ──────────────────────────────────
+  const sinLeerChat = (sinLeer || []).reduce((t, r) => t + (r.equipo ? r.unread || 0 : 0), 0)
+  const deSala = (key: string, vista: string, label: string, icon: React.ReactNode, ver?: string): Item => ({
+    key, label, icon, href: `/equipo${vista ? `?vista=${vista}${ver ? `&ver=${ver}` : ''}` : ''}`, exacta: true, porQuery: true,
+  })
+  const itemChat: Item = { key: 'chat-equipo', href: '/equipo/chat', label: 'Chat del equipo', icon: <ChatsCircle size={20} weight="fill" />, badge: sinLeerChat }
+  const itemMensajesAlumnos: Item = { key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> }
+  const barraTrabajo = (): Bloque[] => [
+    { items: [deSala('hoy', '', 'Hoy', <CalendarCheck size={20} weight="fill" />), itemChat, ...(isAdmin ? [{ key: 'panel', href: '/dash', label: 'Panel', icon: <Gauge size={20} weight="fill" />, fuera: true }] : [])] },
+    {
+      titulo: 'Clases',
+      items: [
+        deSala('calendario-equipo', 'calendario', 'Calendario', <CalendarBlank size={20} weight="fill" />),
+        deSala('presentaciones', 'presentaciones', 'Presentaciones', <IconoPresentacion size={20} weight="fill" />),
+        ...(monitor ? [] : [{ key: 'grabaciones', href: '/grabaciones', label: 'Grabaciones', icon: <PlayCircle size={20} weight="fill" /> }]),
+        deSala('dadas', 'archivo', 'Clases dadas', <Archive size={20} weight="fill" />),
+        ...(isAdmin ? [{ key: 'organizar', href: '/organizar', label: 'Clases y grupos', icon: <SlidersHorizontal size={20} weight="fill" /> }] : []),
+      ],
+    },
+    {
+      titulo: 'Alumnos',
+      items: [
+        ...(monitor
+          ? [
+              deSala('seguimiento', 'alumnos', 'Seguimiento', <Student size={20} weight="fill" />),
+              deSala('progreso-alumnos', 'alumnos', 'Progreso', <ChartLineUp size={20} weight="fill" />, 'progreso'),
+              deSala('camino-alumnos', 'alumnos', 'Camino de 16 semanas', <Path size={20} weight="fill" />, 'camino'),
+            ]
+          : [
+              { key: 'corregir', href: '/seguimiento', label: 'Tareas y asistencia', icon: <Checks size={20} weight="fill" /> },
+              { key: 'responder', href: '/responder-consultas', label: 'Consultas', icon: <Question size={20} weight="fill" /> },
+              ...(isAdmin ? [deSala('notas-alumnos', 'alumnos', 'Notas de seguimiento', <Note size={20} weight="fill" />)] : []),
+            ]),
+        itemMensajesAlumnos,
+      ],
+    },
+    {
+      titulo: 'Equipo',
+      items: [
+        deSala('tareas-equipo', 'tareas', 'Tareas', <ListChecks size={20} weight="fill" />),
+        ...(monitor ? itemTablerosCompartidos : [{ key: 'tableros', href: '/tableros', label: 'Tableros', icon: <Kanban size={20} weight="fill" /> }]),
+        deSala('procesos', 'manual', 'Procesos', <Books size={20} weight="fill" />),
+      ],
+    },
+    ...(isAdmin
+      ? [
+          {
+            titulo: 'Gestión',
+            items: [
+              { key: 'llamadas', href: '/dash/estadisticas?tab=llamadas', label: 'Llamadas', icon: <Phone size={20} weight="fill" />, fuera: true },
+              { key: 'usuarios', href: '/dash/users/settings/users', label: 'Usuarios', icon: <UsersThree size={20} weight="fill" />, fuera: true },
+              { key: 'novedades', href: '/novedades', label: 'Novedades', icon: <Sparkle size={20} weight="fill" /> },
+            ] as Item[],
+          },
+        ]
+      : []),
+  ]
+  // La Escuela del equipo: la barra del alumno, sin la bandeja de trabajo
+  // (los mensajes y las consultas de los alumnos están en Trabajo).
+  const barraEscuela = (): Bloque[] =>
+    barraAlumno()
+      .map((b) => ({ ...b, items: b.items.filter((i) => i.key !== 'mensajes' && i.key !== 'consultas') }))
+      .filter((b) => b.items.length || b.fallo)
+
   let bloques: Bloque[]
-  if (isAdmin) {
+  if (conEspacios) {
+    bloques = enTrabajo ? barraTrabajo() : barraEscuela()
+  } else if (isAdmin) {
     bloques = [
       inicio,
       {
@@ -542,7 +666,14 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   }
 
   // Las secciones de arriba: lo mismo que la barra, en grande.
-  const arriba: Item[] = [
+  const arribaTrabajo: Item[] = [
+    { ...deSala('hoy', '', 'Hoy', null) },
+    { ...deSala('clases-equipo', 'calendario', 'Clases', null) },
+    monitor ? deSala('alumnos-equipo', 'alumnos', 'Alumnos', null) : { key: 'alumnos-equipo', href: '/seguimiento', label: 'Alumnos' },
+    { key: 'chat', href: '/equipo/chat', label: 'Chat' },
+    ...(monitor ? [deSala('tareas-equipo', 'tareas', 'Tareas', null)] : [{ key: 'tableros', href: '/tableros', label: 'Tableros' }]),
+  ]
+  const arriba: Item[] = enTrabajo ? arribaTrabajo : [
     { key: 'inicio', href: '/', label: 'Inicio' },
     { key: 'formacion', href: `/course/${FORMACION_UUID}`, label: 'Formación' },
     ...(tieneClases ? [{ key: 'clases', href: itemsClases[0]?.href || '/clases', label: 'Clases' }] : []),
@@ -550,7 +681,10 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     { key: 'calendario', href: '/calendario', label: 'Calendario' },
     ...(loNuevo && puntosVisibles ? [{ key: 'clasificacion', href: '/clasificacion', label: 'Clasificación' }] : []),
   ]
+  const vistaSala = actual === '/equipo' ? new URLSearchParams(busqueda).get('vista') || '' : ''
   const arribaActivo = (it: Item) =>
+    it.key === 'clases-equipo' ? ['calendario', 'presentaciones', 'archivo'].includes(vistaSala) || /^\/(grabaciones|organizar)/.test(actual) :
+    it.key === 'alumnos-equipo' ? vistaSala === 'alumnos' || /^\/(seguimiento|responder-consultas|mensajes)/.test(actual) :
     it.key === 'comunidad' ? actual.startsWith('/communit') : it.key === 'clases'
       ? actual.startsWith('/clases') || (enDirecto || []).some((c) => actual.startsWith(`/course/${String(c.uuid).replace(/^course_/, '')}`))
       : activo(it)
@@ -562,8 +696,13 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     formacion: Books,
     clases: ChalkboardTeacher,
     comunidad: UsersThree,
+    // El espacio de Trabajo (22/12/2026): Hoy · Clases · Alumnos · Chat.
+    hoy: CalendarCheck,
+    'clases-equipo': ChalkboardTeacher,
+    'alumnos-equipo': Student,
+    chat: ChatsCircle,
   }
-  const hayComunidadNueva = (sinLeer || []).some((r) => (r.unread || 0) > 0)
+  const hayComunidadNueva = (sinLeer || []).some((r) => (r.unread || 0) > 0 && !r.equipo)
   const hayClaseNueva = Object.values(novedades || {}).some((n) => Number(n) > 0)
   const pestanas: { key: string; href?: string; label: string; Icono: React.ElementType; on: boolean; punto?: boolean }[] = [
     ...arriba
@@ -575,10 +714,10 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         // Siempre la lista salvo con UNA sola clase ya cargada (19/12/2026:
         // «a veces me deja elegir y otras me abre la de conversación»).
         href: it.key === 'clases' && itemsClases.length !== 1 ? '/clases' : it.href,
-        label: esProfe && it.key === 'inicio' ? 'Sala' : it.label,
+        label: esProfe && !conEspacios && it.key === 'inicio' ? 'Sala' : it.label,
         Icono: ICONO_PESTANA[it.key],
         on: !abierta && arribaActivo(it),
-        punto: it.key === 'comunidad' ? hayComunidadNueva : it.key === 'clases' ? hayClaseNueva : false,
+        punto: it.key === 'comunidad' ? hayComunidadNueva : it.key === 'clases' ? hayClaseNueva : it.key === 'chat' ? sinLeerChat > 0 : false,
       })),
     { key: 'mas', label: 'Más', Icono: List, on: abierta },
   ]
@@ -662,6 +801,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     '/clases',
     '/communities',
     '/equipo',
+    ...(enTrabajo ? ['/seguimiento', '/equipo/chat'] : []),
     ...arriba.map((it) => it.href),
     ...(enDirecto || []).map((c: any) => `/course/${String(c.uuid).replace(/^course_/, '')}`),
   ]
@@ -885,6 +1025,40 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     )
   }
 
+  // El botón de los dos espacios (22/12/2026). En el otro espacio, cuántos
+  // avisos nuevos hay allí.
+  const nuevosEn = (e: Espacio) => (avisosQ.data?.items || []).filter((n) => n.is_new && !!n.trabajo === (e === 'trabajo')).length
+  const CambiarEspacio = ({ sobreAzul = false }: { sobreAzul?: boolean }) =>
+    conEspacios ? (
+      <div role="group" aria-label="Espacio" className={`grid grid-cols-2 gap-1 p-1 rounded-xl ${sobreAzul ? 'bg-white/[0.14]' : 'bg-[#0B1033]/[0.07]'}`}>
+        {(['trabajo', 'escuela'] as const).map((e) => {
+          const on = espacio === e
+          const n = on ? 0 : nuevosEn(e)
+          return (
+            <Link
+              key={e}
+              href={ruta(INICIO_DE[e])}
+              onClick={() => {
+                vibrar()
+                ponerEspacios({ espacio: e })
+              }}
+              aria-current={on ? 'true' : undefined}
+              className={`h-9 px-3 rounded-[9px] flex items-center justify-center gap-1.5 text-[14px] font-semibold transition-colors ${
+                on ? 'bg-white text-[#0b2da0]' : sobreAzul ? 'text-white/85 hover:text-white' : 'text-[#5B6382] hover:text-[#0B1033]'
+              }`}
+            >
+              {e === 'trabajo' ? 'Trabajo' : 'Escuela'}
+              {n ? (
+                <span className={`min-w-[18px] h-[18px] px-1 rounded-full text-[10.5px] font-bold flex items-center justify-center ${sobreAzul ? 'bg-[#4da3ff] text-[#0a1656]' : 'bg-[#0b2da0] text-white'}`}>
+                  <i className="cifra-centrada">{n > 9 ? '9+' : n}</i>
+                </span>
+              ) : null}
+            </Link>
+          )
+        })}
+      </div>
+    ) : null
+
   const Barra = ({ conLogo = false }: { conLogo?: boolean }) => (
     <div className="flex flex-col h-full">
       {conLogo ? (
@@ -895,7 +1069,8 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           <BotonBarra claro={false} />
         </div>
       ) : null}
-      <nav className={`${azul ? 'lh-scroll-light' : ''} flex-1 overflow-y-auto px-3 ${conLogo ? 'pt-2' : 'pt-5'} pb-5 space-y-6`}>
+      {conEspacios ? <div className={`shrink-0 px-3 ${conLogo ? 'pt-1' : 'pt-4'}`}>{CambiarEspacio({ sobreAzul: azul })}</div> : null}
+      <nav className={`${azul ? 'lh-scroll-light' : ''} flex-1 overflow-y-auto px-3 ${conLogo && !conEspacios ? 'pt-2' : 'pt-5'} pb-5 space-y-6`}>
         {bloques.map((b, i) => {
           const cerrado = !!b.titulo && plegados.includes(b.titulo) && !b.items.some(activo)
           return (
@@ -938,6 +1113,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   // desplaza solo esta lista; la hoja se arrastra desde el asa.
   const ListaApp = () => (
     <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-2" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', paddingBottom: 'calc(1.75rem + var(--sa-bottom, 0px))' }}>
+      {CambiarEspacio({})}
       {bloques.map((b, i) => {
         const cerrado = !!b.titulo && plegados.includes(b.titulo) && !b.items.some(activo)
         if (!b.items.length && !b.fallo) return null
@@ -1145,6 +1321,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               <Link href={ruta('/')} className="flex items-center h-8">
                 <img src={logo} alt="" onError={sinRomper} className="h-full w-auto rounded-md" />
               </Link>
+              {conEspacios ? <div className="ml-2 w-[208px]">{CambiarEspacio({})}</div> : null}
             </div>
           ) : null}
           <nav className="flex-1 flex items-center justify-center gap-2.5">{enlacesArriba(true)}</nav>

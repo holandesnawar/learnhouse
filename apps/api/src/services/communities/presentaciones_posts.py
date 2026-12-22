@@ -59,7 +59,7 @@ async def pasar(db: AsyncSession) -> dict:
         if migraciones.get(_MARCA):
             continue
         canales = (
-            await db.execute(select(Community).where(Community.org_id == oc.org_id))
+            await db.execute(select(Community).where(Community.org_id == oc.org_id, Community.equipo == ""))
         ).scalars().all()
         cambiados = []
         for c in canales:

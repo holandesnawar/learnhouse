@@ -11812,3 +11812,48 @@ leerla), `routers/moderacion.py` (`/api/v1/moderacion/…`), tablas nuevas
   (`TARGETED_DEVICE_FAMILY = 1`): con iPad, Apple pide capturas de iPad y la
   revisa allí. En un iPad se instala igual, en pequeño. Una vez publicada con
   iPad no se puede quitar; añadirlo después, sí.
+
+## Dos espacios para el equipo, «Trabajo» y «Escuela», y el chat del equipo (22/12/2026, EN PRUEBAS)
+Usuario: «separar lo que es la escuela para profesores de lo que es la escuela
+para alumnos… que inicien sesión desde el mismo portal pero que vean otras
+cosas… un espacio de trabajo, con los tableros, chat… junto con lo que ven los
+alumnos». Mismo inicio de sesión y un botón **Trabajo / Escuela** arriba de la
+barra (en la app, arriba de «Más»). **A los alumnos y closers no les cambia
+nada.**
+- **Quién lo ve** (`services/equipo/espacios.py`, cabecera: leerla; org_config
+  `espacio_trabajo` = {todos, pruebas, canales}): los administradores siempre;
+  un profe o monitor, si se le marca en Trabajo → Hoy → «Quién ve los dos
+  espacios», o si se pulsa «Abrir a todo el equipo». Quien no lo tiene sigue
+  con su barra de antes. `/equipo/org/{id}/yo` da `espacios`.
+- **Trabajo**: Hoy (`/equipo`) · Chat del equipo · (Panel, administradores) ·
+  Clases (Calendario, Presentaciones, Grabaciones, Clases dadas, Clases y
+  grupos) · Alumnos (Tareas y asistencia, Consultas, Notas de seguimiento,
+  Mensajes) · Equipo (Tareas, Tableros, Procesos) · Gestión. Son las páginas de
+  siempre: la sala de profes sin pestañas (en el móvil, solo las de su bloque).
+  **Escuela**: la barra del alumno, sin Mensajes ni Consultas.
+- **De qué espacio es cada página**: `lib/nawar/espacios.ts` (`espacioDeRuta`,
+  con test); lo que vale en los dos (Mensajes, una clase, el Calendario) se
+  queda en el que estaba. Estado en `espacioStore.ts` (`useEspacio()`). Al entrar
+  por el Inicio, el profe va a Trabajo; el administrador, donde lo dejó. **Una
+  página nueva del equipo: añadirla a `DE_TRABAJO`** y a `_RUTAS_TRABAJO` en
+  `espacios.py`.
+- **Chat del equipo** (`/equipo/chat[/canal]`, `Pages/Equipo/ChatEquipo.tsx`,
+  `services/equipo/chat_equipo.py`, cabecera: LEERLA). Canales General, Clases y
+  Contenido (se crean solos una vez; el administrador crea, renombra y borra, y
+  puede hacer uno «solo algunas personas») y conversaciones entre dos
+  compañeros. Es el MISMO chat de la comunidad: filas de `community` con
+  `equipo` = 'canal' / 'directo' y `miembros` (JSON).
+  - ⚠️ **Que no lo lea un alumno**: `puerta`, la primera regla de
+    `check_access` (también antes que el superadministrador: un directo solo lo
+    abren sus dos personas); `SIN_EQUIPO` en las listas de canales, el buscador,
+    Tandas, el perfil y el regalo; y `_canales_que_ve` en campana y «sin leer».
+    **Una lista nueva de canales o mensajes tiene que filtrar por `equipo`.**
+  - Móvil: tipo `chat-equipo` (un directo o una @mención, siempre; lo demás de un
+    canal, uno cada 10 min). Aquí @all avisa a todo el equipo del canal. Sin correos.
+- **La campana de cada espacio enseña lo suyo** (`trabajo` en cada aviso,
+  `es_de_trabajo`) y abrir una no apaga la otra (`notification_seen.trabajo_at`).
+  El botón enseña cuántos avisos nuevos hay en el otro espacio.
+- Columnas nuevas (`_ADDED_COLUMNS`): `community.equipo`, `community.miembros`,
+  `notification_seen.trabajo_at`. Test `test_espacios_equipo.py`.
+- Sin hacer: los closers en el chat del equipo, y separar los avisos de Mensajes
+  (la burbuja de arriba sale en los dos espacios).

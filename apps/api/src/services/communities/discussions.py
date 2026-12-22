@@ -157,6 +157,12 @@ async def create_discussion(
     await db_session.commit()
     await db_session.refresh(discussion)
 
+    # El chat del equipo avisa en el móvil (22/12/2026).
+    if community.equipo:
+        from src.services.equipo.chat_equipo import avisar as _avisar_equipo
+
+        await _avisar_equipo(community, discussion, current_user.id, db_session)
+
     # Las menciones NO mandan correo: aparecen en la campana de la plataforma
     # (GET /community-engagement/notifications). Decisión del usuario — un
     # email por cada @nombre satura y acaba en spam. Para lo que de verdad
