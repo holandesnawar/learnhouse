@@ -1,3 +1,4 @@
+import os
 import json
 import logging
 from datetime import datetime
@@ -1841,6 +1842,10 @@ async def get_org_join_mechanism(
     else:
         signup_mechanism = config.get("features", {}).get("members", {}).get("signup_mode", "open")
 
+    # Nawar (22/12/2026): esta escuela es siempre por invitación, diga lo que
+    # diga el ajuste de fábrica («open»). LEARNHOUSE_REGISTRO_ABIERTO=si lo abre.
+    if signup_mechanism == "open" and (os.environ.get("LEARNHOUSE_REGISTRO_ABIERTO") or "").strip().lower() not in ("si", "sí", "true", "1"):
+        return "inviteOnly"
     return signup_mechanism
 
 async def upload_org_preview_service(

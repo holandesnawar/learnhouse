@@ -78,7 +78,7 @@ function Acciones({ acceso, orgslug }: { acceso: Acceso; orgslug: string }) {
             Pagar ahora
           </a>
         ) : null}
-        {acceso.cerrado ? null : (
+        {acceso.cerrado || enApp ? null : (
         <button
           onClick={comprobar}
           disabled={comprobando}
@@ -100,6 +100,7 @@ function Acciones({ acceso, orgslug }: { acceso: Acceso; orgslug: string }) {
 }
 
 function Texto({ acceso }: { acceso: Acceso }) {
+  const enApp = useEsApp()
   if (acceso.cerrado) {
     return (
       <>
@@ -111,7 +112,7 @@ function Texto({ acceso }: { acceso: Acceso }) {
   const cual = acceso.numero && acceso.cuotas ? `el pago ${acceso.numero} de ${acceso.cuotas}` : 'un pago'
   return (
     <>
-      Falta {cual} de tu formación ({eurosDe(acceso.debe_cents)}). Por eso, desde el {fechaLarga(acceso.desde)}, la formación y
+      Falta {cual} de tu formación{enApp ? '' : ` (${eurosDe(acceso.debe_cents)})`}. Por eso, desde el {fechaLarga(acceso.desde)}, la formación y
       las clases en directo están en pausa. No has perdido nada: tu avance y tus tareas siguen ahí, y en cuanto el pago entre,
       vuelven solas.
     </>
@@ -148,11 +149,12 @@ export function PantallaPausa({ acceso, orgslug }: { acceso: Acceso; orgslug: st
 /** Arriba del Inicio, solo si está en pausa. */
 export function AvisoPausa({ orgslug }: { orgslug: string }) {
   const acceso = useAcceso()
+  const enApp = useEsApp()
   if (!acceso?.pausado) return null
   return (
     <div className="rounded-2xl border border-[#DDE6F5] bg-white p-5 sm:p-6">
       <p className="text-[16px] font-semibold text-[#0B1033]">
-        {acceso.cerrado ? 'Tu acceso a la formación está cerrado' : `Tu acceso está en pausa: falta un pago de ${eurosDe(acceso.debe_cents)}`}
+        {acceso.cerrado ? 'Tu acceso a la formación está cerrado' : enApp ? 'Tu acceso está en pausa: falta un pago' : `Tu acceso está en pausa: falta un pago de ${eurosDe(acceso.debe_cents)}`}
       </p>
       <p className="mt-1.5 text-[14px] leading-relaxed text-[#5B6382]">
         <Texto acceso={acceso} />

@@ -38,6 +38,7 @@ from src.security.api_token_utils import (
 )
 from src.security.features_utils.plan_check import require_plan, require_plan_for_boards, require_plan_for_certifications, require_plan_for_community, require_plan_for_usergroups, require_plan_for_playgrounds
 
+from src.security.solo_direccion import solo_direccion
 
 v1_router = APIRouter(prefix="/api/v1")
 
@@ -158,7 +159,7 @@ v1_router.include_router(
     migration_router_module.router,
     prefix="/courses",
     tags=["migration"],
-    dependencies=[Depends(require_authenticated_user)]
+    dependencies=[Depends(require_authenticated_user), Depends(solo_direccion)]
 )
 v1_router.include_router(search.router, prefix="/search", tags=["search"])
 v1_router.include_router(
@@ -220,43 +221,43 @@ v1_router.include_router(
     ai.router,
     prefix="/ai",
     tags=["ai"],
-    dependencies=[Depends(require_authenticated_user)]
+    dependencies=[Depends(require_authenticated_user), Depends(solo_direccion)]
 )
 v1_router.include_router(
     magicblocks.router,
     prefix="/ai",
     tags=["ai", "magicblocks"],
-    dependencies=[Depends(require_authenticated_user)]
+    dependencies=[Depends(require_authenticated_user), Depends(solo_direccion)]
 )
 v1_router.include_router(
     courseplanning.router,
     prefix="/ai",
     tags=["ai", "courseplanning"],
-    dependencies=[Depends(require_authenticated_user)]
+    dependencies=[Depends(require_authenticated_user), Depends(solo_direccion)]
 )
 v1_router.include_router(
     rag.router,
     prefix="/ai",
     tags=["ai", "rag"],
-    dependencies=[Depends(require_authenticated_user)]
+    dependencies=[Depends(require_authenticated_user), Depends(solo_direccion)]
 )
 v1_router.include_router(
     boards_playground.router,
     prefix="/boards",
     tags=["boards", "boards-playground"],
-    dependencies=[Depends(require_authenticated_user), Depends(require_plan_for_boards("personal", "Boards"))]
+    dependencies=[Depends(require_authenticated_user), Depends(solo_direccion), Depends(require_plan_for_boards("personal", "Boards"))]
 )
 v1_router.include_router(
     playgrounds_router_module.router,
     prefix="/playgrounds",
     tags=["playgrounds"],
-    dependencies=[Depends(require_authenticated_user), Depends(require_plan_for_playgrounds("personal", "Playgrounds"))]
+    dependencies=[Depends(require_authenticated_user), Depends(solo_direccion), Depends(require_plan_for_playgrounds("personal", "Playgrounds"))]
 )
 v1_router.include_router(
     playgrounds_generator_router.router,
     prefix="/playgrounds",
     tags=["playgrounds", "playgrounds-generator"],
-    dependencies=[Depends(require_authenticated_user), Depends(require_plan_for_playgrounds("personal", "Playgrounds"))]
+    dependencies=[Depends(require_authenticated_user), Depends(solo_direccion), Depends(require_plan_for_playgrounds("personal", "Playgrounds"))]
 )
 
 v1_router.include_router(

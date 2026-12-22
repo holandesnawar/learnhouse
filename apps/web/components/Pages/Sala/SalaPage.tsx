@@ -837,7 +837,7 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
       <div className="flex items-center gap-3 flex-wrap">
         <Link
           href={volver}
-          className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#025dc7] hover:text-[#1D0084]"
+          className="solo-web inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#025dc7] hover:text-[#1D0084]"
         >
           <ArrowLeft size={16} /> Volver al curso
         </Link>

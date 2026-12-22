@@ -11819,6 +11819,33 @@ leerla), `routers/moderacion.py` (`/api/v1/moderacion/…`), tablas nuevas
   revisa allí. En un iPad se instala igual, en pequeño. Una vez publicada con
   iPad no se puede quitar; añadirlo después, sí.
 
+## Repaso antes de las tiendas: permisos, condiciones y borrar la cuenta (22/12/2026)
+- **Rutas de fábrica de LearnHouse solo para la dirección** (`src/security/solo_direccion.py`,
+  puesta al montarlas en `router.py`): IA, planificador, importar cursos,
+  playgrounds. **Las cuentas se crean pagando o con invitación**: la escuela es
+  siempre «por invitación» aunque el ajuste diga abierta
+  (`LEARNHOUSE_REGISTRO_ABIERTO=si` la abre). Un curso o canal sin grupos lo ve
+  quien es DE LA ESCUELA, no cualquier cuenta. En `/content`, los permisos se
+  miran sobre la ruta ya resuelta. **Una ruta nueva montada de fábrica: mirar
+  quién puede llamarla antes de dejarla.**
+- **Páginas legales de la escuela**: `/auth/privacidad` (la dirección que va en
+  App Store y Google Play), `/auth/condiciones` (tolerancia cero en la comunidad
+  y bases del sorteo, `#sorteo`) y `/auth/borrar-cuenta` (la pide Google).
+  `components/Legal/PaginaLegal.tsx`. Enlazadas en el login de la app («Al
+  entrar aceptas…») y en Mi cuenta. **Un servicio nuevo que reciba datos de
+  alumnos: añadirlo a la lista de privacidad.**
+- **Borrar la cuenta borra de verdad** lo del alumno
+  (`services/app_movil/borrar_datos.py`, cabecera: leerla): lo que cuelga de
+  `user` a mano (en producción puede faltar el borrado en cascada), las tablas
+  sueltas (`_SUELTAS`) y sus archivos. Sus consultas del tablón se quedan sin
+  nombre. Un test falla si aparece una tabla nueva con `user_id` sin pensar.
+- **En la app, nada lleva a donde se vende**: «Escríbenos» del login es un correo,
+  el logo de /forgot no sale a la web, la pausa por plazos no dice importes y los
+  enlaces de pago se abren en el navegador. `/store`, `/podcasts`, `/playgrounds`,
+  `/boards`, `/collections` y `/copilot` van al Inicio (`proxy.ts`).
+- iPhone: `PrivacyInfo.xcprivacy` y el texto de la cámara (salen con la versión
+  siguiente). «Anterior» y «Siguiente» de la lección, uno al lado del otro.
+
 ## Dos espacios para el equipo, «Trabajo» y «Escuela», y el chat del equipo (22/12/2026, EN PRUEBAS)
 Usuario: «separar lo que es la escuela para profesores de lo que es la escuela
 para alumnos… que inicien sesión desde el mismo portal pero que vean otras

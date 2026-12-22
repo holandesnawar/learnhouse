@@ -12,6 +12,7 @@
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import { useEsApp } from '@/lib/nawar/app'
 import { useQuery } from '@tanstack/react-query'
 import { Check, ArrowRight, BookOpen, Video, MessagesSquare, Smartphone, Compass, Hand, Target } from 'lucide-react'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -105,6 +106,8 @@ export default function EmpiezaAqui({ orgslug }: { orgslug: string }) {
   }
 
   const { data } = useEmpiezaAquiDatos()
+  // Dentro de la app no hay nada que instalar.
+  const enApp = useEsApp()
 
   const canalHref = (c?: Community) => (c ? ruta(`/community/${c.community_uuid.replace('community_', '')}`) : ruta('/communities'))
   const presentaciones = (data?.canales || []).find((c) => esCanalDePresentarse(c.name))
@@ -119,9 +122,9 @@ export default function EmpiezaAqui({ orgslug }: { orgslug: string }) {
       { id: 'clase', titulo: 'Mira tu clase de esta semana', texto: 'La presentación, el día y la hora. Dinos si vienes.', href: ruta('/clases'), boton: 'Ver mi clase', icono: <Video size={18} /> },
       { id: 'formacion', titulo: 'Empieza el módulo 1', texto: 'Con 20 minutos al día basta. La escuela recuerda dónde lo dejas.', href: ruta(`/course/${CURSO_FORMACION_UUID}`), boton: 'Empezar', icono: <BookOpen size={18} /> },
       { id: 'movil', titulo: 'Tenla en el móvil', texto: 'Añade la escuela a la pantalla de inicio y entra de un toque, como una app.', href: '', boton: 'Hecho', icono: <Smartphone size={18} /> },
-    ],
+    ].filter((p) => !enApp || p.id !== 'movil'),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [presentaciones?.community_uuid, orgslug]
+    [presentaciones?.community_uuid, orgslug, enApp]
   )
   // «Tenla en el móvil»: «Descubre cómo» abre los pasos de iPhone y Android (la
   // misma ventana de la pantalla de entrar) o, en Android/Chrome, el diálogo de
@@ -153,7 +156,7 @@ export default function EmpiezaAqui({ orgslug }: { orgslug: string }) {
           <h1 className="mt-2 text-[26px] sm:text-[32px] font-bold leading-tight" style={POPPINS}>
             {nombre ? `Bienvenida a la escuela, ${nombre}` : 'Bienvenida a la escuela'}
           </h1>
-          <p className="mt-2 text-[15px] text-white/90 max-w-[560px]">Seis pasos para arrancar con buen pie. Hazlos a tu ritmo: esta página te espera aquí.</p>
+          <p className="mt-2 text-[15px] text-white/90 max-w-[560px]">{pasos.length === 5 ? 'Cinco' : 'Seis'} pasos para arrancar con buen pie. Hazlos a tu ritmo: esta página te espera aquí.</p>
         </div>
       </section>
 

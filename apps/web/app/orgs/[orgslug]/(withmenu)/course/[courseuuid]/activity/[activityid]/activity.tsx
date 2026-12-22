@@ -1074,15 +1074,15 @@ function ActivityClient(props: ActivityClientProps) {
                       {activity && activity.published == true && activity.content.paid_access != false && (activity.activity_sub_type !== 'SUBTYPE_DYNAMIC_EMBED' || isNativeExercise) && (
                         <div className="sticky bottom-3 sm:bottom-4 mt-4" style={{ zIndex: 'var(--z-interactive)' }}>
                           <div className="bg-white/95 backdrop-blur-md rounded-2xl border border-[#DDE6F5] px-3 sm:px-4 py-2.5">
-                            <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2 sm:gap-0">
-                              <div className="order-1 sm:order-none">
+                            <div className="flex flex-row justify-between items-stretch sm:items-center gap-2 sm:gap-0">
+                              <div className="min-w-0 flex-1 empty:hidden sm:flex-none">
                                 <PreviousActivityButton
                                   course={course}
                                   currentActivityId={activity.id}
                                   orgslug={orgslug}
                                 />
                               </div>
-                              <div className="flex items-center justify-between sm:justify-end space-x-2 order-2 sm:order-none">
+                              <div className="flex min-w-0 flex-1 items-center justify-between sm:flex-none sm:justify-end space-x-2">
                                 {activity.activity_type === 'TYPE_ASSIGNMENT' && (
                                   <ActivityActions
                                     activity={activity}

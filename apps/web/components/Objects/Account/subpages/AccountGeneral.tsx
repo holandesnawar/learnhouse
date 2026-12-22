@@ -113,11 +113,11 @@ const DETAIL_TEMPLATES = {
 } as const;
 
 const validationSchema = Yup.object().shape({
-  email: Yup.string().email('Invalid email').required('Email is required'),
-  username: Yup.string().required('Username is required'),
-  first_name: Yup.string().required('First name is required'),
-  last_name: Yup.string().required('Last name is required'),
-  bio: Yup.string().max(400, 'Bio must be 400 characters or less'),
+  email: Yup.string().email('Ese correo no parece bueno').required('Falta el correo'),
+  username: Yup.string().required('Falta el nombre de usuario'),
+  first_name: Yup.string().required('Falta el nombre'),
+  last_name: Yup.string().required('Faltan los apellidos'),
+  bio: Yup.string().max(400, 'Como mucho, 400 letras'),
   details: Yup.object().shape({})
 });
 
@@ -382,7 +382,7 @@ const UserEditForm = ({
                         const id = `detail-${Date.now()}`;
                         newDetails[id] = {
                           id,
-                          label: 'New Detail',
+                          label: 'Nuevo dato',
                           icon: '',
                           text: ''
                         };
@@ -548,7 +548,7 @@ function AccountGeneral() {
           setUserData(data);
         } catch (error) {
           console.error('Error fetching user data:', error);
-          setError('Failed to load user data');
+          setError('No se han podido cargar tus datos');
         }
       }
     };
@@ -629,7 +629,7 @@ function AccountGeneral() {
                 getUser(userData.id, access_token).then(setUserData);
               })
               .catch(() => {
-                toast.error('Failed to update profile', { id: loadingToast })
+                toast.error('No se ha podido guardar. Prueba otra vez.', { id: loadingToast })
               })
           }, 400)
         }}
@@ -650,6 +650,11 @@ function AccountGeneral() {
     </div>
     <AvisosEnCuenta />
     <PersonasBloqueadas />
+    <p className="mx-auto mt-8 max-w-3xl border-t border-[#E6E8EE] px-4 pt-6 text-[14px] sm:px-0">
+      <a href="/auth/condiciones" className="font-semibold text-[#0b2da0]">Condiciones de uso</a>
+      <span className="mx-2 text-[#8A93A3]">·</span>
+      <a href="/auth/privacidad" className="font-semibold text-[#0b2da0]">Política de privacidad</a>
+    </p>
     <BorrarCuenta />
     </>
   );

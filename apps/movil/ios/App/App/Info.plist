@@ -34,7 +34,7 @@
 		<string>arm64</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>La cámara se usa en las clases en directo y para grabar tu testimonio en vídeo.</string>
+	<string>La cámara se usa en las clases en directo, para hacer fotos que quieras subir a la comunidad, a tus mensajes o a tu perfil, y para grabar tu testimonio en vídeo.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>El micrófono se usa en las clases en directo, en las notas de voz y en los ejercicios de hablar.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

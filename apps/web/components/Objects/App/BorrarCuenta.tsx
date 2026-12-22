@@ -4,6 +4,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { signOut } from '@components/Contexts/AuthContext'
 import { getAPIUrl } from '@services/config/config'
 import { useEsApp } from '@/lib/nawar/app'
+import { olvidarCuenta } from '@/lib/nawar/cuentasApp'
 
 /**
  * «Borrar mi cuenta», en Mi cuenta, SOLO dentro de la app (14/12/2026): Apple
@@ -37,6 +38,8 @@ export default function BorrarCuenta() {
         setError(typeof j?.detail === 'string' ? j.detail : 'No se ha podido borrar la cuenta')
         return
       }
+      const correo = session?.data?.user?.email
+      if (correo) olvidarCuenta(correo)
       await signOut({ callbackUrl: '/login?cuenta=borrada' })
     } catch {
       setError('No se ha podido conectar. Prueba otra vez.')
@@ -63,7 +66,8 @@ export default function BorrarCuenta() {
         <div className="mt-3 space-y-3">
           <ul className="list-disc space-y-1 pl-5 text-[13.5px] leading-relaxed text-[#374151]">
             <li>No podrás volver a entrar con esta cuenta.</li>
-            <li>Se borran tu progreso, tus notas, tus tareas y lo que has escrito.</li>
+            <li>Se borran tu progreso, tus notas, tus tareas, tus mensajes y lo que has publicado.</li>
+            <li>Tus consultas del tablón se quedan, pero sin tu nombre.</li>
             <li>Tus pagos y facturas se guardan, porque la ley lo exige.</li>
             <li>Si pagas a plazos, los pagos no se paran solos: escríbenos a info@holandesnawar.com.</li>
           </ul>
