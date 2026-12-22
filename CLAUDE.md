@@ -11828,6 +11828,22 @@ leerla), `routers/moderacion.py` (`/api/v1/moderacion/…`), tablas nuevas
   quien es DE LA ESCUELA, no cualquier cuenta. En `/content`, los permisos se
   miran sobre la ruta ya resuelta. **Una ruta nueva montada de fábrica: mirar
   quién puede llamarla antes de dejarla.**
+- ⚠️ **La configuración de la escuela se manda recortada** según quién pregunta
+  (`services/orgs/config_publica.py`, cabecera: leerla): sin sesión, de la
+  escuela o administrador (todo). Es una LISTA BLANCA: **una clave nueva de
+  org_config que lea un alumno, un profe o un closer hay que apuntarla ahí**, o
+  no les llega. De otras personas solo van nombre, usuario y foto
+  (`PersonaPublica`), nunca el correo. La comunidad no se lee sin entrar, aunque
+  el canal sea «público». El correo de una cuenta solo lo cambia un administrador.
+- Subidas: nginx admite 200 MB en general; más, solo en las rutas de vídeo, PDF e
+  importar (`docker/nginx.conf`).
+- **Lo que se escribe no se pierde**: borradores en el navegador
+  (`lib/nawar/borradores.ts`, `useBorrador`), cerrar una ventana con texto
+  pregunta (`cerrarConCuidado.ts`) y, si algo no carga, `Objects/NoCargo.tsx` con
+  «Reintentar». Usarlos en cualquier pantalla nueva.
+- **El logo nuevo está preparado y SIN publicar** (rama local `logo-nuevo` en los
+  dos repos): sustituye al antiguo en la escuela, los correos, los PDF de
+  Procesos, el certificado y la web.
 - **Páginas legales de la escuela**: `/auth/privacidad` (la dirección que va en
   App Store y Google Play), `/auth/condiciones` (tolerancia cero en la comunidad
   y bases del sorteo, `#sorteo`) y `/auth/borrar-cuenta` (la pide Google).
