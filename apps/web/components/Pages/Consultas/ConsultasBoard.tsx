@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import {
-  Plus, X, Loader2, CheckCircle2, Clock, Pencil, Trash2, MessageCircleQuestion, Search,
+  Plus, X, Loader2, CheckCircle2, Clock, Pencil, Trash2, MessageCircleQuestion, Search, Flag,
 } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -19,6 +19,8 @@ import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import { confirmar } from '@lib/nawar/confirmar'
 import toast from 'react-hot-toast'
 import HiloConsulta from './HiloConsulta'
+import { useModeracion } from '@components/Objects/Moderacion/useModeracion'
+import { consultasOcultas } from '@services/moderacion/moderacion'
 import { UnaSolicitud } from '@components/Pages/Soporte/SoportePage'
 import { crearSolicitud, getMisSolicitudes, marcarVista, type Solicitud } from '@services/soporte/soporte'
 import { Lock } from 'lucide-react'
@@ -129,6 +131,26 @@ export default function ConsultasBoard({
 
   useEffect(() => { loadFeed() }, [loadFeed])
 
+  // Lo de las personas que ha bloqueado (22/12/2026) no sale.
+  const [ocultas, setOcultas] = useState<Set<string>>(new Set())
+  const cargarOcultas = useCallback(async () => {
+    if (!org?.id || !accessToken) return
+    setOcultas(await consultasOcultas(org.id, accessToken))
+  }, [org?.id, accessToken])
+  useEffect(() => { cargarOcultas() }, [cargarOcultas])
+  const { puedeReportarConsulta, reportar } = useModeracion()
+  async function reportarConsulta(c: Consulta) {
+    const bloqueada = await reportar({
+      tipo: 'consulta',
+      objeto: c.id,
+      texto: c.title,
+      autor: { nombre: c.author_name || 'esta persona' },
+    })
+    if (!bloqueada) return
+    setSelected(null)
+    await cargarOcultas()
+  }
+
   // Las consultas privadas de quien mira (14/12/2026): solo las ve él y el
   // equipo, como un ticket (services/soporte/soporte.py).
   const [privadas, setPrivadas] = useState<Solicitud[]>([])
@@ -196,14 +218,15 @@ export default function ConsultasBoard({
   // content, AND the team's answer so anything mentioning the term surfaces.
   const visibleConsultas = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return consultas
-    return consultas.filter((c) => {
+    const vistas = ocultas.size ? consultas.filter((c) => !ocultas.has(String(c.id))) : consultas
+    if (!q) return vistas
+    return vistas.filter((c) => {
       const blob = [c.title, c.content, c.respuesta_nawar ?? '']
         .map((s) => (s ? htmlToText(s).toLowerCase() : ''))
         .join(' ')
       return blob.includes(q)
     })
-  }, [consultas, query])
+  }, [consultas, query, ocultas])
 
   function openNew() {
     setFormError(null)
@@ -451,7 +474,7 @@ export default function ConsultasBoard({
       )}
 
       {/* Detail modal */}
-      {selected && (
+      {selected && !ocultas.has(String(selected.id)) && (
         <Overlay onClose={() => setSelected(null)}>
           <DetailView
             consulta={selected}
@@ -459,6 +482,7 @@ export default function ConsultasBoard({
             canModerate={canModerate}
             onEdit={() => openEdit(selected)}
             onDelete={() => handleDelete(selected)}
+            onReportar={puedeReportarConsulta(isMyConsulta(selected.id)) ? () => reportarConsulta(selected) : undefined}
             onClose={() => setSelected(null)}
           />
         </Overlay>
@@ -604,13 +628,15 @@ function Overlay({ children, onClose }: { children: React.ReactNode; onClose: ()
 }
 
 function DetailView({
-  consulta, teamLogo, canModerate, onEdit, onDelete, onClose,
+  consulta, teamLogo, canModerate, onEdit, onDelete, onReportar, onClose,
 }: {
   consulta: Consulta
   teamLogo: string
   onEdit: () => void
   canModerate: boolean
   onDelete: () => void
+  /** Sin él no se puede: es suya, o quien mira es administrador y la borra. */
+  onReportar?: () => void
   onClose: () => void
 }) {
   const cat = CATEGORY_BY_ID[consulta.category]
@@ -711,6 +737,14 @@ function DetailView({
               </span>
             )}
           </div>
+        )}
+        {onReportar && (
+          <button
+            onClick={onReportar}
+            className="mt-6 inline-flex items-center gap-1.5 py-2 text-[14px] font-semibold text-[#5A6480] transition-colors hover:text-[#0B1020]"
+          >
+            <Flag size={15} /> Reportar
+          </button>
         )}
       </div>
     </div>

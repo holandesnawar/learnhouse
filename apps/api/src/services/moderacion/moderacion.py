@@ -19,7 +19,10 @@ comentarios, sus menciones, lo suyo no cuenta como «sin leer», y si es del
 equipo, nuestra conversación privada desaparece y no puede escribirme en ella.
 Se filtra EN EL SERVIDOR (`bloqueados_de`): cualquier lista nueva de cosas
 escritas por personas tiene que pasar por ahí. La otra persona no se entera. Se
-deshace en Mi cuenta. No se puede bloquear a los administradores (la escuela
+deshace en Mi cuenta. Las **consultas** del tablón viven en Supabase, y el
+navegador las lee de allí directamente, sin saber de quién son: el autor se busca
+por el correo que dejó en la consulta, y a quien ha bloqueado a alguien se le
+dice qué consultas esconder (`consultas_ocultas`). No se puede bloquear a los administradores (la escuela
 tiene que poder escribir) ni bloquea nadie del equipo (tiene que ver para
 moderar; puede borrar).
 """
@@ -28,6 +31,7 @@ from __future__ import annotations
 
 import html
 import logging
+import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
@@ -41,7 +45,7 @@ from src.db.users import User
 
 logger = logging.getLogger(__name__)
 
-TIPOS = ("publicacion", "comentario", "mensaje")
+TIPOS = ("publicacion", "comentario", "mensaje", "consulta")
 MOTIVOS: dict[str, str] = {
     "ofensivo": "Insulta, acosa o falta al respeto",
     "odio": "Odio o discriminación",
@@ -159,6 +163,71 @@ async def mis_bloqueos(user_id: int, db_session: AsyncSession) -> list[dict]:
     return [{"user_id": u.id, "nombre": _nombre(u), "at": b.created_at} for b, u in filas]
 
 
+# ── Las consultas del tablón (viven en Supabase) ─────────────────────────────
+
+
+async def correos_bloqueados(user_id: int, db_session: AsyncSession) -> set[str]:
+    ids = await bloqueados_de(user_id, db_session)
+    if not ids:
+        return set()
+    filas = (await db_session.execute(select(User.email).where(User.id.in_(list(ids))))).scalars().all()  # type: ignore
+    return {(e or "").strip().lower() for e in filas} - {""}
+
+
+async def consultas_ocultas(user_id: int, db_session: AsyncSession) -> list[str]:
+    """Las consultas de las personas que ha bloqueado. Sin bloqueos no se le
+    pregunta nada a Supabase; si no contesta, el tablón se ve entero."""
+    correos = await correos_bloqueados(user_id, db_session)
+    if not correos:
+        return []
+    from src.services.consultas.admin import list_consultas
+
+    try:
+        return [str(c["id"]) for c in await list_consultas() if (c.get("author_email") or "").strip().lower() in correos]
+    except HTTPException as e:
+        logger.warning("Bloqueos en consultas: %s", e.detail)
+        return []
+
+
+def texto_de_consulta(consulta: dict, mensajes: list[dict]) -> str:
+    """Lo que ha escrito quien pregunta: la consulta (las viejas traen HTML) y
+    lo suyo de la conversación. Pura, con test."""
+    cuerpo = re.sub(r"<br\s*/?>|</(p|div|li|h[1-6])>", "\n", consulta.get("content") or "", flags=re.I)
+    cuerpo = html.unescape(re.sub(r"<[^>]+>", "", cuerpo))
+    partes = [consulta.get("title") or "", cuerpo] + [m.get("texto") or "" for m in mensajes if not m.get("equipo")]
+    return "\n".join(p.strip() for p in partes if p.strip())
+
+
+async def _la_consulta(org_id: int, objeto: str, current_user: Any, db_session: AsyncSession) -> dict:
+    from sqlalchemy import func
+
+    from src.services.consultas.admin import una_consulta
+    from src.services.consultas.hilo import es_autor, hilo
+
+    c = await una_consulta(objeto)
+    if not c:
+        raise HTTPException(status_code=404, detail="Eso ya no está en la escuela")
+    if es_autor(c, getattr(current_user, "email", "")):
+        autor = current_user.id
+    else:
+        correo = (c.get("author_email") or "").strip().lower()
+        autor = (
+            await db_session.execute(
+                select(User.id)
+                .join(UserOrganization, UserOrganization.user_id == User.id)  # type: ignore
+                .where(func.lower(User.email) == correo, UserOrganization.org_id == org_id)
+            )
+        ).scalars().first() if correo else 0
+    # Sin cuenta (otro correo, o se borró): que el administrador sepa quién firmó.
+    firma = "" if autor else f" · firmada por {(c.get('author_name') or '').strip() or 'alguien sin nombre'}"
+    return {
+        "autor_id": autor or 0,
+        "texto": texto_de_consulta(c, await hilo(org_id, objeto, db_session)) or "Una consulta vacía",
+        "donde": f"Consultas{firma}",
+        "url": f"/consultas?id={objeto}",
+    }
+
+
 # ── Reportar ─────────────────────────────────────────────────────────────────
 
 
@@ -173,6 +242,8 @@ async def _lo_reportado(
     from src.services.communities.engagement import _canales_que_ve, message_text, ruta_canal
 
     no_esta = HTTPException(status_code=404, detail="Eso ya no está en la escuela")
+    if tipo == "consulta":
+        return await _la_consulta(org_id, objeto, current_user, db_session)
     if tipo == "mensaje":
         from src.db.direct_messages import DirectMessage
         from src.services.messages.direct import _default_org_id, _thread_for_user, is_staff
@@ -281,7 +352,9 @@ async def reportar(
         _avisar(fila)
 
     bloqueada, aviso = False, ""
-    if tambien_bloquear:
+    if tambien_bloquear and not cosa["autor_id"]:
+        aviso = "No se ha podido bloquear: esa persona ya no tiene cuenta en la escuela."
+    elif tambien_bloquear:
         try:
             await bloquear(org_id, current_user.id, cosa["autor_id"], db_session)
             bloqueada = True
@@ -298,6 +371,10 @@ async def _sigue(tipo: str, objeto: str, db_session: AsyncSession):
     from src.db.communities.discussions import Discussion
     from src.db.direct_messages import DirectMessage
 
+    if tipo == "consulta":
+        from src.services.consultas.admin import una_consulta
+
+        return await una_consulta(objeto)
     if tipo == "mensaje":
         return await db_session.get(DirectMessage, int(objeto)) if objeto.isdigit() else None
     modelo, campo = (
@@ -306,6 +383,14 @@ async def _sigue(tipo: str, objeto: str, db_session: AsyncSession):
         else (Discussion, Discussion.discussion_uuid)
     )
     return (await db_session.execute(select(modelo).where(campo == objeto))).scalars().first()
+
+
+async def _sigue_en_la_lista(f: ModeracionReporte, db_session: AsyncSession) -> bool:
+    """Si Supabase no contesta, se da por que sigue: la lista no se cae."""
+    try:
+        return bool(await _sigue(f.tipo, f.objeto, db_session))
+    except HTTPException:
+        return True
 
 
 async def lista(org_id: int, db_session: AsyncSession) -> dict:
@@ -341,13 +426,31 @@ async def lista(org_id: int, db_session: AsyncSession) -> dict:
                 "created_at": f.created_at,
                 "resuelto_at": f.resuelto_at,
                 "resuelto_por": _nombre(gente.get(f.resuelto_por)) if f.resuelto_por else "",
-                "sigue": bool(await _sigue(f.tipo, f.objeto, db_session)) if pendiente else False,
+                "sigue": await _sigue_en_la_lista(f, db_session) if pendiente else False,
             }
         )
     return {"reportes": out, "pendientes": sum(1 for r in out if r["estado"] == "pendiente")}
 
 
+async def _quitar_consulta(objeto: str, db_session: AsyncSession) -> None:
+    """La consulta en Supabase y su conversación en la escuela. Si Supabase no
+    la deja borrar, sale el error y el reporte sigue pendiente."""
+    from sqlalchemy import delete as sql_delete
+
+    from src.db.consulta_mensaje import ConsultaMensaje
+    from src.services.consultas.admin import delete_consulta
+
+    try:
+        await delete_consulta(objeto)
+    except HTTPException as e:
+        if e.status_code != 404:
+            raise
+    await db_session.execute(sql_delete(ConsultaMensaje).where(ConsultaMensaje.consulta_id == objeto))
+
+
 async def _quitar(tipo: str, objeto: str, db_session: AsyncSession) -> None:
+    if tipo == "consulta":
+        return await _quitar_consulta(objeto, db_session)
     cosa = await _sigue(tipo, objeto, db_session)
     if cosa is None:
         return

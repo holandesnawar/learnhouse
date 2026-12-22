@@ -44,7 +44,7 @@ export function useModeracion() {
     const r = await abrirReporte({
       nombre: que.autor.nombre,
       texto: (que.texto || '').slice(0, 200),
-      conBloquear: que.conBloquear !== false && puedeBloquear(que.autor.id),
+      conBloquear: que.conBloquear !== false && (que.tipo === 'consulta' ? !isAdmin && !isStaff : puedeBloquear(que.autor.id)),
     })
     if (!r || !token || !orgId) return false
     try {
@@ -77,7 +77,11 @@ export function useModeracion() {
     }
   }
 
-  return { puedeReportar, puedeBloquear, reportar, bloquear }
+  /** Una consulta del tablón: el navegador no sabe de quién es, lo busca el
+   *  servidor. `propia` = la hizo este navegador. */
+  const puedeReportarConsulta = (propia: boolean) => !!token && !!orgId && !isAdmin && !propia
+
+  return { puedeReportar, puedeReportarConsulta, puedeBloquear, reportar, bloquear }
 }
 
 /** El «⋯» con Reportar y Bloquear. No sale si no hay nada que ofrecer. */

@@ -1,7 +1,7 @@
 'use client'
 /**
  * Panel → Comunidad → «Reportes» (22/12/2026): lo que alguien ha reportado en
- * los canales, los comentarios o Mensajes. Se quita de la escuela o se
+ * los canales, los comentarios, Mensajes o Consultas. Se quita de la escuela o se
  * descarta. Apple y Google piden revisarlo pronto (24 h). Solo administradores.
  * El servidor, en apps/api/src/services/moderacion/moderacion.py.
  */
@@ -17,7 +17,7 @@ import { confirmar } from '@/lib/nawar/confirmar'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
 import { BOTON, BOTON_PELIGRO, BOTON_TEXTO, Estado, Meta, Plegable } from './ui'
 
-const QUE: Record<string, string> = { publicacion: 'Publicación o mensaje', comentario: 'Comentario', mensaje: 'Mensaje privado' }
+const QUE: Record<string, string> = { publicacion: 'Publicación o mensaje', comentario: 'Comentario', mensaje: 'Mensaje privado', consulta: 'Del tablón' }
 
 function Uno({ r, orgslug, ocupado, onResolver }: { r: Reporte; orgslug: string; ocupado: boolean; onResolver: (r: Reporte, a: 'quitar' | 'descartar') => void }) {
   const pendiente = r.estado === 'pendiente'
@@ -48,7 +48,7 @@ function Uno({ r, orgslug, ocupado, onResolver }: { r: Reporte; orgslug: string;
           )}
           <button className={BOTON} disabled={ocupado} onClick={() => onResolver(r, 'descartar')}>{r.sigue ? 'Está bien, descartar' : 'Cerrar'}</button>
           {r.sigue && r.tipo !== 'mensaje' ? (
-            <Link href={getUriWithOrg(orgslug, r.url)} className={BOTON_TEXTO}>Verlo en la comunidad</Link>
+            <Link href={getUriWithOrg(orgslug, r.url)} className={BOTON_TEXTO}>{r.tipo === 'consulta' ? 'Ver la consulta' : 'Verlo en la comunidad'}</Link>
           ) : null}
         </div>
       ) : null}

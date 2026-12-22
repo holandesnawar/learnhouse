@@ -11,6 +11,8 @@ import {
 } from '@/lib/consultas/consultas'
 import { getUriWithOrg } from '@services/config/config'
 import { useOrg } from '@components/Contexts/OrgContext'
+import { useLHSession } from '@components/Contexts/LHSessionContext'
+import { consultasOcultas } from '@services/moderacion/moderacion'
 
 interface ConsultaSearchBarProps {
   initialQuery?: string
@@ -26,6 +28,7 @@ interface ConsultaSearchBarProps {
 export default function ConsultaSearchBar({ initialQuery = '' }: ConsultaSearchBarProps) {
   const org = useOrg() as any
   const orgslug = org?.slug || ''
+  const token = (useLHSession() as any)?.data?.tokens?.access_token as string | undefined
   const [query, setQuery] = useState(initialQuery)
   const [all, setAll] = useState<Consulta[] | null>(null)
   const [loading, setLoading] = useState(false)
@@ -36,7 +39,12 @@ export default function ConsultaSearchBar({ initialQuery = '' }: ConsultaSearchB
     fetched.current = true
     setLoading(true)
     try {
-      setAll(await listConsultas())
+      // Sin las de quien ha bloqueado (22/12/2026).
+      const [todas, ocultas] = await Promise.all([
+        listConsultas(),
+        org?.id && token ? consultasOcultas(org.id, token) : new Set<string>(),
+      ])
+      setAll(todas.filter((c) => !ocultas.has(String(c.id))))
     } catch {
       setAll([])
     } finally {
