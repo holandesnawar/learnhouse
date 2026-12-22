@@ -5,6 +5,7 @@ import { getAPIUrl, getUriWithOrg } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
 import { signOut } from '@components/Contexts/AuthContext'
 import { getOrgLogoMediaDirectory } from '@services/media/media'
+import { BRAND, LOGO_SUBIDO_MANDA } from '@/lib/brand'
 import { ChevronRight, Languages, Check, LogOut, Settings, TentTree, LogIn } from 'lucide-react'
 import Link from 'next/link'
 import React, { useEffect } from 'react'
@@ -72,7 +73,7 @@ function HomeClient() {
             <div className="flex flex-col items-center mb-10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="https://d1yei2z3i6k35z.cloudfront.net/9533860/671a9c9265e23_Logo_Nawar_2.png"
+                src={BRAND.logo.claro}
                 alt="Holandés Nawar"
                 className="h-11 w-auto"
               />
@@ -199,7 +200,7 @@ function HomeClient() {
                     {org.logo_image ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={getOrgLogoMediaDirectory(org.org_uuid, org.logo_image)}
+                        src={LOGO_SUBIDO_MANDA ? getOrgLogoMediaDirectory(org.org_uuid, org.logo_image) : BRAND.icono.mediano}
                         alt={org.name}
                         className="w-11 h-11 rounded-xl object-cover flex-shrink-0 ring-1 ring-inset ring-black/5"
                       />

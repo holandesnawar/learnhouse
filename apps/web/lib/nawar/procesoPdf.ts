@@ -10,6 +10,8 @@
  * Puro: solo textos y la hoja de estilo.
  */
 
+import { BRAND } from '@/lib/brand'
+
 export type DatosPdf = {
   titulo: string
   seccion?: string
@@ -43,7 +45,7 @@ export function nombreArchivo(titulo: string): string {
 }
 
 /** La cabecera azul y la tabla de control del documento. */
-export function cabeceraHtml(d: DatosPdf, logo = '/logo-nawar.webp'): string {
+export function cabeceraHtml(d: DatosPdf, logo: string = BRAND.logo.oscuro): string {
   const filas: [string, string][] = [
     ['Área', d.seccion || 'General'],
     ['Versión', d.version ? fechaLarga(d.version) : ''],

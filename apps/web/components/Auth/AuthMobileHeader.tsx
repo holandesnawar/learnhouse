@@ -1,8 +1,8 @@
 'use client'
 import React from 'react'
 import Link from 'next/link'
-import { BRAND_LOGO_URL, BRAND_NAME } from '@/lib/brand'
-import { getOrgLogoMediaDirectory, getOrgAuthBackgroundMediaDirectory } from '@services/media/media'
+import { BRAND_NAME, nEscuela } from '@/lib/brand'
+import { getOrgAuthBackgroundMediaDirectory } from '@services/media/media'
 import { getUriWithOrg } from '@services/config/config'
 
 interface AuthMobileHeaderProps {
@@ -60,11 +60,7 @@ export default function AuthMobileHeader({ org }: AuthMobileHeaderProps) {
       <Link prefetch href={getUriWithOrg(org?.slug, '/')} className="relative z-10">
         <div className="w-10 h-10 rounded-lg ring-1 ring-inset ring-white/10 bg-white flex items-center justify-center overflow-hidden shrink-0">
           <img
-            src={
-              org?.logo_image
-                ? getOrgLogoMediaDirectory(org.org_uuid, org.logo_image)
-                : BRAND_LOGO_URL
-            }
+            src={nEscuela(org, 'claro')}
             alt={org?.name || BRAND_NAME}
             className="w-full h-full object-contain p-1.5"
           />

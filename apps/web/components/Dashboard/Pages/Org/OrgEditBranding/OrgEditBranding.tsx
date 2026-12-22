@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getOrgLogoMediaDirectory, getOrgPreviewMediaDirectory, getOrgThumbnailMediaDirectory, getOrgFaviconMediaDirectory } from '@services/media/media'
+import { LOGO_SUBIDO_MANDA } from '@/lib/brand'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@components/ui/tabs"
 import { toast } from 'react-hot-toast'
 import { constructAcceptValue } from '@/lib/constants'
@@ -519,6 +520,12 @@ export default function OrgEditBranding() {
 
         {/* Logo Tab */}
         <TabsContent value="logo" className="mt-4">
+              {!LOGO_SUBIDO_MANDA ? (
+                <p className="mb-4 rounded-lg border border-[#E6E8EE] px-4 py-3 text-[13.5px] leading-relaxed text-[#4B5565]">
+                  La escuela usa el logo nuevo de la marca, que va dentro del programa (uno para fondo claro y otro
+                  para la barra azul). Lo que subas aquí se guarda, pero no se ve en ningún sitio.
+                </p>
+              ) : null}
               <div className="flex flex-col space-y-5 w-full">
                 <div className="w-full bg-linear-to-b from-gray-50 to-white rounded-xl transition-all duration-300 py-8">
                   <div className="flex flex-col justify-center items-center space-y-8">

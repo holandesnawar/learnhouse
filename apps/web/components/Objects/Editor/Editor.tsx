@@ -26,6 +26,7 @@ import WarningCallout from './Extensions/Callout/Warning/WarningCallout'
 import Callout from './Extensions/Callout/Callout'
 import ImageBlock from './Extensions/Image/ImageBlock'
 import Youtube from '@tiptap/extension-youtube'
+import { BRAND } from '@/lib/brand'
 import VideoBlock from './Extensions/Video/VideoBlock'
 import BunnyBlock from './Extensions/Bunny/BunnyBlock'
 import AudioBlock from './Extensions/Audio/AudioBlock'
@@ -588,7 +589,7 @@ const EditorLearnHouseLogo = () => {
         transition={animation.transition}
       >
         <Image
-          src="/nawar-favicon.png"
+          src={BRAND.n.oscuro}
           alt="Holandés Nawar"
           width={14}
           height={14}

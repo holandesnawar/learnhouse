@@ -29,7 +29,7 @@ import { claveClase, novedadesPorClase } from '@/lib/nawar/novedadesClase'
 import { useUnreadCommunity } from '@/hooks/queries/useUnreadCommunity'
 import { useCursosEnDirecto } from '@/hooks/queries/useCursosEnDirecto'
 import { getAPIUrl, getUriWithOrg } from '@services/config/config'
-import { getOrgLogoMediaDirectory } from '@services/media/media'
+import { logoEscuela } from '@/lib/brand'
 import { getCommunities, type Community } from '@services/communities/communities'
 import { splitChannelEmoji } from '@/lib/communities/channelEmoji'
 import { IconoCanal } from '@components/Objects/Communities/IconoCanal'
@@ -1064,7 +1064,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       {conLogo ? (
         <div className="h-16 shrink-0 flex items-center justify-between pl-3.5 pr-2">
           <Link href={ruta('/')} className="flex items-center h-9">
-            <img src={logo} alt="" onError={sinRomper} className="h-full w-auto rounded-md" />
+            <img src={logoSobreAzul} alt="" onError={sinRomper} className="h-full w-auto" />
           </Link>
           <BotonBarra claro={false} />
         </div>
@@ -1169,16 +1169,13 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     </div>
   )
 
-  const LOGO_NAWAR = 'https://d1yei2z3i6k35z.cloudfront.net/9533860/671a9c9265e23_Logo_Nawar_2.png'
-  const logo = org?.logo_image ? getOrgLogoMediaDirectory(org.org_uuid, org.logo_image) : LOGO_NAWAR
-  // En la app, el logo nuevo (22/12/2026); la web sigue con el de la escuela
-  // hasta que se cambie en todos lados. Solo sobre fondo claro.
-  const LOGO_APP = '/nawar-marca.svg'
-  // Si el logo de la escuela no carga, el de Nawar (nunca el icono roto).
+  // El logo, según el fondo donde va (lib/brand.ts): con la barra azul, la
+  // franja de arriba es blanca, y al revés.
+  const logoSobreAzul = logoEscuela(org, 'oscuro')
+  const logoSobreBlanco = logoEscuela(org, 'claro')
+  // Si no carga, el hueco (nunca el icono roto).
   const sinRomper = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    const img = e.currentTarget
-    if (img.src !== LOGO_NAWAR) img.src = LOGO_NAWAR
-    else img.style.visibility = 'hidden'
+    e.currentTarget.style.visibility = 'hidden'
   }
 
   const enlacesArriba = (claro: boolean) =>
@@ -1269,7 +1266,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
                 Circle»): del color de la página y sin raya; al bajar se vuelve
                 de cristal y el logo deja sitio al nombre de la sección. */}
             <Link href={ruta('/')} className="relative flex items-center h-8 shrink-0 logo-cabecera-app">
-              <img src={LOGO_APP} alt="" onError={sinRomper} className="h-full w-auto" />
+              <img src={logoSobreBlanco} alt="" onError={sinRomper} className="h-full w-auto" />
             </Link>
             <span className="titulo-cabecera-app letra-titulo-app absolute left-4 text-[17px] text-[#0B1033] truncate max-w-[45%]" style={{ top: 'var(--sa-top, 0px)', lineHeight: '3.5rem' }}>
               {pestanasNav.find((p) => p.on)?.label || ''}
@@ -1293,8 +1290,8 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             >
               <List size={22} weight="bold" />
             </button>
-            <Link href={ruta('/')} className="flex items-center h-8 shrink-0">
-              <img src={logo} alt="" onError={sinRomper} className="h-full w-auto rounded-md" />
+            <Link href={ruta('/')} className="flex items-center h-[26px] min-[390px]:h-8 shrink-0">
+              <img src={azul ? logoSobreBlanco : logoSobreAzul} alt="" onError={sinRomper} className="h-full w-auto" />
             </Link>
             <div className="ml-auto flex items-center gap-2 shrink-0">
               <div className="flex items-center gap-0.5">
@@ -1319,7 +1316,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             <div className="flex items-center gap-1 shrink-0">
               <BotonBarra claro />
               <Link href={ruta('/')} className="flex items-center h-8">
-                <img src={logo} alt="" onError={sinRomper} className="h-full w-auto rounded-md" />
+                <img src={logoSobreBlanco} alt="" onError={sinRomper} className="h-full w-auto" />
               </Link>
               {conEspacios ? <div className="ml-2 w-[208px]">{CambiarEspacio({})}</div> : null}
             </div>
@@ -1338,7 +1335,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           <div className="flex items-center gap-1 shrink-0 w-[246px]">
             <BotonBarra claro={false} />
             <Link href={ruta('/')} className="flex items-center h-8">
-              <img src={logo} alt="" onError={sinRomper} className="h-full w-auto rounded-md" />
+              <img src={logoSobreAzul} alt="" onError={sinRomper} className="h-full w-auto" />
             </Link>
           </div>
           <nav className="flex-1 flex items-center justify-center gap-2.5">{enlacesArriba(false)}</nav>
@@ -1379,7 +1376,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             style={azul ? FONDO_MARCA : undefined}
           >
             <div className={`h-14 flex items-center justify-between px-3 border-b ${azul ? 'border-white/10' : 'border-[#E6EAF3]'}`}>
-              <img src={logo} alt="" onError={sinRomper} className="h-8 w-auto rounded-md" />
+              <img src={azul ? logoSobreAzul : logoSobreBlanco} alt="" onError={sinRomper} className="h-8 w-auto" />
               <button
                 onClick={() => setAbierta(false)}
                 aria-label="Cerrar"
@@ -1398,7 +1395,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           de lado: sube una hoja desde abajo, como en las apps del iPhone. Se
           cierra tocando fuera, con la X o arrastrándola hacia abajo. */}
       {abierta && typeof document !== 'undefined' && conPestanas && createPortal(
-        <HojaMas logo={LOGO_APP} onCerrar={() => setAbierta(false)}>
+        <HojaMas logo={logoSobreBlanco} onCerrar={() => setAbierta(false)}>
           {ListaApp()}
         </HojaMas>,
         document.body

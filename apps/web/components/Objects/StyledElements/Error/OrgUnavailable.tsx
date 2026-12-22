@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { RefreshCcw } from 'lucide-react'
-import { BRAND_LOGO_URL, BRAND_SUPPORT_EMAIL } from '@/lib/brand'
+import { BRAND, BRAND_SUPPORT_EMAIL } from '@/lib/brand'
 
 /**
  * Lo que ve el alumno si la escuela no responde justo cuando entra.
@@ -69,7 +69,7 @@ export default function OrgUnavailable() {
     >
       <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-7 sm:p-8 text-center">
         <img
-          src={BRAND_LOGO_URL}
+          src={BRAND.logo.claro}
           alt="Holandés Nawar"
           className="h-9 mx-auto mb-6"
         />

@@ -1,8 +1,8 @@
 'use client'
 import React from 'react'
 import Link from 'next/link'
-import { BRAND_LOGO_URL, BRAND_NAME } from '@/lib/brand'
-import { getOrgLogoMediaDirectory, getOrgAuthBackgroundMediaDirectory } from '@services/media/media'
+import { BRAND_NAME, nEscuela } from '@/lib/brand'
+import { getOrgAuthBackgroundMediaDirectory } from '@services/media/media'
 import { getUriWithOrg } from '@services/config/config'
 import { cn } from '@/lib/utils'
 import { isOSSMode } from '@services/config/config'
@@ -85,11 +85,7 @@ export default function AuthBrandingPanel({ org, welcomeText }: AuthBrandingPane
                 {/* Si los datos de la organización aún no han llegado, va
                     nuestro logo, no el de LearnHouse. */}
                 <img
-                  src={
-                    org?.logo_image
-                      ? getOrgLogoMediaDirectory(org.org_uuid, org.logo_image)
-                      : BRAND_LOGO_URL
-                  }
+                  src={nEscuela(org, 'claro')}
                   alt={org?.name || BRAND_NAME}
                   className="w-full h-full object-contain p-3"
                 />

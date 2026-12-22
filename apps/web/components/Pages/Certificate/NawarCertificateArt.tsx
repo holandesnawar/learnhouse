@@ -1,12 +1,14 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
+import { BRAND } from '@/lib/brand'
 
 /**
  * Certificado Holandés Nawar.
  *
  * El diseño (olas azules, logo, marca de agua, firmas y todo el texto en
- * neerlandés) vive en una imagen de fondo — `public/Certificado-fondo.png`, un
- * PNG de 4000×2828 hecho en Canva. Aquí encima solo se ponen las dos cosas que
+ * neerlandés) vive en una imagen de fondo — `BRAND.certificado`, un PNG
+ * de 4000×2828 hecho en Canva (el logo y la marca de agua son los nuevos desde
+ * el 22/12/2026, puestos encima de aquel diseño: lo demás no se movió). Aquí encima solo se ponen las dos cosas que
  * cambian en cada alumno: **su nombre** y **la fecha** en que terminó.
  *
  * Por qué la imagen está en `public/` de la propia web y no en el CDN: el PDF
@@ -22,7 +24,7 @@ import React, { useEffect, useRef, useState } from 'react'
 export const CERT_W = 2000
 export const CERT_H = 1414
 
-const FONDO_URL = '/Certificado-fondo.png'
+const FONDO_URL = BRAND.certificado
 
 /** El color del nombre.
  *

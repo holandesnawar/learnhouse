@@ -1,0 +1,24 @@
+"""Los correos llevan el logo nuevo, y sus imágenes existen de verdad en la web."""
+
+from pathlib import Path
+
+from src.services.messages import direct
+from src.services.users import emails as E
+
+PUBLICO = Path(__file__).resolve().parents[4] / "web" / "public"
+
+
+def test_las_imagenes_de_los_correos_son_png_que_existen():
+    for url in (E.BANNER_URL, E.LOGO_URL, E.FRANJA_URL):
+        assert url.startswith(E.ACADEMY_URL + "/nawar-")
+        archivo = PUBLICO / url.rsplit("/", 1)[1]
+        assert archivo.read_bytes()[:4] == b"\x89PNG", archivo
+
+
+def test_ningun_correo_lleva_ya_el_logo_antiguo():
+    for html in (E._email_layout("t", "<p>x</p>"), E._carta_layout("t", "<p>x</p>")):
+        assert "cloudfront" not in html
+
+
+def test_la_cara_del_equipo_existe():
+    assert (PUBLICO / direct.ICONO_ESCUELA.lstrip("/")).exists()

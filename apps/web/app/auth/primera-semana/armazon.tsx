@@ -19,6 +19,7 @@ import React, { useEffect, useState } from 'react'
 import { ArrowRight, Check, ChevronDown, Lock, Menu, X } from 'lucide-react'
 import { getAPIUrl } from '@services/config/config'
 import { FONDO_MARCA } from '@/lib/nawar/marca'
+import { BRAND } from '@/lib/brand'
 
 export interface Escuela {
   formacion: { nombre: string; clases: number; modulos: { nombre: string; total: number; clases: string[] }[] }
@@ -35,7 +36,7 @@ export interface DiaDeLaBarra {
   hecho: boolean
 }
 
-const LOGO_URL = 'https://d1yei2z3i6k35z.cloudfront.net/9533860/671a9c9265e23_Logo_Nawar_2.png'
+const LOGO_URL = BRAND.logo.oscuro
 const POPPINS = { fontFamily: 'var(--font-poppins), Poppins, system-ui, sans-serif' } as const
 const VACIA: Escuela = { formacion: { nombre: 'Formación A0-A1', clases: 0, modulos: [] }, clases: [], canales: [] }
 

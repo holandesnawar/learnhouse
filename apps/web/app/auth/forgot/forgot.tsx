@@ -7,7 +7,6 @@ import Link from 'next/link'
 import { useFormik } from 'formik'
 import { sendResetLink } from '@services/auth/auth'
 import { useTranslation } from 'react-i18next'
-import { getOrgLogoMediaDirectory } from '@services/media/media'
 import AuthShell from '@components/Auth/AuthShell'
 
 const validate = (values: any, t: any) => {

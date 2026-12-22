@@ -1,7 +1,5 @@
 'use client'
 import React from 'react'
-import { useOrg } from '@components/Contexts/OrgContext'
-import { getOrgLogoMediaDirectory } from '@services/media/media'
 import NawarCertificateArt from '@components/Pages/Certificate/NawarCertificateArt'
 
 /**
@@ -39,13 +37,6 @@ const CertificatePreview: React.FC<CertificatePreviewProps> = ({
   studentName,
   innerRef,
 }) => {
-  const org = useOrg() as any
-
-  const logoUrl =
-    org?.org_uuid && org?.logo_image
-      ? getOrgLogoMediaDirectory(org.org_uuid, org.logo_image)
-      : undefined
-
   return (
     <NawarCertificateArt
       studentName={studentName}
@@ -55,7 +46,6 @@ const CertificatePreview: React.FC<CertificatePreviewProps> = ({
       certificateId={certificateId}
       awardedDate={awardedDate}
       qrCodeLink={qrCodeLink}
-      logoUrl={logoUrl}
       innerRef={innerRef}
     />
   )

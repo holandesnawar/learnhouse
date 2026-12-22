@@ -134,19 +134,22 @@ cambia el texto por debajo de React y React revienta al actualizar. Ahora
 `<meta name="google" content="notranslate">`. Si vuelve a salir ese error,
 lo primero: ¿tiene la página traducida o una extensión que toque la página?
 
-### El icono de la pestaña (ago 2026)
-**Manda el favicon subido en el panel** (Organización → personalización); si no
-hay, el logo de la organización. Lo leen el layout de `/orgs/[orgslug]` y las
-cuatro páginas de `/auth`, así que cambiarlo desde el panel funciona.
-
-Lo único fijo es el valor por defecto del layout raíz:
-`apps/web/public/nawar-favicon.png`, **copia exacta de
-`nawar-web/public/favicon.png`** — el mismo icono que la web. Si se cambia el de
-la web, se copia otra vez.
-
-⚠️ Antes ese defecto era un enlace a `docs.holandesnawar.com/img/Nawar.favicon.png`:
-un icono **viejo y distinto** del de la web (una "n" azul), colgando además de un
-dominio de fuera. Ese es el que salía en `/auth/bienvenido` y compañía.
+### El logo y los iconos: `apps/web/lib/brand.ts` (22/12/2026)
+**Todo logo sale de ahí** (`BRAND`, `logoEscuela(org, fondo)`, `nEscuela`,
+`iconosEscuela`), se elige por el FONDO: `claro` (letra marino) u `oscuro`
+(letra blanca). La barra azul lleva el de oscuro; la blanca, el de claro.
+- ⚠️ **El logo y el favicon subidos en el panel ya NO mandan**
+  (`LOGO_SUBIDO_MANDA = false`: son los antiguos). Para volver, `true` ahí y
+  `True` en `services/messages/direct.py`. Lo subido no se borró.
+- Los PNG (iconos, avisos y correos) los saca `scripts/generar-marca.cjs` de los
+  vectores de `/public`. Un dibujo nuevo lleva nombre nuevo (caché). Los nombres
+  viejos (`nawar-favicon.png`, `nawar-icon-192.png`…) siguen, con el dibujo nuevo.
+- Correos: PNG de la propia escuela (`nawar-correo-*.png`), con su azul dentro
+  para el modo oscuro. No borrarlos: los piden los correos ya enviados.
+- Certificado: `nawar-certificado-fondo.png`, el diseño de Canva con el logo y la
+  marca de agua cambiados encima (el de antes, en git: `Certificado-fondo.png`).
+- Siguen con el logo antiguo los PDF ya hechos (`werkboek_m4/`,
+  `presentaciones_leccion/`) y lo subido a mano (vídeos, portadas, Bunny).
 
 ### Reglas de aplicación de la marca (repaso ago 2026)
 Decidido tras ver que la plataforma "parecía Temu": el problema no era una pantalla, era el sistema.
@@ -209,10 +212,7 @@ constante `COURSE_IMAGE` (que apuntaba a `Portada Nawar 169.png`) el resumen del
 curso enseñó el icono de imagen rota durante días. Ahora hay `onError`, pero el
 nombre hay que cambiarlo igual.
 
-**Logo:** el bueno, con transparencia, está en la propia escuela:
-`content/orgs/org_d790ce63-.../logos/3e936ab0-..._logo.png` (el slug de la org
-es `holandesrida`). `docs.holandesnawar.com` y CloudFront están **bloqueados**
-por el proxy del entorno con 403 de política — no insistir.
+**Logo:** el de `apps/web/public/nawar-marca*.svg` (ver «El logo y los iconos»).
 
 ## Estabilidad — qué evita que la escuela se caiga
 - ⚠️ **nginx NO está bajo pm2 y no hay `--restart-delay`** (comprobado el
@@ -452,7 +452,7 @@ Fichero canónico: `apps/web/app/auth/matricula-formacion-nawar-a0-a1/checkout.t
   ```
   Aplicar en el contenedor de la página (no `position: fixed`) para que escrolle con el contenido.
 - **Card central**: `bg-white rounded-2xl p-4 sm:p-7 shadow-xl`, centrada con `max-w-md mx-auto` (form) o `max-w-5xl` + grid `lg:grid-cols-[minmax(0,1fr)_360px]` (checkout con summary lateral).
-- **Logo**: `https://d1yei2z3i6k35z.cloudfront.net/9533860/671a9c9265e23_Logo_Nawar_2.png` arriba dentro del contenedor (no fixed al viewport): `h-10 sm:h-11 mb-5 sm:mb-6`, linkeado a `https://www.holandesnawar.com/`. Sin navbar ni footer.
+- **Logo**: `BRAND.logo.oscuro` (`lib/brand.ts`) arriba dentro del contenedor (no fixed al viewport): `h-10 sm:h-11 mb-5 sm:mb-6`, linkeado a `https://www.holandesnawar.com/`. Sin navbar ni footer.
 - **Eyebrow** encima del título: `text-[12px] font-bold text-[#4da3ff] tracking-wider uppercase` → "PASO 1 DE 2" / "PASO 2 DE 2".
 - **Título**: Poppins, `text-[24px] sm:text-[30px] font-bold text-[#1D0084] leading-tight mt-1`.
 - **Inputs**: `bg-[#F0F5FF] rounded-xl px-4 py-3 text-[#1D0084] placeholder:text-[#1D0084]/45 border border-transparent outline-none focus:bg-white focus:border-[#4da3ff] focus:ring-[3px] focus:ring-[#4da3ff]/22 transition-colors`.
@@ -11740,8 +11740,8 @@ Apple (lo demás sale desde la web sin revisión). Necesita una versión nueva
 
 ## El logo nuevo, en la app (22/12/2026, app 2.2)
 El usuario tiene el logo nuevo («N» tulipán + «holandés nawar») y lo puso en la
-ficha de Google Play; la app va ya con él, **la web y la escuela en el navegador
-siguen con el de siempre** hasta que se cambie en todos lados. Sustituye a lo de
+ficha de Google Play; la app va ya con él y la escuela también (ver «El logo y los
+iconos»); la web www, aún no. Sustituye a lo de
 «el icono es el logo de siempre» (20/12) y a la entrada con las letras y la bandera.
 - **Icono y pantalla de carga** (`apps/movil/recursos/generar.cjs`, `nawar-n.svg`):
   la N sobre azul noche #160E70. En Android 12+ la carga es `splash_icono.png`
@@ -11841,9 +11841,6 @@ leerla), `routers/moderacion.py` (`/api/v1/moderacion/…`), tablas nuevas
   (`lib/nawar/borradores.ts`, `useBorrador`), cerrar una ventana con texto
   pregunta (`cerrarConCuidado.ts`) y, si algo no carga, `Objects/NoCargo.tsx` con
   «Reintentar». Usarlos en cualquier pantalla nueva.
-- **El logo nuevo está preparado y SIN publicar** (rama local `logo-nuevo` en los
-  dos repos): sustituye al antiguo en la escuela, los correos, los PDF de
-  Procesos, el certificado y la web.
 - **Páginas legales de la escuela**: `/auth/privacidad` (la dirección que va en
   App Store y Google Play), `/auth/condiciones` (tolerancia cero en la comunidad
   y bases del sorteo, `#sorteo`) y `/auth/borrar-cuenta` (la pide Google).

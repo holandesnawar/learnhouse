@@ -12,7 +12,6 @@ import { getLEARNHOUSE_TOP_DOMAIN_VAL, getDeploymentMode } from '@services/confi
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useTranslation } from 'react-i18next'
 import { resendVerificationEmail } from '@services/auth/auth'
-import { getOrgLogoMediaDirectory } from '@services/media/media'
 import AuthShell from '@components/Auth/AuthShell'
 import InstallAppPrompt from '@components/PWA/InstallAppPrompt'
 import { useEsApp, barraEstado } from '@/lib/nawar/app'

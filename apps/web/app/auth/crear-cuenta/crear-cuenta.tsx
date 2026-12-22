@@ -8,7 +8,6 @@ import { useSearchParams } from 'next/navigation'
 import { useFormik } from 'formik'
 import { estadoEnlaceAlta, resetPassword } from '@services/auth/auth'
 import { useTranslation } from 'react-i18next'
-import { getOrgLogoMediaDirectory } from '@services/media/media'
 import AuthShell from '@components/Auth/AuthShell'
 import { useAuth } from '@components/Contexts/AuthContext'
 import {

@@ -7,7 +7,6 @@ import {
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
-import { getOrgLogoMediaDirectory } from '@services/media/media'
 import {
   CONSULTA_CATEGORIES, CATEGORY_BY_ID, listConsultas, getConsulta, createConsulta,
   updateMyConsulta, deleteMyConsulta, deleteConsultaAsAdmin, isMyConsulta, htmlToText,
@@ -718,9 +717,7 @@ function DetailView({
               }`}
             >
               {teamLogo ? (
-                // Sin fondo detrás del logo: el archivo ya trae su propio
-                // círculo con un margen transparente, y cualquier color detrás
-                // se veía como un aro oscuro alrededor.
+                // El icono de la marca llena el círculo entero (lib/brand.ts).
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={teamLogo}

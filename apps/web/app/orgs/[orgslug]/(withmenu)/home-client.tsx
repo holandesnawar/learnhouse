@@ -7,8 +7,8 @@ import InicioEquipo from '@components/Pages/Home/InicioEquipo'
 import { useEspacio } from '@/lib/nawar/espacioStore'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { JsonLd } from '@components/SEO/JsonLd'
-import { getUriWithOrg } from '@services/config/config'
-import { getOrgLogoMediaDirectory } from '@services/media/media'
+import { getSchoolUrl, getUriWithOrg } from '@services/config/config'
+import { BRAND } from '@/lib/brand'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 
 export default function HomeClient({ orgslug }: { orgslug: string }) {
@@ -33,9 +33,7 @@ export default function HomeClient({ orgslug }: { orgslug: string }) {
         name: org.name,
         description: org.description,
         url: getUriWithOrg(orgslug, '/'),
-        ...(org.logo_image && {
-          logo: getOrgLogoMediaDirectory(org.org_uuid, org.logo_image),
-        }),
+        logo: getSchoolUrl(BRAND.icono.grande),
       }
     : null
 

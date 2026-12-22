@@ -14,11 +14,13 @@ import {
 } from '@stripe/react-stripe-js'
 import { AlertTriangle, CheckCircle, CreditCard, Info, Mail, ShieldCheck } from 'lucide-react'
 import { getSchoolUrl } from '@services/config/config'
+import { BRAND } from '@/lib/brand'
 
 // Minimal chrome on the checkout: just the Nawar logo top-left linking back
 // to the landing. Full navbar + footer kill the focus the buyer needs on a
 // payment page.
-export const LOGO_URL = 'https://d1yei2z3i6k35z.cloudfront.net/9533860/671a9c9265e23_Logo_Nawar_2.png'
+// Sobre el azul de la página: el logo para fondo oscuro.
+export const LOGO_URL = BRAND.logo.oscuro
 
 // What lands on the right rail. Tweak the copy here without touching layout.
 const COURSE_IMAGE = 'https://docs.holandesnawar.com/img/Portada%2016x9.png'

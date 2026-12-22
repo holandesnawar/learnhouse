@@ -1,5 +1,6 @@
 import { consultasClient } from './supabase'
 import { getAPIUrl } from '@services/config/config'
+import { BRAND } from '@/lib/brand'
 import { RequestBodyWithAuthHeader } from '@services/utils/ts/requests'
 
 export interface ConsultaCategory {
@@ -332,7 +333,7 @@ export function htmlToText(html: string | null | undefined): string {
  */
 
 /** Foto de Team Nawar en las respuestas. */
-export const TEAM_LOGO = 'https://docs.holandesnawar.com/img/Nawar.favicon.png'
+export const TEAM_LOGO = BRAND.icono.mediano
 
 /** Colores de la etiqueta de categoría. */
 export function catClasses(color?: string): string {

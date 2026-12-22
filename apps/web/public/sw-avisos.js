@@ -20,8 +20,8 @@ self.addEventListener('push', (e) => {
   e.waitUntil(
     self.registration.showNotification(titulo, {
       body: d.body || '',
-      icon: '/nawar-icon-192.png',
-      badge: '/nawar-badge.png',
+      icon: '/nawar-icono-192.png',
+      badge: '/nawar-aviso-96.png',
       tag: d.tag || undefined,
       data: { url: d.url || '/dash' },
     })

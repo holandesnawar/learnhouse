@@ -8,6 +8,7 @@ import {
   getUserAvatarMediaDirectory,
   getCourseThumbnailMediaDirectory,
 } from '@services/media/media'
+import { BRAND, LOGO_SUBIDO_MANDA } from '@/lib/brand'
 import { apiFetch } from '@services/utils/ts/requests'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import PageLoading from '@components/Objects/Loaders/PageLoading'
@@ -36,6 +37,7 @@ import {
 } from '@phosphor-icons/react'
 
 function getLogoUrl(orgUuid: string, logoImage: string): string {
+  if (!LOGO_SUBIDO_MANDA) return BRAND.icono.mediano
   if (logoImage.startsWith('http')) return logoImage
   return getOrgLogoMediaDirectory(orgUuid, logoImage)
 }
