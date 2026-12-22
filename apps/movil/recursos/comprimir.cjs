@@ -31,5 +31,17 @@ function pngs(dir) {
       } else despues += original.length
     }
   }
+  // capacitor-assets deja el fondo del icono de Android con margen, y al moverlo
+  // el lanzador se verían los bordes: el fondo, un color entero.
+  for (const f of ['ic_launcher', 'ic_launcher_round']) {
+    writeFileSync(join(raiz, 'android/app/src/main/res/mipmap-anydpi-v26', `${f}.xml`), `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground>
+        <inset android:drawable="@mipmap/ic_launcher_foreground" android:inset="16.7%" />
+    </foreground>
+</adaptive-icon>
+`)
+  }
   console.log(`PNG: ${(antes / 1e6).toFixed(1)} MB → ${(despues / 1e6).toFixed(1)} MB`)
 })()

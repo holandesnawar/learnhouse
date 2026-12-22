@@ -94,7 +94,7 @@ Para que los enlaces de los correos abran la app, pon en Railway estas dos varia
 
 ## Cambiar el icono o la pantalla de carga
 
-Los diseños salen de `recursos/generar.cjs`: el fondo azul de la marca, el logo y «Tu escuela de neerlandés».
+Los diseños salen de `recursos/generar.cjs`: azul noche (#160E70) y la «N» del logo nuevo (`recursos/nawar-n.svg`, en vectores).
 
 ```bash
 node recursos/generar.cjs   # hace los dibujos en assets/
@@ -103,7 +103,7 @@ npm run iconos              # los pasa a todos los tamaños de iPhone y Android
 
 `generar.cjs` necesita Playwright. Si no lo tienes: `npx playwright install chromium`.
 
-⚠️ El logo que hay (`recursos/logo-nawar.webp`) mide 360 px y se agranda. Con el logo en grande (SVG o PNG de 2000 px), cámbialo y vuelve a lanzar los dos pasos.
+La animación de entrada (`apps/web/components/Objects/App/IntroApp.tsx`) empieza justo en la pantalla de carga: si cambia el color o el tamaño de la N aquí, cambiarlo también allí.
 
 ## Avisos: cómo funcionan
 

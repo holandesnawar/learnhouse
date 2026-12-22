@@ -995,6 +995,9 @@ export const OrgSidebar = (props: { orgslug: string }) => {
 
   const LOGO_NAWAR = 'https://d1yei2z3i6k35z.cloudfront.net/9533860/671a9c9265e23_Logo_Nawar_2.png'
   const logo = org?.logo_image ? getOrgLogoMediaDirectory(org.org_uuid, org.logo_image) : LOGO_NAWAR
+  // En la app, el logo nuevo (22/12/2026); la web sigue con el de la escuela
+  // hasta que se cambie en todos lados. Solo sobre fondo claro.
+  const LOGO_APP = '/nawar-marca.svg'
   // Si el logo de la escuela no carga, el de Nawar (nunca el icono roto).
   const sinRomper = (e: React.SyntheticEvent<HTMLImageElement>) => {
     const img = e.currentTarget
@@ -1090,7 +1093,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
                 Circle»): del color de la página y sin raya; al bajar se vuelve
                 de cristal y el logo deja sitio al nombre de la sección. */}
             <Link href={ruta('/')} className="relative flex items-center h-8 shrink-0 logo-cabecera-app">
-              <img src={logo} alt="" onError={sinRomper} className="h-full w-auto rounded-md" />
+              <img src={LOGO_APP} alt="" onError={sinRomper} className="h-full w-auto" />
             </Link>
             <span className="titulo-cabecera-app letra-titulo-app absolute left-4 text-[17px] text-[#0B1033] truncate max-w-[45%]" style={{ top: 'var(--sa-top, 0px)', lineHeight: '3.5rem' }}>
               {pestanasNav.find((p) => p.on)?.label || ''}
@@ -1218,7 +1221,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           de lado: sube una hoja desde abajo, como en las apps del iPhone. Se
           cierra tocando fuera, con la X o arrastrándola hacia abajo. */}
       {abierta && typeof document !== 'undefined' && conPestanas && createPortal(
-        <HojaMas logo={logo} onCerrar={() => setAbierta(false)}>
+        <HojaMas logo={LOGO_APP} onCerrar={() => setAbierta(false)}>
           {ListaApp()}
         </HojaMas>,
         document.body
@@ -1362,7 +1365,7 @@ function HojaMas({
             <span className="w-10 h-[5px] rounded-full bg-[#0B1033]/18" />
           </div>
           <div className="h-12 flex items-center justify-between px-5">
-            <img src={logo} alt="" onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} className="h-7 w-auto rounded-md" />
+            <img src={logo} alt="" onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} className="h-7 w-auto" />
             <button
               onClick={cerrar}
               aria-label="Cerrar"

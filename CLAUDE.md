@@ -11738,6 +11738,26 @@ Apple (lo demás sale desde la web sin revisión). Necesita una versión nueva
   `NativoApp.tsx`. Vacío = nada. Al publicar una versión que hay que tener,
   poner aquí su número y la dirección de la ficha de la App Store.
 
+## El logo nuevo, en la app (22/12/2026, app 2.2)
+El usuario tiene el logo nuevo («N» tulipán + «holandés nawar») y lo puso en la
+ficha de Google Play; la app va ya con él, **la web y la escuela en el navegador
+siguen con el de siempre** hasta que se cambie en todos lados. Sustituye a lo de
+«el icono es el logo de siempre» (20/12) y a la entrada con las letras y la bandera.
+- **Icono y pantalla de carga** (`apps/movil/recursos/generar.cjs`, `nawar-n.svg`):
+  la N sobre azul noche #160E70. En Android 12+ la carga es `splash_icono.png`
+  (drawable-nodpi) sobre `nawar_azul`. Icono de los avisos: la N en blanco.
+- **La entrada** (`IntroApp.tsx`, quinta versión): empieza JUSTO en la pantalla
+  de carga (N a 320 px del lienzo de 2732), la N se va a su sitio, suben las
+  letras y aparece «holandés». Piezas `public/nawar-entrada-*.svg`. En una app
+  de antes de la 2.2 (`splashMarino`) pasa del azul claro al azul noche.
+- **Dentro de la app**: inicio de sesión (`LogoVivo`), cabecera y hoja «Más» con
+  `public/nawar-marca.svg` (fondo claro); `nawar-marca-oscuro.svg`, para fondo oscuro.
+- Lo nativo sale con una versión nueva: Android, compilación 3 en adelante;
+  iPhone, la siguiente que se compile (`app-ios.yaml`).
+- **Google Play**: la ficha y los cuestionarios se hicieron el 22/12; la
+  primera subida va a Prueba interna. El `.aab` sale en Actions → «App Android →
+  Google Play» → la ejecución → Artifacts (solo valen las firmadas).
+
 ## La app de Android y Google Play (21/12/2026)
 - **Cuenta de Google Play de EMPRESA** («Nawar ES», eenmanszaak con D-U-N-S de
   Altares/Dun & Bradstreet): Google la aceptó como organización, así que NO

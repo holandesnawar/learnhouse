@@ -122,7 +122,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "if(/NawarApp/.test(navigator.userAgent)){['/nawar-logo.svg','/nawar-intro-bandera.svg','/nawar-intro-letra0.svg','/nawar-intro-letra1.svg','/nawar-intro-letra2.svg','/nawar-intro-letra3.svg','/nawar-intro-letra4.svg'].forEach(function(h){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=h;document.head.appendChild(l)})}",
+              "if(/NawarApp/.test(navigator.userAgent)){['/nawar-marca-oscuro.svg','/nawar-entrada-n.svg','/nawar-entrada-holandes.svg','/nawar-entrada-letra0.svg','/nawar-entrada-letra1.svg','/nawar-entrada-letra2.svg','/nawar-entrada-letra3.svg','/nawar-entrada-letra4.svg'].forEach(function(h){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=h;document.head.appendChild(l)})}",
           }}
         />
       </head>

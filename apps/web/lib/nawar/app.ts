@@ -52,16 +52,15 @@ export function versionApp(ua: string): number {
 }
 
 /**
- * ¿La pantalla de carga nativa sale SIN el logo? (19/12/2026). Desde la app
- * 2.1 la foto nativa es solo el degradado azul y las letras entran con la
- * animación (IntroApp). En la 2.0 la foto ya trae el logo entero. Puro, con test.
+ * ¿La pantalla de carga nativa es la del logo nuevo (azul noche con la «N»)?
+ * Desde la app 2.2 (22/12/2026). Las de antes la traen en azul claro, y la
+ * entrada (IntroApp) pasa de un color al otro. Puro, con test.
  */
-export function splashSinLogo(ua: string): boolean {
+export function splashMarino(ua: string): boolean {
   const m = /NawarApp\/(\d+)(?:\.(\d+))?/.exec(ua || '')
   if (!m) return false
   const mayor = Number(m[1])
-  const menor = Number(m[2] || 0)
-  return mayor > 2 || (mayor === 2 && menor >= 1)
+  return mayor > 2 || (mayor === 2 && Number(m[2] || 0) >= 2)
 }
 
 /**

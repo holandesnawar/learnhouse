@@ -7,7 +7,7 @@
     "sync": "cap sync",
     "ios": "cap open ios",
     "android": "cap open android",
-    "iconos": "capacitor-assets generate --iconBackgroundColor '#1C9CF2' --iconBackgroundColorDark '#1C9CF2' --splashBackgroundColor '#1C9CF2' --splashBackgroundColorDark '#1C9CF2' && node recursos/comprimir.cjs"
+    "iconos": "capacitor-assets generate --iconBackgroundColor '#160E70' --iconBackgroundColorDark '#160E70' --splashBackgroundColor '#160E70' --splashBackgroundColorDark '#160E70' && node recursos/comprimir.cjs"
   },
   "dependencies": {
     "@capacitor-firebase/messaging": "9.0.0",
