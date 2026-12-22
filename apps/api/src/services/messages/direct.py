@@ -262,6 +262,18 @@ def _display_name(user: Optional[User]) -> str:
     return name or user.username or "Alumno/a"
 
 
+async def _hilo_con_el_equipo(org_id: int, student_id: int, db_session: AsyncSession) -> Optional[DirectThread]:
+    return (
+        await db_session.execute(
+            select(DirectThread).where(
+                DirectThread.org_id == org_id,
+                DirectThread.student_id == student_id,
+                DirectThread.staff_id.is_(None),  # type: ignore[union-attr]
+            )
+        )
+    ).scalars().first()
+
+
 async def get_or_create_thread(
     org_id: int,
     student_id: int,
@@ -499,8 +511,9 @@ async def _thread_row(
 
 
 async def list_threads(
-    current_user: PublicUser | AnonymousUser, db_session: AsyncSession
+    current_user: PublicUser | AnonymousUser, db_session: AsyncSession, crear: bool = True
 ) -> List[DirectThreadRead]:
+    """`crear=False` («Ver como»): solo lo que ya hay, sin abrirle el hilo."""
     user_id = _uid(current_user)
     org_id = await _default_org_id(user_id, db_session)
     staff = await is_staff(user_id, org_id, db_session)
@@ -508,7 +521,8 @@ async def list_threads(
     if not staff:
         # El de "con el equipo" siempre existe; detrás van los que haya abierto
         # con moderadores concretos.
-        await get_or_create_thread(org_id, user_id, db_session)
+        if crear:
+            await get_or_create_thread(org_id, user_id, db_session)
         mine = (
             await db_session.execute(
                 select(DirectThread)
@@ -573,7 +587,10 @@ async def get_thread(
     current_user: PublicUser | AnonymousUser,
     db_session: AsyncSession,
     marcar: bool = True,
+    crear: bool = True,
 ) -> DirectThreadDetail:
+    """`marcar=False` no la da por leída; `crear=False` («Ver como») tampoco
+    abre la conversación con el equipo si el alumno aún no la tiene."""
     user_id = _uid(current_user)
     org_id = await _default_org_id(user_id, db_session)
     staff = await is_staff(user_id, org_id, db_session)
@@ -586,6 +603,11 @@ async def get_thread(
             thread=DirectThreadRead(id=0, student_id=0, student_name=""),
             messages=[],
             is_staff=True,
+        )
+
+    if thread_id is None and not crear and await _hilo_con_el_equipo(org_id, user_id, db_session) is None:
+        return DirectThreadDetail(
+            thread=DirectThreadRead(id=0, student_id=user_id, student_name=""), messages=[], is_staff=False
         )
 
     thread = await _thread_for_user(thread_id, user_id, org_id, staff, db_session)
@@ -859,7 +881,7 @@ async def _save_audio(audio: UploadFile, org_id: int, db_session: AsyncSession) 
 
     from src.services.utils.upload_content import upload_content
 
-    raw = await audio.read()
+    raw = await audio.read(MAX_AUDIO_BYTES + 1)
     if not raw:
         raise HTTPException(status_code=400, detail="Empty audio file")
     if len(raw) > MAX_AUDIO_BYTES:
@@ -950,7 +972,7 @@ async def _sin_leer_equipo(org_id: int, db_session: AsyncSession) -> tuple[int, 
 
 
 async def unread_total(
-    current_user: PublicUser | AnonymousUser, db_session: AsyncSession
+    current_user: PublicUser | AnonymousUser, db_session: AsyncSession, crear: bool = True
 ) -> dict:
     """Lo que enciende el sobre del menú. También crea el hilo del alumno la
     primera vez, así la bienvenida le está esperando sin tener que entrar."""
@@ -959,8 +981,11 @@ async def unread_total(
     staff = await is_staff(user_id, org_id, db_session)
 
     if not staff:
-        thread = await get_or_create_thread(org_id, user_id, db_session)
-        return {"unread": await _unread_for_student(thread, db_session)}
+        if crear:
+            thread = await get_or_create_thread(org_id, user_id, db_session)
+        else:
+            thread = await _hilo_con_el_equipo(org_id, user_id, db_session)
+        return {"unread": await _unread_for_student(thread, db_session) if thread else 0}
 
     total, n_hilos = await _sin_leer_equipo(org_id, db_session)
     return {"unread": total, "threads": n_hilos}

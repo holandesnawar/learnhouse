@@ -197,10 +197,39 @@ def apagado() -> bool:
     return (os.environ.get("LEARNHOUSE_AVISOS_MOVIL") or "").strip().lower() in {"off", "0", "no", "false"}
 
 
+#: Los servicios de avisos de los navegadores: la suscripción siempre es de uno
+#: de estos y la escuela solo manda avisos ahí. Si algún navegador nuevo usa
+#: otro, se añade aquí.
+SERVICIOS_DE_AVISOS = {
+    "fcm.googleapis.com",  # Chrome, Edge en Android, Samsung, Brave, Opera
+    "android.googleapis.com",
+    "jmt17.google.com",
+}
+SERVICIOS_DE_AVISOS_SUFIJOS = (
+    ".push.apple.com",  # Safari (iPhone, iPad y Mac)
+    ".push.services.mozilla.com",  # Firefox
+    ".notify.windows.com",  # Edge en Windows
+)
+
+
+def es_servicio_de_avisos(endpoint: str) -> bool:
+    try:
+        destino = urlparse(endpoint)
+        puerto = destino.port
+    except ValueError:
+        return False
+    host = (destino.hostname or "").lower()
+    if destino.scheme != "https" or destino.username or puerto not in (None, 443):
+        return False
+    return host in SERVICIOS_DE_AVISOS or host.endswith(SERVICIOS_DE_AVISOS_SUFIJOS)
+
+
 async def suscribir(user_id: int, endpoint: str, p256dh: str, auth: str, dispositivo: str, db_session: AsyncSession) -> AvisoMovil:
     endpoint = (endpoint or "").strip()
-    if not endpoint.startswith("https://") or not p256dh or not auth:
+    if not endpoint or not p256dh or not auth:
         raise ValueError("Faltan datos del navegador")
+    if not es_servicio_de_avisos(endpoint):
+        raise ValueError("Este navegador no usa un servicio de avisos conocido")
     de_b64(p256dh)
     de_b64(auth)
     fila = (await db_session.execute(select(AvisoMovil).where(AvisoMovil.endpoint == endpoint))).scalars().first()

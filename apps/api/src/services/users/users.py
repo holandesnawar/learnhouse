@@ -41,7 +41,9 @@ from src.db.users import (
     UserUpdatePassword,
 )
 from src.db.user_organizations import UserOrganization
+from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS
 from src.security.security import security_hash_password, security_verify_password
+from src.security.superadmin import is_user_superadmin
 from src.services.security.password_validation import validate_password_complexity
 from src.services.analytics.analytics import track
 from src.services.analytics import events as analytics_events
@@ -364,6 +366,28 @@ async def create_user_without_org(
     return user_read
 
 
+async def _es_administrador(current_user, user: User, db_session: AsyncSession) -> bool:
+    """Si quien pide manda en una escuela en la que está esa persona (lo mismo
+    que para ver su correo, sin contar el ser uno mismo)."""
+    from src.security.auth import resolve_acting_user_id
+
+    quien = resolve_acting_user_id(current_user)
+    if not quien:
+        return False
+    if await is_user_superadmin(quien, db_session):
+        return True
+    suyas = select(UserOrganization.org_id).where(UserOrganization.user_id == user.id)
+    return (
+        await db_session.execute(
+            select(UserOrganization.id).where(
+                UserOrganization.user_id == quien,
+                UserOrganization.role_id.in_(ADMIN_OR_MAINTAINER_ROLE_IDS),  # type: ignore[union-attr]
+                UserOrganization.org_id.in_(suyas),  # type: ignore[union-attr]
+            )
+        )
+    ).first() is not None
+
+
 async def update_user(
     request: Request,
     db_session: AsyncSession,
@@ -384,6 +408,15 @@ async def update_user(
     # RBAC check
     await rbac_check(request, current_user, "update", user.user_uuid, db_session)
 
+    # El correo es con lo que se entra y lo que une a la persona con sus pagos
+    # y sus clases: lo cambia un administrador (también desde la ficha del
+    # alumno, que mueve todo lo suyo), no uno mismo (22/12/2026).
+    correo_nuevo = str(user_object.email or "").strip().lower()
+    if correo_nuevo == (user.email or "").strip().lower():
+        user_object.email = user.email  # tal cual estaba, también las mayúsculas
+    elif not await _es_administrador(current_user, user, db_session):
+        raise HTTPException(status_code=403, detail="Para cambiar tu correo, escríbenos y lo hacemos por ti.")
+
     # Verifications
 
     # SECURITY: merge email/username conflict errors into one generic message
@@ -392,7 +425,7 @@ async def update_user(
     conflict = (await db_session.execute(
         select(User).where(
             ((User.username == user_object.username) | (User.email == user_object.email))
-            & (User.id != current_user.id)
+            & (User.id != user.id)
         )
     )).scalars().first()
 
@@ -527,6 +560,10 @@ async def update_user_password(
 
     # Update user
     user.password = security_hash_password(form.new_password)
+    # Las sesiones abiertas con la contraseña de antes dejan de valer (la
+    # pantalla ya manda a entrar otra vez). Fecha UTC sin zona, como en
+    # `password_reset.py`.
+    user.password_changed_at = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
     user.update_date = str(datetime.now())
 
     # Update user in database
@@ -537,6 +574,23 @@ async def update_user_password(
     user = UserRead.model_validate(user)
 
     return user
+
+
+async def puede_ver_correos(current_user, user: User, db_session: AsyncSession) -> bool:
+    """El correo de una persona lo ven ella misma y los administradores de una
+    escuela en la que está. Nadie más: ni otro alumno ni un profe."""
+    if isinstance(current_user, InternalUser):
+        return True
+    from src.security.auth import resolve_acting_user_id
+
+    return resolve_acting_user_id(current_user) == user.id or await _es_administrador(current_user, user, db_session)
+
+
+async def _perfil_para(current_user, user: User, db_session: AsyncSession) -> UserReadPublic:
+    perfil = UserReadPublic.model_validate(user)
+    if not await puede_ver_correos(current_user, user, db_session):
+        perfil.email = None
+    return perfil
 
 
 async def read_user_by_id(
@@ -561,7 +615,7 @@ async def read_user_by_id(
             detail="Resource not found",  # Generic message prevents enumeration
         )
 
-    return UserReadPublic.model_validate(user)
+    return await _perfil_para(current_user, user, db_session)
 
 
 async def read_user_by_uuid(
@@ -586,7 +640,7 @@ async def read_user_by_uuid(
             detail="Resource not found",  # Generic message prevents enumeration
         )
 
-    return UserReadPublic.model_validate(user)
+    return await _perfil_para(current_user, user, db_session)
 
 
 async def read_user_by_username(
@@ -611,7 +665,7 @@ async def read_user_by_username(
             detail="Resource not found",  # Generic message prevents enumeration
         )
 
-    return UserReadPublic.model_validate(user)
+    return await _perfil_para(current_user, user, db_session)
 
 
 async def get_user_session(

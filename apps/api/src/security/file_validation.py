@@ -183,10 +183,6 @@ def validate_upload(
     if not file or not file.filename:
         raise HTTPException(status_code=400, detail="No file provided")
     
-    # Read file content once
-    content = file.file.read()
-    file.file.seek(0)
-    
     # Get file extension and block SVG explicitly
     ext = '.' + file.filename.split('.')[-1].lower()
     if ext == '.svg':
@@ -203,12 +199,15 @@ def validate_upload(
         allowed_exts = [ext for t in allowed_types for ext in FILE_TYPES.get(t, {}).get('extensions', [])]
         raise HTTPException(status_code=415, detail=f"File type not allowed. Allowed: {allowed_exts}")
     
-    # Check file size (skip if no limit set)
+    # Se lee UNA vez y como mucho un byte más del tope: así un archivo enorme no
+    # se carga entero en memoria para acabar diciendo que no cabe.
     size_limit = max_size or config.get('max_size')
+    content = file.file.read(size_limit + 1) if size_limit else file.file.read()
+    file.file.seek(0)
     if size_limit and len(content) > size_limit:
         raise HTTPException(
             status_code=413,
-            detail=f"File too large ({len(content)/1024/1024:.1f}MB > {size_limit/1024/1024:.1f}MB)"
+            detail=f"File too large (max {size_limit/1024/1024:.1f}MB)"
         )
     
     # Validate file content

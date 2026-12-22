@@ -4,7 +4,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field, SQLModel
 from enum import Enum
 from pydantic import BaseModel
-from src.db.users import UserRead
+from src.db.users import PersonaPublica
 from src.db.trails import TrailRead
 from src.db.courses.chapters import ChapterRead
 from src.db.resource_authors import ResourceAuthorshipEnum, ResourceAuthorshipStatusEnum
@@ -38,7 +38,7 @@ class ThumbnailType(str, Enum):
 
 
 class AuthorWithRole(SQLModel):
-    user: UserRead
+    user: PersonaPublica
     authorship: ResourceAuthorshipEnum
     authorship_status: ResourceAuthorshipStatusEnum
     creation_date: str

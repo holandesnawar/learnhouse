@@ -14,13 +14,14 @@ from src.security.rbac.rbac import (
     authorization_verify_based_on_roles_and_authorship_or_api_token,
     authorization_verify_if_user_is_anon,
 )
-from src.security.org_auth import require_org_role_permission
+from src.security.org_auth import get_user_org, is_org_admin, require_org_role_permission
+from src.security.rbac.constants import STAFF_ROLE_IDS
 from src.security.rbac.config import get_resource_config
 from src.db.usergroup_resources import UserGroupResource
 from src.db.usergroup_user import UserGroupUser
 from src.db.organizations import Organization
 from src.db.usergroups import UserGroup, UserGroupCreate, UserGroupRead, UserGroupUpdate
-from src.db.users import AnonymousUser, APITokenUser, InternalUser, PublicUser, User, UserRead
+from src.db.users import AnonymousUser, APITokenUser, InternalUser, PublicUser, User, UserReadPublic
 from src.services.webhooks.dispatch import dispatch_webhooks
 from src.services.orgs.groups import ensure_default_groups, sync_roles_for_group
 
@@ -197,7 +198,7 @@ async def get_users_linked_to_usergroup(
     db_session: AsyncSession,
     current_user: PublicUser | AnonymousUser,
     usergroup_id: int,
-) -> list[UserRead]:
+) -> list[UserReadPublic]:
 
     statement = select(UserGroup).where(UserGroup.id == usergroup_id)
     usergroup = (await db_session.execute(statement)).scalars().first()
@@ -218,6 +219,11 @@ async def get_users_linked_to_usergroup(
         org_id=usergroup.org_id,
     )
 
+    # Quién está en un grupo lo ve el equipo de la escuela (y su correo, solo
+    # los administradores): el permiso de «leer grupos» lo tienen todos los
+    # roles, porque de él depende qué cursos ve cada uno.
+    con_correo = await _equipo_o_403(current_user, usergroup.org_id, db_session)
+
     # Batch fetch users linked to this usergroup in a single query
     statement = (
         select(User)
@@ -226,7 +232,23 @@ async def get_users_linked_to_usergroup(
     )
     users = (await db_session.execute(statement)).scalars().all()
 
-    return [UserRead.model_validate(user) for user in users]
+    salida = [UserReadPublic.model_validate(user) for user in users]
+    if not con_correo:
+        for persona in salida:
+            persona.email = None
+    return salida
+
+
+async def _equipo_o_403(current_user, org_id: int, db_session: AsyncSession) -> bool:
+    """True = administrador (ve el correo); False = del equipo; si no, 403."""
+    if isinstance(current_user, (InternalUser, APITokenUser)):
+        return True
+    if await is_org_admin(current_user.id, org_id, db_session):
+        return True
+    enlace = await get_user_org(current_user.id, org_id, db_session)
+    if enlace is not None and enlace.role_id in STAFF_ROLE_IDS:
+        return False
+    raise HTTPException(status_code=403, detail="Solo el equipo de la escuela ve quién está en un grupo")
 
 
 async def read_usergroups_by_org_id(

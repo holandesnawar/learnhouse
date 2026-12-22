@@ -409,7 +409,7 @@ async def change_password_with_reset_code(
     # Store as a naive UTC timestamp: the DB column is TIMESTAMP WITHOUT TIME
     # ZONE, and asyncpg rejects tz-aware datetimes for it (→ 500). The reader in
     # security/auth.py re-applies UTC when tzinfo is missing.
-    user.password_changed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    user.password_changed_at = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
     db_session.add(user)
 
     await db_session.commit()
@@ -570,7 +570,7 @@ async def change_password_with_reset_code_platform(
     # Store as a naive UTC timestamp: the DB column is TIMESTAMP WITHOUT TIME
     # ZONE, and asyncpg rejects tz-aware datetimes for it (→ 500). The reader in
     # security/auth.py re-applies UTC when tzinfo is missing.
-    user.password_changed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    user.password_changed_at = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
     db_session.add(user)
 
     await db_session.commit()

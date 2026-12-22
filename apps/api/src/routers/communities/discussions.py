@@ -458,20 +458,22 @@ async def api_get_comments_by_discussion(
 @router.get(
     "/discussions/{discussion_uuid}/comments/count",
     summary="Get comment count for a discussion",
-    description="Return the total number of comments on a discussion. This endpoint is unauthenticated and safe to call for counters.",
+    description="Return the total number of comments on a discussion. Requires read access to its community.",
     responses={
         200: {"description": "Object with the comment count (e.g. {\"count\": 42})."},
         404: {"description": "Discussion not found"},
     },
 )
 async def api_get_comment_count(
+    request: Request,
     discussion_uuid: str,
+    current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ) -> dict:
     """
     Get the count of comments for a discussion.
     """
-    count = await get_comment_count(discussion_uuid, db_session)
+    count = await get_comment_count(discussion_uuid, request, current_user, db_session)
     return {"count": count}
 
 

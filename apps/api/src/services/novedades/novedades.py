@@ -305,14 +305,15 @@ async def _una(org_id: int, novedad_id: int, db: AsyncSession) -> Novedad:
     return n
 
 
-async def obtener(user_id: int, org_id: int, novedad_id: int, db: AsyncSession) -> dict:
+async def obtener(user_id: int, org_id: int, novedad_id: int, db: AsyncSession, marcar: bool = True) -> dict:
+    """Abrirla la da por leída, salvo con `marcar=False` («Ver como»)."""
     admin = await es_admin(user_id, org_id, db)
     nuevo = admin or await en_pruebas(user_id, org_id, db)
     n = await _una(org_id, novedad_id, db)
     if not la_ve(n, admin, nuevo):
         raise HTTPException(status_code=404, detail="Esa novedad no existe")
     leida = bool(await _leidas(user_id, [novedad_id], db))
-    if n.publicada_at and not leida:
+    if marcar and n.publicada_at and not leida:
         db.add(NovedadLeida(user_id=user_id, novedad_id=novedad_id, at=ahora_iso()))
         await db.commit()
     guardada = (

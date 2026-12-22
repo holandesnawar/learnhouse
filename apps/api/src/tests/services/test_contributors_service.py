@@ -303,7 +303,8 @@ class TestGetCourseContributors:
                 db,
             )
 
-        mock_access.assert_awaited_once()
+        # Leer el curso y, para el correo, si puede cambiarlo.
+        assert mock_access.await_count == 2
         assert len(result) == 1
         assert result[0]["user_id"] == contributor_user.id
         assert result[0]["authorship"] == ResourceAuthorshipEnum.CONTRIBUTOR

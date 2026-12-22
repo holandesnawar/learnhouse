@@ -1,7 +1,7 @@
 from typing import Optional
 from sqlalchemy import Column, ForeignKey, Integer, Text
 from sqlmodel import Field, SQLModel
-from src.db.users import UserRead
+from src.db.users import PersonaPublica
 
 
 class DiscussionCommentBase(SQLModel):
@@ -44,7 +44,7 @@ class DiscussionCommentRead(DiscussionCommentBase):
 
 
 class DiscussionCommentReadWithAuthor(DiscussionCommentRead):
-    author: Optional[UserRead] = None
+    author: Optional[PersonaPublica] = None
 
 
 class DiscussionCommentReadWithVoteStatus(DiscussionCommentReadWithAuthor):
