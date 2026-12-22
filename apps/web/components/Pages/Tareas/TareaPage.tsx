@@ -7,7 +7,7 @@
  * La lógica, en apps/api/src/services/tareas/tareas.py.
  */
 
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
@@ -18,6 +18,9 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'
 import VoiceRecorder from '@components/Pages/Messages/VoiceRecorder'
 import AudioPrivado from './AudioPrivado'
+import NoCargo from '@components/Objects/NoCargo'
+import { motivoClaro } from '@/lib/nawar/motivoClaro'
+import { borrarBorrador, claveBorrador, guardarBorrador, leerBorrador } from '@/lib/nawar/borradores'
 import { VerPuntosRubrica, VerTareaRubrica, useRubrica } from './Rubrica'
 import { diaCorto, entregarTarea, getTarea, marcarVista, tieneRubrica, type TareaDetalle, type TareaRubrica } from '@services/tareas/tareas'
 
@@ -35,7 +38,7 @@ export default function TareaPage({ tareaId }: { tareaId: string }) {
   const queryClient = useQueryClient()
   const rubrica = useRubrica()
   const clave = ['tareas', 'tarea', String(tareaId)]
-  const { data, error, isLoading } = useQuery<TareaDetalle>({
+  const { data, error, isLoading, refetch } = useQuery<TareaDetalle>({
     queryKey: clave,
     queryFn: () => getTarea(tareaId, token),
     enabled: !!token && !!tareaId,
@@ -47,14 +50,25 @@ export default function TareaPage({ tareaId }: { tareaId: string }) {
   const [quitarAudio, setQuitarAudio] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [editando, setEditando] = useState(false)
+  // Lo que hay en la grabadora sin haber pulsado «Usar esta grabación».
+  const grabadora = useRef<{ grabando: boolean; blob: Blob | null; segundos: number } | null>(null)
+  // Lo escrito se guarda en el navegador hasta entregarlo (22/12/2026).
+  const borrador = claveBorrador('tarea', session?.data?.user?.id, tareaId)
+  const escribir = (t: string) => {
+    setTexto(t)
+    if (t === (data?.entrega?.texto || '')) borrarBorrador(borrador)
+    else guardarBorrador(borrador, t)
+  }
 
   const entrega = data?.entrega || null
   const corregida = entrega?.estado === 'corregida'
 
-  // Lo que ya había entregado, en el formulario.
+  // Lo que ya había entregado, en el formulario (o lo que dejó a medias).
   useEffect(() => {
-    if (data) setTexto(data.entrega?.texto || '')
-  }, [data?.entrega?.id, data?.entrega?.actualizada_at]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (!data) return
+    if (corregida) borrarBorrador(borrador)
+    setTexto(leerBorrador(borrador) || data.entrega?.texto || '')
+  }, [data?.id, data?.entrega?.id, data?.entrega?.actualizada_at, corregida, borrador]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Al abrir una corrección nueva, se da por vista (apaga el aviso de la campana).
   useEffect(() => {
@@ -73,13 +87,21 @@ export default function TareaPage({ tareaId }: { tareaId: string }) {
 
   async function entregar() {
     if (!data) return
-    if (!texto.trim() && !audio && !(entrega?.tiene_audio && !quitarAudio)) {
+    if (grabadora.current?.grabando) {
+      toast.error('Aún estás grabando. Pulsa «Parar» y vuelve a entregar.')
+      return
+    }
+    // Grabó y no pulsó «Usar esta grabación»: se entrega igual.
+    const sinUsar = grabadora.current?.blob ? grabadora.current : null
+    const voz = sinUsar ? { blob: sinUsar.blob, seg: sinUsar.segundos } : audio
+    if (!texto.trim() && !voz && !(entrega?.tiene_audio && !quitarAudio)) {
       toast.error('Escribe algo o graba una nota de voz antes de entregar')
       return
     }
     setEnviando(true)
     try {
-      await entregarTarea(data.id, { texto, audio: audio?.blob || null, audioSeg: audio?.seg || 0, quitarAudio }, token)
+      await entregarTarea(data.id, { texto, audio: voz?.blob || null, audioSeg: voz?.seg || 0, quitarAudio }, token)
+      borrarBorrador(borrador)
       setAudio(null)
       setQuitarAudio(false)
       setEditando(false)
@@ -101,10 +123,10 @@ export default function TareaPage({ tareaId }: { tareaId: string }) {
       </GeneralWrapperStyled>
     )
   }
-  if (error || !data) {
+  if (!data) {
     return (
       <GeneralWrapperStyled>
-        <p className="py-16 text-center text-[14px] text-[#6B7280]">{(error as any)?.message || 'No se ha encontrado la tarea.'}</p>
+        <NoCargo className="py-16" texto={motivoClaro(error, 'No se ha podido cargar la tarea').replace(/\.$/, '')} onReintentar={() => refetch()} />
       </GeneralWrapperStyled>
     )
   }
@@ -210,7 +232,7 @@ export default function TareaPage({ tareaId }: { tareaId: string }) {
               <p className="mb-1.5 text-[13px] font-bold text-[#0a1656]">Tu respuesta por escrito</p>
               <textarea
                 value={texto}
-                onChange={(e) => setTexto(e.target.value)}
+                onChange={(e) => escribir(e.target.value)}
                 rows={6}
                 placeholder="Escribe aquí en neerlandés…"
                 className="w-full rounded-xl border border-[#DDE6F5] px-4 py-3 text-[15px] leading-relaxed text-gray-900 outline-none focus:border-[#0b2da0] focus:ring-[3px] focus:ring-[#0b2da0]/20 resize-y"
@@ -247,6 +269,7 @@ export default function TareaPage({ tareaId }: { tareaId: string }) {
                     textoGrabar="Volver a grabar"
                     etiqueta="Usar esta grabación"
                     sending={false}
+                    onEstado={(e) => { grabadora.current = e }}
                     onSend={async (blob, seg) => setAudio({ blob, seg, url: URL.createObjectURL(blob) })}
                   />
                 </div>
@@ -255,6 +278,7 @@ export default function TareaPage({ tareaId }: { tareaId: string }) {
                   textoGrabar="Grabar nota de voz"
                   etiqueta="Usar esta grabación"
                   sending={false}
+                    onEstado={(e) => { grabadora.current = e }}
                   onSend={async (blob, seg) => setAudio({ blob, seg, url: URL.createObjectURL(blob) })}
                 />
               )}
@@ -274,7 +298,7 @@ export default function TareaPage({ tareaId }: { tareaId: string }) {
                     setEditando(false)
                     setAudio(null)
                     setQuitarAudio(false)
-                    setTexto(entrega?.texto || '')
+                    escribir(entrega?.texto || '')
                   }}
                   className="text-[13px] font-semibold text-[#5A6480] hover:text-gray-900"
                 >

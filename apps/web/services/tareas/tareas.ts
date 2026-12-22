@@ -1,4 +1,5 @@
 import { avisarPuntos } from '@/lib/nawar/puntosGanados'
+import { extensionAudio } from '@/lib/nawar/notaDeVoz'
 /**
  * Las semanas de las clases en directo, su tarea y el seguimiento (28/10/2026).
  * La API está en apps/api/src/routers/tareas.py y la explicación entera en
@@ -380,13 +381,7 @@ export function entregarTarea(
 export const marcarVista = (id: number, token: string) => pedir<{ ok: boolean }>(`${base()}/tarea/${id}/vista`, token, 'POST', {})
 
 /** La extensión según lo que grabó el navegador (Safari graba mp4, Chrome webm). */
-function nombreAudio(b: Blob): string {
-  const t = (b.type || '').toLowerCase()
-  if (t.includes('mp4') || t.includes('aac')) return 'nota.m4a'
-  if (t.includes('ogg')) return 'nota.ogg'
-  if (t.includes('mpeg')) return 'nota.mp3'
-  return 'nota.webm'
-}
+const nombreAudio = (b: Blob): string => `nota.${extensionAudio(b.type)}`
 
 /** La nota de voz de una entrega, como dirección local para <audio> (va con la sesión: no es pública). */
 export async function audioEntrega(entregaId: number, cual: 'alumno' | 'correccion', token: string): Promise<string> {

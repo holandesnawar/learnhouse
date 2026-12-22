@@ -2,6 +2,7 @@
 import { getAPIUrl, getBackendUrl } from '@services/config/config'
 import { RequestBodyWithAuthHeader } from '@services/utils/ts/requests'
 import { prepararFoto, subirConTope } from '@/lib/nawar/prepararFoto'
+import { extensionAudio } from '@/lib/nawar/notaDeVoz'
 
 /**
  * Mensajes directos entre el alumno y el equipo de la escuela.
@@ -109,16 +110,17 @@ export const audioSrc = mediaSrc
  */
 export const memoriaBandeja: { lista: DirectThread[] | null } = { lista: null }
 
-export async function getThreads(accessToken: string | undefined): Promise<DirectThread[]> {
-  if (!accessToken) return []
+/** `null` = no se ha podido pedir (no es lo mismo que «no tiene ninguna»). */
+export async function getThreads(accessToken: string | undefined): Promise<DirectThread[] | null> {
+  if (!accessToken) return null
   try {
     const r = await fetch(`${base()}/threads`, RequestBodyWithAuthHeader('GET', null, null, accessToken))
-    if (!r.ok) return []
+    if (!r.ok) return null
     const data = await r.json()
     if (Array.isArray(data)) memoriaBandeja.lista = data
     return Array.isArray(data) ? data : []
   } catch {
-    return []
+    return null
   }
 }
 
@@ -251,7 +253,7 @@ export async function sendDirectMessage(
   }
   if (params.notify) form.append('notify', 'true')
   if (params.replyToId) form.append('reply_to_id', String(params.replyToId))
-  if (params.audio) form.append('audio', params.audio, 'nota.webm')
+  if (params.audio) form.append('audio', params.audio, `nota.${extensionAudio(params.audio.type)}`)
 
   try {
     const r = await fetch(`${base()}/send`, {

@@ -32,6 +32,8 @@ import {
   uploadMessageAttachment,
 } from '@services/messages/direct'
 import VoiceRecorder from './VoiceRecorder'
+import NoCargo from '@components/Objects/NoCargo'
+import { claveBorrador, useBorrador } from '@/lib/nawar/borradores'
 import ComposerButton from '@components/Objects/Communities/ComposerButton'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { COMPOSER_EMOJIS } from '@/lib/chat/emojis'
@@ -137,7 +139,8 @@ export default function MessagesPage() {
   // La que está abierta ahora: para no pintar una respuesta que llega tarde
   // de otra conversación que ya se dejó.
   const activoRef = useRef<number | null>(null)
-  const [text, setText] = useState('')
+  // Lo escrito en cada conversación se recuerda hasta enviarlo.
+  const [text, setText] = useBorrador(claveBorrador('mensaje', session?.data?.user?.id, activeId))
   const cajaRef = useRef<HTMLTextAreaElement>(null)
   useCajaQueCrece(cajaRef, text)
   const [sending, setSending] = useState(false)
@@ -199,9 +202,19 @@ export default function MessagesPage() {
 
   const loadThreads = useCallback(async () => {
     const list = await getThreads(accessToken)
-    setThreads(list)
+    // Un corte de red no vacía la bandeja que ya se veía (22/12/2026).
+    if (list) setThreads(list)
     return list
   }, [accessToken])
+  // Falló la primera carga: se dice y se puede reintentar.
+  const [fallo, setFallo] = useState(false)
+  const [intento, setIntento] = useState(0)
+  const reintentar = () => {
+    setLoading(true)
+    setFallo(false)
+    setIntento((n) => n + 1)
+  }
+  const [falloHilo, setFalloHilo] = useState(false)
 
   // Carga inicial: quién soy y mis conversaciones, a la vez (06/12/2026:
   // antes una detrás de otra, y la conversación pedida desde el desplegable
@@ -213,22 +226,26 @@ export default function MessagesPage() {
       typeof window !== 'undefined'
         ? Number(new URLSearchParams(window.location.search).get('hilo') || 0)
         : 0
-    if (pedido) openThread(pedido)
+    if (pedido && !activoRef.current) openThread(pedido)
     ;(async () => {
       const [detail, list] = await Promise.all([getMyThread(accessToken), loadThreads()])
       if (!alive) return
+      setFallo(!list || !detail)
       const staff = !!detail?.is_staff
-      setIsStaff(staff)
+      if (detail) setIsStaff(staff)
       // El alumno entra directo a su conversación con el equipo; en escritorio
       // el equipo ve la bandeja y elige.
-      if (!pedido && !staff && detail?.thread?.id) {
+      // Con una conversación ya abierta (se renovó la sesión), no se cambia.
+      if (!pedido && activoRef.current) {
+        /* se queda en la que estaba */
+      } else if (!pedido && !staff && detail?.thread?.id) {
         activoRef.current = detail.thread.id
         setActiveId(detail.thread.id)
         setActiveTitle(detail.thread.title || 'Equipo Nawar')
         setActiveAvatar(detail.thread.title_avatar || '')
         setActiveRole(detail.thread.title_role || '')
         setMessages(detail.messages)
-      } else if (!pedido && !staff && list.length) {
+      } else if (!pedido && detail && !staff && list?.length) {
         openThread(list[0].id, list[0].title, list[0].title_avatar, list[0].title_role)
       }
       setLoading(false)
@@ -238,7 +255,7 @@ export default function MessagesPage() {
       alive = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accessToken, loadThreads, refreshBadge])
+  }, [accessToken, loadThreads, refreshBadge, intento])
 
   /** Las mismas 12 h que en la comunidad. El servidor manda igualmente. */
   const VENTANA_MS = 12 * 60 * 60 * 1000
@@ -341,6 +358,7 @@ export default function MessagesPage() {
     setActiveRole(role || ya?.thread?.title_role || '')
     setMessages(ya?.messages || [])
     setCargandoHilo(!ya)
+    setFalloHilo(false)
     setEditandoId(null)
     setCitando(null)
     // Lo que estuviera preparado era para la otra conversación.
@@ -349,6 +367,7 @@ export default function MessagesPage() {
     const detail = await getThread(id, accessToken)
     if (activoRef.current !== id) return
     setCargandoHilo(false)
+    setFalloHilo(!detail && !ya)
     if (detail) {
       setMessages(detail.messages)
       if (!title && detail.thread) {
@@ -376,7 +395,10 @@ export default function MessagesPage() {
     const pedir = async () => {
       if (typeof document !== 'undefined' && document.hidden) return
       const detail = await getThread(activeId, accessToken)
-      if (vivo && detail && activoRef.current === activeId) setMessages(detail.messages)
+      if (vivo && detail && activoRef.current === activeId) {
+        setMessages(detail.messages)
+        setFalloHilo(false)
+      }
     }
     const id = setInterval(pedir, 10_000)
     const alVolver = () => {
@@ -449,13 +471,14 @@ export default function MessagesPage() {
     }
   }
 
-  const push = (m: DirectMessage | null) => {
+  const push = (m: DirectMessage | null): boolean => {
     if (!m) {
       toast.error('No se pudo enviar. Inténtalo otra vez.')
-      return
+      return false
     }
     setMessages((cur) => [...cur, m])
     loadThreads()
+    return true
   }
 
   const sendText = async () => {
@@ -484,7 +507,7 @@ export default function MessagesPage() {
   }
 
   const sendVoice = async (audio: Blob, seconds: number) => {
-    if (!activeId) return
+    if (!activeId) return false
     setSending(true)
     const m = await sendDirectMessage(
       { threadId: activeId, audio, audioSeconds: seconds, notify },
@@ -495,7 +518,8 @@ export default function MessagesPage() {
       setNotify(false)
       toast.success('Nota de voz enviada y aviso por correo')
     }
-    push(m)
+    // Si no ha salido, la grabación se queda para volver a mandarla.
+    return push(m)
   }
 
   // Alto de la pantalla menos la barra superior del móvil, igual que un canal.
@@ -554,6 +578,8 @@ export default function MessagesPage() {
       <div className={claude ? 'flex-1 min-h-0 overflow-y-auto overflow-x-hidden pb-4' : 'flex-1 min-h-0 overflow-y-auto overflow-x-hidden lh-thin-scroll px-3 py-3 space-y-1.5'}>
         {bandejaCargando ? (
           <EsqueletoBandeja />
+        ) : threads.length === 0 && fallo ? (
+          <NoCargo texto="No se han podido cargar tus mensajes" onReintentar={reintentar} className="py-6" />
         ) : threads.length === 0 ? (
           <p className="text-sm text-gray-500 px-1 py-3">
             {isStaff
@@ -708,6 +734,8 @@ export default function MessagesPage() {
         <div className={claude ? 'max-w-[720px] mx-auto' : ''}>
         {cargandoHilo && messages.length === 0 ? (
           <EsqueletoConversacion />
+        ) : messages.length === 0 && falloHilo && activeId ? (
+          <NoCargo texto="No se han podido cargar los mensajes" onReintentar={() => openThread(activeId, activeTitle, activeAvatar, activeRole)} />
         ) : messages.length === 0 ? (
           <p className="text-center text-sm text-gray-400 py-10">
             Aquí no hay nada todavía. Escribe lo que necesites.
@@ -905,7 +933,7 @@ export default function MessagesPage() {
                   onClick={() => setPending((cur) => cur.filter((_, j) => j !== i))}
                   title="Quitar"
                   aria-label="Quitar adjunto"
-                  className="absolute top-0.5 right-0.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-black/55 text-white opacity-0 group-hover/att:opacity-100 transition-opacity"
+                  className="absolute top-0.5 right-0.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-black/55 text-white pointer-fine:opacity-0 pointer-fine:group-hover/att:opacity-100 transition-opacity"
                 >
                   <X size={11} />
                 </button>

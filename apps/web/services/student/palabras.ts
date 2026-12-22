@@ -33,12 +33,12 @@ const CLAVE = ['mis-palabras']
 export function usePalabras() {
   const session = useLHSession() as any
   const token: string | undefined = session?.data?.tokens?.access_token
-  const { data, mutate, isLoading } = useSWR(token ? CLAVE : null, async () => {
+  const { data, mutate, isLoading, error } = useSWR(token ? CLAVE : null, async () => {
     const r = await fetch(`${getAPIUrl()}student/palabras`, RequestBodyWithAuthHeader('GET', null, null, token))
     if (!r.ok) throw new Error(String(r.status))
     return (await r.json()) as EstadoPalabras
   }, { revalidateOnFocus: true, dedupingInterval: 20_000 })
-  return { palabras: data, mutate, cargando: isLoading, token }
+  return { palabras: data, mutate, cargando: isLoading, fallo: !data && !!error, token }
 }
 
 export async function cambiarPalabras(

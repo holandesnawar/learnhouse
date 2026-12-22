@@ -14,6 +14,7 @@ import { Check, RotateCcw, X } from 'lucide-react'
 import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { guardarResultado } from '@services/lecturas/lecturas'
+import { guardarBorrador, leerBorrador } from '@/lib/nawar/borradores'
 import { esCorrecta, opcionesDe, TITULO_TIPO, type EjercicioLectura } from '@lib/nawar/ejerciciosLectura'
 
 const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
@@ -48,13 +49,16 @@ function Ejercicio({
   n,
   respuesta,
   onResponder,
+  borrador,
 }: {
   e: EjercicioLectura
   n: number
   respuesta?: string
   onResponder: (r: string) => void
+  /** Dónde se recuerda lo que escribe en las preguntas abiertas. */
+  borrador: string
 }) {
-  const [escrito, setEscrito] = useState('')
+  const [escrito, setEscrito] = useState(() => (e.tipo === 'ab' ? leerBorrador(borrador) : ''))
   const [verEjemplo, setVerEjemplo] = useState(false)
   const contestado = respuesta !== undefined
   const bien = contestado && esCorrecta(e, respuesta!)
@@ -71,7 +75,10 @@ function Ejercicio({
         <div className="space-y-2">
           <textarea
             value={escrito}
-            onChange={(ev) => setEscrito(ev.target.value)}
+            onChange={(ev) => {
+              setEscrito(ev.target.value)
+              guardarBorrador(borrador, ev.target.value)
+            }}
             rows={2}
             lang="nl"
             placeholder="Escribe aquí en neerlandés"
@@ -173,12 +180,31 @@ export default function EjerciciosLectura({
   ejercicios: EjercicioLectura[]
   onCerrar: (resultado: { aciertos: number; total: number } | null) => void
 }) {
-  const [respuestas, setRespuestas] = useState<Record<number, string>>({})
+  // Lo contestado a medias se guarda mientras la escuela esté abierta: cerrar
+  // para volver a leer el texto lo borraba todo (22/12/2026).
+  const aMedias = `${clave(id)}.a-medias.${ejercicios.length}`
+  const [respuestas, setRespuestas] = useState<Record<number, string>>(() => {
+    try {
+      const v = JSON.parse(sessionStorage.getItem(aMedias) || '{}')
+      return v && typeof v === 'object' ? v : {}
+    } catch {
+      return {}
+    }
+  })
   const corregibles = useMemo(() => ejercicios.map((e, i) => (e.tipo === 'ab' ? -1 : i)).filter((i) => i >= 0), [ejercicios])
   const contestadas = corregibles.filter((i) => respuestas[i] !== undefined)
   const aciertos = contestadas.filter((i) => esCorrecta(ejercicios[i], respuestas[i])).length
   const terminado = corregibles.length > 0 && contestadas.length === corregibles.length
   const resultado = terminado ? { aciertos, total: corregibles.length } : null
+
+  useEffect(() => {
+    try {
+      if (terminado || !Object.keys(respuestas).length) sessionStorage.removeItem(aMedias)
+      else sessionStorage.setItem(aMedias, JSON.stringify(respuestas))
+    } catch {
+      /* sin almacenamiento */
+    }
+  }, [respuestas, terminado, aMedias])
 
   const session = useLHSession() as any
   const token = session?.data?.tokens?.access_token
@@ -232,6 +258,7 @@ export default function EjerciciosLectura({
                   n={i + 1}
                   respuesta={respuestas[i]}
                   onResponder={(r) => setRespuestas((a) => ({ ...a, [i]: r }))}
+                  borrador={`lectura.${id}.${i}`}
                 />
               ))}
             </ol>

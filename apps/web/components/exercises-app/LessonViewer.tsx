@@ -16,6 +16,7 @@ import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs';
 import { Dumbbell, RotateCcw, Lightbulb } from 'lucide-react';
 import { useLHSession } from '@components/Contexts/LHSessionContext';
 import { cambiarPalabras } from '@services/student/palabras';
+import toast from 'react-hot-toast';
 import useAdminStatus from '@components/Hooks/useAdminStatus';
 import { saveItemResult } from '@/lib/exercises/exercises';
 import { saveLastAttempt, getLastAttempt, type LastAttempt } from '@/lib/exercises-app/lastAttempts';
@@ -45,6 +46,10 @@ import { vibrar } from '@/lib/nawar/app';
  */
 let _wordAudioMap: Record<string, string> = {};
 let _currentAudio: HTMLAudioElement | null = null;
+// Cada «suena esto» o «para» es un turno nuevo (22/12/2026). El audio que llega
+// tarde (red lenta) solo suena si nadie ha pedido otra cosa ni se ha ido:
+// antes, dos palabras seguidas sonaban a la vez y la primera no se podía parar.
+let _turnoAudio = 0;
 
 export function setWordAudioMap(map: Record<string, string>) {
   _wordAudioMap = map;
@@ -71,12 +76,16 @@ const _ttsBlobCache = new Map<string, string>();
 
 // Para CUALQUIER audio en curso (MP3 ElevenLabs/pre-gen o voz del navegador).
 function stopDutch() {
+  _turnoAudio += 1;
   if (_currentAudio) { try { _currentAudio.pause(); } catch {} _currentAudio = null; }
   if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
   ponerSuena(false);
 }
 
-function _playUrl(url: string, onFail: () => void, onDone?: () => void, rate?: number) {
+function _playUrl(url: string, siFalla: () => void, onDone?: () => void, rate?: number) {
+  const turno = _turnoAudio;
+  // Pararlo antes de que arranque también «falla»: ahí no hay que hacer nada.
+  const onFail = () => { if (turno === _turnoAudio) siFalla(); };
   try {
     const audio = new Audio(url);
     if (rate && rate > 0) audio.playbackRate = rate; // versión "lenta" sin cambiar la voz
@@ -111,6 +120,7 @@ function _precargarLeccion(textos: string[]): () => void {
 
 async function _speakViaElevenLabs(text: string, onDone?: () => void, rate?: number): Promise<boolean> {
   if (_ttsRouteAvailable === false) return false;
+  const turno = _turnoAudio;
   const key = `${TTS_VOICE_TAG}:${text.trim().toLowerCase()}`;
   const cached = _ttsBlobCache.get(key);
   if (cached) { _playUrl(cached, () => _ttsFallback(text, onDone, rate), onDone, rate); return true; }
@@ -126,6 +136,7 @@ async function _speakViaElevenLabs(text: string, onDone?: () => void, rate?: num
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     _ttsBlobCache.set(key, url);
+    if (turno !== _turnoAudio) return true; // ya se ha pedido otra cosa
     _playUrl(url, () => _ttsFallback(text, onDone, rate), onDone, rate);
     return true;
   } catch {
@@ -251,11 +262,12 @@ function speakDutch(text: string, onDone?: () => void, rate?: number) {
   ponerSuena(true, stopDutch);
 
   const key = text.trim().toLowerCase();
+  const turno = _turnoAudio;
 
   // 1) Voz de ElevenLabs en NEERLANDÉS (la buena, sin acento inglés). Si la
   //    cuenta no está configurada, cae a las siguientes opciones.
   _speakViaElevenLabs(text, onDone, rate).then((ok) => {
-    if (ok) return;
+    if (ok || turno !== _turnoAudio) return;
     // 2) MP3 pre-generado si existe.
     const url = _wordAudioMap[key];
     if (url) { _playUrl(url, () => _ttsFallback(text, onDone, rate), onDone, rate); return; }
@@ -1589,8 +1601,15 @@ function FlashcardSection({
     const actual = queue[index];
     if (actual && tokenFc && !guardadas.has(actual.id)) {
       setGuardadas((g) => new Set(g).add(actual.id));
+      const palabra = joinDutch(actual.article, actual.dutch);
       cambiarPalabras(tokenFc, {
-        anadir: [{ id: actual.id, nl: joinDutch(actual.article, actual.dutch), es: actual.spanish, leccion: leccionId }],
+        anadir: [{ id: actual.id, nl: palabra, es: actual.spanish, leccion: leccionId }],
+      }).then((r) => {
+        if (r) return;
+        // No se ha guardado: se dice, y al volver a salir se puede marcar otra vez.
+        setGuardadas((g) => { const n = new Set(g); n.delete(actual.id); return n; });
+        setAvisoGuardada((a) => (a === palabra ? '' : a));
+        toast.error(`No se ha podido guardar «${palabra}» en Mis palabras. Márcala otra vez cuando vuelva a salir.`);
       });
       setAvisoGuardada(joinDutch(actual.article, actual.dutch));
     }
@@ -4242,10 +4261,18 @@ function DialoguePlayer({ lines, accentColor }: { lines: DLine[]; accentColor: s
     rateRef.current = rate;
     clipsRef.current.forEach((c) => { c.audio.playbackRate = rate; });
   }, [rate]);
-  useEffect(() => () => {
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    if (gapTimeoutRef.current) clearTimeout(gapTimeoutRef.current);
-    clipsRef.current.forEach((c) => { try { c.audio.pause(); } catch {} });
+  // Si se va mientras el diálogo aún se está bajando, no empieza a sonar luego.
+  const vivoRef = useRef(true);
+  const sonandoConVoz = useRef(false); // con la voz del navegador
+  useEffect(() => {
+    vivoRef.current = true;
+    return () => {
+      vivoRef.current = false;
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (gapTimeoutRef.current) clearTimeout(gapTimeoutRef.current);
+      clipsRef.current.forEach((c) => { try { c.audio.pause(); } catch {} });
+      if (sonandoConVoz.current) stopDutch();
+    };
   }, []);
   // Mide el ancho de la onda para alinear la capa de progreso.
   useEffect(() => {
@@ -4339,7 +4366,8 @@ function DialoguePlayer({ lines, accentColor }: { lines: DLine[]; accentColor: s
     // solapen dos audios al re-pulsar (el bug de "se duplica / se cuelga").
     stopDutch();
     setPlaying(true);
-    speakDutch(lines.map((l) => l.dutch).join('. '), () => setPlaying(false), rateRef.current);
+    sonandoConVoz.current = true;
+    speakDutch(lines.map((l) => l.dutch).join('. '), () => { sonandoConVoz.current = false; setPlaying(false); }, rateRef.current);
   }
 
   async function togglePlay() {
@@ -4350,6 +4378,7 @@ function DialoguePlayer({ lines, accentColor }: { lines: DLine[]; accentColor: s
     }
     if (failed) { playFallback(); return; } // ya sabemos que ElevenLabs no carga: no reintentar ni duplicar
     const ok = await ensureLoaded();
+    if (!vivoRef.current) return;
     if (!ok) { playFallback(); return; }
     const offset = pos - (startsRef.current[curRef.current] ?? 0);
     startClip(curRef.current, Math.max(0, offset), true);
@@ -5276,6 +5305,9 @@ export default function LessonViewer({ lesson, module, prevLesson: _prev, nextLe
     });
     return () => { active = false; };
   }, [accessToken, lesson?.id]);
+
+  // Al salir de la lección se para lo que esté sonando (o a punto de sonar).
+  useEffect(() => () => stopDutch(), []);
 
   useEffect(() => {
     const tick = setInterval(() => {
