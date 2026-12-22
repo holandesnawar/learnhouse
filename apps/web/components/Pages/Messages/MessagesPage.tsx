@@ -6,6 +6,7 @@ import { useCajaQueCrece } from '@/lib/nawar/cajaQueCrece'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
+import { useModeracion } from '@components/Objects/Moderacion/useModeracion'
 import {
   DirectAttachment,
   DirectMessage,
@@ -59,6 +60,8 @@ import {
   Pencil,
   Reply,
   Trash2,
+  Flag,
+  UserX,
   PenSquare,
   Mic,
   Search,
@@ -313,6 +316,18 @@ export default function MessagesPage() {
     }
     await loadThreads()
     toast.success('Conversación borrada.')
+  }
+
+  /** ¿La conversación abierta es con una persona, y no con «el equipo»? */
+  const conPersona = !isStaff && !!threads.find((t) => t.id === activeId)?.staff_id
+  /** Al bloquear a alguien, su conversación desaparece de la bandeja. */
+  const trasBloquear = async () => {
+    if (activeId) memoriaHilos.delete(activeId)
+    memoriaBandeja.lista = null
+    setActiveId(null)
+    setMessages([])
+    setMobileView('list')
+    await loadThreads()
   }
 
   const openThread = async (id: number, title = '', avatar = '', role = '') => {
@@ -768,6 +783,8 @@ export default function MessagesPage() {
                 onEditar={() => { setEditandoId(m.id); setTextoEdicion(m.body || '') }}
                 onBorrar={() => setBorrandoMsg(m.id)}
                 onReaccionar={(e) => reaccionar(m, e)}
+                conPersona={conPersona}
+                onBloqueada={trasBloquear}
                 claude={claude}
               />
             )
@@ -1354,6 +1371,8 @@ function Bubble({
   onEditar,
   onBorrar,
   onReaccionar,
+  conPersona = false,
+  onBloqueada,
   claude = false,
 }: {
   m: DirectMessage
@@ -1371,7 +1390,17 @@ function Bubble({
   onEditar: () => void
   onBorrar: () => void
   onReaccionar?: (emoji: string) => void
+  /** Conversación con una persona del equipo (con «el equipo» no se bloquea a nadie). */
+  conPersona?: boolean
+  onBloqueada?: () => void
 }) {
+  const moderacion = useModeracion()
+  const puedeReportar = !mine && moderacion.puedeReportar(m.author_id)
+  const puedeBloquear = !mine && conPersona && moderacion.puedeBloquear(m.author_id)
+  const autor = { id: m.author_id, nombre: conPersona ? m.author_name || 'esta persona' : 'La persona que lo escribió' }
+  const reportarlo = async () => {
+    if (await moderacion.reportar({ tipo: 'mensaje', objeto: m.id, texto: m.body || '', autor, conBloquear: conPersona })) onBloqueada?.()
+  }
   // Mantener pulsado (móvil y app) abre las acciones, como en WhatsApp.
   const [hoja, setHoja] = useState(false)
   const [emojisAbiertos, setEmojisAbiertos] = useState(false)
@@ -1391,6 +1420,16 @@ function Bubble({
       : []),
     ...(puedeEditar
       ? [{ clave: 'editar', texto: 'Editar', detalle: 'Durante las primeras 12 horas', icono: <Pencil size={18} />, onClick: onEditar }]
+      : []),
+    ...(puedeReportar ? [{ clave: 'reportar', texto: 'Reportar', icono: <Flag size={18} />, onClick: reportarlo }] : []),
+    ...(puedeBloquear
+      ? [{
+          clave: 'bloquear',
+          texto: `Bloquear a ${autor.nombre}`,
+          peligro: true,
+          icono: <UserX size={18} />,
+          onClick: async () => { if (await moderacion.bloquear(autor)) onBloqueada?.() },
+        }]
       : []),
     ...(puedeBorrar
       ? [{ clave: 'borrar', texto: 'Eliminar', peligro: true, icono: <Trash2 size={18} />, onClick: onBorrar }]
@@ -1497,6 +1536,17 @@ function Bubble({
               className="p-1.5 text-[#8A93A3] hover:text-[#0b2da0] transition-colors"
             >
               <Pencil size={14} />
+            </button>
+          )}
+          {puedeReportar && (
+            <button
+              type="button"
+              onClick={reportarlo}
+              aria-label="Reportar"
+              title="Reportar"
+              className="p-1.5 text-[#8A93A3] hover:text-[#0b2da0] transition-colors"
+            >
+              <Flag size={14} />
             </button>
           )}
           {puedeBorrar && (

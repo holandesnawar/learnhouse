@@ -13,6 +13,7 @@ import { PaperPlaneRight } from '@phosphor-icons/react'
 import { FileText, ImageIcon, Loader2, MessageSquare, Mic, Paperclip, Pencil, Trash2, X } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
+import { MenuModeracion } from '@components/Objects/Moderacion/useModeracion'
 import { useDiscussions, useMutateDiscussions } from '@components/Hooks/useDiscussions'
 import {
   createDiscussion,
@@ -185,6 +186,13 @@ function Message({
           )
         )}
       </div>
+      <MenuModeracion
+        tipo="publicacion"
+        objeto={m.discussion_uuid}
+        texto={textOf(m)}
+        autor={{ id: m.author?.id, nombre: nameOf(m.author) }}
+        className="self-start"
+      />
     </div>
   )
 }

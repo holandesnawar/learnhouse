@@ -11785,3 +11785,30 @@ siguen con el de siempre** hasta que se cambie en todos lados. Sustituye a lo de
 - Pendiente: con la app en Google Play, poner en Railway
   `LEARNHOUSE_ANDROID_SHA256` con la huella SHA-256 de la clave de FIRMA de la
   app (Play Console → Integridad de la app), para que los enlaces abran la app.
+
+## «Reportar» y «Bloquear», y la app solo para iPhone (22/12/2026)
+Lo exigen Apple (norma 1.2) y Google en una app donde la gente se escribe. Vale
+igual en la web y para todos. `services/moderacion/moderacion.py` (cabecera:
+leerla), `routers/moderacion.py` (`/api/v1/moderacion/…`), tablas nuevas
+`moderacion_reporte` y `moderacion_bloqueo`. Test `test_moderacion.py`.
+- **Reportar** (publicaciones, mensajes de los chats, hilos, comentarios y
+  Mensajes): mantener pulsado el mensaje, la barra que sale con el ratón o el
+  «⋯». Siete motivos, una nota y «Bloquear también a X». A los administradores
+  no les sale (ya pueden borrar). A quien lo escribió no se le dice nada. Avisa a
+  los administradores: correo, móvil y campana (kind `reporte`).
+- **Panel → Comunicación → Reportes** (`?tab=reportes`, solo administradores):
+  «Quitar de la escuela» (lo borra) o «Está bien, descartar»; cierra a la vez
+  todos los reportes de lo mismo. Apple espera que se mire en 24 h.
+- **Bloquear** a una persona: el servidor deja de mandar lo suyo (canales,
+  comentarios, «lo último», «sin leer», menciones) y su conversación en Mensajes
+  desaparece y no puede escribir en ella. No se avisa a nadie. Se deshace en Mi
+  cuenta → «Personas bloqueadas». El equipo no bloquea (tiene que moderar) y a
+  los administradores no se les puede bloquear. **Una lista nueva de cosas
+  escritas por personas tiene que pasar por `bloqueados_de`.**
+- Pantalla: `components/Objects/Moderacion/` (`useModeracion`, `MenuModeracion`
+  para donde no hay menú propio).
+- Sin hacer: reportar una consulta del tablón de Consultas (viven en Supabase).
+- **La app es solo para iPhone** en la primera versión
+  (`TARGETED_DEVICE_FAMILY = 1`): con iPad, Apple pide capturas de iPad y la
+  revisa allí. En un iPad se instala igual, en pequeño. Una vez publicada con
+  iPad no se puede quitar; añadirlo después, sí.

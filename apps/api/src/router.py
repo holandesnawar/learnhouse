@@ -7,7 +7,7 @@ from src.routers import health
 from src.routers import instance
 from src.routers import plans
 from src.routers import usergroups
-from src.routers import dev, trail, users, auth, orgs, roles, search, superadmin, exercise_attempts, student_progress, payments, notifications, community_engagement, messages, stats, consultas, automations, backup, contactos, recursos, webs, panel, vision, salas, tareas, ebook, correos, equipo, estudio, reto, pizarra, resenas, grabaciones, estado, lecturas, produccion, fallos, asistente_ventas, avisos_movil, puntos, novedades, soporte, app_movil
+from src.routers import dev, trail, users, auth, orgs, roles, search, superadmin, exercise_attempts, student_progress, payments, notifications, community_engagement, messages, stats, consultas, automations, backup, contactos, recursos, webs, panel, vision, salas, tareas, ebook, correos, equipo, estudio, reto, pizarra, resenas, grabaciones, estado, lecturas, produccion, fallos, asistente_ventas, avisos_movil, puntos, novedades, soporte, app_movil, moderacion
 from src.routers import notifications as notifications_router_module
 from src.routers import stream
 from src.routers import api_tokens
@@ -519,6 +519,14 @@ v1_router.include_router(
     app_movil.router,
     prefix="/app",
     tags=["app"],
+)
+
+# Reportar y bloquear (22/12/2026): lo exigen Apple y Google en una app donde
+# la gente se escribe. `services/moderacion/moderacion.py`.
+v1_router.include_router(
+    moderacion.router,
+    prefix="/moderacion",
+    tags=["moderacion"],
 )
 
 v1_router.include_router(
