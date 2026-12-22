@@ -11,6 +11,7 @@
 import React, { useRef, useState } from 'react'
 import Link from 'next/link'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
+import { claveBorrador, useBorrador } from '@/lib/nawar/borradores'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
 import { getUserAvatarMediaDirectory } from '@services/media/media'
 import { createDiscussion } from '@services/communities/discussions'
@@ -35,7 +36,7 @@ export default function EscribirEnComunidad({
   const nombre: string = [u.first_name, u.last_name].filter(Boolean).join(' ') || u.username || ''
   const foto = u.avatar_image && u.user_uuid ? getUserAvatarMediaDirectory(u.user_uuid, u.avatar_image) : ''
   const general = canalGeneral(canales)
-  const [texto, setTexto] = useState('')
+  const [texto, setTexto] = useBorrador(claveBorrador('inicio', u.id, general?.community_uuid))
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
   const [hecho, setHecho] = useState(false)

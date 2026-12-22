@@ -49,6 +49,7 @@ import { DIAS, MESES, dia, sinPrefijo, pasosDeSemana, FilaPaso } from './pasosSe
 import { rutaDeClase } from '@/lib/nawar/verGrabacion'
 import { esApp, useEsApp } from '@/lib/nawar/app'
 import { tipoDeClase } from '@/lib/nawar/visitaGuiada'
+import NoCargo from '@components/Objects/NoCargo'
 
 /** El recuadro de cada clase: hora, profe y duración (lo de siempre). */
 function useRecuadro(uuid: string) {
@@ -66,7 +67,7 @@ function useRecuadro(uuid: string) {
 
 /** Las clases que mira esta persona: el alumno, todas las suyas; el equipo elige. */
 function useClasesVisibles() {
-  const { data: cursos } = useCursosEnDirecto()
+  const { data: cursos, isError, refetch } = useCursosEnDirecto()
   const { isStaff } = useAdminStatus()
   const org = useOrg() as any
   const [elegida, setElegida] = useState<string>('')
@@ -89,7 +90,8 @@ function useClasesVisibles() {
         })}
       </div>
     ) : null
-  return { visibles, cargando: !cursos, Selector }
+  const fallo = !cursos && isError
+  return { visibles, cargando: !cursos && !fallo, fallo, reintentar: () => refetch(), Selector }
 }
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -209,7 +211,8 @@ function TarjetaSemana({
 }
 
 function SemanaDeUnaClase({ uuid, nombre }: { uuid: string; nombre: string }) {
-  const { data } = useSemanasClase(uuid)
+  const { data, isError, refetch } = useSemanasClase(uuid)
+  if (!data && isError) return <NoCargo texto={`No se ha podido cargar ${nombre}`} onReintentar={() => refetch()} />
   if (!data) return <div className={`${TARJETA} h-[220px] animate-pulse`} />
   const { semanas, hoy, actual, proxima } = data
   const equipo = Boolean(data.equipo || data.admin)
@@ -227,12 +230,14 @@ function SemanaDeUnaClase({ uuid, nombre }: { uuid: string; nombre: string }) {
 }
 
 export function ClasesEstaSemana() {
-  const { visibles, cargando, Selector } = useClasesVisibles()
+  const { visibles, cargando, fallo, reintentar, Selector } = useClasesVisibles()
   return (
     <Envoltorio>
       <Cabecera titulo="Esta semana" texto="Tu clase en directo, lo que tienes que preparar y lo que te falta por hacer." />
       <Selector />
-      {cargando ? (
+      {fallo ? (
+        <NoCargo texto="No se han podido cargar tus clases" onReintentar={reintentar} />
+      ) : cargando ? (
         <div className={`${TARJETA} h-[220px] animate-pulse`} />
       ) : visibles.length === 0 ? (
         <Vacio texto="Todavía no tienes ninguna clase en directo." />
@@ -256,8 +261,9 @@ const ESTADO: Record<string, { texto: string; cls: string }> = {
 }
 
 function TareasDeUnaClase({ uuid, nombre, mostrarNombre }: { uuid: string; nombre: string; mostrarNombre: boolean }) {
-  const { data } = useSemanasClase(uuid)
+  const { data, isError, refetch } = useSemanasClase(uuid)
   const org = useOrg() as any
+  if (!data && isError) return <NoCargo texto={`No se han podido cargar las tareas de ${nombre}`} onReintentar={() => refetch()} />
   if (!data) return null
   const lista = data.semanas.filter((s) => s.tiene_tarea).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''))
   if (!lista.length) return null
@@ -294,12 +300,14 @@ function TareasDeUnaClase({ uuid, nombre, mostrarNombre }: { uuid: string; nombr
 }
 
 export function ClasesTareas() {
-  const { visibles, cargando, Selector } = useClasesVisibles()
+  const { visibles, cargando, fallo, reintentar, Selector } = useClasesVisibles()
   return (
     <Envoltorio>
       <Cabecera titulo="Tareas" texto="Las tareas de tus clases. Se entregan con texto o con una nota de voz y te las corrige el profe." />
       <Selector />
-      {cargando ? null : visibles.length === 0 ? (
+      {fallo ? (
+        <NoCargo texto="No se han podido cargar tus clases" onReintentar={reintentar} />
+      ) : cargando ? null : visibles.length === 0 ? (
         <Vacio texto="Todavía no tienes tareas." />
       ) : (
         <div className="space-y-5">
@@ -317,7 +325,7 @@ export function ClasesTareas() {
 const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
 function GrabadasDeUnaClase({ uuid, nombre, mostrarNombre }: { uuid: string; nombre: string; mostrarNombre: boolean }) {
-  const { data } = useSemanasClase(uuid)
+  const { data, isError, refetch } = useSemanasClase(uuid)
   const org = useOrg() as any
   const filas = useMemo(() => {
     if (!data) return []
@@ -331,6 +339,7 @@ function GrabadasDeUnaClase({ uuid, nombre, mostrarNombre }: { uuid: string; nom
     const sueltas = (data.archivo || []).map((c) => ({ fecha: c.fecha || '', tema: c.tema || c.nombre, href: getUriWithOrg(org?.slug || '', rutaDeClase(uuid, c)), tiene: c.profe ? `Grabación · con ${c.profe}` : 'Grabación', vista: c.hecha }))
     return [...semanas, ...sueltas].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''))
   }, [data, org?.slug, uuid])
+  if (!data && isError) return <NoCargo texto={`No se han podido cargar las clases de ${nombre}`} onReintentar={() => refetch()} />
   if (!data || !filas.length) return null
   const porMes: Record<string, typeof filas> = {}
   for (const f of filas) {
@@ -378,12 +387,14 @@ function GrabadasDeUnaClase({ uuid, nombre, mostrarNombre }: { uuid: string; nom
 }
 
 export function ClasesGrabadas() {
-  const { visibles, cargando, Selector } = useClasesVisibles()
+  const { visibles, cargando, fallo, reintentar, Selector } = useClasesVisibles()
   return (
     <Envoltorio>
       <Cabecera titulo="Clases grabadas" texto="Todas las clases que ya se han dado, para verlas o repasarlas cuando quieras." />
       <Selector />
-      {cargando ? null : visibles.length === 0 ? (
+      {fallo ? (
+        <NoCargo texto="No se han podido cargar tus clases" onReintentar={reintentar} />
+      ) : cargando ? null : visibles.length === 0 ? (
         <Vacio texto="Todavía no hay clases grabadas." />
       ) : (
         <div className="space-y-8">
@@ -403,7 +414,7 @@ export function ClasesGrabadas() {
 // (/clases, /clases/tareas, /clases/grabadas) llevan a la primera clase de la
 // persona; con varias, a la primera de la barra.
 export function IrAMiClase() {
-  const { data: cursos } = useCursosEnDirecto()
+  const { data: cursos, isError, refetch } = useCursosEnDirecto()
   const org = useOrg() as any
   const router = useRouter()
   const enApp = useEsApp()
@@ -425,6 +436,13 @@ export function IrAMiClase() {
     return (
       <Envoltorio>
         <Vacio texto="Aún no tienes ninguna clase en directo." />
+      </Envoltorio>
+    )
+  }
+  if (!cursos && isError) {
+    return (
+      <Envoltorio>
+        <NoCargo texto="No se han podido cargar tus clases" onReintentar={() => refetch()} className="py-16" />
       </Envoltorio>
     )
   }

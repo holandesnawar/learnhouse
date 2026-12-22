@@ -28,6 +28,7 @@ import { claveSemanas } from '@components/Pages/Courses/SemanasClase'
 import { getSemanas } from '@services/tareas/tareas'
 import { marcarVista } from '@services/grabaciones/grabaciones'
 import { markActivityAsComplete } from '@services/courses/activity'
+import { motivoClaro } from '@/lib/nawar/motivoClaro'
 import { getActivityMediaDirectory } from '@services/media/media'
 import { queryKeys } from '@/lib/query/keys'
 import { ajustesDirecto, conGrabadas, nombreDeClase } from '@/lib/nawar/cursos'
@@ -220,11 +221,16 @@ export default function VerGrabacion({ courseuuid, clave }: { courseuuid: string
       <div className="mx-auto w-full max-w-[960px] px-3 pb-5 pt-3 sm:px-6 sm:pb-8 sm:pt-4">
         {cargando ? (
           <p className="animate-pulse py-24 text-center text-[14px] text-[#6B7393]">Abriendo la grabación…</p>
-        ) : semanas.isError ? (
-          <Aviso titulo="No se puede abrir esta grabación" texto={(semanas.error as any)?.message || 'Puede que no sea de una de tus clases.'}>
-            <Link href={ruta('/')} className="mt-6 inline-flex h-10 items-center rounded-lg bg-[#0b2da0] px-4 text-[14px] font-semibold text-white hover:bg-[#0a2690]">
-              Ir al inicio
-            </Link>
+        ) : semanas.isError && !semanas.data ? (
+          <Aviso titulo="No se puede abrir esta grabación" texto={motivoClaro(semanas.error, 'No se ha podido cargar. Mira tu conexión y vuelve a intentarlo.')}>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+              <button type="button" onClick={() => semanas.refetch()} className="inline-flex h-10 items-center rounded-lg bg-[#0b2da0] px-4 text-[14px] font-semibold text-white hover:bg-[#0a2690]">
+                Reintentar
+              </button>
+              <Link href={ruta('/')} className="text-[14px] font-semibold text-[#0b2da0] hover:underline">
+                Ir al inicio
+              </Link>
+            </div>
           </Aviso>
         ) : !g || !video ? (
           <Aviso titulo={t('Esta grabación no está aquí')} texto={t('Puede que aún no esté publicada o que se haya quitado. Las que hay están en la página de la clase.')}>

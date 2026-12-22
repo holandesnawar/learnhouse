@@ -32,6 +32,7 @@ import { getClaseDeSemana, urlPdfAntes, urlPdfConNotas, urlPdfFuente } from '@se
 import { getSemanas, type Semana } from '@services/tareas/tareas'
 import { markActivityAsComplete } from '@services/courses/activity'
 import { queryKeys } from '@/lib/query/keys'
+import { motivoClaro } from '@/lib/nawar/motivoClaro'
 import { ajustesDirecto, nombreDeClase } from '@/lib/nawar/cursos'
 import { textosDeClase } from '@/lib/nawar/palabraClase'
 import { tituloDeClase } from '@/lib/nawar/salaProfes'
@@ -90,7 +91,7 @@ export default function VerPresentacion({ semanaId }: { semanaId: string }) {
     queryFn: () => getClaseDeSemana(id, token),
     enabled: !!token && Number.isFinite(id) && id > 0,
     staleTime: 60_000,
-    retry: false,
+    retry: 1,
   })
   const courseUuid = clase.data?.course_uuid || ''
   // Las semanas de la clase: las mismas que su página (misma caché).
@@ -176,16 +177,23 @@ export default function VerPresentacion({ semanaId }: { semanaId: string }) {
 
   // ── Pantalla ────────────────────────────────────────────────────────────
   const volver = courseUuid ? ruta(`/course/${sinPrefijo(courseUuid)}`) : ruta('/')
-  if (clase.isError) {
+  // Con los datos ya aquí, un corte al refrescar no quita la presentación.
+  const falloDe = !clase.data && clase.isError ? clase : !semanas.data && semanas.isError ? semanas : null
+  if (falloDe) {
     return (
-      <Aviso titulo="No se puede abrir esta presentación" texto={(clase.error as any)?.message || 'Puede que ya no exista o que no sea de una de tus clases.'}>
-        <Link href={ruta('/')} className="mt-6 inline-flex h-10 items-center rounded-lg bg-[#0b2da0] px-4 text-[14px] font-semibold text-white hover:bg-[#0a2690]">
-          Ir al inicio
-        </Link>
+      <Aviso titulo="No se puede abrir esta presentación" texto={motivoClaro(falloDe.error, 'No se ha podido cargar. Mira tu conexión y vuelve a intentarlo.')}>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+          <button type="button" onClick={() => falloDe.refetch()} className="inline-flex h-10 items-center rounded-lg bg-[#0b2da0] px-4 text-[14px] font-semibold text-white hover:bg-[#0a2690]">
+            Reintentar
+          </button>
+          <Link href={courseUuid ? volver : ruta('/')} className="text-[14px] font-semibold text-[#0b2da0] hover:underline">
+            {courseUuid ? t('Volver a la clase') : 'Ir al inicio'}
+          </Link>
+        </div>
       </Aviso>
     )
   }
-  const cargando = !clase.data || (!semanas.data && !semanas.isError)
+  const cargando = !clase.data || !semanas.data
   const profe = (semana?.material_profe?.profe || ajustesDirecto(org?.config?.config, courseUuid).banner?.teacher || '').trim()
   const titulo = semana ? t(tituloDeClase(semana.tema, semana.fecha)) : clase.data?.tema || ''
   const cuando = [diaDeSesion(semana?.fecha || clase.data?.fecha || '', hoy), profe ? `con ${profe}` : ''].filter(Boolean).join(' · ')

@@ -58,6 +58,9 @@ function sigueCargando(propio: Element | null): boolean {
     if (propio && propio.contains(el)) continue
     if (el.closest('button')) continue
     const r = el.getBoundingClientRect()
+    // Un punto que late («en directo», «grabando») no es que algo cargue: con
+    // la clase en la esquina, cada página tardaba los 12 s enteros (22/12/2026).
+    if (r.width <= 12 && r.height <= 12) continue
     if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < alto) return true
   }
   return false

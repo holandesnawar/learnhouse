@@ -50,6 +50,8 @@ import {
   type ChatAttachment,
 } from '@services/communities/discussions'
 import VoiceRecorder from '@components/Pages/Messages/VoiceRecorder'
+import { archivoDeVoz } from '@/lib/nawar/notaDeVoz'
+import { claveBorrador, useBorrador } from '@/lib/nawar/borradores'
 import ComposerButton from './ComposerButton'
 import { useCommunityRights } from '@components/Hooks/useCommunityRights'
 import MessageAction from './MessageAction'
@@ -391,7 +393,9 @@ export function ChannelChat({
     setPickerUuid(null)
   }
 
-  // Guardar la edición — reconstruye el JSON conservando la cita (reply) si la había.
+  // Guardar la edición: solo cambia el texto. Lo demás del mensaje (fotos,
+  // notas de voz, encuesta, cita, hilo) se queda como estaba (22/12/2026:
+  // corregir una falta borraba la foto).
   const saveEdit = async () => {
     const msg = editText.trim()
     if (!msg || !editingUuid || !accessToken) return
@@ -403,12 +407,13 @@ export function ChannelChat({
         type: 'paragraph',
         content: line.trim() ? [{ type: 'text', text: line }] : [],
       }))
-      const doc: any = { type: 'doc', content: docContent }
-      const rm = original ? replyMeta(original) : null
-      if (rm) {
-        doc.replyToAuthor = rm.author
-        doc.replyToText = rm.text
+      let antes: any = {}
+      try {
+        antes = JSON.parse(original?.content || '{}') || {}
+      } catch {
+        /* un mensaje viejo en texto plano: no lleva nada más */
       }
+      const doc: any = { ...antes, type: 'doc', content: docContent }
       await updateDiscussion(editingUuid, { title: title || msg.slice(0, 100), content: JSON.stringify(doc) }, accessToken)
       setEditingUuid(null)
       setEditText('')
@@ -473,7 +478,7 @@ export function ChannelChat({
     [discussions]
   )
 
-  const [text, setText] = useState('')
+  const [text, setText] = useBorrador(claveBorrador('chat', session?.data?.user?.id, communityUuid))
   // La caja crece con lo que se escribe (10/11/2026).
   const cajaRef = useRef<HTMLTextAreaElement>(null)
   useCajaQueCrece(cajaRef, text)
@@ -692,17 +697,16 @@ export function ChannelChat({
 
   /** La nota de voz grabada en el propio chat. */
   const attachVoice = async (audio: Blob, seconds: number) => {
-    if (!accessToken) return
+    if (!accessToken) return false
     setUploading(true)
     try {
-      const file = new File([audio], `nota-de-voz-${seconds}s.webm`, {
-        type: audio.type || 'audio/webm',
-      })
-      const uploaded = await uploadChatAttachment(communityUuid, file, accessToken)
+      const uploaded = await uploadChatAttachment(communityUuid, archivoDeVoz(audio, seconds), accessToken)
       setPending((cur) => [...cur, uploaded])
       setRecording(false)
+      return true
     } catch (e: any) {
       toast.error(e?.message || 'No se pudo subir la nota de voz')
+      return false // la grabación se queda, para volver a intentarlo
     } finally {
       setUploading(false)
     }
@@ -1436,7 +1440,7 @@ export function ChannelChat({
                     onClick={() => setPending((cur) => cur.filter((_, j) => j !== i))}
                     title="Quitar"
                     aria-label="Quitar adjunto"
-                    className="absolute top-0.5 right-0.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-black/55 text-white opacity-0 group-hover/att:opacity-100 transition-opacity"
+                    className="absolute top-0.5 right-0.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-black/55 text-white pointer-fine:opacity-0 pointer-fine:group-hover/att:opacity-100 transition-opacity"
                   >
                     <X size={11} />
                   </button>

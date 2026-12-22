@@ -60,6 +60,7 @@ import GrabacionDeSala from '@components/Pages/Grabaciones/GrabacionDeSala'
 import FilaGrabacionAlumno from '@components/Pages/Grabaciones/FilaGrabacionAlumno'
 import { claveDeSemana, rutaDeClase, rutaGrabacion } from '@/lib/nawar/verGrabacion'
 import { Cargando, Esqueleto } from '@components/Objects/Esqueleto'
+import NoCargo from '@components/Objects/NoCargo'
 import PresentacionesSemana from '@components/Pages/Presentaciones/PresentacionesSemana'
 
 export const claveSemanas = (courseUuid: string) => ['tareas', 'semanas', String(courseUuid || '').replace(/^course_/, '')]
@@ -536,7 +537,7 @@ export default function SemanasClase({
   /** Con `vista="sesion"` (19/12/2026): la clase que enseña su propia página. */
   sesionId?: number
 }) {
-  const { data, isLoading } = useSemanasClase(courseUuid)
+  const { data, isLoading, isError, refetch } = useSemanasClase(courseUuid)
   const queryClient = useQueryClient()
   const [todas, setTodas] = useState(false)
   const [nueva, setNueva] = useState(false)
@@ -545,6 +546,7 @@ export default function SemanasClase({
   const { data: hermanas } = useMiraTambien(courseUuid, !!data)
   const [viendo, setViendo] = useState<Grabacion | null>(null)
 
+  if (!data && isError) return <NoCargo texto="No se han podido cargar las clases" onReintentar={() => refetch()} />
   if (!data) return isLoading ? <SemanasCargando /> : null
   // El equipo (también los profes, 02/11/2026) prepara y cambia las semanas;
   // quitar una semana entera (borra las entregas), solo un administrador.

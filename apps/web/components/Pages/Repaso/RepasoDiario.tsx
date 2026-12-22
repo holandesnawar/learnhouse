@@ -15,7 +15,7 @@ import { armarRepaso, leccionesVistas, TOTAL_PREGUNTAS, type PreguntaRepaso } fr
 import { useStudentInsights } from '@/hooks/queries/useStudentInsights'
 import { useRepaso, guardarRepaso } from '@services/student/repaso'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import DiloTu, { decirNl, useSonando, OndasSonido } from '@components/Objects/Grabar/DiloTu'
+import DiloTu, { decirNl, parar, useSonando, OndasSonido } from '@components/Objects/Grabar/DiloTu'
 import { pedirAudio, urlVoz } from '@/lib/nawar/vozPrecarga'
 
 const ordenModulo = new Map(MODULES.map((m) => [m.id, m.order]))
@@ -40,6 +40,8 @@ export default function RepasoDiario() {
   const [resultados, setResultados] = useState<{ id: string; ok: boolean }[]>([])
   const [hablados, setHablados] = useState(0)
   const [final, setFinal] = useState<{ racha: number } | null>(null)
+  // Al irse del repaso se para lo que suene (o esté a punto).
+  useEffect(() => () => parar(), [])
 
   const armadas = useMemo(() => {
     if (!insights || !repaso) return null

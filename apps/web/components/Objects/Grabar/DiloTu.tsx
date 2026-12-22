@@ -40,28 +40,38 @@ import { corregirVoz, type CorreccionVoz } from '@services/student/repaso'
 const TOPE_SEG = 15
 
 let sonando: HTMLAudioElement | null = null
+/** Avisa a quien esperaba a que acabara (`false` = lo han parado). */
+let alAcabar: ((entero: boolean) => void) | null = null
+// Cada «suena esto» o «para» es un turno: un audio que llega tarde no suena.
+let turno = 0
 
-function parar() {
+export function parar() {
+  turno += 1
   try {
     sonando?.pause()
   } catch {}
   sonando = null
   ponerSuena(false)
+  const avisar = alAcabar
+  alAcabar = null
+  avisar?.(false)
 }
 export { useSonando }
-function sonar(url: string, rate = 1): Promise<void> {
+/** `true` si ha sonado entero; `false` si se ha parado. */
+function sonar(url: string, rate = 1): Promise<boolean> {
   parar()
   return new Promise((ok) => {
     const a = new Audio(url)
     a.playbackRate = rate
     sonando = a
+    alAcabar = ok
     ponerSuena(true, parar)
     const fin = () => {
-      if (sonando === a) {
-        sonando = null
-        ponerSuena(false)
-      }
-      ok()
+      if (sonando !== a) return
+      sonando = null
+      alAcabar = null
+      ponerSuena(false)
+      ok(true)
     }
     a.onended = fin
     a.onerror = fin
@@ -69,10 +79,14 @@ function sonar(url: string, rate = 1): Promise<void> {
   })
 }
 
-export async function decirNl(texto: string, rate = 1) {
+export async function decirNl(texto: string, rate = 1): Promise<boolean> {
+  parar()
   ponerSuena(true, parar)
+  const mio = turno
   const url = (await pedirAudio(texto, urlVoz(texto))) || urlVoz(texto)
-  await sonar(url, rate)
+  // Se ha ido, lo ha parado o ha pedido otra cosa mientras llegaba.
+  if (mio !== turno) return false
+  return sonar(url, rate)
 }
 
 /** Tres barras que suben y bajan: «está sonando». */
@@ -122,6 +136,13 @@ export default function DiloTu({
     | { estado: 'error'; motivo: string }
   >({ estado: 'nada' })
   const vez = useRef(0)
+  const vivo = useRef(true)
+  const abriendo = useRef(false)
+  // Lo último que se ha mandado sonar aquí: lo anterior no toca la pantalla.
+  const toca = useRef(0)
+  const acabado = (t: number) => {
+    if (vivo.current && t === toca.current) setReproduciendo('')
+  }
 
   async function pedirCorreccion(blob: Blob) {
     if (!enPruebas || !token || !org?.id || !blob.size) return
@@ -137,16 +158,17 @@ export default function DiloTu({
     void pedirAudio(nl, urlVoz(nl))
   }, [nl])
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    vivo.current = true
+    return () => {
+      vivo.current = false
       parar()
       if (reloj.current) clearInterval(reloj.current)
       try {
         rec.current?.state === 'recording' && rec.current.stop()
       } catch {}
-    },
-    [],
-  )
+    }
+  }, [])
   useEffect(() => () => {
     if (miAudio) URL.revokeObjectURL(miAudio)
   }, [miAudio])
@@ -157,20 +179,28 @@ export default function DiloTu({
       setEstado('sinmicro')
       return
     }
+    if (abriendo.current || rec.current?.state === 'recording') return
+    abriendo.current = true
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      if (!vivo.current) {
+        stream.getTracks().forEach((t) => t.stop())
+        return
+      }
       const r = new MediaRecorder(stream)
       trozos.current = []
       r.ondataavailable = (e) => e.data.size > 0 && trozos.current.push(e.data)
       r.onstop = () => {
         stream.getTracks().forEach((t) => t.stop())
+        // Se fue mientras grababa: ni suena en la otra pantalla ni se corrige.
+        if (!vivo.current) return
         const blob = new Blob(trozos.current, { type: r.mimeType || 'audio/mp4' })
         const url = blob.size ? URL.createObjectURL(blob) : null
         setMiAudio(url)
         void pedirCorreccion(blob)
         setEstado('grabado')
         // Nada más parar: se oye él y luego la correcta.
-        setTimeout(() => void escucharLosDos(url), 150)
+        setTimeout(() => vivo.current && void escucharLosDos(url), 150)
       }
       r.start()
       rec.current = r
@@ -184,6 +214,8 @@ export default function DiloTu({
       }, 1000)
     } catch {
       setEstado('sinmicro')
+    } finally {
+      abriendo.current = false
     }
   }
 
@@ -196,27 +228,31 @@ export default function DiloTu({
   }
 
   async function escucharLosDos(mio: string | null = miAudio) {
+    const t = ++toca.current
     setReproduciendo('los-dos')
     if (mio) {
       setReproduciendo('yo')
-      await sonar(mio)
+      if (!(await sonar(mio))) return acabado(t)
       await new Promise((r) => setTimeout(r, 350))
+      if (!vivo.current || t !== toca.current) return
     }
     setReproduciendo('bien')
     await decirNl(nl)
-    setReproduciendo('')
+    acabado(t)
   }
 
   async function oirYo() {
     if (!miAudio) return
+    const t = ++toca.current
     setReproduciendo('yo')
     await sonar(miAudio)
-    setReproduciendo('')
+    acabado(t)
   }
   async function oirBien(rate = 1) {
+    const t = ++toca.current
     setReproduciendo('bien')
     await decirNl(nl, rate)
-    setReproduciendo('')
+    acabado(t)
   }
 
   function responder(ok: boolean) {

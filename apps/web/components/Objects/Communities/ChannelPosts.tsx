@@ -47,6 +47,10 @@ import { getUserAvatarMediaDirectory } from '@services/media/media'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
 import VoiceRecorder from '@components/Pages/Messages/VoiceRecorder'
+import { cerrarConCuidado, fondoConCuidado } from '@/lib/nawar/cerrarConCuidado'
+import NoCargo from '@components/Objects/NoCargo'
+import { archivoDeVoz } from '@/lib/nawar/notaDeVoz'
+import { claveBorrador, useBorrador } from '@/lib/nawar/borradores'
 import ComposerButton from './ComposerButton'
 import ConfirmDialog from './ConfirmDialog'
 import JuntarPublicaciones, { type Pieza } from './JuntarPublicaciones'
@@ -164,7 +168,7 @@ export default function ChannelPosts({
   const currentUserId = session?.data?.user?.id
   const mutateDiscussions = useMutateDiscussions()
 
-  const { discussions, isLoading } = useDiscussions({
+  const { discussions, isLoading, error } = useDiscussions({
     communityUuid,
     sortBy: 'recent',
     page: 1,
@@ -263,7 +267,9 @@ export default function ChannelPosts({
     <div>
       <div className="flex items-center justify-between gap-3 mb-4">
         <p className="text-[13px] text-[#5A6480]">
-          {publicaciones.length === 0
+          {publicaciones.length === 0 && (isLoading || error)
+            ? ''
+            : publicaciones.length === 0
             ? 'Todavía no hay ninguna publicación.'
             : `${publicaciones.length} ${publicaciones.length === 1 ? 'publicación' : 'publicaciones'}`}
         </p>
@@ -324,6 +330,8 @@ export default function ChannelPosts({
         <div className="flex justify-center py-16">
           <Loader2 size={22} className="animate-spin text-gray-400" />
         </div>
+      ) : publicaciones.length === 0 && error ? (
+        <NoCargo texto="No se han podido cargar las publicaciones" onReintentar={() => mutateDiscussions(communityUuid)} className="py-14" />
       ) : publicaciones.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#DDE6F5] bg-white px-6 py-14 text-center">
           <MessageSquare size={26} className="text-[#C6D2E6] mx-auto mb-3" />
@@ -570,8 +578,10 @@ function PostComposer({
   const esPresentacion = /presenta/.test((channelName || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase())
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
-  const [title, setTitle] = useState('')
-  const [body, setBody] = useState('')
+  // Lo escrito se recuerda hasta publicarlo (si el móvil cierra la app).
+  const uid = session?.data?.user?.id
+  const [title, setTitle] = useBorrador(claveBorrador('post-titulo', uid, communityUuid))
+  const [body, setBody] = useBorrador(claveBorrador('post', uid, communityUuid))
   const [pending, setPending] = useState<ChatAttachment[]>([])
   const [uploading, setUploading] = useState(false)
   const [recording, setRecording] = useState(false)
@@ -635,17 +645,16 @@ function PostComposer({
   }
 
   const attachVoice = async (audio: Blob, seconds: number) => {
-    if (!accessToken) return
+    if (!accessToken) return false
     setUploading(true)
     try {
-      const file = new File([audio], `nota-de-voz-${seconds}s.webm`, {
-        type: audio.type || 'audio/webm',
-      })
-      const uploaded = await uploadChatAttachment(communityUuid, file, accessToken)
+      const uploaded = await uploadChatAttachment(communityUuid, archivoDeVoz(audio, seconds), accessToken)
       setPending((cur) => [...cur, uploaded])
       setRecording(false)
+      return true
     } catch (e: any) {
       toast.error(e?.message || 'No se pudo subir la nota de voz')
+      return false // la grabación se queda, para volver a intentarlo
     } finally {
       setUploading(false)
     }
@@ -669,12 +678,21 @@ function PostComposer({
         accessToken
       )
       toast.success('Publicado')
+      setTitle('')
+      setBody('')
       onPublished()
     } catch {
       toast.error('No se pudo publicar')
     } finally {
       setSaving(false)
     }
+  }
+
+  const hayAlgo = !!title.trim() || !!body.trim() || pending.length > 0 || recording
+  const cerrar = () => {
+    setTitle('')
+    setBody('')
+    onClose()
   }
 
   // ⚠️ Va por un portal a la raíz del documento.
@@ -688,7 +706,7 @@ function PostComposer({
     <div
       className="ventana-app fixed inset-0 bg-black/40 flex items-center justify-center p-4 sm:p-6"
       style={{ zIndex: 'var(--z-modal-content, 220)' }}
-      onClick={onClose}
+      {...fondoConCuidado(hayAlgo, cerrar)}
     >
       {/* En el móvil sube desde abajo y ocupa lo que necesita, con el cuerpo
           desplazándose por dentro; antes crecía hacia arriba hasta meterse
@@ -700,7 +718,7 @@ function PostComposer({
         <div className="shrink-0 flex items-center justify-between px-5 py-4 border-b border-[#EEF3FB]">
           <h2 className="text-[16px] font-bold text-gray-900">Publicar en {channelName}</h2>
           <button
-            onClick={onClose}
+            onClick={() => cerrarConCuidado(hayAlgo, cerrar)}
             aria-label="Cerrar"
             className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
           >
@@ -790,7 +808,7 @@ function PostComposer({
                   <button
                     onClick={() => setPending((cur) => cur.filter((_, j) => j !== i))}
                     aria-label="Quitar adjunto"
-                    className="absolute top-0.5 right-0.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-black/55 text-white opacity-0 group-hover/att:opacity-100 transition-opacity"
+                    className="absolute top-0.5 right-0.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-black/55 text-white pointer-fine:opacity-0 pointer-fine:group-hover/att:opacity-100 transition-opacity"
                   >
                     <X size={11} />
                   </button>

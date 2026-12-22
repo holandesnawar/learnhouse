@@ -17,6 +17,8 @@ import {
 import { avisarConsultaNueva } from '@services/consultas/aviso'
 import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import { confirmar } from '@lib/nawar/confirmar'
+import { cerrarConCuidado, fondoConCuidado } from '@/lib/nawar/cerrarConCuidado'
+import { borrarBorrador, claveBorrador, guardarBorrador, leerBorrador } from '@/lib/nawar/borradores'
 import toast from 'react-hot-toast'
 import HiloConsulta from './HiloConsulta'
 import { useModeracion } from '@components/Objects/Moderacion/useModeracion'
@@ -115,6 +117,27 @@ export default function ConsultasBoard({
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  // Lo escrito en una consulta nueva se recuerda hasta publicarla.
+  const claveTitulo = claveBorrador('consulta-titulo', user?.id)
+  const claveTexto = claveBorrador('consulta', user?.id)
+  const [formInicial, setFormInicial] = useState({ title: '', content: '' })
+  const formConAlgo =
+    (!!form.title.trim() || !!form.content.trim()) && (form.title !== formInicial.title || form.content !== formInicial.content)
+  useEffect(() => {
+    if (!form.open || form.editingId) return
+    guardarBorrador(claveTitulo, form.title)
+    guardarBorrador(claveTexto, form.content)
+  }, [form.open, form.editingId, form.title, form.content, claveTitulo, claveTexto])
+  function vaciarForm() {
+    if (!form.editingId) {
+      borrarBorrador(claveTitulo)
+      borrarBorrador(claveTexto)
+    }
+    setForm(EMPTY_FORM)
+  }
+  function cerrarForm() {
+    if (!submitting) vaciarForm()
+  }
 
   const loadFeed = useCallback(async () => {
     setLoading(true)
@@ -181,12 +204,14 @@ export default function ConsultasBoard({
   useEffect(() => {
     if (effStartNew) {
       setFormError(null)
+      setFormInicial({ title: effQuery, content: '' })
       setForm({
         ...EMPTY_FORM,
         open: true,
         name: sessionName,
         email: sessionEmail,
-        title: effQuery,
+        title: effQuery || leerBorrador(claveTitulo),
+        content: leerBorrador(claveTexto),
       })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -230,11 +255,20 @@ export default function ConsultasBoard({
 
   function openNew() {
     setFormError(null)
-    setForm({ ...EMPTY_FORM, open: true, name: sessionName, email: sessionEmail })
+    setFormInicial({ title: '', content: '' })
+    setForm({
+      ...EMPTY_FORM,
+      open: true,
+      name: sessionName,
+      email: sessionEmail,
+      title: leerBorrador(claveTitulo),
+      content: leerBorrador(claveTexto),
+    })
   }
 
   function openEdit(c: Consulta) {
     setFormError(null)
+    setFormInicial({ title: c.title, content: htmlToText(c.content) })
     setForm({
       open: true, editingId: c.id, category: c.category,
       title: c.title, content: htmlToText(c.content),
@@ -268,7 +302,7 @@ export default function ConsultasBoard({
         )
         if (!r.ok || !r.datos) throw new Error(r.error || 'No se pudo enviar')
         toast.success('Enviada. Solo la ve el equipo: te avisamos cuando te respondamos.')
-        setForm(EMPTY_FORM)
+        vaciarForm()
         await loadPrivadas()
         setPrivadaAbierta(r.datos.id)
         return
@@ -281,7 +315,7 @@ export default function ConsultasBoard({
         // si falla, la consulta ya está publicada igual.
         if (nuevaId && org?.id && accessToken) avisarConsultaNueva(org.id, nuevaId, accessToken)
       }
-      setForm(EMPTY_FORM)
+      vaciarForm()
       await loadFeed()
     } catch (e: any) {
       setFormError(e?.message || 'No se pudo guardar. Inténtalo de nuevo.')
@@ -490,13 +524,13 @@ export default function ConsultasBoard({
 
       {/* Create / edit modal */}
       {form.open && (
-        <Overlay onClose={() => !submitting && setForm(EMPTY_FORM)}>
+        <Overlay hayAlgo={formConAlgo} onClose={cerrarForm}>
           <div className="w-full max-w-lg bg-white rounded-t-2xl sm:rounded-2xl nice-shadow max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[#DDE6F5] sticky top-0 bg-white rounded-t-2xl">
               <h2 className="font-bold text-lg text-gray-900">
                 {form.editingId ? 'Editar consulta' : 'Abre una nueva consulta'}
               </h2>
-              <button onClick={() => !submitting && setForm(EMPTY_FORM)} className="text-gray-400 hover:text-gray-700">
+              <button onClick={() => cerrarConCuidado(formConAlgo, cerrarForm)} className="text-gray-400 hover:text-gray-700">
                 <X size={20} />
               </button>
             </div>
@@ -589,7 +623,7 @@ export default function ConsultasBoard({
             </div>
             <div className="px-5 py-4 border-t border-[#DDE6F5] flex justify-end gap-2 sticky bottom-0 bg-white rounded-b-2xl">
               <button
-                onClick={() => !submitting && setForm(EMPTY_FORM)}
+                onClick={() => cerrarConCuidado(formConAlgo, cerrarForm)}
                 className="px-4 py-2 rounded-lg text-sm font-semibold text-[#5A6480]"
               >
                 Cancelar
@@ -610,14 +644,14 @@ export default function ConsultasBoard({
   )
 }
 
-function Overlay({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
+function Overlay({ children, onClose, hayAlgo = false }: { children: React.ReactNode; onClose: () => void; hayAlgo?: boolean }) {
   // En el cuerpo de la página: dentro del marco de la escuela, la barra azul
   // de arriba se quedaba por encima y tapaba el principio de la consulta.
   return (
     <EnElCuerpo>
       <div
         className="ventana-app fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-sm"
-        onClick={onClose}
+        {...fondoConCuidado(hayAlgo, onClose)}
       >
         <div onClick={(e) => e.stopPropagation()} className="w-full flex justify-center">
           {children}

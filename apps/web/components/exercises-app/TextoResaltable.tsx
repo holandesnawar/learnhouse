@@ -3,6 +3,8 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { StickyNote, Trash2, X, Check } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { cerrarConCuidado, fondoConCuidado } from '@/lib/nawar/cerrarConCuidado'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import {
   HIGHLIGHT_COLORS,
@@ -172,6 +174,7 @@ export default function TextoResaltable({
   const [propios, setPropios] = useState<LessonHighlight[]>([])
   const [menu, setMenu] = useState<{ top: number; left: number; desde: number; hasta: number; cita: string } | null>(null)
   const [redactando, setRedactando] = useState<{ desde: number; hasta: number; cita: string; color: HighlightColor; nota: string } | null>(null)
+  const [guardando, setGuardando] = useState(false)
   const [abierto, setAbierto] = useState<{ top: number; left: number; hl: LessonHighlight } | null>(null)
 
   // Fuera del curso (la app de ejercicios suelta) no hay clase a la que colgar
@@ -287,8 +290,9 @@ export default function TextoResaltable({
   }, [menu])
 
   async function guardar(color: HighlightColor, nota: string, desde: number, hasta: number, cita: string) {
+    if (guardando) return
+    setGuardando(true)
     setMenu(null)
-    setRedactando(null)
     window.getSelection()?.removeAllRanges()
     const creado = await createHighlight(
       {
@@ -304,7 +308,13 @@ export default function TextoResaltable({
       },
       accessToken
     )
-    if (!creado) return
+    setGuardando(false)
+    if (!creado) {
+      // La nota se queda escrita: antes se cerraba y se perdía sin decir nada.
+      toast.error('No se ha podido guardar. Inténtalo otra vez.')
+      return
+    }
+    setRedactando(null)
     if (contexto?.anadir) contexto.anadir(creado)
     else setPropios((prev) => [...prev, creado])
   }
@@ -355,8 +365,8 @@ export default function TextoResaltable({
     redactando && typeof document !== 'undefined'
       ? createPortal(
           <div
-            className="ventana-app fixed inset-0 z-[10001] bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4"
-            onClick={() => setRedactando(null)}
+            className="ventana-app fixed inset-0 z-[9998] bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4"
+            {...fondoConCuidado(!!redactando.nota.trim(), () => setRedactando(null))}
           >
             <div
               className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-xl p-4 sm:p-5"
@@ -368,7 +378,7 @@ export default function TextoResaltable({
                 </p>
                 <button
                   type="button"
-                  onClick={() => setRedactando(null)}
+                  onClick={() => cerrarConCuidado(!!redactando.nota.trim(), () => setRedactando(null))}
                   aria-label="Cerrar"
                   className="shrink-0 text-gray-400 hover:text-gray-700"
                 >

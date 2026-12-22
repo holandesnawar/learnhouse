@@ -28,7 +28,7 @@ function Dialogo({ texto, boton, peligro, fin }: { texto: string; boton: string;
   }, [fin])
   return (
     <div
-      className="confirmar-app fixed inset-0 z-[1000] flex items-end sm:items-center justify-center bg-black/40 p-3"
+      className="confirmar-app fixed inset-0 z-[10050] flex items-end sm:items-center justify-center bg-black/40 p-3"
       onClick={() => fin(false)}
       role="dialog"
       aria-modal="true"
@@ -104,7 +104,7 @@ function Pregunta({
   }, [fin])
   return (
     <div
-      className="confirmar-app fixed inset-0 z-[1000] flex items-end sm:items-center justify-center bg-black/40 p-3"
+      className="confirmar-app fixed inset-0 z-[10050] flex items-end sm:items-center justify-center bg-black/40 p-3"
       onClick={() => fin(null)}
       role="dialog"
       aria-modal="true"

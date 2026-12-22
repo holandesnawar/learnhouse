@@ -36,6 +36,7 @@ import useAdminStatus from '@components/Hooks/useAdminStatus'
 import EscribirEnComunidad from './EscribirEnComunidad'
 import ConNegrita from '@components/Objects/Communities/ConNegrita'
 import { Cargando, Esqueleto, EsqueletoLineas } from '@components/Objects/Esqueleto'
+import NoCargo from '@components/Objects/NoCargo'
 
 const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
 const TARJETA = 'rounded-2xl border border-[#E4E8F2] bg-white'
@@ -283,18 +284,24 @@ function useTablonesInicio() {
   const org = useOrg() as any
   const session = useLHSession() as any
   const token: string = session?.data?.tokens?.access_token || ''
-  const { data: canales } = useCanalesComunidad()
+  const { data: canales, isError: sinCanales, refetch: pedirCanales } = useCanalesComunidad()
   const tablones = (canales || []).filter((c) => c.kind === 'posts' && !esCanalEsencial(c.name))
   const q = useQuery<Entrada[]>({
     queryKey: [...claveTablones(org?.id), tablones.map((c) => c.community_uuid).join(',')],
     queryFn: async () => {
+      let fallos = 0
       const listas = await Promise.all(
         tablones.map((c) =>
           getDiscussions(c.community_uuid, 'recent', 1, 15, null, token)
             .then((ds) => (ds || []).filter((d) => !hiloDe(d.content as any)).map((d) => ({ ...d, canal: c })))
-            .catch(() => [] as Entrada[])
+            .catch(() => {
+              fallos += 1
+              return [] as Entrada[]
+            })
         )
       )
+      // Uno que falle no quita los demás; si fallan todos, es que no cargó.
+      if (tablones.length && fallos === tablones.length) throw new Error('No se han podido cargar')
       return listas.flat()
     },
     enabled: !!org?.id && !!token && canales !== undefined,
@@ -302,7 +309,12 @@ function useTablonesInicio() {
   })
   const ultimas = React.useMemo(() => ultimasPublicaciones(q.data || [], 3), [q.data])
   const hayMas = (q.data || []).filter((d) => !d.is_pinned).length > ultimas.length
-  return { ...q, canales: canales || [], tablones, ultimas, hayMas, cargando: canales === undefined || q.isLoading }
+  const fallo = (canales === undefined && sinCanales) || (!q.data && q.isError)
+  const reintentar = () => {
+    if (canales === undefined) pedirCanales()
+    else q.refetch()
+  }
+  return { ...q, canales: canales || [], tablones, ultimas, hayMas, cargando: !fallo && (canales === undefined || q.isLoading), fallo, reintentar }
 }
 
 /** El corazón de una publicación: da o quita el ❤️ del tablón, con su cifra. */
@@ -349,7 +361,7 @@ type Entrada = DiscussionWithAuthor & { canal: Community }
 
 
 export function FeedComunidad({ orgslug }: { orgslug: string }) {
-  const { ultimas, hayMas, tablones, canales, cargando: isLoading, refetch } = useTablonesInicio()
+  const { ultimas, hayMas, tablones, canales, cargando: isLoading, refetch, fallo, reintentar } = useTablonesInicio()
   const ruta = (p: string) => getUriWithOrg(orgslug, p)
   const canalHref = (c: Community) => ruta(`/community/${c.community_uuid.replace('community_', '')}`)
   const primero = tablones?.[0]
@@ -383,6 +395,10 @@ export function FeedComunidad({ orgslug }: { orgslug: string }) {
             </div>
           ))}
         </Cargando>
+      ) : fallo ? (
+        <div className={TARJETA}>
+          <NoCargo texto="No se han podido cargar las publicaciones" onReintentar={reintentar} />
+        </div>
       ) : !entradas.length ? (
         <div className={`${TARJETA} px-5 py-10 text-center text-[14px] text-[#6B7393]`}>Todavía no hay publicaciones. ¡Sé el primero!</div>
       ) : (
