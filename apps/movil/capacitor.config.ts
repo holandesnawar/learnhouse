@@ -15,8 +15,8 @@ const config: CapacitorConfig = {
   // 2.0 (18/12/2026) la escuela llega hasta el borde de arriba del iPhone y se
   // aparta ella de la hora y la batería (lib/nawar/app.ts, `app-borde`); la
   // 1.0 la ponía debajo de una franja azul.
-  appendUserAgent: 'NawarApp/2.1',
-  backgroundColor: '#1D0084',
+  appendUserAgent: 'NawarApp/2.2',
+  backgroundColor: '#160E70',
   server: {
     url: 'https://app.holandesnawar.com',
     // Sin conexión, la pantalla propia de la app (www/offline.html) en vez
@@ -30,12 +30,12 @@ const config: CapacitorConfig = {
     // batería: su barra de arriba llega hasta el borde (la zona segura la
     // pone la escuela con env(safe-area-inset-*)).
     contentInset: 'never',
-    backgroundColor: '#1D0084',
+    backgroundColor: '#160E70',
     limitsNavigationsToAppBoundDomains: false,
     preferredContentMode: 'mobile',
   },
   android: {
-    backgroundColor: '#1D0084',
+    backgroundColor: '#160E70',
   },
   plugins: {
     SplashScreen: {
@@ -44,8 +44,8 @@ const config: CapacitorConfig = {
       launchShowDuration: 8000,
       launchAutoHide: true,
       launchFadeOutDuration: 300,
-      // El azul claro de la pantalla de carga (18/12/2026, recursos/generar.cjs).
-      backgroundColor: '#1C9CF2',
+      // El azul noche del logo nuevo (22/12/2026, recursos/generar.cjs).
+      backgroundColor: '#160E70',
       showSpinner: false,
       androidScaleType: 'CENTER_CROP',
       splashFullScreen: false,

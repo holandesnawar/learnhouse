@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { splashSinLogo, versionApp } from '../app'
+import { splashMarino, versionApp } from '../app'
 
 describe('versión de la app', () => {
   test('se lee del navegador', () => {
@@ -9,12 +9,13 @@ describe('versión de la app', () => {
   })
 })
 
-describe('pantalla de carga sin logo', () => {
-  test('desde la 2.1', () => {
-    expect(splashSinLogo('Mozilla/5.0 Mobile/15E148 NawarApp/2.1')).toBe(true)
-    expect(splashSinLogo('Mozilla/5.0 NawarApp/3.0')).toBe(true)
-    expect(splashSinLogo('Mozilla/5.0 NawarApp/2.0')).toBe(false)
-    expect(splashSinLogo('Mozilla/5.0 NawarApp/1.0')).toBe(false)
-    expect(splashSinLogo('Mozilla/5.0 Safari')).toBe(false)
+describe('pantalla de carga con el logo nuevo', () => {
+  test('desde la 2.2', () => {
+    expect(splashMarino('Mozilla/5.0 Mobile/15E148 NawarApp/2.2')).toBe(true)
+    expect(splashMarino('Mozilla/5.0 NawarApp/2.10')).toBe(true)
+    expect(splashMarino('Mozilla/5.0 NawarApp/3.0')).toBe(true)
+    expect(splashMarino('Mozilla/5.0 NawarApp/2.1')).toBe(false)
+    expect(splashMarino('Mozilla/5.0 NawarApp/1.0')).toBe(false)
+    expect(splashMarino('Mozilla/5.0 Safari')).toBe(false)
   })
 })

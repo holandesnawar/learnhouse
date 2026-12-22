@@ -1,7 +1,7 @@
 // Genera el icono y la pantalla de carga de la app (14/12/2026).
 // Uso (desde apps/movil): node recursos/generar.cjs && npm run iconos
 // Necesita Playwright (npx playwright) y sharp (viene con @capacitor/assets).
-// Si llega el logo en grande (SVG o PNG de 2000 px), cámbialo en LOGO y vuelve a lanzarlo.
+// Con otro logo: cambiar recursos/nawar-n.svg y volver a lanzarlo.
 const { chromium } = require('playwright')
 const { readFileSync, writeFileSync, mkdirSync } = require('node:fs')
 const { join } = require('node:path')
@@ -12,34 +12,22 @@ const aqui = __dirname
 const salida = join(aqui, '..', 'assets')
 mkdirSync(salida, { recursive: true })
 
-// El logo en vectores (18/12/2026, el de la animación de entrada): nítido a
-// cualquier tamaño. Es el mismo archivo que apps/web/public/nawar-logo.svg.
-const logo64 = 'data:image/svg+xml;base64,' + readFileSync(join(aqui, 'logo-nawar.svg')).toString('base64')
-const fuente = (f) => 'data:font/woff2;base64,' + readFileSync(join(aqui, f)).toString('base64')
+// El logo nuevo (22/12/2026): la «N» para fondo oscuro, en vectores. Viene del
+// zip del logo (05-solo-la-N). El de siempre se quitó de la app ese día.
+const n64 = 'data:image/svg+xml;base64,' + readFileSync(join(aqui, 'nawar-n.svg')).toString('base64')
+const AZUL = '#160E70'
 
 const base = `
-@font-face { font-family: P; src: url(${fuente('poppins-700-latin.woff2')}); font-weight: 700; }
-@font-face { font-family: I; src: url(${fuente('inter-latin.woff2')}); font-weight: 100 900; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: 100%; height: 100%; }
-.fondo { position: absolute; inset: 0; overflow: hidden; background: #1D0084; }
-.fondo::before { content: ''; position: absolute; inset: 0;
-  background:
-    radial-gradient(circle at 78% 12%, rgba(77,163,255,0.55) 0%, rgba(11,109,240,0.25) 30%, transparent 58%),
-    radial-gradient(circle at 12% 95%, rgba(11,109,240,0.35) 0%, transparent 50%),
-    linear-gradient(160deg, #2a12a8 0%, #1D0084 48%, #140062 100%); }
-.fondo::after { content: ''; position: absolute; inset: 0;
-  background-image: radial-gradient(circle, rgba(255,255,255,0.07) var(--p), transparent calc(var(--p) + 0.5px));
-  background-size: var(--r) var(--r);
-  -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 0%, rgba(0,0,0,0.55) 55%, transparent 85%); }
-.arco { position: absolute; border-radius: 50%; border: var(--g) solid rgba(255,255,255,0.08); }
+.fondo { position: absolute; inset: 0; background: ${AZUL}; }
 .logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 `
 
 async function foto(pagina, html, ancho, alto, archivo, transparente = false) {
   await pagina.setViewportSize({ width: ancho, height: alto })
   await pagina.setContent(`<html><head><style>${base}</style></head><body${transparente ? ' style="background:transparent"' : ''}>${html}</body></html>`)
-  await pagina.evaluate(() => document.fonts.ready)
+  await pagina.evaluate(() => Promise.all([...document.images].map((i) => i.decode())))
   await pagina.screenshot({ path: join(salida, archivo), omitBackground: transparente })
   console.log('✓', archivo)
 }
@@ -47,33 +35,45 @@ async function foto(pagina, html, ancho, alto, archivo, transparente = false) {
 const navegador = await chromium.launch()
 const pagina = await navegador.newPage({ deviceScaleFactor: 1 })
 
-// El icono (iPhone y Android viejo): cuadrado entero, sin transparencia.
-// El logo de siempre en vectores sobre el azul claro con la luz en el centro.
-// 20/12/2026: volvió este (la «N» con la hoja, recursos/icono-app.png, no
-// gustó al final) y SIN la sombra que llevaba el logo: lo dejaba difuminado.
-const fondoIcono = `<div style="position:absolute;inset:0;background:radial-gradient(85% 85% at 50% 45%,#2fd0ff 0%,#1c9cf2 42%,#1663d6 100%)"></div>`
-await foto(pagina, `${fondoIcono}<img class="logo" src="${logo64}" style="width:780px">`, 1024, 1024, 'icon-only.png')
-// Android (icono adaptable): el fondo y, aparte, el logo dentro de la zona segura.
-await foto(pagina, fondoIcono, 1024, 1024, 'icon-background.png')
-await foto(pagina, `<img class="logo" src="${logo64}" style="width:600px">`, 1024, 1024, 'icon-foreground.png', true)
+const fondo = '<div class="fondo"></div>'
+const n = (px) => `<img class="logo" src="${n64}" style="width:${px}px">`
 
-// La pantalla de carga (19/12/2026, app 2.1): SOLO el azul claro con luz en
-// el centro, sin el logo: las letras entran luego con la animación de la
-// escuela (apps/web/components/Objects/App/IntroApp.tsx, mismo lienzo de
-// 2732 px y mismo degradado). Si se cambia aquí, cambiarlo allí.
-const splash = `<div style="position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 45%,#2fd0ff 0%,#1c9cf2 38%,#1663d6 100%)"></div>`
+// El icono (iPhone y Android viejo): cuadrado entero, sin transparencia. El
+// mismo dibujo que el icono de la ficha de Google Play (512 px, la N a 300).
+await foto(pagina, fondo + n(620), 1024, 1024, 'icon-only.png')
+// Android (icono adaptable): el fondo y, aparte, la N dentro de la zona segura.
+await foto(pagina, fondo, 1024, 1024, 'icon-background.png')
+await foto(pagina, n(600), 1024, 1024, 'icon-foreground.png', true)
+
+// La pantalla de carga (22/12/2026, app 2.2): azul noche con la N en el centro.
+// La animación de la escuela (apps/web/components/Objects/App/IntroApp.tsx)
+// empieza justo en esta imagen: mismo lienzo de 2732 px, mismo color y la N a
+// 320 px (N_NATIVA). El dibujo ocupa 216,5 de los 232,24 del encuadre.
+const N_NATIVA = 320
+const splash = fondo + n((N_NATIVA * 232.24) / 216.5)
 await foto(pagina, splash, 2732, 2732, 'splash.png')
 await foto(pagina, splash, 2732, 2732, 'splash-dark.png')
+
+const res = join(aqui, '..', 'android', 'app', 'src', 'main', 'res')
+// Android 12 en adelante: la pantalla de carga del sistema es un color y un
+// dibujo de 288 dp (values/styles.xml). La N mide ahí unos 104 dp, lo mismo
+// que la N de la entrada en un móvil normal.
+mkdirSync(join(res, 'drawable-nodpi'), { recursive: true })
+await foto(pagina, n((1152 * 104) / 288), 1152, 1152, 'splash-icono.png', true)
+writeFileSync(join(res, 'drawable-nodpi', 'splash_icono.png'), await sharp(join(salida, 'splash-icono.png')).png({ compressionLevel: 9 }).toBuffer())
+
+// El icono pequeño de los avisos: la N entera en blanco.
+await foto(pagina, `<img class="logo" src="${n64}" style="width:92px;filter:brightness(0) invert(1)">`, 96, 96, 'aviso.png', true)
 
 await navegador.close()
 
 // El icono pequeño de los avisos en Android (blanco sobre transparente).
 const tamanos = { mdpi: 24, hdpi: 36, xhdpi: 48, xxhdpi: 72, xxxhdpi: 96 }
 for (const [d, px] of Object.entries(tamanos)) {
-  const dir = join(aqui, '..', 'android', 'app', 'src', 'main', 'res', `drawable-${d}`)
+  const dir = join(res, `drawable-${d}`)
   try {
     mkdirSync(dir, { recursive: true })
-    writeFileSync(join(dir, 'ic_stat_nawar.png'), await sharp(join(aqui, 'nawar-badge.png')).resize(px, px).png().toBuffer())
+    writeFileSync(join(dir, 'ic_stat_nawar.png'), await sharp(join(salida, 'aviso.png')).resize(px, px).png().toBuffer())
   } catch (e) {
     console.log('sin carpeta android todavía:', e.message)
   }
