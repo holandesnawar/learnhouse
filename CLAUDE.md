@@ -11746,12 +11746,16 @@ siguen con el de siempre** hasta que se cambie en todos lados. Sustituye a lo de
 - **Icono y pantalla de carga** (`apps/movil/recursos/generar.cjs`, `nawar-n.svg`):
   la N sobre azul noche #160E70. En Android 12+ la carga es `splash_icono.png`
   (drawable-nodpi) sobre `nawar_azul`. Icono de los avisos: la N en blanco.
-- **La entrada** (`IntroApp.tsx`, quinta versión): empieza JUSTO en la pantalla
-  de carga (N a 320 px del lienzo de 2732), la N se va a su sitio, suben las
-  letras y aparece «holandés». Piezas `public/nawar-entrada-*.svg`. En una app
-  de antes de la 2.2 (`splashMarino`) pasa del azul claro al azul noche.
+- **La entrada** (`IntroApp.tsx`, sexta versión): la **N en 3D** que gira con el
+  pétalo que salta, el efecto que pasó el usuario («me encantó»). Empieza JUSTO en
+  la pantalla de carga (N plana a 320 px del lienzo de 2732), da su vuelta (2,2 s)
+  y sigue hasta que la escuela esté (tope 8 s). El dibujo (WebGL2) vive en
+  `lib/nawar/carga3d.ts` y va en un hilo aparte (`carga3d.worker.ts`): en el
+  principal da tirones mientras carga la escuela. Sin eso, en el principal; sin
+  3D, gira la N plana. En una app de antes de la 2.2 (`splashMarino`) pasa del
+  azul claro al azul noche. Entre páginas sigue el circulito (lo eligió él).
 - **Dentro de la app**: inicio de sesión (`LogoVivo`), cabecera y hoja «Más» con
-  `public/nawar-marca.svg` (fondo claro); `nawar-marca-oscuro.svg`, para fondo oscuro.
+  `public/nawar-marca.svg` (para fondo claro).
 - Lo nativo sale con una versión nueva: Android, compilación 3 en adelante;
   iPhone, la siguiente que se compile (`app-ios.yaml`).
 - **Google Play**: la ficha y los cuestionarios se hicieron el 22/12; la

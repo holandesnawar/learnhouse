@@ -1,67 +1,57 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { SplashScreen, splashMarino, vibrar } from '@/lib/nawar/app'
+import { girar, montar3d, VUELTA } from '@/lib/nawar/carga3d'
 
 /**
- * La entrada de la app (quinta versión, 22/12/2026: el logo nuevo).
+ * La entrada de la app (sexta versión, 22/12/2026): la «N» del logo nuevo en
+ * 3D que da una vuelta mientras el pétalo salta («me encantó», el usuario, que
+ * pasó el efecto). Al estar lista la escuela, se acerca y se desvanece; si
+ * tarda más, sigue girando (tope: 8 s).
  *
- * La pantalla de carga nativa es azul noche (#160E70) con la «N» en el centro.
- * Esta la pinta encima exactamente igual, quita la nativa sin que se note y
- * sigue: la N se coloca a su izquierda, las letras de «nawar» suben una detrás
- * de otra, aparece «holandés», un brillo cruza el logo y el logo respira. Al
- * estar lista la escuela, se acerca y se desvanece. Si la escuela tarda más,
- * sigue respirando con el brillo hasta que esté (tope: 7 s).
+ * Empieza JUSTO en la pantalla de carga nativa: azul noche (#160E70) con la N
+ * plana en el centro (apps/movil/recursos/generar.cjs: si allí cambia el color
+ * o el tamaño de la N, cambiarlo aquí). Encima aparece la de 3D y empieza a
+ * girar. Las apps de antes de la 2.2 traen la foto en azul claro y sin la N
+ * (`splashMarino`): en ellas el azul claro se desvanece.
  *
- * Para que vaya fluida (la segunda versión daba tirones): cada pieza es su
- * propia imagen (`/nawar-entrada-*.svg`, sueltas en /public a propósito: una
- * carpeta pasaría por el middleware; todas con el mismo encuadre) y solo se
- * mueven con `transform` y `opacity`, que lo hace la tarjeta gráfica aunque
- * la escuela esté ocupada. Todas se descodifican ANTES de quitar la nativa.
- *
- * El dibujo va en un lienzo de 2732 × 2732 escalado para cubrir, como la foto
- * de iOS (apps/movil/recursos/generar.cjs): si cambia el color, el tamaño de la
- * N (`N_NATIVA`) o el sitio allí, aquí también. Las apps de antes de la 2.2
- * traen la foto en azul claro y sin la N (`splashMarino`): en ellas el azul
- * claro se desvanece y la N entra.
+ * El 3D va en un hilo aparte (lib/nawar/carga3d.worker.ts): en el principal,
+ * que es el que monta la escuela, daría tirones. Un móvil sin eso lo dibuja
+ * en el principal, y uno que no puede con el 3D (o tarda más de 1,5 s en
+ * prepararlo) hace girar la N plana, que lo mueve la tarjeta gráfica sola.
  *
  * Una vez por arranque de la app (sessionStorage, en PuenteApp).
  */
-const LADO = 2732
-const ENTERA = 2700 // lo que dura la animación antes de irse
-const TOPE = 7000
-const SALIDA = 600
-// El ancho del logo entero y el de la N de la foto nativa, en el lienzo.
-const LOGO = 780
-const N_NATIVA = 320
-// Dónde está la N dentro del logo (encuadre de 830,09 × 220).
-const N_CENTRO = (114.2 / 830.09) * 100
-const N_ALTO = (109.5 / 220) * 100
-const N_ESCALA = N_NATIVA / ((216.5 / 830.09) * LOGO)
-// El centro de abajo de cada letra de «nawar», en % del logo (salta desde su base).
-const LETRAS = [38.3, 51.9, 68.3, 83.9, 96.0]
-const BASE = 98.2
+const LADO = 2732 // el lienzo de la foto nativa, escalado para cubrir la pantalla
+const N_NATIVA = 320 // el ancho de la N en ese lienzo
+const N_EN_3D = 0.53 // lo que ocupa la N, de frente, en el cuadro del 3D
+const MINIMO = VUELTA * 1000 // una vuelta entera
+const TOPE = 8000
+const SALIDA = 500
 
 export default function IntroApp({ alTerminar }: { alTerminar: () => void }) {
-  const [escala, setEscala] = useState(() => (typeof window === 'undefined' ? 0.3 : Math.max(window.innerWidth, window.innerHeight) / LADO))
-  const [fase, setFase] = useState<'quieta' | 'entra' | 'espera' | 'sale'>('quieta')
+  const [n, setN] = useState(() => (typeof window === 'undefined' ? 99 : anchoDeLaN()))
+  const [fase, setFase] = useState<'quieta' | 'entra' | 'sale'>('quieta')
+  const [modo, setModo] = useState<'' | '3d' | 'plana'>('')
   const [marino] = useState(() => (typeof navigator === 'undefined' ? true : splashMarino(navigator.userAgent)))
   const caja = useRef<HTMLDivElement>(null)
+  const cuadro = useRef<HTMLDivElement>(null)
   const terminado = useRef(false)
 
   useEffect(() => {
-    const medir = () => setEscala(Math.max(window.innerWidth, window.innerHeight) / LADO)
+    const medir = () => setN(anchoDeLaN())
     medir()
     window.addEventListener('resize', medir)
     const reducido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     const relojes: number[] = []
+    const limpiar: (() => void)[] = []
     let raf = 0
     let vivo = true
     let empezo = 0
-    let saliendo = false
+    let elegido = false
 
     const salir = () => {
-      if (saliendo || !vivo) return
-      saliendo = true
+      if (!vivo) return
       cancelAnimationFrame(raf)
       setFase('sale')
       relojes.push(
@@ -73,153 +63,153 @@ export default function IntroApp({ alTerminar }: { alTerminar: () => void }) {
       )
     }
 
-    const lista = (seguidos: number) =>
-      document.readyState === 'complete' && !document.querySelector('[data-cargando]') && seguidos >= 6
-
-    // Pasada la animación entera: si la escuela está lista, se va; si no,
-    // sigue respirando hasta que lo esté (y como mucho hasta el tope).
+    // Se va cuando ha dado su vuelta y la escuela está de verdad: cargada, sin
+    // nada con `data-cargando` y seis fotogramas seguidos sin tirones.
     const vigilar = () => {
       let seguidos = 0
       let antes = performance.now()
-      let enEspera = false
       const paso = (ahora: number) => {
-        if (!vivo || saliendo) return
+        if (!vivo) return
         seguidos = ahora - antes < 40 ? seguidos + 1 : 0
         antes = ahora
         const pasado = Date.now() - empezo
-        if (pasado >= (reducido ? 300 : ENTERA)) {
-          if (lista(seguidos) || pasado >= TOPE) return salir()
-          if (!enEspera) {
-            enEspera = true
-            setFase('espera')
-          }
-        }
+        const lista = document.readyState === 'complete' && !document.querySelector('[data-cargando]') && seguidos >= 6
+        if ((pasado >= (reducido ? 300 : MINIMO) && lista) || pasado >= TOPE) return salir()
         raf = requestAnimationFrame(paso)
       }
       raf = requestAnimationFrame(paso)
     }
 
+    const empezar = (como: '3d' | 'plana') => {
+      if (elegido || !vivo) return false
+      elegido = true
+      empezo = Date.now()
+      setModo(como)
+      if (!reducido) relojes.push(window.setTimeout(() => vibrar(), MINIMO - 150)) // el pétalo aterriza
+      relojes.push(window.setTimeout(vigilar, reducido ? 0 : MINIMO - 500))
+      return true
+    }
+
+    const preparar3d = () => {
+      const sitio = cuadro.current
+      if (!sitio || reducido) return empezar('plana')
+      const lado = Math.min(560, Math.round(sitio.offsetWidth * Math.max(2, Math.min(window.devicePixelRatio || 1, 2.5))))
+      // El lienzo se crea aquí y no en el JSX: solo se puede ceder una vez a otro hilo.
+      const nuevo = () => {
+        const c = document.createElement('canvas')
+        c.className = 'intro-3d'
+        sitio.appendChild(c)
+        limpiar.push(() => c.remove())
+        return c
+      }
+      const aqui = () => {
+        if (elegido || !vivo) return
+        const c = nuevo()
+        let dibujo = null
+        try {
+          dibujo = montar3d(c, lado, true)
+        } catch {}
+        if (!dibujo) {
+          c.remove()
+          return empezar('plana')
+        }
+        dibujo.pintar(0)
+        limpiar.push(dibujo.soltar)
+        if (empezar('3d')) limpiar.push(girar(dibujo, lado))
+      }
+      const c = nuevo()
+      if (typeof Worker === 'undefined' || !('transferControlToOffscreen' in c)) {
+        c.remove()
+        return aqui()
+      }
+      try {
+        const hilo = new Worker(new URL('../../../lib/nawar/carga3d.worker.ts', import.meta.url), { type: 'module' })
+        limpiar.push(() => hilo.terminate())
+        hilo.onmessage = (e) => {
+          if (e.data === 'lista' && empezar('3d')) hilo.postMessage({ tipo: 'girar' })
+          else if (e.data === 'no') {
+            c.remove()
+            aqui()
+          }
+        }
+        hilo.onerror = () => empezar('plana')
+        const suelto = c.transferControlToOffscreen()
+        hilo.postMessage({ tipo: 'montar', lienzo: suelto, lado }, [suelto])
+      } catch {
+        c.remove()
+        empezar('plana')
+      }
+    }
+
+    // Quita la foto nativa en cuanto la N plana está pintada en su sitio.
     let arrancado = false
     const arrancar = () => {
       if (arrancado || !vivo) return
       arrancado = true
-      // Dos fotogramas: así las capas ya están pintadas cuando se quita la foto.
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           if (!vivo) return
           SplashScreen.hide({ fadeOutDuration: 0 }).catch(() => {})
-          empezo = Date.now()
           setFase('entra')
-          relojes.push(window.setTimeout(() => vibrar(), 1150))
-          // El vigilante empieza tarde: mientras entran las letras no hace falta.
-          relojes.push(window.setTimeout(vigilar, reducido ? 0 : ENTERA - 500))
         })
       )
+      preparar3d()
+      relojes.push(window.setTimeout(() => empezar('plana'), 1500))
     }
-    const imgs = Array.from(caja.current?.querySelectorAll('img') || [])
-    Promise.all(imgs.map((i) => (typeof i.decode === 'function' ? i.decode().catch(() => {}) : Promise.resolve()))).then(arrancar, arrancar)
-    // Hasta 4 s esperando a que lleguen las imágenes: mientras, se ve la foto
-    // nativa (el mismo fondo). Antes, a los 1,5 s arrancaba sin ellas y salía
-    // solo el fondo («a veces el logo no fluye»).
-    relojes.push(window.setTimeout(arrancar, 4000))
+    const img = caja.current?.querySelector('img')
+    if (img && typeof img.decode === 'function') img.decode().then(arrancar, arrancar)
+    else arrancar()
+    relojes.push(window.setTimeout(arrancar, 3000))
 
     return () => {
       vivo = false
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', medir)
       relojes.forEach((r) => window.clearTimeout(r))
+      limpiar.forEach((f) => f())
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return (
-    <div aria-hidden ref={caja} className={`intro-app intro-${fase}${marino ? '' : ' intro-de-claro'}`}>
+    <div aria-hidden ref={caja} className={`intro-app intro-${fase} ${modo ? `intro-modo-${modo}` : ''} ${marino ? '' : 'intro-de-claro'}`}>
       <style>{CSS}</style>
-      <div className="intro-lienzo" style={{ transform: `translate(-50%, -50%) scale(${escala})` }}>
-        <div className="intro-luz" />
-        {marino ? null : <div className="intro-claro" />}
-        <div className="intro-escena">
-          <div className="intro-respira">
-            <img className="intro-capa intro-n" src="/nawar-entrada-n.svg" alt="" />
-            <img className="intro-capa intro-holandes" src="/nawar-entrada-holandes.svg" alt="" />
-            {LETRAS.map((x, i) => (
-              <img
-                key={i}
-                className="intro-capa intro-letra"
-                src={`/nawar-entrada-letra${i}.svg`}
-                alt=""
-                style={{ ['--i' as string]: i, transformOrigin: `${x}% ${BASE}%` }}
-              />
-            ))}
-            <div className="intro-brillo">
-              <div className="intro-barra" />
-            </div>
-          </div>
-        </div>
+      <div className="intro-luz" />
+      {marino ? null : <div className="intro-claro" />}
+      <div ref={cuadro} className="intro-cuadro" style={{ width: n / N_EN_3D, height: n / N_EN_3D }}>
+        {/* El dibujo ocupa 216,5 de los 232,24 de ancho del encuadre. */}
+        <img className="intro-plana" src="/nawar-n.svg" alt="" style={{ width: (n * 232.24) / 216.5 }} />
       </div>
     </div>
   )
 }
 
-// Todo lo que se mueve, con transform u opacity (la tarjeta gráfica).
+function anchoDeLaN(): number {
+  return (Math.max(window.innerWidth, window.innerHeight) / LADO) * N_NATIVA
+}
+
 const CSS = `
 .intro-app { position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; background: #160E70; pointer-events: none; will-change: opacity; }
-.intro-lienzo { position: absolute; left: 50%; top: 50%; width: ${LADO}px; height: ${LADO}px; transform-origin: 50% 50%; }
-.intro-luz { position: absolute; inset: 0; opacity: 0; will-change: opacity; background: radial-gradient(34% 26% at 50% 50%, rgba(36,116,229,.62) 0%, rgba(36,116,229,.2) 52%, rgba(36,116,229,0) 100%); }
-.intro-claro { position: absolute; inset: 0; will-change: opacity; background: radial-gradient(120% 80% at 50% 45%, #2fd0ff 0%, #1c9cf2 38%, #1663d6 100%); }
-.intro-escena { position: absolute; left: 50%; top: 50%; width: ${LOGO}px; aspect-ratio: 830.09 / 220; transform: translate(-50%, -50%); will-change: transform; }
-.intro-respira { position: absolute; inset: 0; will-change: transform; }
-.intro-capa { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform, opacity; }
-.intro-n { transform-origin: ${N_CENTRO.toFixed(3)}% ${N_ALTO.toFixed(3)}%; transform: translateX(${(50 - N_CENTRO).toFixed(3)}%) scale(${N_ESCALA.toFixed(4)}); }
-.intro-de-claro.intro-quieta .intro-n { opacity: 0; }
-.intro-holandes, .intro-letra { opacity: 0; }
-.intro-brillo { position: absolute; inset: 0; overflow: hidden; opacity: 0;
-  -webkit-mask-image: url(/nawar-marca-oscuro.svg); mask-image: url(/nawar-marca-oscuro.svg);
-  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-.intro-barra { position: absolute; top: -20%; bottom: -20%; left: 0; width: 30%;
-  background: linear-gradient(90deg, rgba(77,163,255,0) 0%, rgba(77,163,255,.75) 50%, rgba(77,163,255,0) 100%);
-  transform: translateX(-120%) skewX(-18deg); will-change: transform; }
-
-.intro-entra .intro-claro { animation: intro-se-va 420ms ease-out both; }
-.intro-entra .intro-luz { animation: intro-aparece 1100ms ease-out 200ms both; }
-.intro-entra .intro-n { animation: intro-n 900ms cubic-bezier(.3,1.25,.5,1) 260ms both; }
-.intro-de-claro.intro-entra .intro-n { animation: intro-aparece 260ms ease-out both, intro-n 900ms cubic-bezier(.3,1.25,.5,1) 260ms both; }
-.intro-entra .intro-letra { animation: intro-pop 650ms cubic-bezier(.34,1.56,.64,1) calc(620ms + var(--i) * 85ms) both; }
-.intro-entra .intro-holandes { animation: intro-sube 520ms cubic-bezier(.22,1,.36,1) 1150ms both; }
-.intro-entra .intro-brillo { opacity: 1; }
-.intro-entra .intro-barra { animation: intro-brillo-una 950ms cubic-bezier(.45,0,.2,1) 1600ms both; }
-.intro-entra .intro-respira { animation: intro-respira 1300ms ease-in-out 1400ms both; }
-
-/* Si la escuela tarda: el logo quieto respira y el brillo vuelve a pasar. */
-.intro-espera .intro-capa, .intro-sale .intro-capa { opacity: 1; transform: none; }
-.intro-espera .intro-luz, .intro-sale .intro-luz { opacity: 1; }
-.intro-espera .intro-claro, .intro-sale .intro-claro { opacity: 0; }
-.intro-espera .intro-brillo { opacity: 1; }
-.intro-espera .intro-barra { animation: intro-brillo 2400ms cubic-bezier(.45,0,.2,1) 300ms infinite; }
-.intro-espera .intro-respira { animation: intro-respira 2400ms ease-in-out infinite; }
-
-.intro-sale { animation: intro-fuera ${SALIDA}ms cubic-bezier(.7,0,.84,0) forwards; }
-.intro-sale .intro-escena { animation: intro-acerca ${SALIDA}ms cubic-bezier(.7,0,.84,0) forwards; }
-
-@keyframes intro-n { to { transform: none; } }
-@keyframes intro-pop {
-  0% { opacity: 0; transform: translateY(25%) scale(.5) rotate(-6deg); }
-  45% { opacity: 1; }
-  100% { opacity: 1; transform: none; }
+.intro-luz { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease-out; background: radial-gradient(circle at 50% 50%, rgba(36,116,229,.5) 0, rgba(36,116,229,.16) 190px, rgba(36,116,229,0) 340px); }
+.intro-modo-3d .intro-luz, .intro-modo-plana .intro-luz { opacity: 1; }
+.intro-claro { position: absolute; inset: 0; transition: opacity 420ms ease-out; background: radial-gradient(120% 80% at 50% 45%, #2fd0ff 0%, #1c9cf2 38%, #1663d6 100%); }
+.intro-entra .intro-claro, .intro-sale .intro-claro { opacity: 0; }
+.intro-cuadro { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); will-change: transform; }
+.intro-plana { position: absolute; left: 50%; top: 50%; max-width: none; height: auto; transform: translate(-50%, -50%); transition: opacity 180ms ease-out; }
+.intro-de-claro.intro-quieta .intro-plana { opacity: 0; }
+.intro-3d { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 180ms ease-out; }
+.intro-modo-3d .intro-3d { opacity: 1; }
+.intro-modo-3d .intro-plana { opacity: 0; transition-delay: 90ms; }
+.intro-modo-plana .intro-plana { animation: intro-gira ${VUELTA}s ease-in-out infinite; }
+.intro-sale { animation: intro-fuera ${SALIDA}ms ease forwards; }
+.intro-sale .intro-cuadro { transform: translate(-50%, -50%) scale(1.35); transition: transform ${SALIDA}ms cubic-bezier(.5,0,.8,.4); }
+@keyframes intro-gira {
+  from { transform: translate(-50%, -50%) perspective(600px) rotateY(0); }
+  to { transform: translate(-50%, -50%) perspective(600px) rotateY(360deg); }
 }
-@keyframes intro-sube { from { opacity: 0; transform: translateY(12%); } to { opacity: 1; transform: none; } }
-@keyframes intro-respira { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
-@keyframes intro-brillo { 0% { transform: translateX(-120%) skewX(-18deg); } 42%, 100% { transform: translateX(450%) skewX(-18deg); } }
-@keyframes intro-brillo-una { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(450%) skewX(-18deg); } }
-@keyframes intro-aparece { from { opacity: 0; } to { opacity: 1; } }
-@keyframes intro-se-va { from { opacity: 1; } to { opacity: 0; } }
-@keyframes intro-acerca { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-50%, -50%) scale(1.12); } }
-@keyframes intro-fuera { 0% { opacity: 1; } 30% { opacity: 1; } 100% { opacity: 0; } }
-
+@keyframes intro-fuera { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .intro-app * { animation: none !important; }
-  .intro-capa { opacity: 1 !important; transform: none; }
-  .intro-claro, .intro-brillo { opacity: 0 !important; }
-  .intro-sale { animation: intro-fuera 300ms ease forwards; }
+  .intro-modo-plana .intro-plana { animation: none; }
+  .intro-sale .intro-cuadro { transform: translate(-50%, -50%); }
 }
 `
