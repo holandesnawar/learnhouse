@@ -49,9 +49,154 @@ async def api_yo(
     if isinstance(current_user, AnonymousUser) or not getattr(current_user, "id", 0):
         return {"equipo": False, "admin": False, "monitor": False}
     equipo, admin = await _roles(current_user, org_id, db_session)
+    from src.services.equipo import espacios
     from src.services.equipo.monitores import es_monitor
 
-    return {"equipo": equipo, "admin": admin, "monitor": bool(equipo and await es_monitor(current_user.id, org_id, db_session))}
+    return {
+        "equipo": equipo,
+        "admin": admin,
+        "monitor": bool(equipo and await es_monitor(current_user.id, org_id, db_session)),
+        # Los dos espacios, Trabajo y Escuela (22/12/2026, en pruebas).
+        "espacios": bool(equipo and await espacios.ve(current_user.id, org_id, db_session)),
+    }
+
+
+# ── Los dos espacios y el chat del equipo (22/12/2026, en pruebas) ───────────
+
+
+async def _con_espacio(current_user, org_id: int, db_session: AsyncSession) -> bool:
+    """Alguien del equipo con los dos espacios (o 403). Devuelve si es administrador."""
+    from src.services.equipo import espacios
+
+    admin = await _equipo(current_user, org_id, db_session)
+    if not await espacios.ve(current_user.id, org_id, db_session):
+        raise HTTPException(status_code=403, detail="Todavía está en pruebas")
+    return admin
+
+
+class EspaciosIn(BaseModel):
+    pruebas: Optional[list[int]] = None
+    todos: Optional[bool] = None
+
+
+@router.get("/org/{org_id}/espacios", summary="Quién ve los dos espacios (administradores).")
+async def api_espacios(
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.equipo import espacios
+
+    await _admin(current_user, org_id, db_session)
+    aj = await espacios.ajuste(org_id, db_session)
+    con = set(await espacios.con_espacio(org_id, db_session))
+    gente = await E.miembros(org_id, db_session)
+    return {
+        "todos": aj["todos"],
+        "personas": [
+            {**m, "lo_ve": m["id"] in con, "siempre": m["rol"] == "Dirección"} for m in gente
+        ],
+    }
+
+
+@router.put("/org/{org_id}/espacios", summary="Elegir quién ve los dos espacios (administradores).")
+async def api_guardar_espacios(
+    org_id: int,
+    body: EspaciosIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.equipo import espacios
+
+    await _admin(current_user, org_id, db_session)
+    await espacios.guardar(org_id, db_session, pruebas=body.pruebas, todos=body.todos)
+    return await api_espacios(org_id, current_user, db_session)
+
+
+class CanalIn(BaseModel):
+    nombre: Optional[str] = None
+    descripcion: Optional[str] = None
+    miembros: Optional[list[int]] = None
+
+
+@router.get("/org/{org_id}/chat", summary="El chat del equipo: canales, conversaciones y a quién escribir.")
+async def api_chat(
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.equipo import chat_equipo
+
+    admin = await _con_espacio(current_user, org_id, db_session)
+    return {**await chat_equipo.lista(org_id, current_user, db_session), "admin": admin}
+
+
+@router.post("/org/{org_id}/chat/directo/{otra_id}", summary="Abrir la conversación con un compañero.")
+async def api_chat_directo(
+    org_id: int,
+    otra_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.equipo import chat_equipo
+
+    await _con_espacio(current_user, org_id, db_session)
+    try:
+        return {"uuid": await chat_equipo.abrir_directo(org_id, current_user.id, otra_id, db_session)}
+    except E.EquipoError as exc:
+        raise _error(exc)
+
+
+@router.post("/org/{org_id}/chat/canal", summary="Nuevo canal del equipo (administradores).")
+async def api_chat_crear(
+    org_id: int,
+    body: CanalIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.equipo import chat_equipo
+
+    await _admin(current_user, org_id, db_session)
+    try:
+        uuid = await chat_equipo.crear_canal(org_id, body.nombre, body.descripcion, body.miembros or [], current_user.id, db_session)
+    except E.EquipoError as exc:
+        raise _error(exc)
+    return {"uuid": uuid}
+
+
+@router.put("/org/{org_id}/chat/canal/{uuid}", summary="Cambiar el nombre o la descripción de un canal del equipo (administradores).")
+async def api_chat_cambiar(
+    org_id: int,
+    uuid: str,
+    body: CanalIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.equipo import chat_equipo
+
+    await _admin(current_user, org_id, db_session)
+    try:
+        await chat_equipo.cambiar_canal(org_id, uuid, body.nombre, body.descripcion, current_user.id, db_session)
+    except E.EquipoError as exc:
+        raise _error(exc)
+    return {"ok": True}
+
+
+@router.delete("/org/{org_id}/chat/canal/{uuid}", summary="Borrar un canal del equipo con sus mensajes (administradores).")
+async def api_chat_borrar(
+    org_id: int,
+    uuid: str,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.equipo import chat_equipo
+
+    await _admin(current_user, org_id, db_session)
+    try:
+        await chat_equipo.borrar_canal(org_id, uuid, current_user.id, db_session)
+    except E.EquipoError as exc:
+        raise _error(exc)
+    return {"ok": True}
 
 
 class TareaIn(BaseModel):

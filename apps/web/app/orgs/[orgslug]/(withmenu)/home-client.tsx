@@ -4,6 +4,7 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import LandingCustom from '@components/Landings/LandingCustom'
 import StudentHome from '@components/Pages/Home/StudentHome'
 import InicioEquipo from '@components/Pages/Home/InicioEquipo'
+import { useEspacio } from '@/lib/nawar/espacioStore'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { JsonLd } from '@components/SEO/JsonLd'
 import { getUriWithOrg } from '@services/config/config'
@@ -17,6 +18,10 @@ export default function HomeClient({ orgslug }: { orgslug: string }) {
   // ("me molesta que mi Inicio sea la sala de profesores, debe ser otro
   // apartado"): la sala la tiene en su barra, en Gestión (/equipo).
   const { isStaff, isAdmin } = useAdminStatus() as any
+
+  // Con los dos espacios (22/12/2026), el Inicio de la Escuela es el del
+  // alumno para todo el equipo; la sala de profesores es Trabajo (/equipo).
+  const { activo: conEspacios } = useEspacio()
 
   const landingConfig = org?.config?.config?.customization?.landing || org?.config?.config?.landing
   const hasCustomLanding = landingConfig?.enabled
@@ -65,7 +70,7 @@ export default function HomeClient({ orgslug }: { orgslug: string }) {
       {orgJsonLd && <JsonLd data={orgJsonLd} />}
       {hasCustomLanding ? (
         <LandingCustom landing={landingConfig} orgslug={orgslug} />
-      ) : isStaff && !isAdmin ? (
+      ) : isStaff && !isAdmin && !conEspacios ? (
         <InicioEquipo orgslug={orgslug} />
       ) : (
         <StudentHome orgslug={orgslug} />

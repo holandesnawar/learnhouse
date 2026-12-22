@@ -125,9 +125,10 @@ async def _canales(org_id: int, db_session: AsyncSession) -> list[dict]:
 
     from src.db.communities.communities import Community
     from src.db.communities.discussions import Discussion
+    from src.services.communities.communities import SIN_EQUIPO
 
     desde = str(datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=7))
-    canales = (await db_session.execute(select(Community).where(Community.org_id == org_id))).scalars().all()
+    canales = (await db_session.execute(select(Community).where(Community.org_id == org_id, SIN_EQUIPO))).scalars().all()
     cuentas = dict(
         (
             await db_session.execute(

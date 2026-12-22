@@ -119,7 +119,8 @@ function LayoutContent({ children, orgslug }: { children: React.ReactNode; orgsl
   // 'mensajes' va aquí porque la página ES el chat: ocupa la pantalla entera
   // y no se desplaza. Un pie de página debajo la haría scrollear entera.
   const noFooterPaths = ['copilot', 'community', 'mensajes']
-  const isFullBleedPage = noFooterPaths.some((p) => pathParts.includes(p))
+  // El chat del equipo (22/12/2026, /equipo/chat), igual que Mensajes.
+  const isFullBleedPage = noFooterPaths.some((p) => pathParts.includes(p)) || (pathParts.includes('equipo') && pathParts.includes('chat'))
 
   // Inside a lesson (course player) → focus mode: hide the platform sidebar,
   // footer and watermark so the lesson + its own "Contenido del curso" panel

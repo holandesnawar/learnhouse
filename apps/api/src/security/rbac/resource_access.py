@@ -110,6 +110,35 @@ class ResourceAccessChecker:
                 context=context.value,
             )
 
+        # Nawar (22/12/2026): los canales del chat del equipo. Va ANTES que
+        # ninguna otra regla (un canal «no público y sin grupos» lo abre
+        # cualquiera que entre): solo el equipo y, si tiene miembros, solo
+        # ellos, tampoco otro administrador. Si algo falla, no se entra.
+        if config.resource_type == "communities":
+            from src.services.equipo import chat_equipo as _chat
+
+            entra = await _chat.puerta(
+                await self._get_resource(resource_uuid, config), self.current_user, self.db_session
+            )
+            if entra is False:
+                return AccessDecision(
+                    allowed=False,
+                    reason="Este canal es del equipo de la escuela",
+                    resource_uuid=resource_uuid,
+                    action=action.value,
+                    context=context.value,
+                )
+            if entra is True and action == AccessAction.READ:
+                return AccessDecision(
+                    allowed=True,
+                    reason="Canal del equipo",
+                    via_role=True,
+                    resource_uuid=resource_uuid,
+                    user_id=self.current_user.id,
+                    action=action.value,
+                    context=context.value,
+                )
+
         # Superadmin bypass — platform admins act on any tenant without an org
         # membership row. The flag is loaded onto PublicUser by get_current_user
         # so this is a free attribute read, no DB hit. API tokens and anonymous

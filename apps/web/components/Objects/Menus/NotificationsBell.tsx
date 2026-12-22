@@ -13,6 +13,7 @@ import {
 } from '@services/communities/engagement'
 import { msDeFecha } from '@/lib/nawar/haceCuanto'
 import { Bell, AtSign, Pin, Megaphone, Unlock, Trash2, MessagesSquare, MessageCircle, UserCheck, Mic, ClipboardCheck, PhoneCall, Presentation, PlayCircle, BookOpenText, Award, Flag, ListChecks, Sparkles, LifeBuoy } from 'lucide-react'
+import { useEspacio } from '@/lib/nawar/espacioStore'
 import { useLoNuevo, useNovedades } from '@services/novedades/novedades'
 import { getUnreadMessages } from '@services/messages/direct'
 import { ListaConversaciones, useConversaciones } from './MessagesBell'
@@ -115,7 +116,11 @@ export default function NotificationsBell(props: { orgslug: string; claro?: bool
     refetchOnWindowFocus: true,
   })
 
-  const items = (data?.items || []).filter((n) => !hidden.includes(n.id))
+  // Con los dos espacios (22/12/2026), cada campana enseña lo de su espacio y
+  // abrirla no apaga la del otro.
+  const { activo: conEspacios, espacio } = useEspacio()
+  const deAqui = (n: { trabajo?: boolean }) => !conEspacios || !!n.trabajo === (espacio === 'trabajo')
+  const items = (data?.items || []).filter((n) => !hidden.includes(n.id) && deAqui(n))
   const nuevo = useLoNuevo()
   const [pestana, setPestana] = useState<Pestana>('actividad')
   const lista = nuevo ? items.filter((n) => pestanaDe(n.kind) === pestana) : items
@@ -128,13 +133,13 @@ export default function NotificationsBell(props: { orgslug: string; claro?: bool
   })
   const { lista: listaNovedades } = useNovedades()
   const novedades = (listaNovedades?.novedades || []).filter((x) => x.publicada_at)
-  const unseen = data?.unseen || 0
+  const unseen = conEspacios ? items.filter((n) => n.is_new).length : data?.unseen || 0
   const d = useDesplegable({
     ancho: 400,
     alPasar: true,
     alAbrir: async () => {
       if (unseen > 0) {
-        await markNotificationsSeen(accessToken)
+        await markNotificationsSeen(accessToken, conEspacios ? espacio : undefined)
         queryClient.invalidateQueries({ queryKey: ['community', 'notifications'] })
       }
     },
@@ -200,7 +205,7 @@ export default function NotificationsBell(props: { orgslug: string; claro?: bool
     if (next) place()
     setOpen(next)
     if (next && unseen > 0) {
-      await markNotificationsSeen(accessToken)
+      await markNotificationsSeen(accessToken, conEspacios ? espacio : undefined)
       queryClient.invalidateQueries({ queryKey: ['community', 'notifications'] })
     }
   }

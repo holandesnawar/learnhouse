@@ -44,9 +44,22 @@ import ArchivoClases from './ArchivoClases'
 import PresentacionesEquipo from './PresentacionesEquipo'
 import ManualEquipo from './ManualEquipo'
 import TareasEquipo, { TareasEnInicio } from './TareasEquipo'
+import QuienVeEspacios from './QuienVeEspacios'
 import { POPPINS } from './estilo'
+import { useEspacio } from '@/lib/nawar/espacioStore'
 
 type Vista = 'clases' | 'tareas' | 'calendario' | 'presentaciones' | 'archivo' | 'manual' | 'alumnos'
+
+/** Con los dos espacios, una línea debajo del título de cada parte. */
+const QUE_ES: Record<Vista, string> = {
+  clases: '',
+  tareas: 'Lo que no es dar clase: vídeos, encargos y lo que os vais pasando.',
+  calendario: 'Todas las clases de las próximas semanas y quién da cada una.',
+  presentaciones: 'Qué presentación tiene cada clase y qué ven los alumnos.',
+  archivo: 'Las clases que ya se han dado, mes a mes.',
+  manual: 'Cómo hacemos cada cosa, paso a paso.',
+  alumnos: 'Cómo va cada alumno y qué necesita.',
+}
 
 export default function SalaProfes() {
   const org = useOrg() as any
@@ -117,6 +130,15 @@ export default function SalaProfes() {
     router.replace(`${pathname}${s ? `?${s}` : ''}`, { scroll: false })
   }
 
+  // Con los dos espacios (22/12/2026, en pruebas) la barra de Trabajo ya lleva
+  // a cada parte: aquí no hay pestañas en el ordenador, y en el móvil solo las
+  // de su bloque (Clases o Equipo). Cada parte lleva su título.
+  const { activo: conEspacios } = useEspacio()
+  const GRUPOS: Vista[][] = [['calendario', 'presentaciones', 'archivo'], ['tareas', 'manual']]
+  const deSuBloque = GRUPOS.find((g) => g.includes(vista)) || []
+  const vistasVisibles = conEspacios ? vistas.filter((v) => deSuBloque.includes(v.id)) : vistas
+  const tituloVista = vistas.find((v) => v.id === vista)?.titulo || ''
+
   const u = session?.data?.user || {}
   const nombre = u.first_name || u.username || ''
   const hora = new Date().getHours()
@@ -125,18 +147,17 @@ export default function SalaProfes() {
   return (
     <div className="max-w-[1180px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
       <header>
-        <p className="text-[12.5px] font-semibold uppercase tracking-[0.08em] text-[#0b2da0]">Sala de profesores</p>
+        {conEspacios ? null : <p className="text-[12.5px] font-semibold uppercase tracking-[0.08em] text-[#0b2da0]">Sala de profesores</p>}
         <div className="mt-1 flex flex-wrap items-end gap-x-6 gap-y-3">
           <div className="min-w-0">
             <h1 className="text-[26px] sm:text-[30px] font-bold text-[#0B1033] tracking-tight leading-tight" style={POPPINS}>
-              {saludo}
-              {nombre ? `, ${nombre}` : ''}
+              {conEspacios && vista !== 'clases' ? tituloVista : `${saludo}${nombre ? `, ${nombre}` : ''}`}
             </h1>
             <p className="mt-1 text-[14.5px] text-[#5B6382]">
-              {monitor ? 'Tu Spreekclub: tu próxima sesión y las que vienen.' : 'Tu próxima clase, lo que necesitas para darla y las que vienen.'}
+              {conEspacios && vista !== 'clases' ? QUE_ES[vista] : monitor ? 'Tu Spreekclub: tu próxima sesión y las que vienen.' : 'Tu próxima clase, lo que necesitas para darla y las que vienen.'}
             </p>
           </div>
-          {miembros.length ? (
+          {miembros.length && (!conEspacios || vista === 'clases') ? (
             <div className="ml-auto flex items-center gap-2.5">
               <div className="flex -space-x-2">
                 {miembros.slice(0, 6).map((m) => (
@@ -149,9 +170,9 @@ export default function SalaProfes() {
             </div>
           ) : null}
         </div>
-        <TemaSemana orgId={org?.id} token={token} admin={yo.admin} temas={temas} onCambio={setTemas} />
-        <nav className="mt-5 flex gap-1 overflow-x-auto border-b border-[#E4E8F2] -mx-4 px-4 sm:mx-0 sm:px-0">
-          {vistas.map((v) => (
+        {conEspacios && !['clases', 'calendario'].includes(vista) ? null : <TemaSemana orgId={org?.id} token={token} admin={yo.admin} temas={temas} onCambio={setTemas} />}
+        <nav className={`${conEspacios ? (vistasVisibles.length ? 'md:hidden ' : 'hidden ') : ''}mt-5 flex gap-1 overflow-x-auto border-b border-[#E4E8F2] -mx-4 px-4 sm:mx-0 sm:px-0`}>
+          {vistasVisibles.map((v) => (
             <button
               key={v.id}
               onClick={() => irA(v.id)}
@@ -227,7 +248,8 @@ export default function SalaProfes() {
       </div>
 
       {/* Lo demás que hace el equipo, sin llenar la barra de la escuela. */}
-      {!monitor && cargado ? (
+      {conEspacios && yo.admin && vista === 'clases' ? <QuienVeEspacios orgId={org?.id} token={token} /> : null}
+      {!monitor && cargado && !conEspacios ? (
         <footer className="mt-10 pt-5 border-t border-[#E4E8F2] flex flex-wrap gap-x-5 gap-y-2 text-[13.5px]">
           <span className="text-[#6B7393]">También:</span>
           <Link href={ruta('/seguimiento')} className="font-semibold text-[#0b2da0] hover:underline">

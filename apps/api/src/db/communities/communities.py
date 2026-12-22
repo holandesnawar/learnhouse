@@ -50,6 +50,13 @@ class Community(CommunityBase, table=True):
     )
     creation_date: str = ""
     update_date: str = ""
+    # Chat del equipo (22/12/2026, services/equipo/chat_equipo.py): "" = un
+    # canal de la comunidad, como siempre; "canal" = solo el equipo de clases;
+    # "directo" = una conversación entre dos personas del equipo. Un canal del
+    # equipo NUNCA sale en la comunidad ni lo abre un alumno.
+    equipo: str = Field(default="", sa_column=Column(String(16), default="", server_default=""))
+    # JSON con los ids de quien está dentro ("" = todo el equipo).
+    miembros: str = Field(default="", sa_column=Column(Text, default="", server_default=""))
 
 
 class CommunityCreate(CommunityBase):
@@ -73,5 +80,6 @@ class CommunityRead(CommunityBase):
     community_uuid: str
     moderation_words: List[str] = []
     moderation_settings: Optional[Dict[str, Any]] = None
+    equipo: Optional[str] = ""
     creation_date: str
     update_date: str

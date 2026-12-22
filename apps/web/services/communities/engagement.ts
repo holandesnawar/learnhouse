@@ -6,6 +6,8 @@ export interface UnreadCount {
   community_uuid: string
   unread: number
   mentions: number
+  /** Del chat del equipo (22/12/2026). */
+  equipo?: boolean
 }
 
 export interface PollResults {
@@ -71,6 +73,8 @@ export interface NotificationItem {
   is_new: boolean
   /** La clase de la que es (presentación y grabación nuevas). */
   course_uuid?: string
+  /** De trabajo del equipo (los dos espacios, 22/12/2026). */
+  trabajo?: boolean
 }
 
 export interface NotificationFeed {
@@ -114,11 +118,11 @@ export async function dismissNotification(
 }
 
 /** Apaga el punto rojo. No marca los canales como leídos. */
-export async function markNotificationsSeen(accessToken: string | undefined): Promise<void> {
+export async function markNotificationsSeen(accessToken: string | undefined, espacio?: 'trabajo' | 'escuela'): Promise<void> {
   if (!accessToken) return
   try {
     await fetch(
-      `${base()}/notifications/seen`,
+      `${base()}/notifications/seen${espacio ? `?espacio=${espacio}` : ''}`,
       RequestBodyWithAuthHeader('PUT', null, null, accessToken)
     )
   } catch {

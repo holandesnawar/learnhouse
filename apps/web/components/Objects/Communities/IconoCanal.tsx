@@ -19,6 +19,8 @@ import {
   Question,
   Star,
   UserCircle,
+  ChalkboardTeacher,
+  VideoCamera,
 } from '@phosphor-icons/react'
 
 export function IconoCanal({ nombre, size = 20, className }: { nombre: string; size?: number; className?: string }) {
@@ -31,6 +33,9 @@ export function IconoCanal({ nombre, size = 20, className }: { nombre: string; s
   if (/spreek|spreken|convers|habla|pronunci/.test(n)) return <Microphone {...p} />
   if (/pregunt|duda|consult/.test(n)) return <Question {...p} />
   if (/recurs|material/.test(n)) return <FolderSimple {...p} />
+  // Los del chat del equipo (22/12/2026).
+  if (/^clases$/.test(n)) return <ChalkboardTeacher {...p} />
+  if (/contenido|video|reel/.test(n)) return <VideoCamera {...p} />
   if (/general|charla|chat|comunidad/.test(n)) return <ChatsCircle {...p} />
   return <Hash size={size - 2} weight="bold" className={className} />
 }

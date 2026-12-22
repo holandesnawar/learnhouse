@@ -22,6 +22,9 @@ interface CommunityClientProps {
   initialDiscussions: DiscussionWithAuthor[]
   orgslug: string
   org_id: number
+  /** Un canal del chat del equipo (22/12/2026, /equipo/chat): el mismo chat
+   *  dentro de su página, con la lista de canales al lado. */
+  equipo?: { nombres: string[]; directo?: boolean; alEnviar?: () => void; icono?: React.ReactNode; menu?: React.ReactNode }
 }
 
 /**
@@ -43,7 +46,7 @@ interface CommunityClientProps {
 
 const PINNED_PREF_KEY = 'nawar_channel_pinned_open'
 
-const CommunityClient = ({ community, orgslug }: CommunityClientProps) => {
+const CommunityClient = ({ community, orgslug, equipo }: CommunityClientProps) => {
   const { text } = splitChannelEmoji(community.name)
   const isBoard = community.kind === 'posts'
   const enApp = useEsApp()
@@ -81,7 +84,7 @@ const CommunityClient = ({ community, orgslug }: CommunityClientProps) => {
   // Qué enseña la columna derecha. El hilo manda sobre los fijados: si abres
   // uno, ocupa el panel; al cerrarlo vuelven los fijados si los tenías.
   const [threadUuid, setThreadUuid] = React.useState<string | null>(null)
-  const [pinnedOpen, setPinnedOpen] = React.useState(true)
+  const [pinnedOpen, setPinnedOpen] = React.useState(!equipo)
   const [searching, setSearching] = React.useState(false)
   const [menuOpen, setMenuOpen] = React.useState(false)
   // Los fijados en el móvil van en su propio estado, y arrancan CERRADOS.
@@ -107,6 +110,7 @@ const CommunityClient = ({ community, orgslug }: CommunityClientProps) => {
   // La preferencia del panel se recuerda: quien prefiere el chat a pantalla
   // completa no tiene que cerrarlo cada vez que entra.
   React.useEffect(() => {
+    if (equipo) return
     try {
       const saved = localStorage.getItem(PINNED_PREF_KEY)
       if (saved !== null) setPinnedOpen(saved === '1')
@@ -117,6 +121,7 @@ const CommunityClient = ({ community, orgslug }: CommunityClientProps) => {
 
   const togglePinned = (open: boolean) => {
     setPinnedOpen(open)
+    if (equipo) return
     try {
       localStorage.setItem(PINNED_PREF_KEY, open ? '1' : '0')
     } catch {
@@ -134,17 +139,17 @@ const CommunityClient = ({ community, orgslug }: CommunityClientProps) => {
 
   const backLink = (
     <Link
-      href={getUriWithOrg(orgslug, '/communities')}
+      href={getUriWithOrg(orgslug, equipo ? '/equipo/chat?lista=1' : '/communities')}
       className="solo-web inline-flex items-center gap-1.5 text-[13px] font-medium text-[#5A6480] hover:text-[#1D0084] transition-colors"
     >
-      <ArrowLeft size={15} /> Canales
+      <ArrowLeft size={15} /> {equipo ? 'Chat del equipo' : 'Canales'}
     </Link>
   )
 
   const title = (
     <div className="flex items-center gap-2.5 min-w-0">
       <span className="w-8 h-8 flex items-center justify-center shrink-0">
-        <IconoCanal nombre={text} size={21} className="text-[#0b2da0]" />
+        {equipo?.icono || <IconoCanal nombre={text} size={21} className="text-[#0b2da0]" />}
       </span>
       <div className="min-w-0">
         {/* En la app el nombre ya va en la barra de arriba, con la flecha. */}
@@ -235,6 +240,7 @@ const CommunityClient = ({ community, orgslug }: CommunityClientProps) => {
                   <Pin size={15} />
                   {(esMovil ? fijadosMovil : pinnedOpen) ? 'Ocultar los fijados' : 'Ver los fijados'}
                 </button>
+                {equipo?.menu}
               </div>
             )}
           </div>
@@ -246,7 +252,7 @@ const CommunityClient = ({ community, orgslug }: CommunityClientProps) => {
       {/* Cabecera del canal */}
       {hueco ? createPortal(<div className="flex items-center text-[#0B1033]">{acciones}</div>, hueco) : null}
       <header className={`shrink-0 border-b border-[#EEF3FB] px-4 sm:px-6 py-3 ${hueco ? 'hidden' : ''}`}>
-        <div className="mb-2">{backLink}</div>
+        <div className={equipo ? 'mb-2 lg:hidden' : 'mb-2'}>{backLink}</div>
         <div className="flex items-center gap-3">
           {title}
           <div className="flex-1" />
@@ -265,6 +271,7 @@ const CommunityClient = ({ community, orgslug }: CommunityClientProps) => {
             onOpenThread={setThreadUuid}
             searching={searching}
             onSearchingChange={setSearching}
+            equipo={equipo}
           />
         </div>
 

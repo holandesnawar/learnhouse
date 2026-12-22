@@ -36,6 +36,8 @@ from src.db.users import AnonymousUser, PublicUser, User
 logger = logging.getLogger(__name__)
 
 MENTION_ALL = "@all"
+# «Nunca ha mirado los avisos de trabajo», distinto de "" (= la marca general).
+ANTES_DE_TODO = "1970-01-01T00:00:00+00:00"
 
 
 def _now() -> str:
@@ -72,6 +74,16 @@ def ruta_canal(community_uuid: str, discussion_uuid: str = "") -> str:
         d = d[len("discussion_"):] if d.startswith("discussion_") else d
         ruta += f"/discussion/{d}"
     return ruta
+
+
+def ruta_de(community) -> str:
+    """La página de un canal: la de la comunidad o, si es del chat del equipo,
+    la del espacio de Trabajo (22/12/2026)."""
+    if getattr(community, "equipo", ""):
+        from src.services.equipo.chat_equipo import ruta_del_canal
+
+        return ruta_del_canal(community.community_uuid)
+    return ruta_canal(community.community_uuid)
 
 
 def instante(fecha: str) -> datetime:
@@ -287,6 +299,7 @@ async def get_unread(
                 community_uuid=community.community_uuid,
                 unread=r["n"],
                 mentions=r["menciones"],
+                equipo=bool(community.equipo),
             )
         )
     return out
@@ -463,6 +476,7 @@ async def _resumen_nuevos(
     if not out:
         return {}
 
+    del_equipo = {c.id for c in communities if getattr(c, "equipo", "")}
     if user is not None:
         candidatas = (
             await db_session.execute(
@@ -473,8 +487,9 @@ async def _resumen_nuevos(
             )
         ).all()
         for cid, title, content in candidatas:
+            # En el chat del equipo, @all es para el equipo (22/12/2026).
             if cid in out and mentions_user(
-                texto_para_menciones(SimpleNamespace(title=title, content=content)), user, con_all=con_all
+                texto_para_menciones(SimpleNamespace(title=title, content=content)), user, con_all=con_all or cid in del_equipo
             ):
                 out[cid]["menciones"] += 1
 
@@ -547,6 +562,28 @@ def puede_ver_canal(publico: bool, grupos_del_canal: set, mis_grupos: set) -> bo
 
 
 async def _canales_que_ve(user_id: int, org_ids: List[int], db_session: AsyncSession) -> Optional[set]:
+    """Lo de `_canales_de_la_comunidad` y, además, los del chat del equipo
+    (22/12/2026, services/equipo/chat_equipo.py): a quien no le tocan se le
+    quitan SIEMPRE (también a un administrador un mensaje entre otros dos)."""
+    from src.services.equipo.chat_equipo import ocultos_para
+
+    vistos = await _canales_de_la_comunidad(user_id, org_ids, db_session)
+    ocultos = await ocultos_para(user_id, org_ids, db_session)
+    if vistos is None and not ocultos:
+        return None
+    filas = (
+        await db_session.execute(
+            select(Community.id, Community.equipo).where(Community.org_id.in_(org_ids))  # type: ignore
+        )
+    ).all()
+    # Los del equipo no siguen las reglas de grupos: o le tocan o no.
+    return {
+        cid for cid, equipo in filas
+        if cid not in ocultos and (bool(equipo) or vistos is None or cid in vistos)
+    }
+
+
+async def _canales_de_la_comunidad(user_id: int, org_ids: List[int], db_session: AsyncSession) -> Optional[set]:
     """Los ids de los canales que esta persona puede abrir; None = todos (los
     administradores). Con la comunidad separada por grupos (la beta y el
     programa nuevo, 25/10/2026), la campana y los «sin leer» de un alumno no
@@ -690,7 +727,7 @@ async def _mention_items(
             continue
         if vistos is not None and community.id not in vistos:
             continue
-        if not mentions_user(texto_para_menciones(discussion), user, con_all=es_alumno):
+        if not mentions_user(texto_para_menciones(discussion), user, con_all=es_alumno or bool(community.equipo)):
             continue
         text = message_text(discussion.content)
         # En un tablón lo que se lee primero es el título de la publicación.
@@ -701,9 +738,9 @@ async def _mention_items(
             {
                 "id": f"mention:{discussion.discussion_uuid}",
                 "kind": "mention",
-                "title": f"{who} te ha mencionado en {community.name or 'la comunidad'}",
+                "title": f"{who} te ha mencionado" + ("" if community.equipo == "directo" else f" en {community.name or 'la comunidad'}"),
                 "excerpt": _short(text),
-                "url": ruta_canal(community.community_uuid),
+                "url": ruta_de(community),
                 "date": discussion.creation_date or "",
             }
         )
@@ -750,6 +787,9 @@ async def _channel_items(
     alta = await _alta(user.id, db_session)
 
     resumen = await _resumen_nuevos(user.id, communities, read_map, alta, db_session)
+    from src.services.equipo.chat_equipo import nombres_directos
+
+    directos = await nombres_directos([c for c in communities if c.id in resumen], user.id, db_session)
 
     out: List[dict] = []
     for community in communities:
@@ -765,6 +805,8 @@ async def _channel_items(
             if cuantos == 1
             else f"{cuantos} mensajes nuevos en {nombre}"
         )
+        if community.id in directos:
+            titulo = f"{directos[community.id]['nombre']} te ha escrito" + (f" ({cuantos} mensajes)" if cuantos > 1 else "")
         fecha = r["ultima"]
 
         out.append(
@@ -773,7 +815,7 @@ async def _channel_items(
                 "kind": "channel",
                 "title": titulo,
                 "excerpt": _short(message_text(ultimo_contenido) or ultimo_titulo or ""),
-                "url": ruta_canal(community.community_uuid),
+                "url": ruta_de(community),
                 "date": fecha,
             }
         )
@@ -1203,6 +1245,7 @@ async def list_notifications(
         )
     ).scalars().first()
     last_seen = seen_row.last_seen_at if seen_row else ""
+    last_seen_trabajo = (getattr(seen_row, "trabajo_at", "") or last_seen) if seen_row else ""
 
     raw: List[dict] = []
     # Cada fuente por separado: si una falla (config rara, tabla nueva sin
@@ -1263,6 +1306,15 @@ async def list_notifications(
 
     raw.sort(key=lambda r: instante(r.get("date") or ""), reverse=True)
 
+    # Los de trabajo del equipo y los de la escuela, cada uno con su tope: que
+    # una tarde de mensajes en la comunidad no se coma los del chat del equipo.
+    from src.services.equipo.espacios import es_de_trabajo
+
+    for r in raw:
+        r["trabajo"] = es_de_trabajo(r["kind"], r["url"])
+    primeros = {id(r) for t in (True, False) for r in [x for x in raw if x["trabajo"] is t][:limit]}
+    lista = [r for r in raw if id(r) in primeros]
+
     items = [
         NotificationItem(
             id=r["id"],
@@ -1271,10 +1323,11 @@ async def list_notifications(
             excerpt=r["excerpt"],
             url=r["url"],
             date=r["date"],
-            is_new=es_nuevo(r["date"], last_seen),
+            is_new=es_nuevo(r["date"], last_seen_trabajo if r["trabajo"] else last_seen),
             course_uuid=str(r.get("course_uuid") or ""),
+            trabajo=r["trabajo"],
         )
-        for r in raw[:limit]
+        for r in lista
     ]
 
     return NotificationFeed(items=items, unseen=sum(1 for i in items if i.is_new))
@@ -1306,9 +1359,10 @@ async def dismiss_notification(
 
 
 async def mark_notifications_seen(
-    current_user: PublicUser | AnonymousUser, db_session: AsyncSession
+    current_user: PublicUser | AnonymousUser, db_session: AsyncSession, espacio: str = ""
 ) -> dict:
-    """Apaga el punto rojo de la campana. No marca los canales como leídos."""
+    """Apaga el punto rojo de la campana. No marca los canales como leídos.
+    Con `espacio` («trabajo» / «escuela», 22/12/2026), solo lo de ese."""
     user_id = _user_id_or_401(current_user)
     row = (
         await db_session.execute(
@@ -1317,10 +1371,14 @@ async def mark_notifications_seen(
     ).scalars().first()
 
     now = _now()
-    if row:
-        row.last_seen_at = now
+    if row is None:
+        row = NotificationSeen(user_id=user_id, last_seen_at="")
+    # Lo de trabajo tiene su propia marca; vacía, vale la general.
+    if espacio == "trabajo":
+        row.trabajo_at = now
     else:
-        row = NotificationSeen(user_id=user_id, last_seen_at=now)
+        row.trabajo_at = (row.trabajo_at or row.last_seen_at or ANTES_DE_TODO) if espacio == "escuela" else ""
+        row.last_seen_at = now
     db_session.add(row)
     await db_session.commit()
     return {"last_seen_at": now}

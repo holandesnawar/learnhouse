@@ -454,6 +454,12 @@ TIPOS: dict[str, dict] = {
         "descripcion": "Cuando alguien te menciona con @ en un comentario de un tablero, o te comparte un tablero.",
         "ejemplo": ("Rida te ha mencionado", "«Lección 3 · Hoe laat is het?»: @Paul ¿puedes revisar el guion?", "/tableros"),
     },
+    "chat-equipo": {
+        # 22/12/2026: el chat del equipo (services/equipo/chat_equipo.py).
+        "para": "equipo", "personal": True, "nombre": "Chat del equipo",
+        "descripcion": "Los mensajes de tus compañeros: siempre si te escriben o te mencionan; los demás de un canal, como mucho uno cada 10 minutos.",
+        "ejemplo": ("Paul en Clases", "¿Alguien puede dar la clase del jueves?", "/equipo/chat"),
+    },
     "llamada": {
         "para": "admin", "personal": True, "nombre": "Llamada reservada",
         "descripcion": "Cada llamada que se reserva en Calendly o en la web.",

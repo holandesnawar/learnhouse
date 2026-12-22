@@ -260,3 +260,46 @@ export const getCaminoMonitor = (orgId: number, token: string) =>
     `${base()}/org/${orgId}/alumnos/camino`,
     token
   )
+
+// ── Los dos espacios y el chat del equipo (22/12/2026, en pruebas) ─────────
+
+export interface PersonaEspacio extends Miembro {
+  lo_ve: boolean
+  /** Dirección: los tiene siempre. */
+  siempre: boolean
+}
+export interface QuienEspacios {
+  todos: boolean
+  personas: PersonaEspacio[]
+}
+export const getEspacios = (orgId: number, token: string) => pedir<QuienEspacios>(`${base()}/org/${orgId}/espacios`, token)
+export const guardarEspacios = (orgId: number, datos: { pruebas?: number[]; todos?: boolean }, token: string) =>
+  pedir<QuienEspacios>(`${base()}/org/${orgId}/espacios`, token, 'PUT', datos)
+
+export interface CanalEquipo {
+  uuid: string
+  tipo: 'canal' | 'directo'
+  nombre: string
+  descripcion: string
+  persona: { id: number; nombre: string; avatar: string } | null
+  /** Vacío = todo el equipo. */
+  miembros: number[]
+  sin_leer: number
+  menciones: number
+  ultimo: { autor: string; texto: string; at: string } | null
+}
+export interface ChatEquipoDatos {
+  canales: CanalEquipo[]
+  directos: CanalEquipo[]
+  personas: Miembro[]
+  admin: boolean
+}
+export const getChatEquipo = (orgId: number, token: string) => pedir<ChatEquipoDatos>(`${base()}/org/${orgId}/chat`, token)
+export const abrirDirecto = (orgId: number, otraId: number, token: string) =>
+  pedir<{ uuid: string }>(`${base()}/org/${orgId}/chat/directo/${otraId}`, token, 'POST', {})
+export const crearCanalEquipo = (orgId: number, datos: { nombre: string; descripcion?: string; miembros?: number[] }, token: string) =>
+  pedir<{ uuid: string }>(`${base()}/org/${orgId}/chat/canal`, token, 'POST', datos)
+export const cambiarCanalEquipo = (orgId: number, uuid: string, datos: { nombre?: string; descripcion?: string }, token: string) =>
+  pedir<{ ok: boolean }>(`${base()}/org/${orgId}/chat/canal/${uuid}`, token, 'PUT', datos)
+export const borrarCanalEquipo = (orgId: number, uuid: string, token: string) =>
+  pedir<{ ok: boolean }>(`${base()}/org/${orgId}/chat/canal/${uuid}`, token, 'DELETE')

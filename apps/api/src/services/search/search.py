@@ -11,6 +11,7 @@ from src.db.collections_courses import CollectionCourse
 from src.db.organizations import Organization
 from src.db.user_organizations import UserOrganization
 from src.db.communities.communities import Community, CommunityRead
+from src.services.communities.communities import SIN_EQUIPO
 from src.db.communities.discussions import Discussion, DiscussionRead
 from src.db.playgrounds import Playground, PlaygroundRead, PlaygroundAccessType
 from src.db.podcasts.podcasts import Podcast, PodcastRead
@@ -224,7 +225,7 @@ async def search_across_org(
     # ── Communities ──────────────────────────────────────────────────────────
     communities_q = (
         select(Community)
-        .where(Community.org_id == org.id)
+        .where(Community.org_id == org.id, SIN_EQUIPO)
         .where(_ilike_any([Community.name, Community.description], pattern))
     )
     if only_public:
@@ -237,7 +238,7 @@ async def search_across_org(
     discussions_q = (
         select(Discussion, Community.community_uuid)
         .join(Community, Community.id == Discussion.community_id)
-        .where(Discussion.org_id == org.id)
+        .where(Discussion.org_id == org.id, SIN_EQUIPO)
         .where(_ilike_any([Discussion.title, Discussion.content], pattern))
     )
     if only_public:

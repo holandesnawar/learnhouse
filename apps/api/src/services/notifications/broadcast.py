@@ -235,6 +235,10 @@ async def grupos_del_aviso(payload: dict, db_session: AsyncSession) -> List[int]
     from src.db.usergroup_resources import UserGroupResource
 
     canal = (await db_session.execute(select(Community).where(Community.community_uuid == uuid))).scalars().first()
+    if canal is not None and canal.equipo:
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=400, detail="Un canal del equipo no avisa a los alumnos")
     if canal is None or canal.public:
         return []
     return [

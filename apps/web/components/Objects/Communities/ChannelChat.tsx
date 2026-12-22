@@ -284,9 +284,13 @@ export function ChannelChat({
   onOpenThread,
   searching = false,
   onSearchingChange,
+  equipo,
 }: {
   communityUuid: string
   channelName: string
+  /** El chat del equipo (22/12/2026): los nombres de quien está en el canal,
+   *  para las menciones. Sin el aviso por correo a los alumnos. */
+  equipo?: { nombres: string[]; directo?: boolean; alEnviar?: () => void }
   /** La lupa vive en la cabecera de la página. */
   searching?: boolean
   onSearchingChange?: (open: boolean) => void
@@ -618,7 +622,7 @@ export function ChannelChat({
   const mentionCandidates = useMemo(() => {
     if (mentionQuery === null) return []
     const q = mentionQuery.toLowerCase()
-    const names = new Set<string>()
+    const names = new Set<string>(equipo?.nombres || [])
     for (const m of messages) {
       const n = authorName(m.author)
       if (n) names.add(n.split(' ')[0])
@@ -758,6 +762,7 @@ export function ChannelChat({
       setPollDraft(null)
       setMentionQuery(null)
       mutateDiscussions(communityUuid)
+      equipo?.alEnviar?.()
 
       if (alsoEmail && isAdmin && org?.id) {
         const res = await broadcastNotification(
@@ -865,10 +870,10 @@ export function ChannelChat({
             ) : (
               <>
                 <p className="text-sm text-gray-500 max-w-xs mb-3">
-                  Aquí no ha escrito nadie todavía. Empieza tú — con una frase basta.
+                  {equipo ? 'Aquí no ha escrito nadie todavía. Solo lo ve el equipo.' : 'Aquí no ha escrito nadie todavía. Empieza tú, con una frase basta.'}
                 </p>
                 <div className="flex flex-wrap justify-center gap-1.5">
-                  {ICEBREAKERS.map((phrase) => (
+                  {(equipo ? [] : ICEBREAKERS).map((phrase) => (
                     <button
                       key={phrase}
                       type="button"
@@ -1545,7 +1550,7 @@ export function ChannelChat({
               onChange={(e) => onComposerChange(e.target.value)}
               onKeyDown={onKeyDown}
               rows={1}
-              placeholder={`Escribe en ${channelName}…`}
+              placeholder={equipo?.directo ? `Escribe a ${channelName.split(" ")[0]}…` : `Escribe en ${channelName}…`}
               className="w-full resize-none bg-transparent text-base sm:text-[14.5px] text-gray-900 placeholder:text-[#9CA3AF] outline-none leading-relaxed px-3.5 pt-3 pb-1.5"
             />
 
@@ -1630,7 +1635,7 @@ export function ChannelChat({
           <p className="mt-1.5 text-[11px] text-[#9CA3AF] hidden sm:block">
             Enter envía · Shift + Enter salta de línea
           </p>
-          {isAdmin && (
+          {isAdmin && !equipo && (
             <label className="mt-2 flex items-center gap-2 text-[12.5px] text-gray-500 select-none cursor-pointer">
               <input
                 type="checkbox"
