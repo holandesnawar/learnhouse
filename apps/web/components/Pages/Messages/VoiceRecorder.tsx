@@ -17,13 +17,17 @@ export default function VoiceRecorder({
   sending,
   etiqueta = 'Enviar',
   textoGrabar,
+  onEstado,
 }: {
-  onSend: (audio: Blob, seconds: number) => Promise<void>
+  /** Si devuelve `false`, no se ha podido enviar: la grabación se queda. */
+  onSend: (audio: Blob, seconds: number) => Promise<void | boolean>
   sending: boolean
   /** El texto del botón de después de grabar (la tarea dice «Usar esta grabación»). */
   etiqueta?: string
   /** Con texto, el botón de grabar es grande y lo lleva (en la tarea); sin él, solo el micro. */
   textoGrabar?: string
+  /** Qué hay en la grabadora: grabando, o una grabación hecha y sin usar (la tarea). */
+  onEstado?: (e: { grabando: boolean; blob: Blob | null; segundos: number }) => void
 }) {
   const [recording, setRecording] = useState(false)
   const [seconds, setSeconds] = useState(0)
@@ -32,6 +36,36 @@ export default function VoiceRecorder({
   const recorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<BlobPart[]>([])
   const timerRef = useRef<any>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+  // El permiso tarda: sin esto, dos toques abrían dos micrófonos.
+  const abriendo = useRef(false)
+  const vivo = useRef(true)
+
+  // Al irse de la pantalla (o cerrar la grabadora), el micrófono se apaga:
+  // antes se quedaba encendido (22/12/2026).
+  useEffect(() => {
+    vivo.current = true
+    return () => {
+      vivo.current = false
+      const rec = recorderRef.current
+      if (rec) {
+        rec.onstop = null
+        if (rec.state !== 'inactive') rec.stop()
+      }
+      streamRef.current?.getTracks().forEach((t) => t.stop())
+      streamRef.current = null
+      if (timerRef.current) clearInterval(timerRef.current)
+    }
+  }, [])
+
+  const avisar = useRef(onEstado)
+  avisar.current = onEstado
+  useEffect(() => {
+    avisar.current?.({ grabando: recording, blob, segundos: seconds })
+    // Los segundos van con la grabación: no se avisa cada segundo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recording, blob])
+  useEffect(() => () => avisar.current?.({ grabando: false, blob: null, segundos: 0 }), [])
 
   // Soltar el objeto URL al cambiar de audio: si no, se acumulan en memoria.
   useEffect(() => {
@@ -46,8 +80,16 @@ export default function VoiceRecorder({
       toast.error('Este navegador no deja grabar audio.')
       return
     }
+    if (abriendo.current || recording) return
+    abriendo.current = true
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      // Se fue mientras decidía el permiso.
+      if (!vivo.current) {
+        stream.getTracks().forEach((t) => t.stop())
+        return
+      }
+      streamRef.current = stream
       const rec = new MediaRecorder(stream)
       chunksRef.current = []
       rec.ondataavailable = (e) => {
@@ -77,6 +119,7 @@ export default function VoiceRecorder({
         })
       }, 1000)
     } catch (e: any) {
+      streamRef.current?.getTracks().forEach((t) => t.stop())
       // Distinguir el "me has dicho que no" del "ni siquiera te lo he
       // preguntado" importa: con el mensaje genérico el usuario buscaba un
       // permiso que el navegador nunca le había pedido.
@@ -92,6 +135,8 @@ export default function VoiceRecorder({
       } else {
         toast.error('No hemos podido usar el micrófono. Inténtalo otra vez.')
       }
+    } finally {
+      abriendo.current = false
     }
   }
 
@@ -111,7 +156,7 @@ export default function VoiceRecorder({
 
   const send = async () => {
     if (!blob) return
-    await onSend(blob, seconds)
+    if ((await onSend(blob, seconds)) === false) return
     discard()
   }
 

@@ -130,8 +130,12 @@ async def get_communities_by_org(
     # admin / membership checks run against a real user_id.
     acting_user_id = resolve_acting_user_id(current_user)
 
+    # Nawar (22/12/2026): sin entrar, ni la lista de canales.
+    if isinstance(current_user, AnonymousUser):
+        return []
+
     # For anonymous users, only show public communities
-    if isinstance(current_user, AnonymousUser) or acting_user_id == 0:
+    if acting_user_id == 0:
         query = select(Community).where(
             Community.org_id == org_id,
             Community.public == True,

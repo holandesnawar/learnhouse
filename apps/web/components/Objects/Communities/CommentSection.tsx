@@ -13,6 +13,8 @@ import {
   DiscussionCommentWithAuthor,
 } from '@services/communities/discussions'
 import { CommentCard } from './CommentCard'
+import NoCargo from '@components/Objects/NoCargo'
+import { claveBorrador, useBorrador } from '@/lib/nawar/borradores'
 import UserAvatar from '@components/Objects/UserAvatar'
 
 interface CommentSectionProps {
@@ -35,7 +37,8 @@ export function CommentSection({ discussionUuid, communityUuid, isLocked = false
 
   const [comments, setComments] = useState<DiscussionCommentWithAuthor[]>([])
   const [isLoading, setIsLoading] = useState(true)
-  const [newComment, setNewComment] = useState('')
+  const [newComment, setNewComment] = useBorrador(claveBorrador('comentario', currentUser?.id, discussionUuid))
+  const [fallo, setFallo] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isFocused, setIsFocused] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -45,11 +48,12 @@ export function CommentSection({ discussionUuid, communityUuid, isLocked = false
 
   const fetchComments = async () => {
     setIsLoading(true)
+    setFallo(false)
     try {
       const result = await getComments(discussionUuid, 1, 100, null, accessToken)
       setComments(result || [])
     } catch (_error) {
-      // silent — loading errors are handled by the empty state
+      setFallo(true)
     } finally {
       setIsLoading(false)
     }
@@ -112,6 +116,8 @@ export function CommentSection({ discussionUuid, communityUuid, isLocked = false
         <div className="flex items-center justify-center py-8">
           <Loader2 size={18} className="animate-spin text-gray-400" />
         </div>
+      ) : comments.length === 0 && fallo ? (
+        <NoCargo texto="No se han podido cargar los comentarios" onReintentar={fetchComments} className="py-8" />
       ) : comments.length === 0 && sinVacio ? null : comments.length === 0 ? (
         <div className="py-8 text-center">
           <p className="text-gray-400 text-sm">{t('communities.comments.no_replies')}</p>

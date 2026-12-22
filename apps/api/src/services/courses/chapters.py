@@ -18,6 +18,7 @@ from src.db.courses.chapters import (
 )
 from src.db.courses.courses import Course
 from fastapi import HTTPException, status, Request
+from src.services.courses.sin_publicar import ve_sin_publicar
 from src.security.rbac import check_resource_access, AccessAction
 from src.services.courses.locks import (
     batch_accessible_restricted_uuids,
@@ -133,6 +134,10 @@ async def get_chapter(
     )
 
     activities = (await db_session.execute(statement)).scalars().all()
+    if any(not a.published for a in activities) and not await ve_sin_publicar(
+        request, db_session, current_user, course.course_uuid
+    ):
+        activities = [a for a in activities if a.published]
 
     chapter = ChapterRead(
         **chapter.model_dump(),
@@ -259,6 +264,8 @@ async def get_course_chapters(
     # RBAC check — cheap when the caller already ran it on this request
     # (the checker is memoized on request.state).
     await check_resource_access(request, db_session, current_user, course.course_uuid, AccessAction.READ)  # type: ignore
+    if with_unpublished_activities:
+        with_unpublished_activities = await ve_sin_publicar(request, db_session, current_user, course.course_uuid)
 
     chapter_ids = [chapter.id for chapter in chapters]
     if chapter_ids:

@@ -10,7 +10,7 @@ import utc from 'dayjs/plugin/utc'
 import 'dayjs/locale/es'
 import toast from 'react-hot-toast'
 import { PaperPlaneRight } from '@phosphor-icons/react'
-import { FileText, ImageIcon, Loader2, MessageSquare, Mic, Paperclip, Pencil, Trash2, X } from 'lucide-react'
+import { Copy, FileText, ImageIcon, Loader2, MessageSquare, Mic, Paperclip, Pencil, Trash2, X } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { MenuModeracion } from '@components/Objects/Moderacion/useModeracion'
@@ -25,6 +25,9 @@ import {
 } from '@services/communities/discussions'
 import UserAvatar from '@components/Objects/UserAvatar'
 import VoiceRecorder from '@components/Pages/Messages/VoiceRecorder'
+import { HojaAccionesMensaje, useMantenerPulsado, type AccionMensaje } from '@components/Objects/Mensajes/HojaAccionesMensaje'
+import { archivoDeVoz } from '@/lib/nawar/notaDeVoz'
+import { claveBorrador, useBorrador } from '@/lib/nawar/borradores'
 import ComposerButton from './ComposerButton'
 import { getAvatarUrl } from './ChannelChat'
 
@@ -119,8 +122,29 @@ function Message({
   onBorrar: (uuid: string) => void
 }) {
   const files = attachmentsOf(m)
+  // En el móvil no hay «pasar el ratón»: manteniendo pulsado sale la misma
+  // hoja que en el chat (22/12/2026).
+  const [hoja, setHoja] = useState(false)
+  const conAcciones = puedeEditar || puedeBorrar
+  const mantener = useMantenerPulsado(() => conAcciones && setHoja(true))
+  const acciones: AccionMensaje[] = [
+    {
+      clave: 'copiar',
+      texto: 'Copiar',
+      icono: <Copy size={18} />,
+      onClick: () => { navigator.clipboard?.writeText(textOf(m)).then(() => toast.success('Copiado')).catch(() => {}) },
+    },
+    ...(puedeEditar
+      ? [{ clave: 'editar', texto: 'Editar', detalle: 'Durante las primeras 12 horas', icono: <Pencil size={18} />, onClick: () => onEditar(m) }]
+      : []),
+    ...(puedeBorrar
+      ? [{ clave: 'borrar', texto: 'Eliminar', peligro: true, icono: <Trash2 size={18} />, onClick: () => onBorrar(m.discussion_uuid) }]
+      : []),
+  ]
   return (
-    <div className="group/resp relative flex gap-2.5">
+    <>
+    <HojaAccionesMensaje abierta={hoja} onCerrar={() => setHoja(false)} vistaPrevia={textOf(m)} acciones={acciones} />
+    <div className="group/resp relative flex gap-2.5" {...(conAcciones ? mantener.handlers : {})}>
       {(puedeEditar || puedeBorrar) && (
         <div className="absolute -top-1 right-0 z-10 hidden group-hover/resp:flex items-center gap-0.5 rounded-lg bg-white border border-[#E3E8EF] shadow-sm px-0.5 py-0.5">
           {puedeEditar && (
@@ -163,7 +187,7 @@ function Message({
             {localDay(m.creation_date).locale('es').format('HH:mm')}
           </span>
         </div>
-        <p className="text-[14px] text-[#3F4A61] leading-relaxed whitespace-pre-wrap break-words">
+        <p className={`text-[14px] text-[#3F4A61] leading-relaxed whitespace-pre-wrap break-words ${conAcciones ? '[-webkit-touch-callout:none] [@media(pointer:coarse)]:select-none' : ''}`}>
           <ConNegrita texto={textOf(m)} />
         </p>
         {files.map((f, i) =>
@@ -194,6 +218,7 @@ function Message({
         className="self-start"
       />
     </div>
+    </>
   )
 }
 
@@ -280,7 +305,7 @@ export default function ThreadPanel({
     }
   }
 
-  const [text, setText] = useState('')
+  const [text, setText] = useBorrador(claveBorrador('hilo', session?.data?.user?.id, parentUuid))
   const cajaRef = useRef<HTMLTextAreaElement>(null)
   useCajaQueCrece(cajaRef, text)
   const [sending, setSending] = useState(false)
@@ -321,17 +346,16 @@ export default function ThreadPanel({
   }
 
   const attachVoice = async (audio: Blob, seconds: number) => {
-    if (!accessToken) return
+    if (!accessToken) return false
     setUploading(true)
     try {
-      const file = new File([audio], `nota-de-voz-${seconds}s.webm`, {
-        type: audio.type || 'audio/webm',
-      })
-      const uploaded = await uploadChatAttachment(communityUuid, file, accessToken)
+      const uploaded = await uploadChatAttachment(communityUuid, archivoDeVoz(audio, seconds), accessToken)
       setPending((cur) => [...cur, uploaded])
       setRecording(false)
+      return true
     } catch (e: any) {
       toast.error(e?.message || 'No se pudo subir la nota de voz')
+      return false // la grabación se queda, para volver a intentarlo
     } finally {
       setUploading(false)
     }
@@ -522,7 +546,7 @@ export default function ThreadPanel({
                   <button
                     onClick={() => setPending((cur) => cur.filter((_, j) => j !== i))}
                     aria-label="Quitar adjunto"
-                    className="absolute top-0.5 right-0.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-black/55 text-white opacity-0 group-hover/att:opacity-100 transition-opacity"
+                    className="absolute top-0.5 right-0.5 inline-flex items-center justify-center w-5 h-5 rounded-full bg-black/55 text-white pointer-fine:opacity-0 pointer-fine:group-hover/att:opacity-100 transition-opacity"
                   >
                     <X size={10} />
                   </button>

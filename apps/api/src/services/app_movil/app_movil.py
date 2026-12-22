@@ -5,8 +5,8 @@ nativo vive en `apps/movil`).
 1) BORRAR MI CUENTA. Apple no acepta una app con cuentas que no deje borrarlas
    desde dentro (y el RGPD lo pide igual). Solo en la app (Mi cuenta → «Borrar
    mi cuenta»), con la contraseña para que no sea un toque sin querer:
-   - Se borra lo mismo que borra el panel (`users.delete_user_by_id`: su
-     enlace con la escuela y la cuenta, con todo lo que cuelga de ella) y sus
+   - Se borra lo que ha hecho en la escuela (`borrar_datos.py`, 22/12/2026), su
+     enlace con la escuela, la cuenta y sus
      móviles con avisos.
    - NO se tocan los pagos ni las facturas (van por correo en `enrollment` y en
      Stripe y hay que guardarlos por ley) ni un plan a plazos: por eso sale un
@@ -39,7 +39,15 @@ logger = logging.getLogger(__name__)
 APP_ID = "com.holandesnawar.escuela"
 #: Lo que NO abre la app aunque sea de la escuela: lo de pagar y lo del panel
 #: de los alumnos que no se usa en el móvil.
-RUTAS_FUERA = ["/auth/matricula-formacion-nawar-a0-a1*", "/api/*", "/content/*", "/dash/*"]
+RUTAS_FUERA = [
+    "/auth/matricula-formacion-nawar-a0-a1*",
+    "/auth/primera-semana*",
+    "/signup*",
+    "/store*",
+    "/api/*",
+    "/content/*",
+    "/dash/*",
+]
 
 
 def team_id() -> str:
@@ -83,7 +91,6 @@ def assetlinks() -> list | None:
 
 
 async def borrar_mi_cuenta(request, user, contrasena: str, db_session: AsyncSession) -> dict:
-    from src.db.avisos_movil import AvisoMovil
     from src.db.user_organizations import UserOrganization
     from src.db.users import User
     from src.security.rbac.constants import STUDENT_ROLE_ID
@@ -104,13 +111,18 @@ async def borrar_mi_cuenta(request, user, contrasena: str, db_session: AsyncSess
         )
     nombre = " ".join(x for x in [fila.first_name or "", fila.last_name or ""] if x).strip() or fila.username or ""
     correo = fila.email or ""
-    for m in (await db_session.execute(select(AvisoMovil).where(AvisoMovil.user_id == fila.id))).scalars().all():
-        await db_session.delete(m)
-    for e in enlaces:
-        await db_session.delete(e)
-    await db_session.flush()
-    await db_session.delete(fila)
+    uuid = fila.user_uuid or ""
+    from sqlalchemy import delete as sql_delete
+
+    from src.services.app_movil.borrar_datos import anonimizar_consultas, borrar_datos, quitar_archivos
+
+    archivos = await borrar_datos(int(fila.id or 0), db_session)
+    await db_session.execute(sql_delete(User).where(User.id == fila.id))  # type: ignore[arg-type]
     await db_session.commit()
+    quitar_archivos(archivos, uuid)
+    from src.services.soporte.soporte import _en_segundo_plano
+
+    _en_segundo_plano(anonimizar_consultas(correo))
     logger.info("App: una cuenta de alumno se ha borrado desde la app")
     _avisar_a_los_administradores(nombre, correo)
     return {"ok": True}

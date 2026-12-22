@@ -186,7 +186,9 @@ export default function PuenteApp() {
       if (!destino) return
       try {
         const u = new URL(destino, origen)
-        if (u.origin === origen) router.push(u.pathname + u.search + u.hash)
+        // Lo de pagar, nunca dentro de la app (Apple y Google).
+        const pagar = /^\/(api\/v1\/payments|auth\/matricula|auth\/primera-semana|store)/.test(u.pathname)
+        if (u.origin === origen && !pagar) router.push(u.pathname + u.search + u.hash)
         else abrirFuera(u.href)
       } catch {
         /* nada */

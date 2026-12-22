@@ -13,6 +13,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { escribirHilo, getHilo, type MensajeHilo } from '@services/consultas/hilo'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
+import { claveBorrador, useBorrador } from '@/lib/nawar/borradores'
 
 export default function HiloConsulta({
   consultaId,
@@ -30,7 +31,7 @@ export default function HiloConsulta({
   const [mensajes, setMensajes] = useState<MensajeHilo[] | null>(null)
   const [puedo, setPuedo] = useState(false)
   const [equipo, setEquipo] = useState(false)
-  const [texto, setTexto] = useState('')
+  const [texto, setTexto] = useBorrador(claveBorrador('consulta-hilo', session?.data?.user?.id, consultaId))
   const [enviando, setEnviando] = useState(false)
 
   const cargar = useCallback(async () => {

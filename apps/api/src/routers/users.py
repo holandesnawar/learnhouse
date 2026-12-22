@@ -21,6 +21,7 @@ from src.core.events.database import get_db_session
 from src.db.courses.courses import CourseRead
 
 from src.db.users import (
+    InternalUser,
     AnonymousUser,
     PublicUser,
     UserCreate,
@@ -162,6 +163,15 @@ async def api_get_authorization_status(
     )
 
 
+async def _solo_direccion(current_user, db_session: AsyncSession) -> None:
+    from src.security.solo_direccion import es_direccion
+
+    if isinstance(current_user, InternalUser):
+        return
+    if not await es_direccion(int(getattr(current_user, "id", 0) or 0), db_session):
+        raise HTTPException(status_code=403, detail="You need an invite to join this organization")
+
+
 @router.post(
     "/{org_id}",
     response_model=UserRead,
@@ -184,6 +194,9 @@ async def api_create_user_with_orgid(
     """
     Create User with Org ID
     """
+    # Nawar (22/12/2026): a la escuela se entra pagando o con invitación. Crear
+    # cuentas sueltas por aquí, solo la dirección.
+    await _solo_direccion(current_user, db_session)
 
     # TODO(fix) : This is temporary, logic should be moved to service
     if (
@@ -272,6 +285,7 @@ async def api_create_user_without_org(
     """
     Create User
     """
+    await _solo_direccion(current_user, db_session)
     return await create_user_without_org(request, db_session, current_user, user_object)
 
 

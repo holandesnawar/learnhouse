@@ -11,6 +11,25 @@ from src.db.exercise_attempts import ExerciseAttempt, ExerciseAttemptCreate
 from src.db.users import AnonymousUser
 
 
+# La misma marca que pone la web (lib/exercises-app/lastAttempts.ts): la
+# sección se practicó pero no se terminó.
+PARCIAL = "__parcial__"
+
+
+def conserva_lo_guardado(antes: ExerciseAttempt, ahora: ExerciseAttemptCreate) -> bool:
+    """¿Lo que ya había vale más que lo que llega? (22/12/2026)
+
+    Volver a entrar en una práctica terminada y salir a medias borraba la nota
+    buena y «Repasar fallos». Un intento a medias no pisa uno completo, ni una
+    marca de «hecha» sin nota (0/0) pisa una nota de verdad.
+    """
+    if PARCIAL in (antes.failed_labels or []):
+        return False
+    if PARCIAL in (ahora.failed_labels or []):
+        return True
+    return ahora.total == 0 and antes.total > 0
+
+
 def _user_id_or_401(current_user) -> int:
     if current_user is None or isinstance(current_user, AnonymousUser):
         raise HTTPException(status_code=401, detail="Authentication required")
@@ -72,9 +91,11 @@ async def save_attempt(
     now = datetime.now(timezone.utc).isoformat()
 
     if attempt:
-        attempt.score = data.score
-        attempt.total = data.total
-        attempt.failed_labels = data.failed_labels
+        # La fecha sí: hoy ha practicado («Esta semana»).
+        if not conserva_lo_guardado(attempt, data):
+            attempt.score = data.score
+            attempt.total = data.total
+            attempt.failed_labels = data.failed_labels
         attempt.date = now
     else:
         attempt = ExerciseAttempt(

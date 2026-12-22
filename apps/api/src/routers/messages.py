@@ -2,7 +2,7 @@
 
 from typing import List, Optional
 
-from fastapi import APIRouter, Body, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Body, Depends, File, Form, Request, UploadFile
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.events.database import get_db_session
@@ -13,7 +13,7 @@ from src.db.direct_messages import (
     DirectoryEntry,
 )
 from src.db.users import PublicUser
-from src.security.auth import get_current_user
+from src.security.auth import get_current_user, solo_mira
 from src.services.messages.direct import (
     delete_message,
     delete_thread,
@@ -34,37 +34,43 @@ router = APIRouter()
 
 @router.get("/threads", summary="Conversaciones (el equipo las ve todas).")
 async def api_threads(
+    request: Request,
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ) -> List[DirectThreadRead]:
-    return await list_threads(current_user, db_session)
+    return await list_threads(current_user, db_session, crear=not solo_mira(request))
 
 
 @router.get("/unread", summary="Mensajes sin leer (enciende el sobre del menú).")
 async def api_unread(
+    request: Request,
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ) -> dict:
-    return await unread_total(current_user, db_session)
+    return await unread_total(current_user, db_session, crear=not solo_mira(request))
 
 
 @router.get("/thread", summary="Mi conversación con el equipo.")
 async def api_my_thread(
+    request: Request,
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ) -> DirectThreadDetail:
-    return await get_thread(None, current_user, db_session)
+    mira = solo_mira(request)
+    return await get_thread(None, current_user, db_session, marcar=not mira, crear=not mira)
 
 
 @router.get("/thread/{thread_id}", summary="Una conversación concreta.")
 async def api_thread(
+    request: Request,
     thread_id: int,
     marcar: bool = True,
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ) -> DirectThreadDetail:
     """`marcar=false`: pedirla por adelantado sin darla por leída."""
-    return await get_thread(thread_id, current_user, db_session, marcar=marcar)
+    mira = solo_mira(request)
+    return await get_thread(thread_id, current_user, db_session, marcar=marcar and not mira, crear=not mira)
 
 
 @router.post("/thread/{thread_id}/read", summary="Marcar la conversación como leída.")

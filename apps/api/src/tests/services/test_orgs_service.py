@@ -1,7 +1,7 @@
 """Tests for src/services/orgs/orgs.py — org CRUD functions."""
 
 from datetime import datetime
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from fastapi import HTTPException
@@ -47,7 +47,7 @@ async def _make_org_config(db, org, config):
 
 class TestGetOrgBySlug:
     @pytest.mark.asyncio
-    async def test_get_org_by_slug_uses_cache(self, mock_request, admin_user):
+    async def test_get_org_by_slug_uses_cache(self, mock_request, db, admin_user):
         cached = {
             "id": 1,
             "name": "Cached Org",
@@ -67,7 +67,7 @@ class TestGetOrgBySlug:
             new_callable=AsyncMock,
         ) as mock_rbac:
             result = await get_organization_by_slug(
-                mock_request, "cached-org", Mock(), admin_user
+                mock_request, "cached-org", db, admin_user
             )
 
         assert isinstance(result, OrganizationRead)

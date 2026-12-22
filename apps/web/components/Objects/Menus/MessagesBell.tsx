@@ -1,7 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import Link from 'next/link'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getUriWithOrg } from '@services/config/config'
 import { getThreads, getUnreadMessages, mediaSrc, precargarHilo, type DirectThread } from '@services/messages/direct'
@@ -10,6 +10,7 @@ import { haceCuanto } from '@/lib/nawar/haceCuanto'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
 import { BotonIcono, PanelDesplegable, Pestanas, Vacio, iconoArriba, useDesplegable } from './Desplegable'
 import { MessageCircle } from 'lucide-react'
+import NoCargo from '@components/Objects/NoCargo'
 
 /**
  * El sobre del menú: mensajes directos sin leer.
@@ -73,6 +74,7 @@ export function ListaConversaciones({
   /** Con él, al pasar el ratón la conversación se pide por adelantado. */
   token?: string
 }) {
+  const queryClient = useQueryClient()
   const lista = (hilos || []).filter((t) => !soloSinLeer || t.unread > 0)
   if (cargando && !hilos) {
     return (
@@ -87,6 +89,14 @@ export function ListaConversaciones({
           </div>
         ))}
       </div>
+    )
+  }
+  if (!hilos) {
+    return (
+      <NoCargo
+        texto="No se han podido cargar tus mensajes"
+        onReintentar={() => queryClient.invalidateQueries({ queryKey: ['messages', 'threads'] })}
+      />
     )
   }
   if (!lista.length) {
@@ -126,7 +136,11 @@ export function ListaConversaciones({
 export function useConversaciones(token: string | undefined, activo: boolean) {
   return useQuery<DirectThread[]>({
     queryKey: ['messages', 'threads'],
-    queryFn: () => getThreads(token),
+    queryFn: async () => {
+      const lista = await getThreads(token)
+      if (!lista) throw new Error('No se han podido cargar')
+      return lista
+    },
     enabled: !!token && activo,
     staleTime: 15_000,
   })

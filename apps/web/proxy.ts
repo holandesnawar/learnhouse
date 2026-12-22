@@ -246,6 +246,12 @@ export default async function proxy(req: NextRequest) {
     pathname === '/sitemap.xml' || pathname === '/robots.txt' ||
     /^\/podcast\/[^/]+\/feed$/.test(pathname)
 
+  // Pantallas de LearnHouse que esta escuela no usa (en inglés y vacías):
+  // al Inicio (22/12/2026).
+  if (/^\/(store|podcasts|playgrounds|boards|collections|copilot)(\/|$)/.test(pathname)) {
+    return NextResponse.redirect(new URL('/', req.url))
+  }
+
   const hasSession = !!(
     req.cookies.get('LH_access') ||
     req.cookies.get('LH_refresh') ||

@@ -622,6 +622,9 @@ export function Sorteo({ p }: { p: P }) {
             ¡Solo {s.para_la_siguiente === 1 ? 'te falta 1 punto' : `te faltan ${s.para_la_siguiente} puntos`}!
           </p>
         ) : null}
+        <p className="mt-3 text-[12px] leading-relaxed text-[#6B7390]">
+          <a href="/auth/condiciones#sorteo" className="font-semibold text-[#0b2da0]">Bases del sorteo</a>. Apple y Google no participan ni lo patrocinan.
+        </p>
       </div>
     </section>
   )

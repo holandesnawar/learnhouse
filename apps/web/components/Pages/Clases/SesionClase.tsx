@@ -19,6 +19,7 @@ import { useCursosEnDirecto } from '@/hooks/queries/useCursosEnDirecto'
 import { diaCorto } from '@services/tareas/tareas'
 import { tituloDeClase } from '@/lib/nawar/salaProfes'
 import { textosDeClase } from '@/lib/nawar/palabraClase'
+import { motivoClaro } from '@/lib/nawar/motivoClaro'
 
 const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
 const sinPrefijo = (uuid: string) => String(uuid || '').replace(/^course_/, '')
@@ -28,7 +29,9 @@ export default function SesionClase({ courseuuid, semanaId }: { courseuuid: stri
   const org = useOrg() as any
   const orgslug: string = org?.slug || ''
   const ruta = (p: string) => getUriWithOrg(orgslug, p)
-  const { data, isLoading, isError, error } = useSemanasClase(courseUuid)
+  const { data, isLoading, isError: conError, error, refetch } = useSemanasClase(courseUuid)
+  // Un corte al refrescar no quita la clase que ya se veía.
+  const isError = conError && !data
   const { data: cursos } = useCursosEnDirecto()
   const curso = (cursos || []).find((c: any) => sinPrefijo(c.uuid) === courseUuid) as any
   const nombreCurso: string = curso?.nombre || ''
@@ -84,14 +87,20 @@ export default function SesionClase({ courseuuid, semanaId }: { courseuuid: stri
         ) : isError || !sem ? (
           <div className="mx-auto max-w-md px-6 py-20 text-center">
             <p className="text-[17px] font-semibold text-[#0B1033]" style={POPPINS}>
-              {t('Esta clase no está aquí')}
+              {isError ? 'No se ha podido cargar la clase' : t('Esta clase no está aquí')}
             </p>
             <p className="mt-2 text-[14px] leading-relaxed text-[#4A5272]">
-              {isError ? (error as any)?.message || 'Puede que no sea una de tus clases.' : t('Puede que se haya quitado. Las que hay están en la página de la clase.')}
+              {isError ? motivoClaro(error, 'Mira tu conexión y vuelve a intentarlo.') : t('Puede que se haya quitado. Las que hay están en la página de la clase.')}
             </p>
-            <Link href={volver} className="mt-6 inline-flex h-10 items-center rounded-lg bg-[#0b2da0] px-4 text-[14px] font-semibold text-white hover:bg-[#0a2690]">
-              {t('Volver a la clase')}
-            </Link>
+            {isError ? (
+              <button type="button" onClick={() => refetch()} className="mt-6 inline-flex h-10 items-center rounded-lg bg-[#0b2da0] px-4 text-[14px] font-semibold text-white hover:bg-[#0a2690]">
+                Reintentar
+              </button>
+            ) : (
+              <Link href={volver} className="mt-6 inline-flex h-10 items-center rounded-lg bg-[#0b2da0] px-4 text-[14px] font-semibold text-white hover:bg-[#0a2690]">
+                {t('Volver a la clase')}
+              </Link>
+            )}
           </div>
         ) : (
           <SemanasClase

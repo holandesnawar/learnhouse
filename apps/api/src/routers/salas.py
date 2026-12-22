@@ -236,7 +236,7 @@ async def api_hoja_comun_poner(
         raise HTTPException(status_code=403, detail="Solo el equipo de la escuela")
     if file is None:
         return hoja_comun.sigo_aqui(curso.course_uuid)
-    datos = await file.read()
+    datos = await file.read(hoja_comun.MAX_BYTES + 1)
     if len(datos) > hoja_comun.MAX_BYTES:
         raise HTTPException(status_code=413, detail="La página pesa demasiado")
     from src.services.communities.attachments import tipo_de_foto

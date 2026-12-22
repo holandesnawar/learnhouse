@@ -781,7 +781,7 @@ async def get_list_of_invited_users(
         )
 
     # RBAC check
-    await rbac_check(request, org.org_uuid, current_user, "read", db_session)
+    await rbac_check(request, org.org_uuid, current_user, "update", db_session)
 
     # Connect to Redis
     r = redis.Redis.from_url(redis_conn_string)

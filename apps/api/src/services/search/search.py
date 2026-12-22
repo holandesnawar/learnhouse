@@ -4,7 +4,7 @@ from sqlalchemy import ColumnElement, func, true as sa_true
 from sqlmodel import select, or_, and_
 from sqlmodel.ext.asyncio.session import AsyncSession
 from pydantic import BaseModel, ConfigDict
-from src.db.users import PublicUser, AnonymousUser, UserRead, User, APITokenUser
+from src.db.users import PublicUser, AnonymousUser, PersonaPublica, User, APITokenUser
 from src.db.courses.courses import Course, CourseRead
 from src.db.collections import Collection, CollectionRead
 from src.db.collections_courses import CollectionCourse
@@ -43,7 +43,7 @@ class SearchResult(BaseModel):
 
     courses: List[CourseRead]
     collections: List[CollectionRead]
-    users: List[UserRead]
+    users: List[PersonaPublica]
     communities: List[CommunityRead]
     discussions: List[SearchDiscussionRead]
     playgrounds: List[PlaygroundRead]
@@ -121,6 +121,25 @@ async def _paginate_and_count_rows(
         select(func.count()).select_from(query.order_by(None).subquery())
     )).scalar_one()
     return list(rows), int(total)
+
+
+async def _lo_que_ve(user_id: int, org_id: int, db_session: AsyncSession) -> tuple[set | None, set]:
+    """(canales que puede abrir —None = todos—, personas que ha bloqueado)."""
+    from src.security.rbac.constants import STAFF_ROLE_IDS
+    from src.services.communities.engagement import _canales_que_ve
+    from src.services.moderacion.moderacion import bloqueados_de
+
+    rol = (
+        await db_session.execute(
+            select(UserOrganization.role_id).where(
+                UserOrganization.user_id == user_id, UserOrganization.org_id == org_id
+            )
+        )
+    ).scalars().first()
+    # El equipo de clases lee cualquier canal (`_check_usergroup_membership`);
+    # los del chat del equipo ya no salen en el buscador (SIN_EQUIPO).
+    vistos = None if rol in STAFF_ROLE_IDS else await _canales_que_ve(user_id, [org_id], db_session)
+    return vistos, await bloqueados_de(user_id, db_session)
 
 
 async def search_across_org(
@@ -222,6 +241,13 @@ async def search_across_org(
         )
         users, total_users = await _paginate_and_count(db_session, users_q, page, limit)
 
+    # Los canales que esta persona puede abrir (los de sus grupos): el buscador
+    # no enseña ni el canal ni sus mensajes a quien no lo ve en la comunidad.
+    # None = todos (administradores y el equipo de clases, que los lee todos).
+    canales_vistos, bloqueados = (None, set()) if only_public else await _lo_que_ve(
+        resolve_acting_user_id(current_user), org.id, db_session
+    )
+
     # ── Communities ──────────────────────────────────────────────────────────
     communities_q = (
         select(Community)
@@ -230,6 +256,8 @@ async def search_across_org(
     )
     if only_public:
         communities_q = communities_q.where(Community.public == sa_true())
+    elif canales_vistos is not None:
+        communities_q = communities_q.where(Community.id.in_(canales_vistos))  # type: ignore[union-attr]
     communities, total_communities = await _paginate_and_count(
         db_session, communities_q, page, limit
     )
@@ -243,6 +271,10 @@ async def search_across_org(
     )
     if only_public:
         discussions_q = discussions_q.where(Community.public == sa_true())
+    elif canales_vistos is not None:
+        discussions_q = discussions_q.where(Community.id.in_(canales_vistos))  # type: ignore[union-attr]
+    if bloqueados:
+        discussions_q = discussions_q.where(Discussion.author_id.not_in(bloqueados))  # type: ignore[attr-defined]
     discussions, total_discussions = await _paginate_and_count_rows(
         db_session, discussions_q, page, limit
     )
@@ -284,7 +316,7 @@ async def search_across_org(
 
     collection_reads = await _build_collection_reads(db_session, collections)
 
-    user_reads = [UserRead.model_validate(u) for u in users]
+    user_reads = [PersonaPublica.model_validate(u) for u in users]
     community_reads = [CommunityRead.model_validate(c) for c in communities]
     discussion_reads = [
         SearchDiscussionRead(

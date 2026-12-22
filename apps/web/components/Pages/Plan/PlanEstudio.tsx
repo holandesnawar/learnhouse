@@ -21,6 +21,7 @@ import { useAvisosMovil } from '@components/Objects/AvisosMovil/useAvisosMovil'
 import { tocaExplicarAvisos } from '@components/Objects/AvisosMovil/PasosAvisos'
 import { useOrg } from '@components/Contexts/OrgContext'
 import BloqueAvisos from '@components/Objects/AvisosMovil/BloqueAvisos'
+import { cerrarConCuidado, fondoConCuidado } from '@/lib/nawar/cerrarConCuidado'
 
 const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
 const VISTA = 'nawar.plan.ventana'
@@ -68,6 +69,10 @@ export function VentanaPlan({ inicial, onCerrar, sinAvisos = false }: { inicial:
   // «Tu plan» se cortaba por debajo y no se veía el botón de guardar).
   const [paso, setPaso] = useState(1)
   const org = useOrg() as any
+  // Lo escrito a mano y sin guardar: cerrar pregunta antes (22/12/2026).
+  const hayAlgo =
+    fase === 'plan' &&
+    (texto !== p.objetivo_texto || deDonde !== (p.de_donde || '') || viveEn !== (p.vive_en || '') || problema !== (p.problema || '') || en4 !== (p.en_4_meses || ''))
   const elegido = inicial.opciones.objetivos.find((o) => o.id === objetivo)
 
   const guardar = async () => {
@@ -94,7 +99,7 @@ export function VentanaPlan({ inicial, onCerrar, sinAvisos = false }: { inicial:
 
   return (
     <EnElCuerpo>
-      <div className="ventana-app fixed inset-0 z-[998] bg-[#0B1033]/45 flex items-end sm:items-center justify-center sm:p-4" onClick={onCerrar}>
+      <div className="ventana-app fixed inset-0 z-[998] bg-[#0B1033]/45 flex items-end sm:items-center justify-center sm:p-4" {...fondoConCuidado(hayAlgo, onCerrar)}>
         <div
           role="dialog"
           aria-modal="true"
@@ -121,7 +126,7 @@ export function VentanaPlan({ inicial, onCerrar, sinAvisos = false }: { inicial:
                   <span key={n} className={`h-1.5 rounded-full transition-all ${n === paso ? 'w-6 bg-[#0b2da0]' : n < paso ? 'w-3 bg-[#0b2da0]/45' : 'w-3 bg-[#DDE3F0]'}`} />
                 ))}
               </div>
-              <button type="button" onClick={onCerrar} aria-label="Cerrar" className="shrink-0 p-1.5 -mr-1.5 text-[#8A93A3] hover:text-[#0B1033]">
+              <button type="button" onClick={() => cerrarConCuidado(hayAlgo, onCerrar)} aria-label="Cerrar" className="shrink-0 p-1.5 -mr-1.5 text-[#8A93A3] hover:text-[#0B1033]">
                 <X size={20} />
               </button>
             </div>
@@ -251,7 +256,7 @@ export function VentanaPlan({ inicial, onCerrar, sinAvisos = false }: { inicial:
                 Atrás
               </button>
             ) : (
-              <button type="button" onClick={onCerrar} className="h-11 px-2 text-[14.5px] font-semibold text-[#4A5272] hover:text-[#0B1033]">
+              <button type="button" onClick={() => cerrarConCuidado(hayAlgo, onCerrar)} className="h-11 px-2 text-[14.5px] font-semibold text-[#4A5272] hover:text-[#0B1033]">
                 Ahora no
               </button>
             )}

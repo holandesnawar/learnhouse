@@ -286,14 +286,22 @@ function setMyToken(id: string, token: string): void {
   if (typeof window === 'undefined') return
   const tokens = getMyTokens()
   tokens[id] = token
-  localStorage.setItem(TOKENS_KEY, JSON.stringify(tokens))
+  try {
+    localStorage.setItem(TOKENS_KEY, JSON.stringify(tokens))
+  } catch {
+    /* la consulta ya está creada: solo no podrá editarla desde aquí */
+  }
 }
 
 function removeMyToken(id: string): void {
   if (typeof window === 'undefined') return
   const tokens = getMyTokens()
   delete tokens[id]
-  localStorage.setItem(TOKENS_KEY, JSON.stringify(tokens))
+  try {
+    localStorage.setItem(TOKENS_KEY, JSON.stringify(tokens))
+  } catch {
+    /* nada */
+  }
 }
 
 export function isMyConsulta(id: string): boolean {

@@ -240,9 +240,8 @@ class TestCommunitiesService:
                 mock_request, org.id, admin_user, db
             )
 
-        assert [community.community_uuid for community in anon_result] == [
-            public_community.community_uuid
-        ]
+        # Nawar (22/12/2026): sin entrar, ni la lista de canales.
+        assert anon_result == []
         assert {community.community_uuid for community in regular_result} == {
             public_community.community_uuid,
             private_community.community_uuid,

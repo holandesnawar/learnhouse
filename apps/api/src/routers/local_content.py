@@ -57,6 +57,13 @@ def _validate_content_path(file_path: str) -> Path | None:
     return Path(full_real)
 
 
+def _relativa(resuelta: Path) -> str:
+    """La ruta dentro de content/ del archivo que se va a servir DE VERDAD: los
+    permisos se miran sobre esa, no sobre lo que venía escrito en la dirección."""
+    base_real = os.path.realpath(str(CONTENT_DIR))
+    return os.path.relpath(str(resuelta), base_real).replace(os.sep, "/")
+
+
 async def _check_content_access(
     file_path: str,
     current_user: PublicUser | AnonymousUser | APITokenUser,
@@ -213,7 +220,7 @@ async def serve_local_content(
     if resolved is None:
         raise HTTPException(status_code=400, detail="Invalid path")
 
-    await _check_content_access(file_path, current_user, db_session)
+    await _check_content_access(_relativa(resolved), current_user, db_session)
 
     if not resolved.is_file():
         raise HTTPException(status_code=404, detail="File not found")
@@ -254,7 +261,7 @@ async def head_local_content(
     if resolved is None:
         raise HTTPException(status_code=400, detail="Invalid path")
 
-    await _check_content_access(file_path, current_user, db_session)
+    await _check_content_access(_relativa(resolved), current_user, db_session)
 
     if not resolved.is_file():
         raise HTTPException(status_code=404, detail="File not found")

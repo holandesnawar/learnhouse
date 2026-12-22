@@ -1,3 +1,4 @@
+import os
 import json
 import logging
 from datetime import datetime
@@ -13,7 +14,7 @@ from src.security.rbac.rbac import (
     authorization_verify_based_on_org_admin_status,
     authorization_verify_if_user_is_anon,
 )
-from src.security.rbac.constants import ADMIN_ROLE_ID, STAFF_ROLE_IDS
+from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS, ADMIN_ROLE_ID, STAFF_ROLE_IDS
 from src.db.users import AnonymousUser, APITokenUser, InternalUser, PublicUser
 from src.db.user_organizations import UserOrganization
 from src.db.organizations import (
@@ -27,6 +28,7 @@ from fastapi import HTTPException, UploadFile, status, Request
 from src.services.orgs.uploads import upload_org_logo, upload_org_preview, upload_org_thumbnail, upload_org_landing_content, upload_org_auth_background, upload_org_og_image, upload_org_favicon
 from src.db.organization_config import AuthBrandingConfig, SeoOrgConfig
 from src.core.ee_hooks import is_multi_org_allowed
+from src.services.orgs.config_publica import DENTRO, TODO, con_alcance, para_quien_pide
 from src.services.webhooks.dispatch import dispatch_webhooks
 
 
@@ -102,7 +104,7 @@ async def get_organization_by_uuid(
     if org_config is None:
         logging.error(f"Organization {org_uuid} has no config")
 
-    return _build_org_read_with_resolved(org, org_config)
+    return await para_quien_pide(_build_org_read_with_resolved(org, org_config), current_user, db_session)
 
 
 async def get_organization_by_slug(
@@ -113,10 +115,12 @@ async def get_organization_by_slug(
 ) -> OrganizationRead:
     from src.services.orgs.cache import get_cached_org_by_slug, set_cached_org_by_slug
 
-    # Check Redis cache first (org read is public, no RBAC needed)
+    # Check Redis cache first (org read is public, no RBAC needed). En la copia
+    # va la configuración entera; se recorta según quién pregunta al contestar
+    # (`config_publica.py`).
     cached = get_cached_org_by_slug(org_slug)
     if cached is not None:
-        return OrganizationRead(**cached)
+        return await para_quien_pide(OrganizationRead(**cached), current_user, db_session)
 
     statement = select(Organization).where(Organization.slug == org_slug).order_by(Organization.id)
     org = (await db_session.execute(statement)).scalars().first()
@@ -141,7 +145,7 @@ async def get_organization_by_slug(
     except Exception:
         pass
 
-    return org_read
+    return await para_quien_pide(org_read, current_user, db_session)
 
 
 async def create_org(
@@ -662,7 +666,7 @@ async def get_orgs_by_user(
 ) -> list[OrganizationRead]:
     # Join Organization, UserOrganization and OrganizationConfig in a single query
     statement = (
-        select(Organization, OrganizationConfig)
+        select(Organization, OrganizationConfig, UserOrganization.role_id)
         .join(UserOrganization)
         .outerjoin(OrganizationConfig)
         .where(
@@ -679,10 +683,10 @@ async def get_orgs_by_user(
 
     # Process results in memory
     orgsWithConfig = []
-    for org, org_config in org_data:
+    for org, org_config, role_id in org_data:
         config = OrganizationConfig.model_validate(org_config) if org_config else {}
         org_read = OrganizationRead(**org.model_dump(), config=config)
-        orgsWithConfig.append(org_read)
+        orgsWithConfig.append(con_alcance(org_read, TODO if role_id in ADMIN_OR_MAINTAINER_ROLE_IDS else DENTRO))
 
     return orgsWithConfig
 
@@ -1841,6 +1845,10 @@ async def get_org_join_mechanism(
     else:
         signup_mechanism = config.get("features", {}).get("members", {}).get("signup_mode", "open")
 
+    # Nawar (22/12/2026): esta escuela es siempre por invitación, diga lo que
+    # diga el ajuste de fábrica («open»). LEARNHOUSE_REGISTRO_ABIERTO=si lo abre.
+    if signup_mechanism == "open" and (os.environ.get("LEARNHOUSE_REGISTRO_ABIERTO") or "").strip().lower() not in ("si", "sí", "true", "1"):
+        return "inviteOnly"
     return signup_mechanism
 
 async def upload_org_preview_service(

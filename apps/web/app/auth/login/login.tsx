@@ -540,13 +540,21 @@ const LoginClient = (props: LoginClientProps) => {
               <p className={c.ayuda}>
                 ¿Problemas para entrar?{' '}
                 <a
-                  href="https://www.holandesnawar.com/contacto"
+                  href={enApp ? 'mailto:info@holandesnawar.com' : 'https://www.holandesnawar.com/contacto'}
                   className={`${c.ayudaLink} transition-colors`}
                 >
                   Escríbenos
                 </a>
                 .
               </p>
+              {/* Las normas de la comunidad y la privacidad se aceptan al entrar (22/12/2026). */}
+              {enApp ? (
+                <p className="text-center text-[12.5px] leading-relaxed text-[#4B5272]">
+                  Al entrar aceptas las{' '}
+                  <Link href="/auth/condiciones" className="font-semibold text-[#0b2da0]">condiciones de uso</Link> y la{' '}
+                  <Link href="/auth/privacidad" className="font-semibold text-[#0b2da0]">política de privacidad</Link>.
+                </p>
+              ) : null}
             </div>
           </FormLayout>
           </div>

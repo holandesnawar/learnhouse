@@ -1,7 +1,7 @@
 from typing import Optional, List
 from sqlalchemy import Column, ForeignKey, Integer, Text, Boolean, String
 from sqlmodel import Field, SQLModel
-from src.db.users import UserRead
+from src.db.users import PersonaPublica
 
 
 # Available discussion labels
@@ -85,7 +85,7 @@ class DiscussionRead(SQLModel):
 
 
 class DiscussionReadWithAuthor(DiscussionRead):
-    author: Optional[UserRead] = None
+    author: Optional[PersonaPublica] = None
 
 
 class ReactionLite(SQLModel):

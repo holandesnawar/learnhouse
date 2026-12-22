@@ -2,6 +2,7 @@
 
 import React from 'react'
 import LogoVivo from '@components/Objects/App/LogoVivo'
+import { useEsApp } from '@/lib/nawar/app'
 
 // Focused auth screen (login, forgot, reset, crear-cuenta): no marketing
 // navbar, no footer — a sign-in screen is a task, not a page to browse.
@@ -17,6 +18,7 @@ const LOGO_URL = 'https://d1yei2z3i6k35z.cloudfront.net/9533860/671a9c9265e23_Lo
 // `claro` (18/12/2026): el inicio de sesión de la app, en blanco como el de
 // cualquier programa. La web sigue con el azul.
 export default function AuthShell({ children, claro = false }: { children: React.ReactNode; claro?: boolean }) {
+  const enApp = useEsApp()
   if (claro) {
     return (
       <div
@@ -56,7 +58,8 @@ export default function AuthShell({ children, claro = false }: { children: React
     >
       <div className="min-h-full flex flex-col items-center justify-center px-6 py-12 sm:py-16">
         <a
-          href="https://www.holandesnawar.com/"
+          // Dentro de la app no se lleva a la web (allí se vende la formación).
+          href={enApp ? '/login' : 'https://www.holandesnawar.com/'}
           className="shrink-0 mb-8 sm:mb-10"
           aria-label="Holandés Nawar"
         >

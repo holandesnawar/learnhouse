@@ -182,11 +182,11 @@ async def upload_attachment(file: UploadFile, org_uuid: str) -> dict:
         # Validación propia: extensión conocida y tamaño razonable.
         if extension.lower() not in AUDIO_EXTENSIONS:
             raise HTTPException(status_code=400, detail="Ese formato de audio no vale")
-        data = await file.read()
+        data = await file.read(max_size + 1)
         if len(data) > max_size:
             raise HTTPException(status_code=400, detail="El audio pesa demasiado")
     elif kind == "image":
-        data = await file.read()
+        data = await file.read(max_size + 1)
         original = nombre_de_foto(original, data)
         if len(data) > max_size:
             raise HTTPException(

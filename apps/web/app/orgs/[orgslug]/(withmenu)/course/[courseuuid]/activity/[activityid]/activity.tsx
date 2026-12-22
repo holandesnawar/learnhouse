@@ -62,6 +62,7 @@ import { getSituacion } from '@/lib/exercises-app/situaciones'
 import { useIrALaPresentacion } from '@components/Pages/Presentaciones/useIrALaPresentacion'
 import { useIrALaGrabacion } from '@components/Pages/Grabaciones/useIrALaGrabacion'
 import FinLeccionApp from '@components/Pages/Activity/FinLeccionApp'
+import NoCargo from '@components/Objects/NoCargo'
 import { finDeLeccion, type FinLeccion } from '@/lib/nawar/finLeccion'
 import { esApp, vibrar } from '@/lib/nawar/app'
 import { CURSO_FORMACION_UUID } from '@/lib/nawar/cursos'
@@ -298,8 +299,8 @@ function ActivityClient(props: ActivityClientProps) {
   const orgslug = props.orgslug
   const org = useOrg() as any
 
-  const { data: course, isLoading: courseLoading } = useCourseMeta(courseuuid)
-  const { data: activity, isLoading: activityLoading } = useActivity(activityid)
+  const { data: course, isLoading: courseLoading, isError: courseFallo, refetch: recargarCurso } = useCourseMeta(courseuuid)
+  const { data: activity, isLoading: activityLoading, isError: activityFallo, refetch: recargarClase } = useActivity(activityid)
   const session = useLHSession() as any;
   const pathname = usePathname()
   const access_token = session?.data?.tokens?.access_token;
@@ -629,6 +630,15 @@ function ActivityClient(props: ActivityClientProps) {
     }
   }
     , [activity, pathname, isFocusMode])
+
+  // Sin esto, la lección se quedaba en gris para siempre (22/12/2026).
+  if (!course && courseFallo) {
+    return (
+      <GeneralWrapperStyled>
+        <NoCargo texto="No se ha podido cargar la lección" onReintentar={() => { recargarCurso(); recargarClase() }} className="py-24" />
+      </GeneralWrapperStyled>
+    )
+  }
 
   if (courseLoading || !course) {
     return (
@@ -1016,7 +1026,9 @@ function ActivityClient(props: ActivityClientProps) {
                     </div>
 
 
-                      {activityLoading || !activity ? (
+                      {!activity && activityFallo && activityid !== 'end' ? (
+                        <NoCargo texto="No se ha podido cargar la lección" onReintentar={() => recargarClase()} className="py-20" />
+                      ) : activityLoading || !activity ? (
                         <ActivityContentSkeleton activityType={displayActivityType} />
                       ) : activity.published == false ? (
                         <div className="p-7 rounded-lg bg-gray-800">
@@ -1074,15 +1086,15 @@ function ActivityClient(props: ActivityClientProps) {
                       {activity && activity.published == true && activity.content.paid_access != false && (activity.activity_sub_type !== 'SUBTYPE_DYNAMIC_EMBED' || isNativeExercise) && (
                         <div className="sticky bottom-3 sm:bottom-4 mt-4" style={{ zIndex: 'var(--z-interactive)' }}>
                           <div className="bg-white/95 backdrop-blur-md rounded-2xl border border-[#DDE6F5] px-3 sm:px-4 py-2.5">
-                            <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2 sm:gap-0">
-                              <div className="order-1 sm:order-none">
+                            <div className="flex flex-row justify-between items-stretch sm:items-center gap-2 sm:gap-0">
+                              <div className="min-w-0 flex-1 empty:hidden sm:flex-none">
                                 <PreviousActivityButton
                                   course={course}
                                   currentActivityId={activity.id}
                                   orgslug={orgslug}
                                 />
                               </div>
-                              <div className="flex items-center justify-between sm:justify-end space-x-2 order-2 sm:order-none">
+                              <div className="flex min-w-0 flex-1 items-center justify-between sm:flex-none sm:justify-end space-x-2">
                                 {activity.activity_type === 'TYPE_ASSIGNMENT' && (
                                   <ActivityActions
                                     activity={activity}

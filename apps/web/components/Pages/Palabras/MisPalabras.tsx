@@ -9,7 +9,8 @@
  * Arriba, el repaso de hoy en tarjetas (con su audio); debajo, la lista
  * entera por lección. El emoji y el ejemplo salen de courseData por el id.
  */
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import toast from 'react-hot-toast'
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight, Check, SpeakerHigh, X } from '@phosphor-icons/react'
 import { LESSONS, MODULES } from '@/lib/exercises-app/courseData'
@@ -18,6 +19,7 @@ import { cambiarPalabras, usePalabras, type MiPalabra } from '@services/student/
 import { decirNl } from '@components/Objects/Grabar/DiloTu'
 import { cuandoVuelve, pasosHechos } from '@/lib/nawar/misPalabras'
 import { confirmar } from '@/lib/nawar/confirmar'
+import NoCargo from '@components/Objects/NoCargo'
 import { RUTA_FORMACION } from '@/lib/nawar/cursos'
 
 interface Ficha {
@@ -44,14 +46,14 @@ function useFichas(): Map<string, Ficha> {
 function TarjetaRepaso({
   palabras,
   fichas,
-  token,
   practica,
+  onResultado,
   onFin,
 }: {
   palabras: MiPalabra[]
   fichas: Map<string, Ficha>
-  token: string
   practica: boolean
+  onResultado: (id: string, ok: boolean) => void
   onFin: (bien: number, mal: number) => void
 }) {
   const [i, setI] = useState(0)
@@ -63,7 +65,7 @@ function TarjetaRepaso({
   const nl = p.nl || f?.item?.dutch || ''
 
   function responder(ok: boolean) {
-    if (!practica) cambiarPalabras(token, { resultados: [{ id: p.id, ok }] })
+    if (!practica) onResultado(p.id, ok)
     const b = bien + (ok ? 1 : 0)
     const m = mal + (ok ? 0 : 1)
     setBien(b)
@@ -145,11 +147,22 @@ function TarjetaRepaso({
 }
 
 export default function MisPalabras() {
-  const { palabras, token, cargando } = usePalabras()
+  const { palabras, token, cargando, fallo, mutate } = usePalabras()
   const fichas = useFichas()
   const [modo, setModo] = useState<'' | 'hoy' | 'practica'>('')
   const [fin, setFin] = useState<{ bien: number; mal: number; practica: boolean } | null>(null)
   const [quitando, setQuitando] = useState<string>('')
+  // Lo contestado que no se ha podido guardar (sin cobertura): se reintenta.
+  const pendientes = useRef<{ id: string; ok: boolean }[]>([])
+  const [sinGuardar, setSinGuardar] = useState(0)
+
+  async function guardar(lote: { id: string; ok: boolean }[]) {
+    if (!lote.length) return
+    const r = token ? await cambiarPalabras(token, { resultados: lote }) : null
+    if (!r) pendientes.current.push(...lote)
+    setSinGuardar(pendientes.current.length)
+  }
+  const guardarResultado = (id: string, ok: boolean) => void guardar([{ id, ok }])
 
   const hoy = palabras?.hoy || ''
   const items = palabras?.items || []
@@ -170,7 +183,7 @@ export default function MisPalabras() {
     const ok = await confirmar(`¿Quitar «${p.nl}» de tus palabras? Ya no te volverá a salir en el repaso.`, { boton: 'Quitar', peligro: true })
     if (!ok) return
     setQuitando(p.id)
-    await cambiarPalabras(token, { quitar: [p.id] })
+    if (!(await cambiarPalabras(token, { quitar: [p.id] }))) toast.error('No se ha podido quitar. Inténtalo otra vez.')
     setQuitando('')
   }
 
@@ -187,7 +200,17 @@ export default function MisPalabras() {
         Las que marcaste «No la domino» en las flashcards. Vuelven mañana, a los 3, a los 7 y a los 14 días, hasta que se quedan.
       </p>
 
-      {cargando && !palabras ? (
+      {sinGuardar > 0 && (
+        <NoCargo
+          texto={sinGuardar === 1 ? 'No se ha podido guardar 1 palabra del repaso' : `No se han podido guardar ${sinGuardar} palabras del repaso`}
+          onReintentar={() => guardar(pendientes.current.splice(0))}
+          className="mt-6 rounded-2xl border border-[#F0DFBF] bg-[#FFFBF2] py-3"
+        />
+      )}
+
+      {fallo ? (
+        <NoCargo texto="No se han podido cargar tus palabras" onReintentar={() => mutate()} className="py-16" />
+      ) : cargando && !palabras ? (
         <div data-cargando className="mt-8 h-40 animate-pulse rounded-2xl bg-[#F0F2F7]" />
       ) : modo && token && listaRepaso.length > 0 ? (
         <div className="mt-8">
@@ -201,7 +224,7 @@ export default function MisPalabras() {
           <TarjetaRepaso
             palabras={listaRepaso}
             fichas={fichas}
-            token={token}
+            onResultado={guardarResultado}
             practica={modo === 'practica'}
             onFin={(bien, mal) => {
               setFin({ bien, mal, practica: modo === 'practica' })

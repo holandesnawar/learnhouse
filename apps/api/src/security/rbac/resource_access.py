@@ -249,6 +249,16 @@ class ResourceAccessChecker:
         config: ResourceConfig,
     ) -> AccessDecision:
         """Check if anonymous user can read the resource."""
+        # Nawar (22/12/2026): la comunidad es de los alumnos. Sin entrar no se lee
+        # ningún canal, aunque esté marcado como público.
+        if str(resource_uuid).startswith("community_"):
+            return AccessDecision(
+                allowed=False,
+                reason="The community is only for members",
+                resource_uuid=resource_uuid,
+                user_id=0,
+                action="read",
+            )
         is_public, is_published = await self._is_public_and_published(resource_uuid, config)
 
         # For resources with published field, both must be true
@@ -998,9 +1008,16 @@ class ResourceAccessChecker:
         # If no UserGroups linked, resource is accessible to any authenticated user.
         # UsersOnly semantics: public=false + no linked group = signed-in users only;
         # the anonymous branch short-circuits above via user_id == 0.
+        # Nawar (22/12/2026): de la ESCUELA; una cuenta suelta no ve nada.
         if not usergroup_resources:
-            self._usergroup_cache[cache_key] = True
-            return True
+            from src.db.user_organizations import UserOrganization
+            from src.security.superadmin import is_user_superadmin
+
+            de_la_escuela = (
+                await self.db_session.execute(select(UserOrganization.id).where(UserOrganization.user_id == user_id))
+            ).first() is not None or await is_user_superadmin(user_id, self.db_session)
+            self._usergroup_cache[cache_key] = de_la_escuela
+            return de_la_escuela
 
         # Check if user is a member of any linked UserGroup
         usergroup_ids = [ugr.usergroup_id for ugr in usergroup_resources]

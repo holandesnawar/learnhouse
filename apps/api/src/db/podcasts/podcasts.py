@@ -3,7 +3,7 @@ from sqlalchemy import Column, ForeignKey, Integer
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field, SQLModel
 from pydantic import BaseModel
-from src.db.users import UserRead
+from src.db.users import PersonaPublica
 from src.db.resource_authors import ResourceAuthorshipEnum, ResourceAuthorshipStatusEnum
 
 
@@ -29,7 +29,7 @@ class PodcastSEO(BaseModel):
 
 
 class AuthorWithRole(SQLModel):
-    user: UserRead
+    user: PersonaPublica
     authorship: ResourceAuthorshipEnum
     authorship_status: ResourceAuthorshipStatusEnum
     creation_date: str
