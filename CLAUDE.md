@@ -11944,6 +11944,20 @@ nada.**
 - Sin hacer: los closers en el chat del equipo, y separar los avisos de Mensajes
   (la burbuja de arriba sale en los dos espacios).
 
+### «Lo que tienes que hacer», arriba de Hoy (23/12/2026)
+Usuario: «no está muy claro lo que tienen que hacer… todos tienen asignado mínimo
+un módulo de la siguiente formación, debería salir como tarea». Hoy (y el Inicio
+de la sala con la barra de antes) empieza con UNA lista: sus módulos, sus tareas,
+lo que hay que corregir y los procesos por leer; debajo, el tema y sus clases.
+- **Su módulo = un tablero compartido con esa persona con «Puede editar»** (ni
+  oculto ni solo ver), con «2 de 6 hechas · Sigue: Les 3». Sin tabla nueva.
+  `services/equipo/hoy.py` (cabecera: leerla), rutas `GET /equipo/org/{id}/hoy` y
+  `PUT …/hoy/modulo/{tablero}`; pantalla `Pages/Equipo/LoQueToca.tsx`; test
+  `test_hoy_equipo.py`.
+- **«Quién tiene qué»** (administradores): cada persona con lo suyo; al tocarla,
+  lo que le sale a ella, y «Asignar» (módulo, tarea, proceso o clase). Asignar un
+  módulo no avisa (`AVISAR_ASIGNACIONES` sigue en `False`).
+
 ## Actualizaciones: una subida a la semana (22/12/2026)
 Usuario: «una parte de developer en la escuela, con todos los mini cambios que te
 voy diciendo, para subir 1 vez a la semana todo junto… con un título que yo

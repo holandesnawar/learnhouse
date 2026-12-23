@@ -43,10 +43,13 @@ import CalendarioEquipo from './CalendarioEquipo'
 import ArchivoClases from './ArchivoClases'
 import PresentacionesEquipo from './PresentacionesEquipo'
 import ManualEquipo from './ManualEquipo'
-import TareasEquipo, { TareasEnInicio } from './TareasEquipo'
+import TareasEquipo from './TareasEquipo'
+import LoQueToca from './LoQueToca'
 import QuienVeEspacios from './QuienVeEspacios'
 import { POPPINS } from './estilo'
 import { useEspacio } from '@/lib/nawar/espacioStore'
+import { esDe } from '@/lib/nawar/clasesProfes'
+import { agendaEquipo, cuando } from '@/lib/nawar/salaProfes'
 
 type Vista = 'clases' | 'tareas' | 'calendario' | 'presentaciones' | 'archivo' | 'manual' | 'alumnos'
 
@@ -154,7 +157,7 @@ export default function SalaProfes() {
               {conEspacios && vista !== 'clases' ? tituloVista : `${saludo}${nombre ? `, ${nombre}` : ''}`}
             </h1>
             <p className="mt-1 text-[14.5px] text-[#5B6382]">
-              {conEspacios && vista !== 'clases' ? QUE_ES[vista] : monitor ? 'Tu Spreekclub: tu próxima sesión y las que vienen.' : 'Tu próxima clase, lo que necesitas para darla y las que vienen.'}
+              {conEspacios && vista !== 'clases' ? QUE_ES[vista] : monitor ? 'Lo que tienes que hacer y tus próximas sesiones.' : yo.admin ? 'Lo tuyo, quién tiene qué y las próximas clases.' : 'Tu módulo, tus tareas y tus clases, todo aquí.'}
             </p>
           </div>
           {miembros.length && (!conEspacios || vista === 'clases') ? (
@@ -170,7 +173,7 @@ export default function SalaProfes() {
             </div>
           ) : null}
         </div>
-        {conEspacios && !['clases', 'calendario'].includes(vista) ? null : <TemaSemana orgId={org?.id} token={token} admin={yo.admin} temas={temas} onCambio={setTemas} />}
+        {vista === 'clases' || (conEspacios && vista !== 'calendario') ? null : <TemaSemana orgId={org?.id} token={token} admin={yo.admin} temas={temas} onCambio={setTemas} />}
         <nav className={`${conEspacios ? (vistasVisibles.length ? 'md:hidden ' : 'hidden ') : ''}mt-5 flex gap-1 overflow-x-auto border-b border-[#E4E8F2] -mx-4 px-4 sm:mx-0 sm:px-0`}>
           {vistasVisibles.map((v) => (
             <button
@@ -193,7 +196,23 @@ export default function SalaProfes() {
           <TareasEquipo key={tareaAbrir ?? 't'} orgId={org?.id} token={token} admin={yo.admin} abrir={tareaAbrir} />
         ) : vista === 'clases' ? (
           <>
-          <TareasEnInicio orgId={org?.id} token={token} ver={() => irA('tareas')} />
+          <LoQueToca
+            orgId={org?.id}
+            token={token}
+            ruta={ruta}
+            admin={yo.admin}
+            manual={manual}
+            setManual={setManual}
+            abrirProceso={(id) => irA('manual', id)}
+            verCalendario={() => irA('calendario')}
+            proximaDe={(n) => {
+              const a = semanas ? agendaEquipo(clases, semanas, hoy, (p) => esDe(p, n), 60).find((x) => x.mia) : null
+              return a ? `${cuando(a.semana.fecha, hoy).replace(/^el /, '')}${a.hora ? ` · ${a.hora}` : ''}` : ''
+            }}
+          />
+          <div className="mb-6">
+            <TemaSemana orgId={org?.id} token={token} admin={yo.admin} temas={temas} onCambio={setTemas} />
+          </div>
           <InicioSala
             clases={clases}
             semanas={cargado ? semanas : null}

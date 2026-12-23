@@ -256,6 +256,42 @@ async def api_sala_profes(
     }
 
 
+@router.get("/org/{org_id}/hoy", summary="Lo que tiene que hacer cada uno: módulos, tareas, procesos y correcciones.")
+async def api_hoy(
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.equipo import hoy
+    from src.services.equipo.monitores import es_monitor
+
+    admin = await _equipo(current_user, org_id, db_session)
+    return await hoy.resumen(org_id, current_user.id, admin, await es_monitor(current_user.id, org_id, db_session), db_session)
+
+
+class ModuloIn(BaseModel):
+    persona_id: int
+    si: bool = True
+
+
+@router.put("/org/{org_id}/hoy/modulo/{tablero_id}", summary="Poner o quitar un módulo a una persona del equipo (administradores).")
+async def api_asignar_modulo(
+    org_id: int,
+    tablero_id: int,
+    body: ModuloIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.equipo import hoy
+
+    await _admin(current_user, org_id, db_session)
+    try:
+        await hoy.asignar_modulo(org_id, tablero_id, body.persona_id, body.si, current_user, db_session)
+    except E.EquipoError as exc:
+        raise _error(exc)
+    return await hoy.resumen(org_id, current_user.id, True, False, db_session)
+
+
 class TemaIn(BaseModel):
     semana: str
     tema: str = ""

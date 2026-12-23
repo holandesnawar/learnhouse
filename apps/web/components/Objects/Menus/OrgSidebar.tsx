@@ -272,12 +272,19 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   useEffect(() => {
     const leer = () => setBusqueda(typeof window !== 'undefined' ? window.location.search : '')
     leer()
-    const t = window.setTimeout(leer, 60)
-    window.addEventListener('nawar-vista', leer)
+    let t = window.setTimeout(leer, 60)
+    // Otra vez un momento después (23/12/2026: en Calendario seguía marcada
+    // «Hoy»): el aviso puede llegar antes de que cambie la dirección.
+    const alCambiar = () => {
+      leer()
+      window.clearTimeout(t)
+      t = window.setTimeout(leer, 150)
+    }
+    window.addEventListener('nawar-vista', alCambiar)
     window.addEventListener('popstate', leer)
     return () => {
       window.clearTimeout(t)
-      window.removeEventListener('nawar-vista', leer)
+      window.removeEventListener('nawar-vista', alCambiar)
       window.removeEventListener('popstate', leer)
     }
   }, [pathname])
@@ -734,7 +741,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   // cargue la página nueva para moverla se sentía de web. Se suelta en cuanto
   // cambia la ruta (o a los 4 s, si la navegación no llega).
   const [tocada, setTocada] = useState<string | null>(null)
-  useEffect(() => setTocada(null), [actual])
+  useEffect(() => setTocada(null), [actual, busqueda])
   useEffect(() => {
     if (!tocada) return
     const t = window.setTimeout(() => setTocada(null), 4000)

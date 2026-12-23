@@ -11,8 +11,8 @@
  * aquí las mueve también en su tablero (la primera columna, una de en medio o
  * la última). Al abrir una, la ficha de siempre de los Tableros.
  *
- * `TareasEquipo` es la pestaña «Tareas»; `TareasEnInicio`, las tres primeras
- * arriba del Inicio de la sala.
+ * `TareasEquipo` es la pestaña «Tareas»; lo de cada uno sale además arriba de
+ * Hoy (`LoQueToca`), que abre `NuevaTarea` para asignar una.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -170,16 +170,19 @@ function Tarjeta({
   )
 }
 
-function NuevaTarea({
+export function NuevaTarea({
   todo,
   orgId,
   token,
+  paraQuien,
   onHecha,
   onCerrar,
 }: {
   todo: Todo
   orgId: number
   token: string
+  /** Con quién nace marcada (de serie, uno mismo). */
+  paraQuien?: number[]
   onHecha: () => void
   onCerrar: () => void
 }) {
@@ -198,7 +201,7 @@ function NuevaTarea({
     } catch {}
     return tableros[0]?.id || 0
   })
-  const [para, setPara] = useState<number[]>([todo.yo.id])
+  const [para, setPara] = useState<number[]>(paraQuien || [todo.yo.id])
   const [vence, setVence] = useState('')
   const [guardando, setGuardando] = useState(false)
 
@@ -505,43 +508,5 @@ export default function TareasEquipo({
         />
       ) : null}
     </div>
-  )
-}
-
-/** Arriba del Inicio de la sala: lo pendiente de cada uno, si tiene algo. */
-export function TareasEnInicio({ orgId, token, ver }: { orgId?: number; token: string; ver: () => void }) {
-  const [tareas, setTareas] = useState<TareaEquipo[] | null>(null)
-  useEffect(() => {
-    if (!orgId || !token) return
-    getTareas(orgId, false, token)
-      .then((d) => setTareas(d.tareas.filter((t) => t.estado !== 'hecho')))
-      .catch(() => setTareas(null))
-  }, [orgId, token])
-  if (!tareas || !tareas.length) return null
-  return (
-    <section className="mb-6 rounded-2xl border border-[#E2E8F4] bg-white p-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-semibold text-[#0B1033]" style={POPPINS}>
-          Tus tareas · {tareas.length} por terminar
-        </h2>
-        <button type="button" onClick={ver} className="text-[13px] font-semibold text-[#0b2da0] hover:underline">
-          Ver todas
-        </button>
-      </div>
-      <ul className="mt-2 divide-y divide-[#EEF1F7]">
-        {tareas.slice(0, 3).map((t) => (
-          <li key={t.id}>
-            <button type="button" onClick={ver} className="w-full py-2 flex items-center gap-2 text-left">
-              <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: t.tablero_color || '#0b2da0' }} />
-              <span className="min-w-0 flex-1 truncate text-[14px] text-[#0B1033]">{t.titulo}</span>
-              <span className="shrink-0 text-[12.5px] text-[#6B7393]">{t.estado === 'en_marcha' ? 'En marcha' : 'Por hacer'}</span>
-              {t.vence ? (
-                <span className={`shrink-0 text-[12.5px] ${t.vencida ? 'font-semibold text-[#C8322B]' : 'text-[#6B7393]'}`}>{fechaCorta(t.vence)}</span>
-              ) : null}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
   )
 }
