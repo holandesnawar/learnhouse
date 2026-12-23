@@ -6,6 +6,7 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    { "id": "repaso-escuchar-otra-vez", "titulo": "Repaso diario: escuchar otra vez siempre que quieras", "que": "Los dos altavoces, el del centro y el de arriba a la derecha, son botones para volver a oír la palabra. Fuera la pastilla «Sonando», que lo repetía.", "donde": ["escuela", "app"], "tipo": "arreglo", "estado": "listo", "version": "", "dia": "2026-12-23" },
     { "id": "reto-semana", "titulo": "Tu reto de la semana, corregido por un profe nativo", "que": "El alumno graba una situación real (llamar al médico, comprar pan…) y el profe le contesta en un chat con una nota de voz, su nota y palabras para repetir. En pruebas: solo dirección y la lista de pruebas.", "donde": ["escuela", "app"], "tipo": "nuevo", "estado": "listo", "version": "", "dia": "2026-12-23" },
     { "id": "logo-nuevo", "titulo": "El logo nuevo en todas partes", "que": "La escuela en el navegador, los correos, los PDF de Procesos, el certificado y la web pasan al logo nuevo, el mismo que ya lleva la app.", "donde": ["escuela", "web"], "tipo": "mejora", "estado": "listo", "version": "", "dia": "2026-12-22" },
     { "id": "actualizaciones", "titulo": "Esta página: Actualizaciones", "que": "Todo lo que pides, con su título y su estado, para subirlo junto una vez a la semana.", "donde": ["escuela"], "tipo": "nuevo", "estado": "listo", "version": "", "dia": "2026-12-22" },

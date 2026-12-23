@@ -30,7 +30,7 @@ const BOTON =
   'inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D9DFEA] bg-white px-2 py-2 text-[14px] font-medium text-[#0B1020] transition-colors active:bg-[#F3F5FA] hover:border-[#B9C3D6]'
 import { useEffect, useRef, useState } from 'react'
 import { Microphone, Play, Stop, ArrowCounterClockwise, SpeakerHigh, Check, Gauge, Repeat } from '@phosphor-icons/react'
-import { pedirAudio, urlVoz } from '@/lib/nawar/vozPrecarga'
+import { audioListo, pedirAudio, urlVoz } from '@/lib/nawar/vozPrecarga'
 import { ponerSuena, useSonando } from '@/lib/nawar/sonando'
 import { useEnPruebas } from '@services/novedades/novedades'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -39,18 +39,26 @@ import { corregirVoz, type CorreccionVoz } from '@services/student/repaso'
 
 const TOPE_SEG = 15
 
-let sonando: HTMLAudioElement | null = null
+/**
+ * UN solo reproductor para todo (23/12/2026: «suena la primera vez y luego no
+ * me deja escucharlo otra vez»). Antes cada escucha creaba un `Audio` nuevo y,
+ * en el iPhone, uno nuevo puede quedarse mudo sin avisar; el que ya ha sonado
+ * una vez vuelve a sonar siempre.
+ */
+let altavoz: HTMLAudioElement | null = null
 /** Avisa a quien esperaba a que acabara (`false` = lo han parado). */
 let alAcabar: ((entero: boolean) => void) | null = null
+let vigia: ReturnType<typeof setInterval> | null = null
 // Cada «suena esto» o «para» es un turno: un audio que llega tarde no suena.
 let turno = 0
 
 export function parar() {
   turno += 1
+  if (vigia) clearInterval(vigia)
+  vigia = null
   try {
-    sonando?.pause()
+    altavoz?.pause()
   } catch {}
-  sonando = null
   ponerSuena(false)
   const avisar = alAcabar
   alAcabar = null
@@ -60,31 +68,78 @@ export { useSonando }
 /** `true` si ha sonado entero; `false` si se ha parado. */
 export function sonar(url: string, rate = 1): Promise<boolean> {
   parar()
+  const mio = turno
   return new Promise((ok) => {
-    const a = new Audio(url)
-    a.playbackRate = rate
-    sonando = a
+    const a = (altavoz ??= new Audio())
     alAcabar = ok
     ponerSuena(true, parar)
     const fin = () => {
-      if (sonando !== a) return
-      sonando = null
+      if (mio !== turno) return
+      if (vigia) clearInterval(vigia)
+      vigia = null
       alAcabar = null
       ponerSuena(false)
       ok(true)
     }
     a.onended = fin
     a.onerror = fin
+    a.src = url
+    // Cargar otro audio devuelve la velocidad a la de serie: van las dos.
+    a.defaultPlaybackRate = rate
+    a.playbackRate = rate
     a.play().catch(fin)
+    // Si se queda parado (no avanza en 6 s), se da por acabado: el botón
+    // nunca se queda en «Sonando…» sin que suene nada.
+    let antes = -1
+    let quieto = 0
+    vigia = setInterval(() => {
+      quieto = a.currentTime === antes ? quieto + 1 : 0
+      antes = a.currentTime
+      if (quieto >= 6) {
+        try {
+          a.pause()
+        } catch {}
+        fin()
+      }
+    }, 1000)
   })
+}
+
+// Lo último que ha dicho la voz de la escuela, para «escuchar otra vez».
+let ultimo: { texto: string; voz: string } | null = null
+const oyentes = new Set<() => void>()
+function ponerUltimo(v: typeof ultimo) {
+  ultimo = v
+  oyentes.forEach((f) => f())
+}
+/** Al pasar de pregunta: lo de la anterior ya no se repite. */
+export function olvidarUltimo() {
+  ponerUltimo(null)
+}
+/** Cómo repetir lo último que ha sonado, o `null` si aún no ha sonado nada. */
+export function useRepetirUltimo(): (() => void) | null {
+  const [v, setV] = useState(ultimo)
+  useEffect(() => {
+    const f = () => setV(ultimo)
+    oyentes.add(f)
+    f()
+    return () => {
+      oyentes.delete(f)
+    }
+  }, [])
+  return v ? () => void decirNl(v.texto, 1, v.voz) : null
 }
 
 /** `voz`: otra voz de ElevenLabs (la otra persona de un diálogo). */
 export async function decirNl(texto: string, rate = 1, voz = ''): Promise<boolean> {
+  const dir = urlVoz(texto) + (voz ? `&voice=${encodeURIComponent(voz)}` : '')
+  ponerUltimo({ texto, voz })
+  // Ya bajado: suena en el mismo toque, sin esperar a nada.
+  const listo = audioListo(texto, dir)
+  if (listo) return sonar(listo, rate)
   parar()
   ponerSuena(true, parar)
   const mio = turno
-  const dir = urlVoz(texto) + (voz ? `&voice=${encodeURIComponent(voz)}` : '')
   const url = (await pedirAudio(texto, dir)) || dir
   // Se ha ido, lo ha parado o ha pedido otra cosa mientras llegaba.
   if (mio !== turno) return false

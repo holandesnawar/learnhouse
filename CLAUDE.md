@@ -11395,6 +11395,11 @@ cortos… la letra más negra… cada botón tiene un diseño, el alumno se pier
   pantalla con «Sube el volumen» (y «Probar el sonido»), «Busca un sitio
   tranquilo» y «Ten el micrófono a mano»; luego «Estoy listo, empezar»
   (`AntesDeEmpezar` en `RepasoDiario.tsx`).
+- **Escuchar otra vez** (23/12/2026): en el repaso, el altavoz del centro y el
+  de arriba a la derecha son botones que repiten lo último que ha sonado
+  (`useRepetirUltimo`; apagado hasta que suena algo, para no dar la respuesta) y
+  la pastilla «Sonando» no sale ahí. Todo suena por UN solo `Audio`
+  (`altavoz` en `DiloTu.tsx`): uno nuevo cada vez se quedaba mudo en el iPhone.
 - **Se ve cuándo suena algo**: `useSonando()` y `OndasSonido` en `DiloTu.tsx`
   (todo lo que suena por `decirNl`/`sonar`): el altavoz de arriba a la derecha
   del repaso se enciende con ondas, el botón de «¿Qué significa?» late y las
