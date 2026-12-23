@@ -41,6 +41,8 @@ export function tituloLimpio(titulo: string, nombreEscuela: string, actual: stri
 
 const NOMBRES: [RegExp, string][] = [
   [/^\/equipo\/chat/, 'Chat del equipo'],
+  [/^\/equipo\/retos/, 'Retos'],
+  [/^\/reto/, 'Tu reto'],
   [/^\/mensajes/, 'Mensajes'],
   [/^\/community\/[^/]+\/discussion\//, 'Publicación'],
   [/^\/community\//, 'Canal'],
@@ -80,6 +82,8 @@ export function padre(actual: string): string {
   if (m) return m[1]
   if (/^\/community\//.test(a)) return '/communities'
   if (/^\/equipo\/chat\/./.test(a)) return '/equipo/chat'
+  if (/^\/reto\/./.test(a)) return '/reto'
+  if (/^\/equipo\/retos/.test(a)) return '/equipo'
   if (/^\/(?:tableros|responder-consultas|grabaciones|organizar|pizarra)/.test(a)) return '/equipo'
   m = a.match(/^\/(?:sesion|grabacion)\/([^/]+)\//)
   if (m) return `/course/${m[1]}`

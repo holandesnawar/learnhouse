@@ -58,7 +58,7 @@ export function parar() {
 }
 export { useSonando }
 /** `true` si ha sonado entero; `false` si se ha parado. */
-function sonar(url: string, rate = 1): Promise<boolean> {
+export function sonar(url: string, rate = 1): Promise<boolean> {
   parar()
   return new Promise((ok) => {
     const a = new Audio(url)
@@ -79,11 +79,13 @@ function sonar(url: string, rate = 1): Promise<boolean> {
   })
 }
 
-export async function decirNl(texto: string, rate = 1): Promise<boolean> {
+/** `voz`: otra voz de ElevenLabs (la otra persona de un diálogo). */
+export async function decirNl(texto: string, rate = 1, voz = ''): Promise<boolean> {
   parar()
   ponerSuena(true, parar)
   const mio = turno
-  const url = (await pedirAudio(texto, urlVoz(texto))) || urlVoz(texto)
+  const dir = urlVoz(texto) + (voz ? `&voice=${encodeURIComponent(voz)}` : '')
+  const url = (await pedirAudio(texto, dir)) || dir
   // Se ha ido, lo ha parado o ha pedido otra cosa mientras llegaba.
   if (mio !== turno) return false
   return sonar(url, rate)

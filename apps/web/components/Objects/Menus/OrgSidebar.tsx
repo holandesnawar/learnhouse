@@ -50,6 +50,7 @@ import NotificationsBell from '@components/Objects/Menus/NotificationsBell'
 import MessagesBell from '@components/Objects/Menus/MessagesBell'
 import GuardadoBell from '@components/Objects/Menus/GuardadoBell'
 import { useLoNuevo, useEnPruebas } from '@services/novedades/novedades'
+import { useAccesoReto } from '@services/opdracht/opdracht'
 import {
   House,
   Compass,
@@ -84,6 +85,7 @@ import {
   Sparkle,
   Path,
   Lightning,
+  Microphone,
   CalendarCheck,
   SlidersHorizontal,
   ListChecks,
@@ -391,6 +393,9 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const loNuevo = useLoNuevo()
   // El repaso diario (20/12/2026, en pruebas: administradores y la lista).
   const enPruebas = useEnPruebas()
+  // El reto de la semana (23/12/2026, en pruebas): quién lo tiene lo dice el servidor.
+  const accesoReto = useAccesoReto()
+  const itemReto: Item[] = accesoReto?.alumno ? [{ key: 'reto', href: '/reto', label: 'Tu reto', icon: <Microphone size={20} weight="fill" /> }] : []
   const itemRepaso: Item[] = enPruebas ? [{ key: 'repaso', href: '/repaso', label: 'Repaso diario', icon: <Lightning size={20} weight="fill" /> }] : []
   const verLogros = puntosVisibles
   const verFormacion: Item = { key: 'formacion', href: `/course/${FORMACION_UUID}`, label: 'Formación A0-A1', icon: <Books size={20} weight="fill" /> }
@@ -414,6 +419,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     fallo: falloClases,
     items: [
       { ...verFormacion, label: 'Lecciones' },
+      ...itemReto,
       ...itemsClases,
       { key: 'recursos', href: '/recursos', label: 'Recursos', icon: <FolderSimple size={20} weight="fill" /> },
     ],
@@ -446,6 +452,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         titulo: 'Formación',
         items: [
           verFormacion,
+          ...itemReto,
           { key: 'progreso', href: '/ejercicios/progreso', label: 'Mi progreso', icon: <ChartLineUp size={20} weight="fill" /> },
           { key: 'palabras', href: '/mis-palabras', label: 'Mis palabras', icon: <Cards size={20} weight="fill" /> },
           // Logros (29/11/2026): solo si el servidor dice que esta cuenta los ve (en pruebas).
@@ -511,6 +518,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               { key: 'responder', href: '/responder-consultas', label: 'Consultas', icon: <Question size={20} weight="fill" /> },
               ...(isAdmin ? [deSala('notas-alumnos', 'alumnos', 'Notas de seguimiento', <Note size={20} weight="fill" />)] : []),
             ]),
+        ...(accesoReto?.equipo ? [{ key: 'retos', href: '/equipo/retos', label: 'Retos', icon: <Microphone size={20} weight="fill" /> }] : []),
         itemMensajesAlumnos,
       ],
     },

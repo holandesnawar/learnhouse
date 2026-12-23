@@ -8965,6 +8965,41 @@ participación).
   Seguimiento (se guarda al pulsar «Marcar corregida»), y la vista del alumno
   en `/tarea/<id>`. «Guardar también en el otro grupo» copia la rúbrica.
 
+## Tu reto de la semana (23/12/2026, EN PRUEBAS)
+Decidido con el usuario: las clases de conversación (Conversatieles)
+desaparecerán (fecha sin decidir) y, en su lugar, los PROFES nativos corrigen la
+voz de cada alumno: una situación real a la semana, grabada, con respuesta en
+un chat. No depende de grupos ni de horarios. Lo ven solo los administradores y
+la lista de pruebas de Novedades. En el código, `opdracht` («reto» ya era el
+regalo «Mijn eerste week»). Cabecera de `services/opdracht/opdracht.py`: LEERLA.
+- **Banco de 15 retos** (`banco.py`, sale del «Banco de tareas» de la rúbrica; la
+  semana 16 es el examen): conversación (la otra persona habla con la voz de
+  `/api/tts` y el alumno graba una respuesta por turno), «lo cuenta» o «escribe
+  y lee». Cada uno en versión fácil y completa. Se copia a la tabla y desde ahí
+  se cambia en la escuela. ⚠️ El neerlandés lo tiene que revisar un nativo:
+  «Está bien, lo he revisado»; cambiarlo lo vuelve a dejar sin revisar.
+- **Un reto por semana para todos** (Retos → Semanas), también como tema de la
+  Masterclass y del Spreek Club. Con entregas ya no se cambia. Se puede entregar
+  hasta una semana después de su domingo.
+- **Alumno**: tarjeta arriba del Inicio con UN botón, `/reto` (cómo va y los de
+  antes) y `/reto/<semana>` (`components/Pages/Reto/`): qué decir, frases con
+  audio, un ejemplo, grabarlo y el chat con su profe. Lo cambia hasta que está
+  corregido. Al repetir palabras, su grabación no sale del móvil.
+- **Profe**: Trabajo → Alumnos → Retos (`/equipo/retos`): escuchar → puntuar
+  (los 4 criterios de `rubrica.py`) → 2 o 3 palabras para repetir → nota de voz.
+  Una corrección por entrega; lo de después va en el chat. El monitor no
+  corrige: mira «Quién falta» y escribe a quien no ha entregado.
+- **Avisos**: campana (`_reto_items`) y móvil (tipo `reto`): lunes 9-12, el reto
+  nuevo; domingo 11-14, solo a quien no lo ha entregado; y al corregir.
+- Tablas nuevas `opdracht`, `opdracht_semana`, `opdracht_entrega`,
+  `opdracht_mensaje`. Las grabaciones, privadas en `content/privado/tareas/`.
+- **Abrirlo a los alumnos** = org_config `reto_semanal.abierto` = true; no hay
+  botón todavía. Antes: el neerlandés revisado, qué profe corrige y la fecha de
+  las Conversatieles. No cuenta para los puntos ni toca la tarea semanal de
+  siempre (con el reto abierto, la rúbrica de esas tareas sobraría).
+- Test `test_opdracht.py`, `lib/nawar/__tests__/reto.test.ts`. Probado en local
+  con micrófono simulado; sin probar en un iPhone ni con las voces de verdad.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.

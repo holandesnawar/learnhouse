@@ -16,7 +16,7 @@ export type Espacio = 'trabajo' | 'escuela'
 
 const DE_TRABAJO = ['/equipo', '/tableros', '/seguimiento', '/responder-consultas', '/grabaciones', '/organizar', '/mis-clases', '/pizarra']
 const DE_ESCUELA = [
-  '/empieza-aqui', '/communities', '/community', '/clasificacion', '/logros', '/ejercicios', '/mis-palabras', '/mis-notas', '/repaso', '/recursos', '/consultas', '/clases',
+  '/empieza-aqui', '/communities', '/community', '/clasificacion', '/logros', '/ejercicios', '/mis-palabras', '/mis-notas', '/repaso', '/reto', '/recursos', '/consultas', '/clases',
 ]
 
 /**

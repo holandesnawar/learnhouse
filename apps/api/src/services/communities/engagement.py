@@ -1097,6 +1097,17 @@ async def _decidir_items(user_id: int, org_ids: List[int], db_session: AsyncSess
     return out
 
 
+async def _reto_items(user_id: int, org_ids: List[int], db_session: AsyncSession) -> List[dict]:
+    """El reto de la semana (services/opdracht/opdracht.py, 23/12/2026)."""
+    from src.services.opdracht.opdracht import avisos_alumno, avisos_equipo
+
+    out: List[dict] = []
+    for org_id in org_ids:
+        out.extend(await avisos_alumno(user_id, org_id, db_session))
+        out.extend(await avisos_equipo(user_id, org_id, db_session))
+    return out
+
+
 async def _tareas_items(user_id: int, org_ids: List[int], db_session: AsyncSession) -> List[dict]:
     """Las tareas de las clases (services/tareas/tareas.py): al alumno, la
     presentación nueva de su clase y sus correcciones sin escuchar; al equipo,
@@ -1260,6 +1271,7 @@ async def list_notifications(
         # sigue aquí por si se quiere volver a encender.
         _decidir_items(user_id, org_ids, db_session),
         _tareas_items(user_id, org_ids, db_session),
+        _reto_items(user_id, org_ids, db_session),
         _lectura_items(org_ids, db_session),
         _insignia_items(user_id, db_session),
         _nivel_items(user_id, org_ids, db_session),
