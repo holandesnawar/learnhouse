@@ -12,7 +12,7 @@
  *
  * Precios (20/10/2026; desde el 01/11/2026, los del panel): dos botones
  * claros, uno por forma de pago, que crean el enlace al pulsarlos.
- *  - «Pago único o Klarna · 597 €»: la caja de siempre; Klarna va dentro. La
+ *  - «Pago único, Klarna o Scalapay · 597 €»: la caja de siempre, con todo dentro. La
  *    caja de la web sigue en 435 €: este precio es solo el de los enlaces del
  *    panel (`precio_panel_cents` en payments.py).
  *  - «A plazos · 3 meses»: el plan de pagos propio, 3 pagos de 230 € (690 €),
@@ -177,7 +177,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
         <div className="flex flex-wrap items-center gap-1.5">
           <button onClick={() => crear('')} disabled={!!creando || !email} className={`${BOTON_PRINCIPAL} disabled:opacity-50`}>
             {creando === 'unico' ? <Loader2 size={13} className="animate-spin" /> : <CreditCard size={13} />}
-            Pago único o Klarna · {euros(PRECIO_UNICO_CENTS)}
+            Pago único, Klarna o Scalapay · {euros(PRECIO_UNICO_CENTS)}
           </button>
           <button onClick={() => crear('plazos')} disabled={!!creando || !email} className={`${BOTON} disabled:opacity-50`}>
             {creando === 'plazos' ? <Loader2 size={13} className="animate-spin" /> : <CalendarClock size={13} />}
@@ -276,7 +276,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
         ? `de ${euros(importe)} para financiar: en la página se elige cómo y, si lo aprueban, entra hoy`
       : tipo === 'otro'
         ? `de ${euros(importe)} en un solo pago`
-        : `de ${euros(importe)}: pago único o, si lo prefiere, con Klarna`
+        : `de ${euros(importe)}: de una vez o en varias con Klarna o Scalapay`
   const num = numeroWhatsApp(telefono)
   const textoWa = encodeURIComponent(
     `Hola${nombre ? ` ${nombre}` : ''}, aquí tienes tu enlace para apuntarte a la formación${
@@ -286,7 +286,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
           ? ` (${euros(importe)}: entras hoy y pagas después o en varias veces; lo eliges en la página)`
         : tipo === 'otro'
           ? ` (${euros(importe)})`
-          : ` (${euros(importe)}; en la página puedes pagarlo de una vez o con Klarna)`
+          : ` (${euros(importe)}; en la página puedes pagarlo de una vez, o en 3 o 4 veces con Klarna o Scalapay)`
     }: ${url}`
   )
 

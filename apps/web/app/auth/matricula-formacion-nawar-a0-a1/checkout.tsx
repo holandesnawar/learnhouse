@@ -169,7 +169,7 @@ function MissingParams() {
  * El "Paso 2 de 2 · Pago seguro" de siempre. Con un pago por partes (señal o
  * lo que falta, ver `TipoPago`) el rótulo dice qué se está pagando.
  */
-function CabeceraPago({ tipo = '', cuotas = 0 }: { tipo?: TipoPago; cuotas?: number }) {
+export function CabeceraPago({ tipo = '', cuotas = 0 }: { tipo?: TipoPago; cuotas?: number }) {
   return (
     <div>
       <div className="text-[12px] font-bold text-[#4da3ff] tracking-wider uppercase">
@@ -192,7 +192,7 @@ function CabeceraPago({ tipo = '', cuotas = 0 }: { tipo?: TipoPago; cuotas?: num
  * que sus datos han viajado bien desde el formulario, y el "Cambiar" le deja
  * corregir una errata sin tener que rehacer el pago.
  */
-function PagandoComo({ email, fullName, cambiar = true }: { email: string; fullName: string; cambiar?: boolean }) {
+export function PagandoComo({ email, fullName, cambiar = true }: { email: string; fullName: string; cambiar?: boolean }) {
   if (!email) return null
   return (
     <div className="flex items-start gap-2.5 sm:gap-3 bg-[#F0F5FF] rounded-xl px-3 sm:px-4 py-2.5 sm:py-3">
@@ -218,18 +218,25 @@ function PagandoComo({ email, fullName, cambiar = true }: { email: string; fullN
   )
 }
 
-/** El aviso de Klarna, que es de los que más pesan en la decisión. */
-function AvisoKlarna() {
+/** El recuadro azul claro con la «i». El mismo en las dos páginas de pago:
+ *  la de Stripe (esta) y la de Mollie (financiar.tsx). */
+export function AvisoPago({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-2.5 bg-[#F0F5FF] rounded-xl px-3 sm:px-4 py-3 text-[13px] text-[#0a1656] leading-relaxed">
       <Info size={16} className="shrink-0 mt-0.5 text-[#4da3ff]" />
-      <div>
-        <strong className="text-[#1D0084]">¿Quieres pagar a plazos?</strong>{' '}
-        Selecciona <strong className="text-[#1D0084]">Klarna</strong> y elige entre{' '}
-        <strong className="text-[#1D0084]">30 días sin comisiones</strong> o{' '}
-        <strong className="text-[#1D0084]">3 plazos sin intereses</strong>.
-      </div>
+      <div>{children}</div>
     </div>
+  )
+}
+
+/** El aviso de los plazos, que es de los que más pesan en la decisión. */
+function AvisoPlazos() {
+  return (
+    <AvisoPago>
+      <strong className="text-[#1D0084]">¿Quieres pagar a plazos?</strong> Selecciona{' '}
+      <strong className="text-[#1D0084]">Klarna</strong> (30 días sin comisiones o 3 plazos sin intereses) o{' '}
+      <strong className="text-[#1D0084]">Scalapay</strong> (3 o 4 plazos sin intereses, con tu tarjeta).
+    </AvisoPago>
   )
 }
 
@@ -278,7 +285,7 @@ function CajaDeStripe({
       <PagandoComo email={email} fullName={fullName} cambiar={!tipo && !cuotas} />
       {/* En una señal (50 €) hablar de pagar a plazos confunde; y en el plan
           propio de plazos, Klarna es justo lo que no ha funcionado. */}
-      {tipo === 'senal' || cuotas ? null : <AvisoKlarna />}
+      {tipo === 'senal' || cuotas ? null : <AvisoPlazos />}
       {/* La caja de pago se sale del relleno de la tarjeta y llega de borde a
           borde, pegada abajo.
 
@@ -369,7 +376,7 @@ function CheckoutInner({
         }}
       />
 
-      <AvisoKlarna />
+      <AvisoPlazos />
 
       <button
         type="submit"
@@ -500,13 +507,14 @@ function DesglosePlazos({
   )
 }
 
-function CourseSummary({
+export function CourseSummary({
   amountCents,
   currency,
   tipo = '',
   totalCents = 0,
   prevCents = 0,
   cuotas = 0,
+  pagos = null,
 }: {
   amountCents: number
   currency: string
@@ -514,6 +522,8 @@ function CourseSummary({
   totalCents?: number
   prevCents?: number
   cuotas?: number
+  /** Financiando por Mollie: qué paga y cuándo, según lo que elija. El primero va en grande. */
+  pagos?: { cuando: string; cents: number }[] | null
 }) {
   // Price comes off the Stripe Price object via the payment_url so the
   // displayed total tracks whatever you set in Dashboard without a redeploy.
@@ -599,10 +609,20 @@ function CourseSummary({
               Precio fundador · después {anchorLabel}
             </div>
           )}
-          <div className="text-[12px] text-gray-500 mt-1">Pago único · IVA incl.</div>
+          <div className="text-[12px] text-gray-500 mt-1">{pagos ? 'IVA incl.' : 'Pago único · IVA incl.'}</div>
         </div>
       </div>
       )}
+      {pagos?.length ? (
+        <div className="border-t border-gray-200 mt-4 pt-4 space-y-2">
+          {pagos.map((p, i) => (
+            <div key={p.cuando} className={`flex items-baseline justify-between gap-3 text-[14px] ${i ? 'text-gray-700' : 'font-bold text-[#1D0084]'}`}>
+              <span>{p.cuando}</span>
+              <span className="tabular-nums">{money(p.cents / 100)}</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
 
       <div className="mt-4 flex items-start gap-2.5 bg-[#F0F5FF] rounded-xl px-3 py-3">
         <ShieldCheck size={16} className="shrink-0 mt-0.5 text-[#4da3ff]" strokeWidth={2.5} />
