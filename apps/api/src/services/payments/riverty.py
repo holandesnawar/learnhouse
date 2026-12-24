@@ -36,7 +36,7 @@ Lo que cuida
 - En Países Bajos no se puede cobrar un recargo por este método.
 - Sin `LEARNHOUSE_MOLLIE_API_KEY` no existe: el botón no sale. Con una clave de
   pruebas (`test_…`) solo lo ven los administradores: ese pago de mentira da
-  acceso de verdad.
+  acceso de verdad y sale como venta, pero no emite factura.
 
 ⚠️ La documentación de Mollie no se puede abrir desde el entorno de desarrollo
 (solo lo que enseña el buscador) y no se ha probado contra Mollie de verdad.
@@ -410,6 +410,11 @@ async def _factura(pago_id: int, cents: int, db_session: AsyncSession) -> None:
     )
     await db_session.commit()
     if not (res.rowcount or 0):
+        return
+    if en_pruebas():
+        # Un pago de mentira no gasta un número de factura de verdad.
+        await db_session.execute(update(ReservaPago).where(ReservaPago.id == pago_id).values(factura="prueba"))
+        await db_session.commit()
         return
     cliente = (
         await db_session.execute(

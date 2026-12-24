@@ -183,3 +183,16 @@ async def test_sin_clave_el_boton_no_crea_nada(db, org, monkeypatch):
             email="ana@x.com", first_name="Ana", last_name="", phone="", importe_cents=59700, total_cents=59700,
             autor="Rida", es_admin=True, db_session=db, metodo="riverty",
         )
+
+
+@pytest.mark.asyncio
+async def test_un_pago_de_prueba_no_emite_factura(db, org, mollie, monkeypatch):
+    monkeypatch.setenv("LEARNHOUSE_MOLLIE_API_KEY", "test_x")
+    a = await R.crear_enlace(
+        email="ana@x.com", first_name="Ana", last_name="Ruiz", phone="", importe_cents=59700, total_cents=59700,
+        autor="Rida", es_admin=True, db_session=db, metodo="riverty",
+    )
+    await V.crear_pago(a["url"].rsplit("/", 1)[1], CASA, db)
+    mollie.estado = "authorized"
+    assert await V.procesar("tr_abc123", db) == "pagado"
+    assert mollie.facturas == [] and mollie.altas.await_count == 1
