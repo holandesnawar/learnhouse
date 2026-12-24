@@ -68,6 +68,7 @@ import { cuandoLlamar, hoyISO } from '@services/stats/contactos'
 import { quitarPersona } from './quitarPersona'
 import { preguntarMasAdelante } from './MasAdelante'
 import { lineaMasAdelante } from '@/lib/nawar/masAdelante'
+import { contarSeguimientos, deLaEtapa, ETAPAS_SEGUIMIENTO, leerEtapa, type EtapaSeguimiento } from '@/lib/nawar/seguimientosTablero'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { quitarDeMetricas, volverAContar } from '@services/stats/contactos'
 import { CalendarCheck, CheckSquare, ChevronDown, ChevronsLeft, Eye, Loader2, PhoneCall, RotateCcw, Search, StickyNote, X } from 'lucide-react'
@@ -148,12 +149,33 @@ const GRUPOS_BF: { id: NonNullable<Tarjeta['black_friday']>; nombre: string; cor
 ]
 const ORDEN_BF: Record<string, number> = { 'ebook-plaza': 0, plaza: 1, ebook: 2, lista: 3 }
 
-/** Los niveles dentro de «Contactado» (08/11/2026): en qué intento va cada uno. */
-const NIVEL_CONTACTO: Record<number, string> = {
-  0: 'Ya hablamos · sin seguimiento apuntado',
-  1: 'Seguimiento 1 · no vuelve a contestar',
-  2: 'Seguimiento 2 · no vuelve a contestar',
-  3: 'Seguimiento 3 · último intento',
+const CLAVE_SEGUIMIENTO = 'nawar.tablero.seguimiento'
+
+/** Arriba de «Contactado», cada etapa con cuántos hay (24/12/2026): se toca
+ *  una y la columna enseña solo esos. Explicado en lib/nawar/seguimientosTablero.ts. */
+function EtapasSeguimiento({ tarjetas, etapa, onElegir }: { tarjetas: Tarjeta[]; etapa: EtapaSeguimiento; onElegir: (e: EtapaSeguimiento) => void }) {
+  const n = contarSeguimientos(tarjetas)
+  return (
+    <div role="group" aria-label="En qué seguimiento van" className="mb-2 rounded-md border border-[#E5E7EB] bg-white p-1">
+      {ETAPAS_SEGUIMIENTO.map((e) => {
+        const elegida = e.id === etapa
+        return (
+          <button
+            key={e.id}
+            type="button"
+            aria-pressed={elegida}
+            onClick={() => onElegir(e.id)}
+            className={`flex w-full items-center justify-between gap-2 rounded px-2 py-2 lg:py-1 text-left text-[13px] lg:text-[12.5px] ${
+              elegida ? 'bg-gray-900 font-semibold text-white' : 'text-gray-800 hover:text-black'
+            }`}
+          >
+            <span className="truncate">{e.nombre}</span>
+            <span className={`tabular-nums ${elegida ? '' : n[e.id] ? 'text-gray-500' : 'text-gray-300'}`}>{n[e.id]}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
 }
 
 // En Nuevo, Por llamar y No contesta, la más caliente arriba (como en Llamadas).
@@ -314,10 +336,8 @@ function TarjetaVista({
       {/* En qué seguimiento va (08/11): ya se habló con la persona y no
           vuelve a contestar. No es «No contesta» (nunca contestó, 24/11). */}
       {t.etapa === 'contactado' && (t.intentos ?? 0) > 0 ? (
-        <p className="mt-1">
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#E5E7EB] px-2 py-0.5 text-[11px] font-semibold text-gray-700">
-            Sin respuesta tras hablar · {t.intentos} de 3{t.intentos === 3 ? ' · si sigue igual, descartar' : ''}
-          </span>
+        <p className="mt-1 text-[11.5px] font-medium text-gray-700" title="El último seguimiento apuntado">
+          Seguimiento {t.intentos} de 3{t.intento_at ? ` · ${haceCuanto(t.intento_at)}` : ''}
         </p>
       ) : null}
       {t.black_friday || t.origen || t.canal || t.vio_precio || t.notas > 1 || t.tareas ? (
@@ -432,6 +452,20 @@ export default function KanbanPanel() {
       if (Array.isArray(g)) setPlegadas(g.map((x: string) => (x === 'perdido' ? 'descartado' : x)))
     } catch {}
   }, [])
+  // Qué etapa de «Contactado» se ve (24/12). Se recuerda en el navegador.
+  const [seguimiento, setSeguimientoEstado] = useState<EtapaSeguimiento>('todos')
+  useEffect(() => {
+    try {
+      setSeguimientoEstado(leerEtapa(localStorage.getItem(CLAVE_SEGUIMIENTO)))
+    } catch {}
+  }, [])
+  function setSeguimiento(e: EtapaSeguimiento) {
+    setSeguimientoEstado(e)
+    setCuantas((c) => ({ ...c, contactado: POR_COLUMNA }))
+    try {
+      localStorage.setItem(CLAVE_SEGUIMIENTO, String(e))
+    } catch {}
+  }
   function plegar(id: string) {
     const nuevas = plegadas.includes(id) ? plegadas.filter((x) => x !== id) : [...plegadas, id]
     setPlegadas(nuevas)
@@ -604,13 +638,17 @@ export default function KanbanPanel() {
           (ORDEN_BF[a.black_friday || ''] ?? 4) - (ORDEN_BF[b.black_friday || ''] ?? 4) ||
           cuando(b) - cuando(a)
       )
-    // Contactado, por intentos (08/11): primero quien va más avanzado (a
-    // punto de descartar), y dentro, lo más nuevo arriba.
-    m['contactado']?.sort((a, b) => (b.intentos ?? 0) - (a.intentos ?? 0) || cuando(b) - cuando(a))
     // Más adelante: lo que antes hay que retomar, arriba.
     m['mas-adelante']?.sort((a, b) => (a.vuelve_el || '9').localeCompare(b.vuelve_el || '9'))
     return m
   }, [columnas, filtradas])
+
+  // Las que se pintan en una columna: todas, menos en «Contactado», que enseña
+  // la etapa elegida. Buscando salen todas: si no, alguien parecería no estar.
+  const lasDe = (id: ColumnaId): Tarjeta[] => {
+    const todas = porColumna[id] ?? []
+    return id === 'contactado' && !q.trim() ? deLaEtapa(todas, seguimiento) : todas
+  }
 
   // Asignada desde «Por asignar» (o la ficha): se ve ya y se relee.
   function asignada(id: string, closerId: number, closer: string, releer = true) {
@@ -658,6 +696,8 @@ export default function KanbanPanel() {
     const origen = tarjeta.etapa
     const ponerEn = (etapa: EtapaTablero, extra: Partial<Tarjeta> = {}) =>
       setDatos((d) => (d ? { ...d, tarjetas: d.tarjetas.map((t) => (t.id === id ? { ...t, etapa, ...extra } : t)) } : d))
+    // Si en «Contactado» se está mirando otra etapa, que no desaparezca al soltarla.
+    if (destino === 'contactado' && seguimiento !== 'todos' && seguimiento !== (tarjeta.intentos ?? 0)) setSeguimiento('todos')
     movimientos.current++
     moviendo.current++
     ponerEn(destino, { desde: new Date().toISOString(), llamada: A_LLAMAR.includes(destino) ? tarjeta.llamada : null })
@@ -912,7 +952,10 @@ export default function KanbanPanel() {
           ))}
         </div>
         <div className="mt-2 space-y-2">
-          {(porColumna[columnaMovil] ?? []).slice(0, verCuantas(columnaMovil)).map((t) => (
+          {columnaMovil === 'contactado' && !q.trim() ? (
+            <EtapasSeguimiento tarjetas={porColumna.contactado ?? []} etapa={seguimiento} onElegir={setSeguimiento} />
+          ) : null}
+          {lasDe(columnaMovil).slice(0, verCuantas(columnaMovil)).map((t) => (
             <TarjetaVista
               key={t.id}
               t={t}
@@ -921,8 +964,12 @@ export default function KanbanPanel() {
               onAsignada={(id, nombre) => asignada(t.id, id, nombre)}
             />
           ))}
-          <VerMas id={columnaMovil} total={porColumna[columnaMovil]?.length ?? 0} vistas={verCuantas(columnaMovil)} onMas={verMas} />
-          {!porColumna[columnaMovil]?.length ? <p className="text-[13px] text-[#9CA3AF] py-6 text-center">Nadie en esta columna.</p> : null}
+          <VerMas id={columnaMovil} total={lasDe(columnaMovil).length} vistas={verCuantas(columnaMovil)} onMas={verMas} />
+          {!lasDe(columnaMovil).length ? (
+            <p className="text-[13px] text-[#4B5565] py-6 text-center">
+              {porColumna[columnaMovil]?.length ? 'Nadie en este seguimiento.' : 'Nadie en esta columna.'}
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -985,15 +1032,12 @@ export default function KanbanPanel() {
                         </button>
                       </div>
                     </div>
+                    {e.id === 'contactado' && !q.trim() ? (
+                      <EtapasSeguimiento tarjetas={porColumna.contactado ?? []} etapa={seguimiento} onElegir={setSeguimiento} />
+                    ) : null}
                     <div className="space-y-2">
-                      {(porColumna[e.id] ?? []).slice(0, verCuantas(e.id)).map((t, i, lista) => (
-                        <React.Fragment key={t.id}>
-                        {e.id === 'contactado' && (i === 0 || (lista[i - 1].intentos ?? 0) !== (t.intentos ?? 0)) ? (
-                          <p className="px-1.5 pt-2 pb-0.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6B7280]">
-                            {NIVEL_CONTACTO[t.intentos ?? 0] ?? NIVEL_CONTACTO[0]}
-                          </p>
-                        ) : null}
-                        <Draggable draggableId={t.id} index={i} isDragDisabled={t.etapa === 'alumno' || Boolean(t.suelta)}>
+                      {lasDe(e.id).slice(0, verCuantas(e.id)).map((t, i) => (
+                        <Draggable key={t.id} draggableId={t.id} index={i} isDragDisabled={t.etapa === 'alumno' || Boolean(t.suelta)}>
                           {(p) => (
                             <div ref={p.innerRef} {...p.draggableProps} {...p.dragHandleProps}>
                               <TarjetaVista
@@ -1005,10 +1049,12 @@ export default function KanbanPanel() {
                             </div>
                           )}
                         </Draggable>
-                        </React.Fragment>
                       ))}
                       {prov.placeholder}
-                      <VerMas id={e.id} total={n} vistas={verCuantas(e.id)} onMas={verMas} />
+                      {e.id === 'contactado' && n && !lasDe(e.id).length ? (
+                        <p className="py-4 text-center text-[12.5px] text-[#4B5565]">Nadie en este seguimiento.</p>
+                      ) : null}
+                      <VerMas id={e.id} total={lasDe(e.id).length} vistas={verCuantas(e.id)} onMas={verMas} />
                     </div>
                   </div>
                   )

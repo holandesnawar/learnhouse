@@ -17,7 +17,9 @@ Así:
   reescribe la fila; «Quitar» la borra.
 - El NIVEL de la persona es el intento más alto con algo apuntado (0 = aún
   ninguno). La tarjeta del tablero lo dice («Intento 2 · llamada y
-  WhatsApp») y la columna Contactado las agrupa por nivel.
+  WhatsApp»). La columna Contactado lleva arriba cada etapa con cuántos hay
+  y, al tocar una, enseña solo esos (24/12,
+  `apps/web/lib/nawar/seguimientosTablero.ts`).
 - Tras el tercer intento, la ficha propone «Descartar» (que es mover la
   tarjeta a Descartado, como siempre). No se descarta nada solo.
 
@@ -75,8 +77,12 @@ def resumen(eventos: Iterable[dict]) -> dict:
         if n in INTENTOS and que in QUE:
             hechos[(n, que)] = {"autor": x.get("autor") or "", "cuando": e.get("when") or x.get("cuando") or "", "nota": x.get("nota") or ""}
     nivel = max((n for (n, _q) in hechos), default=0)
+    # Cuándo fue lo último de ese nivel: en el tablero, dentro de cada
+    # seguimiento sale primero quien lleva más tiempo esperando (24/12).
+    ultimo = max((str(h["cuando"]) for (n, _q), h in hechos.items() if n == nivel), default="")
     return {
         "nivel": nivel,
+        "ultimo": ultimo,
         "intentos": [{"intento": n, **{q: hechos.get((n, q)) for q in QUE}} for n in INTENTOS],
     }
 
