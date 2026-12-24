@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    { "id": "2026-12-24c", "titulo": "La barra del Panel con todo a la vista y la portada en el móvil", "fecha": "2026-12-24" },
     {"id": "2026-12-24b", "titulo": "Un solo Panel y la página Tareas", "fecha": "2026-12-24"},
     { "id": "2026-12-24", "titulo": "Pagos con in3 y Riverty, y tres mejoras para los closers", "fecha": "2026-12-24" },
     { "id": "2026-12-22", "titulo": "La app, lista para las tiendas", "fecha": "2026-12-22" },
@@ -8,7 +9,8 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
-    { "id": "barra-admin", "titulo": "La barra del Panel, con todo a la vista", "que": "Tu barra lateral enseña cada página, en bloques con su icono (Ventas, Alumnos, Clases, Equipo, Números, Dinero, Comunidad y Ajustes), sin tener que buscar en pestañas. Cada bloque se pliega y con la estrella subes lo tuyo a Favoritos. Los profes, igual que estaban.", "donde": ["escuela", "app"], "tipo": "mejora", "estado": "listo", "version": "", "dia": "2026-12-24" },
+    { "id": "portada-movil", "titulo": "La portada de un curso, entera en el móvil", "que": "En el móvil y en la app se cortaba por los dos lados. Ahora sale la imagen completa en cualquier pantalla.", "donde": ["escuela", "app"], "tipo": "arreglo", "estado": "publicado", "version": "2026-12-24c", "dia": "2026-12-24" },
+    { "id": "barra-admin", "titulo": "La barra del Panel, con todo a la vista", "que": "Tu barra lateral enseña cada página, en bloques con su icono (Ventas, Alumnos, Clases, Equipo, Números, Dinero, Comunidad y Ajustes), sin tener que buscar en pestañas. Cada bloque se pliega y con la estrella subes lo tuyo a Favoritos. Los profes, igual que estaban.", "donde": ["escuela", "app"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-24c", "dia": "2026-12-24" },
     { "id": "un-solo-panel", "titulo": "Un solo Panel: «Trabajo» y el panel, juntos", "que": "Arriba de la barra, Panel o Escuela. El Panel son 7 entradas (Inicio, Ventas, Alumnos, Clases, Equipo, Dinero y Ajustes) y lo de dentro, en pestañas arriba. Con buscador y favoritos. Los profes y el monitor entran al mismo Panel sin ventas ni dinero, cuando lo abras en Equipo → Quién tiene qué. Los procesos ya dicen dónde está cada cosa ahora.", "donde": ["escuela", "app"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-24b", "dia": "2026-12-24" },
     { "id": "pagina-tareas", "titulo": "Tareas: la tarea de la semana, corregir con la rúbrica y el progreso", "que": "Todo en una página, en Panel → Alumnos y en la sala del monitor. Pones la tarea eligiéndola del banco o escribiéndola, el monitor la corrige con los 4 criterios y ves cómo va cada alumno en los 12 estándares A1. Cuelga de la Masterclass y al alumno le sale en su Inicio. Apagada hasta que la enciendas desde ahí.", "donde": ["escuela", "app"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-24b", "dia": "2026-12-24" },
     { "id": "panel-hora-iphone", "titulo": "El panel ya no se mete debajo de la hora en el iPhone", "que": "El título de cada página y las fichas empiezan debajo de la hora y la batería.", "donde": ["app"], "tipo": "arreglo", "estado": "publicado", "version": "2026-12-24b", "dia": "2026-12-24" },

@@ -9193,6 +9193,12 @@ Escuela (lo que ve un alumno). Botón **Panel / Escuela** arriba de la barra.
   cambio con otra marca. Donde esta ficha diga «Trabajo → …», «Sala de profesores
   → …» o «Panel → Comunicación / Escuela / Web», buscarlo en `panel.ts`.
 
+## La portada de un curso, entera (24/12/2026)
+En `course.tsx` la foto de portada era un fondo de 180 px de alto y en el móvil se
+cortaba por los lados. Ahora es una `<img>` a todo el ancho con su propio alto (340
+px como mucho en el ordenador), como ya salía en las clases en directo. Medida que
+encaja en todas partes: 1600 × 560.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.
