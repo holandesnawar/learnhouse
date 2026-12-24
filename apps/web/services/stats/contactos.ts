@@ -883,11 +883,11 @@ export type EnlaceReserva = {
 }
 
 export const getPrecioReserva = (orgId: number, accessToken: string) =>
-  pedir<{ total_cents: number; moneda: string; senal_cents: number }>(`contactos/org/${orgId}/reserva/precio`, 'GET', null, accessToken)
+  pedir<{ total_cents: number; moneda: string; senal_cents: number; riverty?: { activo: boolean; pruebas: boolean } }>(`contactos/org/${orgId}/reserva/precio`, 'GET', null, accessToken)
 
 export const crearEnlaceReserva = (
   orgId: number,
-  datos: { email: string; first_name: string; last_name?: string; phone?: string; importe_cents: number; total_cents?: number },
+  datos: { email: string; first_name: string; last_name?: string; phone?: string; importe_cents: number; total_cents?: number; metodo?: 'riverty' },
   accessToken: string
 ) => pedir<EnlaceReserva>(`contactos/org/${orgId}/reserva/enlace`, 'POST', datos, accessToken)
 

@@ -63,7 +63,10 @@ class ReservaPago(SQLModel, table=True):
     currency: str = Field(default="eur", max_length=8)
     # pendiente → pagado | caducado
     estado: str = Field(default="pendiente", index=True, max_length=20)
+    # La sesión de Stripe (cs_…) o, con Riverty, el pago de Mollie (tr_…).
     stripe_session_id: str = Field(default="", index=True, max_length=255)
+    # Solo Riverty: la factura que se emite después («emitiendo», su número o «fallo»).
+    factura: str = Field(default="", max_length=60)
     creado_por: str = Field(default="", max_length=120)
     created_at: str = Field(default="")
     paid_at: str = Field(default="")
