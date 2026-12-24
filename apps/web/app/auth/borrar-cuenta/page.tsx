@@ -12,7 +12,7 @@ export default function BorrarCuentaPagina() {
   return (
     <PaginaLegal titulo="Borrar tu cuenta de Holandés Nawar" fecha="App «Nawar» y app.holandesnawar.com">
       <h2>Desde la app</h2>
-      <p>Entra con tu cuenta y ve a Más → Mi cuenta. Abajo del todo está «Borrar mi cuenta». Se borra en el momento.</p>
+      <p>Entra con tu cuenta y toca tu foto, arriba a la derecha, y luego «Ajustes de la cuenta». Abajo del todo está «Borrar mi cuenta». Se borra en el momento.</p>
 
       <h2>Sin la app</h2>
       <p>
