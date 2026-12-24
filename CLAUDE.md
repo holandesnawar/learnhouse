@@ -9038,25 +9038,33 @@ borrado).
   alumno, por `Panel/ParaHoyPanel.tsx`). Proceso en borrador para el monitor:
   `services/equipo/procesos_para_hoy.py`.
 
-## Riverty por Mollie: entra hoy y paga después (24/12/2026)
-El usuario activó Riverty en Mollie. Sus Payment Links hechos a mano no lo
-ofrecen: solo los de la API. Todo en `services/payments/riverty.py` (cabecera:
-LEERLA), test `test_riverty.py` con un Mollie de mentira.
-- ⚠️ **Por Mollie, Riverty es UN pago en 30 días** (comprobado con la clave de
-  verdad el 24/12). «Betaal in 3» y «Deelbetalingen» se contratan aparte con
-  Riverty. Para 3 pagos por Mollie: in3 (NL, 50-5.000 €), sin hacer. Solo NL (2.500 €), BE
-  (1.250 €), DE y AT (1.500 €). En Países Bajos no se puede cobrar recargo.
-- Botón «Riverty, paga después · 597 €» en `EnlacePago.tsx` (closers y
-  administradores). Es la reserva de «Otro importe» con `m: "riverty"` en el
-  enlace → página que pide la dirección (`auth/matricula-…/riverty.tsx`, la exige
-  Mollie) → Riverty → aviso `POST /payments/mollie/aviso`.
-- Aprobado (`authorized`) NO es cobrado: la escuela lo cobra («capture») y con
-  `paid` da el alta de siempre. La factura NAWAR la emite Stripe como pagada por
-  fuera (`reserva_pago.factura`). La tarea diaria repasa lo que quedó a medias.
+## Financiar por Mollie: Riverty, in3, Klarna… (24/12/2026)
+Los Payment Links hechos a mano en Mollie no ofrecen estas formas de pago: solo
+los de la API. Todo en `services/payments/mollie.py` (cabecera: LEERLA), test
+`test_mollie.py` con un Mollie de mentira.
+- **Lo que se ofrece lo decide la cuenta de Mollie**: se le pregunta qué hay
+  activo para ese importe y país (`/v2/methods`, 5 min en memoria). Activar otro
+  allí basta para que salga, si está en `METODOS` (in3, Klarna, Alma, Riverty,
+  Billink; no los de empresas).
+- **«Financiar con …»** en `EnlacePago.tsx` (closers y administradores): se pone
+  el importe (597 € puesto; un closer, 100 € o más) y la persona da su dirección
+  y elige en nuestra página (`auth/matricula-…/financiar.tsx`).
+- ⚠️ **Por Mollie, Riverty es UN pago en 30 días**, valga lo que valga
+  (comprobado con la clave de verdad). «Betaal in 3» (desde 30 €) y
+  «Deelbetalingen» se contratan aparte con Riverty. Para 3 pagos: **in3** (NL, de
+  50 a 5.000 €; hoy, a los 30 y a los 60 días). En Países Bajos no se puede cobrar
+  recargo.
+- Riverty, Klarna y Billink: aprobado (`authorized`) NO es cobrado, la escuela lo
+  cobra («capture») y con `paid` da el alta de siempre. in3 y Alma pasan a `paid`
+  solos. La factura NAWAR la emite Stripe como pagada por fuera
+  (`reserva_pago.factura`). La tarea diaria repasa lo que quedó a medias.
+- Es la reserva de «Otro importe». **Un pago único a otro precio cambia el total
+  de una reserva abierta sin nada pagado** (vale también para «Otro importe»):
+  antes se quedaba el precio del primer enlace y, al pagar menos, no entraba.
 - **Clave `LEARNHOUSE_MOLLIE_API_KEY` en Railway.** Sin ella el botón no sale; con
   una `test_…`, solo a administradores (⚠️ un pago de prueba da acceso de verdad).
-- Publicado solo, sin el resto de la semana, el 24/12 (PR #560).
-- Sin probar contra Mollie de verdad (su web y su API no se alcanzan desde aquí).
+- Publicado solo, sin el resto de la semana, el 24/12. La web y la API de Mollie
+  no se alcanzan desde aquí: in3, Klarna, Alma y Billink, sin probar de verdad.
 
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con

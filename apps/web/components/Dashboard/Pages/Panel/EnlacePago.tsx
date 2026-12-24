@@ -26,9 +26,10 @@
  *    O a plazos (22/10/2026, "poner 435 y que salga a plazos"): el total y de
  *    2 a 6 pagos los pone el equipo y la persona va directa a la caja, sin
  *    elegir nada. Es el mismo plan propio (`a_medida` en plazos.py).
- *  - «Riverty · 597 €» (24/12/2026): entra hoy y paga en 30 días, en un solo
- *    pago. Por Mollie (services/payments/riverty.py). Solo sale si la clave de Mollie
- *    está puesta; con una de pruebas, solo a los administradores.
+ *  - «Financiar con Mollie» (24/12/2026): Riverty (30 días), in3 (3 pagos)…
+ *    con el importe que se ponga. Se ofrece lo que esté activo en Mollie y la
+ *    persona elige (services/payments/mollie.py). Solo sale si la clave de
+ *    Mollie está puesta; con una de pruebas, solo a los administradores.
  */
 
 import React, { useState } from 'react'
@@ -70,7 +71,7 @@ const PAGOS_A_MEDIDA = [1, 2, 3, 4, 5, 6]
 type Hecho = {
   url: string
   dias: number
-  tipo: 'unico' | 'plazos' | 'otro' | 'medida' | 'riverty'
+  tipo: 'unico' | 'plazos' | 'otro' | 'medida' | 'mollie'
   importe: number
   opciones: CondicionesPlazos[]
   /** Ya es alumna: se avisa (no se bloquea). */
@@ -82,16 +83,19 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
   const [hecho, setHecho] = useState<Hecho | null>(null)
-  const [creando, setCreando] = useState<'' | 'unico' | 'plazos' | 'otro' | 'riverty'>('')
+  const [creando, setCreando] = useState<'' | 'unico' | 'plazos' | 'otro' | 'mollie'>('')
   const [otroAbierto, setOtroAbierto] = useState(false)
   const [otro, setOtro] = useState('397')
   const [pagosOtro, setPagosOtro] = useState(1)
 
-  const { data: riverty } = useQuery({
-    queryKey: ['pagos', 'riverty', org?.id],
-    queryFn: async () => (await getPrecioReserva(org.id, accessToken)).datos?.riverty ?? null,
+  const [mollieAbierto, setMollieAbierto] = useState(false)
+  const [importeMollie, setImporteMollie] = useState(String(PRECIO_UNICO_CENTS / 100))
+
+  const { data: mollie } = useQuery({
+    queryKey: ['pagos', 'mollie', org?.id],
+    queryFn: async () => (await getPrecioReserva(org.id, accessToken)).datos?.mollie ?? null,
     enabled: !!org?.id && !!accessToken,
-    staleTime: 10 * 60 * 1000,
+    staleTime: 5 * 60 * 1000,
   })
 
   const partes = (nombreCompleto || '').trim().split(/\s+/).filter(Boolean)
@@ -118,15 +122,23 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
     })
   }
 
-  async function crearRiverty() {
-    setCreando('riverty')
-    const r = await crearEnlaceReserva(org?.id, { ...persona, importe_cents: PRECIO_UNICO_CENTS, total_cents: PRECIO_UNICO_CENTS, metodo: 'riverty' }, accessToken)
+  const centsMollie = Math.round(parseFloat(importeMollie.replace(',', '.')) * 100)
+  const activosMollie = mollie?.metodos || []
+
+  async function crearMollie() {
+    if (!Number.isFinite(centsMollie) || centsMollie < 500) {
+      toast.error('Pon un importe en euros, por ejemplo 597')
+      return
+    }
+    setCreando('mollie')
+    const r = await crearEnlaceReserva(org?.id, { ...persona, importe_cents: centsMollie, total_cents: centsMollie, metodo: 'mollie' }, accessToken)
     setCreando('')
     if (!r.ok || !r.datos?.url) {
       toast.error(r.error || 'No se ha podido crear el enlace')
       return
     }
-    setHecho({ url: r.datos.url, dias: r.datos.dias || 0, tipo: 'riverty', importe: r.datos.importe_cents, opciones: [] })
+    setHecho({ url: r.datos.url, dias: r.datos.dias || 0, tipo: 'mollie', importe: r.datos.importe_cents, opciones: [] })
+    setMollieAbierto(false)
   }
 
   const centsOtro = Math.round(parseFloat(otro.replace(',', '.')) * 100)
@@ -171,19 +183,43 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
             {creando === 'plazos' ? <Loader2 size={13} className="animate-spin" /> : <CalendarClock size={13} />}
             A plazos · 3 meses
           </button>
-          {riverty?.activo ? (
-            <button
-              onClick={crearRiverty}
-              disabled={!!creando || !email}
-              title="Entra hoy y paga en 30 días, en un solo pago. Para quien vive en Países Bajos, Bélgica, Alemania o Austria"
-              className={`${BOTON} disabled:opacity-50`}
-            >
-              {creando === 'riverty' ? <Loader2 size={13} className="animate-spin" /> : <Clock size={13} />}
-              Riverty, paga en 30 días · {euros(PRECIO_UNICO_CENTS)}
-              {riverty.pruebas ? ' (pruebas)' : ''}
+          {mollie?.activo ? (
+            <button onClick={() => setMollieAbierto((v) => !v)} disabled={!!creando || !email} aria-expanded={mollieAbierto} className={`${BOTON} disabled:opacity-50`}>
+              <Clock size={13} />
+              Financiar con {activosMollie.length ? activosMollie.map((m) => m.nombre).join(', ') : 'Mollie'}
+              {mollie.pruebas ? ' (pruebas)' : ''}
             </button>
           ) : null}
         </div>
+        {mollieAbierto && mollie?.activo ? (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <label className="inline-flex items-center gap-1 h-8 rounded-md border border-[#D1D5DB] px-2 bg-white">
+              <input
+                value={importeMollie}
+                onChange={(e) => setImporteMollie(e.target.value)}
+                inputMode="decimal"
+                aria-label="Importe a financiar en euros"
+                autoFocus
+                className="w-16 text-[13px] font-medium tabular-nums text-gray-900 outline-none"
+              />
+              <span className="text-[12.5px] text-gray-500">€</span>
+            </label>
+            <button onClick={crearMollie} disabled={!!creando || !email} className={`${BOTON_PRINCIPAL} disabled:opacity-50`}>
+              {creando === 'mollie' ? <Loader2 size={13} className="animate-spin" /> : null}
+              Crear enlace para financiar
+            </button>
+            <button onClick={() => setMollieAbierto(false)} className="text-[12px] text-gray-500 hover:text-gray-900 px-1">
+              Cancelar
+            </button>
+            <p className={`${META} w-full`}>
+              {mollie.metodos === null
+                ? 'Mollie no contesta ahora mismo, así que no se ve qué hay activo.'
+                : activosMollie.length
+                  ? `Activo en Mollie: ${activosMollie.map((m) => `${m.nombre}${m.max_cents ? ` (${euros(m.min_cents)} a ${euros(m.max_cents)})` : ''}`).join(' · ')}. La persona elige en la página, según el país donde vive.`
+                  : 'En Mollie no hay ninguna financiación activa todavía.'}
+            </p>
+          </div>
+        ) : null}
         {otroAbierto ? (
           <div className="flex flex-wrap items-center gap-1.5">
             <label className="inline-flex items-center gap-1 h-8 rounded-md border border-[#D1D5DB] px-2 bg-white">
@@ -236,8 +272,8 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
   const queEs =
     tipo === 'plazos' || tipo === 'medida'
       ? `a plazos: ${textoOpciones(opciones)}`
-      : tipo === 'riverty'
-        ? `de ${euros(importe)} con Riverty: entra hoy y paga en 30 días, en un solo pago`
+      : tipo === 'mollie'
+        ? `de ${euros(importe)} para financiar: en la página se elige cómo y, si lo aprueban, entra hoy`
       : tipo === 'otro'
         ? `de ${euros(importe)} en un solo pago`
         : `de ${euros(importe)}: pago único o, si lo prefiere, con Klarna`
@@ -246,8 +282,8 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
     `Hola${nombre ? ` ${nombre}` : ''}, aquí tienes tu enlace para apuntarte a la formación${
       tipo === 'plazos' || tipo === 'medida'
         ? ` a plazos (${textoOpciones(opciones)}: el primero hoy y los demás cada mes)`
-        : tipo === 'riverty'
-          ? ` con Riverty (${euros(importe)}: entras hoy y tienes 30 días para pagar)`
+        : tipo === 'mollie'
+          ? ` (${euros(importe)}: entras hoy y pagas después o en varias veces; lo eliges en la página)`
         : tipo === 'otro'
           ? ` (${euros(importe)})`
           : ` (${euros(importe)}; en la página puedes pagarlo de una vez o con Klarna)`
