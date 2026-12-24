@@ -32,7 +32,7 @@ function Fila({ a, hoy, activo, onClick }: { a: AlumnoHoy; hoy: string; activo: 
   const r = a.recomendacion
   return (
     <li>
-      <button type="button" onClick={onClick} className={`group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left ${activo ? 'bg-[#EEF3FF]' : ''}`}>
+      <button type="button" onClick={onClick} className={`group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left ${activo ? 'lg:bg-[#EEF3FF]' : ''}`}>
         <AvatarPersona nombre={a.nombre} src={a.avatar ? mediaSrc(a.avatar) : null} size={38} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-semibold text-[#0B1033] group-hover:text-[#0b2da0]">{a.nombre}</span>
