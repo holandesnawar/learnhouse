@@ -1,7 +1,7 @@
 'use client'
 /**
- * Las piezas del Panel único (24/12/2026): las pestañas de cada sección, el
- * buscador y los favoritos. Qué hay en cada sección y quién lo ve está en
+ * Las piezas del Panel único (24/12/2026): las pestañas de cada sección, los
+ * iconos de cada página, el buscador y los favoritos. Qué hay en cada sección y quién lo ve está en
  * `lib/nawar/panel.ts`; la barra la pinta OrgSidebar, que es la misma en la
  * escuela, en /equipo y en /dash.
  */
@@ -9,16 +9,56 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
+  AddressBook,
+  Archive,
+  BookOpenText,
+  Books,
+  Briefcase,
+  CalendarBlank,
+  CalendarCheck,
   CaretRight,
   ChalkboardTeacher,
+  ChartBar,
+  ChartLineUp,
+  ChatCircleDots,
+  ChatsCircle,
+  Coins,
+  Compass,
+  EnvelopeSimple,
+  Eye,
+  Flag,
+  Gauge,
   GearSix,
+  Globe,
+  HandWaving,
   House,
   Kanban,
+  Lightbulb,
+  Lightning,
+  ListChecks,
   MagnifyingGlass,
+  Megaphone,
+  Microphone,
+  Note,
+  NotePencil,
+  Package,
+  Phone,
+  PlayCircle,
+  Presentation,
+  Pulse,
+  Question,
+  Receipt,
+  ShieldCheck,
+  ShieldWarning,
+  SlidersHorizontal,
+  Sparkle,
   Star,
   Student,
+  Trophy,
+  UserCircle,
   UsersThree,
   Wallet,
+  Warning,
   X,
 } from '@phosphor-icons/react'
 import { buscarPaginas, dondeEstoy, type Donde, type PaginaPanel, type SeccionId, type SeccionPanel } from '@/lib/nawar/panel'
@@ -31,6 +71,60 @@ export const ICONO_SECCION: Record<SeccionId, React.ElementType> = {
   equipo: UsersThree,
   dinero: Wallet,
   ajustes: GearSix,
+}
+
+/** El icono de cada página, para la barra del administrador (`barraAdmin`). */
+export const ICONO_PAGINA: Record<string, React.ElementType> = {
+  hoy: House,
+  estudio: Lightbulb,
+  matriculas: Kanban,
+  llamadas: Phone,
+  'grabaciones-llamadas': Microphone,
+  contactos: AddressBook,
+  'tareas-ventas': ListChecks,
+  guion: Briefcase,
+  'para-hoy': HandWaving,
+  'progreso-alumnos': ChartLineUp,
+  'tareas-semana': NotePencil,
+  retos: Microphone,
+  notas: Note,
+  consultas: Question,
+  mensajes: ChatCircleDots,
+  usuarios: UserCircle,
+  grupos: Eye,
+  calendario: CalendarBlank,
+  presentaciones: Presentation,
+  grabaciones: PlayCircle,
+  dadas: Archive,
+  organizar: SlidersHorizontal,
+  cursos: Books,
+  fallos: Warning,
+  chat: ChatsCircle,
+  'equipo-hoy': UsersThree,
+  'tareas-equipo': ListChecks,
+  tableros: Kanban,
+  procesos: BookOpenText,
+  numeros: ChartBar,
+  kpis: Gauge,
+  vision: Compass,
+  anuncios: Megaphone,
+  web: Globe,
+  clientes: Wallet,
+  plazos: CalendarCheck,
+  facturas: Receipt,
+  gastos: Coins,
+  campanas: Flag,
+  canales: ChatsCircle,
+  puntos: Trophy,
+  resenas: Star,
+  reportes: ShieldWarning,
+  correos: EnvelopeSimple,
+  novedades: Sparkle,
+  escuela: GearSix,
+  automatizaciones: Lightning,
+  estado: Pulse,
+  actualizaciones: Package,
+  auditoria: ShieldCheck,
 }
 
 /* ── Favoritos ─────────────────────────────────────────────────────────────
@@ -91,6 +185,7 @@ export function TiraPanel({
   favorita,
   onFavorita,
   soloEscritorio,
+  enLaBarra = null,
 }: {
   donde: Donde
   dir: (href: string) => string
@@ -100,6 +195,9 @@ export function TiraPanel({
   onFavorita: () => void
   /** Un chat ocupa la pantalla entera: en el móvil no lleva pestañas. */
   soloEscritorio: boolean
+  /** El administrador ve cada página en la barra lateral: en el ordenador no
+   *  lleva pestañas, solo las que en la barra van juntas (`juntas`). */
+  enLaBarra?: { juntas: boolean } | null
 }) {
   const { seccion, pagina, hoja } = donde
   const caja = useRef<HTMLDivElement>(null)
@@ -127,8 +225,8 @@ export function TiraPanel({
   }, [pagina.id, seccion.id])
 
   return (
-    <div ref={caja} className={`bg-white border-b border-[#E6EAF3] ${soloEscritorio ? 'max-md:hidden' : ''}`}>
-      <div className="flex items-center">
+    <div ref={caja} className={`bg-white border-b border-[#E6EAF3] ${soloEscritorio ? 'max-md:hidden' : ''} ${enLaBarra && !enLaBarra.juntas ? 'md:hidden' : ''}`}>
+      <div className={`flex items-center ${enLaBarra ? 'md:hidden' : ''}`}>
         <nav aria-label={seccion.label} className="relative flex-1 min-w-0 flex gap-6 overflow-x-auto sin-barra px-4 sm:px-9">
           {seccion.paginas.map((pg) => {
             const on = pg.id === pagina.id

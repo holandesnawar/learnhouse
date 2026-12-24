@@ -9034,6 +9034,14 @@ Escuela (lo que ve un alumno). Botón **Panel / Escuela** arriba de la barra.
   pestañas, el buscador y los favoritos, en `Objects/Menus/PanelPiezas.tsx`, que se
   pintan en el hueco `#tira-panel` de cada marco. Las páginas a pantalla entera
   descuentan `--tira-h`. **El closer sigue con su panel** (`NawarSidebar`).
+- ⚠️ **El administrador ve CADA página en la barra lateral, en bloques** (la misma
+  tarde; usuario: «me siento tonto, no encuentro nada… tengo que ver en barra
+  lateral todo como antes… todo en subpáginas no mola»): `BARRA_ADMIN` en
+  `panel.ts`, con sus iconos en `ICONO_PAGINA`. En el ordenador no lleva pestañas
+  arriba (solo Progreso y Material de venta, de tres en tres). Los bloques se
+  pliegan y se recuerda; la estrella de cada fila la sube a Favoritos. En el móvil
+  y la app siguen las pestañas. **No volver a esconderle páginas detrás de pocas
+  entradas.** Profes y monitor: sus cuatro entradas con pestañas.
 - Quién entra: los administradores siempre; el resto del equipo, desde Equipo →
   Quién tiene qué → «Quién entra al Panel». Hasta entonces, su barra de antes.
 - En el código el espacio se sigue llamando `trabajo` (`espacios.ts`).
