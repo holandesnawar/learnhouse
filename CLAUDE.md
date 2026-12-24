@@ -9054,6 +9054,7 @@ LEERLA), test `test_riverty.py` con un Mollie de mentira.
   fuera (`reserva_pago.factura`). La tarea diaria repasa lo que quedó a medias.
 - **Clave `LEARNHOUSE_MOLLIE_API_KEY` en Railway.** Sin ella el botón no sale; con
   una `test_…`, solo a administradores (⚠️ un pago de prueba da acceso de verdad).
+- Publicado solo, sin el resto de la semana, el 24/12 (PR #560).
 - Sin probar contra Mollie de verdad (su web y su API no se alcanzan desde aquí).
 
 ## Notas de flujo de trabajo
