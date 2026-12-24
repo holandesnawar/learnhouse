@@ -26,13 +26,17 @@
  *    O a plazos (22/10/2026, "poner 435 y que salga a plazos"): el total y de
  *    2 a 6 pagos los pone el equipo y la persona va directa a la caja, sin
  *    elegir nada. Es el mismo plan propio (`a_medida` en plazos.py).
+ *  - «Riverty · 597 €» (24/12/2026): entra hoy y paga después, en un solo pago,
+ *    por Mollie (services/payments/riverty.py). Solo sale si la clave de Mollie
+ *    está puesta; con una de pruebas, solo a los administradores.
  */
 
 import React, { useState } from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
-import { crearEnlacePago, crearEnlaceReserva, type CondicionesPlazos } from '@services/stats/contactos'
-import { CalendarClock, Copy, CreditCard, Loader2 } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { crearEnlacePago, crearEnlaceReserva, getPrecioReserva, type CondicionesPlazos } from '@services/stats/contactos'
+import { CalendarClock, Clock, Copy, CreditCard, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { BOTON, BOTON_PRINCIPAL, META } from './ui'
 import { numeroWhatsApp } from '@/lib/nawar/telefono'
@@ -66,7 +70,7 @@ const PAGOS_A_MEDIDA = [1, 2, 3, 4, 5, 6]
 type Hecho = {
   url: string
   dias: number
-  tipo: 'unico' | 'plazos' | 'otro' | 'medida'
+  tipo: 'unico' | 'plazos' | 'otro' | 'medida' | 'riverty'
   importe: number
   opciones: CondicionesPlazos[]
   /** Ya es alumna: se avisa (no se bloquea). */
@@ -78,10 +82,17 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
   const [hecho, setHecho] = useState<Hecho | null>(null)
-  const [creando, setCreando] = useState<'' | 'unico' | 'plazos' | 'otro'>('')
+  const [creando, setCreando] = useState<'' | 'unico' | 'plazos' | 'otro' | 'riverty'>('')
   const [otroAbierto, setOtroAbierto] = useState(false)
   const [otro, setOtro] = useState('397')
   const [pagosOtro, setPagosOtro] = useState(1)
+
+  const { data: riverty } = useQuery({
+    queryKey: ['pagos', 'riverty', org?.id],
+    queryFn: async () => (await getPrecioReserva(org.id, accessToken)).datos?.riverty ?? null,
+    enabled: !!org?.id && !!accessToken,
+    staleTime: 10 * 60 * 1000,
+  })
 
   const partes = (nombreCompleto || '').trim().split(/\s+/).filter(Boolean)
   const nombre = partes[0] || ''
@@ -105,6 +116,17 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
       opciones: r.opciones || [],
       yaAlumna: !!r.ya_alumna,
     })
+  }
+
+  async function crearRiverty() {
+    setCreando('riverty')
+    const r = await crearEnlaceReserva(org?.id, { ...persona, importe_cents: PRECIO_UNICO_CENTS, total_cents: PRECIO_UNICO_CENTS, metodo: 'riverty' }, accessToken)
+    setCreando('')
+    if (!r.ok || !r.datos?.url) {
+      toast.error(r.error || 'No se ha podido crear el enlace')
+      return
+    }
+    setHecho({ url: r.datos.url, dias: r.datos.dias || 0, tipo: 'riverty', importe: r.datos.importe_cents, opciones: [] })
   }
 
   const centsOtro = Math.round(parseFloat(otro.replace(',', '.')) * 100)
@@ -149,6 +171,18 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
             {creando === 'plazos' ? <Loader2 size={13} className="animate-spin" /> : <CalendarClock size={13} />}
             A plazos · 3 meses
           </button>
+          {riverty?.activo ? (
+            <button
+              onClick={crearRiverty}
+              disabled={!!creando || !email}
+              title="Entra hoy y paga después, en un solo pago. Para quien vive en Países Bajos, Bélgica, Alemania o Austria"
+              className={`${BOTON} disabled:opacity-50`}
+            >
+              {creando === 'riverty' ? <Loader2 size={13} className="animate-spin" /> : <Clock size={13} />}
+              Riverty, paga después · {euros(PRECIO_UNICO_CENTS)}
+              {riverty.pruebas ? ' (pruebas)' : ''}
+            </button>
+          ) : null}
         </div>
         {otroAbierto ? (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -202,6 +236,8 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
   const queEs =
     tipo === 'plazos' || tipo === 'medida'
       ? `a plazos: ${textoOpciones(opciones)}`
+      : tipo === 'riverty'
+        ? `de ${euros(importe)} con Riverty: entra hoy y paga después, en un solo pago`
       : tipo === 'otro'
         ? `de ${euros(importe)} en un solo pago`
         : `de ${euros(importe)}: pago único o, si lo prefiere, con Klarna`
@@ -210,6 +246,8 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
     `Hola${nombre ? ` ${nombre}` : ''}, aquí tienes tu enlace para apuntarte a la formación${
       tipo === 'plazos' || tipo === 'medida'
         ? ` a plazos (${textoOpciones(opciones)}: el primero hoy y los demás cada mes)`
+        : tipo === 'riverty'
+          ? ` con Riverty (${euros(importe)}: entras hoy y pagas después)`
         : tipo === 'otro'
           ? ` (${euros(importe)})`
           : ` (${euros(importe)}; en la página puedes pagarlo de una vez o con Klarna)`

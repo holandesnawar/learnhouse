@@ -466,6 +466,8 @@ _ADDED_COLUMNS = [
     "ALTER TABLE IF EXISTS plan_pagos ADD COLUMN IF NOT EXISTS avisos_cobro TEXT DEFAULT ''",
     "ALTER TABLE IF EXISTS plan_pagos ADD COLUMN IF NOT EXISTS en_camino TEXT DEFAULT ''",
     "ALTER TABLE IF EXISTS plan_pagos ADD COLUMN IF NOT EXISTS cobros_extra TEXT DEFAULT '{}'",
+    # Riverty por Mollie (24/12/2026).
+    "ALTER TABLE IF EXISTS reserva_pago ADD COLUMN IF NOT EXISTS factura VARCHAR(60) NOT NULL DEFAULT ''",
     "ALTER TABLE IF EXISTS plan_pagos ADD COLUMN IF NOT EXISTS cerrado TEXT DEFAULT ''",
     "ALTER TABLE IF EXISTS email_log ADD COLUMN IF NOT EXISTS proveedor_id VARCHAR(80) DEFAULT ''",
     # El closer que lleva cada llamada (22/10): tablero de Ventas y reparto.

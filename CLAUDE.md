@@ -9038,6 +9038,23 @@ borrado).
   alumno, por `Panel/ParaHoyPanel.tsx`). Proceso en borrador para el monitor:
   `services/equipo/procesos_para_hoy.py`.
 
+## Riverty por Mollie: entra hoy y paga después (24/12/2026)
+El usuario activó Riverty en Mollie. Sus Payment Links hechos a mano no lo
+ofrecen: solo los de la API. Todo en `services/payments/riverty.py` (cabecera:
+LEERLA), test `test_riverty.py` con un Mollie de mentira.
+- ⚠️ **No es a plazos**: UN pago, hasta 30 días después. Solo NL (2.500 €), BE
+  (1.250 €), DE y AT (1.500 €). En Países Bajos no se puede cobrar recargo.
+- Botón «Riverty, paga después · 597 €» en `EnlacePago.tsx` (closers y
+  administradores). Es la reserva de «Otro importe» con `m: "riverty"` en el
+  enlace → página que pide la dirección (`auth/matricula-…/riverty.tsx`, la exige
+  Mollie) → Riverty → aviso `POST /payments/mollie/aviso`.
+- Aprobado (`authorized`) NO es cobrado: la escuela lo cobra («capture») y con
+  `paid` da el alta de siempre. La factura NAWAR la emite Stripe como pagada por
+  fuera (`reserva_pago.factura`). La tarea diaria repasa lo que quedó a medias.
+- **Clave `LEARNHOUSE_MOLLIE_API_KEY` en Railway.** Sin ella el botón no sale; con
+  una `test_…`, solo a administradores (⚠️ un pago de prueba da acceso de verdad).
+- Sin probar contra Mollie de verdad (su web y su API no se alcanzan desde aquí).
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.

@@ -1089,6 +1089,8 @@ class PedidoReserva(BaseModel):
     importe_cents: int
     # Solo lo tiene en cuenta si lo pide un administrador y la reserva es nueva.
     total_cents: Optional[int] = None
+    # "riverty": pagar después, por Mollie (24/12/2026).
+    metodo: str = ""
 
 
 @router.get("/org/{org_id}/reserva/precio", summary="El precio de la formación (el total por defecto de una reserva).")
@@ -1102,7 +1104,13 @@ async def api_reserva_precio(
     from src.services.payments.reservas import SENAL_POR_DEFECTO_CENTS, precio_formacion
 
     cents, moneda = await precio_formacion()
-    return {"total_cents": cents, "moneda": moneda, "senal_cents": SENAL_POR_DEFECTO_CENTS}
+    from src.services.payments import riverty
+
+    es_admin = await _es_admin(current_user, org_id, db_session)
+    return {
+        "total_cents": cents, "moneda": moneda, "senal_cents": SENAL_POR_DEFECTO_CENTS,
+        "riverty": {"activo": riverty.disponible(es_admin), "pruebas": riverty.en_pruebas()},
+    }
 
 
 @router.post("/org/{org_id}/reserva/enlace", summary="Enlace de pago por una parte (señal o lo que falta).")
@@ -1126,6 +1134,7 @@ async def api_reserva_enlace(
         autor=_nombre(current_user),
         es_admin=await _es_admin(current_user, org_id, db_session),
         db_session=db_session,
+        metodo=data.metodo,
     )
 
 
