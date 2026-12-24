@@ -9063,6 +9063,11 @@ los de la API. Todo en `services/payments/mollie.py` (cabecera: LEERLA), test
   antes se quedaba el precio del primer enlace y, al pagar menos, no entraba.
 - **Clave `LEARNHOUSE_MOLLIE_API_KEY` en Railway.** Sin ella el botón no sale; con
   una `test_…`, solo a administradores (⚠️ un pago de prueba da acceso de verdad).
+- **Cada una en un solo sitio** (usuario, 24/12): Stripe lleva tarjeta, iDEAL,
+  Bancontact, Klarna y Scalapay; Mollie, in3 y Riverty (Klarna salió de
+  `METODOS`). **Las dos páginas tienen el mismo diseño**: `financiar.tsx` usa la
+  cabecera, el «Pagando como», el aviso y el resumen de `checkout.tsx`; cambiarlos
+  allí. El botón del panel es «Pago único, Klarna o Scalapay · 597 €».
 - **Logos** en la página: `/pago-<id>.svg` en `/public` (sueltos, por el
   middleware; sacados de activemerchant/payment_icons). Un método nuevo sin su
   archivo sale solo con el nombre.
@@ -9075,7 +9080,8 @@ los de la API. Todo en `services/payments/mollie.py` (cabecera: LEERLA), test
   Llamadas), con capturas (`procesos_pagos/*.webp`, públicas por /content: sin
   datos de nadie). `a_editor` pasa el formato sencillo con tablas y fotos al
   JSON del editor: sirve para otro proceso con capturas (`preparar` en
-  `procesos_equipo.crear_si_toca`). El editor de Procesos deja ya subir fotos.
+  `procesos_equipo.crear_si_toca`). **Mientras nadie lo edite en el panel, un texto
+  nuevo en el código le llega solo.** El editor de Procesos deja ya subir fotos.
 - Publicado solo, sin el resto de la semana, el 24/12. La web y la API de Mollie
   no se alcanzan desde aquí: Klarna, Alma y Billink, sin probar de verdad.
 

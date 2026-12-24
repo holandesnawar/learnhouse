@@ -37,9 +37,10 @@ def test_fotos_y_precios():
     from src.services.payments.plazos import PLAZOS_PANEL
 
     fotos = P.fotos_de(P.TEXTO)
-    assert len(fotos) == 6 and all((P.CARPETA_FOTOS / f"{f}.webp").exists() for f in fotos)
+    assert len(fotos) == 8 and all((P.CARPETA_FOTOS / f"{f}.webp").exists() for f in fotos)
     assert "—" not in P.TEXTO and "## Paso a paso" in P.TEXTO and "## Está bien hecho cuando" in P.TEXTO
     precio = precio_panel_cents() // 100
+    assert f"4 de {precio / 4:.2f} €".replace(".", ",") in P.TEXTO
     cuotas, total = PLAZOS_PANEL[0], PLAZOS_PANEL[1]
     assert f"{precio} € hoy" in P.TEXTO and f"{precio // 3} € hoy, {precio // 3} € en 30 días" in P.TEXTO
     assert f"{cuotas} pagos de {total // 100 // cuotas} € ({total // 100} €)" in P.TEXTO
@@ -69,8 +70,19 @@ def test_se_crea_una_vez_en_borrador(monkeypatch):
             assert await P.crear_si_toca(db) == []
             (doc,) = (await db.execute(select(EquipoDocumento))).scalars().all()
             assert doc.visible == "asignados" and doc.titulo == P.TITULO
-            assert "/content/orgs/org_x/procesos/5-in3-plan.webp" in doc.texto
+            assert "/content/orgs/org_x/procesos/5-in3-plan-" in doc.texto
             assert json.loads(doc.texto)["type"] == "doc"
-            assert len(subidas) == 6 and all(s[0] == "procesos" and s[1] == "org_x" and s[3] for s in subidas)
+            assert len(subidas) == 8 and all(s[0] == "procesos" and s[1] == "org_x" and s[3] for s in subidas)
+
+
+            # Con un texto nuevo se pone al día solo... hasta que alguien lo cambia.
+            doc.texto = "el de antes"
+            await db.commit()
+            assert await P.crear_si_toca(db) == [org.id]
+            assert json.loads(doc.texto)["type"] == "doc" and doc.visible == "asignados"
+            doc.texto, doc.updated_at = "retocado en el panel", "2099-01-01"
+            await db.commit()
+            assert await P.crear_si_toca(db) == []
+            assert doc.texto == "retocado en el panel"
 
     asyncio.run(prueba())

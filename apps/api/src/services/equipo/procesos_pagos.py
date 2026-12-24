@@ -6,12 +6,13 @@ cuándo usar cuál, qué ve el user por si hay que ayudarlo en llamada, con
 capturas en el doc".
 
 Se crea UNA vez al arrancar (marca `pagos-v1`), en borrador, como los demás de
-`procesos_equipo.py`. Lleva fotos, así que el texto se guarda ya como JSON del
+`procesos_equipo.py`. Mientras nadie lo cambie en el panel, un texto nuevo aquí
+llega solo; en cuanto se toca, manda lo de allí. Lleva fotos, así que el texto se guarda ya como JSON del
 editor: `a_editor` pasa el formato sencillo (`## `, `- `, `1. `, `> `, tablas
 con `|` y `![foto]`) a piezas de Tiptap. Las fotos viven en `procesos_pagos/` y
 se copian a `content/orgs/<uuid>/procesos/`, que /content sirve a cualquiera con
 la dirección: nada de datos de una persona en ellas (en la del plan de in3 se
-tapó el límite de crédito; las demás son de una escuela de prueba).
+tapó el límite de crédito y en la de Scalapay, el nombre; las de la escuela son de prueba).
 
 ⚠️ Nombra botones y precios de la escuela (EnlacePago.tsx, `precio_panel_cents`,
 PLAZOS_PANEL): si cambian, cambiarlos aquí y en el proceso ya creado. Un test
@@ -20,9 +21,11 @@ mira que los precios sean los del cobro.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 
 from sqlmodel import select
@@ -34,7 +37,7 @@ MARCA = "pagos-v1"
 CARPETA_FOTOS = Path(__file__).parent / "procesos_pagos"
 CARPETA = "Ventas / Llamadas"
 TITULO = "Cómo cobrar: qué forma de pago usar y qué ve la persona"
-RESUMEN = "Qué enlace crear según lo que te diga, qué ve en su móvil con in3, Klarna o Riverty y qué hacer si no se lo aprueban."
+RESUMEN = "Qué enlace crear según lo que te diga, qué ve en su móvil con in3, Scalapay, Klarna o Riverty y qué hacer si no se lo aprueban."
 
 TEXTO = """## En corto
 - **Quién**: el closer que lleva la llamada.
@@ -43,28 +46,29 @@ TEXTO = """## En corto
 - **Regla de oro**: tú creas el enlace y la acompañas. Sus códigos, sus claves y su banco los pone siempre ella.
 
 ## Cuál usar
-| Lo que te dice | Lo que usas | Lo que paga |
-| «Lo pago ya» | **Pago único** (tarjeta, iDEAL, Bancontact) | 597 € hoy |
-| «Prefiero en 3 veces», vive en Países Bajos y tiene banco neerlandés | **in3** | 199 € hoy, 199 € en 30 días y 199 € en 60 días |
-| «Este mes no puedo, el que viene sí» | **Riverty** | 0 € hoy y 597 € en 30 días |
-| «Siempre pago con Klarna» | **Klarna** | Lo que Klarna le ofrezca: más tarde o en varios pagos |
-| Quiere plazos y no puede con in3 (no se lo aprueban, no tiene banco neerlandés o vive en otro país) | **A plazos · 3 meses** (nuestro plan) | 3 pagos de 230 € (690 €) |
-| «Hoy solo puedo dejar algo» | **Cobrar una señal** | 50 € hoy; entra cuando pague el resto |
+| Lo que te dice | Lo que usas | Lo que paga | En qué enlace está |
+| «Lo pago ya» | **Tarjeta, iDEAL o Bancontact** | 597 € hoy | Pago único |
+| «Prefiero en 3 veces», vive en Países Bajos y tiene banco neerlandés | **in3** | 199 € hoy, 199 € en 30 días y 199 € en 60 días | Financiar |
+| Quiere plazos y no puede con in3, o los quiere más pequeños | **Scalapay**, con su tarjeta | 3 pagos de 199 € o 4 de 149,25 € | Pago único |
+| «Este mes no puedo, el que viene sí» | **Riverty** | 0 € hoy y 597 € en 30 días | Financiar |
+| «Siempre pago con Klarna» | **Klarna** | En 30 días o en 3 pagos, según lo que le ofrezca | Pago único |
+| No se lo aprueba nadie | **A plazos · 3 meses** (nuestro plan) | 3 pagos de 230 € (690 €) | A plazos |
+| «Hoy solo puedo dejar algo» | **Cobrar una señal** | 50 € hoy; entra cuando pague el resto | Cobrar una señal |
 
-> **Para pagar en 3, primero in3.** A la persona le sale más barato que nuestros plazos (597 € en vez de 690 €) y la escuela cobra todo de una vez. Antes de crear el enlace, pregúntale con qué banco paga: así sabes si va a poder.
+> **Para pagar en varias veces, por este orden: in3, Scalapay y, si no, nuestros plazos.** Con in3 y Scalapay paga 597 €, no 690 €, y la escuela cobra todo de una vez. Antes de crear el enlace, pregúntale con qué banco paga: así sabes por cuál empezar.
 
 ## Qué cambia entre financiar y nuestros plazos
-- **in3, Klarna y Riverty**: ellos deciden si lo aprueban y nos pagan el total. Lo que la persona deba después se lo debe a ellos, no a la escuela.
+- **in3, Scalapay, Klarna y Riverty**: ellos deciden si lo aprueban y nos pagan el total. Lo que la persona deba después se lo debe a ellos, no a la escuela.
 - **A plazos · 3 meses**: no lo aprueba nadie, basta con que pase su primer pago. Los siguientes los cobra la escuela cada mes y, si falla uno, lo reclamamos nosotros.
-- El precio es el mismo si paga de una vez o si financia. En Países Bajos no se puede cobrar un recargo por usar in3, Klarna o Riverty.
+- El precio es el mismo si paga de una vez o si financia. En Países Bajos no se puede cobrar un recargo por usar estas formas de pago.
 
 ## Paso a paso
 
 ### 1. Crea el enlace
 En su ficha, **«Enlace de pago»**:
-- **«Pago único o Klarna · 597 €»**: la página de pago de siempre.
+- **«Pago único, Klarna o Scalapay · 597 €»**: tarjeta, iDEAL, Bancontact, Klarna y Scalapay, todo en la misma página.
 - **«A plazos · 3 meses»**: nuestro plan de 3 pagos.
-- **«Financiar con…»**: in3, Klarna y Riverty. Pon el importe y pulsa **«Crear enlace para financiar»**. En ese botón salen solo las que están activas.
+- **«Financiar con…»**: in3 y Riverty. Pon el importe y pulsa **«Crear enlace para financiar»**. En ese botón salen solo las que están activas.
 
 ![1-crear-enlace]
 
@@ -73,16 +77,17 @@ Pulsa **«Mandar por WhatsApp»** o **«Copiar»**. El enlace lleva sus datos pu
 
 ![2-mandar-enlace]
 
-### 3. Rellena su dirección y elige
-Con «Financiar con…», lo primero que ve es esta página. Ayúdale con esto:
+### 3. Elige cómo pagar
+Las dos páginas de pago son casi iguales: a un lado la formación con el precio, al otro cómo pagar. En la de pago único elige y paga ahí mismo. En la de **«Financiar con…»** elige in3 o Riverty y escribe su dirección. Ayúdale con esto:
 - **Nombre y apellidos** como en su documento, sin apodos.
 - **La dirección donde vive de verdad.** El código postal de Países Bajos son 4 números y 2 letras.
 - **El país** cambia las opciones: in3 solo sale con Países Bajos.
-- Elige una y pulsa **«Seguir con…»**.
+- Al elegir in3 o Riverty, en el resumen ve cuánto paga hoy y cuánto después.
+- Pulsa **«Seguir con…»**.
 
 ![3-elegir]
 
-### 4. Termina en la página de in3, Klarna o Riverty
+### 4. Termina en la página de in3, Scalapay, Klarna o Riverty
 Ahí ya no estamos nosotros. Abajo tienes qué ve en cada una.
 
 ### 5. Comprueba que ha entrado
@@ -102,7 +107,7 @@ Valen **ING, Rabobank, ABN AMRO, ASN, SNS, RegioBank y bunq**. También la app *
 
 ![4-in3-banco]
 
-- **Si nunca ha usado in3 y su único banco no está ahí** (Revolut, N26, Wise, un banco español…), no puede seguir. No insistas y pasa a **Klarna** o a **«A plazos · 3 meses»**.
+- **Si nunca ha usado in3 y su único banco no está ahí** (Revolut, N26, Wise, un banco español…), no puede seguir. No insistas y pasa a **Scalapay**, que solo pide una tarjeta.
 - La casilla «I agree to receive updates, offers & promotions» es publicidad de in3. Puede dejarla sin marcar.
 
 ### El plan
@@ -124,32 +129,51 @@ Dile también:
 
 El límite lo pone in3 y cambia con cada persona. En nuestra prueba, alguien nuevo y sin historial tuvo 1.000 €: de sobra para la formación. Es solo una prueba, así que no se lo prometas.
 
-## Qué ve con Klarna
-1. Pone su **número de móvil** y le llega un **código por SMS**. Si ya tiene la app de Klarna, puede confirmarlo ahí.
-2. Klarna le enseña las opciones que tiene ella: pagar más tarde o en varios pagos. No a todo el mundo le salen las mismas.
-3. Elige una y confirma.
+## Qué ve con Scalapay
+Está en el enlace de **pago único**. Es la mejor salida para quien no tiene banco neerlandés: va con una tarjeta Visa o Mastercard, de crédito o de débito.
+1. En nuestra página elige **Scalapay** y pasa a la suya. Puede pedirle antes su móvil y algún dato para saber quién es.
+2. Elige pagar en **3 o en 4 veces**. Ve las fechas y cuánto paga cada una.
+3. Escribe los datos de su tarjeta y paga la primera parte. Las demás se cobran en esa misma tarjeta, una al mes.
 
-Klarna está en dos sitios: en «Pago único o Klarna» y en «Financiar con…». Es la misma empresa. Si le dice que no en uno, no pierdas tiempo con el otro y pasa a otra opción.
+![6-scalapay-plan]
+
+![7-scalapay-tarjeta]
+
+En la captura el importe es el de una prueba. Suele salir en neerlandés:
+- **Betaal in 3 / in 4**: paga en 3 o en 4 veces.
+- **Vandaag**: hoy.
+- **Naam op de kaart**: el nombre que pone en la tarjeta.
+- **Kaartnummer, Maand, Jaar**: número de la tarjeta, mes y año en que caduca.
+- **Nu betalen**: pagar ahora.
+- **Onthoud mij…** y **Krijg exclusieve toegang…**: guardar sus datos y recibir publicidad. Puede dejar las dos sin marcar.
+
+Dile también que tenga dinero en la tarjeta cada mes, el mismo día: si un cobro no pasa, Scalapay le puede cobrar gastos.
+
+## Qué ve con Klarna
+También está en el enlace de **pago único**.
+1. Pone su **número de móvil** y le llega un **código por SMS**. Si ya tiene la app de Klarna, puede confirmarlo ahí.
+2. Klarna le enseña las opciones que tiene ella: pagar en 30 días o en 3 pagos. No a todo el mundo le salen las mismas.
+3. Elige una y confirma.
 
 ## Qué ve con Riverty
 1. Confirma sus datos en la página de Riverty.
 2. Riverty le dice al momento si está aprobado.
 3. Hoy no paga nada. Tiene **30 días** para pagar los 597 € en **un solo pago**, y Riverty le escribe por correo con lo que debe.
 
-No le digas que con Riverty se paga en 3 veces: su web lo anuncia, pero con nosotros es solo a 30 días. Para 3 veces, in3.
+No le digas que con Riverty se paga en 3 veces: su web lo anuncia, pero con nosotros es solo a 30 días. Para 3 veces, in3 o Scalapay.
 
 ## Si pasa esto
-- **No se lo aprueban**: vuelve a nuestra página y ve el aviso de abajo. Lo deciden ellos y nosotros no podemos cambiarlo. Dile: «No pasa nada, es una comprobación automática. Probamos con otra». Su dirección sigue escrita: elige otra y sigue.
+- **No se lo aprueban**: con in3 o Riverty vuelve a nuestra página y ve el aviso de abajo. Lo deciden ellos y nosotros no podemos cambiarlo. Dile: «No pasa nada, es una comprobación automática. Probamos con otra».
+- **Quiere cambiar de in3 a Scalapay**: en la misma página pulsa «Prefiero pagar con tarjeta, iDEAL, Klarna o Scalapay». No hace falta otro enlace.
 - **Le dicen que no en dos**: no pruebes una tercera. Pasa a **«A plazos · 3 meses»**.
 - **Quiere saber por qué no**: solo se lo pueden decir ellos. El servicio de atención de in3 (payin3.eu) se lo explica por teléfono, WhatsApp o correo.
 - **No le sale in3 en la lista**: mira que haya elegido Países Bajos y que el importe esté entre 50 € y 5.000 €.
-- **Su banco no sale al confirmar quién es**: no puede usar in3. Que vuelva atrás y elija otra, o pásale el enlace de «A plazos · 3 meses».
+- **Su banco no sale al confirmar quién es**: no puede usar in3. Que vuelva atrás y pague con Scalapay.
 - **No le llega el código por SMS**: que revise el número con su prefijo (+31, +32…), espere un minuto y pida otro.
 - **Cierra la página sin querer**: que abra otra vez el mismo enlace.
-- **Prefiere tarjeta o iDEAL**: en la misma página tiene «Prefiero pagar con tarjeta, iDEAL o Klarna».
 - **Quiere que le devolvamos el dinero**: no lo gestiones tú. Pásalo a dirección el mismo día.
 
-![6-no-aprobado]
+![8-no-aprobado]
 
 ## Lo que no hacemos
 - Pedirle el código del SMS, la clave del banco o una foto de su tarjeta. Si comparte pantalla, que la quite antes de entrar en su banco.
@@ -179,8 +203,10 @@ def _parrafo(texto: str) -> dict:
     return {"type": "paragraph", "content": _linea(texto)}
 
 
-def a_editor(texto: str, base: str) -> dict:
-    """El texto entero como documento del editor. `base`: dónde están las fotos. Pura."""
+def a_editor(texto: str, base: str, nombres: dict | None = None) -> dict:
+    """El texto entero como documento del editor. `base`: dónde están las fotos.
+    `nombres`: el archivo de cada foto (de serie, `<foto>.webp`). Pura."""
+    nombres = nombres or {}
     piezas: list[dict] = []
 
     def seguir(tipo: str, nuevo: dict) -> dict:
@@ -197,7 +223,7 @@ def a_editor(texto: str, base: str) -> dict:
             seguidas = False
             continue
         if m := re.fullmatch(r"!\[([\w-]+)\]", t):
-            piezas.append({"type": "media", "attrs": {"tipo": "imagen", "src": f"{base}{m.group(1)}.webp"}})
+            piezas.append({"type": "media", "attrs": {"tipo": "imagen", "src": base + nombres.get(m.group(1), f"{m.group(1)}.webp")}})
         elif m := re.match(r"(#{2,3}) (.+)", t):
             piezas.append({"type": "heading", "attrs": {"level": len(m.group(1))}, "content": _linea(m.group(2))})
         elif t.startswith("> "):
@@ -224,23 +250,64 @@ def fotos_de(texto: str) -> list[str]:
     return re.findall(r"^!\[([\w-]+)\]$", texto, flags=re.M)
 
 
+def archivos() -> dict[str, tuple[str, bytes]]:
+    """foto → (nombre con su huella, contenido). La huella cambia con la foto: si
+    no, el navegador seguiría enseñando la de antes."""
+    fotos = {}
+    for nombre in fotos_de(TEXTO):
+        datos = (CARPETA_FOTOS / f"{nombre}.webp").read_bytes()
+        fotos[nombre] = (f"{nombre}-{hashlib.sha256(datos).hexdigest()[:8]}.webp", datos)
+    return fotos
+
+
 async def crear_si_toca(db: AsyncSession) -> list[int]:
-    """Crea el proceso en borrador, una vez por escuela."""
+    """Crea el proceso en borrador, una vez por escuela. Y si ya está y nadie lo
+    ha cambiado en el panel, le pone el texto de ahora."""
+    from src.db.equipo import EquipoDocumento
     from src.db.organizations import Organization
+    from src.services.equipo.procesos_auditoria import AUTOR
     from src.services.equipo.procesos_equipo import crear_si_toca as crear
     from src.services.utils.upload_content import upload_content
 
-    async def con_fotos(org_id: int, texto: str) -> str:
+    fotos = archivos()
+
+    async def texto_de(org_id: int) -> tuple[str, str]:
         org = (await db.execute(select(Organization).where(Organization.id == org_id))).scalars().one()
-        for nombre in fotos_de(texto):
+        doc = a_editor(TEXTO, f"/content/orgs/{org.org_uuid}/procesos/", {k: v[0] for k, v in fotos.items()})
+        return org.org_uuid, json.dumps(doc, ensure_ascii=False) + "\n"
+
+    async def subir(org_uuid: str) -> None:
+        for nombre, datos in fotos.values():
             await upload_content(
                 directory="procesos",
                 type_of_dir="orgs",
-                uuid=org.org_uuid,
-                file_binary=(CARPETA_FOTOS / f"{nombre}.webp").read_bytes(),
-                file_and_format=f"{nombre}.webp",
+                uuid=org_uuid,
+                file_binary=datos,
+                file_and_format=nombre,
                 allowed_formats=None,
             )
-        return json.dumps(a_editor(texto, f"/content/orgs/{org.org_uuid}/procesos/"), ensure_ascii=False)
 
-    return await crear(db, MARCA, [(CARPETA, TITULO, RESUMEN, TEXTO)], preparar=con_fotos)
+    async def con_fotos(org_id: int, _texto: str) -> str:
+        org_uuid, texto = await texto_de(org_id)
+        await subir(org_uuid)
+        return texto
+
+    tocadas = await crear(db, MARCA, [(CARPETA, TITULO, RESUMEN, TEXTO)], preparar=con_fotos)
+    # `editar_doc` cambia siempre `updated_at`: iguales = nadie lo ha tocado.
+    sin_tocar = select(EquipoDocumento).where(
+        EquipoDocumento.titulo == TITULO,
+        EquipoDocumento.creado_por == AUTOR,
+        EquipoDocumento.updated_at == EquipoDocumento.created_at,
+    )
+    for doc in (await db.execute(sin_tocar)).scalars().all():
+        org_uuid, texto = await texto_de(doc.org_id)
+        if doc.texto == texto and doc.resumen == RESUMEN:
+            continue
+        await subir(org_uuid)
+        doc.texto, doc.resumen = texto, RESUMEN
+        doc.cambiado_at = datetime.now(timezone.utc).isoformat()
+        db.add(doc)
+        await db.commit()
+        logger.warning("Proceso de las formas de pago: puesto al día (escuela %s)", doc.org_id)
+        tocadas.append(doc.org_id)
+    return tocadas

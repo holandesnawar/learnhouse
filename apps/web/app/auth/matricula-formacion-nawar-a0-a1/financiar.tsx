@@ -6,14 +6,18 @@
  * aquí: Mollie exige la dirección, y la persona elige entre lo que hay activo
  * en Mollie para su país y su importe (Riverty, in3…). Todo lo demás está en
  * apps/api/src/services/payments/mollie.py.
+ *
+ * Es la misma página que la de Stripe (checkout.tsx) a propósito: "que se vean
+ * casi iguales, solo con diferentes métodos de pago". La cabecera, el «pagando
+ * como», el resumen del curso y el pie salen de allí: se cambian una vez.
  */
 
 import React from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { AlertTriangle, ArrowRight, Loader2, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Loader2 } from 'lucide-react'
 import { getAPIUrl } from '@services/config/config'
-import { FondoPago, GUARANTEE_DAYS, LOGO_URL } from './checkout'
+import { AvisoPago, CabeceraPago, CourseSummary, FondoPago, LOGO_URL, PagandoComo, PieSeguro } from './checkout'
 
 const PAISES = [
   { id: 'NL', nombre: 'Países Bajos', cp: '1234 AB' },
@@ -34,6 +38,20 @@ const GUARDADO = 'nawar.financiar.direccion'
 type Metodo = { id: string; nombre: string; linea: string }
 
 const NOMBRES: Record<string, string> = { riverty: 'Riverty', in3: 'in3', klarna: 'Klarna', billink: 'Billink', alma: 'Alma' }
+
+/** Qué paga y cuándo con lo que elija. Klarna y los demás lo deciden en su página. */
+function pagosDe(metodo: string, cents: number): { cuando: string; cents: number }[] {
+  if (metodo === 'riverty')
+    return [
+      { cuando: 'Hoy pagas', cents: 0 },
+      { cuando: 'En 30 días', cents },
+    ]
+  if (metodo !== 'in3') return []
+  // Los céntimos que sobran van en los primeros, como hace in3.
+  const base = Math.floor(cents / 3)
+  const resto = cents - base * 3
+  return ['Hoy pagas', 'En 30 días', 'En 60 días'].map((cuando, i) => ({ cuando, cents: i < resto ? base + 1 : base }))
+}
 
 function textoFallo(fallo: string, metodo: string): string {
   const quien = NOMBRES[metodo] || 'Mollie'
@@ -57,9 +75,7 @@ function Formulario() {
   const token = sp.get('financiar') || ''
   const otro = sp.get('otro') || ''
   const email = sp.get('em') || ''
-  const importe = new Intl.NumberFormat('es-ES', { style: 'currency', currency: (sp.get('cur') || 'eur').toUpperCase(), minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(
-    (Number(sp.get('amt')) || 0) / 100
-  )
+  const cents = Number(sp.get('amt')) || 0
   const [d, setD] = React.useState({ nombre: sp.get('no') || '', apellidos: sp.get('ap') || '', calle: '', cp: '', ciudad: '', pais: 'NL' })
   const [yendo, setYendo] = React.useState(false)
   const [error, setError] = React.useState(textoFallo(sp.get('fallo') || '', sp.get('met') || ''))
@@ -139,20 +155,18 @@ function Formulario() {
   }
 
   return (
-    <div className="w-full max-w-md mx-auto min-w-0">
+    <div className="w-full max-w-5xl mx-auto min-w-0">
       <Link href="https://www.holandesnawar.com/" className="inline-flex items-center mb-5 sm:mb-6" aria-label="Volver a Holandés Nawar">
         <img src={LOGO_URL} alt="Holandés Nawar" className="h-10 sm:h-11 w-auto" />
       </Link>
-      <form onSubmit={seguir} className="bg-white rounded-2xl p-4 sm:p-7 shadow-xl space-y-4">
-        <div>
-          <p className="text-[13.5px] font-semibold text-[#0a1656]">Formación Nawar A0-A1 · {importe}</p>
-          <h1 className="text-[24px] sm:text-[28px] font-bold text-[#1D0084] leading-tight mt-1" style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif' }}>
-            Entra hoy y paga después o en varias veces
-          </h1>
-          <p className="text-[14.5px] text-[#0a1656] leading-relaxed mt-2">
-            Escribe tu nombre y tu dirección como en tu documento y elige cómo pagar. Te dicen al momento si está aprobado.
-          </p>
-        </div>
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-5 sm:gap-6 lg:gap-8 items-start">
+      <form onSubmit={seguir} className="min-w-0 bg-white rounded-2xl p-4 sm:p-7 shadow-xl order-2 lg:order-1 space-y-5">
+        <CabeceraPago />
+        <PagandoComo email={email} fullName={`${d.nombre} ${d.apellidos}`.trim()} cambiar={false} />
+        <AvisoPago>
+          <strong className="text-[#1D0084]">Entra hoy y paga después o en varias veces.</strong> Elige cómo pagar y escribe tu nombre y tu
+          dirección como en tu documento. Te dicen al momento si está aprobado.
+        </AvisoPago>
 
         {error ? (
           <div role="alert" className="flex items-start gap-2.5 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-[14px] leading-relaxed">
@@ -160,34 +174,6 @@ function Formulario() {
           </div>
         ) : null}
 
-        <div className="grid grid-cols-2 gap-3">
-          <Campo titulo="Nombre">
-            <input required value={d.nombre} onChange={pon('nombre')} autoComplete="given-name" className={INPUT} />
-          </Campo>
-          <Campo titulo="Apellidos">
-            <input required value={d.apellidos} onChange={pon('apellidos')} autoComplete="family-name" className={INPUT} />
-          </Campo>
-        </div>
-        <Campo titulo="País donde vives">
-          <select value={d.pais} onChange={pon('pais')} autoComplete="country" className={INPUT}>
-            {PAISES.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.nombre}
-              </option>
-            ))}
-          </select>
-        </Campo>
-        <Campo titulo="Calle y número">
-          <input required value={d.calle} onChange={pon('calle')} autoComplete="street-address" placeholder="Voorstraat 12" className={INPUT} />
-        </Campo>
-        <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3">
-          <Campo titulo="Código postal">
-            <input required value={d.cp} onChange={pon('cp')} autoComplete="postal-code" placeholder={PAISES.find((p) => p.id === d.pais)?.cp} className={INPUT} />
-          </Campo>
-          <Campo titulo="Ciudad">
-            <input required value={d.ciudad} onChange={pon('ciudad')} autoComplete="address-level2" className={INPUT} />
-          </Campo>
-        </div>
         <fieldset className="min-w-0">
           <legend className="text-[13px] font-semibold text-[#0a1656] tracking-[0.01em] mb-1.5">Cómo quieres pagar</legend>
           {metodos === null ? (
@@ -231,10 +217,34 @@ function Formulario() {
             </p>
           )}
         </fieldset>
-        <p className="text-[13.5px] text-[#0a1656] leading-relaxed break-words">
-          El acceso a la escuela y la factura te llegan a <strong className="text-[#1D0084]">{email}</strong>.
-        </p>
-
+        <div className="grid grid-cols-2 gap-3">
+          <Campo titulo="Nombre">
+            <input required value={d.nombre} onChange={pon('nombre')} autoComplete="given-name" className={INPUT} />
+          </Campo>
+          <Campo titulo="Apellidos">
+            <input required value={d.apellidos} onChange={pon('apellidos')} autoComplete="family-name" className={INPUT} />
+          </Campo>
+        </div>
+        <Campo titulo="País donde vives">
+          <select value={d.pais} onChange={pon('pais')} autoComplete="country" className={INPUT}>
+            {PAISES.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.nombre}
+              </option>
+            ))}
+          </select>
+        </Campo>
+        <Campo titulo="Calle y número">
+          <input required value={d.calle} onChange={pon('calle')} autoComplete="street-address" placeholder="Voorstraat 12" className={INPUT} />
+        </Campo>
+        <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3">
+          <Campo titulo="Código postal">
+            <input required value={d.cp} onChange={pon('cp')} autoComplete="postal-code" placeholder={PAISES.find((p) => p.id === d.pais)?.cp} className={INPUT} />
+          </Campo>
+          <Campo titulo="Ciudad">
+            <input required value={d.ciudad} onChange={pon('ciudad')} autoComplete="address-level2" className={INPUT} />
+          </Campo>
+        </div>
         <button
           type="submit"
           disabled={!token || yendo || !metodos?.length}
@@ -247,21 +257,20 @@ function Formulario() {
         {otro ? (
           <p className="text-center">
             <a href={otraForma} className="text-[14px] font-semibold text-[#025dc7] underline underline-offset-4">
-              Prefiero pagar con tarjeta, iDEAL o Klarna
+              Prefiero pagar con tarjeta, iDEAL, Klarna o Scalapay
             </a>
           </p>
         ) : null}
-        <div className="flex items-start gap-2.5 border-t border-[#DDE6F5] pt-4">
-          <ShieldCheck size={18} className="shrink-0 mt-0.5 text-[#025dc7]" />
-          <p className="text-[13.5px] text-[#0a1656] leading-relaxed">
-            <strong className="text-[#1D0084]">{GUARANTEE_DAYS} días de garantía.</strong> Tu dirección solo se usa para el pago y la factura:
-            se la pasamos a quien elijas a través de Mollie.{' '}
-            <a href="/auth/privacidad" target="_blank" className="underline underline-offset-2">
-              Privacidad
-            </a>
-          </p>
-        </div>
+        <p className="text-center text-[13px] text-[#0a1656] leading-relaxed">
+          Tu dirección solo se usa para el pago y la factura.{' '}
+          <a href="/auth/privacidad" target="_blank" className="underline underline-offset-2">
+            Privacidad
+          </a>
+        </p>
+        <PieSeguro />
       </form>
+      <CourseSummary amountCents={cents} currency={sp.get('cur') || 'eur'} pagos={pagosDe(elegido, cents)} />
+      </div>
     </div>
   )
 }
