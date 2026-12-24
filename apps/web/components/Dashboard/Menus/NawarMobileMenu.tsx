@@ -46,8 +46,10 @@ export default function NawarMobileMenu() {
   const base = isCloser ? gruposDelCloser(closerVeNumeros) : GRUPOS_DEL_PANEL
   // Los favoritos (17/11) salen debajo de Inicio, como en la barra del ordenador.
   const grupos = conFavoritos(base, favoritos)
-  // Los tres de la barra: lo que más se abre (Inicio, Matrículas, Llamadas).
-  const rapidos = base.flatMap((g) => g.items).slice(0, 3)
+  // Los tres de la barra: lo que más se abre. Con nombre: al reordenar el menú
+  // salían los tres primeros (Estudio y Procesos) en vez de estos.
+  const todas = base.flatMap((g) => g.items)
+  const rapidos = ['Inicio', 'Ventas', isCloser ? 'KPIs' : 'Alumnos'].flatMap((n) => todas.find((i) => i.label === n) || [])
   const encontrados = buscarEnPanel(base, buscar)
 
   const salir = async () => {

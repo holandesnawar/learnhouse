@@ -1,5 +1,6 @@
 'use client'
 import RepasoEnInicio from '@components/Pages/Repaso/RepasoEnInicio'
+import TareaEnInicio from './TareaEnInicio'
 import RetoEnInicio from '@components/Pages/Reto/RetoEnInicio'
 import PalabrasEnInicio from '@components/Pages/Palabras/PalabrasEnInicio'
 import ColumnaPegajosa from '@components/Objects/Columna/ColumnaPegajosa'
@@ -191,6 +192,10 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
               a alumnos en el móvil, como mucho tres veces. */}
           <SafeArea nombre="Avisos en el móvil" fallback={null}>
             <VentanaAvisos />
+          </SafeArea>
+          {/* La tarea de la semana (24/12/2026, con la rúbrica encendida). */}
+          <SafeArea nombre="Tarea de la semana" fallback={null}>
+            <TareaEnInicio />
           </SafeArea>
           {/* El reto de la semana (23/12/2026, en pruebas). */}
           <SafeArea nombre="Reto de la semana" fallback={null}>

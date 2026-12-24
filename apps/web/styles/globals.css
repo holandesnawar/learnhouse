@@ -2648,6 +2648,23 @@ html.en-app .min-h-\[calc\(100dvh-3\.5rem\)\] { min-height: calc(100dvh - 3.5rem
    abajo (la navegación de la lección, «Volver a mi cuenta», la llamada). */
 html.en-app .arriba-app { padding-top: calc(0.75rem + var(--sa-top)); }
 html.en-app .arriba-fija-app { padding-top: var(--sa-top); }
+/* El panel (24/12/2026): no tiene la cabecera de la escuela, así que el texto
+   se metía debajo de la hora. Una franja fija la tapa y el contenido empieza
+   debajo; las fichas que ocupan todo el alto, igual. */
+.panel-app { padding-top: var(--sa-top, env(safe-area-inset-top, 0px)); }
+.franja-hora-app {
+  position: fixed;
+  inset: 0 0 auto 0;
+  /* 0 en un navegador normal: solo existe donde la página llega hasta el borde. */
+  height: var(--sa-top, env(safe-area-inset-top, 0px));
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+html.app-borde .fixed.inset-0.flex.justify-end:not(.hoja-app),
+html.app-borde .fixed.inset-0.flex.flex-col:not(.hoja-app):not(.cajon-app),
+html.app-borde .fixed.inset-0.flex.items-stretch:not(.hoja-app) { padding-top: var(--sa-top); }
 html.en-app .abajo-app { margin-bottom: var(--abajo-total); }
 /* Un botón pegado abajo (`sticky`): encima de la barra de pestañas. */
 html.en-app .pegado-abajo-app { bottom: var(--abajo-total); }

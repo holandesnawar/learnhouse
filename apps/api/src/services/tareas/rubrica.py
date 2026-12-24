@@ -20,7 +20,7 @@ Todo esto va APARTE de lo que ya había, para no romper nada:
   prepararlas y probarlas). Profes y alumnos ven la escuela como siempre.
 - Encendido: todo el equipo prepara y corrige con la rúbrica, y el alumno ve
   la tarea con sus cinco partes, «Así se corrige» y su nota.
-Se enciende en Panel → Clases y ejercicios → Rúbrica (o el 1 de enero).
+Se enciende en Panel → Alumnos → Tareas (`pagina.py`), pensado para el 1 de enero.
 """
 
 from __future__ import annotations
@@ -106,7 +106,7 @@ TIPOS = {
     "interaccion": "Interacción",
 }
 
-MAX_INCLUIR = 6
+MAX_INCLUIR = 8
 MAX_FRASES = 8
 MAX_ESTANDARES = 4
 
@@ -163,12 +163,16 @@ def limpiar_tarea(datos: Any) -> dict:
         "tipo": tipo,
         "estandares": est,
         "situacion": str(d.get("situacion") or "").strip()[:600],
-        "incluir": _lineas(d.get("incluir"), MAX_INCLUIR, 200),
+        "incluir": _lineas(d.get("incluir"), MAX_INCLUIR, 240),
         "formato": str(d.get("formato") or "").strip()[:120],
         "frases": _lineas(d.get("frases"), MAX_FRASES, 160),
     }
     if not tarea["situacion"] and not tarea["incluir"]:
         return {}
+    # De qué tarea del banco salió (página «Tareas», 24/12/2026).
+    clave = str(d.get("clave") or "").strip()[:40]
+    if clave:
+        tarea["clave"] = clave
     return tarea
 
 
@@ -264,7 +268,7 @@ def guardar_puntos(datos: Any, estandares: list[int], autor: str) -> str:
 def leer_config(config: Any) -> dict:
     valor = (config or {}).get(CLAVE) if isinstance(config, dict) else None
     valor = valor if isinstance(valor, dict) else {}
-    return {"activo": bool(valor.get("activo")), "desde": str(valor.get("desde") or ""), "at": str(valor.get("at") or "")}
+    return {"activo": bool(valor.get("activo")), "desde": str(valor.get("desde") or ""), "at": str(valor.get("at") or ""), "clase": str(valor.get("clase") or "")}
 
 
 def puede_ver(cfg: dict, equipo: bool, admin: bool) -> dict:
@@ -293,12 +297,25 @@ async def poner_activo(org_id: int, activo: bool, desde: str, db_session: AsyncS
     if fila is None:
         return leer_config({})
     cfg = json.loads(json.dumps(fila.config or {}))
-    cfg[CLAVE] = {"activo": bool(activo), "desde": (desde or "")[:10], "at": _ahora()}
+    cfg[CLAVE] = {**(cfg.get(CLAVE) or {}), "activo": bool(activo), "desde": (desde or "")[:10], "at": _ahora()}
     fila.config = cfg
     fila.update_date = str(datetime.now())
     db_session.add(fila)
     await db_session.commit()
     return leer_config(cfg)
+
+
+async def poner_clase(org_id: int, course_uuid: str, db_session: AsyncSession) -> None:
+    """De qué clase en directo cuelgan las tareas semanales (pagina.py)."""
+    fila = await _fila(org_id, db_session)
+    if fila is None:
+        return
+    cfg = json.loads(json.dumps(fila.config or {}))
+    cfg[CLAVE] = {**(cfg.get(CLAVE) or {}), "clase": course_uuid[:80]}
+    fila.config = cfg
+    fila.update_date = str(datetime.now())
+    db_session.add(fila)
+    await db_session.commit()
 
 
 def catalogo() -> dict:

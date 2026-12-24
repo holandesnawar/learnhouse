@@ -322,48 +322,51 @@ La clase tiene presentación antes, grabación publicada después y sus dos lín
         "Corregir tareas: plazo y criterios",
         "Dónde salen las tareas, en cuánto tiempo se corrigen y cómo se corrige.",
         """## En corto
-- **Quién**: el profe de la clase de esa semana. El monitor, solo las del Spreek Club.
+- **Quién corrige**: el monitor (o un profe). La tarea la pone dirección.
 - **Plazo**: 3 días laborables desde que la entrega (propuesta: cámbialo si trabajáis con otro).
-- **Dónde**: Sala de profesores → abajo del todo, «Seguimiento de alumnos» → «Por corregir». También desde la ficha de la clase, y te avisa la campana.
+- **Dónde**: «Tareas de los alumnos» en la barra de la sala de profesores. Dirección, en Panel → Alumnos → Tareas. Te avisa la campana.
 
 ## Paso a paso
 
-### 1. Abre lo que tienes por corregir
-- Sala de profesores → «Seguimiento de alumnos» → «Por corregir». Salen las de todas tus clases.
-- Empieza por la más antigua.
+### 1. Dirección pone la tarea de la semana
+- Tareas → «La tarea de la semana» → elige una del banco, mírala y «Poner esta tarea». O «Escribir una nueva».
+- Toda tarea lleva lo mismo: la situación, lo que tiene que incluir, el formato, frases útiles y los estándares A1 que trabaja.
+- El alumno la ve en su Inicio desde el día de la Masterclass y la entrega hasta el domingo.
 
-### 2. Lee o escucha la entrega entera
-- Antes de escribir nada. Si es una nota de voz, escúchala hasta el final.
+### 2. Abre lo que hay por corregir
+- Tareas → «Por corregir». La más antigua va arriba.
+- Lee lo que se le pedía y luego la entrega entera. Si es una nota de voz, escúchala hasta el final antes de puntuar.
 
-### 3. Escribe la corrección
-- Empieza por lo que está bien («Muy bien el orden de la frase»).
-- Corrige 3 o 4 errores como mucho, los más importantes: la forma correcta y por qué. Si corriges todo, no se queda con nada.
-- Si es de pronunciación, mejor con nota de voz: que oiga cómo suena.
-- Termina con un paso concreto: «Repasa la lección 2.3» o «Practica la g de goed».
+### 3. Puntúa los 4 criterios, de 0 a 3
+- **Tarea**: ¿hace lo que se le pide? 0 no responde, 1 una parte, 2 todo, 3 todo y con detalles propios.
+- **Vocabulario**: 0 casi todo en español, 1 palabras sueltas, 2 usa bien el del módulo, 3 va más allá.
+- **Gramática**: 0 no se entiende la frase, 1 errores que dificultan entender, 2 frases simples correctas, 3 casi sin errores y une frases.
+- **Comunicación**: 0 no se entiende, 1 con esfuerzo, 2 sin esfuerzo, 3 natural para su nivel. Si es oral, mira la pronunciación; si es escrita, la ortografía y el orden.
+- La escuela suma sola: nota sobre 12. Con 7 o más, logrado. Un 0 en «Tarea» deja la nota como mucho en «En camino».
 
-### 4. Guárdala
-- El alumno la ve en su tarea y le llega el aviso en la campana (y al móvil si tiene los avisos puestos).
+### 4. Escribe el comentario (o déjalo en una nota de voz)
+- Una cosa que está bien.
+- Una o dos que mejorar, no más. Si corriges todo, no se queda con nada.
+- La frase corregida, como ejemplo.
 
-## Cómo se valora (nivel A1)
-Cada tarea se mira con estos cinco puntos:
-- **Comprensión**: entiende lo que se le pide y responde a eso.
-- **Vocabulario**: usa las palabras del tema de la semana.
-- **Gramática**: aplica lo trabajado (orden de la frase, verbos, artículos).
-- **Pronunciación** (si es oral): se le entiende y cuida los sonidos trabajados.
-- **Expresión**: se hace entender, aunque se equivoque.
+### 5. «Marcar corregida»
+- Al alumno le llega el aviso con su nota y tu comentario. Pasas a la siguiente.
 
-En el A1 lo que cuenta es que se comunique. Un error no es un suspenso.
+### 6. Mira el progreso (una vez a la semana)
+- Tareas → «Progreso»: las notas de cada alumno semana a semana y los 12 estándares A1. Verde es logrado (2 pruebas buenas), ámbar en camino y gris sin pruebas.
+- Arriba dice qué estándares tienen logrados menos alumnos: la próxima tarea, para esos.
 
 ## Ejemplo de corrección
-«¡Muy bien, Ana! Se entiende todo y usas bien las palabras de la casa. Dos cosas: se dice "Ik woon in Rotterdam" (no "Ik woon Rotterdam": falta el in) y "het huis", no "de huis". Para la semana que viene, repasa los artículos de la lección 6.2.»
+«¡Muy bien, Ana! Se entiende todo y usas bien las palabras de la casa. Dos cosas: se dice "Ik woon in Rotterdam" (no "Ik woon Rotterdam": falta el in) y "het huis", no "de huis".»
 
 ## Si pasa esto
-- **No puedes corregirla a tiempo**: avisa a dirección por Mensajes para que la coja otra persona.
-- **La entrega está vacía o es de otra tarea**: contéstale igual, con amabilidad, y dile qué faltaba.
+- **Dudas entre dos puntos**: pon el más bajo y dilo en el comentario. Si te pasa mucho, háblalo con dirección.
+- **No puedes corregirla a tiempo**: avisa a dirección para que la coja otra persona.
+- **La entrega está vacía o es de otra tarea**: un 0 en «Tarea» y dile con amabilidad qué faltaba.
 - **Sospechas que no la ha hecho él**: proceso «Autoría y antifraude».
 
 ## Está bien hecho cuando
-«Por corregir» está vacío o sin nada de más de 3 días laborables. Dirección lo ve en Semana a semana («N por corregir»).
+«Por corregir» está vacío o sin nada de más de 3 días laborables, y cada corrección lleva sus 4 criterios y su comentario.
 """,
     ),
     (
@@ -378,7 +381,8 @@ En el A1 lo que cuenta es que se comunique. Un error no es un suspenso.
 - **Nivel de entrada**: lo dice en el proceso de admisión y se confirma en la llamada. Queda en su ficha.
 - **Los ejercicios de cada lección** (Oefening, Lezen, Luisteren, Spreken): se corrigen solos y se guarda la nota de cada intento. El alumno ve sus fallos y lo que le conviene repasar en Mi progreso.
 - **Módulo superado**: cuando termina el 80 % de las clases de un módulo. Recibe su insignia y se le abre el siguiente (como mucho, un módulo por semana).
-- **Las tareas de la clase semanal**: las corrige un profe (proceso «Corregir tareas»).
+- **La tarea de cada semana**: la corrige el monitor (o un profe) con la rúbrica de 4 criterios, nota sobre 12 (proceso «Corregir tareas»).
+- **Los 12 estándares del A1**: cada tarea corregida y cada Lezen y Luisteren cuentan como prueba. Con 2 pruebas buenas, el estándar está logrado. Se ve en Panel → Alumnos → Tareas → Progreso.
 - **Las clases en directo**: la sala apunta sola quién vino.
 
 ## Paso a paso (una vez al mes, dirección)

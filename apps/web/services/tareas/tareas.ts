@@ -610,6 +610,8 @@ export interface TareaRubrica {
   incluir: string[]
   formato: string
   frases: string[]
+  /** De qué tarea del banco salió. */
+  clave?: string
 }
 
 export interface PuntosRubrica {
@@ -663,3 +665,97 @@ export const puntuarEntrega = (entregaId: number, puntos: Partial<Record<Criteri
 
 /** Pura: ¿la tarea con rúbrica tiene algo? */
 export const tieneRubrica = (r: any): r is TareaRubrica => !!r && (!!r.situacion || (Array.isArray(r.incluir) && r.incluir.length > 0))
+
+
+// ── La página «Tareas» (24/12/2026, services/tareas/pagina.py) ──────────────
+
+export interface TareaBanco {
+  clave: string
+  titulo: string
+  tema: string
+  modulo: number
+  revisado_por: string
+  /** El último día en que se puso («» = nunca). */
+  usada: string
+  tarea: TareaRubrica
+}
+
+export interface SesionTareas {
+  id: number
+  tema: string
+  fecha: string
+  limite: string
+  fecha_limite: string
+  enunciado: string
+  tiene_tarea: boolean
+  abierta: boolean
+  rubrica: TareaRubrica | Record<string, never>
+  entregadas: number
+  corregidas: number
+}
+
+export interface PaginaTareas {
+  hoy: string
+  lunes: string
+  clase: { uuid: string; nombre: string } | null
+  clases: { uuid: string; nombre: string }[]
+  sesiones: SesionTareas[]
+  alumnos: number
+  dia: string
+  banco: TareaBanco[]
+  puede: { admin: boolean; poner: boolean; monitor: boolean }
+}
+
+export type EstadoEstandar = 'logrado' | 'en-camino' | 'sin-pruebas'
+
+export interface PruebaEstandar {
+  de: 'tarea' | 'luisteren' | 'lezen'
+  titulo?: string
+  leccion?: string
+  entrega_id?: number
+  estandares: number[]
+  nivel: number
+  nota: string
+  fecha: string
+  por?: string
+}
+
+export interface FilaProgresoTareas {
+  user_id: number
+  nombre: string
+  grupos: string[]
+  entro: string
+  notas: Record<string, { estado: 'pendiente' | 'sin-entregar' | 'no-tocaba' | 'entregada' | 'corregida'; entrega_id?: number; total?: number | null; nivel?: number | null }>
+  entregadas: number
+  de: number
+  estandares: Record<string, EstadoEstandar>
+  logrados: number
+  pruebas: PruebaEstandar[]
+}
+
+export interface ProgresoTareas {
+  hoy: string
+  clase: { uuid: string; nombre: string } | null
+  semanas: { id: number; fecha: string; tema: string; estandares: number[] }[]
+  alumnos: FilaProgresoTareas[]
+}
+
+export interface MiTarea {
+  tarea_id: number
+  tema: string
+  situacion: string
+  formato: string
+  limite: string
+  estado: 'pendiente' | 'entregada' | 'corregida'
+  corregida_por: string
+}
+
+export const getPaginaTareas = (orgId: number, lunes: string, token: string) =>
+  pedir<PaginaTareas>(`${base()}/org/${orgId}/pagina?lunes=${encodeURIComponent(lunes)}`, token)
+
+export const elegirClaseTareas = (orgId: number, courseUuid: string, token: string) =>
+  pedir<{ ok: boolean }>(`${base()}/org/${orgId}/pagina/clase`, token, 'PUT', { course_uuid: courseUuid })
+
+export const getProgresoTareas = (orgId: number, token: string) => pedir<ProgresoTareas>(`${base()}/org/${orgId}/progreso`, token)
+
+export const getMiTarea = (orgId: number, token: string) => pedir<{ hoy?: string; tarea: MiTarea | null }>(`${base()}/org/${orgId}/mi-tarea`, token)

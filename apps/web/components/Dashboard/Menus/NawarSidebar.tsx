@@ -153,8 +153,8 @@ const ALUMNOS: Item = {
   href: '/dash/estadisticas?tab=para-hoy',
   label: 'Alumnos',
   icon: I(ChartLineUp),
-  tambien: ['progreso', 'notas', 'seguimiento', 'camino', 'puntos', 'resenas', 'tandas'].map((t) => `/dash/estadisticas?tab=${t}`),
-  claves: 'para hoy a quien escribir whatsapp progreso recordatorio sin entrar seguimiento notas internas monitor como lo veo tareas corregir check-in camino 16 semanas reseñas video testimonio grupos tandas beta programa nuevo quien ve que',
+  tambien: ['tareas-semana', 'progreso', 'notas', 'seguimiento', 'camino', 'puntos', 'resenas', 'tandas'].map((t) => `/dash/estadisticas?tab=${t}`),
+  claves: 'tareas semanales rubrica corregir estandares a1 banco para hoy a quien escribir whatsapp progreso recordatorio sin entrar seguimiento notas internas monitor como lo veo tareas corregir check-in camino 16 semanas reseñas video testimonio grupos tandas beta programa nuevo quien ve que',
 }
 const CLASES: Item = {
   href: '/dash/estadisticas?tab=profes',

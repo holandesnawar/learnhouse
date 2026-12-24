@@ -51,6 +51,7 @@ import MessagesBell from '@components/Objects/Menus/MessagesBell'
 import GuardadoBell from '@components/Objects/Menus/GuardadoBell'
 import { useLoNuevo, useEnPruebas } from '@services/novedades/novedades'
 import { useAccesoReto } from '@services/opdracht/opdracht'
+import { useRubrica } from '@components/Pages/Tareas/Rubrica'
 import {
   House,
   Compass,
@@ -402,6 +403,10 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const enPruebas = useEnPruebas()
   // El reto de la semana (23/12/2026, en pruebas): quién lo tiene lo dice el servidor.
   const accesoReto = useAccesoReto()
+  // Las tareas semanales con rúbrica (24/12/2026): el equipo, cuando está
+  // encendida; los administradores, siempre (para prepararla).
+  const rubrica = useRubrica(isStaff)
+  const itemTareasAlumnos: Item[] = rubrica?.puede?.preparar ? [{ key: 'tareas-alumnos', href: '/equipo/tareas', label: 'Tareas de los alumnos', icon: <NotePencil size={20} weight="fill" /> }] : []
   const itemReto: Item[] = accesoReto?.alumno ? [{ key: 'reto', href: '/reto', label: 'Tu reto', icon: <Microphone size={20} weight="fill" /> }] : []
   const itemRepaso: Item[] = enPruebas ? [{ key: 'repaso', href: '/repaso', label: 'Repaso diario', icon: <Lightning size={20} weight="fill" /> }] : []
   const verLogros = puntosVisibles
@@ -514,6 +519,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     {
       titulo: 'Alumnos',
       items: [
+        ...itemTareasAlumnos,
         ...(monitor
           ? [
               deSala('seguimiento', 'alumnos', 'Para hoy', <Student size={20} weight="fill" />),
@@ -522,7 +528,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               deSala('camino-alumnos', 'alumnos', 'Camino de 16 semanas', <Path size={20} weight="fill" />, 'camino'),
             ]
           : [
-              { key: 'corregir', href: '/seguimiento', label: 'Tareas y asistencia', icon: <Checks size={20} weight="fill" /> },
+              { key: 'corregir', href: '/seguimiento', label: itemTareasAlumnos.length ? 'Asistencia y semanas' : 'Tareas y asistencia', icon: <Checks size={20} weight="fill" /> },
               { key: 'responder', href: '/responder-consultas', label: 'Consultas', icon: <Question size={20} weight="fill" /> },
               ...(isAdmin ? [deSala('para-hoy', 'alumnos', 'Para hoy', <Student size={20} weight="fill" />)] : []),
             ]),
@@ -607,7 +613,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         { key: 'inicio', href: '/', label: 'Sala de profesores', icon: <ChalkboardTeacher size={20} weight="fill" /> },
         // Los tableros de producción (19/11/2026): el profe ve y trabaja sus
         // tarjetas (entregables, enlaces). El monitor, no: solo el Spreekclub.
-        ...(monitor ? [] : [{ key: 'tableros', href: '/tableros', label: 'Tableros', icon: <Kanban size={20} weight="fill" /> }]),
+        ...(monitor ? [] : [{ key: 'tableros', href: '/tableros', label: 'Tableros', icon: <Kanban size={20} weight="fill" /> }, ...itemTareasAlumnos]),
       ],
     }
     const ayuda: Bloque = { titulo: 'Ayuda', items: [{ key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> }] }
@@ -632,6 +638,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         {
           titulo: 'Alumnos',
           items: [
+            ...itemTareasAlumnos,
             { key: 'seguimiento', href: '/equipo?vista=alumnos', label: 'Seguimiento', icon: <Student size={20} weight="fill" />, porQuery: true },
             { key: 'progreso-alumnos', href: '/equipo?vista=alumnos&ver=progreso', label: 'Progreso', icon: <ChartLineUp size={20} weight="fill" />, porQuery: true },
             { key: 'camino-alumnos', href: '/equipo?vista=alumnos&ver=camino', label: 'Camino de 16 semanas', icon: <Path size={20} weight="fill" />, porQuery: true },
@@ -700,7 +707,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const vistaSala = actual === '/equipo' ? new URLSearchParams(busqueda).get('vista') || '' : ''
   const arribaActivo = (it: Item) =>
     it.key === 'clases-equipo' ? ['calendario', 'presentaciones', 'archivo'].includes(vistaSala) || /^\/(grabaciones|organizar)/.test(actual) :
-    it.key === 'alumnos-equipo' ? vistaSala === 'alumnos' || /^\/(seguimiento|responder-consultas|mensajes)/.test(actual) :
+    it.key === 'alumnos-equipo' ? vistaSala === 'alumnos' || /^\/(seguimiento|responder-consultas|mensajes|equipo\/tareas)/.test(actual) :
     it.key === 'comunidad' ? actual.startsWith('/communit') : it.key === 'clases'
       ? actual.startsWith('/clases') || (enDirecto || []).some((c) => actual.startsWith(`/course/${String(c.uuid).replace(/^course_/, '')}`))
       : activo(it)

@@ -26,6 +26,7 @@ import CaminoPanel from '../Panel/CaminoPanel'
 import SeguimientoPanel from '../Panel/SeguimientoPanel'
 import SeguimientoAlumnos from '@components/Pages/Equipo/SeguimientoAlumnos'
 import ParaHoyPanel from '../Panel/ParaHoyPanel'
+import TareasSemanaPanel from '../Panel/TareasSemanaPanel'
 import AnunciosPanel from '../Panel/AnunciosPanel'
 import PaginasPanel from './PaginasPanel'
 import RecursosAdmin from '../Recursos/RecursosAdmin'
@@ -97,6 +98,7 @@ import {
   Route,
   ClipboardCheck,
   NotebookPen,
+  PencilLine,
   Presentation,
   Lightbulb,
   BookOpenCheck,
@@ -142,6 +144,7 @@ const SECCIONES: Record<string, { titulo: string; icono: React.ReactNode; que: s
   gastos: { titulo: 'Gastos', icono: <Wallet {...ICONO} />, que: 'Lo que gastas cada mes, el margen y el coste por matrícula.' },
   campanas: { titulo: 'Campañas', icono: <Megaphone {...ICONO} />, que: 'El cierre de cada campaña: qué se gastó y en qué, qué entró, qué queda en caja, quién se quedó fuera y los números que importan.' },
   'para-hoy': { titulo: 'Para hoy', icono: <ClipboardCheck {...ICONO} />, que: 'A quién escribir hoy, por qué y qué hacer, con el mensaje ya escrito. El monitor ve la misma lista, sin los pagos.' },
+  'tareas-semana': { titulo: 'Tareas', icono: <PencilLine {...ICONO} />, que: 'La tarea de cada semana, lo que hay por corregir con la rúbrica y cómo va cada alumno en los 12 estándares A1.' },
   progreso: { titulo: 'Progreso de los alumnos', icono: <GraduationCap {...ICONO} />, que: 'Por dónde va cada alumno y cuándo entró por última vez.' },
   notas: { titulo: 'Seguimiento de cada alumno', icono: <NotebookPen {...ICONO} />, que: 'Tus notas internas semana a semana: cómo ves a cada alumno, qué necesita y qué le preocupa. El monitor las lee y añade la suya desde la sala de profesores.' },
   seguimiento: { titulo: 'Seguimiento semanal', icono: <ClipboardCheck {...ICONO} />, que: 'Cada semana de las clases: quién va al día y qué hay por corregir.' },
@@ -186,7 +189,7 @@ export const PAQUETES: { tabs: string[]; titulo: string; que: string; nombres?: 
     que: 'Quién ha pagado, los plazos, las facturas, los gastos y el cierre de cada campaña.',
   },
   {
-    tabs: ['para-hoy', 'progreso', 'notas', 'seguimiento', 'camino', 'puntos', 'resenas', 'tandas'],
+    tabs: ['para-hoy', 'tareas-semana', 'progreso', 'notas', 'seguimiento', 'camino', 'puntos', 'resenas', 'tandas'],
     titulo: 'Alumnos',
     que: 'Por dónde va cada alumno, cada semana de las clases, su camino, las reseñas y los grupos.',
     nombres: { progreso: 'Progreso', notas: 'Seguimiento', seguimiento: 'Semana a semana', camino: 'Camino de 16 semanas', puntos: 'Puntos', tandas: 'Grupos' },
@@ -321,7 +324,7 @@ export default function EstadisticasPage() {
   // ?tab= va a Matrículas, no a Números, o saltaría de una a otra sin parar.
   const esCloserRef = React.useRef(false)
   esCloserRef.current = isCloser
-  const [tab, setTab] = useState<'numeros' | 'contactos' | 'llamadas' | 'grabaciones' | 'facturas' | 'gastos' | 'guion' | 'paginas' | 'utm' | 'matriculas' | 'tareas' | 'clientes' | 'anuncios' | 'para-hoy' | 'progreso' | 'recursos' | 'vision' | 'kpis' | 'plazos' | 'tandas' | 'fallos' | 'enfoque' | 'camino' | 'notas' | 'seguimiento' | 'correos' | 'profes' | 'estudio' | 'procesos' | 'resenas' | 'puntos' | 'estado' | 'campanas' | 'auditoria' | 'actualizaciones' | 'soporte' | 'reportes'>('numeros')
+  const [tab, setTab] = useState<'numeros' | 'contactos' | 'llamadas' | 'grabaciones' | 'facturas' | 'gastos' | 'guion' | 'paginas' | 'utm' | 'matriculas' | 'tareas' | 'clientes' | 'anuncios' | 'para-hoy' | 'tareas-semana' | 'progreso' | 'recursos' | 'vision' | 'kpis' | 'plazos' | 'tandas' | 'fallos' | 'enfoque' | 'camino' | 'notas' | 'seguimiento' | 'correos' | 'profes' | 'estudio' | 'procesos' | 'resenas' | 'puntos' | 'estado' | 'campanas' | 'auditoria' | 'actualizaciones' | 'soporte' | 'reportes'>('numeros')
   // El closer arranca en Matrículas, que es lo suyo. Contactos también lo ve
   // desde el 03/11 (del 08/10 al 03/11 era solo del administrador).
   useEffect(() => {
@@ -333,7 +336,7 @@ export default function EstadisticasPage() {
   useEffect(() => {
     const leer = () => {
       const pedida = new URLSearchParams(window.location.search).get('tab')
-      if (pedida === 'numeros' || pedida === 'contactos' || pedida === 'llamadas' || pedida === 'grabaciones' || pedida === 'facturas' || pedida === 'gastos' || pedida === 'guion' || pedida === 'paginas' || pedida === 'utm' || pedida === 'matriculas' || pedida === 'tareas' || pedida === 'clientes' || pedida === 'anuncios' || pedida === 'progreso' || pedida === 'para-hoy' || pedida === 'recursos' || pedida === 'vision' || pedida === 'kpis' || pedida === 'plazos' || pedida === 'tandas' || pedida === 'fallos' || pedida === 'enfoque' || pedida === 'camino' || pedida === 'notas' || pedida === 'seguimiento' || pedida === 'correos' || pedida === 'profes' || pedida === 'estudio' || pedida === 'procesos' || pedida === 'resenas' || pedida === 'puntos' || pedida === 'estado' || pedida === 'campanas' || pedida === 'auditoria' || pedida === 'actualizaciones' || pedida === 'soporte' || pedida === 'reportes') setTab(pedida)
+      if (pedida === 'numeros' || pedida === 'contactos' || pedida === 'llamadas' || pedida === 'grabaciones' || pedida === 'facturas' || pedida === 'gastos' || pedida === 'guion' || pedida === 'paginas' || pedida === 'utm' || pedida === 'matriculas' || pedida === 'tareas' || pedida === 'clientes' || pedida === 'anuncios' || pedida === 'progreso' || pedida === 'para-hoy' || pedida === 'tareas-semana' || pedida === 'recursos' || pedida === 'vision' || pedida === 'kpis' || pedida === 'plazos' || pedida === 'tandas' || pedida === 'fallos' || pedida === 'enfoque' || pedida === 'camino' || pedida === 'notas' || pedida === 'seguimiento' || pedida === 'correos' || pedida === 'profes' || pedida === 'estudio' || pedida === 'procesos' || pedida === 'resenas' || pedida === 'puntos' || pedida === 'estado' || pedida === 'campanas' || pedida === 'auditoria' || pedida === 'actualizaciones' || pedida === 'soporte' || pedida === 'reportes') setTab(pedida)
       // Sin ?tab= (el enlace «Estadísticas» de la barra) = los números.
       else if (!pedida) setTab(esCloserRef.current ? 'matriculas' : 'numeros')
     }
@@ -478,6 +481,8 @@ export default function EstadisticasPage() {
         <AnunciosPanel key={vuelta} />
       ) : tab === 'para-hoy' ? (
         <ParaHoyPanel key={vuelta} />
+      ) : tab === 'tareas-semana' ? (
+        <TareasSemanaPanel key={vuelta} />
       ) : tab === 'progreso' ? (
         <ProgresoPanel key={vuelta} />
       ) : tab === 'camino' ? (

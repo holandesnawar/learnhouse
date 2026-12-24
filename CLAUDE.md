@@ -9136,6 +9136,33 @@ le llega» (solo administradores; `Panel/QueVe.tsx`).
   las páginas que pinta Next. Las listas de clases y chats se refrescan al minuto.
 - Los eventos del calendario siguen yendo por grupos, no por estos interruptores.
 
+## La página «Tareas»: poner, corregir con la rúbrica y el progreso (24/12/2026)
+Usuario: «la rúbrica, ¿dónde la encuentro?… cómo pongo la tarea semanal y que el
+monitor corrija según la rúbrica junto con el progreso de cada alumno». Una página
+con tres pestañas (`Pages/Tareas/PaginaTareas.tsx`, `?ver=`): Panel → Alumnos →
+**Tareas** (`?tab=tareas-semana`; `tareas` es la de Ventas) y `/equipo/tareas`
+(«Tareas de los alumnos» en la barra del equipo).
+- Servidor `services/tareas/pagina.py` (cabecera: LEERLA). Sin tablas: son las
+  semanas y entregas de siempre con su rúbrica. Cuelgan de la **Masterclass**
+  (org_config `rubrica.clase` la cambia); el banco son los 15 retos de
+  `opdracht/banco.py` pasados a las cinco partes (`tarea_de_reto`).
+- **El monitor corrige** su Spreekclub y, con la rúbrica encendida, también la
+  Masterclass (`la_corrige_el_monitor`, `no_la_corrige`): solo abrir, oír, puntuar y
+  corregir. Allí sigue sin poner tareas, pasar lista ni avisar.
+- **Estándares**: 2 pruebas distintas de nivel 2 o 3 = logrado; alguna = en camino.
+  Del 5 al 12, las tareas corregidas; del 1 al 4, el último intento TERMINADO de
+  Luisteren y Lezen (80 % / 60 %). Se calcula al preguntar.
+- El alumno la ve en su Inicio (`Home/TareaEnInicio.tsx`) y en la campana, desde el
+  día de la clase. **Todo apagado** hasta «Encender para todos» (arriba de la
+  página), pensado para el 1 de enero. Lo que falta del plan: el examen final y el
+  Diploma. ⚠️ En el formulario de ARP no decir que ya hay prueba final.
+- `Corrector.tsx` (salió de SeguimientoPanel): una tarea con rúbrica pide los 4
+  criterios. Los procesos «Corregir tareas» y «Evaluación» pasaron a la rúbrica
+  (marca `textos-v3`; uno retocado a mano no se toca). Test `test_pagina_tareas.py`.
+- **El panel en la app** no tiene la cabecera de la escuela: `.panel-app` y
+  `.franja-hora-app` (globals.css) lo bajan de la hora. Una ventana nueva a toda la
+  altura: `fixed inset-0 flex` con `justify-end` o `flex-col` ya lo respeta.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.

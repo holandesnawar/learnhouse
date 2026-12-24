@@ -31,7 +31,10 @@ function ClientAdminLayout({
             <AdminAuthorization authorizationMode="page">
                 <CommandPaletteProvider>
                     {isMobile && <NawarMobileMenu />}
-                    <div className="flex flex-col lg:flex-row bg-white min-h-screen" style={{ ['--editor-barra-top' as any]: '0px' }}>
+                    {/* En la app del iPhone la página llega hasta el borde: esta franja
+                        tapa la hora y el contenido empieza debajo (24/12/2026). */}
+                    <div className="franja-hora-app" aria-hidden />
+                    <div className="panel-app flex flex-col lg:flex-row bg-white min-h-screen" style={{ ['--editor-barra-top' as any]: '0px' }}>
                         {!isMobile && <NawarSidebar />}
                         {/* min-w-0: sin él esta caja crecía hasta el ancho de lo más ancho de
                             dentro (el tablero de Matrículas) y la PÁGINA entera se desplazaba de
