@@ -229,6 +229,14 @@ async def pasar_si_toca() -> None:
                         hechos.setdefault(org_id, [])
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudieron crear los procesos de ventas y cobros")
+                # El proceso del Spreek Club (profe una hora, monitor dos), una vez (24/12/2026).
+                try:
+                    from src.services.equipo.procesos_spreekclub import crear_si_toca as proceso_spreekclub
+
+                    for org_id in await proceso_spreekclub(db):
+                        hechos.setdefault(org_id, [])
+                except Exception:  # noqa: BLE001
+                    logger.exception("No se pudo crear el proceso del Spreek Club")
                 # Los ejercicios mal hechos por nuestra culpa no cuentan como fallo (20/12/2026).
                 try:
                     from src.services.exercise_attempts.anulados import limpiar_si_toca as anulados

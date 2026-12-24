@@ -229,8 +229,8 @@ PROCESOS: list[tuple[str, str, str, str]] = [
 ]
 
 
-async def crear_si_toca(db: AsyncSession) -> list[int]:
-    """Crea los procesos de ventas y cobros en borrador, una vez por escuela."""
+async def crear_si_toca(db: AsyncSession, marca: str = MARCA, procesos: list | None = None) -> list[int]:
+    """Crea estos procesos en borrador, una vez por escuela (`marca`)."""
     from src.db.equipo import EquipoDocumento
     from src.db.organization_config import OrganizationConfig
 
@@ -240,7 +240,7 @@ async def crear_si_toca(db: AsyncSession) -> list[int]:
         marcas = config.get(CLAVE) or []
         if not isinstance(marcas, list):
             marcas = []
-        if MARCA in marcas:
+        if marca in marcas:
             continue
         org_id = fila.org_id
         existentes = (
@@ -250,7 +250,7 @@ async def crear_si_toca(db: AsyncSession) -> list[int]:
         orden = max([float(d.orden or 0) for d in existentes] + [0.0])
         ahora = datetime.now(timezone.utc).isoformat()
         creados = 0
-        for carpeta, titulo, resumen, texto in PROCESOS:
+        for carpeta, titulo, resumen, texto in PROCESOS if procesos is None else procesos:
             if titulo.lower() in titulos:
                 continue
             orden += 1
@@ -273,10 +273,10 @@ async def crear_si_toca(db: AsyncSession) -> list[int]:
                     visible="asignados",
                 )
             )
-        fila.config = {**config, CLAVE: marcas + [MARCA]}
+        fila.config = {**config, CLAVE: marcas + [marca]}
         flag_modified(fila, "config")
         db.add(fila)
         await db.commit()
-        logger.warning("Procesos de ventas y cobros: %s creados en borrador (escuela %s)", creados, org_id)
+        logger.warning("Procesos %s: %s creados en borrador (escuela %s)", marca, creados, org_id)
         tocadas.append(org_id)
     return tocadas

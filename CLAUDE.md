@@ -9000,6 +9000,17 @@ regalo «Mijn eerste week»). Cabecera de `services/opdracht/opdracht.py`: LEERL
 - Test `test_opdracht.py`, `lib/nawar/__tests__/reto.test.ts`. Probado en local
   con micrófono simulado; sin probar en un iPhone ni con las voces de verdad.
 
+## Spreek Club: una hora con profe nativo y dos con el monitor (24/12/2026)
+Decidido con el usuario: las Conversatieles desaparecen SIN sustituto propio; sus
+profes pasan al Spreek Club («vendemos profes nativos» y el monitor no es profe).
+Lunes y viernes, 18:00-21:00: de 18:00 a 19:00, profe y monitor juntos abren el
+tema y explican lo básico para hablar; después sigue el monitor. Con la
+Masterclass, 7 horas en directo a la semana. Descartado: que los profes solo
+corrijan y las charlas uno a uno. «Tu reto de la semana» se queda guardado, en
+pruebas. El proceso, en `services/equipo/procesos_spreekclub.py` (se crea una vez,
+en borrador, marca `spreekclub-v1`). Sin decidir: la fecha y dónde van las
+tareas semanales con rúbrica, que hoy cuelgan de las Conversatieles.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.
