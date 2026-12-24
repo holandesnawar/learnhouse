@@ -5,9 +5,11 @@ El usuario activó Riverty en su cuenta de Mollie. Sus enlaces de pago hechos a
 mano no lo ofrecen («Buy now, pay later-methoden zijn alleen beschikbaar voor
 Payment Links die via de API zijn aangemaakt»), así que va por la API.
 
-⚠️ Riverty por Mollie NO es a plazos: es UN pago, que la persona hace más tarde
-(hasta 30 días). El riesgo lo asume Riverty; a nosotros nos paga Mollie. Para
-pagar en varias veces siguen Klarna y los plazos propios.
+Cómo y cuándo paga lo elige la persona EN RIVERTY, una vez aprobada: más tarde
+o, si Riverty se lo ofrece, en 3 pagos («Betaal in 3», riverty.com). La API de
+Mollie no tiene ningún parámetro para eso y solo anuncia «hasta 30 días»: qué
+opciones salen de verdad se ve en la prueba. No prometer los 3 pagos antes. A
+nosotros nos paga Mollie el total; el riesgo lo asume Riverty.
 
 Cómo va
 -------

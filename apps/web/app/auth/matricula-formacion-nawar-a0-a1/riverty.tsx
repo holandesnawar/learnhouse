@@ -78,7 +78,7 @@ function Formulario() {
             Entra hoy y paga después con Riverty
           </h1>
           <p className="text-[14.5px] text-[#0a1656] leading-relaxed mt-2">
-            Riverty dice al momento si lo aprueba y te explica hasta cuándo tienes para pagar. Es un solo pago y no te cobramos nada de más.
+            Escribe tu dirección y sigue con Riverty. Te dice al momento si lo aprueba y te enseña qué opciones tienes para pagar. Nosotros no te cobramos nada de más.
           </p>
         </div>
 
