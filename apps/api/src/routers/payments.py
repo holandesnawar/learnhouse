@@ -322,6 +322,42 @@ async def api_pagar_reserva(
     return RedirectResponse(url=url, status_code=303)
 
 
+# ── Riverty por Mollie (24/12/2026): services/payments/riverty.py ──────────
+
+
+@router.post("/riverty/{token}", summary="Crea el pago de Riverty con la dirección de la persona. Público (enlace firmado).")
+async def api_riverty_pagar(token: str, request: Request, db_session: AsyncSession = Depends(get_db_session)):
+    from src.services.payments import riverty
+
+    try:
+        formulario = await request.json()
+    except ValueError:
+        formulario = {}
+    return {"url": await riverty.crear_pago(token, formulario if isinstance(formulario, dict) else {}, db_session)}
+
+
+@router.get("/riverty/vuelta/{token}", summary="La persona vuelve de Riverty.")
+async def api_riverty_vuelta(token: str, db_session: AsyncSession = Depends(get_db_session)):
+    from src.services.payments import riverty
+
+    return RedirectResponse(url=await riverty.vuelta(token, db_session), status_code=303)
+
+
+@router.post("/mollie/aviso", summary="Aviso de Mollie. Solo trae el id: el estado se le pregunta a Mollie.")
+async def api_mollie_aviso(request: Request, db_session: AsyncSession = Depends(get_db_session)):
+    from src.services.payments import riverty
+
+    try:
+        pago = str((await request.form()).get("id") or "")
+        await riverty.procesar(pago, db_session)
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001 — con un error, Mollie lo vuelve a intentar
+        logger.exception("Riverty: el aviso de Mollie falló")
+        raise HTTPException(status_code=503, detail="Vuelve a intentarlo") from exc
+    return {"ok": True}
+
+
 @router.get(
     "/checkout/formacion",
     summary="Redirect the buyer to a Stripe Checkout Session for the formación.",

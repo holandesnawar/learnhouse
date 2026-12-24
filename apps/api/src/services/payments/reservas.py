@@ -139,7 +139,7 @@ def resumen(reserva: ReservaPlaza, pagos: list[ReservaPago]) -> dict:
             {
                 "id": p.id,
                 "tipo": p.tipo,
-                "nombre": NOMBRE_TIPO.get(p.tipo, p.tipo),
+                "nombre": NOMBRE_TIPO.get(p.tipo, p.tipo) + (" · Riverty" if (p.stripe_session_id or "").startswith("tr_") else ""),
                 "importe_cents": p.importe_cents,
                 "estado": p.estado,
                 "creado_por": p.creado_por,
@@ -244,6 +244,7 @@ async def crear_enlace(
     autor: str,
     es_admin: bool,
     db_session: AsyncSession,
+    metodo: str = "",
 ) -> dict:
     """Crea (o reaprovecha) la reserva y devuelve el enlace firmado.
 
@@ -260,6 +261,14 @@ async def crear_enlace(
     clave = (email or "").strip().lower()
     if "@" not in clave:
         raise HTTPException(status_code=400, detail="Hace falta un correo válido")
+    # Pagar con Riverty, por Mollie (24/12/2026; services/payments/riverty.py).
+    if metodo:
+        from src.services.payments import riverty
+
+        if metodo != riverty.METODO or not riverty.disponible(es_admin):
+            raise HTTPException(status_code=400, detail="Riverty no está disponible")
+        if not riverty.MINIMO_CENTS <= int(importe_cents or 0) <= max(riverty.MAXIMO_CENTS.values()):
+            raise HTTPException(status_code=400, detail="Con Riverty, de 5 € a 2.500 € (en Bélgica, hasta 1.250 €)")
     if clave in await emails_que_pagaron(db_session):
         raise HTTPException(status_code=400, detail="Ya es alumno: no hay nada pendiente que cobrarle")
 
@@ -312,7 +321,9 @@ async def crear_enlace(
         )
 
     secreto = get_learnhouse_config().security_config.auth_jwt_secret_key
-    token = firmar({"r": reserva.id, "i": importe, "e": clave, "a": autor[:60], "t": TIPO_RESERVA}, secreto)
+    token = firmar(
+        {"r": reserva.id, "i": importe, "e": clave, "a": autor[:60], "t": TIPO_RESERVA, **({"m": metodo} if metodo else {})}, secreto
+    )
 
     # En su línea de tiempo: quién le mandó el enlace y de cuánto.
     try:
@@ -323,7 +334,7 @@ async def crear_enlace(
             ContactEventCreate(
                 email=clave, kind="enlace-pago", first_name=reserva.first_name, last_name=reserva.last_name,
                 phone=reserva.phone, source="equipo",
-                extra={"autor": autor, "importe_cents": importe, "reserva": reserva.id},
+                extra={"autor": autor, "importe_cents": importe, "reserva": reserva.id, **({"metodo": metodo} if metodo else {})},
             ),
             db_session,
         )
@@ -358,21 +369,12 @@ def _caducar(session_id: str) -> bool:
         return False
 
 
-async def abrir_pago(token: str, db_session: AsyncSession) -> str:
-    """Crea la sesión de pago por el importe del enlace y devuelve la dirección
-    de la caja de la escuela. Errores como HTTPException con un texto que se
-    puede enseñar tal cual."""
-    import stripe
-
+async def comprobar_enlace(token: str, db_session: AsyncSession) -> tuple[dict, ReservaPlaza, int]:
+    """(datos firmados, reserva, importe a cobrar) de un enlace que se puede
+    pagar. Si no, HTTPException con un texto que se puede enseñar tal cual."""
     from config.config import get_learnhouse_config
     from src.services.payments.enlace import TIPO_RESERVA, tipo_vale, verificar
-    from src.services.payments.payments import (
-        _academy_url,
-        _stripe_publishable,
-        _usar_stripe,
-        crear_sesion_de_pago,
-        ensure_matricula_abierta,
-    )
+    from src.services.payments.payments import ensure_matricula_abierta
 
     datos = verificar(token, get_learnhouse_config().security_config.auth_jwt_secret_key)
     if not datos or not datos.get("r") or not tipo_vale(datos, TIPO_RESERVA):
@@ -400,6 +402,45 @@ async def abrir_pago(token: str, db_session: AsyncSession) -> str:
     # se paga aunque ya no queden, porque su plaza ya es suya.
     if int(reserva.pagado_cents or 0) <= 0:
         await ensure_matricula_abierta(db_session)
+    return datos, reserva, importe
+
+
+async def cerrar_pendientes(reserva: ReservaPlaza, db_session: AsyncSession) -> None:
+    """Si ya se abrió antes y no se pagó, ese intento se cierra: dos pestañas
+    abiertas no pueden acabar en dos cobros."""
+    for viejo in await _pagos_de(int(reserva.id or 0), db_session):
+        if viejo.estado != "pendiente":
+            continue
+        if viejo.stripe_session_id.startswith("tr_"):
+            from src.services.payments.riverty import cerrar_anterior
+
+            cerrado = await cerrar_anterior(viejo)
+        else:
+            cerrado = await asyncio.to_thread(_caducar, viejo.stripe_session_id)
+        if cerrado:
+            viejo.estado = "caducado"
+            db_session.add(viejo)
+
+
+async def abrir_pago(token: str, db_session: AsyncSession) -> str:
+    """Crea la sesión de pago por el importe del enlace y devuelve la dirección
+    de la caja de la escuela. Errores como HTTPException con un texto que se
+    puede enseñar tal cual."""
+    import stripe
+
+    from src.services.payments import riverty
+    from src.services.payments.payments import (
+        _academy_url,
+        _stripe_publishable,
+        _usar_stripe,
+        crear_sesion_de_pago,
+    )
+
+    datos, reserva, importe = await comprobar_enlace(token, db_session)
+    # Con Riverty (Mollie) no hay caja de Stripe: primero, su dirección. Si se
+    # ha quitado la clave, el enlace sigue valiendo con la caja de siempre.
+    if datos.get("m") == riverty.METODO and riverty.clave():
+        return riverty.pagina(token, reserva, importe, riverty.enlace_normal(datos))
 
     _usar_stripe()
     nombre = f"{reserva.first_name} {reserva.last_name}".strip() or reserva.email.split("@")[0]
@@ -414,12 +455,7 @@ async def abrir_pago(token: str, db_session: AsyncSession) -> str:
             raise HTTPException(status_code=502, detail=f"No se ha podido preparar el pago: {exc}")
         reserva.stripe_customer_id = cliente.id
 
-    # Si ya se abrió antes y no se pagó, esa sesión se cierra: dos pestañas
-    # abiertas no pueden acabar en dos cobros.
-    for viejo in await _pagos_de(int(reserva.id or 0), db_session):
-        if viejo.estado == "pendiente" and await asyncio.to_thread(_caducar, viejo.stripe_session_id):
-            viejo.estado = "caducado"
-            db_session.add(viejo)
+    await cerrar_pendientes(reserva, db_session)
 
     tipo = tipo_de_pago(reserva.total_cents, reserva.pagado_cents, importe)
     pago = ReservaPago(

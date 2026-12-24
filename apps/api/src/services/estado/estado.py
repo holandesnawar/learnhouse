@@ -790,6 +790,7 @@ def evento_de_pantalla(datos: dict, user_agent: str = "") -> Optional[dict]:
 CLAVES = (
     ("Stripe (cobros)", ("LEARNHOUSE_STRIPE_SECRET_KEY",)),
     ("Stripe (avisos de pago)", ("LEARNHOUSE_STRIPE_WEBHOOK_STANDARD_SECRET",)),
+    ("Mollie (Riverty)", ("LEARNHOUSE_MOLLIE_API_KEY",)),
     ("Resend (correos)", ("LEARNHOUSE_RESEND_API_KEY",)),
     ("Daily (salas)", ("LEARNHOUSE_DAILY_API_KEY",)),
     ("Calendly (llamadas)", ("LEARNHOUSE_CALENDLY_TOKEN",)),

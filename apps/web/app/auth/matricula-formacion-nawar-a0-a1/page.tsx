@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import CheckoutClient from './checkout'
 import ElegirPlazos from './elegir'
 import MatriculaClient from './matricula'
+import PagarConRiverty from './riverty'
 
 export const metadata: Metadata = {
   title: 'Matrícula — Formación Nawar A0-A1',
@@ -18,12 +19,16 @@ export const dynamic = 'force-dynamic'
 export default async function MatriculaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ cs?: string; pk?: string; ei?: string; elegir?: string; t?: string }>
+  searchParams: Promise<{ cs?: string; pk?: string; ei?: string; elegir?: string; t?: string; riverty?: string }>
 }) {
   const params = await searchParams
   // El enlace «A plazos» del equipo: primero se elige 3 o 4 pagos (elegir.tsx).
   if (params.elegir === 'plazos' && params.t) {
     return <ElegirPlazos />
+  }
+  // Pagar después con Riverty: primero, su dirección (riverty.tsx).
+  if (params.riverty) {
+    return <PagarConRiverty />
   }
   if (params.cs && params.pk) {
     return <CheckoutClient />
