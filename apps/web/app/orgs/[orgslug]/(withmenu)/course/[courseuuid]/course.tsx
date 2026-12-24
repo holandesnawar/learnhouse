@@ -470,17 +470,22 @@ const CourseClient = (props: any) => {
                       ? getCourseBannerMediaDirectory(org?.org_uuid, course.course_uuid, heroFile)
                       : getCourseThumbnailMediaDirectory(org?.org_uuid, course.course_uuid, heroFile);
                     return (
-                      <div className="relative inset-0 ring-1 ring-inset ring-black/10 rounded-2xl shadow-xl w-full h-[180px] md:h-[340px] bg-cover bg-center overflow-hidden"
-                        style={{ backgroundImage: `url(${heroUrl})` }}
-                      >
-                        {/* Hidden img with fetchpriority="high" so the browser fetches this LCP image immediately */}
+                      // La portada sale ENTERA (24/12/2026: «en móvil sale mal la
+                      // portada»). Antes era un fondo de 180 px de alto que en el
+                      // móvil recortaba los dos lados. Ahora el alto lo pone la
+                      // foto; en el ordenador, 340 px como mucho, como siempre.
+                      <div className="relative ring-1 ring-inset ring-black/10 rounded-2xl shadow-xl w-full overflow-hidden bg-[#F0F5FF]">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={getCourseThumbnailMediaDirectory(org?.org_uuid, course?.course_uuid, course?.thumbnail_image)}
+                          src={heroUrl}
                           alt=""
-                          aria-hidden="true"
                           fetchPriority="high"
-                          className="absolute w-0 h-0 opacity-0 pointer-events-none"
+                          className="block w-full h-auto max-h-[460px] md:max-h-[340px] object-cover"
+                          onError={(e) => {
+                            // Sin foto: el hueco vacío de siempre, no el icono roto.
+                            e.currentTarget.style.display = 'none'
+                            if (e.currentTarget.parentElement) e.currentTarget.parentElement.style.minHeight = '180px'
+                          }}
                         />
                         {course.thumbnail_type === 'both' && (
                           <div className="absolute top-3 right-3 z-10">
