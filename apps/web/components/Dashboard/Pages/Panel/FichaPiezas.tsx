@@ -74,10 +74,11 @@ export function Marco({
   estado,
   acciones,
   bajoCabecera,
-  pestanas,
-  pestana,
+  pestanas = [],
+  pestana = '',
   onPestana,
   onClose,
+  ancha = false,
   bloqueado = false,
   cargando = false,
   error = '',
@@ -92,10 +93,13 @@ export function Marco({
   acciones?: React.ReactNode
   /** Algo que se abre bajo la cabecera (editar los datos). */
   bajoCabecera?: React.ReactNode
-  pestanas: Pestana[]
-  pestana: string
-  onPestana: (id: string) => void
+  /** Sin pestañas (o con una sola), la ficha es una página entera. */
+  pestanas?: Pestana[]
+  pestana?: string
+  onPestana?: (id: string) => void
   onClose: () => void
+  /** Más ancha y con el lateral más grande: la del lead, que va entera en una página (24/12). */
+  ancha?: boolean
   /** Hay otra ventana encima: Escape no cierra la ficha. */
   bloqueado?: boolean
   cargando?: boolean
@@ -114,7 +118,7 @@ export function Marco({
   return (
     <div className="fixed inset-0 z-[60] flex justify-end" role="dialog" aria-modal="true" aria-label={`Ficha de ${nombre}`}>
       <button aria-label="Cerrar" onClick={onClose} className="absolute inset-0 bg-[#0B1020]/30" />
-      <div className="relative h-full w-full lg:max-w-[980px] bg-white lg:border-l border-[#E6E8EE] flex flex-col text-[14px] text-[#0B1020]">
+      <div className={`relative h-full w-full ${ancha ? 'lg:max-w-[1200px]' : 'lg:max-w-[980px]'} bg-white lg:border-l border-[#E6E8EE] flex flex-col text-[14px] text-[#0B1020]`}>
         <div className="shrink-0 px-4 sm:px-8 pt-4 sm:pt-[22px] border-b border-[#E6E8EE]">
           <div className="flex flex-wrap items-center gap-x-3.5 gap-y-3">
             <span className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-[15px] font-semibold" style={{ background: fondo, color: letra }}>
@@ -132,13 +136,14 @@ export function Marco({
             {acciones ? <div className="max-lg:basis-full flex flex-wrap items-center gap-2 lg:shrink-0">{acciones}</div> : null}
           </div>
           {bajoCabecera}
-          <div className="mt-4 sm:mt-5 flex gap-6 overflow-x-auto -mb-px" role="tablist">
+          {pestanas.length < 2 ? <div className="h-4 sm:h-5" /> : null}
+          <div className={pestanas.length < 2 ? 'hidden' : 'mt-4 sm:mt-5 flex gap-6 overflow-x-auto -mb-px'} role="tablist">
             {pestanas.map((p) => (
               <button
                 key={p.id}
                 role="tab"
                 aria-selected={pestana === p.id}
-                onClick={() => onPestana(p.id)}
+                onClick={() => onPestana?.(p.id)}
                 className={`shrink-0 pb-[11px] text-[13.5px] font-medium border-b-2 whitespace-nowrap transition-colors ${
                   pestana === p.id ? 'text-[#0B1020] border-[#0B1020]' : 'text-[#8A93A3] border-transparent hover:text-[#4B5565]'
                 }`}
@@ -160,7 +165,7 @@ export function Marco({
             )}
           </div>
         ) : (
-          <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className={`flex-1 min-h-0 overflow-y-auto lg:overflow-hidden lg:grid ${ancha ? 'lg:grid-cols-[minmax(0,1fr)_400px]' : 'lg:grid-cols-[minmax(0,1fr)_300px]'}`}>
             <div className="lg:overflow-y-auto px-4 sm:px-8 py-5 sm:py-[26px]">{children}</div>
             {lateral ? (
               <aside className="lg:overflow-y-auto border-t lg:border-t-0 lg:border-l border-[#E6E8EE] bg-[#F7F8FA] px-4 sm:px-6 py-5 sm:py-[26px] max-lg:pb-24">{lateral}</aside>
@@ -652,8 +657,11 @@ export function ListaLlamadas({
   ficha,
   onCambiarHora,
   onWhatsapp,
+  sinWhatsApp = '',
 }: {
   ficha: Ficha
+  /** La cita (su id) que ya enseña sus WhatsApp y su enlace en otro sitio de la misma página. */
+  sinWhatsApp?: string
   onCambiarHora: (c: Cita) => void
   onWhatsapp: (id: string, w: Cita['whatsapp']) => void
 }) {
@@ -678,7 +686,7 @@ export function ListaLlamadas({
               ) : null}
             </div>
             {c.resultado?.nota ? <p className="mt-0.5 lg:pl-[162px] text-[13px] text-[#4B5565]">{c.resultado.nota}</p> : null}
-            {viene ? (
+            {viene && c.id !== sinWhatsApp ? (
               <div className="mt-1.5 lg:pl-[162px] space-y-2">
                 <EnlaceVideo c={c} />
                 <SecuenciaWhatsApp

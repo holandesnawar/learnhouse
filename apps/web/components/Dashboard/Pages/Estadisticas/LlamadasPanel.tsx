@@ -37,8 +37,10 @@ import PorDia from './PorDia'
 import Seguimiento from './Seguimiento'
 import FichaCliente from '../Panel/Ficha'
 import EnlacePago from '../Panel/EnlacePago'
+import ReservaPlaza from '../Panel/ReservaPlaza'
 import LlamadasTempladas from './LlamadasTempladas'
 import NuevaLlamada from '../Panel/NuevaLlamada'
+import { CamposMasAdelante, masAdelanteVacio } from '../Panel/MasAdelante'
 import SecuenciaWhatsApp, { EditorMensajes, MenuWhatsApp, SiguienteWhatsApp, useMensajesLlamada, type EnviadosWhatsApp } from '../Panel/SecuenciaWhatsApp'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import {
@@ -75,7 +77,8 @@ import toast from 'react-hot-toast'
 import { confirmar } from '@lib/nawar/confirmar'
 import { BOTON, BOTON_PELIGRO, BOTON_PRINCIPAL, ENLACE, Estado, META, Meta, Plegable, Seccion, TARJETA, filtro, type Tono } from '../Panel/ui'
 import { numeroWhatsApp } from '@/lib/nawar/telefono'
-import { PASOS_WHATSAPP, estadoPasos, porEnviar } from '@/lib/nawar/recordatorioLlamada'
+import { MENSAJE_SIN_CONFIRMAR, plazoPasado } from '@/lib/nawar/confirmarLlamada'
+import { PASOS_WHATSAPP, enlaceWhatsApp, estadoPasos, mensajeRecordatorio, porEnviar } from '@/lib/nawar/recordatorioLlamada'
 
 // ── Fechas ────────────────────────────────────────────────────────────────
 
@@ -110,6 +113,12 @@ function lunesDe(d: Date) {
   x.setDate(x.getDate() - ((x.getDay() + 6) % 7))
   return x
 }
+/** El último WhatsApp a quien no ha confirmado a tiempo. */
+const ultimoAviso = (c: Cita, yo: string) =>
+  mensajeRecordatorio(
+    'Hola {nombre}, soy {yo}, de Holandés Nawar. Tenemos nuestra llamada {dia} a las {hora} y aún no me has confirmado que vienes.\n\n¿Sigue en pie? Es un toque: {confirmar}\n\nSi no me dices nada, dejo el hueco libre para otra persona.',
+    { nombre: c.nombre, inicio: c.inicio, yo, confirmar: c.confirmar_url }
+  )
 const mismoDia = (a: Date, b: Date) => a.toDateString() === b.toDateString()
 
 function whatsapp(tel: string) {
@@ -272,7 +281,9 @@ export default function LlamadasPanel() {
   const esMia = (c: Cita) => !mias || !hayReparto || !c.closer_id || c.closer_id === agenda?.yo
   const sinApuntar = (agenda?.citas || []).filter((c) => estadoDe(c).pendiente && esMia(c))
   const { mensajes } = useMensajesLlamada()
-  const aEnviar = porEnviar(agenda?.citas || [], new Date(), mensajes?.horas_antes).filter(esMia)
+  // No han confirmado a tiempo (24/12): se decide una a una, nada se cancela solo.
+  const sinConfirmar = plazoPasado(agenda?.citas || []).filter(esMia)
+  const aEnviar = porEnviar(agenda?.citas || [], new Date(), mensajes?.horas_antes).filter((c) => esMia(c) && !sinConfirmar.includes(c))
   const [editorMensajes, setEditorMensajes] = useState(false)
 
   // Uno de sus WhatsApp, mandado o quitado (02/11): la agenda y la cita abierta.
@@ -282,6 +293,28 @@ export default function LlamadasPanel() {
     setCita((abierta) => (abierta && abierta.id === c.id ? nueva : abierta))
   }
   const [confirmando, setConfirmando] = useState<string | null>(null)
+
+  // Cancelar a quien no confirmó a tiempo (24/12): le llega el correo de Calendly con el porqué.
+  const [cancelandoId, setCancelandoId] = useState('')
+  async function cancelarSinConfirmar(c: Cita) {
+    const quien = (c.nombre || c.email || '').split(' ')[0]
+    if (
+      !(await confirmar(`¿Cancelar la llamada de ${quien}, ${diaHora(c.inicio)}?\n\nSe cancela en Calendly y le llega este mensaje: «${MENSAJE_SIN_CONFIRMAR}»`, {
+        boton: 'Sí, cancelarla',
+        no: 'No, dejarla',
+      }))
+    )
+      return
+    setCancelandoId(c.id)
+    const r = await cancelarLlamada(org?.id, c, MENSAJE_SIN_CONFIRMAR, accessToken)
+    setCancelandoId('')
+    if (!r.ok) {
+      toast.error(`Calendly no la ha cancelado: ${r.error || 'sin motivo'}`, { duration: 8000 })
+      return
+    }
+    toast.success(`Cancelada. A ${quien} le llega el aviso de Calendly.`)
+    cargarAgenda(true)
+  }
 
   // «Confirmada» (27/10): marcar o quitar, sin cerrar nada.
   async function alternarConfirmada(c: Cita): Promise<Cita | null> {
@@ -318,6 +351,45 @@ export default function LlamadasPanel() {
 
   return (
     <div className="space-y-8">
+      {sinConfirmar.length ? (
+        <section>
+          <h3 className="text-[15px] font-semibold text-[#0B1020]">
+            {sinConfirmar.length === 1 ? 'Una llamada sin confirmar a tiempo' : `${sinConfirmar.length} llamadas sin confirmar a tiempo`}
+          </h3>
+          <p className={`${META} !whitespace-normal mt-0.5 mb-2.5`}>Escríbeles o llámales una última vez. Si no contestan, cancela y queda el hueco libre.</p>
+          <div className={`${TARJETA} divide-y divide-[#F3F4F6]`}>
+            {sinConfirmar.map((c) => (
+              <div key={c.id} className="px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <button onClick={() => setCita(c)} className="flex-1 min-w-[180px] text-left">
+                  <span className="block text-[14px] font-medium text-gray-900 truncate hover:underline">{c.nombre || c.email}</span>
+                  <span className="block text-[13px] text-gray-600 tabular-nums">
+                    {diaHora(c.inicio)}
+                    {c.closer ? ` · ${c.closer.split(/\s+/)[0]}` : ''}
+                  </span>
+                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {numeroWhatsApp(c.telefono) ? (
+                    <a href={enlaceWhatsApp(numeroWhatsApp(c.telefono), ultimoAviso(c, session?.data?.user?.first_name || ''))} target="_blank" rel="noreferrer" className={BOTON}>
+                      <MessageCircle size={13} /> Último aviso
+                    </a>
+                  ) : null}
+                  {numeroWhatsApp(c.telefono) ? (
+                    <a href={`tel:+${numeroWhatsApp(c.telefono)}`} className={BOTON}>
+                      <Phone size={13} /> Llamar
+                    </a>
+                  ) : null}
+                  <button onClick={() => alternarConfirmada(c)} disabled={confirmando === c.id} className={BOTON}>
+                    <CheckCircle2 size={13} /> Viene
+                  </button>
+                  <button onClick={() => cancelarSinConfirmar(c)} disabled={cancelandoId === c.id} className={BOTON_PELIGRO}>
+                    {cancelandoId === c.id ? <Loader2 size={13} className="animate-spin" /> : <CalendarX2 size={13} />} Cancelar
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
       {agenda?.configurado && !agenda.error ? (
         // Plegable (04/11, usuario: "que se pueda abrir y cerrar para que no
         // moleste en llamadas"). Plegado dice cuántos tocan y el más urgente.
@@ -915,6 +987,8 @@ function CitaDialogo({
   const accessToken = session?.data?.tokens?.access_token
   const [resultado, setResultado] = useState<ResultadoLlamada | ''>(cita.resultado?.resultado || '')
   const [nota, setNota] = useState(cita.resultado?.nota || '')
+  // «Más adelante» (24/12): cuándo quiere empezar y qué día volver a llamarla.
+  const [adelante, setAdelante] = useState(() => masAdelanteVacio())
   const [guardando, setGuardando] = useState(false)
   // Tras apuntar «No vino»: la cita ya guardada, mientras se pregunta si se le
   // agenda otra. Cerrar la ventana en ese momento es contestar que no.
@@ -999,7 +1073,7 @@ function CitaDialogo({
   async function guardar() {
     if (!resultado) return
     setGuardando(true)
-    const r = await guardarResultado(org?.id, { cita_id: cita.id, email: cita.email, resultado, nota, inicio: cita.inicio }, accessToken)
+    const r = await guardarResultado(org?.id, { cita_id: cita.id, email: cita.email, resultado, nota, inicio: cita.inicio, ...(resultado === 'mas-adelante' ? { fecha: adelante.fecha, mes: adelante.mes, nivel: adelante.nivel } : {}) }, accessToken)
     setGuardando(false)
     if (!r.ok) {
       toast.error(r.error || 'No se ha podido guardar')
@@ -1166,7 +1240,7 @@ function CitaDialogo({
                   <Estado tono={e.tono}>{e.texto}</Estado>
                   {cita.confirmada && !pasada && !cancelada ? (
                     <span className="block text-[11.5px] font-normal text-gray-400">
-                      {[cita.confirmada.autor ? `Lo apuntó ${cita.confirmada.autor.split(/\s+/)[0]}` : '', haceCuanto(cita.confirmada.cuando)].filter(Boolean).join(' · ')}
+                      {[cita.confirmada.como === 'enlace' ? 'Lo confirmó con su botón' : cita.confirmada.autor ? `Lo apuntó ${cita.confirmada.autor.split(/\s+/)[0]}` : '', haceCuanto(cita.confirmada.cuando)].filter(Boolean).join(' · ')}
                     </span>
                   ) : null}
                 </Dato>
@@ -1210,6 +1284,19 @@ function CitaDialogo({
             <section className="px-5 sm:px-6 py-5 border-t border-[#EEF0F4]">
               <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-gray-400 mb-2.5">Cobrar</p>
               <EnlacePago email={cita.email} nombre={cita.nombre} telefono={cita.telefono} />
+              {/* La señal, también aquí (24/12): es donde se cierra. */}
+              {ficha ? (
+                <div className="mt-3">
+                  <ReservaPlaza
+                    email={cita.email}
+                    nombre={cita.nombre}
+                    telefono={cita.telefono}
+                    reserva={ficha.reserva}
+                    esAlumno={ficha.etapa_contacto === 'alumno'}
+                    onCambio={(r) => setFicha({ ...ficha, reserva: r })}
+                  />
+                </div>
+              ) : null}
             </section>
           )}
 
@@ -1262,7 +1349,7 @@ function CitaDialogo({
           ) : verResultado ? (
             <section ref={cajaResultado} className="px-5 sm:px-6 py-5 border-t border-[#EEF0F4]">
               <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-gray-400">Resultado de la llamada</p>
-              <div className="mt-2.5 grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <div className="mt-2.5 grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {RESULTADOS.map((r) => (
                   <button
                     key={r.id}
@@ -1276,6 +1363,11 @@ function CitaDialogo({
                   </button>
                 ))}
               </div>
+              {resultado === 'mas-adelante' ? (
+                <div className="mt-3.5">
+                  <CamposMasAdelante datos={adelante} onChange={setAdelante} sinNota />
+                </div>
+              ) : null}
               <textarea
                 value={nota}
                 onChange={(ev) => setNota(ev.target.value)}
@@ -1283,7 +1375,7 @@ function CitaDialogo({
                 placeholder="Nota (opcional): qué le frena, qué quedasteis…"
                 className="mt-2.5 w-full rounded-md border border-[#D1D5DB] px-3 py-2 text-[13.5px] text-gray-900 outline-none focus:border-gray-900"
               />
-              <button onClick={guardar} disabled={!resultado || guardando} className={`${BOTON_PRINCIPAL} mt-2 h-9`}>
+              <button onClick={guardar} disabled={!resultado || guardando || (resultado === 'mas-adelante' && !adelante.fecha)} className={`${BOTON_PRINCIPAL} mt-2 h-9`}>
                 {guardando ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} Guardar el resultado
               </button>
             </section>

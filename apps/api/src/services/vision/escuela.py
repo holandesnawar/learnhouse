@@ -31,7 +31,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 #: Resultados de «¿Qué pasó?» que dicen que la persona vino a la llamada.
-VINO = {"pagado", "compra", "piensa", "no-encaja"}
+VINO = {"pagado", "compra", "piensa", "mas-adelante", "no-encaja"}
 _AGENDA = {"reunion", "llamada-equipo"}
 
 

@@ -315,7 +315,7 @@ _DE_LA_ESCUELA = {"correo-bf", "whatsapp-llamada", "datos-editados", "intento-co
 _TIPOS_BF = {"bf-lista", "ebook", "ebook-empezado"}
 _RESERVA = {"reunion", "llamada-equipo", "correo-reserva"}
 #: Se presentó a la llamada (los resultados de «¿Qué pasó?» menos «No vino»).
-VINO = {"pagado", "compra", "piensa", "no-encaja"}
+VINO = {"pagado", "compra", "piensa", "mas-adelante", "no-encaja"}
 
 BLACK_FRIDAY = "black-friday"
 FUENTE_DIRECTO = "Directo"

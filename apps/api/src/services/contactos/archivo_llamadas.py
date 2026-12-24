@@ -54,6 +54,7 @@ NOMBRES = {
     "pagado": "Pagó",
     "compra": "Va a pagar",
     "piensa": "Lo piensa",
+    "mas-adelante": "Más adelante",
     "no-encaja": "No encaja",
     "no-vino": "No vino",
 }
