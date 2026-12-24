@@ -322,38 +322,48 @@ async def api_pagar_reserva(
     return RedirectResponse(url=url, status_code=303)
 
 
-# ── Riverty por Mollie (24/12/2026): services/payments/riverty.py ──────────
+# ── Financiar por Mollie (24/12/2026): services/payments/mollie.py ─────────
+# Las rutas /riverty son las de los primeros pagos: siguen valiendo.
 
 
-@router.post("/riverty/{token}", summary="Crea el pago de Riverty con la dirección de la persona. Público (enlace firmado).")
-async def api_riverty_pagar(token: str, request: Request, db_session: AsyncSession = Depends(get_db_session)):
-    from src.services.payments import riverty
+@router.get("/financiar/{token}/metodos", summary="Qué financiaciones hay para ese importe y ese país. Público (enlace firmado).")
+async def api_financiar_metodos(token: str, pais: str = "NL", db_session: AsyncSession = Depends(get_db_session)):
+    from src.services.payments import mollie
+
+    return {"metodos": await mollie.metodos_del_enlace(token, pais.upper()[:2], db_session)}
+
+
+@router.post("/financiar/{token}", summary="Crea el pago en Mollie con la dirección y la forma de pago elegida. Público (enlace firmado).")
+@router.post("/riverty/{token}", include_in_schema=False)
+async def api_financiar_pagar(token: str, request: Request, db_session: AsyncSession = Depends(get_db_session)):
+    from src.services.payments import mollie
 
     try:
         formulario = await request.json()
     except ValueError:
         formulario = {}
-    return {"url": await riverty.crear_pago(token, formulario if isinstance(formulario, dict) else {}, db_session)}
+    return {"url": await mollie.crear_pago(token, formulario if isinstance(formulario, dict) else {}, db_session)}
 
 
-@router.get("/riverty/vuelta/{token}", summary="La persona vuelve de Riverty.")
-async def api_riverty_vuelta(token: str, db_session: AsyncSession = Depends(get_db_session)):
-    from src.services.payments import riverty
+@router.get("/financiar/vuelta/{token}", summary="La persona vuelve de Mollie.")
+@router.get("/riverty/vuelta/{token}", include_in_schema=False)
+async def api_financiar_vuelta(token: str, db_session: AsyncSession = Depends(get_db_session)):
+    from src.services.payments import mollie
 
-    return RedirectResponse(url=await riverty.vuelta(token, db_session), status_code=303)
+    return RedirectResponse(url=await mollie.vuelta(token, db_session), status_code=303)
 
 
 @router.post("/mollie/aviso", summary="Aviso de Mollie. Solo trae el id: el estado se le pregunta a Mollie.")
 async def api_mollie_aviso(request: Request, db_session: AsyncSession = Depends(get_db_session)):
-    from src.services.payments import riverty
+    from src.services.payments import mollie
 
     try:
         pago = str((await request.form()).get("id") or "")
-        await riverty.procesar(pago, db_session)
+        await mollie.procesar(pago, db_session)
     except HTTPException:
         raise
     except Exception as exc:  # noqa: BLE001 — con un error, Mollie lo vuelve a intentar
-        logger.exception("Riverty: el aviso de Mollie falló")
+        logger.exception("El aviso de Mollie falló")
         raise HTTPException(status_code=503, detail="Vuelve a intentarlo") from exc
     return {"ok": True}
 

@@ -223,15 +223,15 @@ async def tarea_diaria(org_id: int, db_session: AsyncSession) -> dict:
         await _soltar_transaccion(db_session)
         resultado["plazos"] = {"error": type(e).__name__}
 
-    # Pagos con Riverty a medias, por si un aviso de Mollie no llegó (24/12/2026).
+    # Pagos de Mollie a medias, por si un aviso de Mollie no llegó (24/12/2026).
     try:
-        from src.services.payments.riverty import repasar
+        from src.services.payments.mollie import repasar
 
-        resultado["riverty"] = await repasar(db_session)
+        resultado["mollie"] = await repasar(db_session)
     except Exception as e:  # noqa: BLE001
-        logger.exception("Repaso de Riverty falló")
+        logger.exception("Repaso de Mollie falló")
         await _soltar_transaccion(db_session)
-        resultado["riverty"] = {"error": type(e).__name__}
+        resultado["mollie"] = {"error": type(e).__name__}
 
     # La regla de los plazos sin pagar (services/payments/pausa.py). Apagada
     # (como nace) solo cuenta a cuántos afectaría; encendida, avisa una vez a

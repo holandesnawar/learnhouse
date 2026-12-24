@@ -1089,7 +1089,7 @@ class PedidoReserva(BaseModel):
     importe_cents: int
     # Solo lo tiene en cuenta si lo pide un administrador y la reserva es nueva.
     total_cents: Optional[int] = None
-    # "riverty": pagar después, por Mollie (24/12/2026).
+    # "mollie": financiarlo (Riverty, in3…) (24/12/2026).
     metodo: str = ""
 
 
@@ -1104,12 +1104,14 @@ async def api_reserva_precio(
     from src.services.payments.reservas import SENAL_POR_DEFECTO_CENTS, precio_formacion
 
     cents, moneda = await precio_formacion()
-    from src.services.payments import riverty
+    from src.services.payments import mollie
 
     es_admin = await _es_admin(current_user, org_id, db_session)
+    activo = mollie.disponible(es_admin)
     return {
         "total_cents": cents, "moneda": moneda, "senal_cents": SENAL_POR_DEFECTO_CENTS,
-        "riverty": {"activo": riverty.disponible(es_admin), "pruebas": riverty.en_pruebas()},
+        # metodos: lo activo en Mollie; null = no contesta.
+        "mollie": {"activo": activo, "pruebas": mollie.en_pruebas(), "metodos": await mollie.activos_en_blando() if activo else []},
     }
 
 

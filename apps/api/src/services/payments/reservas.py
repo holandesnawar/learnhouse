@@ -139,7 +139,7 @@ def resumen(reserva: ReservaPlaza, pagos: list[ReservaPago]) -> dict:
             {
                 "id": p.id,
                 "tipo": p.tipo,
-                "nombre": NOMBRE_TIPO.get(p.tipo, p.tipo) + (" · Riverty" if (p.stripe_session_id or "").startswith("tr_") else ""),
+                "nombre": NOMBRE_TIPO.get(p.tipo, p.tipo) + (" · Mollie" if (p.stripe_session_id or "").startswith("tr_") else ""),
                 "importe_cents": p.importe_cents,
                 "estado": p.estado,
                 "creado_por": p.creado_por,
@@ -261,14 +261,13 @@ async def crear_enlace(
     clave = (email or "").strip().lower()
     if "@" not in clave:
         raise HTTPException(status_code=400, detail="Hace falta un correo válido")
-    # Pagar con Riverty, por Mollie (24/12/2026; services/payments/riverty.py).
+    # Financiar por Mollie: Riverty, in3… (24/12/2026; services/payments/mollie.py).
     if metodo:
-        from src.services.payments import riverty
+        from src.services.payments import mollie
 
-        if metodo != riverty.METODO or not riverty.disponible(es_admin):
-            raise HTTPException(status_code=400, detail="Riverty no está disponible")
-        if not riverty.MINIMO_CENTS <= int(importe_cents or 0) <= max(riverty.MAXIMO_CENTS.values()):
-            raise HTTPException(status_code=400, detail="Con Riverty, de 5 € a 2.500 € (en Bélgica, hasta 1.250 €)")
+        if metodo not in mollie.METODOS_DEL_ENLACE or not mollie.disponible(es_admin):
+            raise HTTPException(status_code=400, detail="Financiar por Mollie no está disponible")
+        await mollie.comprobar_importe(int(importe_cents or 0))
     if clave in await emails_que_pagaron(db_session):
         raise HTTPException(status_code=400, detail="Ya es alumno: no hay nada pendiente que cobrarle")
 
@@ -300,6 +299,16 @@ async def crear_enlace(
         await db_session.commit()
         await db_session.refresh(reserva)
     else:
+        # Un pago único a otro precio cuando aún no ha pagado nada: manda el
+        # precio nuevo (24/12/2026). Si no, pagaría lo acordado y se quedaría sin
+        # entrar, con «falta» la diferencia con el enlace de antes.
+        if (
+            not int(reserva.pagado_cents or 0)
+            and int(total_cents or 0) == int(importe_cents or 0) >= MINIMO_CENTS
+            and int(total_cents or 0) != int(reserva.total_cents or 0)
+        ):
+            minimo_para_closer(int(total_cents or 0), es_admin)
+            reserva.total_cents = int(total_cents or 0)
         # Los datos de contacto más nuevos, si vienen.
         if first_name.strip():
             reserva.first_name = first_name.strip()[:120]
@@ -318,6 +327,12 @@ async def crear_enlace(
         raise HTTPException(
             status_code=400,
             detail=f"Solo le quedan {falta / 100:.2f} € por pagar".replace(".", ","),
+        )
+
+    if metodo and importe < falta:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Para financiarlo, el importe tiene que ser todo lo que le falta: {falta / 100:.2f} €".replace(".", ","),
         )
 
     secreto = get_learnhouse_config().security_config.auth_jwt_secret_key
@@ -412,7 +427,7 @@ async def cerrar_pendientes(reserva: ReservaPlaza, db_session: AsyncSession) -> 
         if viejo.estado != "pendiente":
             continue
         if viejo.stripe_session_id.startswith("tr_"):
-            from src.services.payments.riverty import cerrar_anterior
+            from src.services.payments.mollie import cerrar_anterior
 
             cerrado = await cerrar_anterior(viejo)
         else:
@@ -428,7 +443,7 @@ async def abrir_pago(token: str, db_session: AsyncSession) -> str:
     puede enseñar tal cual."""
     import stripe
 
-    from src.services.payments import riverty
+    from src.services.payments import mollie
     from src.services.payments.payments import (
         _academy_url,
         _stripe_publishable,
@@ -437,10 +452,10 @@ async def abrir_pago(token: str, db_session: AsyncSession) -> str:
     )
 
     datos, reserva, importe = await comprobar_enlace(token, db_session)
-    # Con Riverty (Mollie) no hay caja de Stripe: primero, su dirección. Si se
+    # Al financiar (Mollie) no hay caja de Stripe: primero, su dirección. Si se
     # ha quitado la clave, el enlace sigue valiendo con la caja de siempre.
-    if datos.get("m") == riverty.METODO and riverty.clave():
-        return riverty.pagina(token, reserva, importe, riverty.enlace_normal(datos))
+    if datos.get("m") in mollie.METODOS_DEL_ENLACE and mollie.clave():
+        return mollie.pagina(token, reserva, importe, mollie.enlace_normal(datos))
 
     _usar_stripe()
     nombre = f"{reserva.first_name} {reserva.last_name}".strip() or reserva.email.split("@")[0]

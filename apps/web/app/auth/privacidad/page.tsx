@@ -56,7 +56,7 @@ export default function Privacidad() {
         <li>Bunny: los vídeos.</li>
         <li>Supabase: las consultas.</li>
         <li>Stripe: los pagos y las facturas.</li>
-        <li>Mollie y Riverty, solo si eliges pagar después con Riverty: tu nombre, correo, teléfono y dirección.</li>
+        <li>Mollie y la empresa de financiación que elijas (Riverty, in3, Klarna, Billink o Alma), solo si financias el pago por ahí: tu nombre, correo, teléfono y dirección.</li>
         <li>Resend y systeme.io: los correos.</li>
         <li>Calendly: las llamadas que reservas.</li>
         <li>Google Firebase y Apple: los avisos en el móvil.</li>
