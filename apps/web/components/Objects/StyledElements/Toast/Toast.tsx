@@ -20,7 +20,9 @@ function LimiteDeAvisos() {
 function Toast() {
   return (
     <>
-      <Toaster />
+      {/* En la app, por debajo de la hora del iPhone (24/12/2026): el aviso salía
+          detrás de la isla y no se podía leer. Fuera de la app, igual que antes. */}
+      <Toaster containerStyle={{ top: 'calc(16px + var(--sa-top, 0px))' }} />
       <LimiteDeAvisos />
     </>
   )

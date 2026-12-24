@@ -12191,3 +12191,24 @@ quien lleva más esperando. Buscando salen todas. La tarjeta dice «Seguimiento 
 seguidas ni hacer más columnas.**
 - «Así se corrige» enseña la rúbrica entera (`TablaRubrica` en `Rubrica.tsx`): los 4
   criterios con lo que vale 0, 1, 2 y 3. Antes solo salía el 2 de cada uno.
+
+## La app, preparada para que la acepten (24/12/2026)
+Repaso como lo haría quien la revisa, con las normas de Apple del 16/10/2026 (las
+de Google no se pueden leer desde aquí: support.google.com está cortado). Reglas en
+`apps/web/lib/nawar/tiendas.ts` (cabecera: LEERLA; con test).
+- **Siempre en vertical** (app 1.4): al girar salía la web del ordenador. Giran un
+  vídeo a pantalla completa y la clase en directo (`girar()`, `NawarNativo`).
+- **Android**: el botón atrás lo lleva `PuenteApp` (cierra, vuelve o sale) y
+  `VideoCompleto.java` enciende la pantalla completa, que Capacitor cancela.
+- **La cuenta para Apple y Google NO es la de auditoría** (esa no escribe): grupo
+  «Revisión de la app», en Ajustes → Auditoría (`auditores.solo_mira`). Una por
+  tienda: si la borran al probar, se vuelve a crear.
+- **Filtro de palabras** (`services/moderacion/filtro.py`): un test comprueba que
+  ninguna frase del curso se queda fuera. Las consultas del tablón no pasan por ahí
+  (van directas a Supabase); se reportan.
+- **Dentro de la app no se abre nada que venda** (`esDeComprar`), salvo en el Panel.
+  Un sitio nuevo de pago: añadirlo ahí.
+- Los avisos de arriba (`Toast.tsx`) bajan de la hora con `--sa-top`.
+- `app-ios.yaml` tiene «solo compilar»: comprueba lo nativo sin subir nada.
+- Riesgo que queda y no se arregla con código: que Apple pida vender la formación
+  por su sistema (3.1.1 / 3.1.3). La app no vende, ni nombra precios, ni enlaza.
