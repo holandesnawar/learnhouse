@@ -1326,9 +1326,9 @@ def send_plazo_fallido_email(
     # `dias_pausa`; apagada, la frase de siempre.
     dias_pausa = int(plan.get("dias_pausa") or 0)
     acceso_txt = (
-        f"Sigue teniendo acceso a la escuela. Si no paga, a los {dias_pausa} días su acceso a la formación y a las clases quedará en pausa solo (Panel → Pagos a plazos)."
+        f"Sigue teniendo acceso a la escuela. Si no paga, a los {dias_pausa} días su acceso a la formación y a las clases quedará en pausa solo (Panel → Dinero → Pagos a plazos)."
         if dias_pausa > 0
-        else "Sigue teniendo acceso a la escuela: si hay que quitárselo, es en Panel → Usuarios."
+        else "Sigue teniendo acceso a la escuela: si hay que quitárselo, es en Panel → Alumnos → Usuarios."
     )
     body_content = f"""
         <h1 style="{STYLES['h1']}">Un pago a plazos no ha entrado</h1>
@@ -1628,7 +1628,7 @@ def send_acceso_en_pausa_email(
         <h1 style="{STYLES['h1']}">Acceso en pausa por un pago a plazos</h1>
         <p style="{STYLES['p']}"><strong>{nombre}</strong><br>{correo}{' · ' + telefono if telefono else ''}</p>
         <p style="{STYLES['p']}">Lleva más de {dias} días con el pago {numero} de {cuotas} sin pagar ({importe} €). Desde hoy no puede abrir la formación ni las clases en directo; la comunidad y los mensajes, sí. Le ha llegado un correo con el botón para pagar.</p>
-        <p style="{STYLES['p']}">El acceso vuelve solo en cuanto pague. Si habéis acordado otra cosa, en Panel → Pagos a plazos está «No pausar a esta persona».</p>
+        <p style="{STYLES['p']}">El acceso vuelve solo en cuanto pague. Si habéis acordado otra cosa, en Panel → Dinero → Pagos a plazos está «No pausar a esta persona».</p>
         <a href="{ACADEMY_URL}/dash/estadisticas?tab=plazos" class="brand-btn" style="{STYLES['button']}">Ver en el panel</a>
         {f'<p style="margin: 16px 0 0 0; font-size: 13px;"><a href="{wa}" style="color: #025dc7; font-weight: 600;">Escribirle por WhatsApp</a></p>' if wa else ''}
     """

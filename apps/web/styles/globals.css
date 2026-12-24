@@ -2648,6 +2648,29 @@ html.en-app .min-h-\[calc\(100dvh-3\.5rem\)\] { min-height: calc(100dvh - 3.5rem
    abajo (la navegación de la lección, «Volver a mi cuenta», la llamada). */
 html.en-app .arriba-app { padding-top: calc(0.75rem + var(--sa-top)); }
 html.en-app .arriba-fija-app { padding-top: var(--sa-top); }
+/* El Panel (24/12/2026): las páginas que ocupan la pantalla entera descuentan
+   la barra de arriba y las pestañas de la sección (`--tira-h`, lo mide
+   TiraPanel); las de LearnHouse (Usuarios, Cursos) venían con `h-screen`. */
+html.con-tira .h-\[calc\(100dvh-3\.5rem\)\] { height: calc(100dvh - 3.5rem - var(--tira-h, 0px) - var(--sa-top, 0px) - var(--abajo-total, 0px)); }
+html.con-tira .min-h-\[calc\(100dvh-3\.5rem\)\] { min-height: calc(100dvh - 3.5rem - var(--tira-h, 0px) - var(--sa-top, 0px) - var(--abajo-total, 0px)); }
+.contenido-panel .h-screen { height: calc(100dvh - 3.5rem - var(--tira-h, 0px) - var(--sa-top, 0px) - var(--abajo-total, 0px)); }
+/* El panel del closer: no tiene la cabecera de la escuela, así que el texto
+   se metía debajo de la hora. Una franja fija la tapa y el contenido empieza
+   debajo; las fichas que ocupan todo el alto, igual. */
+.panel-app { padding-top: var(--sa-top, env(safe-area-inset-top, 0px)); }
+.franja-hora-app {
+  position: fixed;
+  inset: 0 0 auto 0;
+  /* 0 en un navegador normal: solo existe donde la página llega hasta el borde. */
+  height: var(--sa-top, env(safe-area-inset-top, 0px));
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+html.app-borde .fixed.inset-0.flex.justify-end:not(.hoja-app),
+html.app-borde .fixed.inset-0.flex.flex-col:not(.hoja-app):not(.cajon-app),
+html.app-borde .fixed.inset-0.flex.items-stretch:not(.hoja-app) { padding-top: var(--sa-top); }
 html.en-app .abajo-app { margin-bottom: var(--abajo-total); }
 html.en-app .abajo-fijo-app { padding-bottom: var(--sa-bottom); }
 html.en-app .nawar-auth-shell { padding-top: var(--sa-top); padding-bottom: var(--sa-bottom); }

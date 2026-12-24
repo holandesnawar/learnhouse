@@ -67,6 +67,19 @@ async def _equipo(current_user, org_id: int, db_session: AsyncSession, course_uu
     return admin
 
 
+async def _corrige(current_user, org_id: int, db_session: AsyncSession, course_uuid: str) -> bool:
+    """Quien puede abrir, oír y corregir una entrega de esa clase (o 403): el
+    equipo y, el monitor, las de su Spreekclub y (con la rúbrica encendida) las
+    de la Masterclass (24/12/2026)."""
+    admin = await _equipo(current_user, org_id, db_session)
+    if not admin:
+        from src.services.equipo.monitores import no_la_corrige
+
+        if await no_la_corrige(current_user.id, org_id, course_uuid, db_session):
+            raise HTTPException(status_code=403, detail="Esa clase no es tuya")
+    return admin
+
+
 async def _admin(current_user, org_id: int, db_session: AsyncSession) -> None:
     if not await _equipo(current_user, org_id, db_session):
         raise HTTPException(status_code=403, detail="Solo los administradores")
@@ -229,7 +242,7 @@ async def api_audio(
         equipo, _admin_ok = await _roles(current_user, t.org_id, db_session)
         if not equipo:
             raise HTTPException(status_code=403, detail="Esa nota de voz no es tuya")
-        await _equipo(current_user, t.org_id, db_session, t.course_uuid)
+        await _corrige(current_user, t.org_id, db_session, t.course_uuid)
     encontrado = T.audio_de(e, "correccion" if cual == "correccion" else "alumno")
     if encontrado is None:
         raise HTTPException(status_code=404, detail="No hay nota de voz")
@@ -880,10 +893,11 @@ async def api_por_corregir(
     entregas = await T.por_corregir(org_id, db_session)
     if not admin:
         # Al monitor, solo las de su clase (16/11/2026).
-        from src.services.equipo.monitores import es_clase_del_monitor, es_monitor
+        from src.services.equipo.monitores import es_monitor, la_corrige_el_monitor
 
         if await es_monitor(current_user.id, org_id, db_session):
-            entregas = [e for e in entregas if es_clase_del_monitor(e.get("curso") or "")]
+            encendida = (await R.config(org_id, db_session))["activo"]
+            entregas = [e for e in entregas if la_corrige_el_monitor(e.get("curso") or "", encendida)]
     return {"entregas": entregas}
 
 
@@ -893,7 +907,7 @@ async def _entrega_del_equipo(entrega_id: int, current_user, db_session: AsyncSe
         t = await T.tarea(e.tarea_id, db_session)
     except T.TareaError as exc:
         raise _error(exc)
-    await _equipo(current_user, t.org_id, db_session, t.course_uuid)
+    await _corrige(current_user, t.org_id, db_session, t.course_uuid)
     return e
 
 
@@ -1056,5 +1070,85 @@ async def api_rubrica_entrega(
 ):
     e = await _entrega_del_equipo(entrega_id, current_user, db_session)
     t = await T.tarea(e.tarea_id, db_session)
-    await _puede_preparar(current_user, t.org_id, db_session, t.course_uuid)
+    # La clase ya la ha mirado `_entrega_del_equipo`; aquí, que esté encendida.
+    await _puede_preparar(current_user, t.org_id, db_session)
     return await T.puntuar_entrega(e, data.model_dump(), _nombre(current_user), db_session)
+
+
+# ── La página «Tareas» (24/12/2026, services/tareas/pagina.py) ──────────────
+
+
+async def _pagina(current_user, org_id: int, db_session: AsyncSession) -> dict:
+    """Quién la ve (o 403): los administradores y, con la rúbrica encendida, el
+    equipo. `poner`: quién pone la tarea en la clase de las tareas."""
+    from src.services.equipo.monitores import fuera_de_sus_clases, es_monitor
+    from src.services.tareas import pagina as PG
+
+    await _puede_preparar(current_user, org_id, db_session)
+    _, admin = await _roles(current_user, org_id, db_session)
+    monitor = not admin and await es_monitor(current_user.id, org_id, db_session)
+    poner = admin or not monitor
+    if monitor:
+        clase, _clases = await PG.clase_de_las_tareas(org_id, db_session)
+        poner = bool(clase) and not await fuera_de_sus_clases(current_user.id, org_id, clase["uuid"], db_session)
+    return {"admin": admin, "poner": poner, "monitor": monitor}
+
+
+@router.get("/org/{org_id}/pagina", summary="«Tareas» · Esta semana: la tarea de la semana y el banco (equipo).")
+async def api_pagina(
+    org_id: int,
+    lunes: str = "",
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.tareas import pagina as PG
+
+    puede = await _pagina(current_user, org_id, db_session)
+    return {**await PG.semana(org_id, lunes, puede["poner"], db_session), "puede": puede}
+
+
+class ClaseTareasIn(BaseModel):
+    course_uuid: str
+
+
+@router.put("/org/{org_id}/pagina/clase", summary="De qué clase en directo cuelgan las tareas semanales (administradores).")
+async def api_pagina_clase(
+    org_id: int,
+    data: ClaseTareasIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.tareas import pagina as PG
+
+    await _admin(current_user, org_id, db_session)
+    try:
+        return await PG.elegir(org_id, data.course_uuid, db_session)
+    except T.TareaError as exc:
+        raise _error(exc)
+
+
+@router.get("/org/{org_id}/progreso", summary="«Tareas» · Progreso: notas y estándares A1 de cada alumno (equipo).")
+async def api_progreso(
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.tareas import pagina as PG
+
+    await _pagina(current_user, org_id, db_session)
+    return await PG.progreso(org_id, db_session)
+
+
+@router.get("/org/{org_id}/mi-tarea", summary="La tarea de la semana de quien pregunta, para su Inicio.")
+async def api_mi_tarea(
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.tareas import pagina as PG
+
+    _con_sesion(current_user)
+    equipo, admin = await _roles(current_user, org_id, db_session)
+    if equipo or admin:
+        return {"tarea": None}
+    return await PG.para_el_alumno(org_id, current_user.id, db_session)

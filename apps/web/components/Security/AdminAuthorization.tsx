@@ -38,7 +38,9 @@ const AdminAuthorization: React.FC<AuthorizationProps> = ({ children, authorizat
   // sus cifras (nuevas, por llamar, agendadas, sus tareas). Lo que pide el
   // inicio para el closer ya se lo deja el servidor; los números, no se piden.
   const rutaDelCloser = pathname.includes('/dash/estadisticas') || /\/dash\/?$/.test(pathname)
-  const [isAuthorized, setIsAuthorized] = useState(false);
+  // Si ya se sabe que puede, se pinta a la primera (24/12/2026): al pasar de
+  // /equipo a /dash salía un instante «No tienes acceso a esta página».
+  const [isAuthorized, setIsAuthorized] = useState(!loading && !!org?.id && (isAdmin === true || (isCloser && (rutaDelCloser || authorizationMode === 'component'))));
 
   const isUserAuthenticated = useMemo(() => session.status === 'authenticated', [session.status]);
   // ⚠️ Esperar también a la escuela: `isAdmin` necesita su id, y si la

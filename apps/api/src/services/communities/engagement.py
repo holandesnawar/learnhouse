@@ -1110,7 +1110,16 @@ async def _tareas_items(user_id: int, org_ids: List[int], db_session: AsyncSessi
     superadmin = await is_user_superadmin(user_id, db_session)
     for org_id in org_ids:
         admin = superadmin or await is_org_admin(user_id, org_id, db_session)
-        if admin or await is_org_staff(user_id, org_id, db_session):
+        equipo = admin or await is_org_staff(user_id, org_id, db_session)
+        if not equipo:
+            # La tarea de la semana (24/12/2026), con la rúbrica encendida.
+            try:
+                from src.services.tareas.pagina import avisos_de_tarea
+
+                out.extend(await avisos_de_tarea(org_id, user_id, db_session))
+            except Exception:  # noqa: BLE001
+                await db_session.rollback()
+        if equipo:
             out.extend(await avisos_equipo(org_id, admin, db_session, user_id))
             # «N avisos de fallos en ejercicios» (23/11/2026), a los administradores.
             if admin:

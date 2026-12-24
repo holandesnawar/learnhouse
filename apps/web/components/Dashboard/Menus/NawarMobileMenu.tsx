@@ -1,7 +1,8 @@
 'use client'
 
 /**
- * El panel en el móvil: una barra abajo con lo esencial y un cajón con todo
+ * El panel del closer en el móvil (el administrador lleva la barra de la
+ * escuela desde el 24/12/2026): una barra abajo con lo esencial y un cajón con todo
  * lo demás, los mismos grupos que la barra de escritorio (ver NawarSidebar).
  * Desde el 04/11/2026 el cajón lleva el mismo fondo azul de la escuela y el
  * buscador.
@@ -20,7 +21,7 @@ import { getUriWithOrg } from '@services/config/config'
 import { cn } from '@/lib/utils'
 import { ACTIVO_SOBRE_MARCA, FONDO_MARCA } from '@/lib/nawar/marca'
 import { ArrowSquareOut, List, MagnifyingGlass, SignOut, X } from '@phosphor-icons/react'
-import { GRUPOS_DEL_PANEL, activo, buscarEnPanel, conFavoritos, gruposDelCloser, useFavoritosPanel, type Item } from './NawarSidebar'
+import { activo, buscarEnPanel, conFavoritos, gruposDelCloser, useFavoritosPanel, type Item } from './NawarSidebar'
 
 export default function NawarMobileMenu() {
   const org = useOrg() as any
@@ -43,11 +44,12 @@ export default function NawarMobileMenu() {
 
   if (!org || !session || !mounted) return null
 
-  const base = isCloser ? gruposDelCloser(closerVeNumeros) : GRUPOS_DEL_PANEL
+  const base = gruposDelCloser(closerVeNumeros)
   // Los favoritos (17/11) salen debajo de Inicio, como en la barra del ordenador.
   const grupos = conFavoritos(base, favoritos)
-  // Los tres de la barra: lo que más se abre (Inicio, Matrículas, Llamadas).
-  const rapidos = base.flatMap((g) => g.items).slice(0, 3)
+  // Los tres de la barra: lo que más se abre.
+  const todas = base.flatMap((g) => g.items)
+  const rapidos = ['Inicio', 'Ventas', 'KPIs'].flatMap((n) => todas.find((i) => i.label === n) || [])
   const encontrados = buscarEnPanel(base, buscar)
 
   const salir = async () => {

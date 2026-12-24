@@ -83,6 +83,8 @@ export function padre(actual: string): string {
   if (/^\/(?:tableros|responder-consultas|grabaciones|organizar|pizarra)/.test(a)) return '/equipo'
   m = a.match(/^\/(?:sesion|grabacion)\/([^/]+)\//)
   if (m) return `/course/${m[1]}`
+  if (/^\/dash\/courses\/./.test(a)) return '/dash/courses'
+  if (/^\/dash\/./.test(a)) return '/dash'
   if (/^\/novedades\/.+/.test(a)) return '/novedades'
   // Mi cuenta no tiene página de arriba (`/account` solo redirige a General:
   // volver ahí era volver a la misma, o un 404): vuelve al Inicio.

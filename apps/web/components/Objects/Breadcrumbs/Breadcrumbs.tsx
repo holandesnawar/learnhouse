@@ -28,6 +28,8 @@ const ChevronDivider = () => (
 )
 
 export function Breadcrumbs({ items }: BreadcrumbsProps) {
+  // Una miga sola repite el título de la página (24/12/2026).
+  if (items.length < 2) return null
   return (
     <nav className="flex items-center">
       <ol className="flex items-center text-[13px] font-medium rounded-lg bg-white overflow-hidden nice-shadow">

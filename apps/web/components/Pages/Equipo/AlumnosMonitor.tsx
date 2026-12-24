@@ -31,6 +31,7 @@ import {
 import { textoBienvenida } from '@/lib/nawar/bienvenida'
 import { Barra, ModulosPorAvance, cuando, diaCorto, modulo } from '@components/Dashboard/Pages/Panel/AlumnoPiezas'
 import SeguimientoAlumnos from './SeguimientoAlumnos'
+import { useEspacio } from '@/lib/nawar/espacioStore'
 
 type Ver = 'seguimiento' | 'progreso' | 'camino'
 const PESTANAS: { id: Ver; titulo: string }[] = [
@@ -496,9 +497,11 @@ export default function AlumnosMonitor({ orgId, token }: { orgId: number; token:
     window.dispatchEvent(new Event('nawar-vista'))
   }
 
+  const { activo: enPanel } = useEspacio()
   return (
     <div className="space-y-5">
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
+      {/* En el Panel, estas pestañas están arriba (lib/nawar/panel.ts). */}
+      <div className={enPanel ? 'hidden' : 'flex gap-1.5 overflow-x-auto pb-1'}>
         {PESTANAS.map((p) => (
           <Pastilla key={p.id} activo={ver === p.id} onClick={() => ir(p.id)}>
             {p.titulo}

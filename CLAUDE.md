@@ -8993,6 +8993,55 @@ Las tres nacen de un documento suyo; el usuario: «Monta las tres».
   Tests `test_confirmar_enlace.py`, `confirmarLlamada.test.ts`. Probado con un
   Calendly de mentira, no con el de verdad.
 
+## La página «Tareas»: poner, corregir con la rúbrica y el progreso (24/12/2026)
+Usuario: «la rúbrica, ¿dónde la encuentro?… cómo pongo la tarea semanal y que el
+monitor corrija según la rúbrica junto con el progreso de cada alumno». Una página
+con tres pestañas (`Pages/Tareas/PaginaTareas.tsx`, `?ver=`): Panel → Alumnos →
+**Tareas** (`?tab=tareas-semana`; `tareas` es la de Ventas) y `/equipo/tareas`
+(«Tareas de los alumnos» en la barra del equipo).
+- Servidor `services/tareas/pagina.py` (cabecera: LEERLA). Sin tablas: son las
+  semanas y entregas de siempre con su rúbrica. Cuelgan de la **Masterclass**
+  (org_config `rubrica.clase` la cambia); el banco son los 15 retos de
+  `opdracht/banco.py` pasados a las cinco partes (`tarea_de_reto`).
+- **El monitor corrige** su Spreekclub y, con la rúbrica encendida, también la
+  Masterclass (`la_corrige_el_monitor`, `no_la_corrige`): solo abrir, oír, puntuar y
+  corregir. Allí sigue sin poner tareas, pasar lista ni avisar.
+- **Estándares**: 2 pruebas distintas de nivel 2 o 3 = logrado; alguna = en camino.
+  Del 5 al 12, las tareas corregidas; del 1 al 4, el último intento TERMINADO de
+  Luisteren y Lezen (80 % / 60 %). Se calcula al preguntar.
+- El alumno la ve en su Inicio (`Home/TareaEnInicio.tsx`) y en la campana, desde el
+  día de la clase. **Todo apagado** hasta «Encender para todos» (arriba de la
+  página), pensado para el 1 de enero. Lo que falta del plan: el examen final y el
+  Diploma. ⚠️ En el formulario de ARP no decir que ya hay prueba final.
+- `Corrector.tsx` (salió de SeguimientoPanel): una tarea con rúbrica pide los 4
+  criterios. Los procesos «Corregir tareas» y «Evaluación» pasaron a la rúbrica
+  (marca `textos-v3`; uno retocado a mano no se toca). Test `test_pagina_tareas.py`.
+- **El panel en la app** no tiene la cabecera de la escuela: `.panel-app` y
+  `.franja-hora-app` (globals.css) lo bajan de la hora. Una ventana nueva a toda la
+  altura: `fixed inset-0 flex` con `justify-end` o `flex-col` ya lo respeta.
+
+## Un solo Panel (24/12/2026)
+Usuario: «la parte de trabajo no la entiendo, es como la de panel… puede quedar
+como dos paneles». «Trabajo» y /dash son ahora UN Panel; el otro sitio es la
+Escuela (lo que ve un alumno). Botón **Panel / Escuela** arriba de la barra.
+- **`apps/web/lib/nawar/panel.ts` manda** (cabecera: LEERLA; test `panel.test.ts`):
+  las secciones (Inicio, Ventas, Alumnos, Clases, Equipo, Dinero, Ajustes; el
+  profe y el monitor, solo Inicio, Alumnos, Clases y Equipo), sus páginas, las
+  palabras del buscador y en qué sección está cada dirección. **Una página nueva
+  del equipo o una pestaña nueva de /dash/estadisticas se añade AHÍ** (el test
+  falla si no). Las direcciones no cambiaron.
+- La barra es siempre `OrgSidebar`, también en /dash (`ClientAdminLayout`); las
+  pestañas, el buscador y los favoritos, en `Objects/Menus/PanelPiezas.tsx`, que se
+  pintan en el hueco `#tira-panel` de cada marco. Las páginas a pantalla entera
+  descuentan `--tira-h`. **El closer sigue con su panel** (`NawarSidebar`).
+- Quién entra: los administradores siempre; el resto del equipo, desde Equipo →
+  Quién tiene qué → «Quién entra al Panel». Hasta entonces, su barra de antes.
+- En el código el espacio se sigue llamando `trabajo` (`espacios.ts`).
+- Los Procesos nombran los caminos nuevos: `services/equipo/rutas_panel.py` los
+  cambió una vez también en los guardados. Si se mueve una página, añadir su
+  cambio con otra marca. Donde esta ficha diga «Trabajo → …», «Sala de profesores
+  → …» o «Panel → Comunicación / Escuela / Web», buscarlo en `panel.ts`.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.
@@ -11891,6 +11940,7 @@ leerla), `routers/moderacion.py` (`/api/v1/moderacion/…`), tablas nuevas
   siguiente). «Anterior» y «Siguiente» de la lección, uno al lado del otro.
 
 ## Dos espacios para el equipo, «Trabajo» y «Escuela», y el chat del equipo (22/12/2026, EN PRUEBAS)
+⚠️ Desde el 24/12/2026 «Trabajo» es el Panel, uno solo con /dash: ver «Un solo Panel».
 Usuario: «separar lo que es la escuela para profesores de lo que es la escuela
 para alumnos… que inicien sesión desde el mismo portal pero que vean otras
 cosas… un espacio de trabajo, con los tableros, chat… junto con lo que ven los
@@ -11934,3 +11984,17 @@ nada.**
   `notification_seen.trabajo_at`. Test `test_espacios_equipo.py`.
 - Sin hacer: los closers en el chat del equipo, y separar los avisos de Mensajes
   (la burbuja de arriba sale en los dos espacios).
+
+### «Lo que tienes que hacer», arriba de Hoy (23/12/2026)
+Usuario: «no está muy claro lo que tienen que hacer… todos tienen asignado mínimo
+un módulo de la siguiente formación, debería salir como tarea». Hoy (y el Inicio
+de la sala con la barra de antes) empieza con UNA lista: sus módulos, sus tareas,
+lo que hay que corregir y los procesos por leer; debajo, el tema y sus clases.
+- **Su módulo = un tablero compartido con esa persona con «Puede editar»** (ni
+  oculto ni solo ver), con «2 de 6 hechas · Sigue: Les 3». Sin tabla nueva.
+  `services/equipo/hoy.py` (cabecera: leerla), rutas `GET /equipo/org/{id}/hoy` y
+  `PUT …/hoy/modulo/{tablero}`; pantalla `Pages/Equipo/LoQueToca.tsx`; test
+  `test_hoy_equipo.py`.
+- **«Quién tiene qué»** (administradores): cada persona con lo suyo; al tocarla,
+  lo que le sale a ella, y «Asignar» (módulo, tarea, proceso o clase). Asignar un
+  módulo no avisa (`AVISAR_ASIGNACIONES` sigue en `False`).

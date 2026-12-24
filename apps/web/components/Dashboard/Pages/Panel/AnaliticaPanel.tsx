@@ -570,7 +570,7 @@ export default function AnaliticaPanel() {
                   vacio="Nada en estas fechas."
                 />
                 {datos.por_campana.some((c) => c.gasto_cents) ? (
-                  <p className={META}>El gasto es el apuntado en Panel → Anuncios, repartido por días entre estas fechas. Retorno = vendido ÷ gasto.</p>
+                  <p className={META}>El gasto es el apuntado en Ventas → Anuncios, repartido por días entre estas fechas. Retorno = vendido ÷ gasto.</p>
                 ) : null}
               </Seccion>
               <Seccion titulo="Por anuncio o enlace" nota="Lo que lleva el enlace en utm_content: el anuncio de Meta, el reel, el setter…" filete>
