@@ -1,10 +1,11 @@
 'use client'
 
 /**
- * Pagar con Riverty (24/12/2026): entra hoy y paga después. El enlace que crea
- * el equipo (`/payments/reserva/{token}`) trae aquí; Mollie exige la dirección
- * para Riverty, así que se pide antes de ir a su página. Todo lo demás está en
- * apps/api/src/services/payments/riverty.py.
+ * Financiar el pago por Mollie (24/12/2026): entra hoy y paga después o en
+ * varias veces. El enlace que crea el equipo (`/payments/reserva/{token}`) trae
+ * aquí: Mollie exige la dirección, y la persona elige entre lo que hay activo
+ * en Mollie para su país y su importe (Riverty, in3…). Todo lo demás está en
+ * apps/api/src/services/payments/mollie.py.
  */
 
 import React from 'react'
@@ -19,9 +20,28 @@ const PAISES = [
   { id: 'BE', nombre: 'Bélgica', cp: '1000' },
   { id: 'DE', nombre: 'Alemania', cp: '10115' },
   { id: 'AT', nombre: 'Austria', cp: '1010' },
+  { id: 'ES', nombre: 'España', cp: '28001' },
+  { id: 'FR', nombre: 'Francia', cp: '75001' },
+  { id: 'IT', nombre: 'Italia', cp: '00118' },
+  { id: 'LU', nombre: 'Luxemburgo', cp: '1009' },
+  { id: 'PT', nombre: 'Portugal', cp: '1000-001' },
 ]
 const INPUT =
   'w-full bg-[#F0F5FF] rounded-xl px-4 py-3 text-[16px] text-[#1D0084] placeholder:text-[#1D0084]/45 border border-transparent outline-none focus:bg-white focus:border-[#4da3ff] focus:ring-[3px] focus:ring-[#4da3ff]/22 transition-colors'
+
+const GUARDADO = 'nawar.financiar.direccion'
+
+type Metodo = { id: string; nombre: string; linea: string }
+
+const NOMBRES: Record<string, string> = { riverty: 'Riverty', in3: 'in3', klarna: 'Klarna', billink: 'Billink', alma: 'Alma' }
+
+function textoFallo(fallo: string, metodo: string): string {
+  const quien = NOMBRES[metodo] || 'Mollie'
+  if (fallo === 'fallido')
+    return `${quien} no ha aprobado el pago. Lo decide ${quien}, no la escuela. Revisa que tu nombre y tu dirección estén como en tu documento, o elige otra forma de pagar.`
+  if (fallo === 'cancelado') return `El pago con ${quien} no se ha terminado. Puedes volver a intentarlo o elegir otra forma de pagar.`
+  return ''
+}
 
 function Campo({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
@@ -34,7 +54,7 @@ function Campo({ titulo, children }: { titulo: string; children: React.ReactNode
 
 function Formulario() {
   const sp = useSearchParams()
-  const token = sp.get('riverty') || ''
+  const token = sp.get('financiar') || ''
   const otro = sp.get('otro') || ''
   const email = sp.get('em') || ''
   const importe = new Intl.NumberFormat('es-ES', { style: 'currency', currency: (sp.get('cur') || 'eur').toUpperCase(), minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(
@@ -42,26 +62,78 @@ function Formulario() {
   )
   const [d, setD] = React.useState({ nombre: sp.get('no') || '', apellidos: sp.get('ap') || '', calle: '', cp: '', ciudad: '', pais: 'NL' })
   const [yendo, setYendo] = React.useState(false)
-  const [error, setError] = React.useState(sp.get('fallo') ? 'Riverty no ha aprobado el pago. Lo decide Riverty, no la escuela. Puedes pagar con tarjeta, iDEAL o Klarna aquí abajo.' : '')
+  const [error, setError] = React.useState(textoFallo(sp.get('fallo') || '', sp.get('met') || ''))
+  const [metodos, setMetodos] = React.useState<Metodo[] | null>(null)
+  const [errorMetodos, setErrorMetodos] = React.useState('')
+  const [elegido, setElegido] = React.useState(sp.get('met') || '')
+  const [vuelta, setVuelta] = React.useState(0)
   const pon = (k: keyof typeof d) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setD({ ...d, [k]: e.target.value })
   const otraForma = `${getAPIUrl()}payments/reserva/${encodeURIComponent(otro)}`
+
+  // Si vuelve porque no lo han aprobado, no tiene que escribirlo todo otra vez.
+  React.useEffect(() => {
+    if (!sp.get('fallo')) return
+    try {
+      const antes = JSON.parse(sessionStorage.getItem(GUARDADO) || 'null')
+      if (antes?.calle) setD((x) => ({ ...x, ...antes }))
+    } catch {
+      /* sin almacenamiento: la escribe de nuevo */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Lo que se puede usar depende del país: se pregunta al cambiarlo.
+  React.useEffect(() => {
+    let vigente = true
+    setMetodos(null)
+    setErrorMetodos('')
+    fetch(`${getAPIUrl()}payments/financiar/${encodeURIComponent(token)}/metodos?pais=${d.pais}`)
+      .then(async (r) => {
+        const j = await r.json().catch(() => ({}))
+        if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : '')
+        return (j.metodos || []) as Metodo[]
+      })
+      .then((lista) => {
+        if (!vigente) return
+        setMetodos(lista)
+        setElegido((antes) => (lista.some((m) => m.id === antes) ? antes : lista.length === 1 ? lista[0].id : ''))
+      })
+      .catch((e: any) => {
+        if (!vigente) return
+        setMetodos([])
+        setErrorMetodos(e?.message && e.message !== 'Failed to fetch' ? e.message : 'No se han podido cargar las opciones.')
+      })
+    return () => {
+      vigente = false
+    }
+  }, [token, d.pais, vuelta])
+  const nombreElegido = metodos?.find((m) => m.id === elegido)?.nombre || ''
 
   async function seguir(e: React.FormEvent) {
     e.preventDefault()
     if (yendo) return
+    if (!nombreElegido) {
+      setError('Elige cómo quieres pagar.')
+      return
+    }
     setYendo(true)
     setError('')
     try {
-      const r = await fetch(`${getAPIUrl()}payments/riverty/${encodeURIComponent(token)}`, {
+      const r = await fetch(`${getAPIUrl()}payments/financiar/${encodeURIComponent(token)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(d),
+        body: JSON.stringify({ ...d, metodo: elegido }),
       })
       const j = await r.json().catch(() => ({}))
-      if (!r.ok || !j.url) throw new Error(typeof j.detail === 'string' ? j.detail : 'No se ha podido abrir Riverty. Prueba otra vez en un momento.')
+      if (!r.ok || !j.url) throw new Error(typeof j.detail === 'string' ? j.detail : 'No se ha podido abrir el pago. Prueba otra vez en un momento.')
+      try {
+        sessionStorage.setItem(GUARDADO, JSON.stringify(d))
+      } catch {
+        /* da igual */
+      }
       window.location.href = j.url
     } catch (err: any) {
-      setError(err?.message === 'Failed to fetch' ? 'No hay conexión. Prueba otra vez.' : err?.message || 'No se ha podido abrir Riverty.')
+      setError(err?.message === 'Failed to fetch' ? 'No hay conexión. Prueba otra vez.' : err?.message || 'No se ha podido abrir el pago.')
       setYendo(false)
     }
   }
@@ -75,10 +147,10 @@ function Formulario() {
         <div>
           <p className="text-[13.5px] font-semibold text-[#0a1656]">Formación Nawar A0-A1 · {importe}</p>
           <h1 className="text-[24px] sm:text-[28px] font-bold text-[#1D0084] leading-tight mt-1" style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif' }}>
-            Entra hoy y paga después con Riverty
+            Entra hoy y paga después o en varias veces
           </h1>
           <p className="text-[14.5px] text-[#0a1656] leading-relaxed mt-2">
-            Escribe tu dirección y sigue con Riverty. Te dice al momento si lo aprueba y te enseña qué opciones tienes para pagar. Nosotros no te cobramos nada de más.
+            Escribe tu nombre y tu dirección como en tu documento y elige cómo pagar. Te dicen al momento si está aprobado.
           </p>
         </div>
 
@@ -116,17 +188,51 @@ function Formulario() {
             <input required value={d.ciudad} onChange={pon('ciudad')} autoComplete="address-level2" className={INPUT} />
           </Campo>
         </div>
+        <fieldset className="min-w-0">
+          <legend className="text-[13px] font-semibold text-[#0a1656] tracking-[0.01em] mb-1.5">Cómo quieres pagar</legend>
+          {metodos === null ? (
+            <p className="flex items-center gap-2 text-[14px] text-[#0a1656] py-3">
+              <Loader2 size={15} className="animate-spin" /> Mirando tus opciones…
+            </p>
+          ) : metodos.length ? (
+            <div className="space-y-2">
+              {metodos.map((m) => (
+                <label
+                  key={m.id}
+                  className={`flex items-start gap-3 rounded-xl border px-4 py-3 cursor-pointer transition-colors ${
+                    elegido === m.id ? 'border-[#025dc7] ring-1 ring-[#025dc7]' : 'border-[#DDE6F5] hover:border-[#4da3ff]'
+                  }`}
+                >
+                  <input type="radio" name="metodo" value={m.id} checked={elegido === m.id} onChange={() => setElegido(m.id)} className="mt-1 accent-[#025dc7]" />
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-bold text-[#1D0084]">{m.nombre}</span>
+                    <span className="block text-[14px] text-[#0a1656] leading-snug">{m.linea}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[14px] text-[#0a1656] leading-relaxed">
+              {errorMetodos || 'En tu país no hay ninguna de estas opciones para este importe.'}{' '}
+              {errorMetodos ? (
+                <button type="button" onClick={() => setVuelta((n) => n + 1)} className="font-semibold text-[#025dc7] underline underline-offset-4">
+                  Volver a intentarlo
+                </button>
+              ) : null}
+            </p>
+          )}
+        </fieldset>
         <p className="text-[13.5px] text-[#0a1656] leading-relaxed break-words">
           El acceso a la escuela y la factura te llegan a <strong className="text-[#1D0084]">{email}</strong>.
         </p>
 
         <button
           type="submit"
-          disabled={!token || yendo}
+          disabled={!token || yendo || !metodos?.length}
           className="w-full bg-[#4da3ff] hover:bg-[#5eb4ff] disabled:opacity-60 text-[#0a1656] font-bold py-3.5 rounded-xl text-[15px] inline-flex items-center justify-center gap-2.5 transition-colors"
         >
           {yendo ? <Loader2 size={16} className="animate-spin" /> : null}
-          Seguir con Riverty
+          {nombreElegido ? `Seguir con ${nombreElegido}` : 'Seguir'}
           {yendo ? null : <ArrowRight size={15} strokeWidth={2.5} />}
         </button>
         {otro ? (
@@ -140,7 +246,7 @@ function Formulario() {
           <ShieldCheck size={18} className="shrink-0 mt-0.5 text-[#025dc7]" />
           <p className="text-[13.5px] text-[#0a1656] leading-relaxed">
             <strong className="text-[#1D0084]">{GUARANTEE_DAYS} días de garantía.</strong> Tu dirección solo se usa para el pago y la factura:
-            se la pasamos a Riverty a través de Mollie.{' '}
+            se la pasamos a quien elijas a través de Mollie.{' '}
             <a href="/auth/privacidad" target="_blank" className="underline underline-offset-2">
               Privacidad
             </a>
@@ -151,7 +257,7 @@ function Formulario() {
   )
 }
 
-export default function PagarConRiverty() {
+export default function Financiar() {
   return (
     <FondoPago>
       <Formulario />
