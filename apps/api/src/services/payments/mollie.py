@@ -1,5 +1,5 @@
 """
-Financiar por Mollie: Riverty, in3, Klarna, Billink y Alma (24/12/2026).
+Financiar por Mollie: in3 y Riverty (y Billink o Alma si se activan) (24/12/2026).
 
 Empezó siendo solo Riverty. Los enlaces de pago hechos a mano en Mollie no
 ofrecen estas formas de pago («Buy now, pay later-methoden zijn alleen
@@ -8,7 +8,8 @@ beschikbaar voor Payment Links die via de API zijn aangemaakt»): van por la API
 **Qué se ofrece lo decide la cuenta de Mollie**, no el código: se le pregunta
 qué métodos tiene activos para ese importe y ese país (`metodos_para`) y la
 persona elige en nuestra página. Activar otro en Mollie basta para que salga (si
-está en `METODOS`). Billie y Mondu no están: son para empresas.
+está en `METODOS`). Billie y Mondu no están: son para empresas. Klarna tampoco:
+va por Stripe, con Scalapay (decisión del usuario: cada una en un solo sitio).
 
 ⚠️ Por Mollie, Riverty es UN pago en 30 días (comprobado por el usuario con la
 clave de verdad el 24/12). No es por el importe: «Betaal in 3» y
@@ -84,7 +85,6 @@ TIPO_VUELTA = "riverty-vuelta"
 #: Billink lo exigen). `linea`: lo que lee la persona.
 METODOS: dict[str, dict] = {
     "in3": {"nombre": "in3", "linea": "En 3 pagos sin intereses: hoy, en 30 días y en 60 días.", "manual": False},
-    "klarna": {"nombre": "Klarna", "linea": "Más tarde o en varios pagos. Klarna te enseña tus opciones.", "manual": True},
     "alma": {"nombre": "Alma", "linea": "En varios pagos, con tu tarjeta.", "manual": False},
     "riverty": {"nombre": "Riverty", "linea": "Un solo pago, dentro de 30 días.", "manual": True},
     "billink": {"nombre": "Billink", "linea": "Un solo pago, más adelante.", "manual": True},
