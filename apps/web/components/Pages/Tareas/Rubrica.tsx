@@ -317,18 +317,55 @@ export function VerTareaRubrica({ tarea, cfg }: { tarea: TareaRubrica; cfg: Conf
         <summary className="cursor-pointer text-[13.5px] font-bold text-[#0a1656]">Así se corrige</summary>
         {est.length ? (
           <p className="mt-2 text-[13.5px] text-[#1F2937]">
-            Demuestras: {est.map((e) => `${e.n}. ${e.texto}`).join(' · ')}
+            Con esta tarea demuestras: {est.map((e) => e.texto.charAt(0).toLowerCase() + e.texto.slice(1)).join(' · ')}.
           </p>
         ) : null}
-        <p className="mt-2 text-[13px] text-[#5A6480]">Al corregir miramos 4 cosas, de 0 a 3 cada una (nota sobre 12; con 7 o más, logrado):</p>
-        <ul className="mt-1 space-y-1 text-[13px] text-[#1F2937]">
-          {cfg.criterios.map((c) => (
-            <li key={c.id}>
-              <b>{c.nombre}:</b> {c.niveles[2]}.
-            </li>
-          ))}
-        </ul>
+        <TablaRubrica cfg={cfg} tarea={tarea} />
       </details>
+    </div>
+  )
+}
+
+/**
+ * La rúbrica entera (24/12/2026): qué vale 0, 1, 2 y 3 en cada criterio. Antes
+ * solo salía el 2 de cada uno y no parecía una rúbrica («¿se supone que esta es
+ * la rúbrica?»). En el móvil, cada criterio con sus cuatro niveles debajo.
+ */
+export function TablaRubrica({ cfg, tarea }: { cfg: ConfigRubrica; tarea: TareaRubrica }) {
+  const que: Partial<Record<CriterioRubrica['id'], string>> = {
+    // El 12 es «Pronunciar»: hay tareas que se escriben y además se leen.
+    comunicacion:
+      tarea.tipo !== 'escrita' ? 'pronunciación y fluidez' : tarea.estandares.includes(12) ? 'ortografía, orden y pronunciación' : 'ortografía y orden del texto',
+  }
+  return (
+    <div className="mt-3 text-[#1F2937]">
+      <p className="text-[13.5px]">
+        Cada criterio vale de 0 a 3 puntos: en total, 12. Con <b>7 o más</b>, logrado. Si la tarea no responde a lo que se pide, no llega a logrado.
+      </p>
+      <div className="mt-3 overflow-hidden rounded-lg border border-[#DDE6F5]">
+        <div className="hidden sm:grid grid-cols-[1.1fr_repeat(4,1fr)] bg-[#F0F5FF] text-[13px] font-bold text-[#0a1656]">
+          <span className="px-3 py-2">Criterio</span>
+          {[0, 1, 2, 3].map((n) => (
+            <span key={n} className="border-l border-[#DDE6F5] px-3 py-2">
+              {n} {n === 1 ? 'punto' : 'puntos'}
+            </span>
+          ))}
+        </div>
+        {cfg.criterios.map((c) => (
+          <div key={c.id} className="border-t border-[#DDE6F5] first:border-t-0 sm:grid sm:grid-cols-[1.1fr_repeat(4,1fr)]">
+            <p className="bg-[#F0F5FF] px-3 py-2 text-[13.5px] font-bold text-[#0a1656] sm:bg-transparent">
+              {c.nombre}
+              {que[c.id] ? <span className="block text-[12.5px] font-normal text-[#1F2937]">{que[c.id]}</span> : null}
+            </p>
+            {c.niveles.map((texto, n) => (
+              <p key={n} className="flex gap-2 px-3 py-1.5 text-[13px] leading-snug sm:block sm:border-l sm:border-[#DDE6F5] sm:py-2">
+                <b className="w-3 shrink-0 sm:hidden">{n}</b>
+                {texto}
+              </p>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

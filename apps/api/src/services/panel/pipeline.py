@@ -745,7 +745,9 @@ async def tablero(fichas: list[dict], db_session: AsyncSession, nombres_anuncios
         # En qué intento de contacto va (08/11, services/panel/intentos.py).
         from src.services.panel.intentos import resumen as resumen_intentos
 
-        t["intentos"] = resumen_intentos(f.get("eventos") or [])["nivel"]
+        r_intentos = resumen_intentos(f.get("eventos") or [])
+        t["intentos"] = r_intentos["nivel"]
+        t["intento_at"] = r_intentos["ultimo"]
         t["suelta"] = False
         tarjetas.append(t)
     tarjetas += [tarjeta_suelta(s) for s in sueltas]
