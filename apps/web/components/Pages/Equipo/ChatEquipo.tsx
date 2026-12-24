@@ -170,7 +170,7 @@ export default function ChatEquipo({ canal }: { canal: string }) {
           {!data.directos.length && !sinHilo.length ? (
             <p className="px-2 py-1 text-[13.5px] leading-relaxed text-[#5B6382]">
               {data.admin
-                ? 'Todavía no hay nadie más con el espacio de Trabajo. Añade a un profe en Hoy → «Quién ve los dos espacios».'
+                ? 'Todavía no hay nadie más con el Panel. Añade a un profe en Equipo → Quién tiene qué → «Quién entra al Panel».'
                 : 'Todavía no hay más compañeros aquí.'}
             </p>
           ) : null}
@@ -338,7 +338,7 @@ function NuevoCanal({ personas, onCerrar, onCrear }: { personas: Miembro[]; onCe
                   <span className="text-[14.5px] text-[#0B1033]">{p.nombre}</span>
                 </label>
               ))}
-              {!personas.length ? <p className="text-[13.5px] text-[#5B6382]">Aún no hay más compañeros con el espacio de Trabajo.</p> : null}
+              {!personas.length ? <p className="text-[13.5px] text-[#5B6382]">Aún no hay más compañeros en el Panel.</p> : null}
             </div>
           ) : null}
           <button type="button" onClick={crear} disabled={!listo || guardando} className="mt-5 w-full h-11 rounded-lg bg-[#0b2da0] text-white text-[15px] font-semibold hover:bg-[#0a2690] disabled:opacity-50">

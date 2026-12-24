@@ -43,7 +43,7 @@ PROCESOS: list[tuple[str, str, str, str]] = [
 ### 2. Comprueba que está dentro (ese día o al siguiente)
 - Panel → Alumnos → Progreso → busca su nombre.
 - Si sale: listo, sigue con el paso 4.
-- Si no sale: Panel → Alumnos → Grupos. Si está en «Han pagado: elige su grupo», pulsa «Programa nuevo».
+- Si no sale: Panel → Alumnos → Usuarios → «Quién ve qué». Si está en «Han pagado: elige su grupo», pulsa «Programa nuevo».
 
 ### 3. Si a las 24-48 horas no ha entrado
 - Escríbele por WhatsApp: «Hola Ana, soy Rida de Holandés Nawar. ¿Te ha llegado el correo para crear tu contraseña? Mira también en spam o en promociones.»
@@ -83,7 +83,7 @@ Ha entrado, está en «Programa nuevo» y tiene su primera nota en Seguimiento.
 ## Paso a paso
 
 ### 1. Abre la bandeja
-- Dirección: Panel → Comunicación → Consultas. Pestaña «Del tablón» (las pendientes salen primero) y pestaña «Privadas» (arriba, lo que espera al equipo, con «vence en…»).
+- Dirección: Panel → Alumnos → Consultas. Pestaña «Del tablón» (las pendientes salen primero) y pestaña «Privadas» (arriba, lo que espera al equipo, con «vence en…»).
 - Profes: en la escuela, «Responder consultas».
 - Después, Mensajes.
 
@@ -107,7 +107,7 @@ Ha entrado, está en «Programa nuevo» y tiene su primera nota en Seguimiento.
 - **Se queja**: ya no es una consulta, es una queja (proceso «Quejas y reclamaciones»).
 
 ## Está bien hecho cuando
-En Panel → Consultas → Privadas, las cifras de arriba (90 días) dicen que la primera respuesta llega dentro del plazo. Dirección las mira una vez al mes.
+En Panel → Alumnos → Consultas → Privadas, las cifras de arriba (90 días) dicen que la primera respuesta llega dentro del plazo. Dirección las mira una vez al mes.
 """,
     ),
     (
@@ -123,8 +123,8 @@ En Panel → Consultas → Privadas, las cifras de arriba (90 días) dicen que l
 ## Qué mira cada pantalla
 - **Panel → Alumnos → Progreso**: una línea por alumno con dónde se quedó, cuándo entró por última vez y su %. El punto de color: verde = activo (entró en los últimos 3 días), amarillo = se enfría (4 a 7), rojo = descolgado (más de 7), gris = sin empezar.
 - **«Sin avanzar en la formación»** (arriba de Progreso): quien lleva 14 días o más sin terminar ninguna clase, entre o no a la escuela.
-- **Panel → Alumnos → Semana a semana**: por clase, quién fue a la clase en directo, quién entregó la tarea y quién vio la grabación. En rojo, «N semanas sin hacer nada».
-- **Panel → Alumnos → Camino**: en qué semana de las 16 va cada uno y cuántas clases en directo lleva.
+- **Panel → Alumnos → Progreso → Semana a semana**: por clase, quién fue a la clase en directo, quién entregó la tarea y quién vio la grabación. En rojo, «N semanas sin hacer nada».
+- **Panel → Alumnos → Progreso → Camino**: en qué semana de las 16 va cada uno y cuántas clases en directo lleva.
 - **Panel → Alumnos → Seguimiento**: nuestras notas de cada alumno, una por semana. Aquí se apunta todo lo que hablamos con él.
 
 ## Paso a paso (cada lunes)
@@ -170,7 +170,7 @@ En Panel → Consultas → Privadas, las cifras de arriba (90 días) dicen que l
 - **Algo de su vida que afecta** (salud, trabajo, mudanza): se apunta en «Qué le preocupa» y el profe lo sabe antes de la clase.
 
 ## Lo que hace el monitor
-- Antes del Spreek Club: Sala de profesores → Alumnos, mira quién está en «Necesita atención».
+- Antes del Spreek Club: Panel → Alumnos, mira quién está en «Necesita atención».
 - Después: «Añadir mi nota» en los alumnos que le han llamado la atención (sale con su nombre y la fecha).
 
 ## Está bien hecho cuando
@@ -232,7 +232,7 @@ La pausa está puesta en su ficha, el alumno lo tiene por escrito y hay una nota
 ## Paso a paso
 
 ### 1. Los check-in de las semanas 4, 8 y 12
-- Panel → Alumnos → Semana a semana → abajo, «Check-in».
+- Panel → Alumnos → Progreso → Semana a semana → abajo, «Check-in».
 - Pulsa WhatsApp (va escrito) y pregúntale tres cosas: qué tal va, qué le cuesta más y qué cambiaría.
 - Al terminar, «Hecho» con una línea, y en su Seguimiento lo que te ha dicho.
 
@@ -246,7 +246,7 @@ La pausa está puesta en su ficha, el alumno lo tiene por escrito y hay una nota
 - Las respuestas, tal cual, en su nota de Seguimiento de esa semana.
 
 ### 3. A quien está contento, su testimonio
-- Si en el check-in de la semana 8 o 12 te dice que está contento: Panel → Alumnos → Reseñas → invitarle.
+- Si en el check-in de la semana 8 o 12 te dice que está contento: Panel → Alumnos → Comunidad → Reseñas → invitarle.
 - Le sale en la escuela para grabar un vídeo o escribirlo, con su permiso. Tú lo ves, lo apruebas y lo bajas desde ahí.
 
 ### 4. Lo que llega sin preguntar
@@ -268,18 +268,18 @@ Cada check-in está en «Hecho» con su nota, y cada trimestre hay en «Calidad�
         """## En corto
 - **Quién**: dirección crea las clases en el calendario. El profe (o el monitor, en el Spreek Club) prepara, da y publica la suya.
 - **Cuándo**: la clase se crea con una semana de margen. La presentación, como tarde el día antes. La grabación, el mismo día o el siguiente.
-- **Dónde**: en la Sala de profesores, todo está en la ficha de cada clase.
+- **Dónde**: en el Panel → Clases, todo está en la ficha de cada clase.
 
 ## Paso a paso
 
 ### 1. Dirección crea la clase (una semana antes)
-- Sala de profesores → Calendario → «Nueva clase»: qué clase, qué día y quién la da.
+- Panel → Clases → Calendario → «Nueva clase»: qué clase, qué día y quién la da.
 - «Repetir» la crea varias semanas seguidas. Si la clase tiene otro grupo (rood y blauw), marca «Crearla también en…».
-- Pon el tema de la semana (arriba de la Sala de profesores): es el tema de la conversación en todas las clases de esa semana.
+- Pon el tema de la semana (Panel → Clases → Calendario, arriba): es el tema de la conversación en todas las clases de esa semana.
 - Si hay algo que el profe tiene que saber, escríbelo en la ficha, en «Mensaje para el profe».
 
 ### 2. El profe la prepara (como tarde el día antes)
-- Sala de profesores → Inicio → «Tus próximas clases» → toca la clase.
+- Panel → Inicio → «Tus próximas clases» → toca la clase.
 - En «Preparar»: pon el tema y pulsa «Añadir la presentación de la clase» (PDF). Los alumnos la ven antes y es la que se abre en la pizarra.
 - Lo que es solo para ti (otro PDF, audios, enlaces): «Añadir un archivo extra, solo para el equipo».
 - Lee el mensaje de dirección y pulsa «Leído».
@@ -305,13 +305,13 @@ Cada check-in está en «Hecho» con su nota, y cada trimestre hay en «Calidad�
 
 ## Si pasa esto
 - **La sala no grabó**: si la grabaste por otro lado, en la ficha → Grabación → «Pegar enlace».
-- **Un alumno va esa semana a la clase del otro grupo**: Sala de profesores → abajo, «Clases y grupos» → Alumnos → «Cambiar una semana».
+- **Un alumno va esa semana a la clase del otro grupo**: Panel → Clases → «Clases y grupos» → Alumnos → «Cambiar una semana».
 - **Se cancela la clase**: en la página de la clase, «Avisar a la clase» (campana y correo) lo antes posible.
 - **Vacaciones**: Calendario → «Añadir vacaciones», y esos días no se crean clases.
 
 ## Lo que mira dirección cada lunes
-- Sala de profesores → Presentaciones → «Para revisar»: clases sin presentación o con notas sin guardar para los alumnos.
-- Sala de profesores → Clases dadas → «Quién ha dado qué»: las clases de cada profe en el mes, para pagarle.
+- Panel → Clases → Presentaciones → «Para revisar»: clases sin presentación o con notas sin guardar para los alumnos.
+- Panel → Clases → Clases dadas → «Quién ha dado qué»: las clases de cada profe en el mes, para pagarle.
 
 ## Está bien hecho cuando
 La clase tiene presentación antes, grabación publicada después y sus dos líneas en «Cómo fue la clase».
@@ -322,48 +322,51 @@ La clase tiene presentación antes, grabación publicada después y sus dos lín
         "Corregir tareas: plazo y criterios",
         "Dónde salen las tareas, en cuánto tiempo se corrigen y cómo se corrige.",
         """## En corto
-- **Quién**: el profe de la clase de esa semana. El monitor, solo las del Spreek Club.
+- **Quién corrige**: el monitor (o un profe). La tarea la pone dirección.
 - **Plazo**: 3 días laborables desde que la entrega (propuesta: cámbialo si trabajáis con otro).
-- **Dónde**: Sala de profesores → abajo del todo, «Seguimiento de alumnos» → «Por corregir». También desde la ficha de la clase, y te avisa la campana.
+- **Dónde**: Panel → Alumnos → Tareas. Te avisa la campana.
 
 ## Paso a paso
 
-### 1. Abre lo que tienes por corregir
-- Sala de profesores → «Seguimiento de alumnos» → «Por corregir». Salen las de todas tus clases.
-- Empieza por la más antigua.
+### 1. Dirección pone la tarea de la semana
+- Tareas → «La tarea de la semana» → elige una del banco, mírala y «Poner esta tarea». O «Escribir una nueva».
+- Toda tarea lleva lo mismo: la situación, lo que tiene que incluir, el formato, frases útiles y los estándares A1 que trabaja.
+- El alumno la ve en su Inicio desde el día de la Masterclass y la entrega hasta el domingo.
 
-### 2. Lee o escucha la entrega entera
-- Antes de escribir nada. Si es una nota de voz, escúchala hasta el final.
+### 2. Abre lo que hay por corregir
+- Tareas → «Por corregir». La más antigua va arriba.
+- Lee lo que se le pedía y luego la entrega entera. Si es una nota de voz, escúchala hasta el final antes de puntuar.
 
-### 3. Escribe la corrección
-- Empieza por lo que está bien («Muy bien el orden de la frase»).
-- Corrige 3 o 4 errores como mucho, los más importantes: la forma correcta y por qué. Si corriges todo, no se queda con nada.
-- Si es de pronunciación, mejor con nota de voz: que oiga cómo suena.
-- Termina con un paso concreto: «Repasa la lección 2.3» o «Practica la g de goed».
+### 3. Puntúa los 4 criterios, de 0 a 3
+- **Tarea**: ¿hace lo que se le pide? 0 no responde, 1 una parte, 2 todo, 3 todo y con detalles propios.
+- **Vocabulario**: 0 casi todo en español, 1 palabras sueltas, 2 usa bien el del módulo, 3 va más allá.
+- **Gramática**: 0 no se entiende la frase, 1 errores que dificultan entender, 2 frases simples correctas, 3 casi sin errores y une frases.
+- **Comunicación**: 0 no se entiende, 1 con esfuerzo, 2 sin esfuerzo, 3 natural para su nivel. Si es oral, mira la pronunciación; si es escrita, la ortografía y el orden.
+- La escuela suma sola: nota sobre 12. Con 7 o más, logrado. Un 0 en «Tarea» deja la nota como mucho en «En camino».
 
-### 4. Guárdala
-- El alumno la ve en su tarea y le llega el aviso en la campana (y al móvil si tiene los avisos puestos).
+### 4. Escribe el comentario (o déjalo en una nota de voz)
+- Una cosa que está bien.
+- Una o dos que mejorar, no más. Si corriges todo, no se queda con nada.
+- La frase corregida, como ejemplo.
 
-## Cómo se valora (nivel A1)
-Cada tarea se mira con estos cinco puntos:
-- **Comprensión**: entiende lo que se le pide y responde a eso.
-- **Vocabulario**: usa las palabras del tema de la semana.
-- **Gramática**: aplica lo trabajado (orden de la frase, verbos, artículos).
-- **Pronunciación** (si es oral): se le entiende y cuida los sonidos trabajados.
-- **Expresión**: se hace entender, aunque se equivoque.
+### 5. «Marcar corregida»
+- Al alumno le llega el aviso con su nota y tu comentario. Pasas a la siguiente.
 
-En el A1 lo que cuenta es que se comunique. Un error no es un suspenso.
+### 6. Mira el progreso (una vez a la semana)
+- Tareas → «Progreso»: las notas de cada alumno semana a semana y los 12 estándares A1. Verde es logrado (2 pruebas buenas), ámbar en camino y gris sin pruebas.
+- Arriba dice qué estándares tienen logrados menos alumnos: la próxima tarea, para esos.
 
 ## Ejemplo de corrección
-«¡Muy bien, Ana! Se entiende todo y usas bien las palabras de la casa. Dos cosas: se dice "Ik woon in Rotterdam" (no "Ik woon Rotterdam": falta el in) y "het huis", no "de huis". Para la semana que viene, repasa los artículos de la lección 6.2.»
+«¡Muy bien, Ana! Se entiende todo y usas bien las palabras de la casa. Dos cosas: se dice "Ik woon in Rotterdam" (no "Ik woon Rotterdam": falta el in) y "het huis", no "de huis".»
 
 ## Si pasa esto
-- **No puedes corregirla a tiempo**: avisa a dirección por Mensajes para que la coja otra persona.
-- **La entrega está vacía o es de otra tarea**: contéstale igual, con amabilidad, y dile qué faltaba.
+- **Dudas entre dos puntos**: pon el más bajo y dilo en el comentario. Si te pasa mucho, háblalo con dirección.
+- **No puedes corregirla a tiempo**: avisa a dirección para que la coja otra persona.
+- **La entrega está vacía o es de otra tarea**: un 0 en «Tarea» y dile con amabilidad qué faltaba.
 - **Sospechas que no la ha hecho él**: proceso «Autoría y antifraude».
 
 ## Está bien hecho cuando
-«Por corregir» está vacío o sin nada de más de 3 días laborables. Dirección lo ve en Semana a semana («N por corregir»).
+«Por corregir» está vacío o sin nada de más de 3 días laborables, y cada corrección lleva sus 4 criterios y su comentario.
 """,
     ),
     (
@@ -378,13 +381,14 @@ En el A1 lo que cuenta es que se comunique. Un error no es un suspenso.
 - **Nivel de entrada**: lo dice en el proceso de admisión y se confirma en la llamada. Queda en su ficha.
 - **Los ejercicios de cada lección** (Oefening, Lezen, Luisteren, Spreken): se corrigen solos y se guarda la nota de cada intento. El alumno ve sus fallos y lo que le conviene repasar en Mi progreso.
 - **Módulo superado**: cuando termina el 80 % de las clases de un módulo. Recibe su insignia y se le abre el siguiente (como mucho, un módulo por semana).
-- **Las tareas de la clase semanal**: las corrige un profe (proceso «Corregir tareas»).
+- **La tarea de cada semana**: la corrige el monitor (o un profe) con la rúbrica de 4 criterios, nota sobre 12 (proceso «Corregir tareas»).
+- **Los 12 estándares del A1**: cada tarea corregida y cada Lezen y Luisteren cuentan como prueba. Con 2 pruebas buenas, el estándar está logrado. Se ve en Panel → Alumnos → Tareas → Progreso.
 - **Las clases en directo**: la sala apunta sola quién vino.
 
 ## Paso a paso (una vez al mes, dirección)
 
 ### 1. Quién está cerca de terminar
-- Panel → Alumnos → Camino: los que van por la semana 14 o más.
+- Panel → Alumnos → Progreso → Camino: los que van por la semana 14 o más.
 - Panel → Alumnos → Progreso: los que tienen el 90 % o más de la formación.
 
 ### 2. A cada uno, un empujón
@@ -445,7 +449,7 @@ Cualquier sospecha queda hablada con el alumno y apuntada, sin que nadie la cuen
         """## En corto
 - **Quién**: los profes revisan el neerlandés. Dirección decide qué se cambia y lo publica.
 - **Cuándo**: los fallos, cada semana. La revisión a fondo, cada 3 meses (propuesta).
-- **Dónde**: Panel → Clases y ejercicios → «Fallos avisados», y los Tableros de la formación.
+- **Dónde**: Panel → Clases → «Fallos avisados», y los Tableros de la formación.
 
 ## Cómo está hecho el curso
 - Las lecciones (vocabulario, frases, Lezen, Luisteren, ejercicios) están escritas en la propia escuela y se cambian desde ahí: cada cambio queda guardado con su fecha.
@@ -455,7 +459,7 @@ Cualquier sospecha queda hablada con el alumno y apuntada, sin que nadie la cuen
 ## Paso a paso
 
 ### 1. Cada semana: los fallos avisados
-- Panel → Clases y ejercicios → «Fallos avisados». Salen los que han mandado los alumnos desde «¿Ves un fallo? Avísanos».
+- Panel → Clases → «Fallos avisados». Salen los que han mandado los alumnos desde «¿Ves un fallo? Avísanos».
 - Mira cada uno: ¿es un fallo de verdad?
 - Si no: «No era un fallo».
 - Si sí: «Copiar» y pásalo para arreglarlo. Cuando esté publicado, «Arreglado». Si el alumno dejó comentario, dale las gracias.
@@ -521,7 +525,7 @@ Ningún alumno se entera de un cambio en la clase o por otro alumno: lo ha leíd
         """## En corto
 - **Quién**: dirección. Cualquiera del equipo puede resolver los casos fáciles de abajo.
 - **Plazo**: contestar al alumno en 8 horas laborables. Si no puede entrar o no puede dar clase, en el momento.
-- **Dónde se ve**: Consultas privadas de tipo técnico, Mensajes, «Fallos avisados» y Panel → Escuela → Estado.
+- **Dónde se ve**: Consultas privadas de tipo técnico, Mensajes, «Fallos avisados» y Panel → Ajustes → Estado.
 
 ## Paso a paso
 
@@ -535,7 +539,7 @@ Ningún alumno se entera de un cambio en la clase o por otro alumno: lo ha leíd
 ### 3. Arréglalo (los casos de siempre)
 - **No le llega el correo o «el enlace ha caducado»**: Progreso → su nombre → «No puede entrar: darle un enlace para crear su contraseña» → por WhatsApp.
 - **Le sale «Algo salió mal» con el texto traducido**: tiene el traductor de Chrome puesto. Que lo quite para esta página.
-- **No puede entrar a una clase en directo**: mira en su ficha si tiene la formación en pausa o un pago a plazos sin pagar; si no, Panel → Alumnos → Grupos → «Quién ve qué» (puede faltarle el grupo).
+- **No puede entrar a una clase en directo**: mira en su ficha si tiene la formación en pausa o un pago a plazos sin pagar; si no, Panel → Alumnos → Usuarios → «Quién ve qué» (puede faltarle el grupo).
 - **No le va la cámara o el micro en la sala**: que dé permiso al navegador (el candado de al lado de la dirección). En el iPhone, mejor con Safari.
 - **Un vídeo sale en negro**: que recargue. Si les pasa a todos con el mismo vídeo, es de Bunny: avisa a dirección.
 - **Un ejercicio está mal**: que pulse «¿Ves un fallo? Avísanos» en el ejercicio (o apúntalo tú). Sigue el proceso «Revisar y actualizar el contenido del curso».
@@ -546,7 +550,7 @@ Ningún alumno se entera de un cambio en la clase o por otro alumno: lo ha leíd
 - Si era una consulta privada, «Responder y dar por resuelta».
 
 ## Si no funciona para nadie
-- Dirección: Panel → Escuela → Estado (qué está fallando). Si la escuela no carga para nadie después de un cambio, se vuelve a la versión anterior en Railway (Deployments → la última buena → Redeploy).
+- Dirección: Panel → Ajustes → Estado (qué está fallando). Si la escuela no carga para nadie después de un cambio, se vuelve a la versión anterior en Railway (Deployments → la última buena → Redeploy).
 - Un mensaje en la comunidad para que sepan que lo estamos mirando.
 
 ## Está bien hecho cuando
@@ -580,7 +584,7 @@ El alumno tiene respuesta dentro del plazo y confirma que ya le funciona.
 - Si pagaba a plazos: además, en Stripe → Suscripciones → su suscripción → «Cancelar», para que no se cobre el siguiente pago.
 
 ### 5. Quítale el acceso
-- Panel → Usuarios → su cuenta → quitarlo de la escuela.
+- Panel → Alumnos → Usuarios → su cuenta → quitarlo de la escuela.
 
 ### 6. Confírmaselo y apúntalo
 - Por escrito: «Te hemos devuelto 435 € hoy. Te llegará en unos días según tu banco.»
@@ -648,7 +652,7 @@ Nombre, correo, teléfono, lo que contestó en la admisión, su avance, sus tare
 - Cada persona del equipo entra con su propia cuenta. Nunca se comparte.
 - Las contraseñas y claves no se mandan por WhatsApp ni por correo.
 - No se mandan datos de alumnos (listas, capturas con nombres) fuera de la escuela.
-- Cuando alguien deja el equipo: ese mismo día, Panel → Usuarios → quitarle el acceso.
+- Cuando alguien deja el equipo: ese mismo día, Panel → Alumnos → Usuarios → quitarle el acceso.
 - La escuela hace una copia de seguridad cada día y la guarda fuera del servidor 30 días.
 - Los archivos privados (facturas, notas de voz, tareas) no se abren con un enlace suelto: piden la sesión.
 
@@ -659,7 +663,7 @@ Nombre, correo, teléfono, lo que contestó en la admisión, su avance, sus tare
 
 ### 2. Hacerlo
 - **Sus datos**: se le manda lo que tenemos de él (su ficha).
-- **Borrar la cuenta**: él mismo desde la app (Mi cuenta → Borrar mi cuenta), o dirección desde Panel → Usuarios.
+- **Borrar la cuenta**: él mismo desde la app (Mi cuenta → Borrar mi cuenta), o dirección desde Panel → Alumnos → Usuarios.
 - Los pagos y las facturas se guardan los años que pide la ley de Países Bajos (7 años).
 
 ### 3. Confirmarlo por escrito.

@@ -83,6 +83,14 @@ def la_ve_el_monitor(nombre: str) -> bool:
     return es_spreekclub(nombre) or es_masterclass(nombre)
 
 
+def la_corrige_el_monitor(nombre: str, con_rubrica: bool) -> bool:
+    """Las tareas que corrige: las de su Spreekclub y, con la rúbrica encendida
+    (24/12/2026, «que el monitor corrija según la rúbrica»), también las de la
+    Masterclass. SOLO corregir: allí sigue sin crear sesiones, poner tareas,
+    pasar lista ni avisar."""
+    return es_clase_del_monitor(nombre) or (con_rubrica and es_masterclass(nombre))
+
+
 async def es_monitor(user_id: int, org_id: int, db_session: AsyncSession) -> bool:
     """Si esta persona está en el grupo «Monitores» de esta escuela y no es
     administrador."""
@@ -148,6 +156,18 @@ async def fuera_de_sus_clases(user_id: int, org_id: int, course_uuid: str, db_se
         await db_session.execute(select(Course.name).where(Course.course_uuid == uuid))
     ).scalars().first()
     return not (nombre and es_clase_del_monitor(nombre))
+
+
+async def no_la_corrige(user_id: int, org_id: int, course_uuid: str, db_session: AsyncSession) -> bool:
+    """Como `fuera_de_sus_clases`, para abrir, oír y corregir una entrega."""
+    if not await fuera_de_sus_clases(user_id, org_id, course_uuid, db_session):
+        return False
+    from src.db.courses.courses import Course
+    from src.services.tareas import rubrica as R
+
+    uuid = course_uuid if str(course_uuid or "").startswith("course_") else f"course_{course_uuid}"
+    nombre = (await db_session.execute(select(Course.name).where(Course.course_uuid == uuid))).scalars().first()
+    return not la_corrige_el_monitor(nombre or "", (await R.config(org_id, db_session))["activo"])
 
 
 async def al_entrar_con_invitacion(user_id: int, org_id: int, usergroup_id, db_session: AsyncSession) -> bool:

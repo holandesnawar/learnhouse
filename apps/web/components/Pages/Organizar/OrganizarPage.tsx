@@ -583,7 +583,7 @@ export default function OrganizarPage() {
   const conAviso = useMemo(() => (data?.alumnos || []).filter((a) => a.aviso).length, [data])
 
   return (
-    <div className="max-w-[1080px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div className="max-w-[1240px] mx-auto px-4 sm:px-9 py-6 sm:py-8">
       <h1 className="text-[26px] sm:text-[30px] font-bold text-[#0B1033] tracking-tight" style={POPPINS}>
         Organizar clases
       </h1>

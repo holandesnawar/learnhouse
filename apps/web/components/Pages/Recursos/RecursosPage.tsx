@@ -8,7 +8,7 @@
  * El administrador puede, desde aquí mismo (08/11, «poder añadir cosas, nuevas
  * secciones»): crear una sección, añadir a cada una un enlace o un archivo,
  * quitar lo que sobre y borrar una sección vacía. Quién ve cada sección y el
- * orden siguen en Panel → Material de venta → Recursos.
+ * orden siguen en Panel → Ventas → Material → Recursos.
  */
 
 import React, { useCallback, useEffect, useState } from 'react'
@@ -258,7 +258,7 @@ function NuevaSeccion({ orgId, accessToken, onCerrar, onHecho }: { orgId: number
       </div>
       <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Nombre (por ejemplo: Gramática, Audios del módulo 2)" className={CAMPO} autoFocus />
       <input value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Una frase sobre lo que hay dentro (opcional)" className={CAMPO} />
-      <p className="text-[12px] text-[#6B7393]">La ven todos los de la escuela. Para cerrarla a un grupo: Panel → Material de venta → Recursos.</p>
+      <p className="text-[12px] text-[#6B7393]">La ven todos los de la escuela. Para cerrarla a un grupo: Panel → Ventas → Material → Recursos.</p>
       {error ? <p className="text-[13px] text-red-600">{error}</p> : null}
       <div className="flex justify-end">
         <button type="button" disabled={guardando || !nombre.trim()} onClick={guardar} className="h-9 px-4 rounded-lg bg-[#0b2da0] text-white text-[13.5px] font-semibold disabled:opacity-50">

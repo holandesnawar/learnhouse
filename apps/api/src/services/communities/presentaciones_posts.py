@@ -237,6 +237,14 @@ async def pasar_si_toca() -> None:
                         hechos.setdefault(org_id, [])
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudo crear el proceso de las formas de pago")
+                # Los caminos del Panel único en todos los procesos, una vez (24/12/2026).
+                try:
+                    from src.services.equipo.rutas_panel import al_dia as rutas_panel
+
+                    for org_id in await rutas_panel(db):
+                        hechos.setdefault(org_id, [])
+                except Exception:  # noqa: BLE001
+                    logger.exception("No se pudieron poner al día los caminos de los procesos")
                 # Los ejercicios mal hechos por nuestra culpa no cuentan como fallo (20/12/2026).
                 try:
                     from src.services.exercise_attempts.anulados import limpiar_si_toca as anulados

@@ -35,13 +35,13 @@ RESUMEN = "Cada semana: a quién escribir, qué mensaje mandar por WhatsApp y d�
 TEXTO = """## En corto
 - **Quién**: el monitor.
 - **Cuándo**: cada lunes (unos 30-45 minutos) y después de cada Spreek Club.
-- **Dónde**: Sala de profesores → **Alumnos** → **Seguimiento**. Ahí está cada alumno, sus notas de la semana y el botón **WhatsApp**.
+- **Dónde**: Panel → **Alumnos** → **Seguimiento**. Ahí está cada alumno, sus notas de la semana y el botón **WhatsApp**.
 - **Para qué**: que ningún alumno se quede solo ni atascado sin que nadie se entere.
 
 ## Paso a paso
 
 ### 1. Abre la lista
-Sala de profesores → Alumnos → Seguimiento. Arriba eliges la semana: de serie, la de hoy.
+Panel → Alumnos → Seguimiento. Arriba eliges la semana: de serie, la de hoy.
 
 ### 2. Mira primero a los de «Necesita atención»
 Usa el filtro **Necesitan atención**. Lee la nota de la dirección de cada uno: dice cómo lo vemos, qué necesita y qué le preocupa. Empieza por ellos.

@@ -1397,6 +1397,11 @@ async def guardar_rubrica_tarea(t: TareaSemana, datos: dict, db_session: AsyncSe
     from src.services.tareas import rubrica as R
 
     limpia = R.limpiar_tarea(datos)
+    # Un enunciado escrito solo con la tarea de antes se va con ella (24/12/2026:
+    # al cambiar de tarea se quedaba el texto de la anterior).
+    antes = R.leer_tarea(getattr(t, "rubrica", ""))
+    if antes and (t.enunciado or "").strip() == R.texto_de(antes):
+        t.enunciado = ""
     t.rubrica = _json.dumps(limpia, ensure_ascii=False) if limpia else ""
     # Sin enunciado de siempre, se escribe con las cinco partes (así la semana
     # «tiene tarea» y la ven también las pantallas de antes).
@@ -1961,13 +1966,22 @@ async def avisos_equipo(org_id: int, admin: bool, db_session: AsyncSession, user
     para que quitarla no la silencie para siempre. Con `user_id` de un monitor,
     solo lo de su clase (16/11/2026)."""
     url = "/dash/estadisticas?tab=seguimiento" if admin else "/seguimiento"
+    url_corregir = url
     out: list[dict] = []
     pendientes = await por_corregir(org_id, db_session)
-    if user_id and not admin and pendientes:
-        from src.services.equipo.monitores import es_clase_del_monitor, es_monitor
+    if pendientes:
+        # Con la rúbrica encendida se corrige en la página «Tareas» (24/12/2026)
+        # y el monitor también lleva las de la Masterclass.
+        from src.services.tareas import rubrica as R
 
-        if await es_monitor(user_id, org_id, db_session):
-            pendientes = [p for p in pendientes if es_clase_del_monitor(p.get("curso") or "")]
+        encendida = (await R.config(org_id, db_session))["activo"]
+        if encendida:
+            url_corregir = "/dash/estadisticas?tab=tareas-semana&ver=corregir" if admin else "/equipo/tareas?ver=corregir"
+        if user_id and not admin:
+            from src.services.equipo.monitores import es_monitor, la_corrige_el_monitor
+
+            if await es_monitor(user_id, org_id, db_session):
+                pendientes = [p for p in pendientes if la_corrige_el_monitor(p.get("curso") or "", encendida)]
     if pendientes:
         ultima = max(p["entrega"]["entregada_at"] or "" for p in pendientes)
         n = len(pendientes)
@@ -1977,7 +1991,7 @@ async def avisos_equipo(org_id: int, admin: bool, db_session: AsyncSession, user
                 "kind": "corregir",
                 "title": "1 tarea por corregir" if n == 1 else f"{n} tareas por corregir",
                 "excerpt": "La última, de " + pendientes[-1]["nombre"] + f" ({pendientes[-1]['tema']}).",
-                "url": url,
+                "url": url_corregir,
                 "date": ultima,
             }
         )

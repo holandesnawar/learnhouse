@@ -25,6 +25,7 @@ de desistimiento, 5 días hábiles para reclamaciones) es lo que hay de verdad.
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from datetime import datetime, timezone
 
@@ -39,7 +40,13 @@ MARCA = "v1"
 MARCA_CARPETAS = "carpetas-v1"
 # 16/12/2026 (tarde): los textos rehechos, prácticos y paso a paso
 # (`procesos_auditoria_textos.py`). Los de antes, en `procesos_auditoria_v1.py`.
-MARCA_TEXTOS = "textos-v2"
+# 24/12/2026: «textos-v3», los dos de corregir y evaluar con la rúbrica de 4
+# criterios. Un texto retocado a mano no se toca: se compara con el de antes.
+MARCA_TEXTOS = "textos-v3"
+HUELLAS_V2 = {
+    "Corregir tareas: plazo y criterios": "5f341259d67507db55c75b17ab444a5b9687d468ac6aa571195e2d4204bc4b1d",
+    "Evaluación y certificado": "9bf67c5771e076650c2778c184202325b0e94379c1456644d08b4cfd907c0aa8",
+}
 CLAVE = "procesos_auditoria"
 AUTOR = "Holandés Nawar"
 
@@ -228,7 +235,8 @@ async def actualizar_textos(db: AsyncSession) -> list[int]:
             if titulo not in viejos or titulo not in nuevos:
                 continue
             resumen_v1, palabras_v1 = viejos[titulo]
-            if _solo_palabras(d.texto or "") != palabras_v1:
+            palabras = _solo_palabras(d.texto or "")
+            if palabras != palabras_v1 and hashlib.sha256(palabras.encode()).hexdigest() != HUELLAS_V2.get(titulo):
                 continue
             resumen, texto = nuevos[titulo]
             d.texto = texto.strip() + "\n"

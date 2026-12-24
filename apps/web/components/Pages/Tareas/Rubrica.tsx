@@ -36,14 +36,14 @@ const CAMPO =
   'w-full rounded-lg border border-[#E2E7F0] bg-white px-3 py-2 text-[14px] text-[#0B1033] outline-none transition-colors placeholder:text-[#9AA1B9] hover:border-[#C9D3E6] focus:border-[#0b2da0] focus:ring-[3px] focus:ring-[#0b2da0]/10'
 const ETIQUETA = 'block text-[13px] font-medium text-[#3B4262] mb-1.5'
 
-export function useRubrica(): ConfigRubrica | null {
+export function useRubrica(pedir = true): ConfigRubrica | null {
   const org = useOrg() as any
   const session = useLHSession() as any
   const token: string = session?.data?.tokens?.access_token || ''
   const { data } = useQuery<ConfigRubrica>({
     queryKey: ['tareas', 'rubrica', org?.id],
     queryFn: () => getRubrica(org.id, token),
-    enabled: !!org?.id && !!token,
+    enabled: pedir && !!org?.id && !!token,
     staleTime: 60_000,
     retry: 1,
   })
@@ -53,7 +53,7 @@ export function useRubrica(): ConfigRubrica | null {
 const VACIA: TareaRubrica = { tipo: 'escrita', estandares: [], situacion: '', incluir: [], formato: '', frases: [] }
 
 /** El interruptor, solo para administradores. */
-function Interruptor({ cfg }: { cfg: ConfigRubrica }) {
+export function Interruptor({ cfg }: { cfg: ConfigRubrica }) {
   const org = useOrg() as any
   const session = useLHSession() as any
   const token: string = session?.data?.tokens?.access_token || ''
@@ -65,7 +65,7 @@ function Interruptor({ cfg }: { cfg: ConfigRubrica }) {
     const ok = await confirmar(
       cfg.activo
         ? '¿Apagar la rúbrica? Los profes dejan de verla al preparar y corregir, y los alumnos dejan de ver la tarea con sus cinco partes y su nota. Lo guardado se queda.'
-        : '¿Encender la rúbrica para todos? Los profes la verán al preparar y corregir, y los alumnos verán la tarea con sus cinco partes, «Así se corrige» y su nota.',
+        : '¿Encender la rúbrica para todos? El equipo la verá al preparar y corregir (el monitor corrige también las tareas de la Masterclass), y los alumnos verán la tarea con sus cinco partes, «Así se corrige» y su nota.',
       { boton: cfg.activo ? 'Apagar' : 'Encender para todos' }
     )
     if (!ok) return
@@ -86,7 +86,7 @@ function Interruptor({ cfg }: { cfg: ConfigRubrica }) {
       <span>
         {cfg.activo
           ? 'Rúbrica encendida: la usan todos los profes y la ven los alumnos.'
-          : 'Rúbrica apagada: solo la ven los administradores. Profes y alumnos, como siempre.'}
+          : 'Apagada: solo la ven los administradores. Al encenderla, los alumnos ven la tarea en su Inicio y el equipo la corrige con la rúbrica.'}
       </span>
       <button onClick={cambiar} disabled={cambiando} className="font-semibold text-[#0b2da0] hover:underline disabled:opacity-60">
         {cfg.activo ? 'Apagar' : 'Encender para todos'}
@@ -96,7 +96,7 @@ function Interruptor({ cfg }: { cfg: ConfigRubrica }) {
 }
 
 /** Las cinco partes de la tarea de una semana (en «Editar semana»). */
-export function EditorTareaRubrica({ semanaId, onGuardada }: { semanaId: number; onGuardada?: (enunciado: string) => void }) {
+export function EditorTareaRubrica({ semanaId, onGuardada, sinInterruptor = false }: { semanaId: number; onGuardada?: (enunciado: string) => void; sinInterruptor?: boolean }) {
   const cfg = useRubrica()
   const session = useLHSession() as any
   const token: string = session?.data?.tokens?.access_token || ''
@@ -153,7 +153,7 @@ export function EditorTareaRubrica({ semanaId, onGuardada }: { semanaId: number;
           Las cinco partes de la tarea y los estándares que trabaja. Si arriba no hay texto, se escribe solo con esto.
         </p>
       </div>
-      <Interruptor cfg={cfg} />
+      {sinInterruptor ? null : <Interruptor cfg={cfg} />}
       {!cargada ? (
         <Loader2 size={16} className="animate-spin text-[#9AA1B9]" />
       ) : (
@@ -178,7 +178,7 @@ export function EditorTareaRubrica({ semanaId, onGuardada }: { semanaId: number;
             <textarea value={t.situacion} onChange={(e) => setT((x) => ({ ...x, situacion: e.target.value }))} rows={2} placeholder="La calefacción de tu casa no funciona desde el lunes. Escribe un mensaje a tu casero." className={CAMPO + ' resize-y'} />
           </div>
           <div>
-            <label className={ETIQUETA}>2. Lo que tiene que incluir (uno por línea, hasta 6)</label>
+            <label className={ETIQUETA}>2. Lo que tiene que incluir (uno por línea, hasta 8)</label>
             <textarea value={incluir} onChange={(e) => setIncluir(e.target.value)} rows={4} placeholder={'Saludo y quién eres\nQué no funciona\nDesde cuándo\nProponer un día y una hora'} className={CAMPO + ' resize-y'} />
           </div>
           <div>
@@ -249,16 +249,16 @@ export function PuntuarRubrica({
       </div>
       {cfg.criterios.map((c) => (
         <div key={c.id}>
-          <p className="text-[12.5px] font-semibold text-[#3B4262] mb-1">{c.nombre}</p>
+          <p className="text-[13.5px] font-semibold text-[#0B1033] mb-1">{c.nombre}</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1">
             {c.niveles.map((texto, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => onChange({ ...valor, [c.id]: i })}
-                className={`rounded-md border px-2 py-1.5 text-left text-[11.5px] leading-snug ${valor[c.id] === i ? 'border-[#0b2da0] bg-[#EEF3FF] text-[#0B1033]' : 'border-[#E5E7EB] text-[#5A6480] hover:border-[#C9D3E6]'}`}
+                className={`rounded-md border px-2 py-1.5 text-left text-[13px] leading-snug ${valor[c.id] === i ? 'border-[#0b2da0] bg-[#EEF3FF] text-[#0B1033]' : 'border-[#E5E7EB] text-[#3B4262] hover:border-[#C9D3E6]'}`}
               >
-                <b className="block text-[12px]">{i}</b>
+                <b className="block text-[13.5px]">{i}</b>
                 {texto}
               </button>
             ))}
@@ -320,7 +320,7 @@ export function VerTareaRubrica({ tarea, cfg }: { tarea: TareaRubrica; cfg: Conf
             Demuestras: {est.map((e) => `${e.n}. ${e.texto}`).join(' · ')}
           </p>
         ) : null}
-        <p className="mt-2 text-[13px] text-[#5A6480]">Tu profe mira 4 cosas, de 0 a 3 cada una (nota sobre 12; con 7 o más, logrado):</p>
+        <p className="mt-2 text-[13px] text-[#5A6480]">Al corregir miramos 4 cosas, de 0 a 3 cada una (nota sobre 12; con 7 o más, logrado):</p>
         <ul className="mt-1 space-y-1 text-[13px] text-[#1F2937]">
           {cfg.criterios.map((c) => (
             <li key={c.id}>

@@ -20,7 +20,7 @@ export default function HomeClient({ orgslug }: { orgslug: string }) {
   const { isStaff, isAdmin } = useAdminStatus() as any
 
   // Con los dos espacios (22/12/2026), el Inicio de la Escuela es el del
-  // alumno para todo el equipo; la sala de profesores es Trabajo (/equipo).
+  // alumno para todo el equipo; la sala de profesores está en el Panel (/equipo).
   const { activo: conEspacios } = useEspacio()
 
   const landingConfig = org?.config?.config?.customization?.landing || org?.config?.config?.landing

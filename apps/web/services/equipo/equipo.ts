@@ -303,3 +303,29 @@ export const cambiarCanalEquipo = (orgId: number, uuid: string, datos: { nombre?
   pedir<{ ok: boolean }>(`${base()}/org/${orgId}/chat/canal/${uuid}`, token, 'PUT', datos)
 export const borrarCanalEquipo = (orgId: number, uuid: string, token: string) =>
   pedir<{ ok: boolean }>(`${base()}/org/${orgId}/chat/canal/${uuid}`, token, 'DELETE')
+
+/* Lo que tienes que hacer, en el Inicio del equipo (23/12/2026). Servidor:
+ * apps/api/src/services/equipo/hoy.py. */
+export type ModuloHoy = {
+  id: number
+  titulo: string
+  curso: string
+  color: string
+  total: number
+  hechas: number
+  vencidas: number
+  siguiente: { id: number; titulo: string; vence: string; estado: string } | null
+}
+export type TareaHoy = { id: number; titulo: string; vence: string; estado: string; tablero: string; vencida: boolean }
+export type TrabajoHoy = {
+  modulos: ModuloHoy[]
+  tareas: TareaHoy[]
+  procesos: { id: number; titulo: string; cambiado: boolean }[]
+  /** Solo en lo de quien mira. */
+  corregir?: { que: 'tareas' | 'retos'; n: number; url: string }[]
+}
+export type HoyEquipo = { yo: TrabajoHoy; /** Solo administradores. */ equipo?: (Miembro & TrabajoHoy)[] }
+
+export const getHoy = (orgId: number, token: string) => pedir<HoyEquipo>(`${base()}/org/${orgId}/hoy`, token)
+export const asignarModulo = (orgId: number, tablero: number, persona_id: number, si: boolean, token: string) =>
+  pedir<HoyEquipo>(`${base()}/org/${orgId}/hoy/modulo/${tablero}`, token, 'PUT', { persona_id, si })
