@@ -8965,7 +8965,6 @@ participación).
   Seguimiento (se guarda al pulsar «Marcar corregida»), y la vista del alumno
   en `/tarea/<id>`. «Guardar también en el otro grupo» copia la rúbrica.
 
-<<<<<<< HEAD
 ## Tu reto de la semana (23/12/2026, EN PRUEBAS)
 Decidido con el usuario: las clases de conversación (Conversatieles)
 desaparecerán (fecha sin decidir) y, en su lugar, los PROFES nativos corrigen la
@@ -9088,8 +9087,6 @@ los de la API. Todo en `services/payments/mollie.py` (cabecera: LEERLA), test
 - Publicado solo, sin el resto de la semana, el 24/12. La web y la API de Mollie
   no se alcanzan desde aquí: Klarna, Alma y Billink, sin probar de verdad.
 
-=======
->>>>>>> origin/dev
 ## Propuestas de una closer: «Más adelante», la ficha en una página y confirmar la llamada (24/12/2026)
 Las tres nacen de un documento suyo; el usuario: «Monta las tres».
 - **Columna «Más adelante»** (id `mas-adelante`, en las dos mesas: Ventas si ya
