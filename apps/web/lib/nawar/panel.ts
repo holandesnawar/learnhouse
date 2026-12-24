@@ -14,8 +14,8 @@
  *
  * Aquí, lo puro (test en `__tests__/panel.test.ts`): qué entradas ve cada uno,
  * en cuál está cada dirección y el buscador. **Una página nueva del equipo se
- * añade AQUÍ**, en su sección: así sale en la barra, en las pestañas y en el
- * buscador. Las direcciones de siempre no cambian. El closer sigue con su
+ * añade AQUÍ**, en su sección, y en `BARRA_ADMIN` (el test avisa si falta): así
+ * sale en la barra, en las pestañas y en el buscador. Las direcciones de siempre no cambian. El closer sigue con su
  * panel de antes (NawarSidebar).
  */
 import { CURSO_FORMACION_UUID } from './cursos'
@@ -144,7 +144,7 @@ export function seccionesDe(q: QuienEntra): SeccionPanel[] {
       paginas: [
         tareasSemana,
         ...grupo('progreso', 'Progreso', [
-          p('progreso-alumnos', 'Por dónde van', dash('progreso'), 'progreso recordatorio ultima vez', { tambien: ['/equipo?vista=alumnos&ver=progreso'] }),
+          p('progreso-alumnos', 'Progreso', dash('progreso'), 'progreso recordatorio ultima vez', { tambien: ['/equipo?vista=alumnos&ver=progreso'] }),
           p('seguimiento', 'Semana a semana', dash('seguimiento'), 'asistencia quien vino check-in', { tambien: ['/seguimiento'] }),
           p('camino', 'Camino de 16 semanas', dash('camino'), 'cuando termina', { tambien: ['/equipo?vista=alumnos&ver=camino'] }),
         ]),
@@ -207,6 +207,43 @@ export function seccionesDe(q: QuienEntra): SeccionPanel[] {
       ],
     },
   ]
+}
+
+/**
+ * La barra del administrador (24/12/2026, la misma tarde de estrenar el Panel;
+ * usuario: «me siento tonto, no encuentro nada… tengo que ver en la barra
+ * lateral todo como antes… todo en subpáginas no mola»). Con siete entradas y
+ * lo demás en pestañas no se veía nada: ahora cada página es una fila, en
+ * bloques con título que se pliegan. En el ordenador ya no lleva pestañas
+ * arriba; solo quedan juntas, como siempre, las tres del material de venta y
+ * las tres del progreso (`juntas`). Los profes siguen con sus cuatro entradas.
+ */
+const BARRA_ADMIN: { titulo: string; ids: (string | { id: string; label: string; juntas?: string[] })[] }[] = [
+  { titulo: '', ids: [{ id: 'hoy', label: 'Inicio' }, 'estudio'] },
+  { titulo: 'Ventas', ids: ['matriculas', 'llamadas', 'grabaciones-llamadas', 'contactos', 'tareas-ventas', { id: 'guion', label: 'Material de venta', juntas: ['enfoque', 'recursos-venta'] }] },
+  {
+    titulo: 'Alumnos',
+    ids: ['para-hoy', { id: 'progreso-alumnos', label: 'Progreso', juntas: ['seguimiento', 'camino'] }, { id: 'tareas-semana', label: 'Tarea semanal' }, 'retos', 'notas', 'consultas', 'mensajes', 'usuarios', 'grupos'],
+  },
+  { titulo: 'Clases', ids: ['calendario', 'presentaciones', 'grabaciones', 'dadas', 'organizar', 'cursos', 'fallos'] },
+  { titulo: 'Equipo', ids: [{ id: 'chat', label: 'Chat del equipo' }, 'equipo-hoy', 'tareas-equipo', 'tableros', 'procesos'] },
+  { titulo: 'Números', ids: ['numeros', 'kpis', 'vision', 'anuncios', 'web'] },
+  { titulo: 'Dinero', ids: ['clientes', 'plazos', 'facturas', 'gastos', 'campanas'] },
+  { titulo: 'Comunidad', ids: ['canales', 'puntos', 'resenas', 'reportes'] },
+  { titulo: 'Ajustes', ids: ['correos', 'novedades', 'escuela', 'automatizaciones', 'estado', 'actualizaciones', 'auditoria'] },
+]
+export type FilaBarra = { pagina: PaginaPanel; label: string; juntas: string[] }
+
+export function barraAdmin(secciones: SeccionPanel[]): { titulo: string; filas: FilaBarra[] }[] {
+  const todas = new Map(secciones.flatMap(hojas).map((h) => [h.id, h]))
+  return BARRA_ADMIN.map((b) => ({
+    titulo: b.titulo,
+    filas: b.ids.flatMap((x) => {
+      const { id, label, juntas = [] } = typeof x === 'string' ? { id: x, label: '' } : x
+      const pagina = todas.get(id)
+      return pagina ? [{ pagina, label: label || pagina.label, juntas }] : []
+    }),
+  })).filter((b) => b.filas.length)
 }
 
 function partir(dir: string): [string, URLSearchParams] {
