@@ -23,6 +23,11 @@ const PAISES = [
 const INPUT =
   'w-full bg-[#F0F5FF] rounded-xl px-4 py-3 text-[16px] text-[#1D0084] placeholder:text-[#1D0084]/45 border border-transparent outline-none focus:bg-white focus:border-[#4da3ff] focus:ring-[3px] focus:ring-[#4da3ff]/22 transition-colors'
 
+const FALLO: Record<string, string> = {
+  fallido: 'Riverty no ha aprobado el pago. Lo decide Riverty, no la escuela. Revisa que tu nombre y tu dirección estén como en tu documento, o paga con tarjeta, iDEAL o Klarna aquí abajo.',
+  cancelado: 'El pago con Riverty no se ha terminado y no se te ha cobrado nada. Puedes volver a intentarlo o pagar con tarjeta, iDEAL o Klarna aquí abajo.',
+}
+
 function Campo({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <label className="block min-w-0">
@@ -42,7 +47,7 @@ function Formulario() {
   )
   const [d, setD] = React.useState({ nombre: sp.get('no') || '', apellidos: sp.get('ap') || '', calle: '', cp: '', ciudad: '', pais: 'NL' })
   const [yendo, setYendo] = React.useState(false)
-  const [error, setError] = React.useState(sp.get('fallo') ? 'Riverty no ha aprobado el pago. Lo decide Riverty, no la escuela. Puedes pagar con tarjeta, iDEAL o Klarna aquí abajo.' : '')
+  const [error, setError] = React.useState(FALLO[sp.get('fallo') || ''] || '')
   const pon = (k: keyof typeof d) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setD({ ...d, [k]: e.target.value })
   const otraForma = `${getAPIUrl()}payments/reserva/${encodeURIComponent(otro)}`
 
@@ -78,7 +83,7 @@ function Formulario() {
             Entra hoy y paga después con Riverty
           </h1>
           <p className="text-[14.5px] text-[#0a1656] leading-relaxed mt-2">
-            Escribe tu dirección y sigue con Riverty. Te dice al momento si lo aprueba y te enseña qué opciones tienes para pagar. Nosotros no te cobramos nada de más.
+            Tienes 30 días para pagar, en un solo pago y sin coste extra. Escribe tu nombre y tu dirección como en tu documento: con eso Riverty decide al momento si lo aprueba.
           </p>
         </div>
 

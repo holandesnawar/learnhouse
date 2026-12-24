@@ -134,7 +134,7 @@ async def test_no_aprobado_vuelve_a_la_pagina_con_otra_forma_de_pagar(db, org, m
     token, _ = await _hasta_mollie(db)
     mollie.estado = "failed"
     url = await V.vuelta(mollie.pago["redirectUrl"].rsplit("/", 1)[1], db)
-    assert "&fallo=1" in url and "&otro=" in url and mollie.cobros() == 0
+    assert "&fallo=fallido" in url and "&otro=" in url and mollie.cobros() == 0
     otro = url.split("&otro=")[1].split("&")[0]
     assert "m" not in E.verificar(otro, V._secreto()) and E.verificar(token, V._secreto())["m"] == "riverty"
     p = (await db.execute(select(ReservaPago).execution_options(populate_existing=True))).scalars().one()
@@ -196,3 +196,11 @@ async def test_un_pago_de_prueba_no_emite_factura(db, org, mollie, monkeypatch):
     mollie.estado = "authorized"
     assert await V.procesar("tr_abc123", db) == "pagado"
     assert mollie.facturas == [] and mollie.altas.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_si_lo_cancela_no_se_dice_que_riverty_lo_rechazo(db, org, mollie):
+    await _hasta_mollie(db)
+    mollie.estado = "canceled"
+    url = await V.vuelta(mollie.pago["redirectUrl"].rsplit("/", 1)[1], db)
+    assert "&fallo=cancelado" in url and mollie.cobros() == 0

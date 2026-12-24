@@ -26,8 +26,8 @@
  *    O a plazos (22/10/2026, "poner 435 y que salga a plazos"): el total y de
  *    2 a 6 pagos los pone el equipo y la persona va directa a la caja, sin
  *    elegir nada. Es el mismo plan propio (`a_medida` en plazos.py).
- *  - «Riverty · 597 €» (24/12/2026): entra hoy y paga después; cómo pagar lo elige
- *    en Riverty. Por Mollie (services/payments/riverty.py). Solo sale si la clave de Mollie
+ *  - «Riverty · 597 €» (24/12/2026): entra hoy y paga en 30 días, en un solo
+ *    pago. Por Mollie (services/payments/riverty.py). Solo sale si la clave de Mollie
  *    está puesta; con una de pruebas, solo a los administradores.
  */
 
@@ -175,11 +175,11 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
             <button
               onClick={crearRiverty}
               disabled={!!creando || !email}
-              title="Entra hoy y paga después; las opciones se las da Riverty. Para quien vive en Países Bajos, Bélgica, Alemania o Austria"
+              title="Entra hoy y paga en 30 días, en un solo pago. Para quien vive en Países Bajos, Bélgica, Alemania o Austria"
               className={`${BOTON} disabled:opacity-50`}
             >
               {creando === 'riverty' ? <Loader2 size={13} className="animate-spin" /> : <Clock size={13} />}
-              Riverty, paga después · {euros(PRECIO_UNICO_CENTS)}
+              Riverty, paga en 30 días · {euros(PRECIO_UNICO_CENTS)}
               {riverty.pruebas ? ' (pruebas)' : ''}
             </button>
           ) : null}
@@ -237,7 +237,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
     tipo === 'plazos' || tipo === 'medida'
       ? `a plazos: ${textoOpciones(opciones)}`
       : tipo === 'riverty'
-        ? `de ${euros(importe)} con Riverty: entra hoy y paga después. Cómo pagar lo elige en la página de Riverty`
+        ? `de ${euros(importe)} con Riverty: entra hoy y paga en 30 días, en un solo pago`
       : tipo === 'otro'
         ? `de ${euros(importe)} en un solo pago`
         : `de ${euros(importe)}: pago único o, si lo prefiere, con Klarna`
@@ -247,7 +247,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
       tipo === 'plazos' || tipo === 'medida'
         ? ` a plazos (${textoOpciones(opciones)}: el primero hoy y los demás cada mes)`
         : tipo === 'riverty'
-          ? ` con Riverty (${euros(importe)}: entras hoy y pagas después)`
+          ? ` con Riverty (${euros(importe)}: entras hoy y tienes 30 días para pagar)`
         : tipo === 'otro'
           ? ` (${euros(importe)})`
           : ` (${euros(importe)}; en la página puedes pagarlo de una vez o con Klarna)`

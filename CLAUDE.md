@@ -9042,8 +9042,9 @@ borrado).
 El usuario activó Riverty en Mollie. Sus Payment Links hechos a mano no lo
 ofrecen: solo los de la API. Todo en `services/payments/riverty.py` (cabecera:
 LEERLA), test `test_riverty.py` con un Mollie de mentira.
-- Cómo paga (más tarde o en 3 pagos, «Betaal in 3») lo elige la persona en la
-  página de Riverty; ⚠️ sin confirmar que por Mollie salgan los 3 pagos. Solo NL (2.500 €), BE
+- ⚠️ **Por Mollie, Riverty es UN pago en 30 días** (comprobado con la clave de
+  verdad el 24/12). «Betaal in 3» y «Deelbetalingen» se contratan aparte con
+  Riverty. Para 3 pagos por Mollie: in3 (NL, 50-5.000 €), sin hacer. Solo NL (2.500 €), BE
   (1.250 €), DE y AT (1.500 €). En Países Bajos no se puede cobrar recargo.
 - Botón «Riverty, paga después · 597 €» en `EnlacePago.tsx` (closers y
   administradores). Es la reserva de «Otro importe» con `m: "riverty"` en el

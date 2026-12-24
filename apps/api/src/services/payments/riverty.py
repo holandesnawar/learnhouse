@@ -5,11 +5,10 @@ El usuario activó Riverty en su cuenta de Mollie. Sus enlaces de pago hechos a
 mano no lo ofrecen («Buy now, pay later-methoden zijn alleen beschikbaar voor
 Payment Links die via de API zijn aangemaakt»), así que va por la API.
 
-Cómo y cuándo paga lo elige la persona EN RIVERTY, una vez aprobada: más tarde
-o, si Riverty se lo ofrece, en 3 pagos («Betaal in 3», riverty.com). La API de
-Mollie no tiene ningún parámetro para eso y solo anuncia «hasta 30 días»: qué
-opciones salen de verdad se ve en la prueba. No prometer los 3 pagos antes. A
-nosotros nos paga Mollie el total; el riesgo lo asume Riverty.
+⚠️ Por Mollie, Riverty solo ofrece pagar en 30 días, en UN pago (comprobado por
+el usuario con la clave de verdad el 24/12). «Betaal in 3» y «Deelbetalingen» de
+riverty.com son otros productos, que se contratan aparte. Para 3 pagos por
+Mollie está in3. A nosotros nos paga Mollie el total; el riesgo es de Riverty.
 
 Cómo va
 -------
@@ -190,7 +189,7 @@ def _secreto() -> str:
     return get_learnhouse_config().security_config.auth_jwt_secret_key
 
 
-def pagina(token: str, reserva: ReservaPlaza, importe_cents: int, otro: str, fallo: bool = False) -> str:
+def pagina(token: str, reserva: ReservaPlaza, importe_cents: int, otro: str, fallo: str = "") -> str:
     """La página de la escuela que pide la dirección. `otro`: el mismo enlace
     por la caja de siempre, para quien prefiera tarjeta, iDEAL o Klarna."""
     from src.services.payments.payments import _academy_url
@@ -199,7 +198,7 @@ def pagina(token: str, reserva: ReservaPlaza, importe_cents: int, otro: str, fal
     return (
         f"{_academy_url()}/auth/matricula-formacion-nawar-a0-a1?riverty={q(token)}&otro={q(otro)}"
         f"&amt={importe_cents}&cur={reserva.currency or 'eur'}&em={q(reserva.email)}"
-        f"&no={q(reserva.first_name)}&ap={q(reserva.last_name)}" + ("&fallo=1" if fallo else "")
+        f"&no={q(reserva.first_name)}&ap={q(reserva.last_name)}" + (f"&fallo={q(fallo)}" if fallo else "")
     )
 
 
@@ -336,7 +335,8 @@ async def _cliente_para_la_factura(reserva: ReservaPlaza, direccion: dict) -> No
 
 async def procesar(mollie_id: str, db_session: AsyncSession) -> str:
     """Le pregunta a Mollie cómo va un pago y hace lo que toque. Devuelve
-    'pagado' | 'esperando' | 'fallido' | 'desconocido'. Se puede repetir."""
+    'pagado' | 'esperando' | 'fallido' (Riverty no lo aprueba) | 'cancelado'
+    (la persona lo dejó o caducó) | 'desconocido'. Se puede repetir."""
     if not re.fullmatch(r"tr_[A-Za-z0-9]{4,60}", mollie_id or "") or not clave():
         return "desconocido"
     pago = (
@@ -376,7 +376,7 @@ async def procesar(mollie_id: str, db_session: AsyncSession) -> str:
             update(ReservaPago).where(ReservaPago.id == pago_id).where(ReservaPago.estado == "pendiente").values(estado="caducado")
         )
         await db_session.commit()
-        return "fallido"
+        return "fallido" if estado == "failed" else "cancelado"
     return "esperando"
 
 
@@ -455,11 +455,11 @@ async def vuelta(token: str, db_session: AsyncSession) -> str:
     reserva = (
         await db_session.execute(select(ReservaPlaza).where(ReservaPlaza.id == reserva_id).execution_options(populate_existing=True))
     ).scalars().first()
-    if como == "fallido" and reserva is not None and reserva.estado == "abierta":
+    if como in ("fallido", "cancelado") and reserva is not None and reserva.estado == "abierta":
         suyo = verificar(str(datos.get("k") or ""), _secreto()) or {}
         if suyo.get("r") == reserva.id:
             falta = int(reserva.total_cents or 0) - int(reserva.pagado_cents or 0)
-            return pagina(str(datos["k"]), reserva, min(int(suyo.get("i") or 0), falta), enlace_normal(suyo), fallo=True)
+            return pagina(str(datos["k"]), reserva, min(int(suyo.get("i") or 0), falta), enlace_normal(suyo), fallo=como)
     if reserva is not None and reserva.estado == "abierta" and int(reserva.pagado_cents or 0) > 0:
         falta = int(reserva.total_cents or 0) - int(reserva.pagado_cents or 0)
         return f"{academy}/auth/bienvenido?reserva=1&pag={reserva.pagado_cents}&pend={falta}&cur={reserva.currency or 'eur'}"
