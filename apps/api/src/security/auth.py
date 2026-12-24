@@ -443,6 +443,12 @@ async def get_current_user(
             # lo miran con `solo_mira(request)`.
             request.state.ver_como = bool(payload.get("ver_como"))
             username = payload.get("sub")
+        elif auth_lower.startswith("bearer "):
+            # Mandó un permiso, pero ya no vale (caducado). Se le contesta como
+            # a un visitante, igual que siempre, pero avisando con una cabecera
+            # (core/middleware/sesion.py): el navegador renueva y repite, en
+            # vez de quedarse sin las clases de su grupo y sin decir nada.
+            request.state.sesion_caducada = True
 
     token_data = TokenData(username=username)
 

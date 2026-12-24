@@ -1060,6 +1060,45 @@ export const pararAcceso = (orgId: number, userId: number, datos: { motivo: stri
 export const abrirAcceso = (orgId: number, userId: number, t: string) =>
   pedir<AccesoParado>(`panel/org/${orgId}/alumnos/${userId}/acceso/parar`, 'DELETE', null, t)
 
+// ─── Qué ve y qué le llega a un alumno (24/12/2026) ────────────────────────
+// Servidor: services/panel/acceso_persona.py. Solo administradores.
+export type RecursoAlumno = {
+  recurso: string
+  nombre: string
+  ve: boolean
+  /** Lo que vería sin nada puesto a mano. */
+  normal: boolean
+  por_que: string
+  publicado: boolean
+  a_mano: { por: string; at: string } | null
+}
+export type QueVe = {
+  es_alumno: boolean
+  grupos: string[]
+  clases: RecursoAlumno[]
+  canales: RecursoAlumno[]
+  aviso: string
+  parado: string
+}
+export type AvisoRecibido = { titulo: string; texto: string; tipo?: string; at: string; visto?: boolean }
+export type AvisosAlumno = {
+  moviles: number
+  apagados: string[]
+  enviados: AvisoRecibido[]
+  esperan: AvisoRecibido[]
+  campana: AvisoRecibido[] | null
+}
+
+export const getQueVe = (orgId: number, userId: number, t: string) =>
+  pedir<QueVe>(`panel/org/${orgId}/alumnos/${userId}/que-ve`, 'GET', null, t)
+
+/** true = encender, false = apagar, null = volver a lo de sus grupos. */
+export const ponerQueVe = (orgId: number, userId: number, recurso: string, ve: boolean | null, t: string) =>
+  pedir<QueVe>(`panel/org/${orgId}/alumnos/${userId}/que-ve`, 'PUT', { recurso, ve }, t)
+
+export const getAvisosAlumno = (orgId: number, userId: number, t: string) =>
+  pedir<AvisosAlumno>(`panel/org/${orgId}/alumnos/${userId}/avisos`, 'GET', null, t)
+
 // ─── Actualizaciones (22/12/2026) ──────────────────────────────────────────
 // Servidor: services/actualizaciones/actualizaciones.py. Solo administradores.
 export type CambioEscuela = {

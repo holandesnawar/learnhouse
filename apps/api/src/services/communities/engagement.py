@@ -635,7 +635,15 @@ async def _canales_de_la_comunidad(user_id: int, org_ids: List[int], db_session:
             select(Community.id, Community.community_uuid, Community.public).where(Community.org_id.in_(org_ids))  # type: ignore
         )
     ).all()
-    return {cid for cid, uuid, publico in canales if puede_ver_canal(publico, grupos_de.get(uuid, set()), mis_grupos)}
+    # Lo puesto a mano a un alumno gana a sus grupos (24/12/2026).
+    from src.services.panel.acceso_persona import reglas_de
+
+    a_mano = await reglas_de(user_id, db_session)
+    return {
+        cid
+        for cid, uuid, publico in canales
+        if a_mano.get(uuid, puede_ver_canal(publico, grupos_de.get(uuid, set()), mis_grupos))
+    }
 
 
 ####################################################

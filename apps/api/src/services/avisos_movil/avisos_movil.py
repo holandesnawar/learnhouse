@@ -775,7 +775,9 @@ async def _a_sus_moviles(user_id: int, tipo: str, aviso: dict, db_session: Async
         return {"enviados": 0, "motivo": "tope"}
     r = await mandar(filas, aviso, db_session)
     if r.get("enviados"):
-        db_session.add(AvisoMovilEnviado(user_id=user_id, clave="hecho:" + str(aviso.get("etiqueta") or ""), tipo=tipo, at=ahora.isoformat()))
+        db_session.add(AvisoMovilEnviado(user_id=user_id, clave="hecho:" + str(aviso.get("etiqueta") or ""), tipo=tipo, at=ahora.isoformat(),
+            # Lo que decía, para enseñarlo en la ficha del alumno (24/12/2026).
+            titulo=str(aviso.get("titulo") or "")[:160], texto=str(aviso.get("texto") or "")[:300]))
         await db_session.commit()
     return r
 

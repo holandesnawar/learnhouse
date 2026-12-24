@@ -9115,6 +9115,27 @@ Las tres nacen de un documento suyo; el usuario: «Monta las tres».
   Tests `test_confirmar_enlace.py`, `confirmarLlamada.test.ts`. Probado con un
   Calendly de mentira, no con el de verdad.
 
+## «Qué ve y qué le llega» a cada alumno (24/12/2026)
+Usuario: «en grupos no me fío mucho, no sé bien qué ven y por qué no… si por usuario
+pudiéramos activar lo que ve y lo que no». Ficha del alumno → pestaña «Qué ve y qué
+le llega» (solo administradores; `Panel/QueVe.tsx`).
+- **Cada clase en directo y cada chat, con interruptor y el porqué** («Por su grupo
+  «Programa nuevo»», «No está en «Beta»», «Apagada a mano por…»). Los grupos dan lo
+  normal; lo puesto a mano manda (tabla `acceso_persona`). Solo alumnos. La formación
+  grabada no va aquí («Parar acceso»), y las pausas ganan a todo.
+- ⚠️ `services/panel/acceso_persona.py` (cabecera: LEERLA) dice los sitios que deciden
+  quién ve una clase o un canal. **Una lista nueva de clases, canales o «alumnos de
+  esta clase» tiene que usar `regla` / `ajustar_ids` / `filtro_cursos`.** El test
+  `test_acceso_persona.py` pregunta lo mismo en todos y exige que coincidan.
+- **Lo que le llega**: avisos al móvil (desde ahora con su texto: columnas `titulo` y
+  `texto` de `aviso_movil_enviado`; de los de antes, solo el tipo), si los tiene
+  activados o ha apagado alguno, lo que tiene en la campana y los correos.
+- **Clases que desaparecían sin decir nada**: con el permiso caducado la API contesta
+  200 como a un visitante. Ahora añade `X-Sesion-Caducada` (`core/middleware/sesion.py`)
+  y el vigilante de `AuthContext` renueva y repite. No es un 401 a propósito: rompería
+  las páginas que pinta Next. Las listas de clases y chats se refrescan al minuto.
+- Los eventos del calendario siguen yendo por grupos, no por estos interruptores.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.

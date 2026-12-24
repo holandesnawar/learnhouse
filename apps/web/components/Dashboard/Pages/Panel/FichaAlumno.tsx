@@ -27,6 +27,8 @@
  *   módulos, su objetivo y las notas del equipo.
  * - Formación: todo el detalle y «Abrir ya» un módulo.
  * - Clases en directo: su camino de 16 semanas y a cuáles ha venido.
+ * - Qué ve y qué le llega (solo administradores): cada clase y cada chat con su
+ *   interruptor y el porqué, y los avisos y correos que ha recibido (`QueVe.tsx`).
  * - Pagos: lo vendido, lo cobrado, sus plazos, cada pago y la comisión.
  * - Cómo llegó: de dónde vino, lo que contestó, sus llamadas y todo lo que pasó.
  * - Lateral: su cuenta, la compra, lo que nos contó al empezar y el acceso.
@@ -70,6 +72,7 @@ import NuevaLlamada from './NuevaLlamada'
 import PlanPagosFicha from './PlanPagosFicha'
 import PausaFormacionFicha from './PausaFormacionFicha'
 import PararAcceso from './PararAcceso'
+import QueVe, { QueLeLlega } from './QueVe'
 import RecordatorioModal from './RecordatorioModal'
 import ReservaPlaza from './ReservaPlaza'
 import { BloqueBlackFriday, BloqueReto } from './FichaCliente'
@@ -671,6 +674,7 @@ export default function FichaAlumno({
           { id: 'resumen', nombre: 'Resumen' },
           { id: 'formacion', nombre: 'Formación' },
           { id: 'directo', nombre: 'Clases en directo', n: camino?.clases_directo || null },
+          ...(admin && (alumno?.user_id || ficha?.user_id) ? [{ id: 've', nombre: 'Qué ve y qué le llega' }] : []),
           { id: 'pagos', nombre: 'Pagos', n: ficha?.pagos.length || null },
           { id: 'llego', nombre: 'Cómo llegó' },
         ]}
@@ -906,6 +910,16 @@ export default function FichaAlumno({
           ) : (
             <Vacio>{camino === undefined ? 'Cargando…' : 'No sale en el camino de 16 semanas (sin cuenta de alumno, en Testers o fuera de los números).'}</Vacio>
           )
+        ) : pestana === 've' && admin ? (
+          <>
+            <QueVe orgId={org?.id} userId={(alumno?.user_id || ficha?.user_id) as number} token={token} nombre={alumno?.nombre || ficha?.nombre || nombre} />
+            <QueLeLlega orgId={org?.id} userId={(alumno?.user_id || ficha?.user_id) as number} token={token} />
+            {ficha ? (
+              <Sec titulo="Correos de la escuela">
+                <Correos ficha={ficha} />
+              </Sec>
+            ) : null}
+          </>
         ) : pestana === 'pagos' ? (
           ficha ? (
             <>
@@ -983,9 +997,12 @@ export default function FichaAlumno({
             <Sec titulo="Todo lo que ha pasado">
               <LineaTiempo items={ficha.linea} />
             </Sec>
-            <Sec titulo="Correos de la escuela">
-              <Correos ficha={ficha} />
-            </Sec>
+            {/* A un administrador, los correos le salen en «Qué ve y qué le llega». */}
+            {admin ? null : (
+              <Sec titulo="Correos de la escuela">
+                <Correos ficha={ficha} />
+              </Sec>
+            )}
             {ficha.systeme ? (
               <Sec titulo="En systeme.io">
                 <Crm ficha={ficha} />

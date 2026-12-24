@@ -19,6 +19,7 @@ from config.config import LearnHouseConfig, get_learnhouse_config
 from src.core.ee_hooks import register_ee_middlewares
 from src.core.events.events import shutdown_app, startup_app
 from src.core.middleware.cors import configure_cors
+from src.core.middleware.sesion import SesionCaducadaMiddleware
 from src.router import v1_router
 from src.routers.content_files import router as content_files_router
 from src.routers.local_content import router as local_content_router
@@ -38,6 +39,8 @@ app = FastAPI(
 configure_cors(app)
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 register_ee_middlewares(app)
+# «Tu permiso ha caducado» en una cabecera (24/12/2026): core/middleware/sesion.py.
+app.add_middleware(SesionCaducadaMiddleware)
 # Estado de la escuela (10/11/2026): apunta lo que falla y lo que tarda, en
 # blando y fuera de la petición. Se apaga con LEARNHOUSE_ESTADO=off.
 # Ver src/services/estado/estado.py.

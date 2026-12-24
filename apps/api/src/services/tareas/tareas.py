@@ -1161,13 +1161,23 @@ async def alumnos_del_curso(org_id: int, course: Course, db_session: AsyncSessio
         .join(User, User.id == UserOrganization.user_id)
         .where(UserOrganization.org_id == org_id, UserOrganization.role_id == ROL_ALUMNO)
     )
+    from src.services.panel.acceso_persona import ajustar_ids
+
+    todos = [(m, u) for m, u in (await db_session.execute(consulta)).all() if m.user_id not in fuera]
     if grupos_curso and not course.public:
-        consulta = consulta.where(
-            UserOrganization.user_id.in_(  # type: ignore[attr-defined]
-                select(UserGroupUser.user_id).where(UserGroupUser.usergroup_id.in_(grupos_curso))  # type: ignore[attr-defined]
-            )
-        )
-    filas = [(m, u) for m, u in (await db_session.execute(consulta)).all() if m.user_id not in fuera]
+        la_ven = {
+            int(i)
+            for i in (
+                await db_session.execute(
+                    select(UserGroupUser.user_id).where(UserGroupUser.usergroup_id.in_(grupos_curso))  # type: ignore[attr-defined]
+                )
+            ).scalars().all()
+        }
+    else:
+        la_ven = {int(m.user_id) for m, _ in todos}
+    # Con lo encendido o apagado a mano a cada alumno (24/12/2026).
+    la_ven = await ajustar_ids(course.course_uuid, la_ven, db_session)
+    filas = [(m, u) for m, u in todos if int(m.user_id) in la_ven]
     ids = [int(m.user_id) for m, _ in filas]
     grupos: dict[int, list[str]] = {}
     if ids:
@@ -1834,7 +1844,13 @@ def aviso_grabacion_sala(semana: dict, curso: str, course_uuid: str, desde: str)
 
 async def _ve_el_curso(user_id: int, course: Course, db_session: AsyncSession) -> bool:
     """Lo mismo que `alumnos_del_curso`, para una persona: con grupos y sin ser
-    pública, solo la ven los de sus grupos; si no, todos."""
+    pública, solo la ven los de sus grupos; si no, todos. Lo puesto a mano a
+    esa persona gana (acceso_persona.py)."""
+    from src.services.panel.acceso_persona import regla
+
+    a_mano = await regla(user_id, course.course_uuid, db_session)
+    if a_mano is not None:
+        return a_mano
     grupos = [
         int(g)
         for g in (

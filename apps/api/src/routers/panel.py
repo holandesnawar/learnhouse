@@ -750,6 +750,67 @@ async def api_acceso_abrir(
     return await AC.abrir(org_id, user_id, db_session)
 
 
+# «Qué ve y qué le llega» a cada alumno (24/12/2026): services/panel/acceso_persona.py.
+
+
+class QueVeIn(BaseModel):
+    recurso: str
+    # True = encender, False = apagar, None = lo normal (sus grupos).
+    ve: Optional[bool] = None
+
+
+@router.get("/org/{org_id}/alumnos/{user_id}/que-ve", summary="Cada clase y cada chat: si lo ve un alumno y por qué (administradores).")
+async def api_que_ve(
+    request: Request,
+    org_id: int,
+    user_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.panel import acceso_persona as AP
+
+    await _solo_admin_pausa(request, org_id, current_user, db_session)
+    try:
+        return await AP.ficha(org_id, user_id, db_session)
+    except AP.AccesoError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje) from exc
+
+
+@router.put("/org/{org_id}/alumnos/{user_id}/que-ve", summary="Enciende o apaga a mano una clase o un chat a un alumno (administradores).")
+async def api_que_ve_poner(
+    request: Request,
+    org_id: int,
+    user_id: int,
+    data: QueVeIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.panel import acceso_persona as AP
+
+    await _solo_admin_pausa(request, org_id, current_user, db_session)
+    try:
+        return await AP.poner(org_id, user_id, data.recurso, data.ve, _nombre(current_user), db_session)
+    except AP.AccesoError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje) from exc
+
+
+@router.get("/org/{org_id}/alumnos/{user_id}/avisos", summary="Los avisos que le han llegado a un alumno: móvil y campana (administradores).")
+async def api_avisos_alumno(
+    request: Request,
+    org_id: int,
+    user_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.panel import acceso_persona as AP
+
+    await _solo_admin_pausa(request, org_id, current_user, db_session)
+    try:
+        return await AP.avisos(org_id, user_id, db_session)
+    except AP.AccesoError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje) from exc
+
+
 @router.get("/org/{org_id}/alumnos/{user_id}/pausa", summary="La pausa de la formación de un alumno (administradores).")
 async def api_pausa_ver(
     request: Request,

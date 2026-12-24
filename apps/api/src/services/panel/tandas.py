@@ -751,6 +751,13 @@ async def resumen(org_id: int, db_session: AsyncSession) -> dict:
                 ),
             }
         )
+    # Con lo encendido o apagado a mano a cada alumno (24/12/2026).
+    from src.services.panel.acceso_persona import ajustar_ids
+
+    publicados = {c.course_uuid for c in filas_curso if c.published}
+    for v in vistas:
+        if f"course_{v['uuid']}" in publicados:
+            v["ven"] = await ajustar_ids(f"course_{v['uuid']}", v["ven"], db_session) & alumnos
     dobles = repetidos(vistas)
     for fila in cursos:
         avisos = [

@@ -346,6 +346,9 @@ if not is_testing:
 # así que da igual ejecutarlo mil veces o que la tabla acabe de nacer con la
 # forma nueva.
 _ADDED_COLUMNS = [
+    # Lo que decía cada aviso al móvil, para la ficha del alumno (24/12/2026).
+    "ALTER TABLE IF EXISTS aviso_movil_enviado ADD COLUMN IF NOT EXISTS titulo VARCHAR(160) DEFAULT ''",
+    "ALTER TABLE IF EXISTS aviso_movil_enviado ADD COLUMN IF NOT EXISTS texto VARCHAR(300) DEFAULT ''",
     # Tableros: compartir con quien se quiera y @menciones (11/12/2026).
     "ALTER TABLE IF EXISTS prod_tablero ADD COLUMN IF NOT EXISTS visible VARCHAR(12) DEFAULT ''",
     "ALTER TABLE IF EXISTS prod_tablero ADD COLUMN IF NOT EXISTS compartido TEXT DEFAULT '[]'",

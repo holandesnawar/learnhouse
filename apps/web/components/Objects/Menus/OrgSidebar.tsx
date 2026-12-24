@@ -140,7 +140,7 @@ function useCanales() {
       return Array.isArray(r) ? r : []
     },
     enabled: !!org?.id && !!token,
-    staleTime: 5 * 60_000,
+    staleTime: 60_000,
   })
 }
 
