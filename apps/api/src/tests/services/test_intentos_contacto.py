@@ -28,3 +28,10 @@ def test_lo_raro_no_cuenta():
 
 def test_texto_de_la_linea_de_tiempo():
     assert texto_linea_de_tiempo({"intento": 2, "que": "whatsapp", "autor": "Belén", "nota": "no contesta"}) == "Belén le escribió por WhatsApp (seguimiento 2): no contesta"
+
+
+def test_cuando_fue_el_ultimo_seguimiento():
+    viejo, nuevo = ev(1, "llamada"), ev(2, "llamada")
+    nuevo["when"] = "2026-12-20T10:00:00+00:00"
+    assert resumen([viejo, nuevo])["ultimo"] == "2026-12-20T10:00:00+00:00"
+    assert resumen([])["ultimo"] == ""

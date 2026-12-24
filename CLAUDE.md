@@ -12006,3 +12006,16 @@ lo que hay que corregir y los procesos por leer; debajo, el tema y sus clases.
 - **«Quién tiene qué»** (administradores): cada persona con lo suyo; al tocarla,
   lo que le sale a ella, y «Asignar» (módulo, tarea, proceso o clase). Asignar un
   módulo no avisa (`AVISAR_ASIGNACIONES` sigue en `False`).
+
+## «Contactado» por seguimientos y la rúbrica entera (24/12/2026)
+Usuario: «arriba del todo solo salen los que contactaste por tercera vez, para
+encontrar los demás es una mierda… y que no sea en más columnas». La columna
+Contactado (304 personas) lleva arriba una lista corta, siempre a la vista: Todos ·
+Sin seguimiento · 1.er · 2.º · 3.º y último, cada uno con su cifra. Al tocar uno, la
+columna enseña solo esos (se recuerda en el navegador); del 1.º al 3.º, primero
+quien lleva más esperando. Buscando salen todas. La tarjeta dice «Seguimiento 1 de
+3 · hace 5 días» (`intento_at`, de `intentos.resumen`). Lógica en
+`lib/nawar/seguimientosTablero.ts`, con test. **No volver a ordenarla por etapas
+seguidas ni hacer más columnas.**
+- «Así se corrige» enseña la rúbrica entera (`TablaRubrica` en `Rubrica.tsx`): los 4
+  criterios con lo que vale 0, 1, 2 y 3. Antes solo salía el 2 de cada uno.

@@ -81,6 +81,8 @@ export interface Tarjeta {
   black_friday?: '' | 'ebook-plaza' | 'plaza' | 'ebook' | 'lista'
   /** En qué intento de contacto va (08/11): 0 = ninguno apuntado, 1-3. */
   intentos?: number
+  /** Cuándo fue el último seguimiento apuntado (24/12). */
+  intento_at?: string
   /** «Más adelante» (24/12, services/panel/mas_adelante.py): mes en que quiere
    *  empezar («2027-03»), nivel que le interesa, día en que vuelve y si ya ha vuelto. */
   empieza_mes?: string
