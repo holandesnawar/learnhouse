@@ -1031,12 +1031,13 @@ export const getInicio = (orgId: number, periodo: PeriodoInicio, t: string) =>
 // La cuenta con la que un auditor externo ve la escuela como un alumno, sin
 // candados y sin escribir. Solo administradores. Servidor:
 // apps/api/src/services/equipo/auditores.py.
-export type CuentaAuditor = { id: number; email: string; nombre: string; creada: string; ultima_vez: string }
+/** `revision`: la de quien revisa la app para Apple o Google (puede escribir). */
+export type CuentaAuditor = { id: number; email: string; nombre: string; creada: string; ultima_vez: string; revision?: boolean }
 export type Auditoria = { cuentas: CuentaAuditor[]; login_url: string; email_arp: string }
 export type ClaveAuditor = { id: number; email: string; contrasena: string; login_url: string }
 
 export const getAuditoria = (orgId: number, t: string) => pedir<Auditoria>(`panel/org/${orgId}/auditoria`, 'GET', null, t)
-export const crearAuditoria = (orgId: number, datos: { email: string; nombre: string }, t: string) =>
+export const crearAuditoria = (orgId: number, datos: { email: string; nombre: string; revision?: boolean }, t: string) =>
   pedir<ClaveAuditor>(`panel/org/${orgId}/auditoria`, 'POST', datos, t)
 export const nuevaClaveAuditoria = (orgId: number, userId: number, t: string) =>
   pedir<ClaveAuditor>(`panel/org/${orgId}/auditoria/${userId}/contrasena`, 'POST', {}, t)

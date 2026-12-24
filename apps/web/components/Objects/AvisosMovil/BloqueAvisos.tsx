@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { BellRinging, CheckCircle } from '@phosphor-icons/react'
 import { getUriWithOrg } from '@services/config/config'
 import { VentanaInstalar } from '@components/PWA/InstallAppPrompt'
+import { useEsApp } from '@/lib/nawar/app'
 import type { useAvisosMovil } from './useAvisosMovil'
 
 const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
@@ -25,6 +26,7 @@ export default function BloqueAvisos({
   textoNo?: string
 }) {
   const [instalar, setInstalar] = useState(false)
+  const enApp = useEsApp()
   const sinInstalar = a.motivo === 'iphone-sin-instalar'
 
   if (a.activo) {
@@ -74,7 +76,9 @@ export default function BloqueAvisos({
           disabled={a.ocupado}
           className="mt-5 h-12 w-full rounded-xl bg-[#0b2da0] text-[15.5px] font-semibold text-white disabled:opacity-60"
         >
-          {a.ocupado ? 'Activando…' : 'Activar avisos'}
+          {/* En la app dice «Continuar» (24/12/2026): Apple no quiere que el botón
+              de antes de su pregunta parezca que ya da el permiso (5.1.1 iv). */}
+          {a.ocupado ? 'Activando…' : enApp ? 'Continuar' : 'Activar avisos'}
         </button>
       )}
       <button type="button" onClick={onCerrar} className="mt-2 h-11 w-full text-[14.5px] font-medium text-[#6B7393]">

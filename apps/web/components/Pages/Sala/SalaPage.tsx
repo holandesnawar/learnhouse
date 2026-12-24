@@ -98,6 +98,7 @@ import { textosDeClase } from '@/lib/nawar/palabraClase'
 import { useCursosEnDirecto } from '@/hooks/queries/useCursosEnDirecto'
 import SafeArea from '@components/Objects/StyledElements/Error/SafeArea'
 import * as LV from '@/lib/nawar/llamadaViva'
+import { esApp, girar } from '@/lib/nawar/app'
 
 // La pizarra solo se carga si el profe la abre (pdf.js pesa).
 const PizarraClase = dynamic(() => import('@components/Pages/Pizarra/PizarraClase'), { ssr: false })
@@ -484,6 +485,29 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
     document.documentElement.classList.toggle('sala-grande', grande)
     return () => document.documentElement.classList.remove('sala-grande')
   }, [grande])
+  // En la app, el móvil solo gira dentro de la llamada (24/12/2026): tumbado,
+  // la clase ocupa la pantalla entera; al ponerlo de pie, vuelve a su sitio.
+  useEffect(() => {
+    if (!esApp() || !dentro) return
+    girar(true)
+    const tumbado = window.matchMedia('(orientation: landscape) and (max-height: 560px)')
+    let puesto = false
+    const alGirar = () => {
+      if (tumbado.matches) {
+        puesto = true
+        setGrande(true)
+      } else if (puesto) {
+        puesto = false
+        setGrande(false)
+      }
+    }
+    alGirar()
+    tumbado.addEventListener('change', alGirar)
+    return () => {
+      tumbado.removeEventListener('change', alGirar)
+      girar(false)
+    }
+  }, [dentro])
   useEffect(() => {
     const alCambiar = () => {
       if (!document.fullscreenElement) setGrande(false)

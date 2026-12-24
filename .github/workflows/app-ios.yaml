@@ -35,6 +35,11 @@ on:
         required: false
         type: boolean
         default: false
+      solo_compilar:
+        description: "Compilar y firmar, sin subir nada a Apple (para ver que el código nativo está bien)."
+        required: false
+        type: boolean
+        default: false
       repartir:
         description: "Con «solo mirar»: añadir a los grupos de prueba internos las versiones listas que no estén."
         required: false
@@ -307,6 +312,7 @@ jobs:
             $extra
 
       - name: Firmar y subir a App Store Connect
+        if: ${{ !inputs.solo_compilar }}
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}

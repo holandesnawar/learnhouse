@@ -279,6 +279,11 @@ async def validate_content_for_community(
             },
         )
 
+    # Lo que no se admite en ningún canal (24/12/2026, moderacion/filtro.py).
+    from src.services.moderacion.filtro import exigir_limpio
+
+    exigir_limpio(text_content)
+
     moderation_words = community.moderation_words or []
     if moderation_words:
         is_clean, _matched_word = check_content_moderation(text_content, moderation_words)

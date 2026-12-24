@@ -27,6 +27,13 @@ acentos). Al auditor:
   tester (`testers.ids_testers` lo incluye): no le llegan avisos, módulo
   abierto ni recordatorios, y no sale en Progreso ni en Seguimiento.
 
+**Cuentas para Apple y Google (24/12/2026)**: quien revisa la app en las tiendas
+tiene que poder probarlo todo, también escribir en la comunidad, reportar,
+bloquear y borrar la cuenta; con la de auditoría le salía «puedes leer este
+canal, pero no escribir» y eso es motivo de rechazo. Van en el grupo «Revisión
+de la app»: ven lo mismo que un auditor y tampoco cuentan en nada, pero ESCRIBEN
+(`solo_mira`). Una para cada tienda: si una la borra, la otra sigue.
+
 Se crea desde Panel → Ajustes → Auditoría (`crear_cuenta`), que da la
 contraseña para pegarla en el formulario de ARP. Nada se guarda aparte: sale
 del nombre del grupo. Un administrador nunca es auditor.
@@ -48,6 +55,9 @@ logger = logging.getLogger(__name__)
 #: Los nombres del grupo que valen (sin mayúsculas ni acentos).
 GRUPOS_AUDITORES = {"auditores", "auditor", "auditoria", "auditorias", "auditoras", "auditora"}
 NOMBRE_GRUPO = "Auditores"
+#: Quien revisa la app para Apple o Google: como un auditor, pero escribe.
+GRUPOS_REVISION = {"revision de la app", "revision app", "app review"}
+NOMBRE_GRUPO_REVISION = "Revisión de la app"
 EMAIL_ARP = "certificaciones@arpcertificate.com"
 #: Letras sin las que se confunden (0/O, 1/l/I) para que se copie bien a mano.
 _LETRAS = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -60,7 +70,12 @@ def normalizar(texto: str) -> str:
 
 def es_grupo_auditores(nombre: str) -> bool:
     """Pura, con test."""
-    return normalizar(nombre) in GRUPOS_AUDITORES
+    return normalizar(nombre) in GRUPOS_AUDITORES or es_grupo_revision(nombre)
+
+
+def es_grupo_revision(nombre: str) -> bool:
+    """Pura, con test."""
+    return normalizar(nombre) in GRUPOS_REVISION
 
 
 def contrasena_nueva() -> str:
@@ -100,10 +115,22 @@ async def ids_auditores(org_id: int, db_session: AsyncSession) -> set[int]:
 
 
 async def es_auditor(user_id: int, org_id: int, db_session: AsyncSession) -> bool:
-    """Si esta persona está en el grupo de auditores de esta escuela y no es
-    administrador. En blando: ante un fallo, no lo es."""
+    """Si esta persona está en el grupo de auditores (o en el de revisión de la
+    app) de esta escuela y no es administrador. En blando: ante un fallo, no lo es."""
+    return any(es_grupo_auditores(n) for n in await _nombres_de_sus_grupos(user_id, org_id, db_session))
+
+
+async def solo_mira(user_id: int, org_id: int, db_session: AsyncSession) -> bool:
+    """El auditor no escribe ni entrega tareas; la cuenta con la que Apple o
+    Google revisan la app, sí."""
+    nombres = await _nombres_de_sus_grupos(user_id, org_id, db_session)
+    return any(es_grupo_auditores(n) for n in nombres) and not any(es_grupo_revision(n) for n in nombres)
+
+
+async def _nombres_de_sus_grupos(user_id: int, org_id: int, db_session: AsyncSession) -> list[str]:
+    """Los grupos de esta persona (vacío si es administrador o si algo falla)."""
     if not user_id or not org_id:
-        return False
+        return []
     try:
         from src.db.user_organizations import UserOrganization
         from src.db.usergroup_user import UserGroupUser
@@ -118,19 +145,18 @@ async def es_auditor(user_id: int, org_id: int, db_session: AsyncSession) -> boo
             )
         ).scalars().first()
         if rol is None or rol in ADMIN_OR_MAINTAINER_ROLE_IDS:
-            return False
-        nombres = (
+            return []
+        return list((
             await db_session.execute(
                 select(UserGroup.name)
                 .join(UserGroupUser, UserGroupUser.usergroup_id == UserGroup.id)
                 .where(UserGroupUser.user_id == user_id)
                 .where(UserGroup.org_id == org_id)
             )
-        ).scalars().all()
-        return any(es_grupo_auditores(n) for n in nombres)
+        ).scalars().all())
     except Exception:  # noqa: BLE001
         logger.exception("No se pudo mirar si es auditor (org %s)", org_id)
-        return False
+        return []
 
 
 def ocultas_al_auditor(config_org, en_directo: set[str], del_programa: set[str]) -> set[str]:
@@ -157,18 +183,22 @@ async def cursos_ocultos(org_id: int, db_session: AsyncSession) -> set[str]:
         return set()
 
 
-async def _grupo(org_id: int, db_session: AsyncSession):
-    """El grupo de auditores; si no existe, se crea."""
+async def _grupo(org_id: int, db_session: AsyncSession, revision: bool = False):
+    """El grupo de auditores (o el de revisión de la app); si no existe, se crea."""
     from src.db.usergroups import UserGroup
 
-    grupos = await _grupos(org_id, db_session)
+    grupos = [g for g in await _grupos(org_id, db_session) if es_grupo_revision(g.name) == revision]
     if grupos:
         return grupos[0]
     ahora = str(datetime.now())
     grupo = UserGroup(
         org_id=org_id,
-        name=NOMBRE_GRUPO,
-        description="Cuentas de auditoría (certificación de calidad): ven toda la escuela, solo para mirar.",
+        name=NOMBRE_GRUPO_REVISION if revision else NOMBRE_GRUPO,
+        description=(
+            "Las cuentas con las que Apple y Google revisan la app: ven toda la escuela y pueden escribir."
+            if revision
+            else "Cuentas de auditoría (certificación de calidad): ven toda la escuela, solo para mirar."
+        ),
         usergroup_uuid=f"usergroup_{uuid4()}",
         creation_date=ahora,
         update_date=ahora,
@@ -185,10 +215,21 @@ def _login_url() -> str:
     return f"{_school_url().rstrip('/')}/login"
 
 
+async def _ids_revision(org_id: int, db_session: AsyncSession) -> set[int]:
+    from src.db.usergroup_user import UserGroupUser
+
+    grupos = [g.id for g in await _grupos(org_id, db_session) if es_grupo_revision(g.name)]
+    if not grupos:
+        return set()
+    q = select(UserGroupUser.user_id).where(UserGroupUser.usergroup_id.in_(grupos))  # type: ignore[attr-defined]
+    return {int(u) for u in (await db_session.execute(q)).scalars().all()}
+
+
 async def listar(org_id: int, db_session: AsyncSession) -> dict:
     from src.db.users import User
 
     ids = await ids_auditores(org_id, db_session)
+    revision = await _ids_revision(org_id, db_session)
     cuentas = []
     if ids:
         for u in (await db_session.execute(select(User).where(User.id.in_(sorted(ids))))).scalars().all():  # type: ignore[attr-defined]
@@ -199,12 +240,13 @@ async def listar(org_id: int, db_session: AsyncSession) -> dict:
                     "nombre": f"{u.first_name or ''} {u.last_name or ''}".strip(),
                     "creada": u.creation_date or "",
                     "ultima_vez": getattr(u, "last_login_at", "") or "",
+                    "revision": int(u.id or 0) in revision,
                 }
             )
     return {"cuentas": cuentas, "login_url": _login_url(), "email_arp": EMAIL_ARP}
 
 
-async def crear_cuenta(org_id: int, email: str, nombre: str, db_session: AsyncSession) -> dict:
+async def crear_cuenta(org_id: int, email: str, nombre: str, db_session: AsyncSession, revision: bool = False) -> dict:
     """Crea la cuenta (o reaprovecha la que ya exista con ese correo), la deja
     como alumno de esta escuela, la mete en el grupo y fuera de los números, y
     le pone una contraseña nueva. Devuelve la contraseña: es la ÚNICA vez que
@@ -219,7 +261,7 @@ async def crear_cuenta(org_id: int, email: str, nombre: str, db_session: AsyncSe
     email = (email or "").strip().lower()
     if "@" not in email or "." not in email.split("@")[-1]:
         raise ValueError("Escribe un correo válido.")
-    nombre = " ".join((nombre or "").split())[:80] or "Auditoría ARP"
+    nombre = " ".join((nombre or "").split())[:80] or ("App Review" if revision else "Auditoría ARP")
     clave = contrasena_nueva()
     ahora = str(datetime.now())
 
@@ -262,7 +304,17 @@ async def crear_cuenta(org_id: int, email: str, nombre: str, db_session: AsyncSe
         )
         await db_session.commit()
 
-    grupo = await _grupo(org_id, db_session)
+    grupo = await _grupo(org_id, db_session, revision)
+    # Solo en uno de los dos grupos: crearla otra vez cambia de tipo.
+    for otro in await _grupos(org_id, db_session):
+        if otro.id != grupo.id and es_grupo_revision(otro.name) != revision:
+            for f in (
+                await db_session.execute(
+                    select(UserGroupUser).where(UserGroupUser.usergroup_id == otro.id, UserGroupUser.user_id == usuario.id)
+                )
+            ).scalars().all():
+                await db_session.delete(f)
+            await db_session.commit()
     ya = (
         await db_session.execute(
             select(UserGroupUser).where(UserGroupUser.usergroup_id == grupo.id, UserGroupUser.user_id == usuario.id)

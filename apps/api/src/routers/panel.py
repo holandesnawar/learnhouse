@@ -1779,6 +1779,8 @@ async def api_organizar_cambio(
 class CuentaAuditoria(BaseModel):
     email: str = ""
     nombre: str = ""
+    #: La de quien revisa la app para Apple o Google: puede escribir.
+    revision: bool = False
 
 
 async def _solo_admin_auditoria(request: Request, org_id: int, current_user, db_session: AsyncSession) -> None:
@@ -1812,7 +1814,7 @@ async def api_crear_auditoria(
 
     await _solo_admin_auditoria(request, org_id, current_user, db_session)
     try:
-        return await auditores.crear_cuenta(org_id, data.email or auditores.EMAIL_ARP, data.nombre, db_session)
+        return await auditores.crear_cuenta(org_id, data.email or auditores.EMAIL_ARP, data.nombre, db_session, data.revision)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
