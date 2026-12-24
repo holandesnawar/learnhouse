@@ -86,8 +86,8 @@ import {
   Star,
 } from '@phosphor-icons/react'
 import { espacioAlEntrar, espacioDeRuta, inicioDe, type Espacio } from '@/lib/nawar/espacios'
-import { dondeEstoy, hojas, seccionDeRuta, seccionesDe } from '@/lib/nawar/panel'
-import { BuscadorPanel, ICONO_SECCION, nombreConSeccion, TiraPanel, useFavoritos } from '@components/Objects/Menus/PanelPiezas'
+import { barraAdmin, dondeEstoy, hojas, seccionDeRuta, seccionesDe, type PaginaPanel } from '@/lib/nawar/panel'
+import { BuscadorPanel, ICONO_PAGINA, ICONO_SECCION, nombreConSeccion, TiraPanel, useFavoritos } from '@components/Objects/Menus/PanelPiezas'
 import { ponerEspacios, useEspacio } from '@/lib/nawar/espacioStore'
 
 import { FONDO_MARCA, ACTIVO_SOBRE_MARCA } from '@/lib/nawar/marca'
@@ -114,6 +114,8 @@ type Item = {
   porQuery?: boolean
   /** Ya se sabe si está activa (las secciones del Panel: `dondeEstoy`). */
   on?: boolean
+  /** Página del Panel que se puede poner en Favoritos con la estrella. */
+  favorita?: PaginaPanel
 }
 
 /**
@@ -122,12 +124,14 @@ type Item = {
  * a otro se vuelve a montar: sin esto parpadeaba (barra azul → blanca, un
  * monitor con la barra de profe…). Solo se escribe en el navegador.
  */
-const memoria: { estilo?: 'azul' | 'blanca'; cerrada?: boolean; monitor?: boolean; tableros?: number; espacio?: Espacio } = {}
+const memoria: { estilo?: 'azul' | 'blanca'; cerrada?: boolean; monitor?: boolean; tableros?: number; espacio?: Espacio; desliza?: number } = {}
 
 // `fallo`: la lista de ese bloque no se pudo cargar (16/11/2026). En vez de
 // esconder el bloque entero (parecía que la persona no tenía clases ni
 // comunidad), sale una línea con «Reintentar».
-type Bloque = { titulo?: string; items: Item[]; fallo?: () => void }
+// `clave`: con qué nombre se recuerda plegado (en el Panel hay títulos que
+// también son de la escuela: «Comunidad», «Clases»).
+type Bloque = { titulo?: string; clave?: string; items: Item[]; fallo?: () => void }
 
 const canalId = (uuid: string) => String(uuid || '').replace('community_', '')
 
@@ -533,6 +537,49 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const donde = enTrabajo ? dondeEstoy(secciones, actual, busqueda) : null
   const seccionActual = donde?.seccion.id || (enTrabajo ? seccionDeRuta(actual) : null)
   const { favoritos, alternar: alternarFavorito } = useFavoritos(secciones)
+  // El administrador ve cada página en la barra, en bloques (`barraAdmin`); los
+  // profes, una fila por sección y las páginas en pestañas arriba.
+  const filasAdmin = React.useMemo(() => (isAdmin ? barraAdmin(secciones) : []), [isAdmin, secciones])
+  const filaActual = donde ? filasAdmin.flatMap((b) => b.filas).find((f) => f.pagina.id === donde.hoja.id || f.juntas.includes(donde.hoja.id)) : undefined
+  const bloquesPanel = (): Bloque[] => {
+    const marcados: Bloque[] = favoritos.length
+      ? [
+          {
+            titulo: 'Favoritos',
+            clave: 'panel:Favoritos',
+            items: favoritos.map((f) => ({
+              key: `fav-${f.hoja.href}`,
+              href: f.hoja.href,
+              label: nombreConSeccion(f),
+              icon: <Star size={18} weight="fill" />,
+              fuera: f.hoja.href.startsWith('/dash'),
+              // Su fila ya sale encendida en su sitio: aquí no se repite.
+              on: false,
+              favorita: isAdmin ? f.hoja : undefined,
+            })),
+          },
+        ]
+      : []
+    if (!isAdmin) return [...barraPanel(), ...marcados]
+    const [arribaDelTodo, ...resto] = filasAdmin.map((b) => ({
+      titulo: b.titulo || undefined,
+      clave: b.titulo ? `panel:${b.titulo}` : undefined,
+      items: b.filas.map((f) => {
+        const Icono = ICONO_PAGINA[f.pagina.id] || CaretRight
+        return {
+          key: `pg-${f.pagina.id}`,
+          href: f.pagina.href,
+          label: f.label,
+          icon: <Icono size={18} weight="fill" />,
+          fuera: f.pagina.href.startsWith('/dash'),
+          badge: f.pagina.id === 'chat' ? sinLeerChat : 0,
+          on: filaActual === f,
+          favorita: f.pagina,
+        }
+      }),
+    }))
+    return arribaDelTodo ? [arribaDelTodo, ...marcados, ...resto] : []
+  }
   const barraPanel = (): Bloque[] => [
     {
       items: secciones.map((x) => {
@@ -548,23 +595,22 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         }
       }),
     },
-    ...(favoritos.length
-      ? [
-          {
-            titulo: 'Favoritos',
-            items: favoritos.map((f) => ({
-              key: `fav-${f.hoja.href}`,
-              href: f.hoja.href,
-              label: nombreConSeccion(f),
-              icon: <Star size={18} weight="fill" />,
-              fuera: f.hoja.href.startsWith('/dash'),
-              // La sección ya sale encendida arriba: aquí no se repite.
-              on: false,
-            })),
-          },
-        ]
-      : []),
   ]
+  // Con tantas filas, la barra se queda donde estaba al pasar de /dash a la
+  // escuela (son dos marcos y se vuelve a montar) y la página abierta siempre
+  // está a la vista.
+  const barraLarga = enTrabajo && isAdmin
+  useEffect(() => {
+    if (!barraLarga) return
+    document.querySelectorAll<HTMLElement>('[data-barra]').forEach((el) => {
+      if (memoria.desliza !== undefined && !el.scrollTop) el.scrollTop = memoria.desliza
+      const fila = el.querySelector<HTMLElement>('[aria-current="page"]')
+      if (!fila) return
+      const caja = el.getBoundingClientRect()
+      const r = fila.getBoundingClientRect()
+      if (r.top < caja.top || r.bottom > caja.bottom) el.scrollTop += r.top - caja.top - caja.height / 2
+    })
+  }, [barraLarga, filaActual?.pagina.id, filasAdmin, abierta])
   // La Escuela del equipo: la barra del alumno, sin la bandeja de trabajo
   // (los mensajes y las consultas de los alumnos están en el Panel).
   const barraEscuela = (): Bloque[] =>
@@ -574,7 +620,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
 
   let bloques: Bloque[]
   if (conEspacios) {
-    bloques = enTrabajo ? barraPanel() : barraEscuela()
+    bloques = enTrabajo ? bloquesPanel() : barraEscuela()
   } else if (esProfe) {
     // Profes y monitores (08/11/2026, segunda vuelta: "quita que vean tantos
     // links en la barra, solo Sala de profesores y ahí dentro ya ir tocando").
@@ -1000,8 +1046,15 @@ export const OrgSidebar = (props: { orgslug: string }) => {
 
   const Fila = ({ it }: { it: Item }) => {
     const on = activo(it)
+    const marcada = it.favorita ? favoritos.some((f) => f.hoja.href === it.favorita!.href) : false
     return (
-      <Link href={it.fuera ? it.href : ruta(it.href)} className={`${filaCls(on)}${it.soloMovil ? ' md:hidden' : ''}`} style={filaStyle(on)} data-visita={it.key}>
+      <Link
+        href={it.fuera ? it.href : ruta(it.href)}
+        aria-current={on ? 'page' : undefined}
+        className={`${filaCls(on)}${it.soloMovil ? ' md:hidden' : ''}${it.favorita ? ' !h-[34px] !text-[14.5px]' : ''}`}
+        style={filaStyle(on)}
+        data-visita={it.key}
+      >
         <span className={iconoCls(on)}>{it.emoji ? <span className="text-[16px] leading-none">{it.emoji}</span> : it.icon}</span>
         <span className="truncate flex-1">{it.label}</span>
         {it.badge ? (
@@ -1012,6 +1065,22 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           >
             <i className="cifra-centrada">{it.badge > 99 ? '99+' : it.badge}</i>
           </span>
+        ) : null}
+        {it.favorita ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              alternarFavorito(it.favorita!)
+            }}
+            aria-pressed={marcada}
+            aria-label={marcada ? `Quitar ${it.label} de favoritos` : `Poner ${it.label} en favoritos`}
+            title={marcada ? 'Quitar de favoritos' : 'Poner en favoritos: sale arriba del todo'}
+            className="shrink-0 max-md:hidden opacity-0 group-hover:opacity-70 hover:!opacity-100 focus-visible:opacity-100"
+          >
+            <Star size={15} weight={marcada ? 'fill' : 'regular'} />
+          </button>
         ) : null}
       </Link>
     )
@@ -1064,13 +1133,18 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       ) : null}
       {conEspacios ? <div className={`shrink-0 px-3 ${conLogo ? 'pt-1' : 'pt-4'}`}>{CambiarEspacio({ sobreAzul: azul })}</div> : null}
       {enTrabajo && !conLogo ? <div className="md:hidden shrink-0 px-3 pt-3"><BuscadorPanel secciones={secciones} dir={dir} enMenu sobreAzul={azul} /></div> : null}
-      <nav className={`${azul ? 'lh-scroll-light' : ''} flex-1 overflow-y-auto px-3 ${conLogo && !conEspacios ? 'pt-2' : 'pt-5'} pb-5 space-y-6`}>
+      <nav
+        data-barra={enTrabajo ? '' : undefined}
+        onScroll={barraLarga ? (e) => (memoria.desliza = e.currentTarget.scrollTop) : undefined}
+        className={`${azul ? 'lh-scroll-light' : ''} flex-1 overflow-y-auto px-3 ${conLogo && !conEspacios ? 'pt-2' : 'pt-5'} pb-5 ${barraLarga ? 'space-y-5' : 'space-y-6'}`}
+      >
         {bloques.map((b, i) => {
-          const cerrado = !!b.titulo && plegados.includes(b.titulo) && !b.items.some(activo)
+          const clave = b.clave || b.titulo || ''
+          const cerrado = !!b.titulo && plegados.includes(clave) && !b.items.some(activo)
           return (
-            <div key={b.titulo || i} data-visita={b.titulo ? claveDeBloque(b.titulo) : undefined}>
+            <div key={b.titulo || i} data-visita={b.titulo && !b.clave ? claveDeBloque(b.titulo) : undefined}>
               {b.titulo ? (
-                <button type="button" onClick={() => plegar(b.titulo!)} aria-expanded={!cerrado} className={tituloCls}>
+                <button type="button" onClick={() => plegar(clave)} aria-expanded={!cerrado} className={tituloCls}>
                   <span>{b.titulo}</span>
                   <CaretDown size={13} weight="bold" className={`transition-transform ${cerrado ? '-rotate-90' : ''} opacity-70 group-hover:opacity-100`} />
                 </button>
@@ -1110,14 +1184,15 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       {CambiarEspacio({})}
       {enTrabajo ? <div className="mt-3"><BuscadorPanel secciones={secciones} dir={dir} enMenu /></div> : null}
       {bloques.map((b, i) => {
-        const cerrado = !!b.titulo && plegados.includes(b.titulo) && !b.items.some(activo)
+        const clave = b.clave || b.titulo || ''
+          const cerrado = !!b.titulo && plegados.includes(clave) && !b.items.some(activo)
         if (!b.items.length && !b.fallo) return null
         return (
           <section key={b.titulo || i} className="mt-5 first:mt-2">
             {b.titulo ? (
               <button
                 type="button"
-                onClick={() => plegar(b.titulo!)}
+                onClick={() => plegar(clave)}
                 aria-expanded={!cerrado}
                 className="w-full flex items-center justify-between px-4 pb-1.5 text-[13px] font-semibold text-[#6D7390]"
               >
@@ -1211,6 +1286,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               avisos={{ chat: sinLeerChat }}
               favorita={favoritos.some((f) => f.hoja.href === donde.hoja.href)}
               onFavorita={() => alternarFavorito(donde.hoja)}
+              enLaBarra={isAdmin ? { juntas: !!filaActual?.juntas.length } : null}
               soloEscritorio={/^\/(mensajes|equipo\/chat)(\/|$)/.test(actual)}
             />,
             hueco,

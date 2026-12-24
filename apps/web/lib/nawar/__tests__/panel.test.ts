@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { CURSO_FORMACION_UUID } from '../cursos'
-import { buscarPaginas, dondeEstoy, hojas, seccionDeRuta, seccionesDe } from '../panel'
+import { barraAdmin, buscarPaginas, dondeEstoy, hojas, seccionDeRuta, seccionesDe } from '../panel'
 
 const ADMIN = seccionesDe({ admin: true, tareas: true, retos: true })
 const PROFE = seccionesDe({ admin: false, tareas: true })
@@ -31,6 +31,15 @@ describe('un solo Panel', () => {
       expect(d).not.toBeNull()
       if (t !== 'numeros') expect(`${t}: ${d}`).not.toBe(`${t}: inicio/numeros`)
     }
+  })
+
+  test('la barra del administrador enseña todas las páginas, una vez cada una', () => {
+    const filas = barraAdmin(ADMIN).flatMap((b) => b.filas)
+    const enBarra = filas.flatMap((f) => [f.pagina.id, ...f.juntas])
+    expect([...enBarra].sort()).toEqual(ADMIN.flatMap(hojas).map((h) => h.id).sort())
+    expect(new Set(enBarra).size).toBe(enBarra.length)
+    // Dentro de un bloque, dos filas nunca se llaman igual.
+    for (const b of barraAdmin(ADMIN)) expect(new Set(b.filas.map((f) => f.label)).size).toBe(b.filas.length)
   })
 
   test('cada página se reconoce a sí misma y ninguna sale dos veces', () => {
