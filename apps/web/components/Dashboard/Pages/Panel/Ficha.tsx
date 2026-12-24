@@ -197,8 +197,6 @@ function FichaNueva({
     return (
       <Marco
         nombre={ficha?.nombre || nombre || email || 'Ficha'}
-        pestanas={[{ id: 'resumen', nombre: 'Resumen' }]}
-        pestana="resumen"
         onPestana={() => {}}
         onClose={onClose}
         cargando={estado !== 'error'}

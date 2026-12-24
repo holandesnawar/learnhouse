@@ -16,7 +16,7 @@ from src.services.contactos.contactos import _emails_con_cuenta, _todos_los_even
 from src.services.contactos.seguimiento import seguimiento_de
 from src.services.panel import tareas as tareas_srv
 from src.services.panel.ads import limpiar_anuncio, nombre_del_anuncio
-from src.services.panel.pipeline import canal_de, citas_por_email, colocar, filas_de
+from src.services.panel.pipeline import canal_de, citas_por_email, colocar, datos_adelante, filas_de
 from src.services.payments.solicitudes import _NOMBRES as NOMBRES_PAGINA
 
 
@@ -274,6 +274,7 @@ async def ficha_cliente(
             "etapa": guardada.etapa, "canal": guardada.canal, "motivo": guardada.motivo, "updated_at": guardada.updated_at,
             "updated_by": guardada.updated_by,
             "closer_id": int(getattr(asignada, "closer_id", 0) or 0), "closer": getattr(asignada, "closer", "") or "",
+            **datos_adelante(guardada),
         }
         if guardada
         else None,
@@ -364,6 +365,7 @@ async def ficha_cliente(
     llamadas: list[dict] = []
     try:
         from src.services.contactos.agenda import agenda
+        from src.services.contactos.confirmar_enlace import para_la_cita
         from src.services.contactos.confirmar_llamada import confirmadas
         from src.services.contactos.resultado_llamada import resultados
 
@@ -379,6 +381,8 @@ async def ficha_cliente(
                 "confirmada": confirmada.get(c.get("id") or ""),
                 # Qué WhatsApp de la llamada se le han mandado (02/11).
                 "whatsapp": whatsapp.get(c.get("id") or "") or {},
+                # Su enlace para confirmar ella misma, y hasta cuándo (24/12).
+                **para_la_cita(c),
             }
             for c in (await agenda()).get("citas") or []
             if c.get("email") == clave

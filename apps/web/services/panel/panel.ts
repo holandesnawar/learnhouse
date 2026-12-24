@@ -18,6 +18,7 @@ export type EtapaTablero =
   | 'seguimiento'
   | 'pendiente-pago'
   | 'no-show'
+  | 'mas-adelante'
   | 'descartado'
   | 'alumno'
 export type Canal = '' | 'whatsapp' | 'llamada' | 'email' | 'instagram' | 'otro'
@@ -80,6 +81,12 @@ export interface Tarjeta {
   black_friday?: '' | 'ebook-plaza' | 'plaza' | 'ebook' | 'lista'
   /** En qué intento de contacto va (08/11): 0 = ninguno apuntado, 1-3. */
   intentos?: number
+  /** «Más adelante» (24/12, services/panel/mas_adelante.py): mes en que quiere
+   *  empezar («2027-03»), nivel que le interesa, día en que vuelve y si ya ha vuelto. */
+  empieza_mes?: string
+  nivel_interes?: string
+  vuelve_el?: string
+  ha_vuelto?: boolean
 }
 
 /** Los intentos de contacto de «Contactado» (08/11, services/panel/intentos.py). */
@@ -281,7 +288,7 @@ export const getTablero = (orgId: number, t: string) => pedir<Tablero>(`panel/or
 export const moverTarjeta = (
   orgId: number,
   // nombre y teléfono: por si, al ir a Seguimiento, entra nueva en Llamadas.
-  cambio: { email: string; etapa: EtapaTablero; canal?: Canal; motivo?: string; nombre?: string; telefono?: string },
+  cambio: { email: string; etapa: EtapaTablero; canal?: Canal; motivo?: string; nombre?: string; telefono?: string; /** Solo a «Más adelante». */ fecha?: string; mes?: string; nivel?: string; nota?: string },
   t: string
 ) => pedir<{ ok: boolean }>(`panel/org/${orgId}/tablero`, 'PUT', cambio, t)
 

@@ -19,7 +19,7 @@ async def test_confirmar_una_vez_por_cita_y_quitar(db):
     await C.confirmar("ev1:ana@x.com", "ana@x.com", "Ana López", "2026-10-29T17:00:00Z", "Rida", db)
     filas = (await db.execute(select(ContactEvent).where(ContactEvent.kind == C.KIND))).scalars().all()
     assert len(filas) == 1 and filas[0].email == "ana@x.com" and filas[0].first_name == "Ana"
-    assert await C.confirmadas(db) == {"ev1:ana@x.com": {"autor": "Rida", "cuando": filas[0].created_at}}
+    assert await C.confirmadas(db) == {"ev1:ana@x.com": {"autor": "Rida", "cuando": filas[0].created_at, "como": ""}}
 
     await C.confirmar("ev2:luis@x.com", "luis@x.com", "", "", "Diego", db)
     assert set(await C.confirmadas(db)) == {"ev1:ana@x.com", "ev2:luis@x.com"}

@@ -84,7 +84,10 @@ EVENTOS = ["invitee.created", "invitee.canceled"]
 #: Cuánto puede tardar en llegar un aviso firmado (Calendly pide 3 minutos).
 TOLERANCIA_SEG = 300
 #: Los huecos que se pueden poner en el texto y el asunto.
-HUECOS = ("nombre", "dia", "hora", "enlace", "cambiar")
+HUECOS = ("nombre", "dia", "hora", "enlace", "cambiar", "plazo")
+#: Dónde va el botón «Confirmo mi asistencia» en el texto, en una línea sola. Si
+#: no está (un texto cambiado a mano antes del 24/12), el botón sale al final.
+MARCA_CONFIRMAR = "[confirmar]"
 ZONA = ZoneInfo("Europe/Amsterdam")
 
 #: El primer aviso del correo. Dice «videollamada» y no la herramienta: las
@@ -114,7 +117,7 @@ def al_dia(texto: str) -> str:
 #: asistencia. Si sigue guardado TAL CUAL en el panel (al encender el correo se
 #: guarda el texto entero aunque no se toque), se cambia solo por el de ahora;
 #: uno retocado a mano se respeta.
-ASUNTOS_ANTERIORES = ("Un mensaje de Rida antes de tu llamada",)
+ASUNTOS_ANTERIORES = ("Un mensaje de Rida antes de tu llamada", "Tu plaza para la llamada del {dia} está reservada")
 TEXTOS_ANTERIORES = (
     "¡Hola, {nombre}!\n\n"
     "Soy Rida Nawar, el fundador de Holandés Nawar.\n\n"
@@ -134,6 +137,27 @@ TEXTOS_ANTERIORES = (
     "Un abrazo,\n"
     "Rida Nawar\n"
     "Fundador de Holandés Nawar",
+    # El del 14/12 → 24/12/2026: urgencia, pero sin botón ni plazo.
+    "¡Hola, {nombre}!\n\n"
+    "Soy Rida Nawar, fundador de Holandés Nawar. Tu llamada está reservada para el "
+    "*{dia} a las {hora}*.\n\n"
+    "Antes de darte esta llamada hemos mirado tus respuestas, y no todo el mundo pasa ese paso: "
+    "buscamos personas con un objetivo claro y ganas de comprometerse de verdad con el neerlandés. "
+    "Tú lo has pasado, y para nosotros es una oportunidad que nos tomamos muy en serio.\n\n"
+    "Tenemos pocos huecos para estas llamadas cada semana. Cada hueco que se queda vacío es una "
+    "persona que se ha quedado sin el suyo. Por eso te pido una sola cosa:\n\n"
+    "*Si no vas a poder venir, avísanos cuanto antes.* Responde a este correo o escríbenos por "
+    "WhatsApp y le daremos tu plaza a otra persona. Si no te presentas sin avisar, no podremos "
+    "asegurarte otra llamada.\n\n"
+    "Lo que tienes que saber:\n\n"
+    + FRASE_VIDEOLLAMADA + "\n\n"
+    "2️⃣ Antes de la llamada te escribiremos o te llamaremos para confirmarla. Si no la confirmas, "
+    "liberamos el hueco para otra persona.\n\n"
+    "3️⃣ Conéctate a la hora, desde un sitio tranquilo y con tus dudas preparadas. En la llamada "
+    "vemos tu situación y te decimos con sinceridad si podemos ayudarte a llegar a tu objetivo.\n\n"
+    "Nos vemos el {dia}.\n\n"
+    "Rida Nawar\n"
+    "Fundador de Holandés Nawar",
 )
 
 #: Desde el 14/12/2026 (usuario: "meter urgencia, que es una oportunidad, que
@@ -141,25 +165,24 @@ TEXTOS_ANTERIORES = (
 #: ahora hay demasiado toque personal y no tanto lo importante, la
 #: asistencia"). Sin enlaces escritos: el texto va en plano y no se pulsan.
 DE_FABRICA = {
-    "asunto": "Tu plaza para la llamada del {dia} está reservada",
+    "asunto": "Confirma tu llamada del {dia}",
     "texto": (
         "¡Hola, {nombre}!\n\n"
         "Soy Rida Nawar, fundador de Holandés Nawar. Tu llamada está reservada para el "
-        "*{dia} a las {hora}*.\n\n"
-        "Antes de darte esta llamada hemos mirado tus respuestas, y no todo el mundo pasa ese paso: "
-        "buscamos personas con un objetivo claro y ganas de comprometerse de verdad con el neerlandés. "
-        "Tú lo has pasado, y para nosotros es una oportunidad que nos tomamos muy en serio.\n\n"
-        "Tenemos pocos huecos para estas llamadas cada semana. Cada hueco que se queda vacío es una "
-        "persona que se ha quedado sin el suyo. Por eso te pido una sola cosa:\n\n"
-        "*Si no vas a poder venir, avísanos cuanto antes.* Responde a este correo o escríbenos por "
-        "WhatsApp y le daremos tu plaza a otra persona. Si no te presentas sin avisar, no podremos "
-        "asegurarte otra llamada.\n\n"
-        "Lo que tienes que saber:\n\n"
+        "*{dia} a las {hora}*. Solo falta que nos digas que vienes:\n\n"
+        "[confirmar]\n\n"
+        "Confírmala *antes del {plazo}*. Si no lo haces, entenderemos que no puedes venir y podremos darle tu "
+        "hueco a otra persona. Si esa hora no te va bien, en el mismo botón puedes cambiarla.\n\n"
+        "Antes de darte esta llamada hemos mirado tus respuestas, y no todo el mundo pasa ese paso. Buscamos "
+        "personas comprometidas con su aprendizaje, y ese compromiso va en las dos direcciones: nosotros ponemos "
+        "las herramientas y el acompañamiento para que avances con el neerlandés, y tú pones el tiempo y las "
+        "ganas.\n\n"
+        "Para aprovechar la llamada:\n\n"
         + FRASE_VIDEOLLAMADA + "\n\n"
-        "2️⃣ Antes de la llamada te escribiremos o te llamaremos para confirmarla. Si no la confirmas, "
-        "liberamos el hueco para otra persona.\n\n"
-        "3️⃣ Conéctate a la hora, desde un sitio tranquilo y con tus dudas preparadas. En la llamada "
-        "vemos tu situación y te decimos con sinceridad si podemos ayudarte a llegar a tu objetivo.\n\n"
+        "2️⃣ Busca un sitio tranquilo, con buena luz y sin distracciones, y resérvate la media hora entera para "
+        "nosotros.\n\n"
+        "3️⃣ Trae tus dudas preparadas. Vemos tu situación y te decimos con sinceridad si podemos ayudarte a "
+        "llegar a tu objetivo.\n\n"
         "Nos vemos el {dia}.\n\n"
         "Rida Nawar\n"
         "Fundador de Holandés Nawar"
@@ -258,6 +281,7 @@ def reserva_de(aviso: dict) -> Optional[dict]:
         "cambiar": str(p.get("reschedule_url") or ""),
         "tipo_evento": str(ev.get("event_type") or ""),
         "evento": str(ev.get("uri") or p.get("event") or ""),
+        "reservada": str(p.get("created_at") or ""),
         # Quién la atiende (con el evento por turnos, el closer que le tocó).
         "anfitrion_email": A.anfitrion_de(ev)[0],
         # Un cambio de hora llega como una reserva nueva que apunta a la vieja.
@@ -307,7 +331,17 @@ def valores_de(reserva: dict) -> dict:
         "hora": hora,
         "enlace": reserva.get("enlace", ""),
         "cambiar": reserva.get("cambiar", ""),
+        "plazo": _plazo(reserva),
     }
+
+
+def _plazo(reserva: dict) -> str:
+    """«miércoles 29 de octubre a las 21:00», en la hora de la persona."""
+    from src.services.contactos.confirmar_enlace import plazo
+
+    hasta = plazo(reserva.get("inicio", ""), reserva.get("reservada") or datetime.now(timezone.utc).isoformat())
+    dia, hora = cuando(hasta.isoformat(), reserva.get("zona", "")) if hasta else ("", "")
+    return f"{dia} a las {hora}" if dia else ""
 
 
 def config_limpia(guardado) -> dict:
@@ -380,9 +414,19 @@ def armar(reserva: dict, asunto: str, texto: str, *, preview: bool) -> dict:
     """Rellena y lo manda (o lo devuelve, con `preview`)."""
     from src.services.users.emails import send_correo_reserva_email
 
+    from src.services.contactos.confirmar_enlace import url_de
+
     valores = valores_de(reserva)
     asunto_final = rellenar(asunto, valores)
-    r = send_correo_reserva_email(reserva["email"], asunto_final, rellenar(texto, valores), preview=preview)
+    # El botón, con el id de SU cita. Sin él (Calendly no lo mandó), fuera la
+    # marca: no puede salir «[confirmar]» escrito en el correo.
+    url = url_de(R.uuid_de_evento(reserva.get("evento", "")))
+    if not url:
+        texto = "\n".join(x for x in texto.split("\n") if x.strip() != MARCA_CONFIRMAR)
+    r = send_correo_reserva_email(
+        reserva["email"], asunto_final, rellenar(texto, valores), preview=preview,
+        botones=[(MARCA_CONFIRMAR[1:-1], "Confirmo mi asistencia", url)] if url else None,
+    )
     return {"para": reserva["email"], "asunto": asunto_final, "html": (r or {}).get("html", "") if preview else ""}
 
 
@@ -397,6 +441,7 @@ def reserva_de_ejemplo(email: str, nombre: str = "Ana") -> dict:
         "inicio": jueves.isoformat(),
         "zona": "Europe/Amsterdam",
         "enlace": "https://meet.google.com/abc-defg-hij",
+        "evento": "https://api.calendly.com/scheduled_events/ejemplo",
         "cambiar": "https://calendly.com/reschedulings/ejemplo",
     }
 

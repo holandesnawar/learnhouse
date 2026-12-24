@@ -36,7 +36,7 @@ from zoneinfo import ZoneInfo
 ZONA = ZoneInfo("Europe/Amsterdam")
 
 #: Se presentó a la llamada (los resultados de «¿Qué pasó?» menos «No vino»).
-VINO = {"pagado", "compra", "piensa", "no-encaja"}
+VINO = {"pagado", "compra", "piensa", "mas-adelante", "no-encaja"}
 #: Desde cuándo se apunta si la persona confirmó su llamada (`confirmar_llamada.py`).
 CONFIRMAR_DESDE = "2026-10-27"
 _RESERVA = {"reunion", "llamada-equipo"}
@@ -135,7 +135,7 @@ def _llamadas(
 
     cuentas = {"agendadas": 0, "canceladas": 0, "futuras": 0, "hechas": 0, "presentadas": 0, "no_vino": 0,
                "sin_apuntar": 0, "pagadas_sin_apuntar": 0}
-    resultados_n = {k: 0 for k in ("pagado", "compra", "piensa", "no-encaja", "no-vino")}
+    resultados_n = {k: 0 for k in ("pagado", "compra", "piensa", "mas-adelante", "no-encaja", "no-vino")}
     presentados: set[str] = set()
     for x in lista:
         x["dia"] = dia_nl(x["inicio"])

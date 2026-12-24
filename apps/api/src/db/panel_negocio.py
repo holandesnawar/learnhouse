@@ -42,6 +42,12 @@ class LeadPipeline(SQLModel, table=True):
     closer: str = Field(default="", max_length=120)
     asignado_at: str = ""
     asignado_por: str = Field(default="", max_length=120)
+    # «Más adelante» (24/12/2026, services/panel/mas_adelante.py): el mes en que
+    # quiere empezar («AAAA-MM»), el nivel que le interesa y el día en que la
+    # tarjeta vuelve sola a Por llamar. En _ADDED_COLUMNS.
+    empieza_mes: str = Field(default="", max_length=7)
+    nivel_interes: str = Field(default="", max_length=20)
+    vuelve_el: str = Field(default="", max_length=10)
 
 
 class PanelTask(SQLModel, table=True):

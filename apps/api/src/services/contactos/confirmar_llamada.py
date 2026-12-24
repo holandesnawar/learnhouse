@@ -62,17 +62,19 @@ async def _filas(db_session: AsyncSession) -> list[ContactEvent]:
 
 
 async def confirmadas(db_session: AsyncSession) -> dict[str, dict]:
-    """{cita_id: {"autor", "cuando"}} de todas las citas confirmadas."""
+    """{cita_id: {"autor", "cuando", "como"}} de todas las citas confirmadas."""
     salida: dict[str, dict] = {}
     for f in await _filas(db_session):
         extra = _extra(f.extra)
         cid = str(extra.get("cita_id") or "")
         if cid:
-            salida[cid] = {"autor": extra.get("autor") or "", "cuando": f.created_at or ""}
+            salida[cid] = {"autor": extra.get("autor") or "", "cuando": f.created_at or "", "como": extra.get("como") or ""}
     return salida
 
 
-async def confirmar(cita_id: str, email: str, nombre: str, inicio: str, autor: str, db_session: AsyncSession) -> dict:
+async def confirmar(cita_id: str, email: str, nombre: str, inicio: str, autor: str, db_session: AsyncSession, como: str = "") -> dict:
+    """`como="enlace"`: lo ha confirmado la propia persona con el botón del
+    correo o del WhatsApp (24/12, `confirmar_enlace.py`)."""
     clave = (email or "").strip().lower()
     cita_id = (cita_id or "").strip()
     if not cita_id or "@" not in clave:
@@ -85,12 +87,12 @@ async def confirmar(cita_id: str, email: str, nombre: str, inicio: str, autor: s
     fila.email = clave
     fila.first_name = (partes[0] if partes else "")[:120]
     fila.last_name = (partes[1] if len(partes) > 1 else "")[:120]
-    fila.source = "equipo"
-    fila.extra = json.dumps({"cita_id": cita_id, "inicio": (inicio or "")[:40], "autor": (autor or "")[:120]}, ensure_ascii=False)
+    fila.source = "enlace" if como == "enlace" else "equipo"
+    fila.extra = json.dumps({"cita_id": cita_id, "inicio": (inicio or "")[:40], "autor": (autor or "")[:120], "como": como}, ensure_ascii=False)
     fila.created_at = _ahora()
     db_session.add(fila)
     await db_session.commit()
-    return {"ok": True, "confirmada": {"autor": (autor or "")[:120], "cuando": fila.created_at}}
+    return {"ok": True, "confirmada": {"autor": (autor or "")[:120], "cuando": fila.created_at, "como": como}}
 
 
 async def quitar(cita_id: str, db_session: AsyncSession) -> dict:

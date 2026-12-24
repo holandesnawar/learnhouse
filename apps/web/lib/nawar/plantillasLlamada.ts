@@ -11,7 +11,7 @@
  * el menú, apagados.
  *
  * Los huecos son los de `mensajeRecordatorio` (recordatorioLlamada.ts):
- * {nombre}, {yo}, {dia}, {hora}, {falta}, {enlace}, {plataforma}, {pdf}.
+ * {nombre}, {yo}, {dia}, {hora}, {falta}, {enlace}, {plataforma}, {pdf}, {confirmar}.
  */
 
 import type { PasoWhatsApp } from './recordatorioLlamada'
@@ -67,7 +67,7 @@ export const GRUPOS_WHATSAPP: GrupoPlantillas[] = [
         id: 'noche-antes',
         nombre: 'Noche / día anterior',
         texto:
-          'Hola {nombre}, te recuerdo que mañana a las {hora} tenemos nuestra llamada por {plataforma}. ¿Me confirmas que te sigue viniendo bien? 🙂',
+          'Hola {nombre}, te recuerdo que mañana a las {hora} tenemos nuestra llamada por {plataforma}. ¿Me confirmas que te sigue viniendo bien? 🙂\n\nEs un toque: {confirmar}',
       },
       {
         id: 'dia-de-la-llamada',
@@ -85,7 +85,7 @@ export const GRUPOS_WHATSAPP: GrupoPlantillas[] = [
         id: 'no-contesta-1',
         nombre: 'Primer mensaje',
         texto:
-          'Hola {nombre}, te he intentado llamar para confirmar nuestra llamada de {dia} a las {hora}. ¿Me dices si te sigue viniendo bien?',
+          'Hola {nombre}, te he intentado llamar para confirmar nuestra llamada de {dia} a las {hora}. ¿Me dices si te sigue viniendo bien?\n\nPuedes confirmarla aquí: {confirmar}',
       },
       {
         id: 'no-contesta-2',

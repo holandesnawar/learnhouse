@@ -88,6 +88,7 @@ from src.db.enrollment_request import EnrollmentRequest
 from src.db.panel_negocio import LeadPipeline
 from src.services.contactos.templadas import temperatura
 from src.services.panel import black_friday as bf
+from src.services.panel import mas_adelante
 
 ETAPAS = [
     {"id": "nuevo", "nombre": "Nuevo"},
@@ -98,10 +99,11 @@ ETAPAS = [
     {"id": "seguimiento", "nombre": "Seguimiento"},
     {"id": "pendiente-pago", "nombre": "Por pagar"},
     {"id": "no-show", "nombre": "No show"},
+    {"id": "mas-adelante", "nombre": "Más adelante"},
     {"id": "descartado", "nombre": "Descartado"},
     {"id": "alumno", "nombre": "Alumno"},
 ]
-ETAPAS_MOVIBLES = {"nuevo", "llamar", "no-contesta", "contactado", "agendado", "seguimiento", "pendiente-pago", "no-show", "descartado"}
+ETAPAS_MOVIBLES = {"nuevo", "llamar", "no-contesta", "contactado", "agendado", "seguimiento", "pendiente-pago", "no-show", "mas-adelante", "descartado"}
 #: Las columnas de "hay que llamarle": salir de ellas es haberle atendido.
 #: "No contesta" también: se le llamó y no cogió, sigue por atender.
 POR_LLAMAR = {"nuevo", "llamar", "no-contesta"}
@@ -111,7 +113,7 @@ _ANTES = {"propuesta": "seguimiento", "revision": "seguimiento", "perdido": "des
 _MARGEN_SEG = 120
 CANALES = {"", "whatsapp", "llamada", "email", "instagram", "otro"}
 
-#: Las dos mesas: en cuál sale cada columna (Descartado depende, `mesa_de`).
+#: Las dos mesas: en cuál sale cada columna (Descartado y Más adelante dependen, `mesa_de`).
 MESA_LEADS = {"nuevo", "llamar", "no-contesta", "contactado"}
 MESA_VENTAS = {"agendado", "no-show", "seguimiento", "pendiente-pago", "alumno"}
 #: Pasos de la ficha que dicen que tuvo (o reservó) una llamada: la reserva
@@ -121,12 +123,12 @@ _PASOS_DE_LLAMADA = {"reunion", "llamada-equipo", "correo-reserva", "llamada-cam
 
 
 def mesa_de(etapa: str, tuvo_llamada: bool) -> str:
-    """«leads» o «ventas». Descartado va a Ventas solo si llegó a tener una
+    """«leads» o «ventas». Descartado y Más adelante van a Ventas solo si llegó a tener una
     llamada: quien se descarta sin haber hablado nunca con un closer es un
     lead que no siguió, no una venta perdida. Función pura."""
     if etapa in MESA_VENTAS:
         return "ventas"
-    if etapa == "descartado" and tuvo_llamada:
+    if etapa in ("descartado", "mas-adelante") and tuvo_llamada:
         return "ventas"
     return "leads"
 
@@ -534,11 +536,15 @@ def colocar(
     # va directo a Por llamar: es más frío y pueden ser muchos (29/10).
     if bf.solo_lista(ficha) and not pendiente:
         a_llamar = "llamar"
+    ha_vuelto = False
     if ficha.get("etapa") == "alumno":
         etapa = "alumno"
     elif movida:
         volvio = pendiente and _instante(llamada.get("desde", "")) > _instante(guardada.get("updated_at", "")) + _MARGEN_SEG
         etapa = a_llamar if volvio else movida
+        # «Más adelante» (24/12): llegó su día, a Por llamar y arriba del todo.
+        if etapa == mas_adelante.ETAPA and mas_adelante.ha_vuelto(guardada, mas_adelante.hoy_nl(ahora)):
+            etapa, calor, ha_vuelto = "llamar", "caliente", True
     elif pendiente:
         etapa = a_llamar
     else:
@@ -585,6 +591,12 @@ def colocar(
         # Su grupo de Black Friday (24/11, `bf.grupo`): «ebook-plaza», «plaza»,
         # «ebook» o «lista». La tarjeta, el filtro y el orden del tablero.
         "black_friday": bf.grupo(ficha),
+        # «Más adelante» (24/12, `mas_adelante.py`): cuándo quería empezar, qué
+        # nivel le interesa, qué día vuelve y si es que ya ha vuelto hoy.
+        "empieza_mes": guardada.get("empieza_mes", "") or "",
+        "nivel_interes": guardada.get("nivel_interes", "") or "",
+        "vuelve_el": (guardada.get("vuelve_el", "") or "") if etapa == mas_adelante.ETAPA else "",
+        "ha_vuelto": ha_vuelto and etapa == "llamar",
     }
 
 
@@ -677,8 +689,14 @@ async def guardadas(db_session: AsyncSession) -> dict[str, dict]:
             "closer_id": int(getattr(asignada, "closer_id", 0) or 0),
             "closer": getattr(asignada, "closer", "") or "",
             "asignado_at": getattr(asignada, "asignado_at", "") or "",
+            **datos_adelante(f),
         }
     return salida
+
+
+def datos_adelante(fila) -> dict:
+    """Lo de «Más adelante» de una fila (vacío en las de antes)."""
+    return {c: getattr(fila, c, "") or "" for c in ("empieza_mes", "nivel_interes", "vuelve_el")}
 
 
 def _la_asignada(filas: list):
@@ -744,6 +762,7 @@ async def mover(
     db_session: AsyncSession,
     nombre: str = "",
     telefono: str = "",
+    adelante: Optional[dict] = None,
 ) -> dict:
     """Mueve a alguien de columna (y/o cambia el canal).
 
@@ -756,6 +775,10 @@ async def mover(
     marca como hecha su llamada pendiente (o como quitada, si va a
     "descartado"). Ir a "nuevo" o "llamar" no toca la lista. `nombre` y `telefono` ya no se usan (se
     quedan para no romper a quien los mande).
+
+    `adelante`: lo de «Más adelante» (mes, nivel y qué día vuelve). A esa
+    columna solo se llega por `mas_adelante.poner`, que lo trae: sin el día,
+    la tarjeta se quedaría olvidada.
     """
     clave = (email or "").strip().lower()
     if not clave or "@" not in clave:
@@ -768,6 +791,8 @@ async def mover(
 
     filas = await filas_de(clave, db_session)
     fila = filas[0] if filas else LeadPipeline(email=clave)
+    if etapa == mas_adelante.ETAPA and adelante is None and not (fila.etapa == etapa and fila.vuelve_el):
+        return {"ok": False, "motivo": mas_adelante.FALTA}
     # Si había más de una fila para este correo, se quedan en una (ver `_la_buena`).
     if filas:
         _copiar_closer(fila, _la_asignada(filas))
@@ -777,6 +802,8 @@ async def mover(
         await db_session.delete(sobra)
     fila.email = clave
     fila.etapa = etapa
+    for c, v in (adelante or {}).items():
+        setattr(fila, c, v)
     if canal is not None:
         fila.canal = canal
     if motivo is not None:

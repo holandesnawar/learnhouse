@@ -239,7 +239,8 @@ export default function CorreoReserva() {
           <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={18} className={`${CAMPO} py-2.5 leading-relaxed resize-y`} />
           <p className={META}>
             Huecos: <code>{'{nombre}'}</code> (su nombre de pila), <code>{'{dia}'}</code> y <code>{'{hora}'}</code> (de su llamada, en su
-            hora), <code>{'{enlace}'}</code> (el de la videollamada) y <code>{'{cambiar}'}</code> (para cambiar la hora). Una línea en blanco
+            hora), <code>{'{enlace}'}</code> (el de la videollamada), <code>{'{cambiar}'}</code> (para cambiar la hora) y <code>{'{plazo}'}</code> (hasta cuándo
+            puede confirmar). <code>[confirmar]</code>, solo en una línea, es el botón «Confirmo mi asistencia»; si no está, sale al final. Una línea en blanco
             separa párrafos; <code>*así*</code> va en negrita.
           </p>
         </div>

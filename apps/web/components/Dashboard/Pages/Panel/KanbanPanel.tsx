@@ -66,6 +66,8 @@ import LlamadaSuelta from './LlamadaSuelta'
 import { Termometro } from '../Estadisticas/LlamadasTempladas'
 import { cuandoLlamar, hoyISO } from '@services/stats/contactos'
 import { quitarPersona } from './quitarPersona'
+import { preguntarMasAdelante } from './MasAdelante'
+import { lineaMasAdelante } from '@/lib/nawar/masAdelante'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { quitarDeMetricas, volverAContar } from '@services/stats/contactos'
 import { CalendarCheck, CheckSquare, ChevronDown, ChevronsLeft, Eye, Loader2, PhoneCall, RotateCcw, Search, StickyNote, X } from 'lucide-react'
@@ -110,6 +112,7 @@ const COLUMNAS: Record<Mesa, { id: ColumnaId; nombre: string }[]> = {
     { id: 'llamar', nombre: 'Por llamar' },
     { id: 'no-contesta', nombre: 'No contesta' },
     { id: 'contactado', nombre: 'Contactado' },
+    { id: 'mas-adelante', nombre: 'Más adelante' },
     { id: 'descartado', nombre: 'Descartado' },
   ],
   ventas: [
@@ -118,6 +121,7 @@ const COLUMNAS: Record<Mesa, { id: ColumnaId; nombre: string }[]> = {
     { id: 'no-show', nombre: 'No show' },
     { id: 'seguimiento', nombre: 'Seguimiento' },
     { id: 'pendiente-pago', nombre: 'Por pagar' },
+    { id: 'mas-adelante', nombre: 'Más adelante' },
     { id: 'alumno', nombre: 'Ganada' },
     { id: 'descartado', nombre: 'Perdida' },
   ],
@@ -128,6 +132,9 @@ const mesaDe = (t: Tarjeta): Mesa => (t.mesa === 'ventas' ? 'ventas' : 'leads')
 /** En qué columna de la pantalla sale: las agendadas sin closer, en «Por asignar». */
 const columnaDe = (t: Tarjeta): ColumnaId =>
   mesaDe(t) === 'ventas' && t.etapa === 'agendado' && !t.closer_id ? 'por-asignar' : t.etapa
+
+/** Lo que está en marcha: sin lo ganado, lo descartado ni lo que se retoma dentro de unos meses. */
+const enMarcha = (t: Tarjeta) => t.etapa !== 'alumno' && t.etapa !== 'descartado' && t.etapa !== 'mas-adelante'
 
 const POR_COLUMNA = 6
 
@@ -245,7 +252,16 @@ function TarjetaVista({
       ) : t.que_hizo ? (
         <p className="text-[12px] text-gray-500 truncate">{t.que_hizo}</p>
       ) : null}
-      {t.ultima_nota ? (
+      {/* «Más adelante» (24/12): cuándo quiere empezar y qué nivel; el día que
+          vuelve sola a Por llamar, por qué está ahí. */}
+      {(t.etapa === 'mas-adelante' || t.ha_vuelto) && lineaMasAdelante(t, hoyISO()) ? (
+        <p className={`mt-1 text-[12px] font-medium ${t.ha_vuelto ? 'text-red-600' : 'text-gray-900'}`}>
+          {t.ha_vuelto ? 'Ha llegado su momento. ' : ''}
+          {lineaMasAdelante(t, hoyISO())}
+        </p>
+      ) : null}
+      {/* Una nota que solo repite la línea de arriba no se enseña. */}
+      {t.ultima_nota && !((t.etapa === 'mas-adelante' || t.ha_vuelto) && t.ultima_nota.startsWith('Quiere empezar')) ? (
         <p
           className="mt-1 flex items-start gap-1.5 text-[12px] leading-snug text-gray-900"
           title={t.notas > 1 ? `${t.notas} notas · la última: ${t.ultima_nota}` : t.ultima_nota}
@@ -533,7 +549,7 @@ export default function KanbanPanel() {
   }, [deLaMesa])
   const enCadaMesa = useMemo(() => {
     const n = { leads: 0, ventas: 0 }
-    for (const c of datos?.tarjetas ?? []) if (!c.oculto && c.etapa !== 'alumno' && c.etapa !== 'descartado') n[mesaDe(c)]++
+    for (const c of datos?.tarjetas ?? []) if (!c.oculto && enMarcha(c)) n[mesaDe(c)]++
     return n
   }, [datos])
   // Cómo va cada closer en Ventas: en curso y ganadas.
@@ -554,7 +570,7 @@ export default function KanbanPanel() {
     const m = new Map<number, { nombre: string; n: number }>()
     let sinCloser = 0
     for (const c of datos?.tarjetas ?? []) {
-      if (c.oculto || c.suelta || mesaDe(c) !== 'leads' || c.etapa === 'descartado') continue
+      if (c.oculto || c.suelta || mesaDe(c) !== 'leads' || !enMarcha(c)) continue
       if (!c.closer_id) {
         sinCloser++
         continue
@@ -591,6 +607,8 @@ export default function KanbanPanel() {
     // Contactado, por intentos (08/11): primero quien va más avanzado (a
     // punto de descartar), y dentro, lo más nuevo arriba.
     m['contactado']?.sort((a, b) => (b.intentos ?? 0) - (a.intentos ?? 0) || cuando(b) - cuando(a))
+    // Más adelante: lo que antes hay que retomar, arriba.
+    m['mas-adelante']?.sort((a, b) => (a.vuelve_el || '9').localeCompare(b.vuelve_el || '9'))
     return m
   }, [columnas, filtradas])
 
@@ -632,6 +650,9 @@ export default function KanbanPanel() {
       if (closerNuevo !== null) await cambiarCloser(tarjeta, closerNuevo)
       return
     }
+    // «Más adelante» pide antes cuándo volver a llamarle (24/12).
+    const adelante = destino === 'mas-adelante' ? await preguntarMasAdelante(tarjeta.nombre, { mes: tarjeta.empieza_mes, nivel: tarjeta.nivel_interes }) : null
+    if (destino === 'mas-adelante' && !adelante) return
     // Se mueve ya en pantalla y, si el servidor dice que no, se deshace (solo
     // esa tarjeta: puede haber otras moviéndose a la vez).
     const origen = tarjeta.etapa
@@ -642,7 +663,7 @@ export default function KanbanPanel() {
     ponerEn(destino, { desde: new Date().toISOString(), llamada: A_LLAMAR.includes(destino) ? tarjeta.llamada : null })
     const res = await moverTarjeta(
       org?.id,
-      { email: tarjeta.email, etapa: destino, nombre: tarjeta.nombre, telefono: tarjeta.telefono },
+      { email: tarjeta.email, etapa: destino, nombre: tarjeta.nombre, telefono: tarjeta.telefono, ...(adelante || {}) },
       accessToken
     )
     if (res.ok && closerNuevo !== null) {
@@ -678,7 +699,7 @@ export default function KanbanPanel() {
   const quitadas = (datos.tarjetas ?? []).filter((c) => c.oculto)
   const tarjetaAbierta = abierta ? datos.tarjetas.find((c) => c.id === abierta) : undefined
   const total = filtradas.length
-  const abiertos = filtradas.filter((c) => c.etapa !== 'alumno' && c.etapa !== 'descartado').length
+  const abiertos = filtradas.filter(enMarcha).length
 
   return (
     <div className="space-y-4">

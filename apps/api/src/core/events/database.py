@@ -475,6 +475,10 @@ _ADDED_COLUMNS = [
     "ALTER TABLE IF EXISTS lead_pipeline ADD COLUMN IF NOT EXISTS closer VARCHAR(120) DEFAULT ''",
     "ALTER TABLE IF EXISTS lead_pipeline ADD COLUMN IF NOT EXISTS asignado_at VARCHAR DEFAULT ''",
     "ALTER TABLE IF EXISTS lead_pipeline ADD COLUMN IF NOT EXISTS asignado_por VARCHAR(120) DEFAULT ''",
+    # «Más adelante» (24/12): cuándo quiere empezar, qué nivel y qué día vuelve.
+    "ALTER TABLE IF EXISTS lead_pipeline ADD COLUMN IF NOT EXISTS empieza_mes VARCHAR(7) DEFAULT ''",
+    "ALTER TABLE IF EXISTS lead_pipeline ADD COLUMN IF NOT EXISTS nivel_interes VARCHAR(20) DEFAULT ''",
+    "ALTER TABLE IF EXISTS lead_pipeline ADD COLUMN IF NOT EXISTS vuelve_el VARCHAR(10) DEFAULT ''",
 ]
 
 
