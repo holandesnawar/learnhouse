@@ -36,7 +36,7 @@ TEXTO = """## En corto
 ## Paso a paso
 
 ### 1. Antes de la semana (dirección, el viernes)
-- Sala de profesores → «Poner el tema de la semana». Es el mismo para el lunes y el viernes.
+- Panel → Clases → Calendario → «Poner el tema de la semana». Es el mismo para el lunes y el viernes.
 - Calendario → la sesión de cada día → en «Quién la da», el profe que va. Así le sale en su Inicio y se cuenta para pagarle.
 - Si hay algo que tiene que saber, en «Mensaje para quien la da».
 

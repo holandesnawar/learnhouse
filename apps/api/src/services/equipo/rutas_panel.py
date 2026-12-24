@@ -1,0 +1,83 @@
+"""
+Los caminos que nombran los Procesos, al día con el Panel único (24/12/2026).
+
+Con «Trabajo» y el panel juntos cambiaron de sitio varias páginas (en pantalla,
+`apps/web/lib/nawar/panel.ts`), y los procesos dicen dónde está cada cosa
+(«Sala de profesores → Calendario», «Panel → Alumnos → Grupos»). `poner` cambia
+SOLO esos caminos, tal cual escritos: vale también para un proceso retocado a
+mano. `al_dia` lo pasa una vez por escuela por los que ya están guardados
+(marca `rutas-panel-v1`), sin que a nadie le vuelva a tocar leerlos.
+"""
+
+from __future__ import annotations
+
+import logging
+
+from sqlalchemy.orm.attributes import flag_modified
+from sqlmodel import select
+from sqlmodel.ext.asyncio.session import AsyncSession
+
+from src.services.equipo.procesos_auditoria import CLAVE
+
+logger = logging.getLogger(__name__)
+
+MARCA = "rutas-panel-v1"
+
+#: En orden: lo más largo, antes. Ninguno deja nada que otro vuelva a cambiar.
+CAMBIOS = [
+    ("Panel → Alumnos → Semana a semana", "Panel → Alumnos → Progreso → Semana a semana"),
+    ("Panel → Alumnos → Camino", "Panel → Alumnos → Progreso → Camino"),
+    ("Panel → Alumnos → Grupos → «Quién ve qué»", "Panel → Alumnos → Usuarios → «Quién ve qué»"),
+    ("Panel → Alumnos → Grupos", "Panel → Alumnos → Usuarios → «Quién ve qué»"),
+    ("Panel → Alumnos → Reseñas", "Panel → Alumnos → Comunidad → Reseñas"),
+    ("Panel → Comunicación → Consultas", "Panel → Alumnos → Consultas"),
+    ("Panel → Consultas", "Panel → Alumnos → Consultas"),
+    ("Panel → Clases y ejercicios → ", "Panel → Clases → "),
+    ("Panel → Escuela → Estado", "Panel → Ajustes → Estado"),
+    ("Panel → Usuarios", "Panel → Alumnos → Usuarios"),
+    ("(Panel → Ventas, sus pestañas)", "(Panel → Ventas → Material)"),
+    ("«Tareas de los alumnos» en la barra de la sala de profesores. Dirección, en Panel → Alumnos → Tareas.", "Panel → Alumnos → Tareas."),
+    ("Sala de profesores → **Alumnos** → **Para hoy**. La dirección, en Panel → Alumnos → Para hoy.", "Panel → **Alumnos** → **Para hoy**."),
+    ("en la Sala de profesores, todo está", "en el Panel → Clases, todo está"),
+    ("(arriba de la Sala de profesores)", "(Panel → Clases → Calendario, arriba)"),
+    ("Sala de profesores → «Poner el tema de la semana»", "Panel → Clases → Calendario → «Poner el tema de la semana»"),
+    ("Sala de profesores → abajo, «Clases y grupos»", "Panel → Clases → «Clases y grupos»"),
+    ("Sala de profesores → Calendario", "Panel → Clases → Calendario"),
+    ("Sala de profesores → Presentaciones", "Panel → Clases → Presentaciones"),
+    ("Sala de profesores → Clases dadas", "Panel → Clases → Clases dadas"),
+    ("Sala de profesores → ", "Panel → "),
+]
+
+
+def poner(texto: str) -> str:
+    """El texto con los caminos de ahora. Pura; repetirla no cambia nada más."""
+    for viejo, nuevo in CAMBIOS:
+        texto = (texto or "").replace(viejo, nuevo)
+    return texto or ""
+
+
+async def al_dia(db: AsyncSession) -> list[int]:
+    from src.db.equipo import EquipoDocumento
+    from src.db.organization_config import OrganizationConfig
+
+    tocadas: list[int] = []
+    for fila in (await db.execute(select(OrganizationConfig))).scalars().all():
+        config = fila.config if isinstance(fila.config, dict) else {}
+        marcas = config.get(CLAVE) or []
+        if not isinstance(marcas, list) or MARCA in marcas:
+            continue
+        n = 0
+        for d in (await db.execute(select(EquipoDocumento).where(EquipoDocumento.org_id == fila.org_id))).scalars().all():
+            texto, resumen = poner(d.texto), poner(d.resumen)[:300]
+            if texto == (d.texto or "") and resumen == (d.resumen or ""):
+                continue
+            d.texto, d.resumen = texto, resumen
+            db.add(d)
+            n += 1
+        fila.config = {**config, CLAVE: marcas + [MARCA]}
+        flag_modified(fila, "config")
+        db.add(fila)
+        await db.commit()
+        logger.warning("Procesos: %s con los caminos del Panel al día (escuela %s)", n, fila.org_id)
+        tocadas.append(fila.org_id)
+    return tocadas

@@ -53,7 +53,7 @@ import { agendaEquipo, cuando } from '@/lib/nawar/salaProfes'
 
 type Vista = 'clases' | 'tareas' | 'calendario' | 'presentaciones' | 'archivo' | 'manual' | 'alumnos'
 
-/** Con los dos espacios, una línea debajo del título de cada parte. */
+/** En el Panel, una línea debajo del título de cada parte. */
 const QUE_ES: Record<Vista, string> = {
   clases: '',
   tareas: 'Lo que no es dar clase: vídeos, encargos y lo que os vais pasando.',
@@ -133,14 +133,17 @@ export default function SalaProfes() {
     router.replace(`${pathname}${s ? `?${s}` : ''}`, { scroll: false })
   }
 
-  // Con los dos espacios (22/12/2026, en pruebas) la barra de Trabajo ya lleva
-  // a cada parte: aquí no hay pestañas en el ordenador, y en el móvil solo las
-  // de su bloque (Clases o Equipo). Cada parte lleva su título.
+  // En el Panel (24/12/2026) las pestañas las pone la sección, encima de la
+  // página (OrgSidebar + lib/nawar/panel.ts); aquí, solo el título de cada parte.
   const { activo: conEspacios } = useEspacio()
-  const GRUPOS: Vista[][] = [['calendario', 'presentaciones', 'archivo'], ['tareas', 'manual']]
-  const deSuBloque = GRUPOS.find((g) => g.includes(vista)) || []
-  const vistasVisibles = conEspacios ? vistas.filter((v) => deSuBloque.includes(v.id)) : vistas
-  const tituloVista = vistas.find((v) => v.id === vista)?.titulo || ''
+  const ver = params?.get('ver') || ''
+  const tituloVista =
+    vista === 'alumnos'
+      ? { notas: 'Seguimiento', progreso: 'Progreso', camino: 'Camino de 16 semanas' }[ver] || 'Para hoy'
+      : vista === 'clases' && yo.admin
+        ? 'Quién tiene qué'
+        : vistas.find((v) => v.id === vista)?.titulo || ''
+  const conTitulo = conEspacios && (vista !== 'clases' || yo.admin)
 
   const u = session?.data?.user || {}
   const nombre = u.first_name || u.username || ''
@@ -148,13 +151,13 @@ export default function SalaProfes() {
   const saludo = hora < 13 ? 'Buenos días' : hora < 20 ? 'Buenas tardes' : 'Buenas noches'
 
   return (
-    <div className="max-w-[1180px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div className={`mx-auto px-4 py-6 sm:py-8 ${conEspacios ? 'max-w-[1240px] sm:px-9' : 'max-w-[1180px] sm:px-6'}`}>
       <header>
         {conEspacios ? null : <p className="text-[12.5px] font-semibold uppercase tracking-[0.08em] text-[#0b2da0]">Sala de profesores</p>}
         <div className="mt-1 flex flex-wrap items-end gap-x-6 gap-y-3">
           <div className="min-w-0">
             <h1 className="text-[26px] sm:text-[30px] font-bold text-[#0B1033] tracking-tight leading-tight" style={POPPINS}>
-              {conEspacios && vista !== 'clases' ? tituloVista : `${saludo}${nombre ? `, ${nombre}` : ''}`}
+              {conTitulo ? tituloVista : `${saludo}${nombre ? `, ${nombre}` : ''}`}
             </h1>
             <p className="mt-1 text-[14.5px] text-[#5B6382]">
               {conEspacios && vista !== 'clases' ? QUE_ES[vista] : monitor ? 'Lo que tienes que hacer y tus próximas sesiones.' : yo.admin ? 'Lo tuyo, quién tiene qué y las próximas clases.' : 'Tu módulo, tus tareas y tus clases, todo aquí.'}
@@ -174,8 +177,8 @@ export default function SalaProfes() {
           ) : null}
         </div>
         {vista === 'clases' || (conEspacios && vista !== 'calendario') ? null : <TemaSemana orgId={org?.id} token={token} admin={yo.admin} temas={temas} onCambio={setTemas} />}
-        <nav className={`${conEspacios ? (vistasVisibles.length ? 'md:hidden ' : 'hidden ') : ''}mt-5 flex gap-1 overflow-x-auto border-b border-[#E4E8F2] -mx-4 px-4 sm:mx-0 sm:px-0`}>
-          {vistasVisibles.map((v) => (
+        {conEspacios ? null : <nav className={`mt-5 flex gap-1 overflow-x-auto border-b border-[#E4E8F2] -mx-4 px-4 sm:mx-0 sm:px-0`}>
+          {vistas.map((v) => (
             <button
               key={v.id}
               onClick={() => irA(v.id)}
@@ -186,7 +189,7 @@ export default function SalaProfes() {
               {v.titulo}
             </button>
           ))}
-        </nav>
+        </nav>}
       </header>
 
       {error ? <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700">{error}</p> : null}

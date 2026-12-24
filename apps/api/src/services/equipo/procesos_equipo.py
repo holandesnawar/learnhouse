@@ -101,7 +101,7 @@ LLAMADA_Y_CIERRE = """## En corto
 ### 1. Prepárala (15 minutos antes)
 - Llamadas → toca la cita → **Detalle de la llamada**. Lee la **Cualificación** (sus respuestas), de dónde viene y las notas.
 - Comprueba que está **confirmada** y que le llegó el WhatsApp con el enlace. Si no, mándaselo ahora.
-- Ten a mano el **Guion** y el **Enfoque** (Panel → Ventas, sus pestañas): ahí están la oferta y las respuestas a las dudas de siempre.
+- Ten a mano el **Guion** y el **Enfoque** (Panel → Ventas → Material): ahí están la oferta y las respuestas a las dudas de siempre.
 
 ### 2. Entra a la hora
 - Entra 2 minutos antes con el botón de la cita (Google Meet o Zoom).

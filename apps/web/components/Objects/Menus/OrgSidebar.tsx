@@ -55,7 +55,6 @@ import { useRubrica } from '@components/Pages/Tareas/Rubrica'
 import {
   House,
   Compass,
-  Phone,
   UsersThree,
   Ranking,
   Student,
@@ -64,9 +63,6 @@ import {
   Cards,
   Trophy,
   NotePencil,
-  VideoCamera,
-  ClipboardText,
-  PlayCircle,
   CalendarBlank,
   Question,
   ChatCircleDots,
@@ -87,15 +83,11 @@ import {
   Path,
   Lightning,
   Microphone,
-  CalendarCheck,
-  SlidersHorizontal,
-  ListChecks,
-  Checks,
-  Note,
-  Presentation as IconoPresentacion,
-  Archive,
+  Star,
 } from '@phosphor-icons/react'
-import { espacioAlEntrar, espacioDeRuta, INICIO_DE, type Espacio } from '@/lib/nawar/espacios'
+import { espacioAlEntrar, espacioDeRuta, inicioDe, type Espacio } from '@/lib/nawar/espacios'
+import { dondeEstoy, hojas, seccionDeRuta, seccionesDe } from '@/lib/nawar/panel'
+import { BuscadorPanel, ICONO_SECCION, nombreConSeccion, TiraPanel, useFavoritos } from '@components/Objects/Menus/PanelPiezas'
 import { ponerEspacios, useEspacio } from '@/lib/nawar/espacioStore'
 
 import { FONDO_MARCA, ACTIVO_SOBRE_MARCA } from '@/lib/nawar/marca'
@@ -120,7 +112,17 @@ type Item = {
   soloMovil?: boolean
   /** Activo solo si `?vista=` y `?ver=` coinciden también (el panel del monitor). */
   porQuery?: boolean
+  /** Ya se sabe si está activa (las secciones del Panel: `dondeEstoy`). */
+  on?: boolean
 }
+
+/**
+ * Lo que ya se sabe de una página a la siguiente (24/12/2026). La barra es la
+ * misma en la escuela y en /dash, pero son dos marcos de Next y al pasar de uno
+ * a otro se vuelve a montar: sin esto parpadeaba (barra azul → blanca, un
+ * monitor con la barra de profe…). Solo se escribe en el navegador.
+ */
+const memoria: { estilo?: 'azul' | 'blanca'; cerrada?: boolean; monitor?: boolean; tableros?: number; espacio?: Espacio } = {}
 
 // `fallo`: la lista de ese bloque no se pudo cargar (16/11/2026). En vez de
 // esconder el bloque entero (parecía que la persona no tenía clases ni
@@ -162,7 +164,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const autenticado = session?.status === 'authenticated'
   // ¿Es monitor? (grupo «Monitores», 08/11/2026): solo tiene la sala de
   // profes con su Spreekclub dentro. Lo dice el servidor.
-  const [monitor, setMonitor] = useState(false)
+  const [monitor, setMonitor] = useState(!!memoria.monitor)
   const tokenSesion: string = session?.data?.tokens?.access_token || ''
   useEffect(() => {
     if (!autenticado || !isStaff || !org?.id || !tokenSesion) return
@@ -171,11 +173,12 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!vivo) return
+        memoria.monitor = !!d?.monitor
         setMonitor(!!d?.monitor)
         if (!d) return
         // Los dos espacios (22/12/2026, en pruebas): lo decide el servidor. Se
         // recuerda para que la próxima vez la barra salga ya bien.
-        ponerEspacios({ activo: !!d.espacios })
+        ponerEspacios({ activo: isAdmin || !!d.espacios })
         try {
           if (d.espacios) localStorage.setItem('nawar.espacios.cuenta', String(session?.data?.user?.id || ''))
           else localStorage.removeItem('nawar.espacios.cuenta')
@@ -186,8 +189,10 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       vivo = false
     }
   }, [autenticado, isStaff, org?.id, tokenSesion])
-  const isAdmin = autenticado && puedeEntrarAlPanel
-  const { activo: conEspacios, espacio } = useEspacio()
+  const isAdmin = autenticado && !!puedeEntrarAlPanel
+  // Un administrador tiene siempre el Panel: no hace falta esperar al servidor.
+  const { activo: espaciosDeCuenta, espacio: espacioGuardado } = useEspacio()
+  const conEspacios = isAdmin || espaciosDeCuenta
   const miId = String(session?.data?.user?.id || '')
   useEffect(() => {
     if (!miId) return
@@ -195,17 +200,20 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     try {
       guardada = localStorage.getItem('nawar.espacios.cuenta') || ''
     } catch {}
-    ponerEspacios({ activo: isStaff && guardada === miId })
-  }, [miId, isStaff])
+    ponerEspacios({ activo: isAdmin || (isStaff && guardada === miId) })
+  }, [miId, isStaff, isAdmin])
   // Tableros compartidos con esta persona (11/12/2026): a quien no es profe
   // (closer, alumno, monitor) le sale «Tableros» si alguien le compartió uno.
-  const [tablerosMios, setTablerosMios] = useState(0)
+  const [tablerosMios, setTablerosMios] = useState(memoria.tableros || 0)
   useEffect(() => {
     if (!autenticado || isAdmin || (isStaff && !monitor) || !org?.id || !tokenSesion) return
     let vivo = true
     fetch(`${getAPIUrl()}produccion/org/${org.id}/compartidos-conmigo`, { headers: { Authorization: `Bearer ${tokenSesion}` }, credentials: 'include' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => vivo && setTablerosMios(Number(d?.n) || 0))
+      .then((d) => {
+        memoria.tableros = Number(d?.n) || 0
+        if (vivo) setTablerosMios(memoria.tableros)
+      })
       .catch(() => {})
     return () => {
       vivo = false
@@ -290,6 +298,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     }
   }, [pathname])
   const activo = (it: Item) => {
+    if (it.on !== undefined) return it.on
     if (it.fuera) return !it.href.includes('?') && pathname.includes(it.href)
     const h = it.href.split('#')[0].split('?')[0]
     if (h === '/') return actual === '/'
@@ -305,8 +314,10 @@ export const OrgSidebar = (props: { orgslug: string }) => {
 
   // Los dos espacios: cada página es de uno (lib/nawar/espacios.ts) y lo que
   // vale en los dos (Mensajes, una clase) se queda en el que estaba. Al entrar
-  // en la escuela por el Inicio, el profe empieza en Trabajo.
+  // en la escuela por el Inicio, el profe empieza en el Panel.
   const enrutador = useRouter()
+  // Lo que dice la página gana a lo recordado (y así no parpadea al entrar).
+  const espacio: Espacio = espacioDeRuta(actual) || espacioGuardado
   useEffect(() => {
     if (!conEspacios) return
     let guardado: string | null = null
@@ -319,10 +330,12 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     const deInicio = espacioAlEntrar(guardado, isStaff && !isAdmin)
     if (primera && actual === '/' && deInicio === 'trabajo') {
       ponerEspacios({ espacio: 'trabajo' })
-      enrutador.replace(ruta('/equipo'))
+      enrutador.replace(isAdmin ? '/dash' : ruta('/equipo'))
       return
     }
-    const e: Espacio = espacioDeRuta(actual) || (primera ? deInicio : espacio)
+    // Al recargar en una página que vale en los dos (Mensajes), donde lo dejó.
+    const e: Espacio = espacioDeRuta(actual) || memoria.espacio || (primera || guardado !== 'escuela' ? deInicio : 'escuela')
+    memoria.espacio = e
     ponerEspacios({ espacio: e })
     try {
       localStorage.setItem('nawar.espacio', e)
@@ -330,6 +343,13 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conEspacios, actual, isAdmin])
   const enTrabajo = conEspacios && espacio === 'trabajo'
+  // Las pestañas del Panel solo cambian el `?tab=` / `?vista=` de la misma
+  // página y Next no avisa: se mira cada poco.
+  useEffect(() => {
+    if (!enTrabajo) return
+    const t = window.setInterval(() => setBusqueda(window.location.search), 250)
+    return () => window.clearInterval(t)
+  }, [enTrabajo])
 
   const sinLeerDe = (uuid: string) => (sinLeer || []).find((r) => r.community_uuid === uuid)
   const tieneClases = (enDirecto || []).length > 0 || isStaff
@@ -497,68 +517,56 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       },
   ]
 
-  // ── El espacio de Trabajo (22/12/2026) ──────────────────────────────────
+  // ── El Panel (24/12/2026) ───────────────────────────────────────────────
+  // Uno solo para todo el equipo: sus secciones y lo que ve cada uno están en
+  // `lib/nawar/panel.ts`. Aquí, la barra (una fila por sección y los
+  // favoritos); las páginas de cada sección son las pestañas de `TiraPanel`.
   const sinLeerChat = (sinLeer || []).reduce((t, r) => t + (r.equipo ? r.unread || 0 : 0), 0)
-  const deSala = (key: string, vista: string, label: string, icon: React.ReactNode, ver?: string): Item => ({
-    key, label, icon, href: `/equipo${vista ? `?vista=${vista}${ver ? `&ver=${ver}` : ''}` : ''}`, exacta: true, porQuery: true,
-  })
-  const itemChat: Item = { key: 'chat-equipo', href: '/equipo/chat', label: 'Chat del equipo', icon: <ChatsCircle size={20} weight="fill" />, badge: sinLeerChat }
-  const itemMensajesAlumnos: Item = { key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> }
-  const barraTrabajo = (): Bloque[] => [
-    { items: [deSala('hoy', '', 'Hoy', <CalendarCheck size={20} weight="fill" />), itemChat, ...(isAdmin ? [{ key: 'panel', href: '/dash', label: 'Panel', icon: <Gauge size={20} weight="fill" />, fuera: true }] : [])] },
+  const conTareas = !!rubrica?.puede?.preparar || isAdmin
+  const conRetos = !!accesoReto?.equipo
+  const secciones = React.useMemo(
+    () => seccionesDe({ admin: isAdmin, monitor, tareas: conTareas, retos: conRetos, tableros: tablerosMios > 0 }),
+    [isAdmin, monitor, conTareas, conRetos, tablerosMios],
+  )
+  // El panel de /dash no lleva el nombre de la escuela en la dirección.
+  const dir = (href: string) => (href.startsWith('/dash') ? href : ruta(href))
+  const donde = enTrabajo ? dondeEstoy(secciones, actual, busqueda) : null
+  const seccionActual = donde?.seccion.id || (enTrabajo ? seccionDeRuta(actual) : null)
+  const { favoritos, alternar: alternarFavorito } = useFavoritos(secciones)
+  const barraPanel = (): Bloque[] => [
     {
-      titulo: 'Clases',
-      items: [
-        deSala('calendario-equipo', 'calendario', 'Calendario', <CalendarBlank size={20} weight="fill" />),
-        deSala('presentaciones', 'presentaciones', 'Presentaciones', <IconoPresentacion size={20} weight="fill" />),
-        ...(monitor ? [] : [{ key: 'grabaciones', href: '/grabaciones', label: 'Grabaciones', icon: <PlayCircle size={20} weight="fill" /> }]),
-        deSala('dadas', 'archivo', 'Clases dadas', <Archive size={20} weight="fill" />),
-        ...(isAdmin ? [{ key: 'organizar', href: '/organizar', label: 'Clases y grupos', icon: <SlidersHorizontal size={20} weight="fill" /> }] : []),
-      ],
+      items: secciones.map((x) => {
+        const Icono = ICONO_SECCION[x.id]
+        return {
+          key: `panel-${x.id}`,
+          href: x.paginas[0].href,
+          label: x.label,
+          icon: <Icono size={20} weight="fill" />,
+          fuera: x.paginas[0].href.startsWith('/dash'),
+          badge: x.id === 'equipo' ? sinLeerChat : 0,
+          on: seccionActual === x.id,
+        }
+      }),
     },
-    {
-      titulo: 'Alumnos',
-      items: [
-        ...itemTareasAlumnos,
-        ...(monitor
-          ? [
-              deSala('seguimiento', 'alumnos', 'Para hoy', <Student size={20} weight="fill" />),
-              deSala('notas-alumnos', 'alumnos', 'Seguimiento', <Note size={20} weight="fill" />, 'notas'),
-              deSala('progreso-alumnos', 'alumnos', 'Progreso', <ChartLineUp size={20} weight="fill" />, 'progreso'),
-              deSala('camino-alumnos', 'alumnos', 'Camino de 16 semanas', <Path size={20} weight="fill" />, 'camino'),
-            ]
-          : [
-              { key: 'corregir', href: '/seguimiento', label: itemTareasAlumnos.length ? 'Asistencia y semanas' : 'Tareas y asistencia', icon: <Checks size={20} weight="fill" /> },
-              { key: 'responder', href: '/responder-consultas', label: 'Consultas', icon: <Question size={20} weight="fill" /> },
-              ...(isAdmin ? [deSala('para-hoy', 'alumnos', 'Para hoy', <Student size={20} weight="fill" />)] : []),
-            ]),
-        ...(accesoReto?.equipo ? [{ key: 'retos', href: '/equipo/retos', label: 'Retos', icon: <Microphone size={20} weight="fill" /> }] : []),
-        itemMensajesAlumnos,
-      ],
-    },
-    {
-      titulo: 'Equipo',
-      items: [
-        deSala('tareas-equipo', 'tareas', 'Tareas', <ListChecks size={20} weight="fill" />),
-        ...(monitor ? itemTablerosCompartidos : [{ key: 'tableros', href: '/tableros', label: 'Tableros', icon: <Kanban size={20} weight="fill" /> }]),
-        deSala('procesos', 'manual', 'Procesos', <Books size={20} weight="fill" />),
-      ],
-    },
-    ...(isAdmin
+    ...(favoritos.length
       ? [
           {
-            titulo: 'Gestión',
-            items: [
-              { key: 'llamadas', href: '/dash/estadisticas?tab=llamadas', label: 'Llamadas', icon: <Phone size={20} weight="fill" />, fuera: true },
-              { key: 'usuarios', href: '/dash/users/settings/users', label: 'Usuarios', icon: <UsersThree size={20} weight="fill" />, fuera: true },
-              { key: 'novedades', href: '/novedades', label: 'Novedades', icon: <Sparkle size={20} weight="fill" /> },
-            ] as Item[],
+            titulo: 'Favoritos',
+            items: favoritos.map((f) => ({
+              key: `fav-${f.hoja.href}`,
+              href: f.hoja.href,
+              label: nombreConSeccion(f),
+              icon: <Star size={18} weight="fill" />,
+              fuera: f.hoja.href.startsWith('/dash'),
+              // La sección ya sale encendida arriba: aquí no se repite.
+              on: false,
+            })),
           },
         ]
       : []),
   ]
   // La Escuela del equipo: la barra del alumno, sin la bandeja de trabajo
-  // (los mensajes y las consultas de los alumnos están en Trabajo).
+  // (los mensajes y las consultas de los alumnos están en el Panel).
   const barraEscuela = (): Bloque[] =>
     barraAlumno()
       .map((b) => ({ ...b, items: b.items.filter((i) => i.key !== 'mensajes' && i.key !== 'consultas') }))
@@ -566,43 +574,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
 
   let bloques: Bloque[]
   if (conEspacios) {
-    bloques = enTrabajo ? barraTrabajo() : barraEscuela()
-  } else if (isAdmin) {
-    bloques = [
-      inicio,
-      {
-        titulo: 'Gestión',
-        items: [
-          // Solo lo de cada día (10/11/2026, usuario: "en mi barra de admin,
-          // déjalo como Panel, Llamadas y Usuarios"). Lo demás, dentro del panel
-          // o en la sala de profesores. Desde el 06/12/2026 su Inicio es el de
-          // todos y la sala va aquí, como un apartado más.
-          { key: 'sala', href: '/equipo', label: 'Sala de profesores', icon: <ChalkboardTeacher size={20} weight="fill" /> },
-          { key: 'panel', href: '/dash', label: 'Panel', icon: <Gauge size={20} weight="fill" />, fuera: true },
-          { key: 'llamadas', href: '/dash/estadisticas?tab=llamadas', label: 'Llamadas', icon: <Phone size={20} weight="fill" />, fuera: true },
-          // Los tableros de producción de la formación (19/11/2026).
-          { key: 'tableros', href: '/tableros', label: 'Tableros', icon: <Kanban size={20} weight="fill" /> },
-          { key: 'usuarios', href: '/dash/users/settings/users', label: 'Usuarios', icon: <UsersThree size={20} weight="fill" />, fuera: true },
-          // Las novedades de la escuela (06/12/2026: "¿cómo creo esto?"): antes
-          // solo estaban en el menú de la foto.
-          ...(loNuevo ? [{ key: 'novedades', href: '/novedades', label: 'Novedades', icon: <Sparkle size={20} weight="fill" /> }] : []),
-        ],
-      },
-      ...(loNuevo
-        ? [
-            empiezaNuevo,
-            formacionNueva,
-            ...comunidad,
-            { titulo: 'Mi espacio', items: [...itemRepaso, ...itemPuntos, { key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> }] },
-          ]
-        : [
-            { titulo: 'Clases', items: [...itemsClases, { key: 'calendario', href: '/calendario', label: 'Calendario', icon: <CalendarBlank size={20} weight="fill" /> }], fallo: falloClases },
-            { titulo: 'Formación', items: [verFormacion, ...(verLogros ? [{ key: 'logros', href: '/logros', label: 'Logros', icon: <Trophy size={20} weight="fill" /> }] : [])] },
-            empieza,
-            ...comunidad,
-            { titulo: 'Ayuda', items: [{ key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> }] },
-          ]),
-    ]
+    bloques = enTrabajo ? barraPanel() : barraEscuela()
   } else if (esProfe) {
     // Profes y monitores (08/11/2026, segunda vuelta: "quita que vean tantos
     // links en la barra, solo Sala de profesores y ahí dentro ya ir tocando").
@@ -689,14 +661,10 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   }
 
   // Las secciones de arriba: lo mismo que la barra, en grande.
-  const arribaTrabajo: Item[] = [
-    { ...deSala('hoy', '', 'Hoy', null) },
-    { ...deSala('clases-equipo', 'calendario', 'Clases', null) },
-    monitor ? deSala('alumnos-equipo', 'alumnos', 'Alumnos', null) : { key: 'alumnos-equipo', href: '/seguimiento', label: 'Alumnos' },
-    { key: 'chat', href: '/equipo/chat', label: 'Chat' },
-    ...(monitor ? [deSala('tareas-equipo', 'tareas', 'Tareas', null)] : [{ key: 'tableros', href: '/tableros', label: 'Tableros' }]),
-  ]
-  const arriba: Item[] = enTrabajo ? arribaTrabajo : [
+  // En el Panel, sus secciones (son las pestañas de abajo de la app; en el
+  // ordenador, arriba va el buscador).
+  const DE_LA_APP = isAdmin ? ['inicio', 'ventas', 'alumnos', 'clases'] : ['inicio', 'alumnos', 'clases', 'equipo']
+  const arriba: Item[] = enTrabajo ? secciones.filter((x) => DE_LA_APP.includes(x.id)).map((x) => ({ key: `panel-${x.id}`, href: x.paginas[0].href, label: x.label, on: seccionActual === x.id })) : [
     { key: 'inicio', href: '/', label: 'Inicio' },
     { key: 'formacion', href: `/course/${FORMACION_UUID}`, label: 'Formación' },
     ...(tieneClases ? [{ key: 'clases', href: itemsClases[0]?.href || '/clases', label: 'Clases' }] : []),
@@ -704,10 +672,8 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     { key: 'calendario', href: '/calendario', label: 'Calendario' },
     ...(loNuevo && puntosVisibles ? [{ key: 'clasificacion', href: '/clasificacion', label: 'Clasificación' }] : []),
   ]
-  const vistaSala = actual === '/equipo' ? new URLSearchParams(busqueda).get('vista') || '' : ''
   const arribaActivo = (it: Item) =>
-    it.key === 'clases-equipo' ? ['calendario', 'presentaciones', 'archivo'].includes(vistaSala) || /^\/(grabaciones|organizar)/.test(actual) :
-    it.key === 'alumnos-equipo' ? vistaSala === 'alumnos' || /^\/(seguimiento|responder-consultas|mensajes|equipo\/tareas)/.test(actual) :
+    it.on !== undefined ? it.on :
     it.key === 'comunidad' ? actual.startsWith('/communit') : it.key === 'clases'
       ? actual.startsWith('/clases') || (enDirecto || []).some((c) => actual.startsWith(`/course/${String(c.uuid).replace(/^course_/, '')}`))
       : activo(it)
@@ -719,11 +685,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     formacion: Books,
     clases: ChalkboardTeacher,
     comunidad: UsersThree,
-    // El espacio de Trabajo (22/12/2026): Hoy · Clases · Alumnos · Chat.
-    hoy: CalendarCheck,
-    'clases-equipo': ChalkboardTeacher,
-    'alumnos-equipo': Student,
-    chat: ChatsCircle,
+    ...Object.fromEntries(Object.entries(ICONO_SECCION).map(([k, v]) => [`panel-${k}`, v])),
   }
   const hayComunidadNueva = (sinLeer || []).some((r) => (r.unread || 0) > 0 && !r.equipo)
   const hayClaseNueva = Object.values(novedades || {}).some((n) => Number(n) > 0)
@@ -740,7 +702,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         label: esProfe && !conEspacios && it.key === 'inicio' ? 'Sala' : it.label,
         Icono: ICONO_PESTANA[it.key],
         on: !abierta && arribaActivo(it),
-        punto: it.key === 'comunidad' ? hayComunidadNueva : it.key === 'clases' ? hayClaseNueva : it.key === 'chat' ? sinLeerChat > 0 : false,
+        punto: it.key === 'comunidad' ? hayComunidadNueva : it.key === 'clases' ? hayClaseNueva : it.key === 'panel-equipo' ? sinLeerChat > 0 : false,
       })),
     { key: 'mas', label: 'Más', Icono: List, on: abierta },
   ]
@@ -824,7 +786,8 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     '/clases',
     '/communities',
     '/equipo',
-    ...(enTrabajo ? ['/seguimiento', '/equipo/chat'] : []),
+    // Las páginas con pestañas arriba son raíces; un chat abierto, no.
+    ...(enTrabajo ? secciones.flatMap(hojas).map((h) => h.href).filter((h) => h !== '/mensajes' && h !== '/equipo/chat') : []),
     ...arriba.map((it) => it.href),
     ...(enDirecto || []).map((c: any) => `/course/${String(c.uuid).replace(/^course_/, '')}`),
   ]
@@ -944,7 +907,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   //    iconos y títulos en azul) y la franja de arriba azul.
   // Lo elige cada uno en su menú de perfil (arriba a la derecha, «Barra
   // lateral»), o con ?barra=azul|blanca. Se guarda en ese navegador.
-  const [estilo, setEstilo] = useState<'azul' | 'blanca'>('azul')
+  const [estilo, setEstilo] = useState<'azul' | 'blanca'>(memoria.estilo || 'azul')
   useEffect(() => {
     const leer = () => {
       try {
@@ -963,6 +926,9 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     return () => window.removeEventListener('nawar-barra', alCambiar)
   }, [])
   const azul = estilo === 'azul'
+  useEffect(() => {
+    memoria.estilo = estilo
+  }, [estilo])
   // La hora y la batería, del color que toca según lo que tienen debajo: con
   // la barra azul, la franja de arriba del móvil es blanca (y el menú abierto,
   // azul); con la blanca, al revés.
@@ -980,7 +946,10 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   }
 
   // Cerrar la barra en el ordenador (como en la escuela de antes). Se recuerda.
-  const [cerrada, setCerrada] = useState(false)
+  const [cerrada, setCerrada] = useState(!!memoria.cerrada)
+  useEffect(() => {
+    memoria.cerrada = cerrada
+  }, [cerrada])
   useEffect(() => {
     try {
       setCerrada(localStorage.getItem('nawar.barra.cerrada') === 'si')
@@ -1053,16 +1022,17 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const nuevosEn = (e: Espacio) => (avisosQ.data?.items || []).filter((n) => n.is_new && !!n.trabajo === (e === 'trabajo')).length
   const CambiarEspacio = ({ sobreAzul = false }: { sobreAzul?: boolean }) =>
     conEspacios ? (
-      <div role="group" aria-label="Espacio" className={`grid grid-cols-2 gap-1 p-1 rounded-xl ${sobreAzul ? 'bg-white/[0.14]' : 'bg-[#0B1033]/[0.07]'}`}>
+      <div role="group" aria-label="Panel o Escuela" className={`grid grid-cols-2 gap-1 p-1 rounded-xl ${sobreAzul ? 'bg-white/[0.14]' : 'bg-[#0B1033]/[0.07]'}`}>
         {(['trabajo', 'escuela'] as const).map((e) => {
           const on = espacio === e
           const n = on ? 0 : nuevosEn(e)
           return (
             <Link
               key={e}
-              href={ruta(INICIO_DE[e])}
+              href={dir(inicioDe(e, isAdmin))}
               onClick={() => {
                 vibrar()
+                memoria.espacio = e
                 ponerEspacios({ espacio: e })
               }}
               aria-current={on ? 'true' : undefined}
@@ -1070,7 +1040,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
                 on ? 'bg-white text-[#0b2da0]' : sobreAzul ? 'text-white/85 hover:text-white' : 'text-[#5B6382] hover:text-[#0B1033]'
               }`}
             >
-              {e === 'trabajo' ? 'Trabajo' : 'Escuela'}
+              {e === 'trabajo' ? 'Panel' : 'Escuela'}
               {n ? (
                 <span className={`min-w-[18px] h-[18px] px-1 rounded-full text-[10.5px] font-bold flex items-center justify-center ${sobreAzul ? 'bg-[#4da3ff] text-[#0a1656]' : 'bg-[#0b2da0] text-white'}`}>
                   <i className="cifra-centrada">{n > 9 ? '9+' : n}</i>
@@ -1093,6 +1063,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         </div>
       ) : null}
       {conEspacios ? <div className={`shrink-0 px-3 ${conLogo ? 'pt-1' : 'pt-4'}`}>{CambiarEspacio({ sobreAzul: azul })}</div> : null}
+      {enTrabajo && !conLogo ? <div className="md:hidden shrink-0 px-3 pt-3"><BuscadorPanel secciones={secciones} dir={dir} enMenu sobreAzul={azul} /></div> : null}
       <nav className={`${azul ? 'lh-scroll-light' : ''} flex-1 overflow-y-auto px-3 ${conLogo && !conEspacios ? 'pt-2' : 'pt-5'} pb-5 space-y-6`}>
         {bloques.map((b, i) => {
           const cerrado = !!b.titulo && plegados.includes(b.titulo) && !b.items.some(activo)
@@ -1137,6 +1108,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const ListaApp = () => (
     <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-2" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', paddingBottom: 'calc(1.75rem + var(--sa-bottom, 0px))' }}>
       {CambiarEspacio({})}
+      {enTrabajo ? <div className="mt-3"><BuscadorPanel secciones={secciones} dir={dir} enMenu /></div> : null}
       {bloques.map((b, i) => {
         const cerrado = !!b.titulo && plegados.includes(b.titulo) && !b.items.some(activo)
         if (!b.items.length && !b.fallo) return null
@@ -1224,8 +1196,26 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       )
     })
 
+  // Las pestañas de la sección, en el hueco que deja cada marco (la escuela y
+  // /dash) encima de la página.
+  const [hueco, setHueco] = useState<HTMLElement | null>(null)
+  useEffect(() => setHueco(document.getElementById('tira-panel')), [])
+
   return (
     <>
+      {hueco && donde && hojas(donde.seccion).length > 1
+        ? createPortal(
+            <TiraPanel
+              donde={donde}
+              dir={dir}
+              avisos={{ chat: sinLeerChat }}
+              favorita={favoritos.some((f) => f.hoja.href === donde.hoja.href)}
+              onFavorita={() => alternarFavorito(donde.hoja)}
+              soloEscritorio={/^\/(mensajes|equipo\/chat)(\/|$)/.test(actual)}
+            />,
+            hueco,
+          )
+        : null}
       {/* Mirando la escuela como un alumno (08/11): para volver a tu cuenta. */}
       <FranjaVerComo />
       {/* «+5 puntos» (02/12): al ganar puntos, a quien los ve. */}
@@ -1332,7 +1322,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       {/* Franja de arriba en el ordenador: blanca al lado de la barra azul, o azul de lado a lado con la barra blanca. */}
       {azul ? (
         <header
-          className={`cabecera-app hidden md:flex fixed top-0 right-0 ${cerrada ? 'left-0 pl-2.5' : 'left-[260px] pl-5'} h-14 items-center gap-3 pr-5 bg-white border-b border-[#E6EAF3]`}
+          className={`cabecera-app hidden md:flex fixed top-0 right-0 ${cerrada ? 'left-0 pl-2.5' : `left-[260px] ${enTrabajo ? 'pl-9' : 'pl-5'}`} h-14 items-center gap-3 pr-5 bg-white border-b border-[#E6EAF3]`}
           style={{ zIndex: 'var(--z-nav)' }}
         >
           {cerrada ? (
@@ -1344,7 +1334,11 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               {conEspacios ? <div className="ml-2 w-[208px]">{CambiarEspacio({})}</div> : null}
             </div>
           ) : null}
-          <nav className="flex-1 flex items-center justify-center gap-2.5">{enlacesArriba(true)}</nav>
+          {enTrabajo ? (
+            <div className="flex-1 min-w-0"><BuscadorPanel secciones={secciones} dir={dir} /></div>
+          ) : (
+            <nav className="flex-1 flex items-center justify-center gap-2.5">{enlacesArriba(true)}</nav>
+          )}
           <div className="flex items-center gap-1 shrink-0">
             <BotonColor claro />
             <GuardadoBell orgslug={orgslug} claro />
@@ -1361,7 +1355,11 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               <img src={logoSobreAzul} alt="" onError={sinRomper} className="h-full w-auto" />
             </Link>
           </div>
-          <nav className="flex-1 flex items-center justify-center gap-2.5">{enlacesArriba(false)}</nav>
+          {enTrabajo ? (
+            <div className="flex-1 min-w-0 pl-[38px]"><BuscadorPanel secciones={secciones} dir={dir} sobreAzul /></div>
+          ) : (
+            <nav className="flex-1 flex items-center justify-center gap-2.5">{enlacesArriba(false)}</nav>
+          )}
           <div className="flex items-center gap-1 shrink-0">
             <BotonColor claro={false} />
             <GuardadoBell orgslug={orgslug} />
@@ -1455,7 +1453,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               return (
                 <Link
                   key={p.key}
-                  href={ruta(p.href!)}
+                  href={dir(p.href!)}
                   prefetch
                   onClick={(e) => {
                     vibrar()
@@ -1463,7 +1461,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
                     // como en las apps del iPhone. Si estás DENTRO de ella
                     // (una lección, un canal), vuelve a su principio
                     // (19/12/2026).
-                    if (p.on && tocada === null && limpiarRuta(actual) === limpiarRuta(p.href!)) {
+                    if (p.on && tocada === null && (enTrabajo ? actual + busqueda === p.href : limpiarRuta(actual) === limpiarRuta(p.href!))) {
                       e.preventDefault()
                       window.scrollTo({ top: 0, behavior: 'smooth' })
                       return

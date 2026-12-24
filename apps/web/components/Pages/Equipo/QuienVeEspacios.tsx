@@ -1,7 +1,7 @@
 'use client'
 /**
- * «Quién ve los dos espacios» (22/12/2026), solo administradores, al final de
- * Trabajo → Hoy. Mientras está en pruebas: los administradores siempre y cada
+ * «Quién entra al Panel» (22/12/2026), solo administradores, al final de
+ * Equipo → Quién tiene qué. Mientras está en pruebas: los administradores siempre y cada
  * profe o monitor que se marque aquí. Lo comprueba el servidor
  * (apps/api/src/services/equipo/espacios.py).
  */
@@ -40,7 +40,7 @@ export default function QuienVeEspacios({ orgId, token }: { orgId: number; token
     const ok = await confirmar(
       d.todos
         ? 'Los profes y monitores que no estén marcados volverán a su barra de antes. No se borra nada, tampoco los mensajes del chat.'
-        : 'Todos los profes y monitores tendrán el botón Trabajo / Escuela y el chat del equipo. Los alumnos no ven ningún cambio.',
+        : 'Todos los profes y monitores entrarán a este Panel, con el botón Panel / Escuela y el chat del equipo. Ven solo Inicio, Alumnos, Clases y Equipo: nada de ventas ni dinero. Los alumnos no ven ningún cambio.',
       { boton: d.todos ? 'Volver a pruebas' : 'Abrir a todo el equipo' },
     )
     if (ok) guardar({ todos: !d.todos })
@@ -48,7 +48,7 @@ export default function QuienVeEspacios({ orgId, token }: { orgId: number; token
   return (
     <section className="mt-10 pt-5 border-t border-[#E4E8F2]">
       <button type="button" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto} className="flex flex-wrap items-baseline gap-x-2 text-left">
-        <span className="text-[14.5px] font-semibold text-[#0B1033]">Quién ve los dos espacios</span>
+        <span className="text-[14.5px] font-semibold text-[#0B1033]">Quién entra al Panel</span>
         <span className="text-[13.5px] text-[#5B6382]">
           {d.todos ? 'todo el equipo' : marcados.length ? `los administradores y ${marcados.length} más` : 'solo los administradores'} · {abierto ? 'Cerrar' : 'Cambiar'}
         </span>

@@ -30,7 +30,7 @@ export const pct = (v: number | null | undefined) => (v === null || v === undefi
 export const FUENTE: Record<string, string> = {
   'a-mano': 'apuntado a mano',
   escuela: 'de la escuela',
-  anuncios: 'de Panel → Anuncios',
+  anuncios: 'de Ventas → Anuncios',
   'escuela+a-mano': 'escuela + a mano',
 }
 

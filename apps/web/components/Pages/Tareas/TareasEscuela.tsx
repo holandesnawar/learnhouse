@@ -6,7 +6,7 @@ import PaginaTareas from './PaginaTareas'
 
 export default function TareasEscuela() {
   return (
-    <div className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto w-full max-w-[1240px] px-4 py-6 sm:px-9 sm:py-8">
       <h1 className="text-[26px] font-bold tracking-tight text-[#0B1020] sm:text-[30px]" style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif' }}>
         Tareas de los alumnos
       </h1>

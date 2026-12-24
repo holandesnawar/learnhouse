@@ -1,0 +1,306 @@
+/**
+ * El Panel, uno solo (24/12/2026). Usuario: «la parte de trabajo no la
+ * entiendo bien, es como la de panel… puede quedar como dos paneles… quiero
+ * algo bien hecho y no abrir "trabajo" y no entender nada». Hasta entonces el
+ * trabajo del equipo vivía en dos sitios: «Trabajo» (clases, alumnos, chat,
+ * tableros) y el panel de /dash (ventas, dinero, ajustes), y la mitad de las
+ * cosas estaban en los dos.
+ *
+ * Ahora solo hay dos sitios: la **Escuela** (lo que ve un alumno) y el
+ * **Panel** (todo el trabajo). El Panel son como mucho siete entradas en la
+ * barra; lo de dentro de cada una, en pestañas arriba de la página. Los profes
+ * y el monitor entran en el MISMO Panel y ven solo Inicio, Alumnos, Clases y
+ * Equipo: nada de ventas ni dinero.
+ *
+ * Aquí, lo puro (test en `__tests__/panel.test.ts`): qué entradas ve cada uno,
+ * en cuál está cada dirección y el buscador. **Una página nueva del equipo se
+ * añade AQUÍ**, en su sección: así sale en la barra, en las pestañas y en el
+ * buscador. Las direcciones de siempre no cambian. El closer sigue con su
+ * panel de antes (NawarSidebar).
+ */
+import { CURSO_FORMACION_UUID } from './cursos'
+
+export type PaginaPanel = {
+  id: string
+  label: string
+  /** Desde la raíz de la escuela, con su `?…` si lo lleva. */
+  href: string
+  /** Otras direcciones que son esta misma página. */
+  tambien?: string[]
+  /** Palabras para el buscador, además del nombre. */
+  claves?: string
+  /** Páginas hermanas que van juntas en una pestaña (salen debajo, en pequeño). */
+  sub?: PaginaPanel[]
+}
+export type SeccionId = 'inicio' | 'ventas' | 'alumnos' | 'clases' | 'equipo' | 'dinero' | 'ajustes'
+export type SeccionPanel = { id: SeccionId; label: string; paginas: PaginaPanel[] }
+
+export type QuienEntra = {
+  admin: boolean
+  /** Monitor (grupo «Monitores»): solo su Spreekclub y sus alumnos. */
+  monitor?: boolean
+  /** Tiene la página de las tareas semanales con rúbrica. */
+  tareas?: boolean
+  /** Corrige los retos de la semana (en pruebas). */
+  retos?: boolean
+  /** Al monitor, «Tableros» solo si le han compartido alguno. */
+  tableros?: boolean
+}
+
+const dash = (tab: string) => `/dash/estadisticas?tab=${tab}`
+const p = (id: string, label: string, href: string, claves = '', extra: Partial<PaginaPanel> = {}): PaginaPanel => ({ id, label, href, claves, ...extra })
+/** Una pestaña con varias páginas dentro: su dirección es la de la primera. */
+const grupo = (id: string, label: string, sub: (PaginaPanel | false | undefined)[]): PaginaPanel[] => {
+  const hay = sub.filter(Boolean) as PaginaPanel[]
+  if (!hay.length) return []
+  // Con una sola no hace falta agrupar.
+  if (hay.length === 1) return [hay[0]]
+  return [{ id, label, href: hay[0].href, sub: hay }]
+}
+const si = <T,>(ok: unknown, x: T): T[] => (ok ? [x] : [])
+
+/** Las secciones del Panel para esta persona, en orden. */
+export function seccionesDe(q: QuienEntra): SeccionPanel[] {
+  const { admin, monitor = false } = q
+  const mensajes = p('mensajes', 'Mensajes', '/mensajes', 'escribir alumnos bandeja chat privado')
+  const tareasSemana = p('tareas-semana', 'Tareas', admin ? dash('tareas-semana') : '/equipo/tareas', 'tarea semanal rubrica corregir estandares a1 banco deberes', {
+    tambien: [dash('tareas-semana'), '/equipo/tareas'],
+  })
+  const retos = p('retos', 'Retos', '/equipo/retos', 'reto de la semana voz corregir')
+  const chat = p('chat', 'Chat', '/equipo/chat', 'chat del equipo canales companeros mensajes')
+  const tareasEquipo = p('tareas-equipo', 'Tareas', '/equipo?vista=tareas', 'tareas del equipo encargos youtube videos pendiente')
+  const tableros = p('tableros', 'Tableros', '/tableros', 'trello deck nextcloud modulos produccion formacion a1 a2 tarjetas')
+  const procesos = p('procesos', 'Procesos', '/equipo?vista=manual', 'sop manual instrucciones procedimientos como se hace', { tambien: [dash('procesos')] })
+
+  if (!admin) {
+    return [
+      { id: 'inicio', label: 'Inicio', paginas: [p('hoy', 'Inicio', '/equipo', 'hoy lo que tengo que hacer sala de profesores')] },
+      {
+        id: 'alumnos',
+        label: 'Alumnos',
+        paginas: monitor
+          ? [
+              p('para-hoy', 'Para hoy', '/equipo?vista=alumnos', 'a quien escribir whatsapp'),
+              ...si(q.tareas, tareasSemana),
+              ...si(q.retos, retos),
+              p('notas', 'Seguimiento', '/equipo?vista=alumnos&ver=notas', 'notas internas como lo veo'),
+              p('progreso', 'Progreso', '/equipo?vista=alumnos&ver=progreso', 'por donde va cada alumno'),
+              p('camino', 'Camino', '/equipo?vista=alumnos&ver=camino', '16 semanas'),
+              mensajes,
+            ]
+          : [
+              ...si(q.tareas, tareasSemana),
+              p('seguimiento', q.tareas ? 'Asistencia' : 'Tareas y asistencia', '/seguimiento', 'semana a semana asistencia quien vino corregir', { tambien: [dash('seguimiento')] }),
+              ...si(q.retos, retos),
+              p('consultas', 'Consultas', '/responder-consultas', 'dudas responder', { tambien: ['/dash/consultas'] }),
+              mensajes,
+            ],
+      },
+      {
+        id: 'clases',
+        label: 'Clases',
+        paginas: [
+          p('calendario', 'Calendario', '/equipo?vista=calendario', 'proximas clases quien la da nueva clase'),
+          p('presentaciones', 'Presentaciones', '/equipo?vista=presentaciones', 'pdf pizarra notas'),
+          ...si(!monitor, p('grabaciones', 'Grabaciones', '/grabaciones', 'recortar publicar video sala')),
+          p('dadas', 'Clases dadas', '/equipo?vista=archivo', 'archivo anteriores'),
+        ],
+      },
+      {
+        id: 'equipo',
+        label: 'Equipo',
+        paginas: [chat, tareasEquipo, ...si(!monitor || q.tableros, tableros), procesos],
+      },
+    ]
+  }
+
+  return [
+    {
+      id: 'inicio',
+      label: 'Inicio',
+      paginas: [
+        p('hoy', 'Hoy', '/dash', 'portada resumen lo que toca'),
+        p('numeros', 'Estadísticas', dash('numeros'), 'numeros vendido cobrado ingresos embudo', { tambien: ['/dash/estadisticas'] }),
+        p('kpis', 'KPIs', dash('kpis'), 'cierre no show conversion embudo visitas'),
+        p('vision', 'Visión', dash('vision'), 'mapa del negocio tablero campañas'),
+        p('estudio', 'Estudio', dash('estudio'), 'pizarra notas ideas contenido reels carrusel blog prompts apuntes'),
+      ],
+    },
+    {
+      id: 'ventas',
+      label: 'Ventas',
+      paginas: [
+        p('matriculas', 'Matrículas', dash('matriculas'), 'leads tablero crm kanban'),
+        p('llamadas', 'Llamadas', dash('llamadas'), 'calendly agenda whatsapp'),
+        p('grabaciones-llamadas', 'Grabaciones', dash('grabaciones'), 'llamadas grabadas zoom drive objeciones notas'),
+        p('contactos', 'Contactos', dash('contactos'), 'leads personas buscar'),
+        p('tareas-ventas', 'Tareas', dash('tareas'), 'tareas de ventas flotar mover pendientes'),
+        ...grupo('material', 'Material', [
+          p('guion', 'Guion', dash('guion'), 'guion de llamada material de venta'),
+          p('enfoque', 'Enfoque', dash('enfoque'), 'programa nuevo material de venta'),
+          p('recursos-venta', 'Recursos', dash('recursos'), 'documentos carpetas material de venta'),
+        ]),
+        p('anuncios', 'Anuncios', dash('anuncios'), 'meta ads campañas coste lead'),
+        p('web', 'Web', '/dash/webs', 'analitica trafico visitas fuentes paginas enlaces utm redirecciones landing', { tambien: [dash('paginas'), dash('utm')] }),
+      ],
+    },
+    {
+      id: 'alumnos',
+      label: 'Alumnos',
+      paginas: [
+        p('para-hoy', 'Para hoy', dash('para-hoy'), 'a quien escribir whatsapp sin entrar', { tambien: ['/equipo?vista=alumnos'] }),
+        ...grupo('tareas', 'Tareas', [{ ...tareasSemana, label: q.retos ? 'Tarea semanal' : 'Tareas' }, q.retos && retos]),
+        ...grupo('progreso', 'Progreso', [
+          p('progreso-alumnos', 'Por dónde van', dash('progreso'), 'progreso recordatorio ultima vez', { tambien: ['/equipo?vista=alumnos&ver=progreso'] }),
+          p('seguimiento', 'Semana a semana', dash('seguimiento'), 'asistencia quien vino check-in', { tambien: ['/seguimiento'] }),
+          p('camino', 'Camino de 16 semanas', dash('camino'), 'cuando termina', { tambien: ['/equipo?vista=alumnos&ver=camino'] }),
+        ]),
+        p('notas', 'Seguimiento', dash('notas'), 'notas internas como lo veo monitor', { tambien: ['/equipo?vista=alumnos&ver=notas'] }),
+        ...grupo('preguntas', 'Consultas', [
+          p('consultas', 'Consultas', '/dash/consultas', 'dudas responder privadas soporte ayuda', { tambien: ['/responder-consultas', dash('soporte')] }),
+          mensajes,
+        ]),
+        ...grupo('comunidad', 'Comunidad', [
+          p('canales', 'Canales', '/dash/communities', 'comunidad chat tablon'),
+          p('puntos', 'Puntos y sorteo', dash('puntos'), 'clasificacion ganadores papeletas'),
+          p('resenas', 'Reseñas', dash('resenas'), 'testimonios video opinion'),
+          p('reportes', 'Reportes', dash('reportes'), 'reportar bloquear denuncias moderar'),
+        ]),
+        ...grupo('cuentas', 'Usuarios', [
+          p('usuarios', 'Usuarios', '/dash/users/settings/users', 'cuentas roles profes closers equipo invitaciones monitores', { tambien: ['/dash/users'] }),
+          p('grupos', 'Quién ve qué', dash('tandas'), 'grupos tandas beta programa nuevo acceso'),
+        ]),
+      ],
+    },
+    {
+      id: 'clases',
+      label: 'Clases',
+      paginas: [
+        p('calendario', 'Calendario', '/equipo?vista=calendario', 'proximas clases quien la da nueva clase', { tambien: [dash('profes')] }),
+        p('presentaciones', 'Presentaciones', '/equipo?vista=presentaciones', 'pdf pizarra notas'),
+        p('grabaciones', 'Grabaciones', '/grabaciones', 'recortar publicar video sala'),
+        p('dadas', 'Clases dadas', '/equipo?vista=archivo', 'archivo anteriores quien ha dado que pagar'),
+        p('organizar', 'Clases y grupos', '/organizar', 'organizar rood blauw mover alumno ver como'),
+        p('cursos', 'Cursos', '/dash/courses', 'formacion modulos lecciones editor contenido goteo'),
+        p('fallos', 'Fallos avisados', dash('fallos'), 'errores ejercicios avisan'),
+      ],
+    },
+    {
+      id: 'equipo',
+      label: 'Equipo',
+      paginas: [p('equipo-hoy', 'Quién tiene qué', '/equipo', 'sala de profesores asignar modulo tema de la semana'), chat, tareasEquipo, tableros, procesos],
+    },
+    {
+      id: 'dinero',
+      label: 'Dinero',
+      paginas: [
+        p('clientes', 'Clientes', dash('clientes'), 'ventas comisiones closer pagos'),
+        p('plazos', 'Pagos a plazos', dash('plazos'), 'cuotas cobros fallidos señal'),
+        p('facturas', 'Facturas', dash('facturas'), 'stripe dar de alta a mano empresa gestoria'),
+        p('gastos', 'Gastos', dash('gastos'), 'margen fijos'),
+        p('campanas', 'Campañas', dash('campanas'), 'cierre black friday roas cac'),
+      ],
+    },
+    {
+      id: 'ajustes',
+      label: 'Ajustes',
+      paginas: [
+        p('escuela', 'La escuela', '/dash/org/settings/general', 'ajustes generales logo portada organizacion', { tambien: ['/dash/org'] }),
+        p('correos', 'Correos y avisos', '/dash/avisos', 'email newsletter notificaciones plantillas', { tambien: [dash('correos')] }),
+        p('novedades', 'Novedades', '/novedades', 'publicar noticia que hay nuevo'),
+        p('automatizaciones', 'Automatizaciones', '/dash/workflows', 'workflows'),
+        p('estado', 'Estado', dash('estado'), 'errores fallos lento caida velocidad'),
+        p('actualizaciones', 'Actualizaciones', dash('actualizaciones'), 'developer cambios versiones subir publicar'),
+        p('auditoria', 'Auditoría', dash('auditoria'), 'auditor arp certificacion calidad'),
+      ],
+    },
+  ]
+}
+
+function partir(dir: string): [string, URLSearchParams] {
+  const [ruta, q = ''] = dir.split('#')[0].split('?')
+  return [ruta.replace(/\/+$/, '') || '/', new URLSearchParams(q)]
+}
+
+/**
+ * Cuánto casa una dirección con donde está la persona: 0 = nada; más alto =
+ * más exacto (la ruta más larga y, con la misma ruta, más parámetros iguales).
+ */
+export function puntuar(dir: string, ruta: string, busqueda: string): number {
+  const [r, pide] = partir(dir)
+  const [aqui] = partir(ruta)
+  // El Inicio del panel y el del equipo son solo esa página, no todo lo que cuelga.
+  const exacta = r === '/dash' || r === '/equipo'
+  if (aqui !== r && (exacta || !aqui.startsWith(r + '/'))) return 0
+  const hay = new URLSearchParams(busqueda)
+  let iguales = 0
+  for (const [k, v] of Array.from(pide.entries())) {
+    if (hay.get(k) !== v) return 0
+    iguales += 1
+  }
+  return r.length * 10 + iguales
+}
+
+const mejor = (pg: PaginaPanel, ruta: string, busqueda: string) => Math.max(...[pg.href, ...(pg.tambien || [])].map((d) => puntuar(d, ruta, busqueda)))
+
+/** Todas las páginas de una sección, sin grupos. */
+export const hojas = (s: SeccionPanel): PaginaPanel[] => s.paginas.flatMap((x) => x.sub || [x])
+
+export type Donde = { seccion: SeccionPanel; pagina: PaginaPanel; hoja: PaginaPanel }
+
+/** En qué sección y pestaña está esta dirección, o null si no es de ninguna. */
+export function dondeEstoy(secciones: SeccionPanel[], ruta: string, busqueda: string): Donde | null {
+  let hallado: Donde | null = null
+  let puntos = 0
+  for (const seccion of secciones) {
+    for (const pagina of seccion.paginas) {
+      for (const hoja of pagina.sub || [pagina]) {
+        const n = mejor(hoja, ruta, busqueda)
+        if (n > puntos) {
+          puntos = n
+          hallado = { seccion, pagina, hoja }
+        }
+      }
+    }
+  }
+  return hallado
+}
+
+/** Una clase abierta desde el Panel (su página, la sala, una grabación…) no es
+ *  una pestaña, pero pertenece a «Clases»: la barra la deja encendida. */
+export function seccionDeRuta(ruta: string): SeccionId | null {
+  const [r] = partir(ruta)
+  if (r === `/course/${CURSO_FORMACION_UUID}` || r.startsWith(`/course/${CURSO_FORMACION_UUID}/`)) return null
+  return /^\/(course|sala|sesion|grabacion|presentacion|pizarra|clases|calendario)(\/|$)/.test(r) ? 'clases' : null
+}
+
+const plano = (t: string) => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+/** El buscador: por el nombre, la sección o las palabras de cada página. Los
+ *  que empiezan por lo escrito, primero. */
+export function buscarPaginas(secciones: SeccionPanel[], q: string): { pagina: PaginaPanel; seccion: SeccionPanel }[] {
+  const t = plano(q.trim())
+  if (!t) return []
+  const palabras = t.split(/\s+/)
+  return secciones
+    .flatMap((seccion) => hojas(seccion).map((pagina) => ({ pagina, seccion })))
+    .map((x) => {
+      const nombre = plano(x.pagina.label)
+      const todo = `${nombre} ${plano(x.seccion.label)} ${plano(x.pagina.claves || '')}`
+      // Palabra entera, o el principio de una: «sop» es Procesos, no «soporte».
+      const lista = todo.split(/\s+/)
+      const peso = nombre.startsWith(t)
+        ? 4
+        : palabras.every((w) => lista.includes(w))
+          ? 3
+          : nombre.includes(t)
+            ? 2
+            : palabras.every((w) => lista.some((x) => x.startsWith(w)))
+              ? 1
+              : 0
+      return { ...x, peso }
+    })
+    .filter((x) => x.peso)
+    .sort((a, b) => b.peso - a.peso)
+    .map(({ pagina, seccion }) => ({ pagina, seccion }))
+}

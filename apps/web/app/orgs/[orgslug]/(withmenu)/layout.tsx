@@ -16,6 +16,7 @@ import { PageViewTracker } from '@components/Analytics/PageViewTracker'
 import { usePathname } from 'next/navigation'
 import { usePlan } from '@components/Hooks/usePlan'
 import { getGoogleFontUrl, DEFAULT_FONT } from '@/lib/fonts'
+import { useEspacio } from '@/lib/nawar/espacioStore'
 import { PantallaPausa, useAcceso } from '@components/Pages/Acceso/AccesoPausa'
 import { PantallaFormacionPausada } from '@components/Pages/Acceso/FormacionPausada'
 import { rutaDeClaseEnDirecto, rutaEnPausa } from '@services/student/acceso'
@@ -139,6 +140,9 @@ function LayoutContent({ children, orgslug }: { children: React.ReactNode; orgsl
   const acceso = useAcceso(enRutaDePausa || enClaseEnDirecto)
   const enPausa = enRutaDePausa && !!acceso?.pausado
   const formacionPausada = !enPausa && enClaseEnDirecto && acceso?.formacion_pausa?.estado === 'activa'
+  // El Panel (24/12/2026) va sobre blanco, igual en /equipo que en /dash.
+  const { activo: conEspacios, espacio } = useEspacio()
+  const enPanel = conEspacios && espacio === 'trabajo'
   const isLessonPage = enLeccion && !enPausa && !formacionPausada
 
   // El ancho reservado para la barra del curso se fija AQUÍ, en cuanto se sabe
@@ -168,7 +172,7 @@ function LayoutContent({ children, orgslug }: { children: React.ReactNode; orgsl
       data-platform-bg
       className="min-h-[100dvh]"
       style={{
-        backgroundColor: '#F5F7FB',
+        backgroundColor: enPanel ? '#FFFFFF' : '#F5F7FB',
         ...(customFont ? { fontFamily: `'${customFont}', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif, "Apple Color Emoji", var(--font-emoji, "Segoe UI Emoji")` } : {}),
       }}
     >
@@ -177,6 +181,8 @@ function LayoutContent({ children, orgslug }: { children: React.ReactNode; orgsl
       <div className={`flex min-h-[100dvh] ${isLessonPage ? '' : 'pt-14 contenido-app'}`}>
         {!isLessonPage && <OrgSidebar orgslug={orgslug} />}
         <div className={`flex flex-1 min-w-0 flex-col ${isLessonPage ? 'lg:pl-[var(--course-sidebar-w,340px)] transition-[padding] duration-200' : ''}`}>
+          {/* Las pestañas del Panel (24/12/2026): las pinta OrgSidebar aquí. */}
+          <div id="tira-panel" />
           <div ref={entrada} className="flex-1 relative" style={{ zIndex: 'var(--z-content)' }}>
             {enPausa && acceso ? (
               <PantallaPausa acceso={acceso} orgslug={orgslug} />

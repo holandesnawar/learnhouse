@@ -5,7 +5,7 @@
  * siguiente cobro y, si alguno no entró, por qué. Los cobros los hace Stripe
  * solo; la escuela se pone al día cada mañana, y «Comprobar con Stripe» lo
  * hace en el momento. El acceso NO se quita solo si un cobro falla: eso lo
- * decide el equipo (Panel → Usuarios).
+ * decide el equipo (Panel → Alumnos → Usuarios).
  */
 
 import React, { useState } from 'react'
@@ -57,7 +57,7 @@ export default function PlanPagosFicha({ plan: inicial }: { plan: PlanPagos }) {
       {plan.fallo ? <p className="text-[12.5px] text-[#B91C1C] leading-snug">{plan.fallo}</p> : null}
       {plan.estado === 'fallido' || plan.estado === 'cancelado' ? (
         <p className="text-[12px] text-[#6B7280] leading-snug">
-          Sigue teniendo acceso a la escuela. Si hay que quitárselo, es en Panel → Usuarios.
+          Sigue teniendo acceso a la escuela. Si hay que quitárselo, es en Panel → Alumnos → Usuarios.
         </p>
       ) : null}
       {plan.pausa?.debe && plan.pausa.pagar_url ? (

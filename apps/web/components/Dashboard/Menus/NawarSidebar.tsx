@@ -1,7 +1,12 @@
 'use client'
 
 /**
- * La barra del panel de Holandés Nawar.
+ * La barra del panel del CLOSER.
+ *
+ * ⚠️ Desde el 24/12/2026 el administrador ya no la usa: hay un solo Panel, con
+ * la barra de la escuela (OrgSidebar) y sus secciones en `lib/nawar/panel.ts`.
+ * Aquí queda solo lo de vender (`gruposDelCloser`). Lo que sigue cuenta cómo
+ * era cuando la llevaban los dos.
  *
  * Sustituye a DashLeftMenu (la de LearnHouse, que sigue en el repo por si
  * hace falta volver). Aquella traía todo lo que LearnHouse sabe hacer —
@@ -47,37 +52,19 @@ import { cn } from '@/lib/utils'
 import { ACTIVO_SOBRE_MARCA, FONDO_MARCA } from '@/lib/nawar/marca'
 import {
   ArrowSquareOut,
-  BookOpen,
   CaretDown,
-  ChalkboardTeacher,
   ChartBar,
-  ChatsCircle,
-  Flag,
-  EnvelopeSimple,
-  GearSix,
   House,
-  Lightning,
   MagnifyingGlass,
-  Question,
   SidebarSimple,
   SignOut,
   Star,
-  UserCircle,
-  UsersThree,
   Kanban,
   Globe,
-  LinkSimple,
-  Wallet,
-  ChartLineUp,
   Gauge,
-  CalendarDots,
-  Path,
   X,
   Lightbulb,
   BookOpenText,
-  Pulse,
-  RocketLaunch,
-  ShieldCheck,
 } from '@phosphor-icons/react'
 
 export type Item = {
@@ -134,86 +121,6 @@ const VENTAS: Item = {
   tambien: ['llamadas', 'grabaciones', 'contactos', 'tareas', 'guion', 'enfoque', 'recursos'].map((t) => `/dash/estadisticas?tab=${t}`),
   claves: 'matriculas llamadas calendly agenda whatsapp contactos leads tareas guion enfoque recursos material de venta crm tablero',
 }
-const NUMEROS: Item = {
-  href: '/dash/estadisticas',
-  label: 'Números',
-  icon: I(ChartBar),
-  tambien: ['kpis', 'vision', 'anuncios'].map((t) => `/dash/estadisticas?tab=${t}`),
-  es: (p, s) => p.includes('/dash/estadisticas') && (!s.includes('tab=') || s.includes('tab=numeros')),
-  claves: 'estadisticas ventas embudo kpis cierre no show vision mapa campañas anuncios meta coste lead',
-}
-const DINERO: Item = {
-  href: '/dash/estadisticas?tab=clientes',
-  label: 'Dinero',
-  icon: I(Wallet),
-  tambien: ['plazos', 'facturas', 'gastos', 'campanas'].map((t) => `/dash/estadisticas?tab=${t}`),
-  claves: 'clientes pagos comisiones plazos cuotas facturas stripe gastos margen dar de alta a mano campañas cierre black friday roas cac',
-}
-const ALUMNOS: Item = {
-  href: '/dash/estadisticas?tab=para-hoy',
-  label: 'Alumnos',
-  icon: I(ChartLineUp),
-  tambien: ['tareas-semana', 'progreso', 'notas', 'seguimiento', 'camino', 'puntos', 'resenas', 'tandas'].map((t) => `/dash/estadisticas?tab=${t}`),
-  claves: 'tareas semanales rubrica corregir estandares a1 banco para hoy a quien escribir whatsapp progreso recordatorio sin entrar seguimiento notas internas monitor como lo veo tareas corregir check-in camino 16 semanas reseñas video testimonio grupos tandas beta programa nuevo quien ve que',
-}
-const CLASES: Item = {
-  href: '/dash/estadisticas?tab=profes',
-  label: 'Clases y ejercicios',
-  icon: I(ChalkboardTeacher),
-  tambien: ['/dash/estadisticas?tab=fallos'],
-  claves: 'profesores masterclass spreekclub presentacion grabacion fallos errores ejercicios avisan',
-}
-
-export const GRUPOS_DEL_PANEL: Grupo[] = [
-  { titulo: '', items: [INICIO, ESTUDIO, PROCESOS] },
-  { titulo: 'Negocio', items: [VENTAS, NUMEROS, DINERO] },
-  {
-    titulo: 'Escuela',
-    items: [
-      ALUMNOS,
-      { href: '/dash/users/settings/users', label: 'Usuarios', icon: I(UserCircle), es: (p) => p.includes('/dash/users') && !p.includes('/usergroups'), claves: 'cuentas roles' },
-      { href: '/dash/courses', label: 'Cursos', icon: I(BookOpen), claves: 'formacion clases modulos' },
-      CLASES,
-    ],
-  },
-  {
-    titulo: 'Comunicación',
-    items: [
-      { href: '/dash/communities', label: 'Comunidad', icon: I(ChatsCircle), claves: 'canales chat' },
-      { href: '/dash/estadisticas?tab=reportes', label: 'Reportes', icon: I(Flag), claves: 'reportar bloquear denuncias moderar comunidad' },
-      { href: '/dash/consultas', label: 'Consultas', icon: I(Question), claves: 'dudas responder privadas soporte ayuda tiempos de respuesta' },
-      {
-        href: '/dash/avisos',
-        label: 'Correos y avisos',
-        icon: I(EnvelopeSimple),
-        tambien: ['/dash/estadisticas?tab=correos'],
-        es: (p) => p.includes('/dash/avisos'),
-        claves: 'email newsletter black friday ebook campaña systeme reserva',
-      },
-      {
-        // La web entera (08/11/2026): analítica, páginas, enlaces y UTM.
-        href: '/dash/webs',
-        label: 'Web',
-        icon: I(Globe),
-        tambien: ['/dash/estadisticas?tab=paginas'],
-        es: (p) => p.includes('/dash/webs'),
-        claves: 'analitica analytics google trafico visitas fuentes campañas anuncios paid organico paginas landing embudo admision redirecciones utm enlaces cortos black friday',
-      },
-    ],
-  },
-  {
-    titulo: 'Ajustes',
-    items: [
-      { href: '/dash/users/settings/usergroups', label: 'Equipo y grupos', icon: I(UsersThree), es: (p) => p.includes('/usergroups'), claves: 'profes closers testers' },
-      { href: '/dash/workflows', label: 'Automatizaciones', icon: I(Lightning), claves: 'workflows' },
-      { href: '/dash/estadisticas?tab=estado', label: 'Estado de la escuela', icon: I(Pulse), claves: 'errores fallos lento caida algo salio mal velocidad' },
-      { href: '/dash/estadisticas?tab=actualizaciones', label: 'Actualizaciones', icon: I(RocketLaunch), claves: 'developer cambios arreglos versiones subir publicar app web novedades' },
-      { href: '/dash/estadisticas?tab=auditoria', label: 'Auditoría', icon: I(ShieldCheck), claves: 'auditor arp certificacion calidad acceso' },
-      { href: '/dash/org/settings/general', label: 'Ajustes', icon: I(GearSix), es: (p) => p.includes('/dash/org'), claves: 'logo favicon organizacion' },
-    ],
-  },
-]
-
 /**
  * Lo que ve el closer: lo de vender, sus KPIs y las páginas de la web. Nada
  * de "Estadísticas" salvo que el administrador le abra los Números: con esa
@@ -371,7 +278,7 @@ export default function NawarSidebar() {
   if (!org || !session) return null
 
   // El closer: lo suyo (gruposDelCloser), y Números si se los abren.
-  const base = isCloser ? gruposDelCloser(closerVeNumeros) : GRUPOS_DEL_PANEL
+  const base = gruposDelCloser(closerVeNumeros)
   const grupos = conFavoritos(base, favoritos)
   const encontrados = buscarEnPanel(base, buscar)
 

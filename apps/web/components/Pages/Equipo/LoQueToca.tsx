@@ -1,6 +1,6 @@
 'use client'
 /**
- * «Lo que tienes que hacer», arriba de Trabajo → Hoy (23/12/2026). Usuario:
+ * «Lo que tienes que hacer», arriba del Inicio del equipo (23/12/2026). Usuario:
  * «no está muy claro lo que tienen que hacer… todos tienen asignado mínimo un
  * módulo de la siguiente formación, debería salir como tarea».
  *

@@ -9163,6 +9163,28 @@ con tres pestañas (`Pages/Tareas/PaginaTareas.tsx`, `?ver=`): Panel → Alumnos
   `.franja-hora-app` (globals.css) lo bajan de la hora. Una ventana nueva a toda la
   altura: `fixed inset-0 flex` con `justify-end` o `flex-col` ya lo respeta.
 
+## Un solo Panel (24/12/2026)
+Usuario: «la parte de trabajo no la entiendo, es como la de panel… puede quedar
+como dos paneles». «Trabajo» y /dash son ahora UN Panel; el otro sitio es la
+Escuela (lo que ve un alumno). Botón **Panel / Escuela** arriba de la barra.
+- **`apps/web/lib/nawar/panel.ts` manda** (cabecera: LEERLA; test `panel.test.ts`):
+  las secciones (Inicio, Ventas, Alumnos, Clases, Equipo, Dinero, Ajustes; el
+  profe y el monitor, solo Inicio, Alumnos, Clases y Equipo), sus páginas, las
+  palabras del buscador y en qué sección está cada dirección. **Una página nueva
+  del equipo o una pestaña nueva de /dash/estadisticas se añade AHÍ** (el test
+  falla si no). Las direcciones no cambiaron.
+- La barra es siempre `OrgSidebar`, también en /dash (`ClientAdminLayout`); las
+  pestañas, el buscador y los favoritos, en `Objects/Menus/PanelPiezas.tsx`, que se
+  pintan en el hueco `#tira-panel` de cada marco. Las páginas a pantalla entera
+  descuentan `--tira-h`. **El closer sigue con su panel** (`NawarSidebar`).
+- Quién entra: los administradores siempre; el resto del equipo, desde Equipo →
+  Quién tiene qué → «Quién entra al Panel». Hasta entonces, su barra de antes.
+- En el código el espacio se sigue llamando `trabajo` (`espacios.ts`).
+- Los Procesos nombran los caminos nuevos: `services/equipo/rutas_panel.py` los
+  cambió una vez también en los guardados. Si se mueve una página, añadir su
+  cambio con otra marca. Donde esta ficha diga «Trabajo → …», «Sala de profesores
+  → …» o «Panel → Comunicación / Escuela / Web», buscarlo en `panel.ts`.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.
@@ -12063,6 +12085,7 @@ leerla), `routers/moderacion.py` (`/api/v1/moderacion/…`), tablas nuevas
   siguiente). «Anterior» y «Siguiente» de la lección, uno al lado del otro.
 
 ## Dos espacios para el equipo, «Trabajo» y «Escuela», y el chat del equipo (22/12/2026, EN PRUEBAS)
+⚠️ Desde el 24/12/2026 «Trabajo» es el Panel, uno solo con /dash: ver «Un solo Panel».
 Usuario: «separar lo que es la escuela para profesores de lo que es la escuela
 para alumnos… que inicien sesión desde el mismo portal pero que vean otras
 cosas… un espacio de trabajo, con los tableros, chat… junto con lo que ven los

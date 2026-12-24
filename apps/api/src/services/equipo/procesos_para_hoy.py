@@ -22,7 +22,7 @@ TITULO = "Para hoy: escribir a los alumnos cada mañana"
 TEXTO = """## En corto
 - **Quién**: el monitor. La dirección lleva los pagos y los casos que él no puede resolver.
 - **Cuándo**: de lunes a viernes, por la mañana. Con la lista vacía, no hay nada que hacer.
-- **Dónde**: Sala de profesores → **Alumnos** → **Para hoy**. La dirección, en Panel → Alumnos → Para hoy.
+- **Dónde**: Panel → **Alumnos** → **Para hoy**.
 - **Para qué**: que nadie se quede atrás sin que lo sepamos en unos días.
 
 ## Paso a paso

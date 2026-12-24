@@ -304,7 +304,7 @@ export const cambiarCanalEquipo = (orgId: number, uuid: string, datos: { nombre?
 export const borrarCanalEquipo = (orgId: number, uuid: string, token: string) =>
   pedir<{ ok: boolean }>(`${base()}/org/${orgId}/chat/canal/${uuid}`, token, 'DELETE')
 
-/* Lo que tienes que hacer, en Trabajo → Hoy (23/12/2026). Servidor:
+/* Lo que tienes que hacer, en el Inicio del equipo (23/12/2026). Servidor:
  * apps/api/src/services/equipo/hoy.py. */
 export type ModuloHoy = {
   id: number

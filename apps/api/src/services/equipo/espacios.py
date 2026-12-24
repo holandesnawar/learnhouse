@@ -1,5 +1,10 @@
 """
-Dos espacios en la misma escuela: «Trabajo» y «Escuela» (22/12/2026, EN PRUEBAS).
+El Panel y la Escuela: quién tiene los dos (22/12/2026, EN PRUEBAS).
+
+⚠️ Desde el 24/12/2026 «Trabajo» es **el Panel**, uno solo con el de /dash
+(usuario: "puede quedar como dos paneles… no abrir «trabajo» y no entender
+nada"). Qué ve cada uno en él: apps/web/lib/nawar/panel.ts. En el código el
+espacio se sigue llamando `trabajo`. Cómo nació:
 
 Pedido del usuario: "separar lo que es la escuela para profesores de lo que es
 la escuela para alumnos… que los profesores inicien sesión desde el mismo
@@ -16,8 +21,8 @@ primero SOLO para él.
 Quién lo ve (`ve`): los administradores siempre; el resto del equipo, si está
 en la lista de pruebas o si se ha abierto a todo el equipo. Sin tabla:
 org_config `espacio_trabajo` = {"todos": bool, "pruebas": [user_id…],
-"canales": true (los canales del chat ya se crearon)}. Se cambia en Trabajo →
-Hoy → «Quién ve los dos espacios».
+"canales": true (los canales del chat ya se crearon)}. Se cambia en Panel →
+Equipo → Quién tiene qué → «Quién entra al Panel».
 """
 
 from __future__ import annotations
