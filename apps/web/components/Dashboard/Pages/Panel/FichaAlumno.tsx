@@ -48,6 +48,7 @@ import { colorCloser } from '@lib/nawar/colorCloser'
 import { mensajeAtascado, resumenAtasco } from '@/lib/nawar/atascados'
 import { aCaja, comisionCents, leerEuros, pctQueCuadra, textoPct } from '@lib/nawar/comision'
 import ComisionPct from './ComisionPct'
+import { QueHacerFicha } from './ParaHoyPanel'
 import { CURSO_FORMACION_UUID, RUTA_FORMACION } from '@/lib/nawar/cursos'
 import { getSchoolUrl } from '@services/config/config'
 import { avisoTrasBorrar, borrarContacto, type Cita, type VolverALlamar } from '@services/stats/contactos'
@@ -706,7 +707,11 @@ export default function FichaAlumno({
               />
             </Tira>
 
-            {aviso ? <div className="mt-6">{aviso}</div> : null}
+            {admin && alumno ? (
+              <QueHacerFicha orgId={org?.id} userId={alumno.user_id} token={token} siNoHay={aviso} onPagos={() => setPestana('pagos')} onHecho={refrescar} />
+            ) : aviso ? (
+              <div className="mt-6">{aviso}</div>
+            ) : null}
 
             <Sec
               titulo="Formación"

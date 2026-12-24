@@ -1123,6 +1123,13 @@ async def _tareas_items(user_id: int, org_ids: List[int], db_session: AsyncSessi
         admin = superadmin or await is_org_admin(user_id, org_id, db_session)
         if admin or await is_org_staff(user_id, org_id, db_session):
             out.extend(await avisos_equipo(org_id, admin, db_session, user_id))
+            # «Hoy te toca escribir a 4 alumnos» (24/12/2026), si está encendido.
+            try:
+                from src.services.equipo.para_hoy import para_la_campana as _para_hoy
+
+                out.extend(await _para_hoy(org_id, user_id, admin, db_session))
+            except Exception:  # noqa: BLE001
+                await db_session.rollback()
             # «N avisos de fallos en ejercicios» (23/11/2026), a los administradores.
             if admin:
                 try:

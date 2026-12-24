@@ -252,7 +252,7 @@ def filas_de_hoy(
     fila("corregir", "ambar", "Tareas por corregir", por_corregir, "", "/dash/estadisticas?tab=seguimiento")
     fila("grupo", "ambar", "Pagaron y no tienen grupo", len(sin_grupo), _nombres(sin_grupo), "/dash/estadisticas?tab=tandas")
     fila("porllamar", "gris", "Por llamar o que no contestaron", por_llamar, "", "/dash/estadisticas?tab=matriculas")
-    fila("avanzar", "gris", "Alumnos 14 días sin avanzar", sin_avanzar, "", "/dash/estadisticas?tab=progreso")
+    fila("avanzar", "gris", "Alumnos 14 días sin avanzar", sin_avanzar, "", "/dash/estadisticas?tab=para-hoy")
     return filas
 
 

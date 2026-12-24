@@ -66,6 +66,8 @@ const KIND_STYLE: Record<string, { icon: any; color: string }> = {
   fallos: { icon: Flag, color: 'text-[#0b2da0]' },
   // Ayuda y soporte (14/12/2026): respuesta del equipo / solicitudes sin responder.
   soporte: { icon: LifeBuoy, color: 'text-[#0b2da0]' },
+  // «Hoy te toca escribir a Ana y 2 más» (24/12/2026).
+  'para-hoy': { icon: ClipboardCheck, color: 'text-[#0b2da0]' },
   checkin: { icon: PhoneCall, color: 'text-[#0b2da0]' },
   // «Te han asignado una tarea» de la sala de profes (03/12/2026).
   'tarea-equipo': { icon: ListChecks, color: 'text-[#0b2da0]' },

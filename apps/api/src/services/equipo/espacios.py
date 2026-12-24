@@ -128,7 +128,7 @@ async def guardar(
 
 #: Las direcciones de la escuela que son trabajo del equipo.
 _RUTAS_TRABAJO = ("/equipo", "/tableros", "/seguimiento", "/responder-consultas", "/grabaciones", "/organizar", "/pizarra", "/dash")
-_TIPOS_TRABAJO = ("corregir", "checkin", "decidir", "fallos", "reporte", "proceso", "tarea-equipo", "tablero-mencion", "tablero-compartido", "llamada-nota", "resenas")
+_TIPOS_TRABAJO = ("corregir", "checkin", "para-hoy", "decidir", "fallos", "reporte", "proceso", "tarea-equipo", "tablero-mencion", "tablero-compartido", "llamada-nota", "resenas")
 
 
 def es_de_trabajo(tipo: str, url: str) -> bool:

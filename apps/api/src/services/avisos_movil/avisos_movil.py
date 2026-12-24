@@ -496,6 +496,12 @@ TIPOS: dict[str, dict] = {
         "descripcion": "Los mensajes de tus compañeros: siempre si te escriben o te mencionan; los demás de un canal, como mucho uno cada 10 minutos.",
         "ejemplo": ("Paul en Clases", "¿Alguien puede dar la clase del jueves?", "/equipo/chat"),
     },
+    "para-hoy": {
+        # 24/12/2026: services/equipo/para_hoy.py. A los monitores y administradores.
+        "para": "equipo", "personal": True, "nombre": "A quién escribir hoy",
+        "descripcion": "De lunes a viernes a las 9:00, los alumnos a los que toca escribir o llamar ese día.",
+        "ejemplo": ("Hoy te toca escribir a 4 alumnos", "Ana, Luis y 2 más", "/equipo?vista=alumnos"),
+    },
     "llamada": {
         "para": "admin", "personal": True, "nombre": "Llamada reservada",
         "descripcion": "Cada llamada que se reserva en Calendly o en la web.",
@@ -1254,6 +1260,16 @@ async def vuelta(db_session: AsyncSession, ahora: Optional[datetime] = None) -> 
         try:
             salida["papeletas"] = await recordar_papeletas(org_id, db_session, ahora)
         except Exception:  # noqa: BLE001 — que no pare lo demás
+            try:
+                await db_session.rollback()
+            except Exception:  # noqa: BLE001
+                pass
+        # A quién escribir hoy (24/12/2026): de lunes a viernes, a las 9.
+        try:
+            from src.services.equipo.para_hoy import avisar_por_la_manana
+
+            salida["para_hoy"] = await avisar_por_la_manana(org_id, db_session, ahora)
+        except Exception:  # noqa: BLE001
             try:
                 await db_session.rollback()
             except Exception:  # noqa: BLE001

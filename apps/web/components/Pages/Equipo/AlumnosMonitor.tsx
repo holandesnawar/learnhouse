@@ -6,7 +6,7 @@
  * semanas; es importante que no tenga ningún botón de avisar alumnos, dinero,
  * fichas complejas, número de teléfono… nada que haga una acción con peso».
  *
- * Tres pestañas (`?ver=`): Seguimiento (las notas de cada semana, lo único
+ * Pestañas (`?ver=`): Seguimiento (las notas de cada semana, lo único
  * que escribe), Progreso y Camino de 16 semanas, SOLO PARA MIRAR: aquí no hay
  * ningún botón que mande nada a un alumno ni cambie su cuenta, y el servidor
  * ya ni manda el correo ni el teléfono
@@ -16,6 +16,9 @@
  * Cambio del 16/12/2026 (lo pidió el usuario): en Seguimiento cada alumno
  * lleva «WhatsApp», con su teléfono y mensajes ya escritos para que el
  * monitor le escriba. Solo abre WhatsApp en su móvil: no manda nada solo.
+ *
+ * Desde el 24/12/2026 empieza por «Para hoy» (`ParaHoy.tsx`): a quién escribir,
+ * por qué y qué hacer. Seguimiento es `?ver=notas`.
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
@@ -31,10 +34,12 @@ import {
 import { textoBienvenida } from '@/lib/nawar/bienvenida'
 import { Barra, ModulosPorAvance, cuando, diaCorto, modulo } from '@components/Dashboard/Pages/Panel/AlumnoPiezas'
 import SeguimientoAlumnos from './SeguimientoAlumnos'
+import ParaHoy from './ParaHoy'
 
-type Ver = 'seguimiento' | 'progreso' | 'camino'
+type Ver = 'hoy' | 'notas' | 'progreso' | 'camino'
 const PESTANAS: { id: Ver; titulo: string }[] = [
-  { id: 'seguimiento', titulo: 'Seguimiento' },
+  { id: 'hoy', titulo: 'Para hoy' },
+  { id: 'notas', titulo: 'Seguimiento' },
   { id: 'progreso', titulo: 'Progreso' },
   { id: 'camino', titulo: 'Camino de 16 semanas' },
 ]
@@ -485,12 +490,12 @@ export default function AlumnosMonitor({ orgId, token }: { orgId: number; token:
   const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
-  const pedida = (params?.get('ver') || 'seguimiento') as Ver
-  const ver: Ver = PESTANAS.some((p) => p.id === pedida) ? pedida : 'seguimiento'
+  const pedida = (params?.get('ver') || 'hoy') as Ver
+  const ver: Ver = PESTANAS.some((p) => p.id === pedida) ? pedida : 'hoy'
 
   const ir = (v: Ver) => {
     const q = new URLSearchParams(params?.toString() || '')
-    if (v === 'seguimiento') q.delete('ver')
+    if (v === 'hoy') q.delete('ver')
     else q.set('ver', v)
     router.replace(`${pathname}?${q.toString()}`, { scroll: false })
     window.dispatchEvent(new Event('nawar-vista'))
@@ -509,8 +514,10 @@ export default function AlumnosMonitor({ orgId, token }: { orgId: number; token:
         <Progreso orgId={orgId} token={token} />
       ) : ver === 'camino' ? (
         <Camino orgId={orgId} token={token} />
-      ) : (
+      ) : ver === 'notas' ? (
         <SeguimientoAlumnos orgId={orgId} token={token} />
+      ) : (
+        <ParaHoy orgId={orgId} token={token} />
       )}
     </div>
   )

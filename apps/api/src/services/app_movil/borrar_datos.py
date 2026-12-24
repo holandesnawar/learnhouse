@@ -46,6 +46,7 @@ _SUELTAS: list[tuple[str, tuple[str, ...], tuple[str, ...]]] = [
     ("drip_email_sent", ("user_id",), ()),
     ("ejercicio_aviso", ("user_id",), ()),
     ("seguimiento_alumno", ("user_id",), ()),
+    ("seguimiento_contacto", ("user_id",), ()),
     ("pausa_formacion", ("user_id",), ()),
     ("code_submission", ("user_id",), ()),
     ("aviso_movil", ("user_id",), ()),

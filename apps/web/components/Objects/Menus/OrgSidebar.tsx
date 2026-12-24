@@ -516,14 +516,15 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       items: [
         ...(monitor
           ? [
-              deSala('seguimiento', 'alumnos', 'Seguimiento', <Student size={20} weight="fill" />),
+              deSala('seguimiento', 'alumnos', 'Para hoy', <Student size={20} weight="fill" />),
+              deSala('notas-alumnos', 'alumnos', 'Seguimiento', <Note size={20} weight="fill" />, 'notas'),
               deSala('progreso-alumnos', 'alumnos', 'Progreso', <ChartLineUp size={20} weight="fill" />, 'progreso'),
               deSala('camino-alumnos', 'alumnos', 'Camino de 16 semanas', <Path size={20} weight="fill" />, 'camino'),
             ]
           : [
               { key: 'corregir', href: '/seguimiento', label: 'Tareas y asistencia', icon: <Checks size={20} weight="fill" /> },
               { key: 'responder', href: '/responder-consultas', label: 'Consultas', icon: <Question size={20} weight="fill" /> },
-              ...(isAdmin ? [deSala('notas-alumnos', 'alumnos', 'Notas de seguimiento', <Note size={20} weight="fill" />)] : []),
+              ...(isAdmin ? [deSala('para-hoy', 'alumnos', 'Para hoy', <Student size={20} weight="fill" />)] : []),
             ]),
         ...(accesoReto?.equipo ? [{ key: 'retos', href: '/equipo/retos', label: 'Retos', icon: <Microphone size={20} weight="fill" /> }] : []),
         itemMensajesAlumnos,

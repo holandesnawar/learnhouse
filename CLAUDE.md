@@ -9011,6 +9011,33 @@ pruebas. El proceso, en `services/equipo/procesos_spreekclub.py` (se crea una ve
 en borrador, marca `spreekclub-v1`). Sin decidir: la fecha y dónde van las
 tareas semanales con rúbrica, que hoy cuelgan de las Conversatieles.
 
+## «Para hoy»: a quién escribir, por qué y qué hacer (24/12/2026)
+Usuario: «que la plataforma sepa qué pasa con cada alumno y recomiende algo… los
+pasos fáciles, el WhatsApp directo, qué hizo esta semana, dónde asistió y dónde
+no… delegar en el monitor… y no estar un jueves de noche viendo quién se queda
+atrás». Una sola lista: Panel → Alumnos → **Para hoy** (`?tab=para-hoy`, la
+primera pestaña) y, para el monitor, Sala de profesores → Alumnos (Seguimiento
+pasa a `?ver=notas`). Sustituye a «Sin avanzar en la formación» (`Atascados.tsx`,
+borrado).
+- **Cerebro**: `services/equipo/para_hoy.py` (cabecera: LEERLA; reglas arriba del
+  todo, puras con test `test_para_hoy.py`). A cada alumno UNA recomendación, la más
+  importante: pago pendiente, nunca entró, la dirección pide atención, 7 días sin
+  entrar (con 14, llamada), bienvenida, llamada de la semana 4/8/12 (solo esa
+  semana y la siguiente), 14 días sin avanzar, no viene a las clases, tareas, fin
+  del camino, módulo superado. Cada motivo con sus pasos (WhatsApp → llamada →
+  dirección) y su mensaje. En pausa, nada.
+- **Nada se manda solo**: abre WhatsApp y pregunta «¿Se lo has enviado?». Lo que
+  se apunta va a la tabla nueva `seguimiento_contacto`; de ahí sale «Esperando»,
+  el paso siguiente y «N han vuelto».
+- **El monitor no ve los pagos** ni lo que pasa a dirección (sale «lo lleva la
+  dirección»). Profes, closers y alumnos: 403.
+- **Aviso de cada mañana** (campana y móvil, L-V 9-12), APAGADO de serie: casilla
+  «Avisar cada mañana…» (org_config `seguimiento_diario.activo`). El monitor
+  recibe lo suyo; el administrador, solo lo de dirección.
+- Pantalla `Pages/Equipo/ParaHoy.tsx` + `ParaHoyCaso.tsx` (también en la ficha del
+  alumno, por `Panel/ParaHoyPanel.tsx`). Proceso en borrador para el monitor:
+  `services/equipo/procesos_para_hoy.py`.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.
