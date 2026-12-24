@@ -38,6 +38,10 @@ type Doc = {
 async function esperarImagenes(raiz: HTMLElement | null) {
   if (!raiz) return
   const imgs = Array.from(raiz.querySelectorAll('img'))
+  // El documento está escondido hasta imprimir: una foto «lazy» no se pediría nunca.
+  imgs.forEach((im) => {
+    im.loading = 'eager'
+  })
   await Promise.all(
     imgs.map((im) =>
       im.complete
