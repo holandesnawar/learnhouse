@@ -204,10 +204,19 @@ function Formulario() {
                   }`}
                 >
                   <input type="radio" name="metodo" value={m.id} checked={elegido === m.id} onChange={() => setElegido(m.id)} className="mt-1 accent-[#025dc7]" />
-                  <span className="min-w-0">
+                  <span className="min-w-0 flex-1">
                     <span className="block text-[15px] font-bold text-[#1D0084]">{m.nombre}</span>
                     <span className="block text-[14px] text-[#0a1656] leading-snug">{m.linea}</span>
                   </span>
+                  {/* Un logo por método, en /public (pago-in3.svg…). Uno sin logo se queda con su nombre. */}
+                  <img
+                    src={`/pago-${m.id}.svg`}
+                    alt=""
+                    className="h-8 w-auto shrink-0 self-center"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none'
+                    }}
+                  />
                 </label>
               ))}
             </div>

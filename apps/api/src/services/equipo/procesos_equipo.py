@@ -229,8 +229,9 @@ PROCESOS: list[tuple[str, str, str, str]] = [
 ]
 
 
-async def crear_si_toca(db: AsyncSession, marca: str = MARCA, procesos: list | None = None) -> list[int]:
-    """Crea estos procesos en borrador, una vez por escuela (`marca`)."""
+async def crear_si_toca(db: AsyncSession, marca: str = MARCA, procesos: list | None = None, preparar=None) -> list[int]:
+    """Crea estos procesos en borrador, una vez por escuela (`marca`).
+    `preparar(org_id, texto)`: el texto que se guarda (el de los pagos sube sus fotos)."""
     from src.db.equipo import EquipoDocumento
     from src.db.organization_config import OrganizationConfig
 
@@ -253,6 +254,8 @@ async def crear_si_toca(db: AsyncSession, marca: str = MARCA, procesos: list | N
         for carpeta, titulo, resumen, texto in PROCESOS if procesos is None else procesos:
             if titulo.lower() in titulos:
                 continue
+            if preparar:
+                texto = await preparar(org_id, texto)
             orden += 1
             creados += 1
             db.add(

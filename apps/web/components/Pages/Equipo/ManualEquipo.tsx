@@ -49,6 +49,9 @@ import dynamic from 'next/dynamic'
 import { esJson, paraElEditor, textoPlano } from '@/lib/nawar/textoProceso'
 import { PLANTILLA_PROCESO } from '@/lib/nawar/plantillaProceso'
 import MapaProcesos from './MapaProcesos'
+import { subirImagenNovedad } from '@services/novedades/novedades'
+import { useOrg } from '@components/Contexts/OrgContext'
+import { useLHSession } from '@components/Contexts/LHSessionContext'
 import BotonPdfProceso from './BotonPdfProceso'
 import {
   arbol,
@@ -298,6 +301,16 @@ function Editor({
   onCancelar: () => void
   onGuardar: (d: Parameters<typeof crearDoc>[1]) => Promise<void>
 }) {
+  const org = useOrg() as any
+  const session = useLHSession() as any
+  // Capturas dentro del proceso (24/12/2026): el mismo almacén que las Novedades.
+  const subirFoto = async (f: File): Promise<string | null> => {
+    const token = session?.data?.tokens?.access_token
+    if (!org?.id || !token) return null
+    const r = await subirImagenNovedad(org.id, f, token)
+    if (!r.ok) toast.error(r.error || 'No se ha podido subir la foto')
+    return r.url || null
+  }
   const [titulo, setTitulo] = useState(doc.titulo || '')
   const [seccion, setSeccion] = useState(doc.seccion || '')
   const [resumen, setResumen] = useState(doc.resumen || '')
@@ -391,12 +404,13 @@ function Editor({
             onCambio={setTexto}
             alEmpezar={setTexto}
             clase={`${CLASE_PROCESO} min-h-[360px]`}
+            subirImagen={subirFoto}
             placeholder="Escribe los pasos. Usa «Título» para cada parte, la lista numerada para los pasos y la cita para los «ojo con esto»."
           />
         </div>
         <p className="mt-1.5 text-[12px] text-[#6B7393]">
-          Títulos, listas, pasos numerados, citas, tablas y enlaces (Google
-          Docs, Loom…). Se guarda al pulsar «Guardar».
+          Títulos, listas, pasos numerados, citas, tablas, fotos y enlaces
+          (Google Docs, Loom…). Se guarda al pulsar «Guardar».
         </p>
       </div>
       <div className="rounded-xl border border-[#EEF1F7] p-4 space-y-3">

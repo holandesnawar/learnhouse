@@ -245,6 +245,14 @@ async def pasar_si_toca() -> None:
                         hechos.setdefault(org_id, [])
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudo crear el proceso de «Para hoy»")
+                # Cómo cobrar, para los closers, con capturas, una vez (24/12/2026).
+                try:
+                    from src.services.equipo.procesos_pagos import crear_si_toca as proceso_pagos
+
+                    for org_id in await proceso_pagos(db):
+                        hechos.setdefault(org_id, [])
+                except Exception:  # noqa: BLE001
+                    logger.exception("No se pudo crear el proceso de las formas de pago")
                 # Los ejercicios mal hechos por nuestra culpa no cuentan como fallo (20/12/2026).
                 try:
                     from src.services.exercise_attempts.anulados import limpiar_si_toca as anulados
