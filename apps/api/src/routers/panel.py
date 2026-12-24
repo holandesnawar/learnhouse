@@ -62,6 +62,12 @@ class Movimiento(BaseModel):
     # Por si al ir a Seguimiento entra nueva en la lista de Llamadas.
     nombre: str = ""
     telefono: str = ""
+    # «Más adelante» (24/12): cuándo volver a llamarle (obligatorio), y si se
+    # sabe, el mes en que quiere empezar, el nivel que le interesa y una nota.
+    fecha: str = ""
+    mes: str = ""
+    nivel: str = ""
+    nota: str = ""
 
 
 async def _solo_si_la_ve(email: str, user_id: int, org_id: int, db_session: AsyncSession) -> None:
@@ -85,10 +91,18 @@ async def api_mover(
 ):
     await exigir_acceso(request, org_id, current_user, "contactos", db_session)
     await _solo_si_la_ve(data.email, current_user.id, org_id, db_session)
-    r = await pipeline.mover(
-        data.email, data.etapa, data.canal, data.motivo, _nombre(current_user), db_session,
-        nombre=data.nombre, telefono=data.telefono,
-    )
+    if data.etapa == "mas-adelante" and data.fecha:
+        from src.services.panel.mas_adelante import poner
+
+        r = await poner(
+            data.email, data.mes, data.nivel, data.fecha, data.nota, _nombre(current_user), current_user.id, db_session,
+            canal=data.canal,
+        )
+    else:
+        r = await pipeline.mover(
+            data.email, data.etapa, data.canal, data.motivo, _nombre(current_user), db_session,
+            nombre=data.nombre, telefono=data.telefono,
+        )
     if not r.get("ok"):
         raise HTTPException(status_code=400, detail=r.get("motivo"))
     return r

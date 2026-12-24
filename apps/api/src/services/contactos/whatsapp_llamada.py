@@ -75,7 +75,8 @@ DE_FABRICA: dict[str, str] = {
         "para qué necesitas el neerlandés, cómo vas ahora y qué te gustaría conseguir. Y te contamos cómo te "
         "podemos ayudar.\n\n"
         "La llamada es por {plataforma}. Unas horas antes te mando por aquí el enlace para entrar.\n\n"
-        "¿Me confirmas que te viene bien esa hora?"
+        "¿Me confirmas que te viene bien esa hora?\n\n"
+        "Puedes hacerlo aquí, es un toque: {confirmar}"
     ),
     "recurso": (
         "Hola {nombre}, soy {yo} otra vez 👋\n\n"
@@ -92,7 +93,7 @@ DE_FABRICA: dict[str, str] = {
 
 #: Los huecos que entiende la pantalla. Uno mal escrito no deja guardar: si
 #: no, saldría tal cual («{Nombre}») en el WhatsApp de alguien.
-HUECOS = ("nombre", "yo", "dia", "hora", "falta", "enlace", "pdf", "cuando", "plataforma")
+HUECOS = ("nombre", "yo", "dia", "hora", "falta", "enlace", "pdf", "cuando", "plataforma", "confirmar")
 
 HORAS_ANTES = 3
 MAX_PDF = 25 * 1024 * 1024

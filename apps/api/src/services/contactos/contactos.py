@@ -331,6 +331,8 @@ def _que(kind: str, campos: dict) -> str:
     if kind == "llamada-confirmada":
         cuando = _dia_y_hora(extra.get("inicio") or "")
         texto = "Confirmó que viene a su llamada" + (f" del {cuando}" if cuando else "")
+        if extra.get("como") == "enlace":
+            return texto + ", con su botón"
         return texto + (f" (lo apuntó {extra['autor']})" if extra.get("autor") else "")
     if kind == "correo-cambiado":
         from src.services.contactos.juntar_correo import texto_linea_de_tiempo as texto_correo

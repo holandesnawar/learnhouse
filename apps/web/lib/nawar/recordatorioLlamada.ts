@@ -21,8 +21,9 @@
  * noviembre), {hora}, {falta} (en 3 horas, en una hora y media, en 40
  * minutos, mañana), {enlace}, {plataforma} (Google Meet o Zoom: el del closer
  * de esa llamada), {pdf} y el viejo {cuando} (de hoy, de mañana,
- * del jueves 16 de octubre). Una línea con {enlace} o {pdf} desaparece si no
- * lo hay.
+ * del jueves 16 de octubre) y {confirmar} (24/12: la página donde confirma ella
+ * misma, `confirmar_enlace.py`). Una línea con {enlace}, {pdf} o {confirmar}
+ * desaparece si no lo hay.
  *
  * La hora va SIEMPRE en hora de Países Bajos, que es donde están la escuela y
  * casi todos los alumnos, aunque quien lo mande esté de viaje.
@@ -89,7 +90,7 @@ export function horaEscuela(inicio: Date): string {
 
 export function mensajeRecordatorio(
   plantilla: string,
-  datos: { nombre: string; inicio: string; enlace?: string; yo?: string; pdf?: string; plataforma?: string },
+  datos: { nombre: string; inicio: string; enlace?: string; yo?: string; pdf?: string; plataforma?: string; confirmar?: string },
   ahora: Date = new Date()
 ): string {
   const inicio = new Date(datos.inicio)
@@ -98,10 +99,11 @@ export function mensajeRecordatorio(
   const yo = (datos.yo || '').trim().split(/\s+/)[0] || ''
   const enlace = (datos.enlace || '').trim()
   const pdf = (datos.pdf || '').trim()
+  const confirmar = (datos.confirmar || '').trim()
   const lineas = (plantilla || '')
     .split('\n')
     // Sin enlace (o sin PDF), fuera la línea que lo lleva: no queda «el enlace: » colgando.
-    .filter((l) => (enlace || !l.includes('{enlace}')) && (pdf || !l.includes('{pdf}')))
+    .filter((l) => (enlace || !l.includes('{enlace}')) && (pdf || !l.includes('{pdf}')) && (confirmar || !l.includes('{confirmar}')))
   let texto = lineas
     .join('\n')
     .replace(/\{nombre\}/g, nombre)
@@ -113,6 +115,7 @@ export function mensajeRecordatorio(
     // «Google Meet» o «Zoom», el del closer de esa llamada (04/11); si no se sabe, «videollamada».
     .replace(/\{plataforma\}/g, (datos.plataforma || '').trim() || 'videollamada')
     .replace(/\{pdf\}/g, pdf)
+    .replace(/\{confirmar\}/g, confirmar)
   // Sin nombre en su cuenta, firma el equipo.
   texto = yo
     ? texto.replace(/\{yo\}/g, yo)

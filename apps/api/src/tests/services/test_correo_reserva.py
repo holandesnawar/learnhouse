@@ -124,7 +124,10 @@ def test_los_huecos():
 
 def test_el_correo_es_una_carta_de_rida():
     r = C.armar(C.reserva_de_ejemplo("ana@x.com", "Ana"), C.DE_FABRICA["asunto"], C.DE_FABRICA["texto"], preview=True)
-    assert r["asunto"].startswith("Tu plaza para la llamada del ") and r["asunto"].endswith(" está reservada")
+    assert r["asunto"].startswith("Confirma tu llamada del ")
+    # El botón de confirmar (24/12), con el enlace firmado y su plazo escrito.
+    assert "Confirmo mi asistencia" in r["html"] and "/auth/confirmar-llamada?c=ejemplo." in r["html"]
+    assert "[confirmar]" not in r["html"] and "antes del " in r["html"]
     assert "¡Hola, Ana!" in r["html"] and "Rida Nawar" in r["html"]
     assert "El equipo de Nawar" not in r["html"]  # sin la firma del equipo: firma Rida
     assert "{" not in r["html"].split("<body")[1].split("<style")[0]
@@ -145,7 +148,7 @@ class Envios:
         self.a: list[tuple[str, str, str]] = []
         self.falla = falla
 
-    def __call__(self, email, asunto, texto, preview=False):
+    def __call__(self, email, asunto, texto, preview=False, botones=None):
         if self.falla:
             raise RuntimeError("Resend no contesta")
         self.a.append((email, asunto, texto))
@@ -187,7 +190,7 @@ async def test_sale_una_vez_por_persona(db, escuela):
     assert await _atender(db, aviso(), envios) == "enviado"
     assert len(envios.a) == 1
     email, asunto, texto = envios.a[0]
-    assert email == "ana@x.com" and asunto == "Tu plaza para la llamada del jueves 29 de octubre está reservada"
+    assert email == "ana@x.com" and asunto == "Confirma tu llamada del jueves 29 de octubre"
     assert texto.startswith("¡Hola, Ana!") and "jueves 29 de octubre a las 18:00" in texto
     # La marca queda en su ficha.
     marcas = (await db.execute(select(ContactEvent).where(ContactEvent.kind == C.TIPO_EVENTO))).scalars().all()
@@ -759,15 +762,15 @@ async def test_cancelar_y_volver_a_reservar_en_media_hora_avisa_otra_vez(db, esc
 def test_el_texto_de_antes_guardado_tal_cual_pasa_al_de_ahora():
     from src.services.contactos import correo_reserva as C
 
-    viejo = {"activo": True, "asunto": C.ASUNTOS_ANTERIORES[0], "texto": C.TEXTOS_ANTERIORES[0]}
-    limpio = C.config_limpia(viejo)
-    assert limpio["asunto"] == C.DE_FABRICA["asunto"]
-    assert limpio["texto"] == C.DE_FABRICA["texto"]
-    assert "le daremos tu plaza a otra persona" in limpio["texto"]
+    for asunto, texto in zip(C.ASUNTOS_ANTERIORES, C.TEXTOS_ANTERIORES, strict=True):
+        limpio = C.config_limpia({"activo": True, "asunto": asunto, "texto": texto})
+        assert limpio["asunto"] == C.DE_FABRICA["asunto"]
+        assert limpio["texto"] == C.DE_FABRICA["texto"]
+    assert C.MARCA_CONFIRMAR in C.DE_FABRICA["texto"]
     # Lo retocado a mano se respeta.
     propio = C.config_limpia({"asunto": "Hola", "texto": "Mi texto propio"})
     assert propio["asunto"] == "Hola" and propio["texto"] == "Mi texto propio"
     # Los huecos del texto nuevo existen todos.
     assert C.huecos_que_no_valen(C.DE_FABRICA["asunto"] + C.DE_FABRICA["texto"]) == []
     salida = C.rellenar(C.DE_FABRICA["asunto"], {"dia": "jueves 17 de diciembre"})
-    assert salida == "Tu plaza para la llamada del jueves 17 de diciembre está reservada"
+    assert salida == "Confirma tu llamada del jueves 17 de diciembre"

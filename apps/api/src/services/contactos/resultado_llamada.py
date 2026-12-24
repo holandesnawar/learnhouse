@@ -26,6 +26,7 @@ Google con una cuenta a la que se le ha compartido.
 import json
 import re
 from datetime import datetime, timezone
+from typing import Optional
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
 from sqlmodel import select
@@ -40,6 +41,9 @@ RESULTADOS = {
     "pagado": "Pagó",
     "compra": "Va a pagar",
     "piensa": "Lo piensa",
+    # Quiere empezar dentro de unos meses (24/12): a «Más adelante», con el día
+    # en que hay que volver a llamarle.
+    "mas-adelante": "Quiere empezar más adelante",
     "no-encaja": "No encaja",
     "no-vino": "No vino",
 }
@@ -47,7 +51,7 @@ RESULTADOS = {
 # que deja dice cuál: «Va a pagar» / «Lo piensa»), Perdido se llama
 # Descartado. Quien no vino volvía a Por llamar; desde el 13/10 tiene su
 # columna, No show.
-A_COLUMNA = {"compra": "seguimiento", "piensa": "seguimiento", "no-encaja": "descartado", "no-vino": "no-show"}
+A_COLUMNA = {"compra": "seguimiento", "piensa": "seguimiento", "mas-adelante": "mas-adelante", "no-encaja": "descartado", "no-vino": "no-show"}
 
 
 def _ahora() -> str:
@@ -71,7 +75,8 @@ def _dia(inicio: str) -> str:
 
 
 async def guardar_resultado(
-    cita_id: str, email: str, resultado: str, nota: str, inicio: str, autor: str, autor_id: int, db_session: AsyncSession
+    cita_id: str, email: str, resultado: str, nota: str, inicio: str, autor: str, autor_id: int, db_session: AsyncSession,
+    adelante: Optional[dict] = None,
 ) -> dict:
     clave = (email or "").strip().lower()
     if not cita_id or "@" not in clave:
@@ -79,6 +84,14 @@ async def guardar_resultado(
     if resultado not in RESULTADOS:
         return {"ok": False, "motivo": "Resultado desconocido"}
     nota = (nota or "").strip()[:2000]
+    adelante = adelante or {}
+    mes, nivel, fecha = (str(adelante.get(k) or "").strip() for k in ("mes", "nivel", "fecha"))
+    if resultado == "mas-adelante":
+        from src.services.panel.mas_adelante import hoy_nl, nombre_mes, NIVELES, validar
+
+        motivo = validar(mes, nivel, fecha, hoy_nl())
+        if motivo:
+            return {"ok": False, "motivo": motivo}
 
     fila = (await db_session.execute(select(CallOutcome).where(CallOutcome.cita_id == cita_id))).scalars().first()
     if fila is None:
@@ -95,7 +108,11 @@ async def guardar_resultado(
     from src.services.contactos.seguimiento import anadir_nota
 
     dia = _dia(inicio)
-    texto = f"Llamada{f' del {dia}' if dia else ''}: {RESULTADOS[resultado]}." + (f" {nota}" if nota else "")
+    que = RESULTADOS[resultado]
+    if resultado == "mas-adelante":
+        que = f"Quiere empezar en {nombre_mes(mes)}" if mes else que
+        que += f" (nivel {NIVELES[nivel]})" if NIVELES.get(nivel) else ""
+    texto = f"Llamada{f' del {dia}' if dia else ''}: {que}." + (f" {nota}" if nota else "")
     try:
         await anadir_nota(clave, texto, autor_id, autor, db_session)
     except Exception:  # noqa: BLE001
@@ -110,7 +127,12 @@ async def guardar_resultado(
             pass
 
     etapa = A_COLUMNA.get(resultado)
-    if etapa:
+    if resultado == "mas-adelante":
+        from src.services.panel.mas_adelante import poner
+
+        # La nota ya está puesta arriba, con el día de la llamada.
+        await poner(clave, mes, nivel, fecha, "", autor, autor_id, db_session, con_nota=False)
+    elif etapa:
         from src.services.panel.pipeline import mover
 
         await mover(clave, etapa, None, None, autor, db_session)

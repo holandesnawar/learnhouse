@@ -15,9 +15,9 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 
-type Opciones = { boton?: string; peligro?: boolean }
+type Opciones = { boton?: string; peligro?: boolean; /** El de no hacerlo; de serie «Cancelar». */ no?: string }
 
-function Dialogo({ texto, boton, peligro, fin }: { texto: string; boton: string; peligro: boolean; fin: (ok: boolean) => void }) {
+function Dialogo({ texto, boton, no, peligro, fin }: { texto: string; boton: string; no: string; peligro: boolean; fin: (ok: boolean) => void }) {
   React.useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       if (e.key === 'Escape') fin(false)
@@ -40,7 +40,7 @@ function Dialogo({ texto, boton, peligro, fin }: { texto: string; boton: string;
             onClick={() => fin(false)}
             className="rounded-lg border border-[#DDE6F5] px-4 py-2.5 text-[14px] font-semibold text-[#5A6480] hover:bg-[#F0F5FF]"
           >
-            Cancelar
+            {no}
           </button>
           <button
             autoFocus
@@ -72,7 +72,7 @@ export function confirmar(texto: string, opciones: Opciones = {}): Promise<boole
       resolver(ok)
     }
     raiz.render(
-      <Dialogo texto={texto} boton={opciones.boton ?? 'Sí, borrar'} peligro={opciones.peligro ?? true} fin={fin} />
+      <Dialogo texto={texto} boton={opciones.boton ?? 'Sí, borrar'} no={opciones.no ?? 'Cancelar'} peligro={opciones.peligro ?? true} fin={fin} />
     )
   })
 }

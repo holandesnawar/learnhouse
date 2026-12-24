@@ -987,50 +987,11 @@ def send_recordatorio_alumno_email(
     )
 
 
-def send_correo_reserva_email(
-    email: EmailStr,
-    asunto: str = "Un mensaje de Rida antes de tu llamada",
-    texto: str = "¡Hola, Ana!\n\nSoy Rida Nawar, el fundador de Holandés Nawar.",
-    preview: bool = False,
-):
-    """El correo de Rida a quien acaba de reservar una llamada (27/10/2026).
-    Sale solo, una vez por persona, cuando Calendly avisa de la reserva
-    (`services/contactos/correo_reserva.py`).
+def _carta_con_botones(texto: str, botones: Optional[list] = None) -> list[str]:
+    """El texto de una carta (escapado) con sus botones, en trozos de HTML.
 
-    Es una carta (`_carta_layout`): franja baja con el logo, letra de 16 px y
-    sin «El equipo de Nawar» al pie, porque la firma Rida dentro del texto. El
-    texto llega ya rellenado y en plano: `parrafos()` lo escapa entero. Si la
-    persona contesta, la respuesta va a info@ (no al noreply del remitente).
-    """
-    return send_email(
-        dry_run=preview,
-        to=email,
-        subject=asunto,
-        body=_carta_layout(title=asunto, body_content=parrafos(texto, ESTILO_CARTA_P)),
-        reply_to=SUPPORT_EMAIL,
-    )
-
-
-def send_carta_ebook_email(
-    email: EmailStr,
-    asunto: str,
-    texto: str,
-    botones: Optional[list] = None,
-    baja_url: str = "",
-    preview: bool = False,
-    por_que: str = "Te escribimos porque compraste el ebook de Holandés Nawar.",
-):
-    """Los correos del ebook de Black Friday (28/10/2026): la entrega del PDF
-    y la campaña que le sigue (`services/ebook/ebook.py`). Cartas de Rida,
-    como la de la reserva (`_carta_layout`).
-
-    `botones` = [(marca, texto, url)]. El texto pone cada botón donde lleve su
-    marca en una línea sola («[descarga]», «[boton]»); el que no tenga sitio
-    va al final. Con `baja_url`, una línea para darse de baja al pie: la
-    campaña es publicidad y la ley pide poder salir con un clic. `por_que`
-    dice por qué le escribimos: a quien solo desbloqueó la oferta no se le
-    puede decir que compró (29/10).
-    """
+    `botones` = [(marca, texto, url)]. Cada uno va donde el texto lleve su
+    marca en una línea sola («[boton]»); el que no tenga sitio, al final."""
     marcas = {m: (t, u) for m, t, u in (botones or []) if t and u}
     secundario = (
         "display: inline-block; padding: 12px 22px; background-color: #ffffff; "
@@ -1065,6 +1026,55 @@ def send_carta_ebook_email(
         if marca not in puestos:
             partes.append(boton(marca, not puestos))
             puestos.append(marca)
+    return partes
+
+
+def send_correo_reserva_email(
+    email: EmailStr,
+    asunto: str = "Un mensaje de Rida antes de tu llamada",
+    texto: str = "¡Hola, Ana!\n\nSoy Rida Nawar, el fundador de Holandés Nawar.",
+    preview: bool = False,
+    botones: Optional[list] = None,
+):
+    """El correo de Rida a quien acaba de reservar una llamada (27/10/2026).
+    Sale solo, una vez por persona, cuando Calendly avisa de la reserva
+    (`services/contactos/correo_reserva.py`).
+
+    Es una carta (`_carta_layout`): franja baja con el logo, letra de 16 px y
+    sin «El equipo de Nawar» al pie, porque la firma Rida dentro del texto. El
+    texto llega ya rellenado y en plano: `parrafos()` lo escapa entero. Si la
+    persona contesta, la respuesta va a info@ (no al noreply del remitente).
+    """
+    return send_email(
+        dry_run=preview,
+        to=email,
+        subject=asunto,
+        body=_carta_layout(title=asunto, body_content="".join(_carta_con_botones(texto, botones))),
+        reply_to=SUPPORT_EMAIL,
+    )
+
+
+def send_carta_ebook_email(
+    email: EmailStr,
+    asunto: str,
+    texto: str,
+    botones: Optional[list] = None,
+    baja_url: str = "",
+    preview: bool = False,
+    por_que: str = "Te escribimos porque compraste el ebook de Holandés Nawar.",
+):
+    """Los correos del ebook de Black Friday (28/10/2026): la entrega del PDF
+    y la campaña que le sigue (`services/ebook/ebook.py`). Cartas de Rida,
+    como la de la reserva (`_carta_layout`).
+
+    `botones` = [(marca, texto, url)]. El texto pone cada botón donde lleve su
+    marca en una línea sola («[descarga]», «[boton]»); el que no tenga sitio
+    va al final. Con `baja_url`, una línea para darse de baja al pie: la
+    campaña es publicidad y la ley pide poder salir con un clic. `por_que`
+    dice por qué le escribimos: a quien solo desbloqueó la oferta no se le
+    puede decir que compró (29/10).
+    """
+    partes = _carta_con_botones(texto, botones)
     if baja_url:
         partes.append(
             '<p style="margin: 8px 0 0 0; font-size: 12px; line-height: 1.6; color: #8a90a0;">'

@@ -427,6 +427,7 @@ export default function KpisPanel() {
           />
           <p className={META}>
             Resultados: {ll.resultados['pagado'] || 0} pagó · {ll.resultados['compra'] || 0} va a pagar · {ll.resultados['piensa'] || 0} lo piensa
+            · {ll.resultados['mas-adelante'] || 0} más adelante
             · {ll.resultados['no-encaja'] || 0} no encaja · {ll.resultados['no-vino'] || 0} no vino
             {ll.van_a_pagar_sin_pagar ? ` · ${ll.van_a_pagar_sin_pagar} dijeron «va a pagar» y aún no han pagado` : ''}
           </p>

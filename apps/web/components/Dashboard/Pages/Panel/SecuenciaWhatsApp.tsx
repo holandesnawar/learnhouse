@@ -61,6 +61,9 @@ export interface CitaWhatsApp {
   telefono: string
   inicio: string
   enlace?: string
+  confirmada?: unknown
+  /** Su página para confirmar (24/12): va en el {confirmar} de los mensajes. */
+  confirmar_url?: string
   /** «Google Meet», «Zoom»… según el closer de esa llamada (04/11). */
   plataforma?: string
   whatsapp?: EnviadosWhatsApp | null
@@ -137,7 +140,7 @@ function useMandar(cita: CitaWhatsApp, onCambio: (w: EnviadosWhatsApp) => void) 
 
   function texto(paso: PasoWhatsApp) {
     const plantilla = mensajes?.pasos.find((p) => p.id === paso)?.texto || ''
-    return mensajeRecordatorio(plantilla, { nombre: cita.nombre, inicio: cita.inicio, enlace: cita.enlace, yo, pdf: mensajes?.pdf, plataforma: cita.plataforma })
+    return mensajeRecordatorio(plantilla, { nombre: cita.nombre, inicio: cita.inicio, enlace: cita.enlace, yo, pdf: mensajes?.pdf, plataforma: cita.plataforma, confirmar: cita.confirmada ? '' : cita.confirmar_url })
   }
 
   /** Qué falta para poder mandarlo (sin PDF no hay mensaje 2; sin enlace, no hay 3). */
@@ -472,7 +475,7 @@ export function MenuWhatsApp({ cita, onCambio }: { cita: CitaWhatsApp; onCambio:
 
   function textoDe(p: PlantillaLlamada) {
     if (p.paso) return texto(p.paso)
-    return mensajeRecordatorio(p.texto || '', { nombre: cita.nombre, inicio: cita.inicio, enlace: cita.enlace, yo, pdf: mensajes?.pdf, plataforma: cita.plataforma })
+    return mensajeRecordatorio(p.texto || '', { nombre: cita.nombre, inicio: cita.inicio, enlace: cita.enlace, yo, pdf: mensajes?.pdf, plataforma: cita.plataforma, confirmar: cita.confirmada ? '' : cita.confirmar_url })
   }
   function motivo(p: PlantillaLlamada) {
     if (p.porConfigurar) return p.porConfigurar
@@ -566,6 +569,7 @@ const EJEMPLO = {
   })(),
   enlace: 'https://meet.google.com/abc-defg-hij',
   plataforma: 'Google Meet',
+  confirmar: 'https://app.holandesnawar.com/auth/confirmar-llamada?c=…',
 }
 
 export function EditorMensajes({ cerrar }: { cerrar: () => void }) {
@@ -746,7 +750,8 @@ export function EditorMensajes({ cerrar }: { cerrar: () => void }) {
             <p className={`${META} !whitespace-normal`}>
               Huecos: {'{nombre}'}, {'{yo}'} (quien lo manda), {'{dia}'} (hoy, mañana, el lunes…), {'{hora}'}, {'{falta}'} (en 3 horas, en 40
               minutos…), {'{enlace}'} (el de la videollamada),{' '}
-              {'{plataforma}'} (Google Meet o Zoom, el del closer que la lleva) y {'{pdf}'}. Una línea con {'{enlace}'} o {'{pdf}'} desaparece si no lo hay.
+              {'{plataforma}'} (Google Meet o Zoom, el del closer que la lleva), {'{pdf}'} y {'{confirmar}'} (la página donde confirma con un toque). Una línea con {'{enlace}'},{' '}
+              {'{pdf}'} o {'{confirmar}'} desaparece si no lo hay.
             </p>
             <div className="flex gap-2 pt-1">
               <button onClick={guardar} disabled={guardando} className={`${BOTON_PRINCIPAL} h-9 flex-1 sm:flex-none`}>

@@ -9087,6 +9087,34 @@ los de la API. Todo en `services/payments/mollie.py` (cabecera: LEERLA), test
 - Publicado solo, sin el resto de la semana, el 24/12. La web y la API de Mollie
   no se alcanzan desde aquí: Klarna, Alma y Billink, sin probar de verdad.
 
+## Propuestas de una closer: «Más adelante», la ficha en una página y confirmar la llamada (24/12/2026)
+Las tres nacen de un documento suyo; el usuario: «Monta las tres».
+- **Columna «Más adelante»** (id `mas-adelante`, en las dos mesas: Ventas si ya
+  tuvo llamada). `services/panel/mas_adelante.py` (cabecera: LEERLA). Al mover ahí
+  sale una ventana (`Panel/MasAdelante.tsx`, `preguntarMasAdelante`) con el mes, el
+  nivel que le interesa, cuándo llamarle (obligatorio) y una nota. **Ese día la
+  tarjeta vuelve sola a Por llamar**, arriba («Ha llegado su momento»): lo calcula
+  `colocar`, sin tarea. Es también un resultado de «¿Qué pasó?» y cuenta como que se
+  presentó. No suma en «en curso». Columnas `lead_pipeline.empieza_mes`,
+  `nivel_interes`, `vuelve_el` (el mes y el nivel se quedan al cambiar de columna:
+  sirven para la lista de cuando se abra el A1-A2). Test `test_mas_adelante.py`. El
+  filtro por nivel en el tablero, sin hacer hasta que haya otro curso.
+- **La ficha del lead, sin pestañas** (`FichaLead.tsx`; `Marco` con `ancha` y sin
+  `pestanas`): izquierda, lo que se hace; derecha, Venta, **Cobrar** (enlaces y
+  señal) y todas sus respuestas. La del alumno sigue con pestañas. En «Detalle de la
+  llamada», Cobrar lleva también la señal.
+- **«Confirmo mi asistencia»** (`services/contactos/confirmar_enlace.py`, cabecera:
+  LEERLA): botón en el correo de Rida (`[confirmar]` en el texto; si se quita, sale
+  al final) y hueco `{confirmar}` en los WhatsApp → `/auth/confirmar-llamada?c=…`,
+  público y firmado, sin datos suyos. ⚠️ Mirar NO confirma (WhatsApp abre los
+  enlaces solo): hace falta el botón. Plazo: 12 h antes, o la mitad del tiempo si
+  reservó con menos de un día, y nunca de 22 a 9 (`plazo`). **Nada se cancela
+  solo**: Llamadas → «sin confirmar a tiempo», con Último aviso, Llamar, Viene y
+  Cancelar. Pasarlo a automático se decide con KPIs → «¿Sirve confirmar la
+  llamada?». El texto de fábrica del correo cambió; uno retocado a mano se queda.
+  Tests `test_confirmar_enlace.py`, `confirmarLlamada.test.ts`. Probado con un
+  Calendly de mentira, no con el de verdad.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.

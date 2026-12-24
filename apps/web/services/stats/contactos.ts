@@ -221,7 +221,10 @@ export interface Cita {
   closer_id?: number
   closer?: string
   /** La persona ha dicho que viene (27/10): quién lo apuntó y cuándo. */
-  confirmada?: { autor: string; cuando: string } | null
+  confirmada?: { autor: string; cuando: string; /** «enlace»: lo pulsó la propia persona (24/12). */ como?: string } | null
+  /** Su página para confirmar ella misma y hasta cuándo (24/12, confirmar_enlace.py). */
+  confirmar_url?: string
+  confirmar_antes?: string
   /** Cuándo se reservó en Calendly. */
   reservada?: string
   /** A quién se la dio Calendly (el anfitrión de la cita). */
@@ -239,19 +242,20 @@ export interface Cita {
   whatsapp?: Partial<Record<'presentacion' | 'recurso' | 'enlace', { autor: string; cuando: string }>> | null
 }
 
-export type ResultadoLlamada = 'pagado' | 'compra' | 'piensa' | 'no-encaja' | 'no-vino'
+export type ResultadoLlamada = 'pagado' | 'compra' | 'piensa' | 'mas-adelante' | 'no-encaja' | 'no-vino'
 
 export const RESULTADOS: { id: ResultadoLlamada; nombre: string; que: string }[] = [
   { id: 'pagado', nombre: 'Pagó', que: 'Venta cerrada: deja de salir para llamar' },
   { id: 'compra', nombre: 'Va a pagar', que: 'Pasa a Seguimiento' },
   { id: 'piensa', nombre: 'Lo piensa', que: 'Pasa a Seguimiento' },
+  { id: 'mas-adelante', nombre: 'Más adelante', que: 'Quiere empezar en unos meses' },
   { id: 'no-encaja', nombre: 'No encaja', que: 'Pasa a Descartado' },
   { id: 'no-vino', nombre: 'No vino', que: 'Pasa a No show' },
 ]
 
 export async function guardarResultado(
   orgId: number,
-  datos: { cita_id: string; email: string; resultado: ResultadoLlamada; nota: string; inicio: string },
+  datos: { cita_id: string; email: string; resultado: ResultadoLlamada; nota: string; inicio: string; fecha?: string; mes?: string; nivel?: string },
   accessToken: string
 ) {
   return pedir<{ ok: boolean; columna: string }>(`contactos/org/${orgId}/llamadas/resultado`, 'POST', datos, accessToken)

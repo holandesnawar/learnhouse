@@ -11,22 +11,23 @@
  * demás es igual; systeme.io y el total de una señal ya los decide el
  * servidor y `ReservaPlaza`. Hace lo mismo que la ficha de siempre
  * (`FichaCliente.tsx`), recolocado:
- * - Cabecera: WhatsApp, Agendar llamada, Enlace de pago (pago único o Klarna,
- *   plazos, otro importe y la señal) y «⋯» (llamar, correo, editar, mandar a
- *   Llamadas, borrar o quitar de los números).
- * - Resumen: el siguiente paso, las notas con «Volver a llamar», los intentos
- *   de contacto, la plaza con señal, las tareas y lo último que ha pasado.
- * - Actividad: todo lo que ha pasado, los correos de la escuela y systeme.io.
- * - Llamadas: sus llamadas de Calendly con sus tres WhatsApp.
- * - Respuestas: el proceso de admisión, Black Friday y el reto de 7 días.
- * - Lateral: Venta (etapa, closer, canal, si vio el precio), Contacto, De
- *   dónde viene y Lo que nos contó.
+ *
+ * Desde el 24/12/2026, TODO EN UNA PÁGINA, sin pestañas (propuesta de una
+ * closer: había que ir cambiando de sección en plena llamada):
+ * - Cabecera: WhatsApp, Agendar llamada y «⋯» (llamar, correo, editar, mandar
+ *   a Llamadas, borrar o quitar de los números).
+ * - Izquierda, lo que se hace: el siguiente paso, las notas con «Volver a
+ *   llamar», los seguimientos, sus llamadas, las tareas y lo que ha pasado;
+ *   al final, plegados, los correos y systeme.io.
+ * - Derecha, siempre a la vista: Venta (etapa, closer, canal), COBRAR (los
+ *   enlaces de pago y la señal), todas sus respuestas, contacto y de dónde
+ *   viene. En el móvil va debajo, y «Cobrar» arriba baja hasta ahí.
  */
 
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
-import { CalendarPlus, ChevronDown, MessageCircle } from 'lucide-react'
+import { CalendarPlus, ChevronDown, CreditCard, MessageCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { confirmar } from '@lib/nawar/confirmar'
 import { numeroWhatsApp } from '@/lib/nawar/telefono'
@@ -42,10 +43,11 @@ import SecuenciaWhatsApp from './SecuenciaWhatsApp'
 import { BloqueBlackFriday, BloqueReto } from './FichaCliente'
 import { aQuienRepartir, nombreCorto, useReparto } from './Reparto'
 import { quitarPersona } from './quitarPersona'
+import { preguntarMasAdelante } from './MasAdelante'
+import { lineaMasAdelante } from '@/lib/nawar/masAdelante'
 import {
   Correos,
   Crm,
-  Desplegable,
   Eleccion,
   EnlaceVideo,
   LadoTitulo,
@@ -55,13 +57,11 @@ import {
   MenuMas,
   Notas,
   Opcion,
-  Paginas,
   Paso,
   Prop,
   PropLarga,
   Props,
   PropsOrigen,
-  Respuestas,
   Sec,
   TareasDe,
   VolverALlamarBoton,
@@ -81,6 +81,7 @@ const ETAPAS: { id: EtapaTablero; nombre: string }[] = [
   { id: 'no-show', nombre: 'No show' },
   { id: 'seguimiento', nombre: 'Seguimiento' },
   { id: 'pendiente-pago', nombre: 'Por pagar' },
+  { id: 'mas-adelante', nombre: 'Más adelante' },
   { id: 'descartado', nombre: 'Descartado' },
 ]
 
@@ -88,6 +89,19 @@ const TEMPERATURA: Record<string, { nombre: string; color: string }> = {
   caliente: { nombre: 'caliente', color: ROJO },
   templado: { nombre: 'templado', color: AMBAR },
   frio: { nombre: 'frío', color: VERDE },
+}
+
+/** Una línea que se abre: lo que solo se mira de vez en cuando. */
+function Doblado({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  return (
+    <details className="group border-b border-[#E6E8EE]">
+      <summary className="flex items-center justify-between gap-3 py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden text-[14px] font-medium">
+        {titulo}
+        <ChevronDown size={15} className="text-[#8A93A3] transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="pb-4">{children}</div>
+    </details>
+  )
 }
 
 export interface PropsFicha {
@@ -109,7 +123,9 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
   const session = useLHSession() as any
   const token = session?.data?.tokens?.access_token
   const reparto = useReparto()
-  const [pestana, setPestana] = useState('resumen')
+  // «Lo que ha pasado» entero o solo lo último.
+  const [todo, setTodo] = useState(false)
+  const cobrar = useRef<HTMLDivElement | null>(null)
   const [agendar, setAgendar] = useState(false)
   const [cambiarCita, setCambiarCita] = useState<Cita | null>(null)
   const [editando, setEditando] = useState(false)
@@ -119,7 +135,14 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
   const tel = numeroWhatsApp(ficha.telefono)
 
   async function mover(etapa: EtapaTablero, canal?: Canal) {
-    const r = await moverTarjeta(org?.id, { email: ficha.email, etapa, canal, nombre: ficha.nombre, telefono: ficha.telefono }, token)
+    // «Más adelante» pide antes cuándo volver a llamarla (24/12). Cambiar solo
+    // el canal de quien ya está ahí no pregunta nada.
+    const adelante =
+      etapa === 'mas-adelante' && canal === undefined
+        ? await preguntarMasAdelante(ficha.nombre, { mes: t.empieza_mes, nivel: t.nivel_interes, fecha: t.vuelve_el })
+        : null
+    if (etapa === 'mas-adelante' && canal === undefined && !adelante) return
+    const r = await moverTarjeta(org?.id, { email: ficha.email, etapa, canal, nombre: ficha.nombre, telefono: ficha.telefono, ...(adelante || {}) }, token)
     if (!r.ok) return toast.error(r.error || 'No se ha podido mover')
     setFicha({ ...ficha, tablero: { ...t, etapa, canal: canal ?? t.canal } })
     onCambio?.()
@@ -225,6 +248,19 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
         </a>
       </Paso>
     )
+  } else if (t.ha_vuelto) {
+    paso = (
+      <Paso color={ROJO} titulo="Ha llegado su momento: llámala" detalle={lineaMasAdelante(t, hoy) || 'Quería empezar más adelante.'}>
+        {tel ? (
+          <a href={`https://wa.me/${tel}`} target="_blank" rel="noreferrer" className={BOTON}>
+            Escribirle
+          </a>
+        ) : null}
+        <button onClick={() => mover('mas-adelante')} className={BOTON_TEXTO}>
+          Aún no: otro día
+        </button>
+      </Paso>
+    )
   } else if (v) {
     const toca = v.fecha <= hoy
     paso = (
@@ -307,9 +343,6 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
   // si trae su propio «quitar» (hoy solo se lo pasa a administradores). La
   // misma regla que la ficha de siempre.
   const puedeQuitar = admin || Boolean(onQuitar)
-  // Con una señal ya cobrada, la plaza va a la vista en el Resumen (como en la
-  // ficha de siempre) y no escondida en el desplegable.
-  const conSenal = ficha.reserva?.estado === 'abierta'
   const plaza = (
     <ReservaPlaza
       email={ficha.email}
@@ -332,29 +365,13 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
         </a>
       ) : null}
       <button onClick={() => setAgendar(true)} className={BOTON}>
-        <CalendarPlus size={14} /> Agendar llamada
+        <CalendarPlus size={14} /> Agendar<span className="max-sm:hidden"> llamada</span>
       </button>
-      <Desplegable
-        boton={
-          <>
-            Enlace de pago <ChevronDown size={13} />
-          </>
-        }
-        clase={BOTON_PRINCIPAL}
-        ancho={400}
-        mantener
-        titulo="Crear un enlace de pago"
-        onAbierto={setMenu}
-      >
-        <div className="p-2.5 space-y-3">
-          <EnlacePago email={ficha.email} nombre={ficha.nombre} telefono={ficha.telefono} />
-          {conSenal ? (
-            <p className="pt-3 border-t border-[#F0F1F5] text-[12.5px] text-[#8A93A3]">Ya tiene una plaza reservada con señal: el enlace por lo que falta está en el Resumen.</p>
-          ) : (
-            <div className="pt-3 border-t border-[#F0F1F5]">{plaza}</div>
-          )}
-        </div>
-      </Desplegable>
+      {/* En el ordenador, «Cobrar» está siempre a la vista a la derecha; en el
+          móvil queda debajo de las notas: este botón baja hasta ahí. */}
+      <button onClick={() => cobrar.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className={`${BOTON_PRINCIPAL} lg:hidden`}>
+        <CreditCard size={14} /> Cobrar
+      </button>
       <MenuMas onAbierto={setMenu}>
         {(cerrar) => (
           <>
@@ -416,6 +433,9 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
     </>
   )
 
+  // Todo en una página (24/12, propuesta de una closer: «evitando tener que
+  // cambiar constantemente de sección o pestaña»): a la izquierda lo que se
+  // hace, a la derecha cobrar y quién es.
   const lateral = (
     <>
       <LadoTitulo>Venta</LadoTitulo>
@@ -423,6 +443,14 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
         <Prop t="Etapa">
           <Eleccion etiqueta="Etapa" fuerte valor={t.etapa} opciones={ETAPAS} onChange={(e) => mover(e)} />
         </Prop>
+        {lineaMasAdelante(t, hoy) ? (
+          <Prop t="Le interesa">
+            {lineaMasAdelante(t, hoy)}
+            <button onClick={() => mover('mas-adelante')} className={`${ENLACE} block`}>
+              {t.etapa === 'mas-adelante' ? 'Cambiar' : 'Volver a apartarla'}
+            </button>
+          </Prop>
+        ) : null}
         <Prop t="Closer">
           <Eleccion
             etiqueta="Closer"
@@ -445,6 +473,49 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
         </Prop>
         {ficha.templada?.estado === 'pendiente' ? <Prop t="Llamadas">Pendiente en la lista</Prop> : null}
       </Props>
+
+      <div ref={cobrar} className="mt-[22px] scroll-mt-4 rounded-[10px] border border-[#E6E8EE] bg-white px-4 py-3.5">
+        <p className="text-[14px] font-semibold mb-2.5">Cobrar</p>
+        <EnlacePago email={ficha.email} nombre={ficha.nombre} telefono={ficha.telefono} />
+        <div className="mt-3 pt-3 border-t border-[#F0F1F5]">{plaza}</div>
+        {ficha.pagos.length ? (
+          <div className="mt-3 pt-3 border-t border-[#F0F1F5]">
+            <p className="flex items-baseline justify-between gap-3 text-[13px] font-medium">
+              Lo que ha pagado <span className="tabular-nums">{euros(ficha.total_pagado_cents)}</span>
+            </p>
+            <ul className="mt-1">
+              {ficha.pagos.map((p, i) => (
+                <li key={i} className="py-1 flex items-baseline justify-between gap-3 text-[13px]">
+                  <span>
+                    {p.producto === 'formacion-a0-a1' ? 'Formación A0-A1' : p.producto || 'Pago'}
+                    <span className="text-[12.5px] text-[#8A93A3]"> · {fechaCorta(p.fecha)}</span>
+                  </span>
+                  <span className="tabular-nums">{euros(p.importe_cents)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </div>
+
+      <LadoTitulo>Lo que nos contó</LadoTitulo>
+      {ficha.admision ? (
+        <div className="space-y-2.5">
+          <p className="text-[13.5px]">{ficha.admision.resumen}</p>
+          {ficha.admision.respuestas.map((r, i) => (
+            <PropLarga key={`${r.pregunta}-${i}`} t={r.pregunta}>
+              {r.respuesta}
+            </PropLarga>
+          ))}
+        </div>
+      ) : ficha.reto ? null : (
+        <p className="text-[13.5px] text-[#8A93A3]">No ha contestado las preguntas de admisión.</p>
+      )}
+      {ficha.reto ? (
+        <div className="mt-3">
+          <BloqueReto reto={ficha.reto} />
+        </div>
+      ) : null}
 
       <LadoTitulo
         extra={
@@ -474,67 +545,10 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
 
       <LadoTitulo>De dónde viene</LadoTitulo>
       <PropsOrigen ficha={ficha} />
-
-      <LadoTitulo
-        extra={
-          ficha.admision?.respuestas.length ? (
-            <button onClick={() => setPestana('respuestas')} className={ENLACE}>
-              Ver todo
-            </button>
-          ) : null
-        }
-      >
-        Lo que nos contó
-      </LadoTitulo>
-      {ficha.admision ? (
-        <div className="space-y-2.5">
-          <p className="text-[13.5px]">{ficha.admision.resumen}</p>
-          {ficha.admision.respuestas.slice(0, 4).map((r, i) => (
-            <PropLarga key={i} t={r.pregunta}>
-              {r.respuesta}
-            </PropLarga>
-          ))}
-        </div>
-      ) : ficha.reto ? (
-        <Props>
-          <Prop t="Para qué">{ficha.reto.motivo}</Prop>
-          <Prop t="Trabaja de">{ficha.reto.trabajo}</Prop>
-          <Prop t="Nivel">{ficha.reto.nivel}</Prop>
-        </Props>
-      ) : (
-        <p className="text-[13.5px] text-[#8A93A3]">No ha contestado las preguntas de admisión.</p>
-      )}
-
       {ficha.black_friday ? (
-        <>
-          <LadoTitulo
-            extra={
-              <button onClick={() => setPestana('respuestas')} className={ENLACE}>
-                Ver
-              </button>
-            }
-          >
-            Black Friday
-          </LadoTitulo>
-          <p className="text-[13.5px]">{ficha.black_friday.titulo}</p>
-          {ficha.black_friday.campana ? <p className="text-[12.5px] text-[#8A93A3]">Correos de systeme.io: «{ficha.black_friday.campana}»</p> : null}
-        </>
-      ) : null}
-      {ficha.reto && ficha.admision ? (
-        <>
-          <LadoTitulo
-            extra={
-              <button onClick={() => setPestana('respuestas')} className={ENLACE}>
-                Ver
-              </button>
-            }
-          >
-            Reto de 7 días
-          </LadoTitulo>
-          <p className="text-[13.5px]">
-            {ficha.reto.hechos} de {ficha.reto.de} días hechos{ficha.reto.pulso_llamada ? ' · pulsó el botón de la llamada' : ''}
-          </p>
-        </>
+        <div className="mt-3">
+          <BloqueBlackFriday bf={ficha.black_friday} />
+        </div>
       ) : null}
     </>
   )
@@ -560,132 +574,78 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
             />
           ) : null
         }
-        pestanas={[
-          { id: 'resumen', nombre: 'Resumen' },
-          { id: 'actividad', nombre: 'Actividad', n: ficha.linea.length },
-          { id: 'llamadas', nombre: 'Llamadas', n: ficha.llamadas?.length || null },
-          { id: 'respuestas', nombre: 'Respuestas' },
-        ]}
-        pestana={pestana}
-        onPestana={setPestana}
+        ancha
         onClose={onClose}
         bloqueado={agendar || !!cambiarCita || menu}
         lateral={lateral}
       >
-        {pestana === 'resumen' ? (
-          <>
-            {paso}
-            <Sec titulo="Notas">
-              <Notas
-                email={ficha.email}
-                notas={ficha.notas}
-                volver={ficha.volver_a_llamar}
-                atajos={atajos}
-                onNotas={(n) => {
-                  setFicha({ ...ficha, notas: n })
-                  onCambio?.()
-                }}
-                onFecha={fechaCambiada}
-              />
-            </Sec>
-            {conIntentos && ficha.intentos ? (
-              <div className="mt-7">
-                <IntentosContacto
-                  orgId={org?.id}
-                  token={token}
-                  email={ficha.email}
-                  datos={ficha.intentos}
-                  onCambio={() => {
-                    cargar()
-                    onCambio?.()
-                  }}
-                  onDescartar={() => mover('descartado')}
-                />
-              </div>
-            ) : null}
-            {conSenal ? <Sec titulo="Plaza reservada con señal">{plaza}</Sec> : null}
-            {ficha.pagos.length ? (
-              <Sec titulo="Lo que ha pagado" extra={<span className="font-semibold tabular-nums">{euros(ficha.total_pagado_cents)}</span>}>
-                <ul>
-                  {ficha.pagos.map((p, i) => (
-                    <li key={i} className="py-2 border-t border-[#F0F1F5] first:border-[#E6E8EE] flex items-baseline justify-between gap-3">
-                      <span>
-                        {p.producto === 'formacion-a0-a1' ? 'Formación A0-A1' : p.producto || 'Pago'}
-                        <span className="text-[12.5px] text-[#8A93A3]"> · {fechaCorta(p.fecha)}</span>
-                      </span>
-                      <span className="tabular-nums font-medium">{euros(p.importe_cents)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Sec>
-            ) : null}
-            <Sec titulo={nPend ? `Tareas · ${nPend} ${nPend === 1 ? 'pendiente' : 'pendientes'}` : 'Tareas'}>
-              <TareasDe
-                ficha={ficha}
-                onTareas={(tareas) => {
-                  setFicha({ ...ficha, tareas })
-                  onCambio?.()
-                }}
-              />
-            </Sec>
-            <Sec
-              titulo="Lo último"
-              extra={
-                ficha.linea.length > 6 ? (
-                  <button onClick={() => setPestana('actividad')} className={ENLACE}>
-                    Ver toda la actividad
-                  </button>
-                ) : null
-              }
-            >
-              <LineaTiempo items={ficha.linea} max={6} />
-            </Sec>
-          </>
-        ) : pestana === 'actividad' ? (
-          <>
-            <Sec titulo="Todo lo que ha pasado">
-              <LineaTiempo items={ficha.linea} />
-            </Sec>
-            <Sec titulo="Correos de la escuela">
-              <Correos ficha={ficha} />
-            </Sec>
-            {ficha.systeme ? (
-              <Sec titulo="En systeme.io">
-                <Crm ficha={ficha} />
-              </Sec>
-            ) : null}
-          </>
-        ) : pestana === 'llamadas' ? (
-          <Sec
-            titulo="Llamadas"
-            extra={
-              <button onClick={() => setAgendar(true)} className={ENLACE}>
-                Agendar llamada
-              </button>
-            }
-          >
+        {paso}
+        <Sec titulo="Notas">
+          <Notas
+            email={ficha.email}
+            notas={ficha.notas}
+            volver={ficha.volver_a_llamar}
+            atajos={atajos}
+            onNotas={(n) => {
+              setFicha({ ...ficha, notas: n })
+              onCambio?.()
+            }}
+            onFecha={fechaCambiada}
+          />
+        </Sec>
+        {conIntentos && ficha.intentos ? (
+          <div className="mt-7">
+            <IntentosContacto
+              orgId={org?.id}
+              token={token}
+              email={ficha.email}
+              datos={ficha.intentos}
+              onCambio={() => {
+                cargar()
+                onCambio?.()
+              }}
+              onDescartar={() => mover('descartado')}
+            />
+          </div>
+        ) : null}
+        {ficha.llamadas?.length ? (
+          <Sec titulo="Llamadas">
             <ListaLlamadas
               ficha={ficha}
+              sinWhatsApp={proxima?.id}
               onCambiarHora={setCambiarCita}
               onWhatsapp={(id, w) => setFicha({ ...ficha, llamadas: (ficha.llamadas || []).map((x) => (x.id === id ? { ...x, whatsapp: w } : x)) })}
             />
           </Sec>
-        ) : (
-          <>
-            <Sec titulo={ficha.admision ? (ficha.admision.terminado ? 'Proceso de admisión · terminado' : 'Proceso de admisión · a medias') : 'Proceso de admisión'}>
-              <Respuestas ficha={ficha} />
-            </Sec>
-            <Sec titulo="Las páginas que vio">
-              <Paginas ficha={ficha} />
-            </Sec>
-            {ficha.black_friday || ficha.reto ? (
-              <div className="mt-7 space-y-3">
-                {ficha.black_friday ? <BloqueBlackFriday bf={ficha.black_friday} /> : null}
-                {ficha.reto ? <BloqueReto reto={ficha.reto} /> : null}
-              </div>
-            ) : null}
-          </>
-        )}
+        ) : null}
+        <Sec titulo={nPend ? `Tareas · ${nPend} ${nPend === 1 ? 'pendiente' : 'pendientes'}` : 'Tareas'}>
+          <TareasDe
+            ficha={ficha}
+            onTareas={(tareas) => {
+              setFicha({ ...ficha, tareas })
+              onCambio?.()
+            }}
+          />
+        </Sec>
+        <Sec titulo="Lo que ha pasado">
+          <LineaTiempo items={ficha.linea} max={todo ? undefined : 6} />
+          {ficha.linea.length > 6 ? (
+            <button onClick={() => setTodo((x) => !x)} className={`${ENLACE} mt-3`}>
+              {todo ? 'Ver menos' : `Ver los ${ficha.linea.length} movimientos`}
+            </button>
+          ) : null}
+        </Sec>
+        {/* Lo que se mira de vez en cuando, plegado. */}
+        <div className="mt-7 border-t border-[#E6E8EE]">
+          <Doblado titulo={`Correos de la escuela${ficha.correos.length ? ` · ${ficha.correos.length}` : ''}`}>
+            <Correos ficha={ficha} />
+          </Doblado>
+          {ficha.systeme ? (
+            <Doblado titulo="En systeme.io">
+              <Crm ficha={ficha} />
+            </Doblado>
+          ) : null}
+        </div>
       </Marco>
       {cambiarCita ? (
         <NuevaLlamada

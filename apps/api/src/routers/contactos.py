@@ -163,6 +163,34 @@ async def api_calendly_aviso(request: Request, db_session: AsyncSession = Depend
     return {"ok": True, "hecho": hecho}
 
 
+class Confirmacion(BaseModel):
+    c: str = ""
+
+
+def _con_tope(request: Request, que: str, cuantas: int) -> None:
+    from src.services.security.rate_limiting import check_rate_limit, get_client_ip
+
+    permitido, _n, espera = check_rate_limit(key=f"{que}:{get_client_ip(request)}", max_attempts=cuantas, window_seconds=3600)
+    if not permitido:
+        raise HTTPException(status_code=429, detail="Demasiados intentos. Prueba dentro de un rato.", headers={"Retry-After": str(espera or 60)})
+
+
+@router.get("/confirmar-llamada", summary="Qué enseña la página de confirmar una llamada (público, con enlace firmado). Mirar no confirma.")
+async def api_ver_confirmacion(request: Request, c: str = "", db_session: AsyncSession = Depends(get_db_session)):
+    from src.services.contactos.confirmar_enlace import ver
+
+    _con_tope(request, "confirmar-ver", 120)
+    return await ver(c[:200], db_session)
+
+
+@router.post("/confirmar-llamada", summary="La persona confirma su llamada con el botón (público, con enlace firmado).")
+async def api_confirmar_ella(request: Request, data: Confirmacion, db_session: AsyncSession = Depends(get_db_session)):
+    from src.services.contactos.confirmar_enlace import confirmar_ella
+
+    _con_tope(request, "confirmar-llamada", 30)
+    return await confirmar_ella(data.c[:200], db_session)
+
+
 @router.post(
     "/evento",
     summary="La web avisa de algo que hizo una persona (guía descargada, DM…).",
@@ -411,6 +439,7 @@ async def api_agenda(
         return {**lleva, "calendly_closer": suyo.get("nombre") or "", "calendly_closer_id": int(suyo.get("id") or 0)}
 
     # Quien ya ha dicho que viene (27/10, `confirmar_llamada.py`).
+    from src.services.contactos.confirmar_enlace import para_la_cita
     from src.services.contactos.confirmar_llamada import confirmadas
 
     try:
@@ -438,6 +467,8 @@ async def api_agenda(
             "desde_la_escuela": quien_la_agendo(desde_escuela.get((c.get("email") or "").lower(), []), c.get("inicio") or ""),
             "resultado": _resultado(c),
             "confirmada": confirmada.get(c.get("id") or ""),
+            # Su enlace para confirmar ella misma, y hasta cuándo (24/12).
+            **para_la_cita(c),
             "whatsapp": whatsapp.get(c.get("id") or "") or {},
             **_closer(c),
         }
@@ -723,6 +754,10 @@ class ResultadoLlamada(BaseModel):
     resultado: str
     nota: str = ""
     inicio: str = ""
+    # Solo con «Quiere empezar más adelante» (24/12).
+    fecha: str = ""
+    mes: str = ""
+    nivel: str = ""
 
 
 @router.post("/org/{org_id}/llamadas/resultado", summary="Qué pasó en una llamada (closer y administradores).")
@@ -735,7 +770,8 @@ async def api_resultado_llamada(
 ):
     await exigir_acceso(request, org_id, current_user, "contactos", db_session)
     r = await guardar_resultado(
-        data.cita_id, data.email, data.resultado, data.nota, data.inicio, _nombre(current_user), current_user.id, db_session
+        data.cita_id, data.email, data.resultado, data.nota, data.inicio, _nombre(current_user), current_user.id, db_session,
+        adelante={"fecha": data.fecha, "mes": data.mes, "nivel": data.nivel},
     )
     if not r.get("ok"):
         raise HTTPException(status_code=400, detail=r.get("motivo"))
@@ -1308,7 +1344,12 @@ async def api_recordatorio(
         raise HTTPException(status_code=400, detail="Falta el correo")
     if data.fecha and not fecha_valida(data.fecha):
         raise HTTPException(status_code=400, detail="La fecha no es válida")
-    return {"volver_a_llamar": await poner_recordatorio(data.email, data.fecha, data.motivo, _nombre(current_user), db_session)}
+    puesto = await poner_recordatorio(data.email, data.fecha, data.motivo, _nombre(current_user), db_session)
+    # Si está en «Más adelante», la tarjeta vuelve sola ese día (24/12).
+    from src.services.panel.mas_adelante import cambiar_dia
+
+    await cambiar_dia(data.email, data.fecha, db_session)
+    return {"volver_a_llamar": puesto}
 
 
 @router.get("/org/{org_id}/seguimiento-resumen", summary="Fechas de volver a llamar, notas por persona y últimas notas del equipo.")

@@ -32,7 +32,7 @@ import { useReparto, PildoraCloser } from '../Panel/Reparto'
 import Ficha from '../Panel/Ficha'
 import { BOTON, BOTON_PRINCIPAL, BOTON_TEXTO, Cifra, ENLACE, Estado, Segmentado, Tira, type Tono } from '../Panel/ui'
 
-const TONO: Record<string, Tono> = { pagado: 'verde', compra: 'azul', piensa: 'ambar', 'no-encaja': 'gris' }
+const TONO: Record<string, Tono> = { pagado: 'verde', compra: 'azul', piensa: 'ambar', 'mas-adelante': 'ambar', 'no-encaja': 'gris' }
 
 const PERIODOS: { id: Periodo; label: string }[] = [
   { id: 'semana', label: 'Esta semana' },

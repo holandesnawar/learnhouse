@@ -14,6 +14,7 @@ export const COLOR_COLUMNA: Record<string, string> = {
   seguimiento: '#3E9BB0',
   'pendiente-pago': '#D9826A',
   'no-show': '#9A5296',
+  'mas-adelante': '#6C7FA8',
   descartado: '#B4413C',
   alumno: '#2BA67A',
 }

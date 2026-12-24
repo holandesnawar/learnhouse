@@ -542,7 +542,7 @@ def cierre(
     }
 
 
-_RESULTADO = {"piensa": "lo piensa", "no-encaja": "no encaja", "compra": "va a pagar", "pagado": "pagó", "no-vino": "no vino"}
+_RESULTADO = {"piensa": "lo piensa", "mas-adelante": "quiere empezar más adelante", "no-encaja": "no encaja", "compra": "va a pagar", "pagado": "pagó", "no-vino": "no vino"}
 
 
 def _detalle(g: dict) -> str:
