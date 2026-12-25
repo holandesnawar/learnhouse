@@ -67,9 +67,11 @@ async def test_crear_ver_y_quitar_la_cuenta(db):
     assert await closer_solo_mira(uid, "community_v", db)
     assert not await closer_solo_mira(1, "community_v", db)
 
-    # Con el correo de alguien del equipo, no.
+    # Con el correo de alguien del equipo, no; y su contraseña sigue igual.
+    antes = (await db.get(User, 1)).password
     with pytest.raises(ValueError):
         await A.crear_cuenta(1, "rida@x.nl", "", db)
+    assert (await db.get(User, 1)).password == antes
 
     await A.quitar_acceso(1, uid, db)
     assert not await A.es_auditor(uid, 1, db)

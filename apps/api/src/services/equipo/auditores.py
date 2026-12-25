@@ -266,6 +266,16 @@ async def crear_cuenta(org_id: int, email: str, nombre: str, db_session: AsyncSe
     ahora = str(datetime.now())
 
     usuario = (await db_session.execute(select(User).where(User.email == email))).scalars().first()
+    # Antes de tocar nada: a alguien del equipo no se le cambia la contraseña.
+    enlace = None
+    if usuario is not None:
+        enlace = (
+            await db_session.execute(
+                select(UserOrganization).where(UserOrganization.user_id == usuario.id, UserOrganization.org_id == org_id)
+            )
+        ).scalars().first()
+        if enlace is not None and (enlace.role_id in ADMIN_OR_MAINTAINER_ROLE_IDS or enlace.role_id in STAFF_ROLE_IDS):
+            raise ValueError("Ese correo es de alguien del equipo: usa otro para la auditoría.")
     if usuario is None:
         nom, _, ape = nombre.partition(" ")
         base = "".join(c for c in email.split("@")[0] if c.isalnum() or c in ".-_")[:24] or "auditor"
@@ -291,13 +301,6 @@ async def crear_cuenta(org_id: int, email: str, nombre: str, db_session: AsyncSe
         db_session.add(usuario)
         await db_session.commit()
 
-    enlace = (
-        await db_session.execute(
-            select(UserOrganization).where(UserOrganization.user_id == usuario.id, UserOrganization.org_id == org_id)
-        )
-    ).scalars().first()
-    if enlace is not None and (enlace.role_id in ADMIN_OR_MAINTAINER_ROLE_IDS or enlace.role_id in STAFF_ROLE_IDS):
-        raise ValueError("Ese correo es de alguien del equipo: usa otro para la auditoría.")
     if enlace is None:
         db_session.add(
             UserOrganization(user_id=usuario.id or 0, org_id=org_id, role_id=4, creation_date=ahora, update_date=ahora)
