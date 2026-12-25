@@ -645,6 +645,10 @@ async def borrar(org_id: int, campana_id: int, db_session) -> bool:
     for g in (await db_session.execute(select(SchoolExpense).where(SchoolExpense.campana_id == campana_id))).scalars().all():
         g.campana_id = 0
         db_session.add(g)
+    # Sus piezas del Planificador se quedan en el calendario, sin campaña.
+    from src.services.estudio.planificador import soltar_campana
+
+    await soltar_campana(org_id, campana_id, db_session)
     await db_session.delete(c)
     await db_session.commit()
     return True

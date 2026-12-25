@@ -67,6 +67,8 @@ export interface DocManual {
 
 /** El tema de la semana de la sala de profes (03/12/2026). */
 export interface TemaDeSemana {
+  /** El tema del banco del que sale; 0 si se escribió a mano. */
+  tema_id?: number
   semana: string
   tema: string
   nota: string

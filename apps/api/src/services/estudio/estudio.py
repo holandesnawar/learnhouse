@@ -29,6 +29,9 @@ Quién:
 - El closer (quien pasa la puerta de contactos sin ser administrador) ve y
   escribe SOLO en el área de ventas, y cambia o borra solo lo suyo.
 
+Desde el 25/12/2026 estas mismas piezas son las del Planificador (el calendario
+de campañas y contenido): `services/estudio/planificador.py`.
+
 No es Visión (el mapa y su tablero, que son del trabajo con fechas y
 encargados) ni las tareas del panel (ventas, con persona): aquí se apunta y se
 guardan ideas. Si una nota pasa a ser trabajo de verdad, se lleva a Visión a
@@ -70,7 +73,14 @@ FORMATOS = [
     {"id": "correo", "nombre": "Correo"},
     {"id": "otro", "nombre": "Otro"},
 ]
-_FORMATOS = {f["id"] for f in FORMATOS}
+#: Los que solo tienen sentido en el calendario (el Planificador, 25/12/2026).
+FORMATOS_PLAN = [
+    {"id": "directo", "nombre": "Directo"},
+    {"id": "anuncio", "nombre": "Anuncio"},
+    {"id": "grabar", "nombre": "Día de grabar"},
+    {"id": "tarea", "nombre": "Tarea"},
+]
+_FORMATOS = {f["id"] for f in FORMATOS + FORMATOS_PLAN}
 
 OBJETIVOS = [
     {"id": "alcance", "nombre": "Alcance"},
@@ -90,7 +100,7 @@ CANALES = [
 _CANALES = {c["id"] for c in CANALES}
 
 ESTADOS = ["idea", "en-curso", "hecho"]
-TIPOS = {"nota", "idea"}
+TIPOS = {"nota", "idea", "diario"}
 #: Cuántas ideas se pueden pegar de una vez.
 TOPE_DE_GOLPE = 60
 
@@ -114,6 +124,36 @@ def _fecha(texto) -> str:
         return date.fromisoformat(texto[:10]).isoformat()
     except ValueError:
         return ""
+
+
+def _hora(texto) -> str:
+    """HH:MM, o vacío si no vale. Pura."""
+    import re
+
+    m = re.fullmatch(r"\s*([01]?\d|2[0-3])[:.h]([0-5]\d)\s*", str(texto or ""))
+    return f"{int(m.group(1)):02d}:{m.group(2)}" if m else ""
+
+
+def _lista(texto) -> list[dict]:
+    try:
+        d = json.loads(texto or "[]")
+    except (ValueError, TypeError):
+        return []
+    return [x for x in d if isinstance(x, dict)] if isinstance(d, list) else []
+
+
+def limpiar_enlaces(valor) -> list[dict]:
+    """Hasta 12 enlaces http(s) con su título. Pura."""
+    salida = []
+    for e in valor if isinstance(valor, list) else []:
+        url = str((e or {}).get("url") or "").strip() if isinstance(e, dict) else str(e or "").strip()
+        if url and "://" not in url and "." in url and " " not in url:
+            url = f"https://{url}"
+        if not url.lower().startswith(("http://", "https://")) or " " in url:
+            continue
+        titulo = str(e.get("titulo") or "").strip() if isinstance(e, dict) else ""
+        salida.append({"url": url[:1000], "titulo": titulo[:120]})
+    return salida[:12]
 
 
 def nombre_de(u) -> str:
@@ -207,6 +247,12 @@ def item_dict(i: EstudioItem) -> dict:
         "canales": leer_canales(i.canales),
         "fijada": bool(i.fijada),
         "fecha": i.fecha,
+        "hora": i.hora or "",
+        "campana_id": int(i.campana_id or 0),
+        "listo": bool(i.listo),
+        "responsable": i.responsable or "",
+        "archivos": [{k: a.get(k) for k in ("id", "nombre", "ext", "tamano", "subido", "por")} for a in _lista(i.archivos)],
+        "enlaces": _lista(i.enlaces),
         "autor_id": i.autor_id,
         "autor": i.autor,
         "created_at": i.created_at,
@@ -245,6 +291,18 @@ def _aplicar(i: EstudioItem, datos: dict, admin: bool) -> None:
         i.fijada = bool(datos["fijada"])
     if "fecha" in datos and datos["fecha"] is not None:
         i.fecha = _fecha(datos["fecha"])
+    # Lo del Planificador es del administrador: el closer solo apunta ventas.
+    if admin:
+        if datos.get("hora") is not None:
+            i.hora = _hora(datos["hora"])
+        if datos.get("campana_id") is not None:
+            i.campana_id = max(0, int(datos["campana_id"] or 0))
+        if datos.get("listo") is not None:
+            i.listo = bool(datos["listo"])
+        if datos.get("responsable") is not None:
+            i.responsable = str(datos["responsable"]).strip()[:80]
+        if datos.get("enlaces") is not None:
+            i.enlaces = json.dumps(limpiar_enlaces(datos["enlaces"]))
     if isinstance(datos.get("canales"), dict):
         i.canales = json.dumps(marcar_canales(leer_canales(i.canales), datos["canales"], date.today().isoformat()))
 
@@ -253,7 +311,8 @@ async def listar(org_id: int, admin: bool, db: AsyncSession) -> list[dict]:
     filas = (
         await db.execute(select(EstudioItem).where(EstudioItem.org_id == org_id).order_by(EstudioItem.created_at.desc()))  # type: ignore[attr-defined]
     ).scalars().all()
-    return [d for d in (item_dict(f) for f in filas) if puede_ver(d, admin)]
+    # El diario de las campañas es del Planificador, no de la pizarra.
+    return [d for d in (item_dict(f) for f in filas) if d["tipo"] != "diario" and puede_ver(d, admin)]
 
 
 async def crear(org_id: int, datos: dict, autor, admin: bool, db: AsyncSession) -> dict:
@@ -317,8 +376,14 @@ async def borrar(org_id: int, item_id: int, user_id: int, admin: bool, db: Async
     i = await _el_item(org_id, item_id, db)
     if not puede_cambiar(item_dict(i), admin, user_id):
         raise EstudioError("Solo puedes borrar lo que apuntaste tú", 403)
+    archivos = _lista(i.archivos)
     await db.delete(i)
     await db.commit()
+    if archivos:
+        from src.services.estudio.planificador import borrar_del_disco
+
+        for a in archivos:
+            borrar_del_disco(str(a.get("ruta") or ""))
 
 
 def catalogo(admin: bool) -> dict:

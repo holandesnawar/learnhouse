@@ -149,6 +149,15 @@ async def pasar_si_toca() -> None:
                         logger.warning("Werkboek del módulo 4 metidos en la escuela %s", org_id)
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudieron meter los Werkboek del módulo 4")
+                # El banco de temas de las clases en directo, una vez (25/12/2026).
+                try:
+                    from src.services.temas.temas import sembrar_si_toca as sembrar_temas
+
+                    for org_id in await sembrar_temas(db):
+                        hechos.setdefault(org_id, [])
+                        logger.warning("Banco de temas creado en la escuela %s", org_id)
+                except Exception:  # noqa: BLE001
+                    logger.exception("No se pudo crear el banco de temas")
                 # Las clases del módulo de la salud (Gezondheid), una vez (15/12/2026).
                 try:
                     from src.services.courses.clases_gezondheid import crear_si_toca as clases_m6

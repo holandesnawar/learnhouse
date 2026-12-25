@@ -12228,3 +12228,27 @@ entras en pantalla completa coge también todo lo de arriba y no te deja salir»
   por debajo de la barra de arriba); fija solo a toda la pantalla y en la ventanita.
   No volver a ponerla fija en la página: iba un instante por detrás al deslizar.
 - Probado con una llamada de Daily de mentira, no con una de verdad ni en un iPhone.
+
+## El Planificador y los Temas de clase (25/12/2026)
+Usuario: «nos faltan dos cosas grandes… un calendario interno mío para campañas
+(cuándo subir historias, cuándo vídeo, cuándo email) y dejarlo todo apuntado para, una
+semana antes, solo ir subiendo el material… y el tema de las clases: cuáles vistos,
+cuáles no, un tema que englobe Spreek Club, Masterclass y Conversatieles, con
+antelación». Es para trabajar en el ordenador, no se enlaza desde la app.
+- **Planificador** (`?tab=planificador`, solo administradores;
+  `Panel/Planificador/`). Servidor `services/estudio/planificador.py` (cabecera:
+  LEERLA). Una pieza es una idea del Estudio (`estudio_item`) con día, hora, campaña,
+  material y enlaces: **no hay dos listas de ideas**. Las campañas son las de Dinero →
+  Campañas (tabla `campana`). Plantillas de lanzamiento y de clase gratis, semanas
+  normales con el tema de clase, repetir una campaña con otras fechas y diario
+  (`tipo = diario`). Archivos en `content/privado/estudio/`. Inicio → Hoy enseña
+  «Contenido para hoy». Nada se publica solo.
+- **Temas de clase** (`/equipo?vista=temas`, todo el equipo;
+  `Pages/Equipo/Temas/`). Servidor `services/temas/temas.py` (cabecera: LEERLA), tabla
+  nueva `tema_clase`, semilla de 29 en `banco.py` (se copia una vez al arrancar, marca
+  `temas_semilla`). El plan es el **mismo tema de la semana** de la sala de profes
+  (`tema_semana`, ahora con `tema_id` y dos años de historial). Visto o no sale solo de
+  las clases dadas, comparando el nombre; si una se llamó distinto, «¿Qué tema del
+  banco es?». Cambia la dirección; profes y monitor dejan notas y proponen temas.
+  ⚠️ El neerlandés del banco lo tiene que revisar un nativo («revisado» en cada tema).
+- Tests `test_planificador.py`, `test_temas_clase.py`, `planificador.test.ts`.

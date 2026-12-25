@@ -346,6 +346,13 @@ if not is_testing:
 # así que da igual ejecutarlo mil veces o que la tabla acabe de nacer con la
 # forma nueva.
 _ADDED_COLUMNS = [
+    # El Planificador: las piezas del Estudio, en el calendario (25/12/2026).
+    "ALTER TABLE IF EXISTS estudio_item ADD COLUMN IF NOT EXISTS hora VARCHAR(5) DEFAULT ''",
+    "ALTER TABLE IF EXISTS estudio_item ADD COLUMN IF NOT EXISTS campana_id INTEGER DEFAULT 0",
+    "ALTER TABLE IF EXISTS estudio_item ADD COLUMN IF NOT EXISTS listo BOOLEAN DEFAULT FALSE",
+    "ALTER TABLE IF EXISTS estudio_item ADD COLUMN IF NOT EXISTS responsable VARCHAR(80) DEFAULT ''",
+    "ALTER TABLE IF EXISTS estudio_item ADD COLUMN IF NOT EXISTS archivos TEXT DEFAULT '[]'",
+    "ALTER TABLE IF EXISTS estudio_item ADD COLUMN IF NOT EXISTS enlaces TEXT DEFAULT '[]'",
     # Lo que decía cada aviso al móvil, para la ficha del alumno (24/12/2026).
     "ALTER TABLE IF EXISTS aviso_movil_enviado ADD COLUMN IF NOT EXISTS titulo VARCHAR(160) DEFAULT ''",
     "ALTER TABLE IF EXISTS aviso_movil_enviado ADD COLUMN IF NOT EXISTS texto VARCHAR(300) DEFAULT ''",

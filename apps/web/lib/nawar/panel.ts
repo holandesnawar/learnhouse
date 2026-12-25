@@ -70,6 +70,7 @@ export function seccionesDe(q: QuienEntra): SeccionPanel[] {
   const chat = p('chat', 'Chat', '/equipo/chat', 'chat del equipo canales companeros mensajes')
   const tareasEquipo = p('tareas-equipo', 'Tareas', '/equipo?vista=tareas', 'tareas del equipo encargos youtube videos pendiente')
   const tableros = p('tableros', 'Tableros', '/tableros', 'trello deck nextcloud modulos produccion formacion a1 a2 tarjetas')
+  const temas = p('temas', 'Temas de clase', '/equipo?vista=temas', 'tema de la semana spreek club masterclass conversatieles vistos banco')
   const procesos = p('procesos', 'Procesos', '/equipo?vista=manual', 'sop manual instrucciones procedimientos como se hace', { tambien: [dash('procesos')] })
 
   if (!admin) {
@@ -101,6 +102,7 @@ export function seccionesDe(q: QuienEntra): SeccionPanel[] {
         label: 'Clases',
         paginas: [
           p('calendario', 'Calendario', '/equipo?vista=calendario', 'proximas clases quien la da nueva clase'),
+          temas,
           p('presentaciones', 'Presentaciones', '/equipo?vista=presentaciones', 'pdf pizarra notas'),
           ...si(!monitor, p('grabaciones', 'Grabaciones', '/grabaciones', 'recortar publicar video sala')),
           p('dadas', 'Clases dadas', '/equipo?vista=archivo', 'archivo anteriores'),
@@ -123,6 +125,7 @@ export function seccionesDe(q: QuienEntra): SeccionPanel[] {
         p('numeros', 'Estadísticas', dash('numeros'), 'numeros vendido cobrado ingresos embudo', { tambien: ['/dash/estadisticas'] }),
         p('kpis', 'KPIs', dash('kpis'), 'cierre no show conversion embudo visitas'),
         p('vision', 'Visión', dash('vision'), 'mapa del negocio tablero campañas'),
+        p('planificador', 'Planificador', dash('planificador'), 'calendario campañas lanzamiento historias reels correos contenido redes instagram youtube'),
         p('estudio', 'Estudio', dash('estudio'), 'pizarra notas ideas contenido reels carrusel blog prompts apuntes'),
       ],
     },
@@ -177,6 +180,7 @@ export function seccionesDe(q: QuienEntra): SeccionPanel[] {
       label: 'Clases',
       paginas: [
         p('calendario', 'Calendario', '/equipo?vista=calendario', 'proximas clases quien la da nueva clase', { tambien: [dash('profes')] }),
+        temas,
         p('presentaciones', 'Presentaciones', '/equipo?vista=presentaciones', 'pdf pizarra notas'),
         p('grabaciones', 'Grabaciones', '/grabaciones', 'recortar publicar video sala'),
         p('dadas', 'Clases dadas', '/equipo?vista=archivo', 'archivo anteriores quien ha dado que pagar'),
@@ -227,13 +231,13 @@ export function seccionesDe(q: QuienEntra): SeccionPanel[] {
  * las tres del progreso (`juntas`). Los profes siguen con sus cuatro entradas.
  */
 const BARRA_ADMIN: { titulo: string; ids: (string | { id: string; label: string; juntas?: string[] })[] }[] = [
-  { titulo: '', ids: [{ id: 'hoy', label: 'Inicio' }, 'estudio'] },
+  { titulo: '', ids: [{ id: 'hoy', label: 'Inicio' }, 'planificador', 'estudio'] },
   { titulo: 'Ventas', ids: ['matriculas', 'llamadas', 'grabaciones-llamadas', 'contactos', 'tareas-ventas', { id: 'guion', label: 'Material de venta', juntas: ['enfoque', 'recursos-venta'] }] },
   {
     titulo: 'Alumnos',
     ids: ['para-hoy', { id: 'progreso-alumnos', label: 'Progreso', juntas: ['seguimiento', 'camino'] }, { id: 'tareas-semana', label: 'Tarea semanal' }, 'retos', 'notas', 'consultas', 'mensajes', 'usuarios', 'grupos'],
   },
-  { titulo: 'Clases', ids: ['calendario', 'presentaciones', 'grabaciones', 'dadas', 'organizar', 'cursos', 'fallos'] },
+  { titulo: 'Clases', ids: ['calendario', 'temas', 'presentaciones', 'grabaciones', 'dadas', 'organizar', 'cursos', 'fallos'] },
   { titulo: 'Equipo', ids: [{ id: 'chat', label: 'Chat del equipo' }, 'equipo-hoy', 'tareas-equipo', 'tableros', 'procesos'] },
   { titulo: 'Números', ids: ['numeros', 'kpis', 'vision', 'anuncios', 'web'] },
   { titulo: 'Dinero', ids: ['clientes', 'plazos', 'facturas', 'gastos', 'campanas'] },

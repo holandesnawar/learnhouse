@@ -16,6 +16,7 @@ import {
   Briefcase,
   CalendarBlank,
   CalendarCheck,
+  CalendarDots,
   CaretRight,
   ChalkboardTeacher,
   ChartBar,
@@ -36,6 +37,7 @@ import {
   Lightbulb,
   Lightning,
   ListChecks,
+  ListStar,
   MagnifyingGlass,
   Megaphone,
   Microphone,
@@ -76,6 +78,7 @@ export const ICONO_SECCION: Record<SeccionId, React.ElementType> = {
 /** El icono de cada página, para la barra del administrador (`barraAdmin`). */
 export const ICONO_PAGINA: Record<string, React.ElementType> = {
   hoy: House,
+  planificador: CalendarDots,
   estudio: Lightbulb,
   matriculas: Kanban,
   llamadas: Phone,
@@ -93,6 +96,7 @@ export const ICONO_PAGINA: Record<string, React.ElementType> = {
   usuarios: UserCircle,
   grupos: Eye,
   calendario: CalendarBlank,
+  temas: ListStar,
   presentaciones: Presentation,
   grabaciones: PlayCircle,
   dadas: Archive,

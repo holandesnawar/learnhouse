@@ -123,7 +123,9 @@ export default function EstudioPanel() {
     )
 
   const notas = datos.items.filter((i) => i.tipo === 'nota')
-  const ideas = datos.items.filter((i) => i.tipo === 'idea')
+  // Lo de una campaña (sus correos, sus tareas…) está en el Planificador.
+  const formatos = new Set(['', ...datos.formatos.map((f) => f.id)])
+  const ideas = datos.items.filter((i) => i.tipo === 'idea' && !i.campana_id && formatos.has(i.formato))
   const accion = { orgId: org.id as number, token, datos, cambiar, borrar, anadir }
 
   return (
