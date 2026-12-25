@@ -67,10 +67,32 @@ async def test_crear_ver_y_quitar_la_cuenta(db):
     assert await closer_solo_mira(uid, "community_v", db)
     assert not await closer_solo_mira(1, "community_v", db)
 
-    # Con el correo de alguien del equipo, no.
+    # Con el correo de alguien del equipo, no; y su contraseña sigue igual.
+    antes = (await db.get(User, 1)).password
     with pytest.raises(ValueError):
         await A.crear_cuenta(1, "rida@x.nl", "", db)
+    assert (await db.get(User, 1)).password == antes
 
     await A.quitar_acceso(1, uid, db)
     assert not await A.es_auditor(uid, 1, db)
     assert (await A.listar(1, db))["cuentas"] == []
+
+
+@pytest.mark.asyncio
+async def test_la_cuenta_de_apple_y_google_escribe(db):
+    from src.db.communities.communities import Community
+    from src.services.panel.tandas import closer_solo_mira
+
+    db.add(Community(id=8, org_id=1, name="Victorias", community_uuid="community_w", public=False, creation_date="", update_date=""))
+    await db.commit()
+    uid = (await A.crear_cuenta(1, "app@x.nl", "", db, revision=True))["id"]
+    # Ve lo mismo que un auditor (sin candados, fuera de los números)…
+    assert await A.es_auditor(uid, 1, db) and uid in await A.ids_auditores(1, db)
+    # …pero escribe en la comunidad y entrega tareas.
+    assert not await A.solo_mira(uid, 1, db)
+    assert not await closer_solo_mira(uid, "community_w", db)
+    assert [c["revision"] for c in (await A.listar(1, db))["cuentas"]] == [True]
+    # Pasarla a auditoría la deja solo mirando.
+    await A.crear_cuenta(1, "app@x.nl", "", db)
+    assert await A.solo_mira(uid, 1, db) and await closer_solo_mira(uid, "community_w", db)
+    assert [c["revision"] for c in (await A.listar(1, db))["cuentas"]] == [False]

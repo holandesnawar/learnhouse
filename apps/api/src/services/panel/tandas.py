@@ -824,10 +824,11 @@ async def closer_solo_mira(user_id: int, community_uuid: str, db_session: AsyncS
             return False
         # 14/12/2026: la cuenta de auditoría lee todos los canales y no
         # escribe en ninguno (services/equipo/auditores.py).
-        from src.services.equipo.auditores import es_auditor
+        # La de quien revisa la app para Apple o Google sí escribe.
+        from src.services.equipo.auditores import es_auditor, solo_mira
 
         if await es_auditor(user_id, canal.org_id, db_session):
-            return True
+            return await solo_mira(user_id, canal.org_id, db_session)
         if not await programa_del_closer(user_id, canal.org_id, db_session):
             return False
         grupos = {

@@ -2529,8 +2529,51 @@ body:has(.nawar-auth-shell) {
 /* La sala en pantalla completa (18/11/2026): fuera la barra de arriba y la
    lateral de la escuela, que se quedaban por encima de la llamada. */
 html.sala-grande header.fixed,
-html.sala-grande aside {
+html.sala-grande aside,
+html.sala-grande .pestanas-app,
+html.sala-grande .borde-abajo-app {
   display: none !important;
+}
+/* La clase a toda la pantalla (25/12/2026, Pages/Sala/SalaPage.tsx): su barra
+   arriba y debajo la llamada (y la pizarra). La página de detrás no se mueve. */
+html.sala-grande, html.sala-grande body { overflow: hidden; }
+.sala-entera {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  padding: 4px 12px 12px;
+  background: #070B33;
+}
+.sala-entera > .sala-cabecera { grid-column: 1 / -1; min-width: 0; }
+.sala-entera .sala-avisos { display: grid; gap: 6px; max-height: 30dvh; overflow-y: auto; }
+.sala-entera .sala-avisos:not(:empty) { padding-bottom: 2px; }
+.sala-entera.sala-con-hoja { grid-template-columns: minmax(0, 1fr) 320px; }
+/* El móvil: debajo de la hora, encima de la raya del iPhone o del teclado. */
+.sala-entera.sala-movil {
+  padding:
+    var(--sa-top, 0px)
+    env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+  gap: 0;
+}
+.sala-movil > .sala-cabecera { padding: 0 10px; }
+.sala-movil .sala-avisos:not(:empty) { padding-bottom: 8px; }
+html.teclado-abierto .sala-entera.sala-movil { padding-bottom: var(--teclado, 0px); }
+.sala-entera.sala-movil.sala-con-hoja {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 6px;
+}
+@media (orientation: landscape) {
+  .sala-entera.sala-movil.sala-con-hoja {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
 }
 
 /* La descripción de las tarjetas de producción (19/11/2026,

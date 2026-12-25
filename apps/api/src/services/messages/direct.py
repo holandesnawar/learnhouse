@@ -788,6 +788,9 @@ async def post_message(
             raise HTTPException(status_code=403, detail="No se pueden mandar mensajes en esta conversación")
 
     text = (body or "").strip()
+    from src.services.moderacion.filtro import exigir_limpio
+
+    exigir_limpio(text)
     audio_file = ""
     files = _parse_attachments(attachments)
 
@@ -1221,6 +1224,9 @@ async def edit_message(
     texto = (body or "").strip()
     if not texto:
         raise HTTPException(status_code=400, detail="El mensaje no puede quedar vacío")
+    from src.services.moderacion.filtro import exigir_limpio
+
+    exigir_limpio(texto)
 
     message.body = texto
     message.edited_at = _now()

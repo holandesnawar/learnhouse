@@ -18,6 +18,8 @@ import {
   plataformaApp,
   Teclado,
 } from '@/lib/nawar/app'
+import toast from 'react-hot-toast'
+import { esDeComprar, esDelPanel, queHaceAtras } from '@/lib/nawar/tiendas'
 import IntroApp from './IntroApp'
 import CargandoApp from './CargandoApp'
 
@@ -30,6 +32,8 @@ import CargandoApp from './CargandoApp'
  * - Al tocar un aviso del móvil, va a su página.
  * - Un enlace a la escuela que abre la app («universal link») va a su página.
  * - Los enlaces y las descargas: ver `lib/nawar/app.ts`.
+ * - (24/12/2026) El botón atrás de Android y nada que lleve a comprar: ver
+ *   `lib/nawar/tiendas.ts`.
  * - (18/12/2026) La entrada animada (IntroApp), la escuela hasta el borde de
  *   arriba del iPhone
  *   (`app-borde`, solo la app 2.0) y las pestañas de abajo sin el teclado.
@@ -180,6 +184,13 @@ export default function PuenteApp() {
     window.visualViewport?.addEventListener('resize', medirTeclado)
     window.visualViewport?.addEventListener('scroll', medirTeclado)
 
+    // La web que vende y los pagos no se abren desde la app (Apple y Google),
+    // salvo en el Panel, que es para trabajar.
+    const deComprar = (url: string) => {
+      if (!esDeComprar(url) || esDelPanel(window.location.pathname)) return false
+      toast('Este enlace no se puede abrir desde la app.')
+      return true
+    }
     capturarBlobs()
     const origen = window.location.origin
     const ir = (destino: string) => {
@@ -189,7 +200,7 @@ export default function PuenteApp() {
         // Lo de pagar, nunca dentro de la app (Apple y Google).
         const pagar = /^\/(api\/v1\/payments|auth\/matricula|auth\/primera-semana|store)/.test(u.pathname)
         if (u.origin === origen && !pagar) router.push(u.pathname + u.search + u.hash)
-        else abrirFuera(u.href)
+        else if (!deComprar(u.href)) abrirFuera(u.href)
       } catch {
         /* nada */
       }
@@ -207,6 +218,19 @@ export default function PuenteApp() {
       escuchar(() => FirebaseMessaging.addListener('notificationActionPerformed', (e) => ir(String(e?.notification?.data?.url || '')))),
       escuchar(() => AppNativa.addListener('appUrlOpen', (e) => ir(e?.url || ''))),
     ]
+    if (plataformaApp() === 'android')
+      escuchas.push(
+        escuchar(() =>
+          AppNativa.addListener('backButton', (e) => {
+            const ventana = ventanaAbierta()
+            const que = queHaceAtras({ hayVentana: !!ventana, ruta: window.location.pathname, puedeVolver: !!e?.canGoBack })
+            if (que === 'cerrar') cerrarVentana(ventana as HTMLElement)
+            else if (que === 'salir') AppNativa.minimizeApp().catch(() => {})
+            else if (que === 'volver') window.history.back()
+            else router.push('/')
+          }),
+        ),
+      )
 
     // Los enlaces: los de fuera, al navegador del móvil o a su app; los de la
     // escuela con target=_blank, en la misma app; las descargas, a compartir.
@@ -238,7 +262,7 @@ export default function PuenteApp() {
       }
       if (u.origin !== origen) {
         ev.preventDefault()
-        abrirFuera(u.href)
+        if (!deComprar(u.href)) abrirFuera(u.href)
       } else if (a.target === '_blank') {
         ev.preventDefault()
         router.push(u.pathname + u.search + u.hash)
@@ -271,7 +295,8 @@ export default function PuenteApp() {
           descargarEnApp(u.href).then((ok) => {
             if (!ok) abrirFuera(u.href)
           })
-        } else if (esDeOtraApp(u.href) || u.origin !== origen) abrirFuera(u.href)
+        } else if (deComprar(u.href)) return null
+        else if (esDeOtraApp(u.href) || u.origin !== origen) abrirFuera(u.href)
         else router.push(u.pathname + u.search + u.hash)
       } catch {
         return abrirOriginal.call(window, url as any, objetivo, ...resto)
@@ -301,6 +326,26 @@ export default function PuenteApp() {
       <CargandoApp />
     </>
   )
+}
+
+/** La ventana, hoja o menú que está encima de todo, si hay alguno abierto. */
+function ventanaAbierta(): HTMLElement | null {
+  const todas = Array.from(
+    document.querySelectorAll<HTMLElement>('[role="dialog"], [role="alertdialog"], [role="menu"], .ventana-app, .confirmar-app'),
+  ).filter((el) => {
+    const r = el.getBoundingClientRect()
+    return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'
+  })
+  return todas.pop() || null
+}
+
+/** La cierra como lo haría la persona: con su botón de cerrar o con Esc. */
+function cerrarVentana(el: HTMLElement) {
+  const boton =
+    el.querySelector<HTMLElement>('button[aria-label^="Cerrar"], button[aria-label="Close"], [data-cerrar]') ||
+    Array.from(el.querySelectorAll<HTMLElement>('button')).find((b) => /^(cancelar|cerrar|ahora no|no)$/i.test((b.textContent || '').trim()))
+  if (boton) boton.click()
+  else (document.activeElement && el.contains(document.activeElement) ? document.activeElement : el).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
 }
 
 /**

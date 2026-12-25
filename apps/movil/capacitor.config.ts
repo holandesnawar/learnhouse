@@ -15,7 +15,7 @@ const config: CapacitorConfig = {
   // 2.0 (18/12/2026) la escuela llega hasta el borde de arriba del iPhone y se
   // aparta ella de la hora y la batería (lib/nawar/app.ts, `app-borde`); la
   // 1.0 la ponía debajo de una franja azul.
-  appendUserAgent: 'NawarApp/2.2',
+  appendUserAgent: 'NawarApp/2.3',
   backgroundColor: '#160E70',
   server: {
     url: 'https://app.holandesnawar.com',

@@ -24,7 +24,34 @@ public struct CapacitorView: UIViewControllerRepresentable {
 /// en SwiftUI, al sacar la página a su ventana de pantalla completa UIKit lanza
 /// una excepción y la app se cierra (pasó viendo una grabación). Capacitor la
 /// enciende; aquí se apaga y los vídeos usan el reproductor del iPhone.
+///
+/// Siempre en vertical (24/12/2026): al girar el móvil salía la escuela del
+/// ordenador, con su barra lateral. Solo gira mientras se está en una clase en
+/// directo (`libre`, lo pide la escuela con `girar`). Un vídeo a pantalla
+/// completa va en su propia ventana y gira como siempre: para esa, Capacitor
+/// (ApplicationDelegateProxy) usa lo que dice el Info.plist, y por eso ahí
+/// siguen puestas las tres orientaciones.
 class NawarViewController: CAPBridgeViewController {
+    var libre = false {
+        didSet {
+            guard oldValue != libre else { return }
+            var vc: UIViewController? = self
+            while let actual = vc {
+                actual.setNeedsUpdateOfSupportedInterfaceOrientations()
+                vc = actual.parent
+            }
+            view.window?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+            // Al salir de la clase con el móvil tumbado, de vuelta en vertical.
+            if !libre {
+                view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in }
+            }
+        }
+    }
+
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+        libre ? [.portrait, .landscapeLeft, .landscapeRight] : .portrait
+    }
+
     override func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
         let config = super.webViewConfiguration(for: instanceConfiguration)
         config.preferences.isElementFullscreenEnabled = false
@@ -53,6 +80,8 @@ class NawarViewController: CAPBridgeViewController {
 /// - `ponerNumero`: el número rojo del icono (mensajes y avisos sin ver).
 /// - `pedirValoracion`: la ventanita de Apple para valorar la app. Apple decide
 ///   si la enseña (como mucho 3 veces al año) y nunca dice si se valoró.
+/// - `girar`: deja girar la app (en la clase en directo) o la vuelve a poner en
+///   vertical.
 @objc(NawarNativoPlugin)
 public class NawarNativoPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "NawarNativoPlugin"
@@ -60,7 +89,16 @@ public class NawarNativoPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "ponerNumero", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pedirValoracion", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "girar", returnType: CAPPluginReturnPromise),
     ]
+
+    @objc func girar(_ call: CAPPluginCall) {
+        let libre = call.getBool("libre") ?? false
+        DispatchQueue.main.async { [weak self] in
+            (self?.bridge?.viewController as? NawarViewController)?.libre = libre
+            call.resolve()
+        }
+    }
 
     @objc func ponerNumero(_ call: CAPPluginCall) {
         let n = max(0, call.getInt("n") ?? 0)

@@ -23,7 +23,7 @@ on:
       version:
         description: "Versión que ve la gente (1.3, 1.4…)."
         required: false
-        default: "1.3"
+        default: "1.4"
       subir:
         description: "Subirla sola a Google Play (necesita PLAY_SERVICE_ACCOUNT_JSON). La primera vez, «no» y subirla a mano."
         required: false
@@ -86,7 +86,7 @@ jobs:
       - name: Compilar el paquete (.aab)
         env:
           NAWAR_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          NAWAR_VERSION_NAME: ${{ inputs.version || '1.3' }}
+          NAWAR_VERSION_NAME: ${{ inputs.version || '1.4' }}
           # Google Play pide un número que siempre suba: el de esta ejecución
           # más 100 (por si algún día se sube una a mano con otro número).
           NAWAR_VERSION_CODE: ${{ github.run_number }}
@@ -101,7 +101,7 @@ jobs:
       - name: Guardar el paquete
         uses: actions/upload-artifact@v4
         with:
-          name: nawar-android-${{ inputs.version || '1.3' }}-${{ github.run_number }}
+          name: nawar-android-${{ inputs.version || '1.4' }}-${{ github.run_number }}
           path: apps/movil/android/app/build/outputs/bundle/release/*.aab
           retention-days: 30
 

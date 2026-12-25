@@ -82,6 +82,9 @@ import {
   Path,
   Lightning,
   Star,
+  UserCircle,
+  ShieldCheck,
+  FileText,
 } from '@phosphor-icons/react'
 import { espacioAlEntrar, espacioDeRuta, inicioDe, type Espacio } from '@/lib/nawar/espacios'
 import { barraAdmin, dondeEstoy, hojas, seccionDeRuta, seccionesDe, type PaginaPanel } from '@/lib/nawar/panel'
@@ -1171,11 +1174,23 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   // barra, pero como las listas de Ajustes del iPhone (grupos blancos con las
   // esquinas redondeadas, filas con su raya fina y la flecha a la derecha). Se
   // desplaza solo esta lista; la hoja se arrastra desde el asa.
+  // «Tu cuenta», al final (24/12/2026): Apple pide que la privacidad y borrar la
+  // cuenta se encuentren sin buscar. Antes solo estaban tocando la foto.
+  const cuentaApp: Bloque[] = [
+    {
+      titulo: 'Tu cuenta',
+      items: [
+        { key: 'cuenta', href: '/account/general', label: 'Mi cuenta', icon: <UserCircle size={20} weight="fill" /> },
+        { key: 'privacidad', href: '/auth/privacidad', label: 'Privacidad', icon: <ShieldCheck size={20} weight="fill" /> },
+        { key: 'condiciones', href: '/auth/condiciones', label: 'Condiciones de uso', icon: <FileText size={20} weight="fill" /> },
+      ],
+    },
+  ]
   const ListaApp = () => (
     <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 pt-2" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', paddingBottom: 'calc(1.75rem + var(--sa-bottom, 0px))' }}>
       {CambiarEspacio({})}
       {enTrabajo ? <div className="mt-3"><BuscadorPanel secciones={secciones} dir={dir} enMenu /></div> : null}
-      {bloques.map((b, i) => {
+      {[...bloques, ...cuentaApp].map((b, i) => {
         const clave = b.clave || b.titulo || ''
           const cerrado = !!b.titulo && plegados.includes(clave) && !b.items.some(activo)
         if (!b.items.length && !b.fallo) return null
