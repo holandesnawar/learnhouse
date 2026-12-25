@@ -123,6 +123,10 @@ export const StatusBar = registerPlugin<{
 export const AppNativa = registerPlugin<{
   addListener(evento: 'appUrlOpen', f: (e: { url: string }) => void): Promise<Escucha>
   addListener(evento: 'resume', f: () => void): Promise<Escucha>
+  /** El botón o gesto atrás de Android (24/12/2026). */
+  addListener(evento: 'backButton', f: (e: { canGoBack: boolean }) => void): Promise<Escucha>
+  /** Android: sale al escritorio del móvil sin cerrar la app. */
+  minimizeApp(): Promise<void>
   getInfo(): Promise<{ version: string; build: string }>
 }>('App')
 export const Navegador = registerPlugin<{ open(o: { url: string; toolbarColor?: string; presentationStyle?: 'fullscreen' | 'popover' }): Promise<void> }>('Browser')
@@ -273,7 +277,19 @@ export function abrirFuera(url: string): void {
 export const NawarNativo = registerPlugin<{
   ponerNumero(o: { n: number }): Promise<void>
   pedirValoracion(): Promise<void>
+  girar(o: { libre: boolean }): Promise<void>
 }>('NawarNativo')
+
+/**
+ * Desde la app 1.4 (24/12/2026) la app va siempre en vertical: al girar el
+ * móvil salía la escuela del ordenador, con su barra lateral. Un vídeo a
+ * pantalla completa gira solo (lo pone el marco nativo); la clase en directo,
+ * con esto: `libre` deja girar mientras se está en la llamada.
+ */
+export function girar(libre: boolean): void {
+  if (!esApp()) return
+  NawarNativo.girar({ libre }).catch(() => {})
+}
 
 /** El número rojo del icono (mensajes y avisos sin ver). Fuera de la app, nada. */
 export function numeroEnIcono(n: number): void {

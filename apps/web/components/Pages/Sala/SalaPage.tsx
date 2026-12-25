@@ -66,13 +66,24 @@
  * cuadro de Chrome, también en Safari, y la llamada sigue a la vista al
  * lado. La entrada la da `POST /salas/course/{curso}/pizarra`. Si su pantalla
  * se corta (red), se vuelve a poner sola.
+ *
+ * 25/12/2026 («no se siente estable… si entras en pantalla completa coge todo
+ * lo de arriba y no te deja salir; debe sentirse nativo»): en el MÓVIL (app o
+ * navegador) la clase ocupa siempre su propia pantalla, como una llamada del
+ * teléfono: nada que deslizar, sin la barra ni las pestañas de la escuela, con
+ * su barra arriba (`BarraSala`) por debajo de la hora. La flecha la minimiza a
+ * la ventanita y vuelve al curso; por eso ahí no hay «Pantalla completa». En el
+ * ordenador, a pantalla completa sale la misma barra con «Salir de pantalla
+ * completa»: antes ese botón quedaba DEBAJO de la llamada.
+ * La caja de la llamada (`contenedor`) no cambia de sitio en la página: solo
+ * cambian las clases de quien la lleva dentro.
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, AlertTriangle, EyeOff, Loader2, Maximize2, Minimize2, PenLine, Power, X, ZoomIn } from 'lucide-react'
+import { ArrowLeft, AlertTriangle, EyeOff, Loader2, ChevronDown, Maximize2, Minimize2, PenLine, Power, X, ZoomIn } from 'lucide-react'
 import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import toast from 'react-hot-toast'
 import { conMano, haceCuantoMano, manosLevantadas, sinMano, tieneMano, type ManoLevantada } from '@/lib/nawar/mano'
@@ -98,6 +109,7 @@ import { textosDeClase } from '@/lib/nawar/palabraClase'
 import { useCursosEnDirecto } from '@/hooks/queries/useCursosEnDirecto'
 import SafeArea from '@components/Objects/StyledElements/Error/SafeArea'
 import * as LV from '@/lib/nawar/llamadaViva'
+import { barraEstado, esApp, girar } from '@/lib/nawar/app'
 
 // La pizarra solo se carga si el profe la abre (pdf.js pesa).
 const PizarraClase = dynamic(() => import('@components/Pages/Pizarra/PizarraClase'), { ssr: false })
@@ -121,6 +133,9 @@ const TEMA_NAWAR = {
 
 const ALTO = 'h-[calc(100dvh-150px)] min-h-[460px]'
 
+// Un móvil, de pie o tumbado (la app lo es siempre).
+const ES_MOVIL = '(max-width: 767px), (max-height: 560px) and (pointer: coarse)'
+
 type Grabacion = { estado: 'esperando' | 'grabando' | 'parada' | 'error'; motivo?: string }
 
 export default function SalaPage({ courseUuid }: { courseUuid: string }) {
@@ -133,6 +148,17 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
   const [error, setError] = useState('')
   const [sinLibreria, setSinLibreria] = useState(false)
   const [grande, setGrande] = useState(false)
+  const [movil, setMovil] = useState(false)
+  useEffect(() => {
+    const m = window.matchMedia(ES_MOVIL)
+    const mirar = () => setMovil(esApp() || m.matches)
+    mirar()
+    m.addEventListener('change', mirar)
+    return () => m.removeEventListener('change', mirar)
+  }, [])
+  // En el móvil, la clase es su propia pantalla. En el ordenador, si se pide.
+  const inmersiva = movil && !!entrada && !error
+  const amplia = inmersiva || grande
   const [grabacion, setGrabacionEstado] = useState<Grabacion>({ estado: 'esperando' })
   // Lo mismo, para leerlo desde los avisos de Daily sin esperar a pintar.
   const grabacionRef = useRef<Grabacion['estado']>('esperando')
@@ -481,9 +507,21 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
   // de la sala no puede salir de su sitio (la llamada se cortaría), así que lo
   // que se esconde es el marco de la escuela (`html.sala-grande` en globals.css).
   useEffect(() => {
-    document.documentElement.classList.toggle('sala-grande', grande)
+    document.documentElement.classList.toggle('sala-grande', amplia)
     return () => document.documentElement.classList.remove('sala-grande')
-  }, [grande])
+  }, [amplia])
+  // Sobre el azul oscuro de la sala, la hora y la batería en blanco.
+  useEffect(() => {
+    if (!inmersiva || !esApp()) return
+    barraEstado(false)
+    return () => barraEstado(true)
+  }, [inmersiva])
+  // En la app, el móvil solo gira dentro de la llamada (24/12/2026).
+  useEffect(() => {
+    if (!esApp() || !dentro) return
+    girar(true)
+    return () => girar(false)
+  }, [dentro])
   useEffect(() => {
     const alCambiar = () => {
       if (!document.fullscreenElement) setGrande(false)
@@ -639,7 +677,8 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
           allowMultipleCallInstances: true,
           iframeStyle: { width: '100%', height: '100%', border: '0', borderRadius: '16px' },
           showLeaveButton: true,
-          showFullscreenButton: true,
+          // En el móvil ya ocupa la pantalla: ese botón solo liaba.
+          showFullscreenButton: !(esApp() || window.matchMedia(ES_MOVIL).matches),
           theme: TEMA_NAWAR,
           customTrayButtons: botonesMano(false),
           })
@@ -831,57 +870,17 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
     if (!hoja) setHojaEscondida(0)
   }, [hoja])
   const conHoja = !pizarra && !!hoja && !hojaEscondida
+  const alternarPizarra = () => {
+    if (!pizarra) return abrirPizarra()
+    if (ensenando) pararEmision()
+    if (aTodas) pararTodas()
+    setPizarra(false)
+  }
+  const puedePizarra = !!entrada?.anfitrion && !error && !sinLibreria
 
-  return (
-    <div className="w-full px-3 sm:px-6 py-3 sm:py-4 flex flex-col gap-3 min-h-0">
-      <div className="flex items-center gap-3 flex-wrap">
-        <Link
-          href={volver}
-          className="solo-web inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#025dc7] hover:text-[#1D0084]"
-        >
-          <ArrowLeft size={16} /> Volver al curso
-        </Link>
-        <h1 className="text-lg sm:text-xl font-bold text-gray-900 truncate">
-          {entrada?.curso ? `Sala · ${entrada.curso}` : 'Sala en directo'}
-        </h1>
-        {/* El equipo ve de qué grupo es (Groep rood / blauw), 16/11/2026. */}
-        {soyEquipo || entrada?.anfitrion ? <EtiquetaCurso texto={ajustesDirecto(org?.config?.config, `course_${curso}`).etiqueta} /> : null}
-        {entrada?.anfitrion && !error && !sinLibreria ? (
-          <button
-            onClick={() => {
-              if (!pizarra) return abrirPizarra()
-              if (ensenando) pararEmision()
-              if (aTodas) pararTodas()
-              setPizarra(false)
-            }}
-            className={`ml-auto inline-flex items-center gap-1.5 h-8 px-3 rounded-md border text-[13px] font-semibold ${
-              pizarra ? 'border-[#0b2da0] bg-[#0b2da0] text-white' : 'border-[#0b2da0] bg-white text-[#0b2da0] hover:bg-[#F0F5FF]'
-            }`}
-            title="Abrir la presentación de la semana al lado de la llamada, escribir encima y enseñarla"
-          >
-            <PenLine size={14} /> {pizarra ? 'Cerrar la pizarra' : 'Pizarra'}
-          </button>
-        ) : null}
-        {entrada && !error && soyEquipo ? (
-          <button
-            onClick={apagar}
-            disabled={cambiando}
-            className={`${entrada?.anfitrion && !sinLibreria ? '' : 'ml-auto '}inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[#DC2626] text-[13px] font-semibold text-white shadow-sm hover:bg-[#B91C1C] disabled:opacity-60`}
-            title={t('Al acabar la clase: que nadie más pueda entrar')}
-          >
-            <Power size={14} /> Apagar la sala
-          </button>
-        ) : null}
-        {entrada && !error ? (
-          <button
-            onClick={alternarGrande}
-            className={`${(entrada?.anfitrion && !sinLibreria) || soyEquipo ? '' : 'ml-auto '}inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-[#D1D5DB] bg-white text-[13px] font-medium text-gray-800 hover:bg-[#F9FAFB]`}
-          >
-            <Maximize2 size={14} /> Pantalla completa
-          </button>
-        ) : null}
-      </div>
-
+  // Las manos y los avisos: encima de la sala o, a toda la pantalla, dentro.
+  const avisos = (
+    <>
       {/* Manos levantadas (17/11/2026): el equipo ve el orden y las baja. */}
       {entrada?.anfitrion && manos.length ? (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#DDE6F5] bg-[#F0F5FF] px-3 py-2 text-[13px] text-[#0a1656]">
@@ -923,6 +922,55 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
           <AlertTriangle size={15} className="shrink-0 mt-0.5" /> {entrada.aviso}
         </p>
       )}
+    </>
+  )
+
+  return (
+    <div className="w-full px-3 sm:px-6 py-3 sm:py-4 flex flex-col gap-3 min-h-0">
+      <div className={amplia ? 'hidden' : 'flex items-center gap-3 flex-wrap'}>
+        <Link
+          href={volver}
+          className="solo-web inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#025dc7] hover:text-[#1D0084]"
+        >
+          <ArrowLeft size={16} /> Volver al curso
+        </Link>
+        <h1 className="text-lg sm:text-xl font-bold text-gray-900 truncate">
+          {entrada?.curso ? `Sala · ${entrada.curso}` : 'Sala en directo'}
+        </h1>
+        {/* El equipo ve de qué grupo es (Groep rood / blauw), 16/11/2026. */}
+        {soyEquipo || entrada?.anfitrion ? <EtiquetaCurso texto={ajustesDirecto(org?.config?.config, `course_${curso}`).etiqueta} /> : null}
+        {puedePizarra ? (
+          <button
+            onClick={alternarPizarra}
+            className={`ml-auto inline-flex items-center gap-1.5 h-8 px-3 rounded-md border text-[13px] font-semibold ${
+              pizarra ? 'border-[#0b2da0] bg-[#0b2da0] text-white' : 'border-[#0b2da0] bg-white text-[#0b2da0] hover:bg-[#F0F5FF]'
+            }`}
+            title="Abrir la presentación de la semana al lado de la llamada, escribir encima y enseñarla"
+          >
+            <PenLine size={14} /> {pizarra ? 'Cerrar la pizarra' : 'Pizarra'}
+          </button>
+        ) : null}
+        {entrada && !error && soyEquipo ? (
+          <button
+            onClick={apagar}
+            disabled={cambiando}
+            className={`${entrada?.anfitrion && !sinLibreria ? '' : 'ml-auto '}inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[#DC2626] text-[13px] font-semibold text-white shadow-sm hover:bg-[#B91C1C] disabled:opacity-60`}
+            title={t('Al acabar la clase: que nadie más pueda entrar')}
+          >
+            <Power size={14} /> Apagar la sala
+          </button>
+        ) : null}
+        {entrada && !error ? (
+          <button
+            onClick={alternarGrande}
+            className={`${(entrada?.anfitrion && !sinLibreria) || soyEquipo ? '' : 'ml-auto '}inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-[#D1D5DB] bg-white text-[13px] font-medium text-gray-800 hover:bg-[#F9FAFB]`}
+          >
+            <Maximize2 size={14} /> Pantalla completa
+          </button>
+        ) : null}
+      </div>
+
+      {amplia ? null : avisos}
 
       {error ? (
         <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-[13.5px] flex items-start gap-2 max-w-xl">
@@ -965,13 +1013,27 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
           {/* Pantalla completa: la misma caja, a toda la ventana (la llamada no se corta). */}
           <div
             className={
-              (grande ? 'fixed inset-0 z-[100] bg-[#070B33] ' : 'relative ') +
-              (pizarra || conHoja ? `grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px] ${grande ? 'p-3 pt-14 lg:grid-rows-1' : ''}` : '')
+              amplia
+                ? `sala-entera ${inmersiva ? 'sala-movil' : ''} ${pizarra || conHoja ? 'sala-con-hoja' : ''}`
+                : `relative ${pizarra || conHoja ? 'grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px]' : ''}`
             }
           >
+            {amplia ? (
+              <div className="sala-cabecera">
+                <BarraSala
+                  titulo={nombreCurso || 'Clase en directo'}
+                  movil={inmersiva}
+                  onSalir={inmersiva ? () => router.push(volver) : alternarGrande}
+                  pizarra={puedePizarra ? { abierta: pizarra, alternar: alternarPizarra } : null}
+                  apagar={soyEquipo ? { ocupado: cambiando, hacer: apagar } : null}
+                  hoja={hoja && hojaEscondida ? () => setHojaEscondida(0) : null}
+                />
+                <div className="sala-avisos">{avisos}</div>
+              </div>
+            ) : null}
             {pizarra ? (
               <div
-                className={`min-w-0 overflow-hidden rounded-2xl border bg-white ${ensenando ? 'border-[#B4413C] ring-2 ring-[#B4413C]/30' : 'border-[#DDE6F5]'} ${grande ? 'h-[60vh] lg:h-full' : ALTO}`}
+                className={`min-w-0 overflow-hidden rounded-2xl border bg-white ${ensenando ? 'border-[#B4413C] ring-2 ring-[#B4413C]/30' : 'border-[#DDE6F5]'} ${amplia ? 'h-full min-h-0' : ALTO}`}
               >
                 {semanas === null ? (
                   <div className="flex h-full items-center justify-center gap-2 text-[14px] text-[#5A6480]">
@@ -1095,7 +1157,7 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
                 )}
               </div>
             ) : conHoja && hoja ? (
-              <div className={`min-w-0 overflow-hidden rounded-2xl border border-[#DDE6F5] bg-white flex flex-col ${grande ? 'h-[55vh] lg:h-full' : 'h-[55vh] lg:h-[calc(100dvh-150px)] lg:min-h-[460px]'}`}>
+              <div className={`min-w-0 overflow-hidden rounded-2xl border border-[#DDE6F5] bg-white flex flex-col ${amplia ? 'h-full min-h-0' : 'h-[55vh] lg:h-[calc(100dvh-150px)] lg:min-h-[460px]'}`}>
                 <div className="flex shrink-0 items-center gap-2 border-b border-[#E2E8F4] bg-[#F7F9FD] px-3 py-1.5 text-[12.5px] text-[#5A6480]">
                   <span className="h-2 w-2 animate-pulse rounded-full bg-[#0b2da0]" />
                   <span className="font-semibold text-[#0a1656]">{hoja.por ? `La hoja de ${hoja.por}` : 'La hoja del profe'}</span>
@@ -1118,24 +1180,16 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
                 title="Sala en directo"
                 src={`${entrada.url}?t=${encodeURIComponent(entrada.token)}`}
                 allow="camera; microphone; fullscreen; display-capture; autoplay; clipboard-write"
-                className={`w-full bg-[#070B33] ${grande ? 'h-full' : `rounded-2xl border border-[#DDE6F5] ${ALTO}`}`}
+                className={`w-full bg-[#070B33] ${amplia ? 'h-full min-h-0' : `rounded-2xl border border-[#DDE6F5] ${ALTO}`}`}
               />
             ) : (
               <div
                 ref={contenedor}
-                className={`w-full overflow-hidden bg-[#070B33] ${grande ? (pizarra || conHoja ? 'h-[40vh] rounded-2xl lg:h-full' : 'h-full') : `rounded-2xl ${pizarra || conHoja ? 'h-[360px] lg:h-[calc(100dvh-150px)] lg:min-h-[460px]' : ALTO}`}`}
+                className={`w-full overflow-hidden bg-[#070B33] ${amplia ? 'h-full min-h-0' : `rounded-2xl ${pizarra || conHoja ? 'h-[360px] lg:h-[calc(100dvh-150px)] lg:min-h-[460px]' : ALTO}`}`}
               />
             )}
-            {grande ? (
-              <button
-                onClick={alternarGrande}
-                className="absolute top-2 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-white/90 text-[12.5px] font-semibold text-[#0a1656] shadow-sm hover:bg-white"
-              >
-                <Minimize2 size={14} /> Salir de pantalla completa
-              </button>
-            ) : null}
           </div>
-          {hoja && hojaEscondida ? (
+          {hoja && hojaEscondida && !amplia ? (
             <button onClick={() => setHojaEscondida(0)} className="self-start text-[13px] font-semibold text-[#0b2da0] hover:underline">
               Ver la hoja del profe
             </button>
@@ -1154,12 +1208,61 @@ export default function SalaPage({ courseUuid }: { courseUuid: string }) {
               </div>
             </EnElCuerpo>
           ) : null}
-          <p className="text-[12px] text-[#5A6480]">
+          <p className={amplia ? 'hidden' : 'text-[12px] text-[#5A6480]'}>
             Entras como <strong className="text-gray-900">{entrada.nombre}</strong>
             {entrada.anfitrion ? ' (anfitrión: puedes silenciar y compartir pantalla)' : ''}. Si el navegador te
             pregunta por la cámara y el micrófono, dale a «Permitir». ¿Una pregunta? Pulsa «Levantar la mano» en la barra de la llamada.
           </p>
         </>
+      )}
+    </div>
+  )
+}
+
+/** La barra de la clase a toda la pantalla (25/12/2026). */
+function BarraSala({
+  titulo,
+  movil,
+  onSalir,
+  pizarra,
+  apagar,
+  hoja,
+}: {
+  titulo: string
+  movil: boolean
+  onSalir: () => void
+  pizarra: { abierta: boolean; alternar: () => void } | null
+  apagar: { ocupado: boolean; hacer: () => void } | null
+  hoja: (() => void) | null
+}) {
+  const boton = 'inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-white'
+  return (
+    <div className="flex h-12 items-center gap-2">
+      {movil ? (
+        <button onClick={onSalir} className="-ml-1 inline-flex h-11 w-11 shrink-0 items-center justify-center text-white" aria-label="Minimizar la clase y volver al curso">
+          <ChevronDown size={26} />
+        </button>
+      ) : null}
+      <h1 className="min-w-0 flex-1 truncate text-[16px] font-semibold text-white">{titulo}</h1>
+      {hoja ? (
+        <button onClick={hoja} className={`${boton} bg-white/15`}>
+          Ver la hoja
+        </button>
+      ) : null}
+      {pizarra ? (
+        <button onClick={pizarra.alternar} className={`${boton} ${pizarra.abierta ? 'bg-[#4DA3FF] !text-[#0A1656]' : 'bg-white/15'}`} aria-pressed={pizarra.abierta}>
+          <PenLine size={15} /> Pizarra
+        </button>
+      ) : null}
+      {apagar ? (
+        <button onClick={apagar.hacer} disabled={apagar.ocupado} className={`${boton} bg-[#DC2626] disabled:opacity-60`} aria-label="Apagar la sala">
+          <Power size={15} /> {movil ? null : 'Apagar la sala'}
+        </button>
+      ) : null}
+      {movil ? null : (
+        <button onClick={onSalir} className={`${boton} bg-white !text-[#0a1656]`}>
+          <Minimize2 size={15} /> Salir de pantalla completa
+        </button>
       )}
     </div>
   )

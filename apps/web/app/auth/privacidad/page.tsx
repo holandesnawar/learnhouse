@@ -77,7 +77,7 @@ export default function Privacidad() {
 
       <h2>Borrar tu cuenta</h2>
       <p>
-        En la app: Más → Mi cuenta → Borrar mi cuenta. Si no puedes entrar, mira{' '}
+        En la app: Más → Mi cuenta → Borrar mi cuenta, abajo del todo. Si no puedes entrar, mira{' '}
         <Link href="/auth/borrar-cuenta">cómo pedir que la borremos</Link>.
       </p>
 

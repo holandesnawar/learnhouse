@@ -10,6 +10,10 @@
  *   presentaciones);
  * - todos los canales de la comunidad, solo para leer.
  *
+ * Desde el 24/12/2026, también las cuentas con las que Apple y Google revisan la
+ * app: lo mismo, pero pudiendo escribir (tienen que probar a publicar, reportar,
+ * bloquear y borrar la cuenta). Con la de auditoría la rechazarían.
+ *
  * No entra al panel, no sale en Progreso ni en los números y no recibe los
  * correos de los alumnos (cuenta como «Tester»). La contraseña se enseña UNA
  * vez al crearla: copiarla al formulario de ARP. Solo administradores.
@@ -32,7 +36,7 @@ import {
   type ClaveAuditor,
 } from '@services/panel/panel'
 import { BotonVerComo } from '@components/Objects/VerComo/VerComo'
-import { BOTON, BOTON_PELIGRO, BOTON_PRINCIPAL, META, Seccion, TARJETA } from './ui'
+import { BOTON, BOTON_PELIGRO, BOTON_PRINCIPAL, filtro, META, Seccion, TARJETA } from './ui'
 
 const CAMPO =
   'w-full rounded-lg border border-[#E6E8EE] bg-white px-3 py-2 text-[14px] text-[#0B1020] outline-none focus:border-[#1F3FD0] focus:ring-[3px] focus:ring-[#1F3FD0]/15'
@@ -49,7 +53,7 @@ async function copiar(texto: string, que = 'Copiado') {
 const LO_QUE_VE: [string, string][] = [
   ['La formación entera', 'Todos los módulos y lecciones, sin candados ni esperas, igual que los ve un alumno.'],
   ['Las clases en directo', 'La página de cada clase publicada: semanas, presentaciones, grabaciones y la sala.'],
-  ['La comunidad', 'Todos los canales, solo para leer: no puede publicar ni comentar.'],
+  ['La comunidad', 'Todos los canales. La de auditoría solo lee; la de Apple y Google también publica y comenta.'],
   ['Recursos, consultas y su progreso', 'Lo mismo que cualquier alumno, con su propia cuenta.'],
 ]
 
@@ -68,6 +72,7 @@ export default function AuditoriaPanel() {
   const [error, setError] = useState('')
   const [email, setEmail] = useState('')
   const [nombre, setNombre] = useState('Auditor ARP')
+  const [tienda, setTienda] = useState(false)
   const [haciendo, setHaciendo] = useState(false)
   const [clave, setClave] = useState<ClaveAuditor | null>(null)
 
@@ -86,9 +91,9 @@ export default function AuditoriaPanel() {
   }, [cargar])
 
   async function crear() {
-    if (!email.trim()) return toast.error('Pon el correo del auditor')
+    if (!email.trim()) return toast.error('Pon el correo con el que entra')
     setHaciendo(true)
-    const r = await crearAuditoria(org.id, { email: email.trim(), nombre: nombre.trim() }, token)
+    const r = await crearAuditoria(org.id, { email: email.trim(), nombre: nombre.trim(), revision: tienda }, token)
     setHaciendo(false)
     if (!r.ok) return toast.error(r.error || "No se ha podido")
     setClave(r.datos!)
@@ -147,21 +152,24 @@ export default function AuditoriaPanel() {
           </dl>
           <div className="mt-4 flex flex-wrap gap-2">
             <button className={BOTON_PRINCIPAL} onClick={() => copiar(paraFormulario, 'Copiado para el formulario')}>
-              <Copy size={14} /> Copiar las tres líneas para el formulario de ARP
+              <Copy size={14} /> Copiar las tres líneas
             </button>
             <button className={BOTON} onClick={() => setClave(null)}>
               Ya lo he copiado
             </button>
           </div>
           <p className={`${META} mt-3`}>
-            En el formulario de ARP, en «Acceso del auditor», pega estas tres líneas. Si se pierde la contraseña, «Otra contraseña» hace una nueva.
+            {tienda
+              ? 'En App Store Connect van en «Información de inicio de sesión»; en Google Play, en «Acceso a la app».'
+              : 'En el formulario de ARP, en «Acceso del auditor», pega estas tres líneas.'}{' '}
+            Si se pierde la contraseña, «Otra contraseña» hace una nueva.
           </p>
         </div>
       ) : null}
 
       <Seccion
         titulo="Cuentas de auditoría"
-        nota="Con ellas el auditor entra a la escuela como un alumno, con todo abierto y sin poder escribir."
+        nota="Entran a la escuela como un alumno, con todo abierto. La de auditoría solo mira; la de Apple y Google también escribe."
         filete
         junto
       >
@@ -173,7 +181,7 @@ export default function AuditoriaPanel() {
               <div className="min-w-0">
                 <p className="text-[14px] font-medium text-[#0B1020] truncate">{c.nombre || c.email}</p>
                 <p className={META}>
-                  {c.email} · creada {haceCuanto(c.creada)}
+                  {c.revision ? 'Apple o Google' : 'Auditoría'} · {c.email} · creada {haceCuanto(c.creada)}
                   {c.ultima_vez ? ` · última vez ${haceCuanto(c.ultima_vez)}` : ' · aún no ha entrado'}
                 </p>
               </div>
@@ -192,10 +200,38 @@ export default function AuditoriaPanel() {
       </Seccion>
 
       <Seccion
-        titulo={datos.cuentas.length ? 'Crear otra cuenta' : 'Crear la cuenta del auditor'}
+        titulo={datos.cuentas.length ? 'Crear otra cuenta' : 'Crear una cuenta'}
         nota="Si el correo ya tiene cuenta de alumno, se reaprovecha y se le pone una contraseña nueva."
       >
         <div className={`${TARJETA} p-4 grid gap-3 sm:grid-cols-2`}>
+          <div className="sm:col-span-2">
+            <span className="block text-[13px] font-medium text-[#4B5565] mb-1">Para quién</span>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { v: false, t: 'Auditoría (solo mira)' },
+                { v: true, t: 'Apple o Google (puede escribir)' },
+              ].map((o) => (
+                <button
+                  key={o.t}
+                  type="button"
+                  aria-pressed={tienda === o.v}
+                  onClick={() => {
+                    setTienda(o.v)
+                    setNombre(o.v ? 'App Review' : 'Auditor ARP')
+                    setEmail(o.v ? '' : datos.email_arp)
+                  }}
+                  className={filtro(tienda === o.v)}
+                >
+                  {o.t}
+                </button>
+              ))}
+            </div>
+            {tienda ? (
+              <p className="mt-2 text-[13px] text-[#4B5565]">
+                Haz una para Apple y otra para Google, con dos correos tuyos distintos: si uno la borra al probar, la otra sigue valiendo.
+              </p>
+            ) : null}
+          </div>
           <label className="block">
             <span className="block text-[13px] font-medium text-[#4B5565] mb-1">Correo con el que entra</span>
             <input className={CAMPO} value={email} onChange={(e) => setEmail(e.target.value)} type="email" />

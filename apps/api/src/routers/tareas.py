@@ -202,9 +202,9 @@ async def api_entregar(
     equipo, _admin_ok = await _roles(current_user, curso.org_id, db_session, curso.course_uuid)
     # La cuenta de auditoría (14/12/2026) solo mira: una entrega suya le
     # saldría al profe en «Por corregir».
-    from src.services.equipo.auditores import es_auditor
+    from src.services.equipo.auditores import solo_mira
 
-    if not equipo and await es_auditor(current_user.id, curso.org_id, db_session):
+    if not equipo and await solo_mira(current_user.id, curso.org_id, db_session):
         raise HTTPException(status_code=403, detail="La cuenta de auditoría solo puede mirar: la tarea se entrega con una cuenta de alumno.")
     try:
         return await T.entregar(
