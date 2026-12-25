@@ -382,6 +382,11 @@ def fue_a_clase(user_id: Any, marcas: dict, sala: Optional[set]) -> Optional[boo
     return str(user_id) in sala
 
 
+def no_se_dio(alumnos: Optional[set], equipo: Iterable[dict], minimo: int = 600) -> bool:
+    """Nadie en la sala ese día: ni un alumno ni nadie del equipo 10 minutos."""
+    return not alumnos and not any(int(f.get("segundos") or 0) >= minimo for f in equipo or [])
+
+
 # ── Lectura ─────────────────────────────────────────────────────────────────
 
 
@@ -1311,6 +1316,17 @@ async def seguimiento(org_id: int, course_uuid: str, semana_id: Optional[int], d
         if filas_sala or PR.sabemos(s["fecha"]):
             asistencia[s["id"]] = (asistencia.get(s["id"]) or set()) | PR.alumnos_dentro(filas_sala)
             aviso = ""
+        # A la que no entró NADIE (ni alumnos ni profe) no es que faltaran todos:
+        # no se dio (festivo, cancelada) o fue en otro sitio. Hasta el 25/12/2026
+        # salía «No fue» a la clase entera en rojo.
+        if s["id"] in asistencia and no_se_dio(asistencia[s["id"]], PR.equipo_dentro(filas_sala)):
+            del asistencia[s["id"]]
+            if s["id"] == elegida["id"] and not marcas.get(s["id"]):
+                aviso = (
+                    "Todavía no ha entrado nadie a la sala."
+                    if s["fecha"] == hoy
+                    else "Ese día no entró nadie a la sala: la clase no se dio o fue en otro sitio. Si se dio, pasa lista."
+                )
 
     def de_tipo(s: dict, tipo: str) -> list[int]:
         propias = [c["id"] for c in clases.get(s["chapter_uuid"], []) if c["tipo"] == tipo]

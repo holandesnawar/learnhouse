@@ -10,6 +10,7 @@
  * administradores: grupos de una clase, quién la da y mover alumnos.
  * Ver apps/api/src/services/panel/organizar.py.
  */
+import { coincide } from '@/lib/nawar/buscar'
 import React, { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -484,7 +485,7 @@ function Alumnos({ datos, recargar }: { datos: Datos; recargar: () => void }) {
     return u
   }
   const lista = datos.alumnos.filter((a) => {
-    if (q && !`${a.nombre} ${a.email}`.toLowerCase().includes(q.toLowerCase())) return false
+    if (!coincide(q, a.nombre, a.email)) return false
     if (grupo === 'avisos') return !!a.aviso
     if (grupo !== '' && !a.grupos.includes(grupo)) return false
     return true

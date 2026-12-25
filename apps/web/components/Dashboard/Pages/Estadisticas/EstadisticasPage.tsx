@@ -42,7 +42,7 @@ import ReportesPanel from '../Panel/ReportesPanel'
 import CabeceraPagina from '../Panel/Cabecera'
 import { BOTON_PRINCIPAL, BOTON_TEXTO, Cifra as CifraTira, Fila, Seccion, Segmentado, SUB, TABLA, TD, TD_NUM, TH, TH_NUM, Tira } from '../Panel/ui'
 import ClasesProfes from '@components/Pages/Profes/ClasesProfes'
-import { getContactos, type Contacto } from '@services/stats/contactos'
+import { getNumerosLeads, type NumerosLeads } from '@services/stats/contactos'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { updateOrgAccesoCloser, updateOrgAlcanceCloser, type AlcanceCloser } from '@services/settings/org'
 import { getAPIUrl } from '@services/config/config'
@@ -344,22 +344,25 @@ export default function EstadisticasPage() {
   }, [tab, isCloser, router])
   const [period, setPeriod] = useState<'month' | 'quarter'>('month')
   const [stats, setStats] = useState<SchoolStats | null>(null)
-  const [contactosResumen, setContactosResumen] = useState<Contacto[] | null>(null)
+  const [numerosLeads, setNumerosLeads] = useState<NumerosLeads | null>(null)
   const [loaded, setLoaded] = useState(false)
   const [reloading, setReloading] = useState(false)
 
   const load = useCallback(async () => {
     if (!org?.id || !accessToken) return
+    // Solo en la pestaña que los enseña: hasta el 25/12/2026 cada sección del
+    // panel pedía además todos los contactos y las estadísticas para nada.
+    if (tab !== 'numeros') return
     // Al closer sin Números no se le piden: darían 403.
     if (isCloser && closerVeNumeros !== true) {
       setLoaded(true)
       return
     }
-    const [data, cs] = await Promise.all([getSchoolStats(org.id, accessToken), getContactos(org.id, '', accessToken)])
+    const [data, nl] = await Promise.all([getSchoolStats(org.id, accessToken), getNumerosLeads(org.id, accessToken)])
     setStats(data)
-    setContactosResumen(cs?.contactos ?? null)
+    setNumerosLeads(nl)
     setLoaded(true)
-  }, [org?.id, accessToken, isCloser, closerVeNumeros])
+  }, [org?.id, accessToken, isCloser, closerVeNumeros, tab])
 
   useEffect(() => {
     load()
@@ -519,7 +522,7 @@ export default function EstadisticasPage() {
       ) : (
         <div className="space-y-10">
           {/* ── La escuela de un vistazo ─────────────────────────── */}
-          <Resumen stats={stats} contactos={contactosResumen} />
+          <Resumen stats={stats} leads={numerosLeads} />
 
           {/* ── Dinero ───────────────────────────────────────────── */}
           {!sales ? (
@@ -646,18 +649,8 @@ export default function EstadisticasPage() {
  * ha cobrado y cuántos alumnos siguen activos. Cada cifra con su enlace a
  * donde se trabaja (la de alumnos, a Alumnos → Progreso).
  */
-function Resumen({ stats, contactos }: { stats: SchoolStats; contactos: Contacto[] | null }) {
-  const ahora = Date.now()
-  const dentro = (iso: string, dias: number) => {
-    const t = Date.parse(iso || '')
-    return Number.isFinite(t) && ahora - t <= dias * 86400000
-  }
-  const cs = (contactos ?? []).filter((c) => !c.fuera_de_metricas)
-  const leads7 = cs.filter((c) => dentro(c.primer_contacto.when, 7)).length
-  const leads30 = cs.filter((c) => dentro(c.primer_contacto.when, 30)).length
-  const mat7 = cs.filter((c) => c.matricula_at && dentro(c.matricula_at, 7)).length
-  const mat30 = cs.filter((c) => c.matricula_at && dentro(c.matricula_at, 30)).length
-  const porAtender = cs.filter((c) => c.matricula_at && c.etapa !== 'alumno' && !c.atendida).length
+function Resumen({ stats, leads }: { stats: SchoolStats; leads: NumerosLeads | null }) {
+  const porLlamar = leads?.por_llamar ?? 0
   const ventas30 = stats.sales?.last_30_days
   const alumnos = stats.students
 
@@ -666,14 +659,14 @@ function Resumen({ stats, contactos }: { stats: SchoolStats; contactos: Contacto
       <Tira>
         <CifraTira
           rotulo="Leads nuevos en 7 días"
-          valor={contactos ? leads7 : '—'}
-          nota={contactos ? `${leads30} en 30 días` : 'Cargando…'}
+          valor={leads ? leads.leads_7d : '—'}
+          nota={leads ? `${leads.leads_30d} en 30 días` : ''}
           href="/dash/estadisticas?tab=contactos"
         />
         <CifraTira
           rotulo="Matrículas en 7 días"
-          valor={contactos ? mat7 : '—'}
-          nota={contactos ? `${mat30} en 30 días` : 'Cargando…'}
+          valor={leads ? leads.matriculas_7d : '—'}
+          nota={leads ? `${leads.matriculas_30d} en 30 días` : ''}
           href="/dash/estadisticas?tab=contactos&vista=matriculas"
         />
         <CifraTira
@@ -690,13 +683,13 @@ function Resumen({ stats, contactos }: { stats: SchoolStats; contactos: Contacto
           href="/dash/estadisticas?tab=progreso"
         />
       </Tira>
-      {porAtender > 0 ? (
+      {porLlamar > 0 ? (
         <div className="mt-1">
           <Fila
             tono="rojo"
-            titulo={`${porAtender === 1 ? 'Una matrícula espera' : `${porAtender} matrículas esperan`} que las llamen`}
-            accion="Abrir en Contactos"
-            href="/dash/estadisticas?tab=contactos&vista=matriculas"
+            titulo={porLlamar === 1 ? 'Una persona por llamar' : `${porLlamar} personas por llamar`}
+            accion="Abrir Matrículas"
+            href="/dash/estadisticas?tab=matriculas"
           />
         </div>
       ) : null}

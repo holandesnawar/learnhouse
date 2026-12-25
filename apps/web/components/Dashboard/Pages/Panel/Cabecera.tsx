@@ -39,8 +39,8 @@ export default function CabeceraPagina({
     }`
   return (
     <div>
-      <div className="flex items-end justify-between gap-4 flex-wrap">
-        <div className="min-w-0">
+      <div className="flex items-start sm:items-end justify-between gap-x-4 gap-y-3 flex-wrap sm:flex-nowrap">
+        <div className="min-w-0 flex-1 basis-[220px]">
           {sobre ? <div className="text-[13px] text-[#8A93A3]">{sobre}</div> : null}
           <h1 className="text-[22px] sm:text-[26px] font-semibold text-[#0B1020] leading-tight tracking-[-0.02em] truncate" style={POPPINS}>
             {titulo}

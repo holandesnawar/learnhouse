@@ -46,7 +46,7 @@ function Dialogo({ texto, boton, no, peligro, fin }: { texto: string; boton: str
             autoFocus
             onClick={() => fin(true)}
             className={`rounded-lg px-4 py-2.5 text-[14px] font-semibold ${
-              peligro ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-[#4da3ff] text-[#0a1656] hover:bg-[#5eb4ff]'
+              peligro ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-[#0b2da0] text-white hover:bg-[#09257f]'
             }`}
           >
             {boton}

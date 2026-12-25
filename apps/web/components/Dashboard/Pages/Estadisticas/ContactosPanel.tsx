@@ -24,6 +24,7 @@
  * vivo y eso tarda.
  */
 
+import { coincide } from '@/lib/nawar/buscar'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -579,15 +580,13 @@ function ParaLlamarHoy({ n, children }: { n: number; children: React.ReactNode }
     } catch {}
   }
   return (
-    <div className="rounded-xl border border-red-200 bg-red-50/60 px-3.5 sm:px-4 py-3">
-      <button onClick={alternar} aria-expanded={abierto} className="w-full flex items-center gap-2 text-left">
-        <span className="w-8 h-8 rounded-lg bg-red-100 text-red-700 flex items-center justify-center shrink-0">
-          <BellRing size={16} />
+    <div className="rounded-[10px] border border-[#E6E8EE] bg-white px-3.5 sm:px-4 py-3">
+      <button onClick={alternar} aria-expanded={abierto} className="w-full flex items-center gap-2.5 text-left">
+        <BellRing size={17} className="shrink-0 text-[#C8322B]" />
+        <span className="text-[14px] font-semibold text-[#0B1020] flex-1">
+          Para llamar hoy <span className="text-[#C8322B] tabular-nums">{n}</span>
         </span>
-        <span className="text-[14px] font-bold text-red-700 flex-1" style={POPPINS}>
-          Para llamar hoy · {n}
-        </span>
-        <span className="text-[12.5px] font-semibold text-red-700/80 inline-flex items-center gap-1">
+        <span className="text-[13px] font-medium text-[#4B5565] inline-flex items-center gap-1">
           {abierto ? 'Ocultar' : 'Ver'}
           {abierto ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
         </span>
@@ -775,15 +774,9 @@ export default function ContactosPanel() {
   // y así responde al instante. Cada fila de filtros cuenta con los OTROS
   // filtros puestos (si eliges «Anuncios», las etapas dicen cuántos de
   // anuncios hay en cada una).
-  const t = q.trim().toLowerCase()
+  const t = q.trim()
   const pasaBusqueda = (c: Contacto) =>
-    !t ||
-    c.email.includes(t) ||
-    c.nombre.toLowerCase().includes(t) ||
-    c.telefono.includes(t) ||
-    c.utm_campaign.toLowerCase().includes(t) ||
-    (c.canal?.detalle || '').toLowerCase().includes(t) ||
-    c.etiquetas.some((e) => e.toLowerCase().includes(t))
+    coincide(t, c.nombre, c.email, c.telefono, c.utm_campaign, c.canal?.detalle, ...c.etiquetas)
   const pasaCampana = (c: Contacto) => !campana || campanaDe(c) === campana
   const pasaOrigen = (c: Contacto) => !origenFiltro || origenDe(c).id === origenFiltro
   const pasaEtapa = (c: Contacto) => !etapa || c.etapa === etapa

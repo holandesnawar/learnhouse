@@ -26,7 +26,7 @@ from src.security.org_auth import is_org_member
 from src.security.rbac.constants import ADMIN_ROLE_ID
 from src.services.orgs.invites import send_invite_email
 from src.services.orgs.orgs import get_org_default_language, rbac_check
-from src.services.search.normalization import LIKE_ESCAPE_CHAR, build_like_pattern
+from src.services.search.normalization import busca_persona
 from src.services.users.emails import send_role_changed_email
 from src.services.webhooks.dispatch import dispatch_webhooks
 
@@ -105,13 +105,7 @@ async def get_organization_users(
 
     # Apply search filter if provided
     if search:
-        search_pattern = build_like_pattern(search)
-        base_statement = base_statement.where(
-            (User.first_name.ilike(search_pattern, escape=LIKE_ESCAPE_CHAR))
-            | (User.last_name.ilike(search_pattern, escape=LIKE_ESCAPE_CHAR))
-            | (User.username.ilike(search_pattern, escape=LIKE_ESCAPE_CHAR))
-            | (User.email.ilike(search_pattern, escape=LIKE_ESCAPE_CHAR))
-        )
+        base_statement = base_statement.where(*busca_persona(search))
 
     # Apply role filter
     if role_id is not None:
@@ -140,13 +134,7 @@ async def get_organization_users(
             .join(UserGroupUser, (UserGroupUser.user_id == User.id) & (UserGroupUser.usergroup_id == usergroup_id))
         )
         if search:
-            search_pattern = build_like_pattern(search)
-            in_group_count_stmt = in_group_count_stmt.where(
-                (User.first_name.ilike(search_pattern, escape=LIKE_ESCAPE_CHAR))
-                | (User.last_name.ilike(search_pattern, escape=LIKE_ESCAPE_CHAR))
-                | (User.username.ilike(search_pattern, escape=LIKE_ESCAPE_CHAR))
-                | (User.email.ilike(search_pattern, escape=LIKE_ESCAPE_CHAR))
-            )
+            in_group_count_stmt = in_group_count_stmt.where(*busca_persona(search))
         in_group_total = (await db_session.execute(in_group_count_stmt)).scalar_one()
 
     # Apply usergroup membership filter
@@ -304,13 +292,7 @@ async def export_organization_users_csv(
     )
 
     if search:
-        search_pattern = build_like_pattern(search)
-        base_statement = base_statement.where(
-            (User.first_name.ilike(search_pattern, escape=LIKE_ESCAPE_CHAR))
-            | (User.last_name.ilike(search_pattern, escape=LIKE_ESCAPE_CHAR))
-            | (User.username.ilike(search_pattern, escape=LIKE_ESCAPE_CHAR))
-            | (User.email.ilike(search_pattern, escape=LIKE_ESCAPE_CHAR))
-        )
+        base_statement = base_statement.where(*busca_persona(search))
 
     if role_id is not None:
         base_statement = base_statement.where(UserOrganization.role_id == role_id)

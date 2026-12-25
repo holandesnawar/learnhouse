@@ -12252,3 +12252,26 @@ antelación». Es para trabajar en el ordenador, no se enlaza desde la app.
   banco es?». Cambia la dirección; profes y monitor dejan notas y proponen temas.
   ⚠️ El neerlandés del banco lo tiene que revisar un nativo («revisado» en cada tema).
 - Tests `test_planificador.py`, `test_temas_clase.py`, `planificador.test.ts`.
+
+## Repaso de la escuela entera (25/12/2026)
+Usuario: «seguir viendo la plataforma… buscar fallos, mejoras de funciones, en CRM, en
+todos lados». Recorrida por papel (administrador, profe, monitor, closer, alumno). Reglas
+que salen de ahí, para pantallas nuevas:
+- **Buscar personas**: `coincide(q, …campos)` de `lib/nawar/buscar.ts` (tildes, orden y
+  espacios del teléfono dan igual); en el servidor, `busca_persona` en
+  `services/search/normalization.py`. No `includes` a pelo.
+- **Importes escritos a mano**: `aCentimos` / `aNumero` de `lib/nawar/importe.ts`
+  («1.250» son mil doscientos cincuenta).
+- **Cifras de leads**: `GET /contactos/org/{id}/numeros` (`numeros_de_leads`), contadas en
+  el servidor sobre todos. No contar en la pantalla sobre una lista con tope.
+- **Listas de personas**: `useTramos` / `EnTramos` (`Panel/useTramos.tsx`, 30 y «Ver más»);
+  cifras que filtran, `CifraFiltro` en `ui.tsx`.
+- **Calendario**: las clases en directo salen solas de las semanas creadas
+  (`useClasesCalendario`, `eventosDeClases`); un evento a mano igual no se repite.
+  `proximaFecha` se salta las vacaciones (`cerrado`).
+- **Seguimiento**: si nadie entró en la sala ni hay lista, la clase no se dio
+  (`no_se_dio`): «no se sabe», nunca «No fue» a todo el grupo.
+- El buscador de arriba del Panel encuentra personas y abre su ficha (administradores).
+- Usuarios y Ajustes son nuestros (`OrgUsers`, `OrgUserGroups`); escondidas las pestañas
+  de fábrica que no se usan (IA, dominios, SSO, registro de auditoría).
+- Tests `test_repaso_dic.py`, `buscar`, `importe`, `usuarios`, `clasesCalendario`.

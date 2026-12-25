@@ -13,8 +13,10 @@
  * estado. De dónde sale cada dato: `apps/api/src/services/panel/alumnos.py`.
  */
 
+import { coincide } from '@/lib/nawar/buscar'
 import { textoBienvenida } from '@/lib/nawar/bienvenida'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTramos } from './useTramos'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import {
@@ -34,7 +36,6 @@ import RecordatorioModal from './RecordatorioModal'
 import {
   Barra,
   CambiarCorreo,
-  Cifra,
   EnlaceContrasena,
   Iniciales,
   ModulosPorAvance,
@@ -45,7 +46,7 @@ import {
   haceDias,
   modulo,
 } from './AlumnoPiezas'
-import { BOTON, BOTON_PRINCIPAL, Estado, TARJETA, filtro, type Tono } from './ui'
+import { CifraFiltro, Tira, BOTON, BOTON_PRINCIPAL, Estado, TARJETA, filtro, type Tono } from './ui'
 
 type Filtro = 'todos' | 'activo' | 'enfriando' | 'descolgado' | 'sin-empezar'
 type Orden = 'entrada' | 'avance' | 'nombre'
@@ -207,7 +208,7 @@ export function DetalleAlumno({
       </dl>
 
       <div>
-        <p className="text-[12px] font-semibold text-[#6B7280] uppercase tracking-[0.08em] mb-2">Por módulo</p>
+        <p className="text-[12.5px] font-medium text-[#6B7384] mb-2">Por módulo</p>
         {a.por_avance && a.aperturas.length ? (
           <ModulosPorAvance a={a} onAbrir={onAbrir} onDeshacer={onDeshacer} />
         ) : a.modulos.length ? (
@@ -504,7 +505,7 @@ export default function ProgresoPanel() {
   const lista = useMemo(() => {
     const q = buscar.trim().toLowerCase()
     let l = (alumnos || []).filter((a) => {
-      if (q && !`${a.nombre} ${a.email}`.toLowerCase().includes(q)) return false
+      if (!coincide(q, a.nombre, a.email)) return false
       if (ver === 'todos') return true
       if (ver === 'sin-empezar') return a.estado.id === 'sin-empezar' || a.estado.id === 'nunca'
       return a.estado.id === ver
@@ -513,6 +514,7 @@ export default function ProgresoPanel() {
     else if (orden === 'nombre') l = [...l].sort((x, y) => x.nombre.localeCompare(y.nombre, 'es'))
     return l
   }, [alumnos, buscar, ver, orden])
+  const { visibles, verMas } = useTramos(lista, `${buscar}|${ver}|${orden}`)
 
   if (error) return <p className="text-[13.5px] text-red-700">{error}</p>
   if (!alumnos)
@@ -534,12 +536,12 @@ export default function ProgresoPanel() {
         </a>
         .
       </p>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-        <Cifra label="Activos" valor={cuenta.activo} nota="Entraron en los últimos 3 días" activo={ver === 'activo'} onClick={() => cambiar('activo')} />
-        <Cifra label="Se enfrían" valor={cuenta.enfriando} nota="De 4 a 7 días sin entrar" activo={ver === 'enfriando'} onClick={() => cambiar('enfriando')} />
-        <Cifra label="Descolgados" valor={cuenta.descolgado} nota="Más de una semana sin entrar" activo={ver === 'descolgado'} onClick={() => cambiar('descolgado')} />
-        <Cifra label="Sin empezar" valor={cuenta['sin-empezar']} nota="No han hecho ninguna clase" activo={ver === 'sin-empezar'} onClick={() => cambiar('sin-empezar')} />
-      </div>
+      <Tira>
+        <CifraFiltro rotulo="Activos" valor={cuenta.activo} nota="Entraron en los últimos 3 días" activo={ver === 'activo'} onClick={() => cambiar('activo')} />
+        <CifraFiltro rotulo="Se enfrían" valor={cuenta.enfriando} nota="De 4 a 7 días sin entrar" activo={ver === 'enfriando'} onClick={() => cambiar('enfriando')} />
+        <CifraFiltro rotulo="Descolgados" valor={cuenta.descolgado} nota="Más de una semana sin entrar" activo={ver === 'descolgado'} onClick={() => cambiar('descolgado')} />
+        <CifraFiltro rotulo="Sin empezar" valor={cuenta['sin-empezar']} nota="No han hecho ninguna clase" activo={ver === 'sin-empezar'} onClick={() => cambiar('sin-empezar')} />
+      </Tira>
 
       <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
         <div className="relative flex-1">
@@ -565,7 +567,7 @@ export default function ProgresoPanel() {
       </div>
 
       <div className={`${TARJETA} overflow-hidden`}>
-        <div className="hidden lg:grid grid-cols-[minmax(0,1.3fr)_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,0.9fr)_16px] gap-x-5 px-4 py-2.5 border-b border-[#E5E7EB] bg-[#F9FAFB] text-[11px] font-semibold text-[#6B7280] uppercase tracking-[0.08em]">
+        <div className="hidden lg:grid grid-cols-[minmax(0,1.3fr)_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,0.9fr)_16px] gap-x-5 px-4 py-2.5 border-b border-[#E5E7EB] bg-[#F9FAFB] text-[12.5px] font-medium text-[#6B7384]">
           <span>Alumno</span>
           <span>Se quedó en</span>
           <span>Última vez</span>
@@ -574,7 +576,7 @@ export default function ProgresoPanel() {
         </div>
         {lista.length ? (
           <div className="divide-y divide-[#F3F4F6]">
-            {lista.map((a) => (
+            {visibles.map((a) => (
               <Fila
                 key={a.user_id}
                 a={a}
@@ -586,6 +588,7 @@ export default function ProgresoPanel() {
                 onDeshacer={(m) => deshacer(a, m)}
               />
             ))}
+            {verMas}
           </div>
         ) : (
           <p className="text-[13.5px] text-[#9CA3AF] py-10 text-center">

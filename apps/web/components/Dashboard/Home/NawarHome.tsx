@@ -482,7 +482,7 @@ function InicioCloser({
   useEffect(() => {
     if (!org?.id || !token) return
     getTablero(org.id, token).then((r) => setTablero(r.ok && r.datos ? r.datos : { etapas: [], tarjetas: [] } as any))
-    getContactos(org.id, '', token).then((r) => setContactos(r?.contactos ?? []))
+    getContactos(org.id, '', token, 6).then((r) => setContactos(r?.contactos ?? []))
   }, [org?.id, token])
 
   const cuenta = (ids: string[]) => (tablero?.tarjetas ?? []).filter((t) => ids.includes(t.etapa) && !t.oculto).length

@@ -1,5 +1,6 @@
 'use client'
 
+import { aNumero } from '@/lib/nawar/importe'
 import React, { useCallback, useEffect, useState } from 'react'
 import {
   Loader2,
@@ -145,7 +146,7 @@ export default function FacturasPanel() {
     }
     // El importe se escribe en euros y viaja en céntimos, que es como lo
     // guarda la tabla. Se acepta la coma decimal: en España se escribe "197,50".
-    const euros = Number(altaImporte.trim().replace(',', '.'))
+    const euros = altaImporte.trim() ? aNumero(altaImporte) : 0
     const importe_cents = Number.isFinite(euros) && euros > 0 ? Math.round(euros * 100) : 0
     if (altaImporte.trim() && !importe_cents) {
       toast.error('El importe no se entiende. Escribe solo la cifra, por ejemplo 197')

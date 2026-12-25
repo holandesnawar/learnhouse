@@ -1,792 +1,403 @@
 'use client'
+/**
+ * Panel → Usuarios: todas las cuentas de la escuela (rehecha el 25/12/2026).
+ *
+ * La de antes era la de fábrica de LearnHouse: medio en inglés, «Eliminar» se
+ * salía de la pantalla y cada fila llevaba un botón rojo de «Reiniciar
+ * progreso», que borra lo que ha hecho el alumno, al lado de «Ficha». Ahora la
+ * fila entera abre la ficha, y lo que pesa (reiniciar, sacar de la escuela) va
+ * en «⋯» con su «¿seguro?». Cambiar el rol también pregunta: con un toque de
+ * más se hacía administrador a cualquiera.
+ *
+ * El servidor es el de siempre (`orgs/{id}/users`), con el buscador arreglado
+ * (`busca_persona`: nombre y apellidos juntos, sin tildes).
+ */
+import React, { useMemo, useState } from 'react'
+import toast from 'react-hot-toast'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { ArrowDown, ArrowUp, Download, MoreHorizontal, Search, X } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
-import LearnHouseSpinner from '@components/Objects/Loaders/LearnHouseSpinner'
-import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
+import useAdminStatus from '@components/Hooks/useAdminStatus'
 import Toast from '@components/Objects/StyledElements/Toast/Toast'
-import UserAvatar from '@components/Objects/UserAvatar'
+import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
+import { FichaDeAlumno } from '@components/Dashboard/Pages/Panel/Ficha'
+import { BOTON, BOTON_PELIGRO, BOTON_TEXTO, Estado, SUB, TABLA, TD, TH, type Tono } from '@components/Dashboard/Pages/Panel/ui'
+import { NivelPildora } from '@components/Pages/Puntos/NivelEnFoto'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@components/ui/dropdown-menu'
+import { confirmar } from '@/lib/nawar/confirmar'
+import { fechaCorta, NOMBRE_ROL, nombreDeRol } from '@/lib/nawar/usuarios'
+import { queryKeys } from '@/lib/query/keys'
 import { getAPIUrl } from '@services/config/config'
 import { getUserAvatarMediaDirectory } from '@services/media/media'
 import { removeUserFromOrg, removeUsersFromOrg, updateUserRole } from '@services/organizations/orgs'
-import { apiFetch } from '@services/utils/ts/requests'
-import { LogOut, Search, ChevronLeft, ChevronRight, Shield, User, Crown, Users, CheckCircle2, XCircle, Mail, Globe, ArrowUp, ArrowDown, X, Filter, Download, RotateCcw, IdCard } from 'lucide-react'
-import { FichaDeAlumno as FichaAlumno } from '@components/Dashboard/Pages/Panel/Ficha'
-import { NivelPildora } from '@components/Pages/Puntos/NivelEnFoto'
 import { getAlumnosProgreso, type AlumnoProgreso } from '@services/panel/panel'
-import useAdminStatus from '@components/Hooks/useAdminStatus'
-import React, { useState, useCallback, useMemo } from 'react'
-import toast from 'react-hot-toast'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { queryKeys } from '@/lib/query/keys'
-import { useTranslation } from 'react-i18next'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@components/ui/select'
+import { apiFetch } from '@services/utils/ts/requests'
 
-const ITEMS_PER_PAGE = 10
+const POR_PAGINA = 25
+const TONO: Record<string, Tono> = { descolgado: 'rojo', nunca: 'rojo', enfriando: 'ambar', activo: 'verde' }
+const CAMPO =
+  'h-9 rounded-lg border border-[#E6E8EE] bg-white px-2.5 text-[13.5px] text-[#0B1020] outline-none hover:border-[#D3D8E2] focus:border-[#1F3FD0]'
 
-function formatShortDate(dateStr: string | null | undefined): string {
-  if (!dateStr) return '—'
-  try {
-    const date = new Date(dateStr)
-    if (isNaN(date.getTime())) return '—'
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-  } catch {
-    return '—'
-  }
-}
-
-function OrgUsers() {
-  const { t } = useTranslation()
+export default function OrgUsers() {
   const org = useOrg() as any
-  const session = useLHSession() as any
-  const access_token = session?.data?.tokens?.access_token;
-  const queryClient = useQueryClient()
-
-  const [page, setPage] = useState(1)
-  const [searchValue, setSearchValue] = useState('')
-  const [selectedUserIds, setSelectedUserIds] = useState<Set<number>>(new Set())
-  const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc')
-  const [filterRole, setFilterRole] = useState<string>('')
-  const [filterStatus, setFilterStatus] = useState<string>('')
-  const [filterGroupId, setFilterGroupId] = useState<string>('')
-  // La ficha del alumno (15/10/2026): cuándo entró y «Mandar recordatorio».
-  const [fichaAlumno, setFichaAlumno] = useState<{ id: number; nombre: string } | null>(null)
+  const token = (useLHSession() as any)?.data?.tokens?.access_token
+  const cache = useQueryClient()
   const { isAdmin } = useAdminStatus()
-  // Cuántos días lleva cada alumno sin entrar, de la misma lista que Progreso
-  // (solo administradores: es lo que deja ver esa lista).
+
+  const [pagina, setPagina] = useState(1)
+  const [q, setQ] = useState('')
+  const [rol, setRol] = useState('')
+  const [grupo, setGrupo] = useState('')
+  const [sinConfirmar, setSinConfirmar] = useState(false)
+  const [orden, setOrden] = useState<'desc' | 'asc'>('desc')
+  const [elegidos, setElegidos] = useState<Set<number>>(new Set())
+  const [ficha, setFicha] = useState<{ id: number; nombre: string } | null>(null)
+  const [bajando, setBajando] = useState(false)
+
+  const filtros = useMemo(() => {
+    const p = new URLSearchParams({ sort_order: orden })
+    if (q.trim()) p.set('search', q.trim())
+    if (rol) p.set('role_id', rol)
+    if (sinConfirmar) p.set('status', 'unverified')
+    if (grupo) (p.set('usergroup_id', grupo), p.set('usergroup_filter', 'in_group'))
+    return p.toString()
+  }, [orden, q, rol, sinConfirmar, grupo])
+
+  const activa = !!org?.id && !!token
+  const { data, isFetching, isError, refetch } = useQuery({
+    queryKey: [...queryKeys.org.users(org?.id ?? 0), pagina, filtros],
+    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${org.id}/users?page=${pagina}&limit=${POR_PAGINA}&${filtros}`, token),
+    enabled: activa,
+    staleTime: 60_000,
+    placeholderData: (antes: any) => antes,
+  })
+  const { data: roles } = useQuery({
+    queryKey: queryKeys.org.roles(org?.id),
+    queryFn: () => apiFetch(`${getAPIUrl()}roles/org/${org.id}`, token),
+    enabled: activa,
+    staleTime: 60_000,
+  })
+  const { data: grupos } = useQuery({
+    queryKey: queryKeys.usergroups.list(org?.id),
+    queryFn: () => apiFetch(`${getAPIUrl()}usergroups/org/${org.id}?org_id=${org.id}`, token),
+    enabled: activa,
+    staleTime: 60_000,
+  })
+  // Cuántos días lleva cada alumno sin entrar: la misma lista que Progreso.
   const { data: progreso } = useQuery<AlumnoProgreso[]>({
     queryKey: ['nawar', 'alumnos-progreso', org?.id],
     queryFn: async () => {
-      const r = await getAlumnosProgreso(org.id, access_token)
+      const r = await getAlumnosProgreso(org.id, token)
       return r.ok && r.datos ? r.datos.alumnos : []
     },
-    enabled: Boolean(org?.id && access_token && isAdmin),
+    enabled: activa && !!isAdmin,
     staleTime: 60_000,
   })
-  const progresoDe = useMemo(() => {
-    const m = new Map<number, AlumnoProgreso>()
-    for (const a of progreso || []) m.set(a.user_id, a)
-    return m
-  }, [progreso])
+  const progresoDe = useMemo(() => new Map((progreso || []).map((a) => [a.user_id, a])), [progreso])
 
-  const buildQuery = () => {
-    const params = new URLSearchParams()
-    params.append('page', page.toString())
-    params.append('limit', ITEMS_PER_PAGE.toString())
-    params.append('sort_order', sortOrder)
-    if (searchValue) params.append('search', searchValue)
-    if (filterRole) params.append('role_id', filterRole)
-    if (filterStatus) params.append('status', filterStatus)
-    if (filterGroupId) {
-      params.append('usergroup_id', filterGroupId)
-      params.append('usergroup_filter', 'in_group')
-    }
-    return params.toString()
+  const personas: any[] = data?.items || []
+  const total: number = data?.total || 0
+  const paginas = Math.max(1, Math.ceil(total / POR_PAGINA))
+  const todosALaVista = personas.length > 0 && personas.every((p) => elegidos.has(p.user.id))
+
+  const cambiar = (fn: () => void) => {
+    fn()
+    setPagina(1)
+    setElegidos(new Set())
   }
+  const refrescar = () => cache.invalidateQueries({ queryKey: queryKeys.org.users(org.id) })
+  const nombreDe = (u: any) => `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username
 
-  // Build a stable query key from all filter params
-  const usersQueryKey = useMemo(
-    () => [...queryKeys.org.users(org?.id ?? 0), page, sortOrder, searchValue, filterRole, filterStatus, filterGroupId],
-    [org?.id, page, sortOrder, searchValue, filterRole, filterStatus, filterGroupId]
-  )
-
-  const { data, isFetching } = useQuery({
-    queryKey: usersQueryKey,
-    queryFn: () => apiFetch(`${getAPIUrl()}orgs/${org?.id}/users?${buildQuery()}`, access_token),
-    enabled: !!org?.id && !!access_token,
-    staleTime: 60_000,
-    placeholderData: (prev) => prev,
-  })
-
-  // Fetch available roles
-  const { data: roles } = useQuery({
-    queryKey: queryKeys.org.roles(org?.id),
-    queryFn: () => apiFetch(`${getAPIUrl()}roles/org/${org.id}`, access_token),
-    enabled: !!org?.id && !!access_token,
-    staleTime: 60_000,
-  })
-
-  // Fetch available usergroups for filter dropdown
-  const { data: usergroups } = useQuery({
-    queryKey: queryKeys.usergroups.list(org?.id),
-    queryFn: () => apiFetch(`${getAPIUrl()}usergroups/org/${org.id}?org_id=${org.id}`, access_token),
-    enabled: !!org?.id && !!access_token,
-    staleTime: 60_000,
-  })
-
-  const orgUsers = data?.items || []
-  const total = data?.total || 0
-  const isInitialLoading = !data && isFetching
-  const isPageTransitioning = !!data && isFetching
-
-  const visibleUserIds: number[] = orgUsers.map((u: any) => u.user.id)
-  const allVisibleSelected = visibleUserIds.length > 0 && visibleUserIds.every((id: number) => selectedUserIds.has(id))
-
-  const hasActiveFilters = filterRole || filterStatus || filterGroupId
-
-  const toggleSelectAll = useCallback(() => {
-    setSelectedUserIds((prev) => {
-      const next = new Set(prev)
-      if (allVisibleSelected) {
-        visibleUserIds.forEach((id: number) => next.delete(id))
-      } else {
-        visibleUserIds.forEach((id: number) => next.add(id))
-      }
-      return next
-    })
-  }, [allVisibleSelected, visibleUserIds])
-
-  const toggleSelectUser = useCallback((userId: number) => {
-    setSelectedUserIds((prev) => {
-      const next = new Set(prev)
-      if (next.has(userId)) {
-        next.delete(userId)
-      } else {
-        next.add(userId)
-      }
-      return next
-    })
-  }, [])
-
-  const toggleSortOrder = () => {
-    setSortOrder((prev) => prev === 'desc' ? 'asc' : 'desc')
-    setPage(1)
-    setSelectedUserIds(new Set())
-  }
-
-  const resetFilters = () => {
-    setFilterRole('')
-    setFilterStatus('')
-    setFilterGroupId('')
-    setPage(1)
-    setSelectedUserIds(new Set())
-  }
-
-  const handleRoleChange = async (user_id: any, newRoleUuid: string) => {
-    const toastId = toast.loading(t('dashboard.users.active_users.actions.updating_role') || 'Updating role...');
-    const res = await updateUserRole(org.id, user_id, newRoleUuid, access_token)
+  const ponerRol = async (p: any, uuid: string) => {
+    const nuevo = (roles || []).find((r: any) => r.role_uuid === uuid)
+    if (!nuevo || uuid === p.role.role_uuid) return
+    const n = nombreDe(p.user)
+    const info = NOMBRE_ROL[nuevo.name]
+    const ok = await confirmar(`${n} pasará a ser ${nombreDeRol(nuevo.name)}. ${info?.que ?? ''}`, { boton: 'Cambiar el rol' })
+    if (!ok) return
+    const aviso = toast.loading('Cambiando el rol…')
+    const res = await updateUserRole(org.id, p.user.id, uuid, token)
     if (res.status === 200) {
-      queryClient.invalidateQueries({ queryKey: queryKeys.org.users(org.id) })
-      toast.success(t('dashboard.users.active_users.actions.role_update_success') || 'Role updated successfully', {id:toastId});
-    } else {
-      toast.error(t('dashboard.users.active_users.actions.role_update_error') || 'Error updating role', {id:toastId});
-    }
+      refrescar()
+      toast.success(`${n} ya es ${nombreDeRol(nuevo.name)}`, { id: aviso })
+    } else toast.error('No se ha podido cambiar el rol', { id: aviso })
   }
 
-  const handleRemoveUser = async (user_id: any) => {
-    const toastId = toast.loading(t('dashboard.users.active_users.actions.removing'));
-    const res = await removeUserFromOrg(org.id, user_id, access_token)
+  const reiniciar = async (p: any) => {
+    const n = nombreDe(p.user)
+    const ok = await confirmar(
+      `¿Reiniciar el progreso de ${n}? Se borra TODO lo que ha hecho: las clases terminadas, la racha y los ejercicios. Sus notas se quedan. No se puede deshacer.`,
+      { boton: 'Sí, borrarlo', peligro: true }
+    )
+    if (!ok) return
+    const aviso = toast.loading('Reiniciando…')
+    const res = await fetch(`${getAPIUrl()}student/admin/reset/${p.user.id}?org_id=${org.id}`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } }).catch(() => null)
+    if (res?.ok) {
+      refrescar()
+      cache.invalidateQueries({ queryKey: ['nawar', 'alumnos-progreso', org.id] })
+      toast.success('Progreso reiniciado', { id: aviso })
+    } else toast.error('No se ha podido reiniciar', { id: aviso })
+  }
+
+  const sacar = async (ids: number[], quien: string) => {
+    const ok = await confirmar(`¿Sacar de la escuela? ${quien} no podrá entrar más. Sus pagos y facturas no se tocan.`, { boton: 'Sacar', peligro: true })
+    if (!ok) return
+    const aviso = toast.loading('Sacando…')
+    const res = ids.length === 1 ? await removeUserFromOrg(org.id, ids[0], token) : await removeUsersFromOrg(org.id, ids, token)
     if (res.status === 200) {
-      queryClient.invalidateQueries({ queryKey: queryKeys.org.users(org.id) })
-      toast.success(t('dashboard.users.active_users.actions.remove_success'), {id:toastId});
-    } else {
-      toast.error(t('dashboard.users.active_users.actions.remove_error'), {id:toastId});
-    }
+      setElegidos(new Set())
+      refrescar()
+      toast.success('Hecho', { id: aviso })
+    } else toast.error('No se ha podido', { id: aviso })
   }
 
-  // Zona de peligro: reinicia TODO el progreso del usuario (recorrido del curso,
-  // racha, lecciones completadas, intentos). Útil para reiniciar cuentas de prueba.
-  const handleResetProgress = async (user_id: number) => {
-    const toastId = toast.loading('Reiniciando progreso…')
+  const bajarLista = async () => {
+    setBajando(true)
     try {
-      const res = await fetch(`${getAPIUrl()}student/admin/reset/${user_id}?org_id=${org.id}`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${access_token}` },
-      })
-      if (res.ok) {
-        queryClient.invalidateQueries({ queryKey: queryKeys.org.users(org.id) })
-        toast.success('Progreso reiniciado', { id: toastId })
-      } else {
-        toast.error('No se pudo reiniciar el progreso', { id: toastId })
-      }
+      const res = await fetch(`${getAPIUrl()}orgs/${org.id}/users/export?${filtros}`, { headers: { Authorization: `Bearer ${token}` } })
+      if (!res.ok) throw new Error()
+      const url = URL.createObjectURL(await res.blob())
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `usuarios-${new Date().toISOString().slice(0, 10)}.csv`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
     } catch {
-      toast.error('No se pudo reiniciar el progreso', { id: toastId })
-    }
-  }
-
-  const handleBatchRemove = async () => {
-    const ids = Array.from(selectedUserIds)
-    const toastId = toast.loading(`Removing ${ids.length} user(s)...`);
-    const res = await removeUsersFromOrg(org.id, ids, access_token)
-    if (res.status === 200) {
-      setSelectedUserIds(new Set())
-      queryClient.invalidateQueries({ queryKey: queryKeys.org.users(org.id) })
-      toast.success(`${ids.length} user(s) removed successfully`, {id:toastId});
-    } else {
-      toast.error('Error removing users', {id:toastId});
-    }
-  }
-
-  const handlePageChange = (newPage: number) => {
-    setPage(newPage)
-    setSelectedUserIds(new Set())
-  }
-
-  const handleSearchChange = (value: string) => {
-    setSearchValue(value)
-    setPage(1)
-    setSelectedUserIds(new Set())
-  }
-
-  const handleFilterChange = (setter: React.Dispatch<React.SetStateAction<string>>) => (value: string) => {
-    setter(value === 'all' ? '' : value)
-    setPage(1)
-    setSelectedUserIds(new Set())
-  }
-
-  const [isExporting, setIsExporting] = useState(false)
-
-  const handleExportCSV = async () => {
-    if (!org || !access_token) return
-    setIsExporting(true)
-    const toastId = toast.loading('Exporting users...')
-
-    try {
-      const params = new URLSearchParams()
-      params.append('sort_order', sortOrder)
-      if (searchValue) params.append('search', searchValue)
-      if (filterRole) params.append('role_id', filterRole)
-      if (filterStatus) params.append('status', filterStatus)
-      if (filterGroupId) {
-        params.append('usergroup_id', filterGroupId)
-        params.append('usergroup_filter', 'in_group')
-      }
-
-      const url = `${getAPIUrl()}orgs/${org.id}/users/export?${params.toString()}`
-      const res = await fetch(url, {
-        headers: { Authorization: `Bearer ${access_token}` },
-      })
-
-      if (!res.ok) {
-        throw new Error('Export failed')
-      }
-
-      const blob = await res.blob()
-      const downloadUrl = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = downloadUrl
-      link.download = `users-${org.slug}-${new Date().toISOString().split('T')[0]}.csv`
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      URL.revokeObjectURL(downloadUrl)
-
-      toast.success('Users exported successfully', { id: toastId })
-    } catch {
-      toast.error('Failed to export users', { id: toastId })
+      toast.error('No se ha podido descargar la lista')
     } finally {
-      setIsExporting(false)
+      setBajando(false)
     }
   }
+
+  const conFiltros = !!(q || rol || grupo || sinConfirmar)
+
+  const menu = (p: any) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" aria-label={`Más acciones de ${nombreDe(p.user)}`} className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-[#6B7384] hover:text-[#0B1020]">
+          <MoreHorizontal size={18} />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-[210px]">
+        {isAdmin ? <DropdownMenuItem onSelect={() => setFicha({ id: p.user.id, nombre: nombreDe(p.user) })}>Ver su ficha</DropdownMenuItem> : null}
+        <DropdownMenuItem onSelect={() => reiniciar(p)} className="text-[#C8322B] focus:text-[#A32620]">
+          Reiniciar su progreso
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => sacar([p.user.id], nombreDe(p.user))} className="text-[#C8322B] focus:text-[#A32620]">
+          Sacar de la escuela
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+  const quien = (p: any) => (
+    <span className="flex items-center gap-3 min-w-0">
+      <AvatarPersona nombre={nombreDe(p.user)} src={p.user.avatar_image ? getUserAvatarMediaDirectory(p.user.user_uuid, p.user.avatar_image) : null} size={34} />
+      <span className="min-w-0">
+        <span className="flex items-center gap-1.5 text-[14px] font-medium text-[#0B1020]">
+          <span className="truncate">{nombreDe(p.user)}</span>
+          <NivelPildora userId={p.user.id} corto />
+        </span>
+        <span className={`${SUB} truncate`}>{p.user.email}</span>
+      </span>
+    </span>
+  )
+  const enLaEscuela = (p: any) => {
+    const a = progresoDe.get(p.user.id)
+    return (
+      <>
+        {a ? <Estado tono={TONO[a.estado.id] ?? 'gris'}>{a.estado.texto}</Estado> : p.user.last_login_at ? <span className="text-[13px] text-[#4B5565]">Entró el {fechaCorta(p.user.last_login_at)}</span> : <span className="text-[13px] text-[#8A93A3]">—</span>}
+        {!p.user.email_verified ? <span className={SUB}>Correo sin confirmar</span> : null}
+      </>
+    )
+  }
+  const selRol = (p: any) => (
+    <select value={p.role.role_uuid} onChange={(e) => ponerRol(p, e.target.value)} disabled={!roles} aria-label={`Rol de ${nombreDe(p.user)}`} className={`${CAMPO} h-8 max-w-[150px]`}>
+      {(roles || [p.role]).map((r: any) => (
+        <option key={r.role_uuid} value={r.role_uuid}>
+          {nombreDeRol(r.name)}
+        </option>
+      ))}
+    </select>
+  )
 
   return (
     <div>
       <Toast></Toast>
-      <div className="h-6"></div>
-      <div className="mx-4 sm:mx-10 bg-white rounded-xl nice-shadow">
-            {/* Header */}
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between px-4 sm:px-6 py-5 border-b border-gray-100">
-              <div className="flex-1 min-w-0">
-                <h1 className="font-bold text-xl text-gray-800">{t('dashboard.users.active_users.title')}</h1>
-                <p className="text-sm text-gray-500 mt-0.5">
-                  {t('dashboard.users.active_users.subtitle')}
-                </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className={`${CAMPO} flex items-center gap-2 w-full sm:w-[300px]`}>
+          <Search size={15} className="text-[#8A93A3] shrink-0" />
+          <input value={q} onChange={(e) => cambiar(() => setQ(e.target.value))} placeholder="Buscar por nombre o correo" aria-label="Buscar por nombre o correo" className="min-w-0 flex-1 bg-transparent outline-none" />
+          {q ? (
+            <button type="button" aria-label="Borrar" onClick={() => cambiar(() => setQ(''))}>
+              <X size={14} className="text-[#8A93A3]" />
+            </button>
+          ) : null}
+        </label>
+        <select value={rol} onChange={(e) => cambiar(() => setRol(e.target.value))} aria-label="Rol" className={CAMPO}>
+          <option value="">Todos los roles</option>
+          {(roles || []).map((r: any) => (
+            <option key={r.id} value={r.id}>
+              {nombreDeRol(r.name)}
+            </option>
+          ))}
+        </select>
+        <select value={grupo} onChange={(e) => cambiar(() => setGrupo(e.target.value))} aria-label="Grupo" className={`${CAMPO} max-w-[190px]`}>
+          <option value="">Todos los grupos</option>
+          {(grupos || []).map((g: any) => (
+            <option key={g.id} value={g.id}>
+              {g.name}
+            </option>
+          ))}
+        </select>
+        <label className="inline-flex items-center gap-2 h-9 px-1 text-[13.5px] text-[#4B5565] cursor-pointer">
+          <input type="checkbox" checked={sinConfirmar} onChange={(e) => cambiar(() => setSinConfirmar(e.target.checked))} className="w-4 h-4 accent-[#0B1020]" />
+          Correo sin confirmar
+        </label>
+        <span className="ml-auto text-[13px] text-[#6B7384] tabular-nums">{data ? `${total} ${total === 1 ? 'persona' : 'personas'}` : ''}</span>
+        <button type="button" onClick={bajarLista} disabled={bajando || !total} className={BOTON}>
+          <Download size={14} />
+          Descargar lista
+        </button>
+      </div>
+
+      {elegidos.size ? (
+        <div className="mt-3 flex items-center gap-3 border-y border-[#E6E8EE] py-2">
+          <span className="text-[13.5px] text-[#0B1020]">{elegidos.size === 1 ? 'Una persona elegida' : `${elegidos.size} personas elegidas`}</span>
+          <button type="button" onClick={() => setElegidos(new Set())} className={BOTON_TEXTO}>
+            Quitar la selección
+          </button>
+          <button type="button" onClick={() => sacar(Array.from(elegidos), elegidos.size === 1 ? 'Esta persona' : `${elegidos.size} personas`)} className={`${BOTON_PELIGRO} ml-auto`}>
+            Sacar de la escuela
+          </button>
+        </div>
+      ) : null}
+
+      {!data ? (
+        isError ? (
+          <p className="mt-8 text-[14px] text-[#4B5565]">
+            No se han podido cargar los usuarios.{' '}
+            <button type="button" onClick={() => refetch()} className="font-medium text-[#1F3FD0] hover:underline">
+              Reintentar
+            </button>
+          </p>
+        ) : (
+          <div data-cargando className="mt-4 animate-pulse">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3 border-t border-[#F0F1F5] py-3">
+                <span className="h-[34px] w-[34px] rounded-full bg-[#EEF0F4]" />
+                <span className="h-3 w-44 rounded bg-[#EEF0F4]" />
               </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                {total > 0 && (
-                  <div className="text-sm text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg font-medium">
-                    {total} {total === 1 ? 'user' : 'users'}
-                  </div>
-                )}
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input
-                    placeholder={t('dashboard.users.active_users.search_placeholder') || 'Search users...'}
-                    className="pl-10 pr-4 py-2 w-full sm:w-[220px] border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
-                    value={searchValue}
-                    onChange={(e) => handleSearchChange(e.target.value)}
-                  />
-                </div>
-                <button
-                  onClick={handleExportCSV}
-                  disabled={isExporting || total === 0}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-600 bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                  title="Export users as CSV"
-                >
-                  <Download className="w-4 h-4" />
-                  <span className="hidden sm:inline">Export</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Filter Bar */}
-            <div className="flex flex-wrap items-center gap-2 px-4 sm:px-6 py-3 border-b border-gray-100 bg-gray-50/30">
-              <Filter className="w-4 h-4 text-gray-400" />
-              <span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Filters</span>
-
-              {/* Role filter */}
-              <Select value={filterRole || 'all'} onValueChange={handleFilterChange(setFilterRole)}>
-                <SelectTrigger className="h-8 w-[140px] text-xs border-gray-200 bg-white">
-                  <SelectValue placeholder="All roles" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All roles</SelectItem>
-                  {roles?.map((role: any) => (
-                    <SelectItem key={role.id} value={role.id.toString()}>
-                      {role.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              {/* Status filter */}
-              <Select value={filterStatus || 'all'} onValueChange={handleFilterChange(setFilterStatus)}>
-                <SelectTrigger className="h-8 w-[140px] text-xs border-gray-200 bg-white">
-                  <SelectValue placeholder="All statuses" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All statuses</SelectItem>
-                  <SelectItem value="verified">Verified</SelectItem>
-                  <SelectItem value="unverified">Unverified</SelectItem>
-                </SelectContent>
-              </Select>
-
-              {/* Group filter */}
-              <Select value={filterGroupId || 'all'} onValueChange={handleFilterChange(setFilterGroupId)}>
-                <SelectTrigger className="h-8 w-[160px] text-xs border-gray-200 bg-white">
-                  <SelectValue placeholder="All groups" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All groups</SelectItem>
-                  {usergroups?.map((group: any) => (
-                    <SelectItem key={group.id} value={group.id.toString()}>
-                      {group.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              {hasActiveFilters && (
-                <button
-                  onClick={resetFilters}
-                  className="inline-flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 font-medium px-2 py-1 rounded hover:bg-gray-100 transition-all"
-                >
-                  <X className="w-3 h-3" />
-                  Clear filters
-                </button>
-              )}
-            </div>
-
-            {/* Selection Action Bar */}
-            {selectedUserIds.size > 0 && (
-              <div className="flex items-center justify-between px-6 py-3 bg-indigo-50 border-b border-indigo-100">
-                <span className="text-sm font-medium text-indigo-700">
-                  {selectedUserIds.size} user{selectedUserIds.size !== 1 ? 's' : ''} selected
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setSelectedUserIds(new Set())}
-                    className="text-xs text-indigo-600 hover:text-indigo-800 font-medium px-3 py-1.5 rounded-md hover:bg-indigo-100 transition-all"
-                  >
-                    Clear selection
-                  </button>
-                  <ConfirmationModal
-                    confirmationButtonText={`Remove ${selectedUserIds.size} user${selectedUserIds.size !== 1 ? 's' : ''}`}
-                    confirmationMessage={`Are you sure you want to remove ${selectedUserIds.size} user${selectedUserIds.size !== 1 ? 's' : ''} from the organization? This action cannot be undone.`}
-                    dialogTitle="Remove selected users"
-                    dialogTrigger={
-                      <button className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 text-white hover:bg-rose-700 rounded-md text-xs font-medium transition-all">
-                        <LogOut className="w-3.5 h-3.5" />
-                        <span>Remove selected</span>
-                      </button>
-                    }
-                    functionToExecute={handleBatchRemove}
-                    status="warning"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Content */}
-            <div className="overflow-x-auto relative">
-              {isInitialLoading ? (
-                <div className="animate-pulse px-6 py-4 space-y-0">
-                  {/* Table header skeleton */}
-                  <div className="flex items-center gap-4 py-3 border-b border-gray-100 mb-1">
-                    <div className="w-4 h-4 bg-gray-200 rounded w-10" />
-                    <div className="flex-1 h-3 bg-gray-200 rounded w-24" />
-                    <div className="h-3 bg-gray-100 rounded w-20" />
-                    <div className="h-3 bg-gray-100 rounded w-16" />
-                    <div className="h-3 bg-gray-100 rounded w-20" />
-                    <div className="h-3 bg-gray-100 rounded w-16" />
-                    <div className="h-3 bg-gray-100 rounded w-16" />
-                  </div>
-                  {/* Row skeletons */}
-                  {Array.from({ length: ITEMS_PER_PAGE }).map((_, i) => (
-                    <div key={i} className="flex items-center gap-4 py-4 border-b border-gray-50">
-                      {/* Checkbox */}
-                      <div className="w-4 h-4 bg-gray-100 rounded shrink-0" />
-                      {/* Avatar + name */}
-                      <div className="flex items-center gap-3 flex-1 min-w-0">
-                        <div className="w-10 h-10 bg-gray-200 rounded-full shrink-0" />
-                        <div className="space-y-1.5 flex-1 min-w-0">
-                          <div className="h-3.5 bg-gray-200 rounded w-32" />
-                          <div className="h-2.5 bg-gray-100 rounded w-20" />
-                        </div>
-                      </div>
-                      {/* Groups */}
-                      <div className="h-5 bg-gray-100 rounded-md w-20" />
-                      {/* Joined */}
-                      <div className="h-3 bg-gray-100 rounded w-20" />
-                      {/* Status */}
-                      <div className="h-3 bg-gray-100 rounded w-16" />
-                      {/* Role */}
-                      <div className="h-8 bg-gray-100 rounded-md w-24" />
-                      {/* Actions */}
-                      <div className="h-8 bg-gray-100 rounded-md w-24 ml-auto" />
-                    </div>
-                  ))}
-                </div>
-              ) : orgUsers.length === 0 ? (
-                <div className="py-16 text-center">
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="bg-gray-100 p-4 rounded-full">
-                      <User className="w-8 h-8 text-gray-400" />
-                    </div>
-                    <p className="text-gray-400 text-sm font-medium">
-                      {searchValue || hasActiveFilters
-                        ? t('dashboard.users.active_users.no_results') || 'No users found matching your filters'
-                        : t('dashboard.users.active_users.no_users') || 'No users in this organization yet'
-                      }
-                    </p>
-                    {hasActiveFilters && (
-                      <button
-                        onClick={resetFilters}
-                        className="text-xs text-indigo-600 hover:text-indigo-800 font-medium"
-                      >
-                        Clear all filters
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="relative">
-                {isPageTransitioning && (
-                  <div className="absolute inset-0 bg-white/60 z-10 flex items-center justify-center rounded-lg">
-                    <LearnHouseSpinner size={28} />
-                  </div>
-                )}
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-gray-100">
-                      <th className="text-left px-6 py-3 w-10">
-                        <input
-                          type="checkbox"
-                          checked={allVisibleSelected}
-                          onChange={toggleSelectAll}
-                          className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
-                        />
-                      </th>
-                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-3">
-                        {t('dashboard.users.active_users.table.user') || 'User'}
-                      </th>
-                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-3">
-                        {t('dashboard.users.active_users.table.groups') || 'Groups'}
-                      </th>
-                      <th
-                        className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-3 cursor-pointer select-none hover:text-gray-700 transition-colors"
-                        onClick={toggleSortOrder}
-                      >
-                        <div className="inline-flex items-center gap-1">
-                          Joined
-                          {sortOrder === 'desc' ? (
-                            <ArrowDown className="w-3.5 h-3.5" />
-                          ) : (
-                            <ArrowUp className="w-3.5 h-3.5" />
-                          )}
-                        </div>
-                      </th>
-                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-3">
-                        Status
-                      </th>
-                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-3">
-                        {t('dashboard.users.active_users.table.role') || 'Role'}
-                      </th>
-                      <th className="text-right text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-3">
-                        {t('dashboard.users.active_users.table.actions') || 'Actions'}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    {orgUsers?.map((user: any) => (
-                      <tr
-                        key={user.user.id}
-                        className={`hover:bg-gray-50 transition-colors ${selectedUserIds.has(user.user.id) ? 'bg-indigo-50/40' : ''}`}
-                      >
-                        {/* Checkbox */}
-                        <td className="px-6 py-4 w-10">
-                          <input
-                            type="checkbox"
-                            checked={selectedUserIds.has(user.user.id)}
-                            onChange={() => toggleSelectUser(user.user.id)}
-                            className="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
-                          />
-                        </td>
-
-                        {/* User Info */}
-                        <td className="px-6 py-4">
-                          <div className="flex items-center gap-3">
-                            <UserAvatar
-                              width={40}
-                              avatar_url={user.user.avatar_image ? getUserAvatarMediaDirectory(user.user.user_uuid, user.user.avatar_image) : undefined}
-                              predefined_avatar={user.user.avatar_image ? undefined : 'empty'}
-                              userId={user.user.id?.toString()}
-                              rounded="rounded-full"
-                              showProfilePopup={true}
-                            />
-                            <div className="flex flex-col min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="font-semibold text-gray-800 text-sm truncate">
-                                  {user.user.first_name + ' ' + user.user.last_name}
-                                </span>
-                                <NivelPildora userId={user.user.id} corto />
-                                <span className="text-xs bg-gray-100 px-2 py-0.5 rounded-full text-gray-500 font-medium">
-                                  @{user.user.username}
-                                </span>
-                              </div>
-                              {user.user.email && (
-                                <span className="text-xs text-gray-400 truncate">
-                                  {user.user.email}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </td>
-
-                        {/* User Groups */}
-                        <td className="px-6 py-4">
-                          {user.usergroups && user.usergroups.length > 0 ? (
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              {user.usergroups.map((group: any) => (
-                                <span
-                                  key={group.id}
-                                  className="inline-flex items-center gap-1 text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded-md font-medium"
-                                  title={group.description}
-                                >
-                                  <Users className="w-3 h-3" />
-                                  {group.name}
-                                </span>
-                              ))}
-                            </div>
-                          ) : (
-                            <span className="text-xs text-gray-400">—</span>
-                          )}
-                        </td>
-
-                        {/* Joined */}
-                        <td className="px-6 py-4">
-                          <span className="text-xs text-gray-500">
-                            {formatShortDate(user.joined_at)}
-                          </span>
-                        </td>
-
-                        {/* Status (Verified + Sign-up method + Last login) */}
-                        <td className="px-6 py-4">
-                          <div className="flex flex-col gap-1">
-                            <div className="flex items-center gap-2">
-                              {user.user.email_verified ? (
-                                <span className="inline-flex items-center gap-1 text-xs text-emerald-600" title="Email verified">
-                                  <CheckCircle2 className="w-3.5 h-3.5" />
-                                  <span>Verified</span>
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 text-xs text-amber-600" title="Email not verified">
-                                  <XCircle className="w-3.5 h-3.5" />
-                                  <span>Unverified</span>
-                                </span>
-                              )}
-                              {user.user.signup_method && (
-                                <span className={`inline-flex items-center gap-1 text-xs px-1.5 py-0.5 rounded font-medium ${
-                                  user.user.signup_method !== 'email'
-                                    ? 'bg-purple-50 text-purple-600'
-                                    : 'bg-gray-100 text-gray-600'
-                                }`}>
-                                  {user.user.signup_method !== 'email' ? (
-                                    <Globe className="w-3 h-3" />
-                                  ) : (
-                                    <Mail className="w-3 h-3" />
-                                  )}
-                                  {user.user.signup_method === 'email' ? 'Email' : user.user.signup_method === 'google' ? 'Google' : user.user.signup_method.charAt(0).toUpperCase() + user.user.signup_method.slice(1)}
-                                </span>
-                              )}
-                            </div>
-                            {user.user.last_login_at && (
-                              <span className="text-xs text-gray-400">
-                                Last login: {formatShortDate(user.user.last_login_at)}
-                              </span>
-                            )}
-                            {/* Días sin entrar a la escuela (no solo sin iniciar sesión). */}
-                            {progresoDe.get(user.user.id) ? (
-                              <span
-                                className={`text-xs font-medium ${
-                                  ['descolgado', 'nunca'].includes(progresoDe.get(user.user.id)!.estado.id)
-                                    ? 'text-red-700'
-                                    : progresoDe.get(user.user.id)!.estado.id === 'enfriando'
-                                      ? 'text-amber-700'
-                                      : 'text-gray-500'
-                                }`}
-                              >
-                                {progresoDe.get(user.user.id)!.estado.texto}
-                              </span>
-                            ) : null}
-                          </div>
-                        </td>
-
-                        {/* Role */}
-                        <td className="px-6 py-4">
-                          <Select
-                            value={user.role.role_uuid}
-                            onValueChange={(newRoleUuid) => handleRoleChange(user.user.id, newRoleUuid)}
-                            disabled={!roles}
-                          >
-                            <SelectTrigger className={`h-8 w-fit px-3 text-xs font-semibold rounded-md nice-shadow transition-all border-0 ${
-                              user.role.name.toLowerCase().includes('admin')
-                                ? 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100'
-                                : user.role.name.toLowerCase().includes('teacher') || user.role.name.toLowerCase().includes('instructor')
-                                ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                                : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
-                            }`}>
-                              <SelectValue>
-                                <div className="flex items-center gap-1.5">
-                                  {user.role.name.toLowerCase().includes('admin') ? (
-                                    <Crown className="w-3.5 h-3.5" />
-                                  ) : user.role.name.toLowerCase().includes('teacher') || user.role.name.toLowerCase().includes('instructor') ? (
-                                    <Shield className="w-3.5 h-3.5" />
-                                  ) : (
-                                    <User className="w-3.5 h-3.5" />
-                                  )}
-                                  <span>{user.role.name}</span>
-                                </div>
-                              </SelectValue>
-                            </SelectTrigger>
-                            <SelectContent>
-                              {roles?.map((role: any) => (
-                                <SelectItem key={role.id} value={role.role_uuid}>
-                                  <div className="flex items-center gap-2">
-                                    {role.name.toLowerCase().includes('admin') ? (
-                                      <Crown className="w-3.5 h-3.5 text-indigo-600" />
-                                    ) : role.name.toLowerCase().includes('teacher') || role.name.toLowerCase().includes('instructor') ? (
-                                      <Shield className="w-3.5 h-3.5 text-emerald-600" />
-                                    ) : (
-                                      <User className="w-3.5 h-3.5 text-gray-500" />
-                                    )}
-                                    <span>{role.name}</span>
-                                  </div>
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </td>
-
-                        {/* Actions */}
-                        <td className="px-6 py-4 text-right">
-                          <div className="inline-flex items-center gap-2">
-                          {isAdmin ? (
-                            <button
-                              onClick={() => setFichaAlumno({ id: user.user.id, nombre: `${user.user.first_name} ${user.user.last_name}`.trim() })}
-                              className="inline-flex items-center gap-1.5 h-8 px-3 bg-gray-900 text-white hover:bg-gray-800 rounded-md text-xs font-medium transition-all"
-                              title="Cuándo entró, por dónde va y mandarle un recordatorio"
-                            >
-                              <IdCard className="w-3.5 h-3.5" />
-                              <span>Ficha</span>
-                            </button>
-                          ) : null}
-                          <ConfirmationModal
-                            confirmationButtonText="Sí, reiniciar progreso"
-                            confirmationMessage={`Esto borrará TODO el progreso de @${user.user.username} (recorrido del curso, racha, lecciones completadas e intentos de ejercicios). Sus notas/resaltados se conservan. Esta acción no se puede deshacer.`}
-                            dialogTitle={`Reiniciar progreso de @${user.user.username}`}
-                            dialogTrigger={
-                              <button
-                                className="inline-flex items-center gap-1.5 h-8 px-3 bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 rounded-md text-xs font-medium nice-shadow transition-all"
-                                title="Zona de peligro: reiniciar el progreso de este usuario"
-                              >
-                                <RotateCcw className="w-3.5 h-3.5" />
-                                <span>Reiniciar progreso</span>
-                              </button>
-                            }
-                            functionToExecute={() => {
-                              handleResetProgress(user.user.id)
-                            }}
-                            status="warning"
-                          />
-                          <ConfirmationModal
-                            confirmationButtonText={t('dashboard.users.active_users.modals.remove_user.button')}
-                            confirmationMessage={t('dashboard.users.active_users.modals.remove_user.message')}
-                            dialogTitle={t('dashboard.users.active_users.modals.remove_user.title', { username: user.user.username })}
-                            dialogTrigger={
-                              <button
-                                className="inline-flex items-center gap-1.5 h-8 px-3 bg-white text-gray-600 hover:bg-rose-50 hover:text-rose-600 rounded-md text-xs font-medium nice-shadow transition-all"
-                                title={t('dashboard.users.active_users.actions.remove_from_org')}
-                              >
-                                <LogOut className="w-3.5 h-3.5" />
-                                <span>{t('dashboard.users.active_users.actions.remove_from_org')}</span>
-                              </button>
-                            }
-                            functionToExecute={() => {
-                              handleRemoveUser(user.user.id)
-                            }}
-                            status="warning"
-                          />
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                </div>
-              )}
-            </div>
-
-            {/* Pagination Controls */}
-            {total > ITEMS_PER_PAGE && (
-              <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-t border-gray-100 bg-gray-50/50">
-                <div className="text-xs text-gray-500 font-medium">
-                  {t('dashboard.users.active_users.pagination.showing', {
-                    start: (page - 1) * ITEMS_PER_PAGE + 1,
-                    end: Math.min(page * ITEMS_PER_PAGE, total),
-                    total
-                  }) || `Showing ${(page - 1) * ITEMS_PER_PAGE + 1}-${Math.min(page * ITEMS_PER_PAGE, total)} of ${total}`}
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handlePageChange(page - 1)}
-                    disabled={page === 1}
-                    className="p-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                  >
-                    <ChevronLeft className="w-4 h-4 text-gray-600" />
-                  </button>
-                  <span className="text-sm text-gray-600 font-medium min-w-[80px] text-center bg-white px-3 py-2 rounded-lg border border-gray-200">
-                    {t('dashboard.users.active_users.pagination.page', { current: page, total: Math.ceil(total / ITEMS_PER_PAGE) }) || `Page ${page} of ${Math.ceil(total / ITEMS_PER_PAGE)}`}
-                  </span>
-                  <button
-                    onClick={() => handlePageChange(page + 1)}
-                    disabled={page * ITEMS_PER_PAGE >= total}
-                    className="p-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                  >
-                    <ChevronRight className="w-4 h-4 text-gray-600" />
-                  </button>
-                </div>
-              </div>
-            )}
+            ))}
           </div>
-      {fichaAlumno ? <FichaAlumno userId={fichaAlumno.id} nombre={fichaAlumno.nombre} onClose={() => setFichaAlumno(null)} /> : null}
+        )
+      ) : !personas.length ? (
+        <p className="mt-8 text-[14px] text-[#4B5565]">
+          Nadie encaja con eso.{' '}
+          {conFiltros ? (
+            <button type="button" onClick={() => cambiar(() => (setQ(''), setRol(''), setGrupo(''), setSinConfirmar(false)))} className="font-medium text-[#1F3FD0] hover:underline">
+              Quitar los filtros
+            </button>
+          ) : null}
+        </p>
+      ) : (
+        <div className={`mt-4 transition-opacity ${isFetching ? 'opacity-60' : ''}`}>
+          {/* Ordenador */}
+          <table className={`${TABLA} hidden lg:table`}>
+            <thead>
+              <tr>
+                <th className={`${TH} w-9`}>
+                  <input
+                    type="checkbox"
+                    aria-label="Elegir a todos los de esta página"
+                    checked={todosALaVista}
+                    onChange={() => setElegidos(todosALaVista ? new Set() : new Set(personas.map((p) => p.user.id)))}
+                    className="w-4 h-4 accent-[#0B1020] align-middle"
+                  />
+                </th>
+                <th className={TH}>Persona</th>
+                <th className={TH}>Rol</th>
+                <th className={TH}>Grupos</th>
+                <th className={TH}>
+                  <button type="button" onClick={() => cambiar(() => setOrden(orden === 'desc' ? 'asc' : 'desc'))} className="inline-flex items-center gap-1 hover:text-[#0B1020]">
+                    Alta {orden === 'desc' ? <ArrowDown size={12} /> : <ArrowUp size={12} />}
+                  </button>
+                </th>
+                <th className={TH}>En la escuela</th>
+                <th className={TH} aria-label="Acciones" />
+              </tr>
+            </thead>
+            <tbody>
+              {personas.map((p) => (
+                <tr key={p.user.id}>
+                  <td className={TD}>
+                    <input
+                      type="checkbox"
+                      aria-label={`Elegir a ${nombreDe(p.user)}`}
+                      checked={elegidos.has(p.user.id)}
+                      onChange={() => {
+                        const s = new Set(elegidos)
+                        if (!s.delete(p.user.id)) s.add(p.user.id)
+                        setElegidos(s)
+                      }}
+                      className="w-4 h-4 accent-[#0B1020] align-middle"
+                    />
+                  </td>
+                  <td className={`${TD} max-w-[300px]`}>
+                    {isAdmin ? (
+                      <button type="button" onClick={() => setFicha({ id: p.user.id, nombre: nombreDe(p.user) })} className="block max-w-full text-left hover:opacity-75 transition-opacity">
+                        {quien(p)}
+                      </button>
+                    ) : (
+                      quien(p)
+                    )}
+                  </td>
+                  <td className={TD}>{selRol(p)}</td>
+                  <td className={`${TD} max-w-[220px] text-[13px] text-[#4B5565]`}>{(p.usergroups || []).map((g: any) => g.name).join(' · ') || <span className="text-[#8A93A3]">Ninguno</span>}</td>
+                  <td className={`${TD} text-[13px] text-[#4B5565] whitespace-nowrap`}>{fechaCorta(p.joined_at)}</td>
+                  <td className={TD}>{enLaEscuela(p)}</td>
+                  <td className={`${TD} pr-0 text-right`}>{menu(p)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {/* Móvil y tableta */}
+          <ul className="lg:hidden border-t border-[#E6E8EE]">
+            {personas.map((p) => (
+              <li key={p.user.id} className="border-b border-[#F0F1F5] py-3">
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => isAdmin && setFicha({ id: p.user.id, nombre: nombreDe(p.user) })} className="min-w-0 flex-1 text-left">
+                    {quien(p)}
+                  </button>
+                  {menu(p)}
+                </div>
+                <div className="mt-2 pl-[46px] flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  {selRol(p)}
+                  <span>{enLaEscuela(p)}</span>
+                </div>
+                {(p.usergroups || []).length ? <p className={`${SUB} mt-1.5 pl-[46px]`}>{p.usergroups.map((g: any) => g.name).join(' · ')}</p> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {total > POR_PAGINA ? (
+        <div className="mt-4 flex items-center justify-end gap-2 text-[13px] text-[#4B5565]">
+          <span className="mr-1 tabular-nums">
+            Página {pagina} de {paginas}
+          </span>
+          <button type="button" onClick={() => (setPagina(pagina - 1), setElegidos(new Set()))} disabled={pagina === 1} className={BOTON}>
+            Anterior
+          </button>
+          <button type="button" onClick={() => (setPagina(pagina + 1), setElegidos(new Set()))} disabled={pagina >= paginas} className={BOTON}>
+            Siguiente
+          </button>
+        </div>
+      ) : null}
+      {ficha ? <FichaDeAlumno userId={ficha.id} nombre={ficha.nombre} onClose={() => setFicha(null)} /> : null}
     </div>
   )
 }
-
-export default OrgUsers

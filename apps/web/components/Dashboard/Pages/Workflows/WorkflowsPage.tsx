@@ -23,10 +23,9 @@ import {
   Loader2,
   Plus,
   Trash2,
-  Workflow as WorkflowIcon,
-  Zap,
 } from 'lucide-react'
 import { confirmar } from '@lib/nawar/confirmar'
+import CabeceraPagina from '@components/Dashboard/Pages/Panel/Cabecera'
 
 /**
  * Automatizaciones.
@@ -111,23 +110,16 @@ export default function WorkflowsPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
-      <div className="flex items-center gap-2">
-        <WorkflowIcon size={24} className="text-[#025dc7]" />
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Automatizaciones</h1>
-      </div>
-      <p className="text-sm text-gray-500 mt-1 mb-6 max-w-2xl">
-        Lo que la escuela hace sola, y lo que quieras añadirle tú.
-      </p>
-
-      <div className="flex gap-1 border-b border-[#EEF3FB] mb-6">
-        <TabButton active={tab === 'builtin'} onClick={() => setTab('builtin')}>
-          Lo que ya hace sola
-        </TabButton>
-        <TabButton active={tab === 'mine'} onClick={() => setTab('mine')}>
-          Las mías {rows.length > 0 && `(${rows.length})`}
-        </TabButton>
-      </div>
+    <div className="h-full w-full bg-white px-4 sm:px-9 py-6 sm:py-9 pb-10">
+      <CabeceraPagina
+        titulo="Automatizaciones"
+        descripcion="Lo que la escuela hace sola, y lo que quieras añadirle tú."
+        pestanas={[
+          { href: '#sola', label: 'Lo que ya hace sola', activa: tab === 'builtin', onClick: () => setTab('builtin') },
+          { href: '#mias', label: rows.length ? `Las mías · ${rows.length}` : 'Las mías', activa: tab === 'mine', onClick: () => setTab('mine') },
+        ]}
+      />
+      <div className="mt-6 max-w-[860px]">
 
       {tab === 'builtin' ? (
         <BuiltinList catalog={catalog} />
@@ -143,31 +135,8 @@ export default function WorkflowsPage() {
           reload={reload}
         />
       )}
+      </div>
     </div>
-  )
-}
-
-function TabButton({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean
-  onClick: () => void
-  children: React.ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`px-4 py-2.5 text-[14px] font-semibold border-b-2 -mb-px transition-colors ${
-        active
-          ? 'border-[#025dc7] text-[#025dc7]'
-          : 'border-transparent text-gray-500 hover:text-[#025dc7]'
-      }`}
-    >
-      {children}
-    </button>
   )
 }
 
@@ -179,22 +148,21 @@ function BuiltinList({ catalog }: { catalog: AutomationCatalog }) {
   return (
     <div className="space-y-2">
       <p className="text-[13px] text-gray-500 mb-4">
-        Esto no se configura: está escrito en el código y funciona siempre. Está aquí para que
-        puedas verlo sin abrir nada.
+        Esto funciona siempre, sin que nadie lo toque. Lo que se puede encender o apagar lo dice, con
+        dónde hacerlo.
       </p>
 
       {catalog.builtin.map((flow) => {
         const isOpen = open === flow.id
         return (
-          <div key={flow.id} className="rounded-xl border border-[#DDE6F5] bg-white overflow-hidden">
+          <div key={flow.id} className="rounded-xl border border-[#E6E8EE] bg-white overflow-hidden">
             <button
               type="button"
               onClick={() => setOpen(isOpen ? null : flow.id)}
-              className="w-full text-left px-4 py-3.5 flex items-start gap-3 hover:bg-[#F7FAFF] transition-colors"
+              className="w-full text-left px-4 py-3.5 flex items-start gap-3 "
             >
-              <Zap size={17} className="text-[#4da3ff] shrink-0 mt-0.5" />
               <span className="min-w-0 flex-1">
-                <span className="block text-[14.5px] font-bold text-[#0a1656]">{flow.title}</span>
+                <span className="block text-[14.5px] font-semibold text-[#0B1020]">{flow.title}</span>
                 <span className="block text-[13px] text-gray-500 mt-0.5">{flow.summary}</span>
               </span>
               <ChevronDown
@@ -209,16 +177,13 @@ function BuiltinList({ catalog }: { catalog: AutomationCatalog }) {
               <ol className="px-4 pb-4 pt-1 space-y-2.5">
                 {flow.steps.map((step, i) => (
                   <li key={i} className="flex gap-3">
-                    <span className="shrink-0 w-5 h-5 rounded-full bg-[#F0F5FF] text-[#025dc7] text-[11px] font-bold flex items-center justify-center mt-0.5">
+                    <span className="shrink-0 w-5 h-5 rounded-full text-[#6B7384] text-[13px] font-medium flex items-center justify-center mt-0.5">
                       {i + 1}
                     </span>
                     <span className="min-w-0">
                       <span className="block text-[13.5px] text-gray-800 leading-relaxed">
                         {step.text}
                       </span>
-                      <code className="block text-[11px] text-gray-400 mt-0.5 break-all">
-                        {step.where}
-                      </code>
                     </span>
                   </li>
                 ))}
@@ -298,7 +263,7 @@ function MineList({
       </div>
 
       {rows.length === 0 && !creating && (
-        <div className="text-center py-10 px-6 rounded-xl border border-dashed border-[#DDE6F5]">
+        <div className="text-center py-10 px-6 rounded-xl border border-dashed border-[#E6E8EE]">
           <p className="text-sm text-gray-500 mb-4">
             Todavía no has añadido ninguna. Lo de la otra pestaña sigue funcionando igual.
           </p>
@@ -306,10 +271,10 @@ function MineList({
       )}
 
       {rows.map((row) => (
-        <div key={row.id} className="rounded-xl border border-[#DDE6F5] bg-white px-4 py-3.5">
+        <div key={row.id} className="rounded-xl border border-[#E6E8EE] bg-white px-4 py-3.5">
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-[14.5px] font-bold text-[#0a1656] truncate">{row.name}</p>
+              <p className="text-[14.5px] font-semibold text-[#0B1020] truncate">{row.name}</p>
               <p className="text-[13px] text-gray-600 mt-0.5">
                 {labelOf(catalog.triggers, row.trigger)} → {labelOf(catalog.actions, row.action)}
               </p>

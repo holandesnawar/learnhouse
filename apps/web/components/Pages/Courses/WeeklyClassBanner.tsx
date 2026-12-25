@@ -7,6 +7,10 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { CalendarDays, User, Timer, Radio, ListVideo, Pencil, Check, X, Circle } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { leerEventos } from '@/hooks/queries/useClasesCalendario'
+import { useMisGrupos } from '@/hooks/queries/useMisGrupos'
+import { eventoParaMi } from '@/lib/nawar/eventosGrupo'
+import { cubre, esVacaciones } from '@/lib/nawar/vacaciones'
 import { WEEKDAYS, nextBroadcastLabel, diasDelRecuadro } from '@/lib/course/weeklyClass'
 import { CURSO_CLASE_SEMANAL_UUID, ajustesDirecto } from '@/lib/nawar/cursos'
 import { getSala, guardarRecuadro, rutaSala } from '@services/salas/salas'
@@ -119,8 +123,13 @@ export default function WeeklyClassBanner({
   // decía un día distinto del de las semanas o una fecha ya pasada.
   const { data: datosSemanas } = useSemanasClase(curso)
   const diasSemanas = (datosSemanas?.semanas || []).map((s) => s.fecha).filter(Boolean)
+  // En vacaciones (las del calendario, para su grupo) no se anuncia la clase de
+  // ese día: el 25/12/2026 seguía diciendo «próxima emisión, lunes 28».
+  const { data: yo } = useMisGrupos()
+  const cierres = leerEventos(org).filter((e: any) => esVacaciones(e) && eventoParaMi(e, yo))
+  const deVacaciones = (dia: string) => cierres.some((e: any) => cubre(e, dia))
   // Con la hora: acabada la de hoy, ya sale la siguiente (13/12/2026).
-  const proxima = nextBroadcastLabel(data.next_weekday, data.next_date, data.next_day.trim() || POR_CONFIRMAR, new Date(), diasSemanas, data.schedule)
+  const proxima = nextBroadcastLabel(data.next_weekday, data.next_date, data.next_day.trim() || POR_CONFIRMAR, new Date(), diasSemanas, data.schedule, deVacaciones)
 
   function startEdit() {
     setDraft(data)
@@ -234,7 +243,7 @@ export default function WeeklyClassBanner({
         </div>
         <p className="text-[12px] text-[#5A6480] leading-relaxed">
           Con los días de la semana basta (uno o varios): el banner enseña solo la
-          fecha de la próxima ({nextBroadcastLabel(draft.next_weekday, draft.next_date, '—', new Date(), diasSemanas, draft.schedule)})
+          fecha de la próxima ({nextBroadcastLabel(draft.next_weekday, draft.next_date, '—', new Date(), diasSemanas, draft.schedule, deVacaciones)})
           y, cuando acaba la clase de hoy, ya la siguiente. La fecha concreta manda por encima — úsala
           para una clase suelta o si un día cambia.
         </p>

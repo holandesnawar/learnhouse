@@ -6,7 +6,12 @@
  * escuela, en /equipo y en /dash.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
+import { useOrg } from '@components/Contexts/OrgContext'
+import { useLHSession } from '@components/Contexts/LHSessionContext'
+import { getContactos, type Contacto } from '@services/stats/contactos'
 import { useRouter } from 'next/navigation'
 import {
   AddressBook,
@@ -290,13 +295,44 @@ export function TiraPanel({
 
 /* ── El buscador ───────────────────────────────────────────────────────────
    Arriba en el ordenador; en el móvil, lo primero del menú. */
+/** La ficha de una persona, traída solo cuando se abre: pesa y casi nunca hace falta. */
+const FichaPersona = dynamic(() => import('@components/Dashboard/Pages/Panel/Ficha'), { ssr: false })
+
+const QUE_ES_PERSONA: Record<string, string> = { alumno: 'Alumno', 'en-pago': 'Llegó al pago', pidio: 'Pidió plaza', lead: 'Lead' }
+
+/** Las personas que encajan con lo escrito, preguntadas al servidor al parar de
+ *  escribir (25/12/2026). Solo para quien ve Contactos (los administradores). */
+function usePersonas(q: string, puede: boolean) {
+  const org = useOrg() as any
+  const token = (useLHSession() as any)?.data?.tokens?.access_token
+  const [res, setRes] = useState<{ q: string; lista: Contacto[] }>({ q: '', lista: [] })
+  const t = q.trim()
+  const activo = puede && t.length >= 2 && !!org?.id && !!token
+  useEffect(() => {
+    if (!activo) return
+    let vivo = true
+    const id = window.setTimeout(() => {
+      getContactos(org.id, t, token, 6).then((r) => vivo && setRes({ q: t, lista: r?.contactos ?? [] }))
+    }, 220)
+    return () => {
+      vivo = false
+      window.clearTimeout(id)
+    }
+  }, [t, activo, org?.id, token])
+  return { personas: activo && t.toLowerCase().startsWith(res.q.toLowerCase()) && res.q ? res.lista : [], buscando: activo && res.q !== t }
+}
+
 export function BuscadorPanel({ secciones, dir, enMenu = false, sobreAzul = false }: { secciones: SeccionPanel[]; dir: (href: string) => string; enMenu?: boolean; sobreAzul?: boolean }) {
   const [q, setQ] = useState('')
   const [abierto, setAbierto] = useState(false)
   const [elegido, setElegido] = useState(0)
   const router = useRouter()
   const caja = useRef<HTMLDivElement>(null)
-  const hallados = buscarPaginas(secciones, q).slice(0, 8)
+  const [ficha, setFicha] = useState('')
+  const conPersonas = secciones.some((s) => s.id === 'ventas')
+  const { personas, buscando } = usePersonas(q, conPersonas)
+  const hallados = buscarPaginas(secciones, q).slice(0, personas.length ? 4 : 8)
+  const total = hallados.length + personas.length
   useEffect(() => {
     if (!abierto) return
     const fuera = (e: MouseEvent) => {
@@ -332,7 +368,29 @@ export function BuscadorPanel({ secciones, dir, enMenu = false, sobreAzul = fals
           <CaretRight size={12} weight="bold" className="shrink-0 text-[#A3AAC2]" />
         </Link>
       ))}
-      {!hallados.length ? <p className="px-4 py-2.5 text-[14px] text-[#5B6382]">Nada con «{q.trim()}».</p> : null}
+      {personas.length ? (
+        <p className={`px-4 pb-1 text-[12.5px] text-[#6B7393] ${hallados.length ? 'mt-1.5 border-t border-[#EEF1F7] pt-2.5' : 'pt-1'}`}>Personas</p>
+      ) : null}
+      {personas.map((c, i) => (
+        <button
+          key={c.email}
+          type="button"
+          onClick={() => {
+            setFicha(c.email)
+            limpiar()
+          }}
+          onMouseEnter={() => setElegido(hallados.length + i)}
+          className={`w-full flex items-center gap-3 px-4 py-1.5 text-left ${enMenu ? 'min-h-[52px]' : ''} ${hallados.length + i === elegido && !enMenu ? 'text-[#0b2da0]' : 'text-[#0B1033]'}`}
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[14.5px] font-medium">{c.nombre || c.email}</span>
+            <span className="block truncate text-[13px] text-[#5B6382]">{[c.nombre ? c.email : '', c.telefono].filter(Boolean).join(' · ')}</span>
+          </span>
+          <span className="shrink-0 text-[13px] text-[#6B7393]">{QUE_ES_PERSONA[c.etapa] ?? ''}</span>
+        </button>
+      ))}
+      {!total && buscando ? <p className="px-4 py-2.5 text-[14px] text-[#5B6382]">Buscando…</p> : null}
+      {!total && !buscando ? <p className="px-4 py-2.5 text-[14px] text-[#5B6382]">Nada con «{q.trim()}».</p> : null}
     </div>
   ) : null
   return (
@@ -353,15 +411,19 @@ export function BuscadorPanel({ secciones, dir, enMenu = false, sobreAzul = fals
           onFocus={() => setAbierto(true)}
           onKeyDown={(e) => {
             if (e.key === 'Escape') limpiar()
-            if (e.key === 'ArrowDown') (e.preventDefault(), setElegido((n) => Math.min(n + 1, hallados.length - 1)))
+            if (e.key === 'ArrowDown') (e.preventDefault(), setElegido((n) => Math.min(n + 1, total - 1)))
             if (e.key === 'ArrowUp') (e.preventDefault(), setElegido((n) => Math.max(n - 1, 0)))
             if (e.key === 'Enter' && hallados[elegido]) {
               router.push(dir(hallados[elegido].pagina.href))
               limpiar()
               ;(e.target as HTMLInputElement).blur()
+            } else if (e.key === 'Enter' && personas[elegido - hallados.length]) {
+              setFicha(personas[elegido - hallados.length].email)
+              limpiar()
+              ;(e.target as HTMLInputElement).blur()
             }
           }}
-          placeholder="Buscar en el Panel"
+          placeholder={conPersonas ? 'Buscar una persona o una página' : 'Buscar en el Panel'}
           aria-label="Buscar en el Panel"
           className={`flex-1 min-w-0 bg-transparent text-[14.5px] outline-none ${claro ? 'text-[#0B1033] placeholder:text-[#6B7393]' : 'text-white placeholder:text-white/75'}`}
         />
@@ -372,6 +434,7 @@ export function BuscadorPanel({ secciones, dir, enMenu = false, sobreAzul = fals
         ) : null}
       </label>
       {enMenu || abierto ? lista : null}
+      {ficha && typeof document !== 'undefined' ? createPortal(<FichaPersona email={ficha} onClose={() => setFicha('')} />, document.body) : null}
     </div>
   )
 }

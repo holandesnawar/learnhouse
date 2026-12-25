@@ -5,6 +5,7 @@
  * dónde sale cada número, una cifra con su semáforo y el gráfico semanal.
  */
 
+import { aNumero } from '@/lib/nawar/importe'
 import React, { useState } from 'react'
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { COLOR_SEMAFORO, euros, fechaCorta, type Fuente, type Semaforo, type Semana } from '@services/vision/vision'
@@ -14,8 +15,7 @@ import { filtro } from '../Panel/ui'
 export function aCents(texto: string): number | null {
   const t = String(texto ?? '').replace(/[€\s]/g, '')
   if (!t) return null
-  const limpio = t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t
-  const n = Number(limpio)
+  const n = aNumero(t)
   return Number.isFinite(n) ? Math.round(n * 100) : null
 }
 

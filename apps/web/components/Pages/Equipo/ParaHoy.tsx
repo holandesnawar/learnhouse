@@ -10,6 +10,7 @@
  *
  * La lista la hace el servidor (apps/api/src/services/equipo/para_hoy.py).
  */
+import { coincide } from '@/lib/nawar/buscar'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -83,7 +84,7 @@ export default function ParaHoy({
   const q = buscar.trim().toLowerCase()
   const lista = useMemo(() => {
     const todos = datos?.alumnos || []
-    if (q) return todos.filter((a) => a.nombre.toLowerCase().includes(q))
+    if (q) return todos.filter((a) => coincide(q, a.nombre))
     return todos.filter((a) => bandejaDe(a) === bandeja && (bandeja !== 'hoy' || quien === 'todos' || a.recomendacion.para === quien))
   }, [datos, bandeja, quien, q])
 

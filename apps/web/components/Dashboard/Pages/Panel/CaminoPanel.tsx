@@ -10,13 +10,15 @@
  * clases tomó ya, así veo cuál es cuál y cuándo se termina su camino".
  */
 
+import { coincide } from '@/lib/nawar/buscar'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTramos } from './useTramos'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { ArrowDown, ArrowUp, Loader2, Search } from 'lucide-react'
 import { getCamino, type AlumnoCamino, type EstadoCamino } from '@services/panel/panel'
 import { FichaDeAlumno as FichaAlumno } from './Ficha'
-import { Estado, TARJETA, filtro, type Tono } from './ui'
+import { CifraFiltro, Tira, Estado, TARJETA, filtro, type Tono } from './ui'
 
 type Filtro = 'todos' | 'en-curso' | 'ultimas' | 'terminado'
 type Columna = 'nombre' | 'entro' | 'semana' | 'clases' | 'termina'
@@ -37,19 +39,6 @@ const ESTADO: Record<EstadoCamino, { texto: string; tono: Tono }> = {
   'sin-empezar': { texto: 'Aún no empieza', tono: 'gris' },
   'sin-fecha': { texto: 'Sin fecha', tono: 'gris' },
   'en-pausa': { texto: 'En pausa', tono: 'gris' },
-}
-
-function Cifra({ label, valor, nota, activo, onClick }: { label: string; valor: number; nota: string; activo: boolean; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`${TARJETA} text-left p-3.5 sm:p-4 transition-colors ${activo ? 'border-gray-900 ring-1 ring-gray-900' : 'hover:bg-[#F9FAFB]'}`}
-    >
-      <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-[0.08em]">{label}</p>
-      <p className="text-[24px] sm:text-[26px] font-semibold tabular-nums text-gray-900 leading-tight mt-1">{valor}</p>
-      <p className="hidden sm:block text-[12px] text-[#9CA3AF] mt-0.5">{nota}</p>
-    </button>
-  )
 }
 
 function Barra({ semana, semanas, estado }: { semana: number; semanas: number; estado: EstadoCamino }) {
@@ -142,7 +131,7 @@ export default function CaminoPanel() {
   const lista = useMemo(() => {
     const q = buscar.trim().toLowerCase()
     const l = alumnos.filter((a) => {
-      if (q && !`${a.nombre} ${a.email}`.toLowerCase().includes(q)) return false
+      if (!coincide(q, a.nombre, a.email)) return false
       if (grupo && !a.grupos.includes(grupo)) return false
       return ver === 'todos' || a.estado === ver || (ver === 'en-curso' && a.estado === 'en-pausa')
     })
@@ -167,6 +156,7 @@ export default function CaminoPanel() {
       return orden.asc ? c : -c
     })
   }, [alumnos, buscar, grupo, ver, orden])
+  const { visibles, verMas } = useTramos(lista, `${buscar}|${ver}|${grupo}|${orden.col}${orden.asc}`)
 
   if (error) return <p className="text-[13.5px] text-red-700">{error}</p>
   if (!datos)
@@ -182,7 +172,7 @@ export default function CaminoPanel() {
   const Cabecera = ({ col, children }: { col: Columna; children: React.ReactNode }) => (
     <button
       onClick={() => ordenar(col)}
-      className="inline-flex items-center gap-1 text-left uppercase tracking-[0.08em] font-semibold hover:text-gray-900"
+      className="inline-flex items-center gap-1 text-left font-medium hover:text-[#0B1020]"
     >
       {children}
       {orden.col === col ? orden.asc ? <ArrowUp size={11} /> : <ArrowDown size={11} /> : null}
@@ -192,12 +182,12 @@ export default function CaminoPanel() {
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-        <Cifra label="Alumnos" valor={cuenta.todos} nota="Todos los que salen aquí" activo={ver === 'todos'} onClick={() => setVer('todos')} />
-        <Cifra label="En curso" valor={cuenta['en-curso']} nota={`De la semana 1 a la ${semanas - 2}`} activo={ver === 'en-curso'} onClick={() => cambiar('en-curso')} />
-        <Cifra label="Últimas semanas" valor={cuenta.ultimas} nota={`Semanas ${semanas - 1} y ${semanas}`} activo={ver === 'ultimas'} onClick={() => cambiar('ultimas')} />
-        <Cifra label="Terminados" valor={cuenta.terminado} nota={`Pasaron las ${semanas} semanas`} activo={ver === 'terminado'} onClick={() => cambiar('terminado')} />
-      </div>
+      <Tira>
+        <CifraFiltro rotulo="Alumnos" valor={cuenta.todos} nota="Todos los que salen aquí" activo={ver === 'todos'} onClick={() => setVer('todos')} />
+        <CifraFiltro rotulo="En curso" valor={cuenta['en-curso']} nota={`De la semana 1 a la ${semanas - 2}`} activo={ver === 'en-curso'} onClick={() => cambiar('en-curso')} />
+        <CifraFiltro rotulo="Últimas semanas" valor={cuenta.ultimas} nota={`Semanas ${semanas - 1} y ${semanas}`} activo={ver === 'ultimas'} onClick={() => cambiar('ultimas')} />
+        <CifraFiltro rotulo="Terminados" valor={cuenta.terminado} nota={`Pasaron las ${semanas} semanas`} activo={ver === 'terminado'} onClick={() => cambiar('terminado')} />
+      </Tira>
 
       {datos.aviso && (
         <p className="text-[13px] text-[#8A6A2A] bg-[#FFFBF2] rounded-lg px-3 py-2">{datos.aviso}</p>
@@ -243,7 +233,7 @@ export default function CaminoPanel() {
 
       <div className={`${TARJETA} overflow-hidden`}>
         <div
-          className={`hidden lg:grid ${COLUMNAS} gap-x-5 px-4 py-2.5 border-b border-[#E5E7EB] bg-[#F9FAFB] text-[11px] font-semibold text-[#6B7280] uppercase tracking-[0.08em]`}
+          className={`hidden lg:grid ${COLUMNAS} gap-x-5 px-4 py-2.5 border-b border-[#E5E7EB] bg-[#F9FAFB] text-[12.5px] font-medium text-[#6B7384]`}
         >
           <Cabecera col="nombre">Alumno</Cabecera>
           <span>Grupo</span>
@@ -254,7 +244,7 @@ export default function CaminoPanel() {
         </div>
         {lista.length ? (
           <div className="divide-y divide-[#F3F4F6]">
-            {lista.map((a) => (
+            {visibles.map((a) => (
               <div
                 key={a.user_id}
                 role="button"
@@ -298,6 +288,7 @@ export default function CaminoPanel() {
                 </div>
               </div>
             ))}
+            {verMas}
           </div>
         ) : (
           <p className="text-[13.5px] text-[#9CA3AF] py-10 text-center">

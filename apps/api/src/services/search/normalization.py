@@ -41,3 +41,36 @@ def escape_like_wildcards(query: str) -> str:
 def build_like_pattern(query: Optional[str]) -> str:
     """Normalize, escape, and wrap a term as a substring LIKE/ILIKE pattern."""
     return f"%{escape_like_wildcards(normalize_search_term(query))}%"
+
+
+# Letras con tilde → sin ella, también en mayúscula (el `lower` de algunas bases
+# de datos solo baja las letras inglesas).
+_TILDES = [(c, unicodedata.normalize("NFD", c)[0].lower()) for c in "áéíóúàèìòùäëïöüâêîôûñçÁÉÍÓÚÀÈÌÒÙÄËÏÖÜÂÊÎÔÛÑÇ"]
+
+
+def _plano(columna):
+    from sqlalchemy import func
+
+    for con, sin in _TILDES:
+        columna = func.replace(columna, con, sin)
+    return func.lower(columna)
+
+
+def busca_persona(query: Optional[str]):
+    """Condiciones para encontrar a una persona de `User` como se escribe de
+    verdad: «marta ruiz», «ruiz marta» o «lucia» para «Lucía». Cada palabra
+    tiene que estar en su nombre, apellidos, usuario o correo. Lista para
+    `statement.where(*busca_persona(q))`; vacía si no se ha escrito nada.
+
+    Hasta el 25/12/2026 se buscaba el texto entero en cada campo suelto, y
+    «nombre apellido» no encontraba a nadie."""
+    from sqlalchemy import func
+
+    from src.db.users import User
+
+    vacio = lambda c: func.coalesce(c, "")  # noqa: E731
+    todo = _plano(
+        vacio(User.first_name) + " " + vacio(User.last_name) + " " + vacio(User.username) + " " + vacio(User.email)  # type: ignore[operator]
+    )
+    limpio = "".join(c for c in unicodedata.normalize("NFD", normalize_search_term(query)) if unicodedata.category(c) != "Mn").lower()
+    return [todo.like(f"%{escape_like_wildcards(p)}%", escape=LIKE_ESCAPE_CHAR) for p in limpio.split()]

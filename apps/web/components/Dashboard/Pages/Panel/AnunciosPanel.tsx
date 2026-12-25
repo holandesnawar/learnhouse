@@ -8,6 +8,7 @@
  * El cálculo vive en `apps/api/src/services/panel/ads.py`.
  */
 
+import { aNumero } from '@/lib/nawar/importe'
 import React, { useCallback, useEffect, useState } from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -27,6 +28,7 @@ import {
 import FichaCliente from './Ficha'
 import { ChevronDown, ChevronRight, Loader2, Megaphone, Plus, Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { Cifra, Tira } from './ui'
 import { confirmar } from '@lib/nawar/confirmar'
 
 const CARD = 'rounded-lg border border-[#E5E7EB] bg-white p-3.5 sm:p-5'
@@ -40,21 +42,11 @@ const ETAPA: Record<string, { texto: string; clase: string }> = {
   alumno: { texto: 'Alumno', clase: 'text-[#15803D]' },
 }
 
-function Cifra({ label, valor, nota }: { label: string; valor: string; nota?: string }) {
-  return (
-    <div className={CARD}>
-      <p className="text-[10px] sm:text-[11px] font-semibold text-[#9CA3AF] uppercase tracking-[0.08em]">{label}</p>
-      <p className="text-[22px] sm:text-[26px] font-semibold tabular-nums leading-tight mt-1 text-[#1D0084]">{valor}</p>
-      {nota ? <p className="text-[11.5px] text-gray-500 mt-0.5 leading-snug">{nota}</p> : null}
-    </div>
-  )
-}
-
 function Dato({ label, valor, fuerte = false }: { label: string; valor: string; fuerte?: boolean }) {
   return (
     <div>
-      <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">{label}</p>
-      <p className={`text-[14px] tabular-nums ${fuerte ? 'font-bold text-[#1D0084]' : 'font-semibold text-gray-900'}`}>{valor}</p>
+      <p className="text-[12.5px] text-[#8A93A3]">{label}</p>
+      <p className={`text-[14px] tabular-nums ${fuerte ? 'font-semibold text-[#0B1020]' : 'font-medium text-[#0B1020]'}`}>{valor}</p>
     </div>
   )
 }
@@ -81,7 +73,7 @@ function FormCampana({
   const [guardando, setGuardando] = useState(false)
   async function guardar() {
     setGuardando(true)
-    const ok = await onGuardar({ ...f, gasto: f.gasto ? Number(String(f.gasto).replace(',', '.')) : 0 })
+    const ok = await onGuardar({ ...f, gasto: f.gasto ? aNumero(f.gasto) || 0 : 0 })
     setGuardando(false)
     if (ok && !inicial) setF({ nombre: '', plataforma: f.plataforma, utm_campaign: '', inicio: '', fin: '', gasto: '' })
   }
@@ -351,10 +343,10 @@ export default function AnunciosPanel() {
         cualquiera que haya llegado por su enlace, aunque comprara semanas después.
       </p>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-        <Cifra label="Gastado en anuncios" valor={euros(t.gasto_cents)} />
-        <Cifra label="Leads" valor={String(t.leads)} nota={t.gasto_cents && t.leads ? `${euros(Math.round(t.gasto_cents / t.leads))} por lead` : undefined} />
-        <Cifra label="Ventas" valor={String(t.ventas)} nota={
+      <Tira>
+        <Cifra rotulo="Gastado en anuncios" valor={euros(t.gasto_cents)} />
+        <Cifra rotulo="Leads" valor={String(t.leads)} nota={t.gasto_cents && t.leads ? `${euros(Math.round(t.gasto_cents / t.leads))} por lead` : undefined} />
+        <Cifra rotulo="Ventas" valor={String(t.ventas)} nota={
             t.ingresos_cents
               ? `${euros(t.ingresos_cents)} vendidos${
                   (t.por_cobrar_cents ?? 0) > 0 ? ` · ${euros(t.cobrado_cents ?? t.ingresos_cents)} cobrados` : ''
@@ -362,8 +354,8 @@ export default function AnunciosPanel() {
               : undefined
           }
         />
-        <Cifra label="Retorno" valor={t.retorno !== null ? `×${t.retorno.toLocaleString('es-ES')}` : '—'} nota="Lo vendido por cada euro gastado" />
-      </div>
+        <Cifra rotulo="Retorno" valor={t.retorno !== null ? `×${t.retorno.toLocaleString('es-ES')}` : '—'} nota="Lo vendido por cada euro gastado" />
+      </Tira>
 
       <div className={CARD}>
         <p className="text-[14px] font-bold text-gray-900 mb-3 flex items-center gap-2">

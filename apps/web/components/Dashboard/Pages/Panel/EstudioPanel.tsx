@@ -16,6 +16,7 @@
  * servidor: `apps/api/src/services/estudio/estudio.py`).
  */
 
+import { coincide } from '@/lib/nawar/buscar'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Check, ClipboardPaste, Copy, ExternalLink, Lightbulb, Loader2, Pin, Sparkles, Trash2, X } from 'lucide-react'
@@ -443,7 +444,7 @@ function Ideas({ orgId, token, datos, cambiar, borrar, anadir, ideas, onGuion }:
         (!verObjetivo || i.objetivo === verObjetivo) &&
         (!verFormato || i.formato === verFormato) &&
         (ver === 'todas' || (ver === 'publicadas' ? publicada(i) : !publicada(i))) &&
-        (!q || `${i.titulo} ${i.texto}`.toLowerCase().includes(q))
+        coincide(q, i.titulo, i.texto)
     )
   }, [ideas, verObjetivo, verFormato, ver, busca])
   const nPublicadas = ideas.filter(publicada).length

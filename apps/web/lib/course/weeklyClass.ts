@@ -115,7 +115,10 @@ export function proximaFecha(
   exactDate: string,
   today: Date = new Date(),
   semanas: string[] = [],
-  horario: string = ''
+  horario: string = '',
+  /** Días sin clase (vacaciones). Solo saltan los días que se REPITEN: una
+   *  fecha escrita a mano o una sesión creada se dan aunque caigan dentro. */
+  cerrado: (dia: string) => boolean = () => false
 ): string {
   const hoy = isoLocal(today)
   const desde = horario && yaTermino(horario, horaLocal(today)) ? sumarDias(hoy, 1) : hoy
@@ -129,7 +132,10 @@ export function proximaFecha(
   // decía un día distinto del de las sesiones); los aprendidos, sí.
   const delRecuadro = siguienteSesion ? [] : diasDelRecuadro(weekday)
   const dias = Array.from(new Set([...delRecuadro, ...diasAprendidos(semanas, desde)]))
-  return [siguienteSesion, proximoDia(dias, desde)].filter(Boolean).sort()[0] || ''
+  let repetida = proximoDia(dias, desde)
+  for (let i = 0; repetida && cerrado(repetida) && i < 60; i++) repetida = proximoDia(dias, sumarDias(repetida, 1))
+  if (repetida && cerrado(repetida)) repetida = ''
+  return [siguienteSesion, repetida].filter(Boolean).sort()[0] || ''
 }
 
 /** Cuándo es la próxima clase, dicho como una persona («Viernes 18 de
@@ -140,9 +146,10 @@ export function nextBroadcastLabel(
   fallback: string,
   today: Date = new Date(),
   semanas: string[] = [],
-  horario: string = ''
+  horario: string = '',
+  cerrado?: (dia: string) => boolean
 ): string {
-  const f = proximaFecha(weekday, exactDate, today, semanas, horario)
+  const f = proximaFecha(weekday, exactDate, today, semanas, horario, cerrado)
   return f ? humanDate(new Date(`${f}T12:00:00`)) : fallback
 }
 

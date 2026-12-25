@@ -15,6 +15,7 @@
  * El total distinto del precio, cambiarlo y cancelar: solo administradores.
  */
 
+import { aCentimos } from '@/lib/nawar/importe'
 import React, { useEffect, useState } from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -32,14 +33,6 @@ import { BOTON, BOTON_PELIGRO, BOTON_PRINCIPAL, META } from './ui'
 import { numeroWhatsApp } from '@/lib/nawar/telefono'
 import { confirmar } from '@lib/nawar/confirmar'
 import { euros } from '@services/panel/panel'
-
-/** "50" o "50,5" → céntimos. NaN si no es un número. */
-function aCentimos(texto: string): number {
-  const limpio = (texto || '').trim().replace(/\s|€/g, '').replace(',', '.')
-  if (!limpio) return NaN
-  const n = Number(limpio)
-  return Number.isFinite(n) ? Math.round(n * 100) : NaN
-}
 
 function fecha(iso: string): string {
   if (!iso) return ''

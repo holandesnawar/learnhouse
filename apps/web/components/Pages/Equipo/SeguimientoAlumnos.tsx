@@ -12,7 +12,9 @@
  * El servidor decide quién la ve y quién escribe
  * (apps/api/src/services/equipo/seguimiento_alumnos.py).
  */
+import { coincide } from '@/lib/nawar/buscar'
 import React, { useEffect, useMemo, useState } from 'react'
+import { EnTramos } from '@components/Dashboard/Pages/Panel/useTramos'
 import { ChevronLeft, ChevronRight, History, Pencil, Search } from 'lucide-react'
 import WhatsAppAlumno from './WhatsAppAlumno'
 import toast from 'react-hot-toast'
@@ -291,7 +293,7 @@ export default function SeguimientoAlumnos({ orgId, token }: { orgId: number; to
   const estadoDe = (id: number) => peorEstado(deLaSemana(id))
   const q = buscar.trim().toLowerCase()
   const lista = datos.alumnos
-    .filter((a) => !q || a.nombre.toLowerCase().includes(q))
+    .filter((a) => coincide(q, a.nombre))
     .filter((a) => !grupo || a.grupos.includes(grupo))
     .filter((a) => (filtro === 'atencion' ? estadoDe(a.user_id) === 'atencion' : filtro === 'sin' ? !deLaSemana(a.user_id).length : true))
     .sort((a, b) => ORDEN[estadoDe(a.user_id)] - ORDEN[estadoDe(b.user_id)] || a.nombre.localeCompare(b.nombre))
@@ -383,8 +385,10 @@ export default function SeguimientoAlumnos({ orgId, token }: { orgId: number; to
       </div>
 
       {lista.length ? (
+        <EnTramos lista={lista} clave={`${buscar}|${grupo}|${filtro}`}>
+          {(visibles) => (
         <ul className="mt-2 divide-y divide-[#EEF1F7]">
-          {lista.map((a) => (
+          {visibles.map((a) => (
             <FilaAlumno
               key={a.user_id}
               alumno={a}
@@ -396,6 +400,8 @@ export default function SeguimientoAlumnos({ orgId, token }: { orgId: number; to
             />
           ))}
         </ul>
+          )}
+        </EnTramos>
       ) : (
         <p className="mt-6 text-[14px] text-[#6B7393]">Ningún alumno con ese filtro.</p>
       )}

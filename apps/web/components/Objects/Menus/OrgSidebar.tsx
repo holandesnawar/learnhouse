@@ -1140,6 +1140,9 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         data-barra={enTrabajo ? '' : undefined}
         onScroll={barraLarga ? (e) => (memoria.desliza = e.currentTarget.scrollTop) : undefined}
         className={`${azul ? 'lh-scroll-light' : ''} flex-1 overflow-y-auto px-3 ${conLogo && !conEspacios ? 'pt-2' : 'pt-5'} pb-5 ${barraLarga ? 'space-y-5' : 'space-y-6'}`}
+        // Al bajar, lo que pasa por debajo de «Panel / Escuela» se desvanece en vez
+        // de quedar cortado por la mitad.
+        style={{ maskImage: 'linear-gradient(to bottom, transparent, #000 18px)', WebkitMaskImage: 'linear-gradient(to bottom, transparent, #000 18px)' }}
       >
         {bloques.map((b, i) => {
           const clave = b.clave || b.titulo || ''

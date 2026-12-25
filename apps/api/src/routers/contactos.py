@@ -233,7 +233,7 @@ async def api_contactos(
         nombres = await leer_nombres(org_id, db_session)
     except Exception:
         nombres = None
-    datos = await listar_contactos(q, min(max(limit, 1), 2000), db_session, nombres_anuncios=nombres)
+    datos = await listar_contactos(q, min(max(limit, 1), 20000), db_session, nombres_anuncios=nombres)
     # Qué ve cada closer (05/11, `alcance.py`).
     filtro = await _filtro(current_user, org_id, db_session)
     if filtro:
@@ -241,6 +241,24 @@ async def api_contactos(
         datos["mostrados"] = len(datos["contactos"])
         datos["total"] = min(int(datos.get("total") or 0), datos["mostrados"]) if q else datos["mostrados"]
     return datos
+
+
+@router.get(
+    "/org/{org_id}/numeros",
+    summary="Cuántos leads y matrículas en 7 y 30 días y cuántos esperan una llamada (administradores).",
+)
+async def api_numeros(
+    request: Request,
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    # Lo cuenta el servidor sobre TODA la gente. Hasta el 25/12/2026 lo contaba
+    # la pantalla sobre las 500 personas más recientes: con más, la cifra mentía.
+    await exigir_acceso(request, org_id, current_user, "contactos", db_session)
+    from src.services.contactos.contactos import numeros_de_leads
+
+    return await numeros_de_leads(org_id, current_user.id, db_session)
 
 
 @router.get(

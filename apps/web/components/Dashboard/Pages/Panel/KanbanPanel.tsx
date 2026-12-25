@@ -42,6 +42,7 @@
  * por asignar, que son de todos).
  */
 
+import { coincide } from '@/lib/nawar/buscar'
 import { COLOR_COLUMNA } from '@/lib/nawar/coloresTablero'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DragDropContext, Draggable, Droppable, type DropResult } from '@hello-pangea/dnd'
@@ -571,7 +572,7 @@ export default function KanbanPanel() {
         (!canal || c.canal === canal) &&
         (!soloHoy || tocaLlamar(c)) &&
         (!soloBF || (!!c.black_friday && (!grupoBF || c.black_friday === grupoBF))) &&
-        (!t || c.email.includes(t) || c.nombre.toLowerCase().includes(t) || c.telefono.includes(t))
+        coincide(t, c.nombre, c.email, c.telefono)
     )
   }, [deLaMesa, q, canal, soloHoy, soloBF, grupoBF])
   const paraHoy = useMemo(() => deLaMesa.filter((c) => tocaLlamar(c)).length, [deLaMesa])

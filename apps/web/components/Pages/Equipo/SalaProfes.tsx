@@ -88,7 +88,6 @@ export default function SalaProfes() {
   const [docAbrir, setDocAbrir] = useState<number | null>(() => Number(params?.get('doc')) || null)
   // `?tarea=` lo pone el aviso «Te han asignado una tarea».
   const tareaAbrir = Number(params?.get('tarea')) || null
-  const { clases, semanas, hoy, recargar } = useClasesEquipo(org, token)
 
   const monitor = !!yo.monitor
   // Los nombres de pila del equipo: para proponer quién da cada clase.
@@ -110,6 +109,8 @@ export default function SalaProfes() {
   ]
   const pedida = (params?.get('vista') || 'clases') as Vista
   const vista: Vista = vistas.some((v) => v.id === pedida) ? pedida : 'clases'
+  // Solo en las partes que enseñan clases: Procesos, Tareas o Alumnos no las usan.
+  const { clases, semanas, hoy, recargar } = useClasesEquipo(org, token, !['tareas', 'manual', 'alumnos', 'temas'].includes(vista))
 
   useEffect(() => {
     window.dispatchEvent(new Event('nawar-vista'))

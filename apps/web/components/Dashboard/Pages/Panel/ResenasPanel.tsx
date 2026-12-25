@@ -16,6 +16,7 @@
  * La lógica, en apps/api/src/services/resenas/resenas.py.
  */
 
+import { coincide } from '@/lib/nawar/buscar'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Check, Copy, Download, Gift, Image as ImageIcon, Loader2, Play, Search, Trash2, UserPlus, X } from 'lucide-react'
@@ -118,7 +119,7 @@ function Invitar({
 
   const lista = useMemo(() => {
     const q = buscar.trim().toLowerCase()
-    return (alumnos || []).filter((a) => !q || a.nombre.toLowerCase().includes(q) || a.email.includes(q))
+    return (alumnos || []).filter((a) => coincide(q, a.nombre, a.email))
   }, [alumnos, buscar])
 
   const yaInvitados = (alumnos || []).filter((a) => a.resena).length

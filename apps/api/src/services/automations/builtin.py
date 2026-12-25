@@ -1,14 +1,13 @@
 """
-Lo que la escuela hace sola, contado en cristiano.
+Lo que la escuela hace sola, contado en cristiano (Panel → Automatizaciones).
 
 Esto NO es configuración: es el mapa de lo que ya está escrito en el código,
-puesto en un sitio donde se pueda leer sin abrir un fichero .py. Sirve para
-responder a la pregunta de siempre — "¿qué pasa exactamente cuando alguien se
-da de alta?" — y para no montar dos veces la misma automatización.
+para responder a «¿qué pasa exactamente cuando alguien paga?» sin abrirlo.
 
 Regla al tocar este fichero: **si cambias el código, cambia el texto**. Un mapa
-que miente es peor que no tener mapa. Cada paso lleva el fichero donde vive,
-para poder comprobarlo.
+que miente es peor que no tener mapa: hasta el 25/12/2026 decía que los módulos
+se abrían por días y que todos entraban en un grupo «Alumnos». `where` es dónde
+vive cada paso; la pantalla no lo enseña (el test comprueba que el archivo existe).
 """
 
 from __future__ import annotations
@@ -17,134 +16,145 @@ BUILTIN_FLOWS: list[dict] = [
     {
         "id": "payment",
         "title": "Cuando alguien paga la formación",
-        "summary": "Del cobro en Stripe a un alumno dentro de la escuela con su contraseña.",
+        "summary": "Del cobro a un alumno dentro de la escuela con su contraseña.",
         "steps": [
             {
-                "text": "Stripe confirma el cobro y avisa a la escuela.",
-                "where": "routers/payments.py · webhook payment_intent.succeeded",
+                "text": "El cobro llega de Stripe (tarjeta, iDEAL, Bancontact, Klarna, Scalapay) o de Mollie (in3, Riverty) y la matrícula queda pagada con su importe.",
+                "where": "services/payments/payments.py · _provision_after_payment",
             },
             {
-                "text": "La matrícula pasa de «empezada» a «pagada», con el importe y la fecha.",
-                "where": "services/payments/payments.py · _handle_payment_intent",
-            },
-            {
-                "text": "Se crea su cuenta con el correo ya verificado (viene de un pago, es de fiar).",
+                "text": "Se crea su cuenta con el correo ya confirmado.",
                 "where": "services/payments/payments.py · _create_paid_user",
             },
             {
-                "text": "Entra automáticamente en el grupo «Alumnos».",
-                "where": "services/orgs/groups.py · add_user_to_students",
+                "text": "Entra en el grupo «Programa nuevo» y en el de su mes. A quien se le vendió la clase de conversación hay que elegirle el grupo a mano: sale en el Inicio del panel.",
+                "where": "services/panel/tandas.py · al_pagar",
             },
             {
-                "text": "Recibe el correo «Crea tu contraseña» con su enlace personal.",
+                "text": "Recibe el correo para crear su contraseña. El enlace vale 15 días y sirve más de una vez.",
                 "where": "services/users/emails.py · send_payment_welcome_email",
             },
             {
-                "text": "Se genera la factura en PDF con numeración NAWAR-XXXX.",
-                "where": "services/payments/payments.py · _create_post_hoc_invoice",
+                "text": "Stripe le manda su factura NAWAR.",
+                "where": "services/payments/payments.py · invoice_creation",
+            },
+            {
+                "text": "En Matrículas pasa a Alumno, y a ti te llega el aviso al móvil si lo tienes activado.",
+                "where": "services/avisos_movil/avisos_movil.py",
             },
         ],
     },
     {
-        "id": "signup",
-        "title": "Cuando alguien entra en la escuela",
-        "summary": "Vale igual si paga, si le invitas o si le das de alta a mano.",
+        "id": "plazos",
+        "title": "Cuando paga a plazos",
+        "summary": "Los cobros de cada mes, y qué pasa si uno falla.",
         "steps": [
             {
-                "text": "Se le enlaza con la escuela como alumno.",
-                "where": "services/users/users.py · create_user",
+                "text": "Entra con el primer pago. Stripe cobra solo los siguientes y para al último.",
+                "where": "services/payments/plazos.py",
             },
             {
-                "text": "Entra automáticamente en el grupo «Alumnos».",
-                "where": "services/orgs/groups.py · add_user_to_students",
+                "text": "Si un cobro falla, le llega un correo ese día, un recordatorio a los 3 días y el último aviso a los 7. Se apaga en Pagos a plazos.",
+                "where": "services/payments/avisos_cobro.py",
             },
             {
-                "text": "Se le abre su conversación con el equipo, con la bienvenida ya dentro.",
-                "where": "services/messages/direct.py · get_or_create_thread",
-            },
-            {
-                "text": "Se ejecutan tus automatizaciones de «Cuando alguien entra en la escuela».",
-                "where": "services/automations/engine.py",
+                "text": "El acceso solo se pausa solo si enciendes esa regla en Pagos a plazos.",
+                "where": "services/payments/pausa.py",
             },
         ],
     },
     {
-        "id": "first_messages",
-        "title": "La bienvenida en Mis mensajes",
-        "summary": "Le está esperando desde el momento en que se crea la cuenta.",
+        "id": "llamada",
+        "title": "Cuando alguien reserva una llamada",
+        "summary": "Lo que pasa entre la reserva y la llamada.",
         "steps": [
             {
-                "text": "Nada más crearse la cuenta se le abre su conversación con el equipo.",
-                "where": "services/orgs/groups.py · add_user_to_students",
+                "text": "Calendly avisa a la escuela y la tarjeta pasa a Agendada, con el closer al que le tocó.",
+                "where": "services/contactos/correo_reserva.py",
             },
             {
-                "text": "Nace con el mensaje de bienvenida dentro (el que tú escribes en Ajustes de los mensajes).",
-                "where": "services/messages/direct.py · welcome_text",
+                "text": "A la persona le llega el correo de Rida con el botón «Confirmo mi asistencia». Se enciende y se cambia en Correos y avisos → Al reservar.",
+                "where": "services/contactos/correo_reserva.py",
             },
             {
-                "text": "El sobre del menú se le enciende sin tener que entrar a mirar, y a ti te aparece ya en la bandeja.",
-                "where": "services/messages/direct.py · unread_total",
+                "text": "Los WhatsApp no salen solos: la escuela dice cuál toca y lo deja escrito.",
+                "where": "services/contactos/whatsapp_llamada.py",
             },
         ],
     },
     {
-        "id": "progress",
+        "id": "modulos",
+        "title": "Los módulos que se van abriendo",
+        "summary": "Cada alumno a su ritmo, no por fecha.",
+        "steps": [
+            {
+                "text": "Se abre el siguiente cuando ha hecho el 80 % del anterior, con una semana como mínimo entre uno y otro.",
+                "where": "services/courses/avance_modulos.py",
+            },
+            {
+                "text": "Ese día le llega un correo y, si tiene los avisos, uno al móvil.",
+                "where": "services/notifications/drip.py",
+            },
+            {
+                "text": "Puedes abrir uno a mano desde la ficha del alumno.",
+                "where": "services/courses/avance_modulos.py",
+            },
+        ],
+    },
+    {
+        "id": "clases",
+        "title": "En las clases en directo",
+        "summary": "Antes, durante y después.",
+        "steps": [
+            {
+                "text": "Una hora antes, aviso al móvil a los alumnos de esa clase.",
+                "where": "services/avisos_movil/avisos_movil.py · recordar_clases",
+            },
+            {
+                "text": "La sala se graba sola y cuenta quién estuvo 10 minutos o más.",
+                "where": "services/salas/presencia.py",
+            },
+            {
+                "text": "La grabación se copia a Bunny en unos minutos. Publicarla es cosa vuestra.",
+                "where": "services/salas/estudio_grabaciones.py",
+            },
+            {
+                "text": "Al publicarla, la campana avisa a la clase, y el móvil solo a quien no vino.",
+                "where": "services/tareas/tareas.py",
+            },
+        ],
+    },
+    {
+        "id": "estudia",
         "title": "Mientras estudia",
-        "summary": "Lo que la escuela va apuntando sola, sin que el alumno haga nada.",
+        "summary": "Lo que la escuela apunta sola.",
         "steps": [
             {
-                "text": "Al abrir una clase se cuenta el tiempo (solo con la pestaña delante, máximo una hora por visita).",
-                "where": "components/…/LessonViewer.tsx",
+                "text": "Cada clase terminada, cada ejercicio con sus fallos y los días que entra.",
+                "where": "routers/student_progress.py",
             },
             {
-                "text": "Al terminarla se guarda como completada y se le suma el tiempo.",
-                "where": "routers/student.py · lesson-completions",
+                "text": "Con eso salen Progreso, «Para hoy», los puntos y las insignias.",
+                "where": "services/equipo/para_hoy.py",
             },
             {
-                "text": "Cada visita mantiene viva su racha de días.",
-                "where": "routers/student.py · visit",
-            },
-            {
-                "text": "Cada ejercicio guarda la nota y las palabras que ha fallado, para el repaso.",
-                "where": "routers/exercise_attempts.py",
+                "text": "Si elige días de estudio en «Tu plan», le llega el aviso a su hora si ese día no ha entrado.",
+                "where": "services/plan/plan.py",
             },
         ],
     },
     {
-        "id": "drip",
-        "title": "El goteo de los módulos",
-        "summary": "Los módulos se van abriendo según los días que lleve matriculado.",
+        "id": "cada_manana",
+        "title": "Cada mañana",
+        "summary": "La vuelta que da la escuela a las 9.",
         "steps": [
             {
-                "text": "Se calcula con su fecha de alta y los días que hayas configurado en el curso.",
-                "where": "services/courses/locks.py",
+                "text": "Mira los módulos que se abren, los cobros a plazos y los correos que tocan.",
+                "where": "routers/notifications.py · tarea_diaria",
             },
             {
-                "text": "Cuando toca abrirse, aparece en su campana de avisos.",
-                "where": "routers/community_engagement.py · notifications",
-            },
-            {
-                "text": "No se guarda nada: se calcula cada vez, así que cambiar los días afecta a todos al momento.",
-                "where": "services/courses/locks.py",
-            },
-        ],
-    },
-    {
-        "id": "community",
-        "title": "En la comunidad",
-        "summary": "Lo que enciende el punto rojo de la campana. Nada de esto manda correo.",
-        "steps": [
-            {
-                "text": "Si le mencionan con @su-nombre o con @all.",
-                "where": "routers/community_engagement.py",
-            },
-            {
-                "text": "Si fijas un mensaje como importante.",
-                "where": "services/communities/discussions.py",
-            },
-            {
-                "text": "Si mandas un aviso desde el panel.",
-                "where": "routers/superadmin.py · avisos",
+                "text": "El recordatorio a quien lleva una semana sin entrar y el resumen del lunes salen solo si los enciendes en Correos y avisos.",
+                "where": "services/panel/recordatorio.py",
             },
         ],
     },

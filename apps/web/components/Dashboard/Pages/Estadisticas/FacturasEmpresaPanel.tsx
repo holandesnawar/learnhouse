@@ -13,6 +13,7 @@
  * `apps/api/src/services/stats/gastos.py` y `routers/local_content.py`.
  */
 
+import { aNumero } from '@/lib/nawar/importe'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -80,7 +81,7 @@ function NuevaFactura({ datos, onHecho }: { datos: PanelGastos; onHecho: () => v
   const input = useRef<HTMLInputElement>(null)
 
   async function guardar() {
-    const importe = Number(String(f.importe).replace(',', '.'))
+    const importe = aNumero(f.importe)
     if (!f.fecha || !(importe > 0)) {
       toast.error('Pon la fecha y el importe de la factura')
       return

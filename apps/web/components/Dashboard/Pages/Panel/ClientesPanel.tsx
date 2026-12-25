@@ -14,7 +14,9 @@
  * elige el % (10 o 15) y el importe se ajusta solo (lib/nawar/comision.ts).
  */
 
+import { coincide } from '@/lib/nawar/buscar'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTramos } from './useTramos'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import {
@@ -102,7 +104,7 @@ export default function ClientesPanel() {
   const lista = useMemo(() => {
     const t = q.trim().toLowerCase()
     return (datos?.clientes ?? [])
-      .filter((c) => !t || c.email.includes(t) || c.nombre.toLowerCase().includes(t) || c.telefono.includes(t))
+      .filter((c) => coincide(t, c.nombre, c.email, c.telefono))
       .filter((c) =>
         verComision === 'todas'
           ? true
@@ -111,6 +113,7 @@ export default function ClientesPanel() {
             : Boolean(c.comision && !c.comision.pagada && c.comision.con_llamada)
       )
   }, [datos, q, verComision])
+  const { visibles, verMas } = useTramos(lista, `${q}|${verComision}`)
 
   function abrirComision(c: Cliente) {
     if (editando === c.email) {
@@ -381,7 +384,7 @@ export default function ClientesPanel() {
                 </tr>
               </thead>
               <tbody>
-                {lista.map((c) => {
+                {visibles.map((c) => {
                   const a = actividad(c)
                   const com = c.comision
                   const base = com?.base_cents || c.total_cents
@@ -456,7 +459,7 @@ export default function ClientesPanel() {
 
             {/* Móvil y tableta: cada cliente, apilado. */}
             <div className="lg:hidden border-t border-[#E6E8EE]">
-              {lista.map((c) => {
+              {visibles.map((c) => {
                 const a = actividad(c)
                 const com = c.comision
                 const base = com?.base_cents || c.total_cents
@@ -503,6 +506,7 @@ export default function ClientesPanel() {
                 )
               })}
             </div>
+            {verMas}
           </>
         )}
       </Seccion>

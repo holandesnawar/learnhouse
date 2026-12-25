@@ -6,6 +6,7 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'
 import { CalendarDays, Clock, ArrowRight } from 'lucide-react'
 import { CalendarBlank } from '@phosphor-icons/react'
+import { leerEventos, useClasesCalendario } from '@/hooks/queries/useClasesCalendario'
 import { useMisGrupos } from '@/hooks/queries/useMisGrupos'
 import { eventoParaMi } from '@/lib/nawar/eventosGrupo'
 import { esVacaciones, rangoCorto, sigue } from '@/lib/nawar/vacaciones'
@@ -20,14 +21,11 @@ interface LhEvent {
   grupos?: number[]
   tipo?: 'vacaciones'
   hasta?: string
+  /** Una clase en directo: su página (25/12/2026). */
+  clase?: string
 }
 
 const MONTHS_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
-
-function readEvents(org: any): LhEvent[] {
-  const e = org?.config?.config?.customization?.events || org?.config?.config?.events
-  return Array.isArray(e?.events) ? e.events : []
-}
 
 export default function UpcomingEvents({ orgslug }: { orgslug: string }) {
   const org = useOrg() as any
@@ -36,13 +34,14 @@ export default function UpcomingEvents({ orgslug }: { orgslug: string }) {
   // clase semanal de la beta.
   const { data: yo } = useMisGrupos()
 
+  const mios = useMemo(() => leerEventos<LhEvent>(org).filter((e) => eventoParaMi(e, yo)), [org, yo])
+  const clases = useClasesCalendario(mios)
   const upcoming = useMemo(() => {
-    return readEvents(org)
-      .filter((e) => eventoParaMi(e, yo))
+    return [...mios, ...(clases as LhEvent[])]
       .filter((e) => e?.date && sigue(e, todayStr))
       .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')))
       .slice(0, 4) // los cuatro siguientes: el Inicio no es el calendario
-  }, [org, todayStr, yo])
+  }, [mios, clases, todayStr])
 
   const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
   return (
@@ -97,7 +96,7 @@ export default function UpcomingEvents({ orgslug }: { orgslug: string }) {
               </li>
             ) : (
               <li key={ev.id}>
-                <Link href={getUriWithOrg(orgslug, '/calendario')} className={cls}>
+                <Link href={getUriWithOrg(orgslug, ev.clase || '/calendario')} className={cls}>
                   {dentro}
                 </Link>
               </li>
