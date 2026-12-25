@@ -12212,3 +12212,19 @@ de Google no se pueden leer desde aquí: support.google.com está cortado). Regl
 - `app-ios.yaml` tiene «solo compilar»: comprueba lo nativo sin subir nada.
 - Riesgo que queda y no se arregla con código: que Apple pida vender la formación
   por su sistema (3.1.1 / 3.1.3). La app no vende, ni nombra precios, ni enlaza.
+
+## La clase en directo en el móvil, como una llamada (25/12/2026)
+Usuario: «dentro de la sala no se siente muy estable… se medio mueve el bloque… si
+entras en pantalla completa coge también todo lo de arriba y no te deja salir».
+- **En el móvil (app y navegador) la sala es siempre su propia pantalla**
+  (`inmersiva` en `SalaPage.tsx`, `.sala-entera.sala-movil` en globals.css): nada que
+  deslizar, sin cabecera ni pestañas, con `BarraSala` debajo de la hora y todo por
+  encima del teclado. La flecha la deja en la ventanita y vuelve al curso. No hay
+  botón de pantalla completa ahí. En el ordenador es opcional y lleva la misma barra.
+- **Cualquier cosa que tenga que verse sobre la llamada va FUERA de su caja** (la
+  barra, `.sala-avisos`): la llamada cuelga del body por encima de la página y tapa
+  lo que se le ponga encima. Por eso no se veía «Salir de pantalla completa».
+- `llamadaViva.ts`: en una página que baja, la caja va en el documento (`absolute`,
+  por debajo de la barra de arriba); fija solo a toda la pantalla y en la ventanita.
+  No volver a ponerla fija en la página: iba un instante por detrás al deslizar.
+- Probado con una llamada de Daily de mentira, no con una de verdad ni en un iPhone.

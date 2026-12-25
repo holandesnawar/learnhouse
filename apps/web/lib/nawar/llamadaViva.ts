@@ -17,6 +17,12 @@
  *   desmonta al navegar;
  * - sin sitio (la ventanita plegada), escondida, pero la llamada sigue sonando.
  *
+ * 25/12/2026 («se medio mueve el bloque de la llamada»): dentro de una página
+ * que baja, la caja ya no es fija sino que va EN el documento, así baja con la
+ * página sin ir un fotograma por detrás, y por debajo de la barra de arriba
+ * (no hace falta recortarla). Fija solo en lo que es fijo: la sala a toda la
+ * pantalla (`html.sala-grande`) y la ventanita.
+ *
  * Aquí viven también lo que tiene que seguir aunque no se vea la sala: el «sigo
  * en la clase» de cada minuto (la asistencia, `avisarPresencia`) y cerrar todo
  * al salir de la llamada. Lo demás (manos, grabación, pizarra) sigue en la
@@ -116,18 +122,18 @@ function colocar() {
     if (st.visibility !== 'hidden') st.visibility = 'hidden'
   } else {
     const px = (n: number) => `${Math.round(n)}px`
-    if (st.left !== px(r.left)) st.left = px(r.left)
-    if (st.top !== px(r.top)) st.top = px(r.top)
-    if (st.width !== px(r.width)) st.width = px(r.width)
-    if (st.height !== px(r.height)) st.height = px(r.height)
-    const z = enPagina ? '101' : '951'
-    if (st.zIndex !== z) st.zIndex = z
-    // En la página, la barra de arriba de la escuela (56 px) va por encima:
-    // si la página baja, lo que queda debajo de la barra se recorta.
-    const grande = document.documentElement.classList.contains('sala-grande')
-    const corte = enPagina && !grande ? Math.max(0, 56 - r.top) : 0
-    const clip = corte ? `inset(${Math.round(corte)}px 0 0 0)` : ''
-    if (st.clipPath !== clip) st.clipPath = clip
+    const enDocumento = enPagina && !document.documentElement.classList.contains('sala-grande')
+    const poner = (k: 'position' | 'left' | 'top' | 'width' | 'height' | 'zIndex', v: string) => {
+      if (st[k] !== v) st[k] = v
+    }
+    poner('position', enDocumento ? 'absolute' : 'fixed')
+    poner('left', px(r.left + (enDocumento ? window.scrollX : 0)))
+    poner('top', px(r.top + (enDocumento ? window.scrollY : 0)))
+    poner('width', px(r.width))
+    poner('height', px(r.height))
+    // Encima de la página pero debajo de la barra de la escuela (50); a toda
+    // la pantalla, encima de su caja (100); la ventanita va en 950.
+    poner('zIndex', enDocumento ? '40' : enPagina ? '101' : '951')
     if (st.visibility !== 'visible') st.visibility = 'visible'
   }
   bucle = window.requestAnimationFrame(colocar)
