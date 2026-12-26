@@ -25,6 +25,8 @@ def test_el_pdf_de_ejemplo_se_lee():
 def test_la_portada_se_limpia():
     from src.services.orgs.orgs import limpiar_portada
 
-    assert limpiar_portada({"titulo": "Recursos", "imagen": "javascript:alert(1)"}) == {"titulo": "Recursos", "subtitulo": "", "imagen": ""}
+    assert limpiar_portada({"titulo": "Recursos", "imagen": "javascript:alert(1)"}) == {"titulo": "Recursos", "subtitulo": "", "imagen": "", "solo_imagen": False}
     assert limpiar_portada({"imagen": "https://x.com/a.png"})["imagen"] == "https://x.com/a.png"
+    assert limpiar_portada({"imagen": "/content/a.jpg", "solo_imagen": True})["solo_imagen"] is True
+    assert limpiar_portada({"imagen": "", "solo_imagen": True})["solo_imagen"] is False
     assert limpiar_portada(None)["titulo"] == ""

@@ -1094,7 +1094,9 @@ async def update_org_community_panel_config(
 
 def limpiar_portada(datos: dict) -> dict:
     """La portada de un espacio (Recursos, un canal): título, frase e imagen
-    (una dirección https). Sin imagen se pinta el degradado de la escuela."""
+    (subida en «Editar portada» o una dirección https). Sin imagen se pinta el
+    degradado de la escuela. `solo_imagen`: el diseño ya trae el título, se
+    enseña entero y sin texto encima."""
     datos = datos if isinstance(datos, dict) else {}
     imagen = str(datos.get("imagen") or "").strip()[:500]
     if imagen and not imagen.startswith(("https://", "/")):
@@ -1103,6 +1105,7 @@ def limpiar_portada(datos: dict) -> dict:
         "titulo": str(datos.get("titulo") or "").strip()[:80],
         "subtitulo": str(datos.get("subtitulo") or "").strip()[:200],
         "imagen": imagen,
+        "solo_imagen": bool(imagen) and datos.get("solo_imagen") is True,
     }
 
 

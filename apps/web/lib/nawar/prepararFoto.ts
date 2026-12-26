@@ -93,11 +93,11 @@ export async function prepararFoto(file: File): Promise<File> {
  * navegador sabe pintar y el servidor no acepta («Ese archivo no parece una
  * foto»). Si el navegador no la sabe leer, se manda tal cual.
  */
-export async function fotoEnJpeg(file: File): Promise<File> {
+export async function fotoEnJpeg(file: File, max = LADO_MAXIMO, calidad = CALIDAD): Promise<File> {
   if (file.type === 'image/gif') return conExtension(file)
   try {
     const img = await cargar(file)
-    const { ancho, alto } = medidas(img.naturalWidth, img.naturalHeight)
+    const { ancho, alto } = medidas(img.naturalWidth, img.naturalHeight, max)
     const lienzo = document.createElement('canvas')
     lienzo.width = ancho
     lienzo.height = alto
@@ -106,7 +106,7 @@ export async function fotoEnJpeg(file: File): Promise<File> {
     ctx.fillStyle = '#ffffff'
     ctx.fillRect(0, 0, ancho, alto)
     ctx.drawImage(img, 0, 0, ancho, alto)
-    const blob: Blob | null = await new Promise((r) => lienzo.toBlob(r, 'image/jpeg', CALIDAD))
+    const blob: Blob | null = await new Promise((r) => lienzo.toBlob(r, 'image/jpeg', calidad))
     if (!blob || !blob.size) return file
     return new File([blob], nombreJpg(file.name), { type: 'image/jpeg' })
   } catch {
