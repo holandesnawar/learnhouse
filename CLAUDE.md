@@ -9062,7 +9062,7 @@ los de la API. Todo en `services/payments/mollie.py` (cabecera: LEERLA), test
   cabecera, el «Pagando como», el aviso y el resumen de `checkout.tsx`; cambiarlos
   allí. El botón del panel es «Pago único, Klarna o Scalapay · 597 €».
   **Publicado el 24/12 con el logo nuevo, solo en las páginas de pago** (lo pidió
-  el usuario): el resto de la escuela espera a la subida con el branding.
+  el usuario); el resto, la noche del 26/12 con toda la rama. La web www, aparte.
 - **Logos** en la página: `/pago-<id>.svg` en `/public` (sueltos, por el
   middleware; sacados de activemerchant/payment_icons). Un método nuevo sin su
   archivo sale solo con el nombre.

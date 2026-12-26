@@ -343,7 +343,7 @@ function InicioAdmin({
 
       <AvisosMovil />
 
-      <div className="mt-10 grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-10 lg:gap-14">
+      <div className="mt-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-10 lg:gap-14">
         <Seccion titulo="Hoy">
           {datos === null ? (
             <p className="border-t border-[#E6E8EE] py-3 text-[13px] text-[#8A93A3]">Cargando…</p>
@@ -509,7 +509,7 @@ function InicioCloser({
         />
       </Tira>
 
-      <div className="mt-10 grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-10 lg:gap-14">
+      <div className="mt-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-10 lg:gap-14">
         <Seccion titulo="Hoy">
           {tablero === null ? (
             <p className="border-t border-[#E6E8EE] py-3 text-[13px] text-[#8A93A3]">Cargando…</p>
