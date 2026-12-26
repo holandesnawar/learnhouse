@@ -15,7 +15,7 @@
  * abrir—.
  */
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle, ArrowLeft, CheckCircle2, ChevronRight, Clock, Loader2,
   MessageCircleQuestion, RefreshCw, Search, Send, Trash2, X,
@@ -30,6 +30,8 @@ import {
   type ConsultaAdmin, type StatusFilter,
 } from '@/lib/consultas/consultas'
 import { confirmar } from '@lib/nawar/confirmar'
+import { coincide } from '@/lib/nawar/buscar'
+import { borrarBorrador, claveBorrador, guardarBorrador, leerBorrador } from '@/lib/nawar/borradores'
 import { useSearchParams } from 'next/navigation'
 import HiloConsulta from '@components/Pages/Consultas/HiloConsulta'
 import SoportePanel from '@components/Dashboard/Pages/Panel/SoportePanel'
@@ -132,24 +134,25 @@ export default function ConsultasAdminPage() {
   )
 
   const visible = useMemo(() => {
-    const q = query.trim().toLowerCase()
     return items.filter((c) => {
       if (tab === 'pending' && !espera(c)) return false
       if (tab === 'resolved' && espera(c)) return false
-      if (!q) return true
-      return [c.title, htmlToText(c.content), c.author_name, c.author_email]
-        .some((campo) => (campo || '').toLowerCase().includes(q))
+      return coincide(query, c.title, htmlToText(c.content), c.author_name, c.author_email)
     })
   }, [items, tab, query, espera])
 
-  // ?id= (el enlace del aviso al móvil): abre esa consulta.
+  // ?id= (el aviso al móvil o el correo): abre esa consulta, UNA vez. Antes, al
+  // cerrarla y contestar otra, volvía a salir.
+  const idEnlace = params.get('id') || ''
+  const abierta = useRef('')
   useEffect(() => {
-    const id = params.get('id')
-    if (!id || !items.length || selectedId) return
-    const c = items.find((x) => String(x.id) === id)
+    if (!idEnlace || !items.length || abierta.current === idEnlace) return
+    abierta.current = idEnlace
+    const c = items.find((x) => String(x.id) === idEnlace)
     if (c) abrir(c)
+    else toast('Esa consulta ya no existe.')
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items])
+  }, [items, idEnlace])
 
   const selected = useMemo(
     () => items.find((c) => c.id === selectedId) || null,
@@ -165,10 +168,18 @@ export default function ConsultasAdminPage() {
     if (selectedId && !items.some((c) => c.id === selectedId)) setSelectedId(null)
   }, [items, selectedId])
 
+  // Una respuesta a medias se guarda en este navegador: mirar otra consulta (o
+  // cerrar la página) ya no la borra (26/12/2026).
+  const miId = session?.data?.user?.id
+  const claveDe = (id: string) => claveBorrador('consulta-respuesta', miId, id)
+  function escribir(texto: string) {
+    setDraft(texto)
+    if (selected && !selected.respuesta_nawar) guardarBorrador(claveDe(selected.id), texto)
+  }
   function abrir(c: ConsultaAdmin) {
     setSelectedId(c.id)
     setEditing(!c.respuesta_nawar)
-    setDraft(c.respuesta_nawar ? htmlToText(c.respuesta_nawar) : '')
+    setDraft(c.respuesta_nawar ? htmlToText(c.respuesta_nawar) : leerBorrador(claveDe(c.id)))
   }
 
   async function publicar() {
@@ -182,8 +193,9 @@ export default function ConsultasAdminPage() {
     try {
       const actualizada = await answerConsulta(orgId, selected.id, texto, accessToken)
       setItems((prev) => prev.map((c) => (c.id === actualizada.id ? actualizada : c)))
+      borrarBorrador(claveDe(selected.id))
       setEditing(false)
-      toast.success('Respuesta publicada. Se le avisa por correo.')
+      toast.success(selected.respuesta_nawar ? 'Respuesta corregida.' : 'Respuesta publicada. Se le avisa por correo y al móvil.')
     } catch (e: any) {
       toast.error(e?.message || 'No se pudo guardar la respuesta.')
     } finally {
@@ -459,7 +471,7 @@ export default function ConsultasAdminPage() {
                     <textarea
                       id="respuesta"
                       value={draft}
-                      onChange={(e) => setDraft(e.target.value)}
+                      onChange={(e) => escribir(e.target.value)}
                       rows={7}
                       placeholder="Escribe la respuesta para el alumno…"
                       className={`${INPUT} resize-y leading-relaxed`}
@@ -491,7 +503,9 @@ export default function ConsultasAdminPage() {
                     </div>
                     <p className="text-[12px] text-[#9CA3AF] mt-2 flex items-center gap-1">
                       <ChevronRight size={13} className="shrink-0" />
-                      Al publicarla, el alumno recibe un correo con el enlace a su consulta.
+                      {selected.respuesta_nawar
+                        ? 'Solo cambia el texto: no se le vuelve a avisar.'
+                        : 'Al publicarla, el alumno recibe un correo con el enlace a su consulta.'}
                     </p>
                   </>
                 )}

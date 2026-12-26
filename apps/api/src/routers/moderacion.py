@@ -53,12 +53,6 @@ async def api_bloqueos(org_id: int, current_user: PublicUser = Depends(get_curre
     return await M.mis_bloqueos(current_user.id, db_session)
 
 
-@router.get("/org/{org_id}/consultas-ocultas", summary="Las consultas del tablón de las personas que he bloqueado.")
-async def api_consultas_ocultas(org_id: int, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
-    await _de_la_escuela(current_user, org_id, db_session)
-    return await M.consultas_ocultas(current_user.id, db_session)
-
-
 @router.post("/org/{org_id}/bloqueos/{otro_id}", summary="Bloquear a una persona.")
 async def api_bloquear(org_id: int, otro_id: int, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
     await _de_la_escuela(current_user, org_id, db_session)
