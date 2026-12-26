@@ -24,7 +24,9 @@ CRM no contesta, el historial se enseña igual, sin etiquetas.
 import json
 import logging
 import os
-from datetime import datetime, timezone
+import re
+import unicodedata
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 import httpx
@@ -734,6 +736,27 @@ def con_origen(fichas: list[dict], nombres_anuncios: Optional[dict] = None) -> N
             f["canal"] = {"canal": "organico", "detalle": "", "antes": ""}
 
 
+def _sin_tildes(t: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", t or "") if unicodedata.category(c) != "Mn").lower()
+
+
+def coincide(q: str, *campos: str) -> bool:
+    """Buscar como una persona: sin tildes, las palabras en cualquier orden y
+    los teléfonos por sus cifras. Igual que `lib/nawar/buscar.ts` en la web."""
+    limpio = _sin_tildes(q).strip()
+    if not limpio:
+        return True
+    texto = _sin_tildes("  ".join(c for c in campos if c))
+    if all(p in texto for p in limpio.split()):
+        return True
+    if re.fullmatch(r"[\d\s+().-]+", limpio):
+        n = re.sub(r"\D", "", limpio).lstrip("0")
+        return len(n) >= 4 and any(
+            n in re.sub(r"\D", "", c) for c in campos if c and re.fullmatch(r"[\d\s+().-]+", c.strip())
+        )
+    return False
+
+
 async def listar_contactos(
     q: str, limit: int, db_session: AsyncSession, solo_matriculas: bool = False, nombres_anuncios: Optional[dict] = None
 ) -> dict:
@@ -754,12 +777,43 @@ async def listar_contactos(
     if q:
         fichas = [
             f for f in fichas
-            if q in f["email"] or q in f["nombre"].lower() or q in f["telefono"]
-            or q in f["utm_campaign"].lower() or any(q in t.lower() for t in f["etiquetas"])
+            if coincide(q, f["nombre"], f["email"], f["telefono"], f["utm_campaign"], *f["etiquetas"])
         ]
     # La lista va sin el historial entero: pesa y no hace falta hasta abrir uno.
     ligeras = [{k: v for k, v in f.items() if k != "eventos"} for f in fichas[: max(1, limit)]]
     return {"total": total, "mostrados": len(ligeras), "contactos": ligeras}
+
+
+def contar_leads(fichas: list[dict], ahora: datetime) -> dict:
+    """Personas nuevas y matrículas de los últimos 7 y 30 días, sin las pruebas.
+
+    Puro: recibe las fichas de `fusionar_contactos` con `fuera_de_metricas`."""
+    buenas = [f for f in fichas if not f.get("fuera_de_metricas")]
+
+    def desde(dias: int, cuando) -> int:
+        fin, corte = _instante((ahora + timedelta(minutes=5)).isoformat()), _instante((ahora - timedelta(days=dias)).isoformat())
+        return sum(1 for f in buenas if cuando(f) and corte <= _instante(cuando(f)) <= fin)
+
+    nuevo = lambda f: (f.get("primer_contacto") or {}).get("when") or ""  # noqa: E731
+    plaza = lambda f: f.get("matricula_at") or ""  # noqa: E731
+    return {"leads_7d": desde(7, nuevo), "leads_30d": desde(30, nuevo), "matriculas_7d": desde(7, plaza), "matriculas_30d": desde(30, plaza)}
+
+
+async def numeros_de_leads(org_id: int, user_id: int, db_session: AsyncSession) -> dict:
+    """Lo de arriba de Estadísticas. «Por llamar» son las MISMAS personas que
+    las columnas Nuevo, Por llamar y No contesta del tablero de Matrículas."""
+    from src.services.contactos.metricas import emails_excluidos
+    from src.services.panel import pipeline
+
+    fichas = fusionar_contactos(await _todos_los_eventos(db_session), await _emails_con_cuenta(db_session))
+    fuera = await emails_excluidos(db_session)
+    for f in fichas:
+        f["fuera_de_metricas"] = f["email"] in fuera
+    tarjetas = [t for t in (await pipeline.tablero(fichas, db_session))["tarjetas"] if not t.get("oculto")]
+    return {
+        **contar_leads(fichas, datetime.now(timezone.utc)),
+        "por_llamar": sum(1 for t in tarjetas if t.get("etapa") in pipeline.POR_LLAMAR),
+    }
 
 
 async def detalle_contacto(email: str, db_session: AsyncSession) -> Optional[dict]:

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { CURSO_FORMACION_UUID } from '../cursos'
 import { barraAdmin, buscarPaginas, dondeEstoy, hojas, seccionDeRuta, seccionesDe } from '../panel'
 
-const ADMIN = seccionesDe({ admin: true, tareas: true })
+const ADMIN = seccionesDe({ admin: true, tareas: true, retos: true })
 const PROFE = seccionesDe({ admin: false, tareas: true })
 const MONITOR = seccionesDe({ admin: false, monitor: true, tareas: true })
 const estoy = (s: typeof ADMIN, dir: string) => {
@@ -51,7 +51,7 @@ describe('un solo Panel', () => {
   })
 
   test('las direcciones de antes caen en su sitio', () => {
-    expect(estoy(ADMIN, '/equipo?vista=alumnos')).toBe('alumnos/notas')
+    expect(estoy(ADMIN, '/equipo?vista=alumnos')).toBe('alumnos/para-hoy')
     expect(estoy(ADMIN, '/equipo?vista=alumnos&ver=notas')).toBe('alumnos/notas')
     expect(estoy(ADMIN, '/seguimiento')).toBe('alumnos/seguimiento')
     expect(estoy(ADMIN, '/equipo/chat/abc')).toBe('equipo/chat')

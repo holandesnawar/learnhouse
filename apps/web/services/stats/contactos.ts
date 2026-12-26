@@ -87,16 +87,32 @@ export interface ContactoDetalle extends Contacto {
 export async function getContactos(
   orgId: number,
   q: string,
-  accessToken: string
+  accessToken: string,
+  // Todas por defecto: la pantalla cuenta y filtra sobre esta lista. Con el
+  // tope de 500 que hubo hasta el 25/12/2026, las etapas y los orígenes de
+  // Contactos no sumaban a todo el mundo en cuanto había más gente.
+  limite = 20000
 ): Promise<{ total: number; mostrados: number; contactos: Contacto[] } | null> {
   try {
-    const params = new URLSearchParams({ q, limit: '500' })
+    const params = new URLSearchParams({ q, limit: String(limite) })
     const res = await fetch(
       `${getAPIUrl()}contactos/org/${orgId}?${params.toString()}`,
       RequestBodyWithAuthHeader('GET', null, null, accessToken)
     )
     if (!res.ok) return null
     return await res.json()
+  } catch {
+    return null
+  }
+}
+
+export type NumerosLeads = { leads_7d: number; leads_30d: number; matriculas_7d: number; matriculas_30d: number; por_llamar: number }
+
+/** Leads y matrículas de 7 y 30 días, contados en el servidor sobre todos. */
+export async function getNumerosLeads(orgId: number, accessToken: string): Promise<NumerosLeads | null> {
+  try {
+    const res = await fetch(`${getAPIUrl()}contactos/org/${orgId}/numeros`, RequestBodyWithAuthHeader('GET', null, null, accessToken))
+    return res.ok ? await res.json() : null
   } catch {
     return null
   }

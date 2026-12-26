@@ -37,7 +37,7 @@ import { Loader2, RefreshCw } from 'lucide-react'
 import toast from 'react-hot-toast'
 import FichaCliente from './Ficha'
 import { confirmar } from '@/lib/nawar/confirmar'
-import { BOTON, BOTON_PRINCIPAL, ENLACE, Estado, META, Meta, Plegable, Seccion, TARJETA, type Tono } from './ui'
+import { BOTON, BOTON_PRINCIPAL, Cifra, ENLACE, Estado, META, Meta, Plegable, ROJO, Seccion, TARJETA, Tira, type Tono } from './ui'
 
 const TONO: Record<string, Tono> = { fallido: 'rojo', activo: 'azul', completado: 'verde', cancelado: 'gris' }
 
@@ -51,16 +51,6 @@ function cuotaDel(plan: PlanEnLista, n: number): number {
   const base = Math.floor(plan.total_cents / plan.cuotas)
   const resto = plan.total_cents - base * plan.cuotas
   return n <= resto ? base + 1 : base
-}
-
-function Cifra({ titulo, valor, sub, alerta }: { titulo: string; valor: string; sub?: string; alerta?: boolean }) {
-  return (
-    <div className={`${TARJETA} px-4 py-3.5 min-w-0`}>
-      <p className="text-[12px] font-medium text-[#6B7280]">{titulo}</p>
-      <p className={`mt-1 text-[26px] font-semibold leading-none tabular-nums ${alerta ? 'text-red-700' : 'text-gray-900'}`}>{valor}</p>
-      {sub ? <p className={`${META} mt-1.5 leading-snug`}>{sub}</p> : null}
-    </div>
-  )
 }
 
 const dia = (d: string) =>
@@ -132,6 +122,21 @@ function Cuotas({ plan }: { plan: PlanEnLista }) {
   )
 }
 
+/** El mismo correo, con el mismo final, en una sola línea: Stripe reintenta el
+ *  cobro varias veces y salían siete «No hemos podido cobrar» seguidos. */
+function juntarCorreos(lista: NonNullable<PlanEnLista['correos']>) {
+  const salida: { c: (typeof lista)[number]; fechas: string[] }[] = []
+  for (const c of lista) {
+    const igual = salida.find((x) => x.c.que === c.que && x.c.entrega_texto === c.entrega_texto && x.c.ok === c.ok)
+    if (igual) igual.fechas.push(diaCorreo(c.fecha))
+    else salida.push({ c, fechas: [diaCorreo(c.fecha)] })
+  }
+  return salida.map(({ c, fechas }) => {
+    const dias = Array.from(new Set(fechas))
+    return { c, cuando: dias.length > 3 ? `${dias[0]} … ${dias[dias.length - 1]}` : dias.join(', '), veces: fechas.length }
+  })
+}
+
 /** Los correos de cobro que le han llegado de verdad, con su día, y el siguiente. */
 function Correos({ plan, recordatorios }: { plan: PlanEnLista; recordatorios: boolean }) {
   const lista = plan.correos || []
@@ -147,10 +152,10 @@ function Correos({ plan, recordatorios }: { plan: PlanEnLista; recordatorios: bo
     <div className="text-[13px] text-gray-700">
       <span className="text-[#8A93A3]">Correos de cobro: </span>
       {lista.length ? (
-        lista.map((c, i) => (
+        juntarCorreos(lista).map(({ c, cuando, veces }, i) => (
           <span key={i} title={c.asunto}>
             {i ? ' · ' : ''}
-            <span className="tabular-nums">{diaCorreo(c.fecha)}</span> {c.que}{' '}
+            <span className="tabular-nums">{cuando}</span> {c.que}{veces > 1 ? ` (${veces} veces)` : ''}{' '}
             {c.entrega_texto ? (
               <span className={c.entrega_mala ? 'text-red-700 font-semibold' : c.entrega ? 'text-[#15803D]' : 'text-[#8A93A3]'}>
                 ({c.entrega_texto.toLowerCase()})
@@ -408,7 +413,8 @@ function QueHacer({
     const base = primero ? primero.fecha.slice(0, 10) : plan.pausa.sin_pagar_desde
     if (!tiene('Recordatorio') && !tiene('Último aviso')) auto = `La escuela le manda sola el recordatorio el ${dia(masDias(base, 3))} y el último aviso el ${dia(masDias(base, 7))}.`
     else if (!tiene('Último aviso')) auto = `La escuela le manda sola el último aviso el ${dia(masDias(base, 7))}.`
-    else auto = 'Ya le llegaron los tres correos automáticos. A partir de aquí, WhatsApp o una llamada.'
+    else if (!lista.some((c) => c.ok && !c.entrega_mala)) auto = 'Ningún correo le ha llegado: escríbele por WhatsApp o llámale.'
+    else auto = 'Ya salieron todos los correos automáticos. A partir de aquí, WhatsApp o una llamada.'
   } else if (plan.cortado) auto = 'Stripe ya no reintenta este plan: la escuela no le manda más correos sola. Mándaselos tú desde aquí.'
 
   return (
@@ -476,9 +482,9 @@ function QueHacer({
       <Paso n={2} titulo="Avísale por correo">
         {lista.length ? (
           <ul className="space-y-0.5">
-            {lista.map((c, i) => (
+            {juntarCorreos(lista).map(({ c, cuando, veces }, i) => (
               <li key={i} className="text-[13px] text-gray-800" title={c.asunto}>
-                <span className="tabular-nums text-[#8A93A3]">{diaCorreo(c.fecha)}</span> · {c.que}{' '}
+                <span className="tabular-nums text-[#8A93A3]">{cuando}</span> · {c.que}{veces > 1 ? ` (${veces} veces)` : ''}{' '}
                 {c.entrega_texto ? (
                   <span className={c.entrega_mala ? 'text-red-700 font-semibold' : c.entrega ? 'text-[#15803D]' : 'text-[#8A93A3]'}>
                     ({c.entrega_texto.toLowerCase()})
@@ -919,21 +925,21 @@ export default function PlazosPanel() {
       onLista={setDatos}
     />
   )
-  const porCobrarDeben = deben.reduce((a, p) => a + (p.pausa?.debe_cents || 0), 0)
+  const porCobrarDeben = deben.reduce((a, p) => a + (p.pausa?.debe_cents || cuotaDel(p, p.cuotas_pagadas + 1) || 0), 0)
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <Tira>
         <Cifra
-          titulo="Deben un pago"
+          rotulo="Deben un pago"
           valor={String(deben.length)}
-          alerta={deben.length > 0}
-          sub={deben.length ? `${euros(porCobrarDeben)} sin cobrar ahora` : 'nadie'}
+          color={deben.length > 0 ? ROJO : undefined}
+          nota={deben.length ? `${euros(porCobrarDeben)} sin cobrar ahora` : 'nadie'}
         />
-        <Cifra titulo="Al día" valor={String(alDia.length)} sub="Stripe cobra solo cada mes" />
-        <Cifra titulo="Falta por cobrar" valor={euros(t.pendiente_cents)} sub="de los planes en marcha" />
-        <Cifra titulo="Pagados enteros" valor={String(t.completados)} sub={`${euros(t.cobrado_cents)} cobrado a plazos`} />
-      </div>
+        <Cifra rotulo="Al día" valor={String(alDia.length)} nota="Stripe cobra solo cada mes" />
+        <Cifra rotulo="Falta por cobrar" valor={euros(t.pendiente_cents)} nota="de los planes en marcha" />
+        <Cifra rotulo="Pagados enteros" valor={String(t.completados)} nota={`${euros(t.cobrado_cents)} cobrado a plazos`} />
+      </Tira>
 
       <Seccion
         titulo="Deben un pago"

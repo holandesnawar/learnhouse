@@ -53,6 +53,9 @@ class AvisoMovilEnviado(SQLModel, table=True):
     clave: str = Field(default="", index=True, max_length=200)
     tipo: str = Field(default="", max_length=40)
     at: str = Field(default="", max_length=40)
+    # Lo que decía (24/12/2026), para la ficha del alumno. Vacío en los de antes.
+    titulo: str = Field(default="", max_length=160)
+    texto: str = Field(default="", max_length=300)
 
 
 class AvisoMovilCola(SQLModel, table=True):

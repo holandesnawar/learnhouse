@@ -10,6 +10,7 @@
  * administradores: grupos de una clase, quién la da y mover alumnos.
  * Ver apps/api/src/services/panel/organizar.py.
  */
+import { coincide } from '@/lib/nawar/buscar'
 import React, { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -65,7 +66,7 @@ type Clase = {
 }
 type Familia = { nombre: string; clases: Clase[] }
 type Grupo = { id: number; nombre: string; alumnos: { id: number; nombre: string }[]; otros: number; clases: string[] }
-type Alumno = { id: number; nombre: string; email: string; grupos: number[]; clases: string[]; aviso: string }
+type Alumno = { id: number; nombre: string; email: string; grupos: number[]; clases: string[]; aviso: string; a_mano?: number }
 type Datos = { familias: Familia[]; grupos: Grupo[]; alumnos: Alumno[]; equipo: { id: number; nombre: string; rol: string }[]; admin: boolean }
 
 function useApi() {
@@ -484,7 +485,7 @@ function Alumnos({ datos, recargar }: { datos: Datos; recargar: () => void }) {
     return u
   }
   const lista = datos.alumnos.filter((a) => {
-    if (q && !`${a.nombre} ${a.email}`.toLowerCase().includes(q.toLowerCase())) return false
+    if (!coincide(q, a.nombre, a.email)) return false
     if (grupo === 'avisos') return !!a.aviso
     if (grupo !== '' && !a.grupos.includes(grupo)) return false
     return true
@@ -538,6 +539,7 @@ function Alumnos({ datos, recargar }: { datos: Datos; recargar: () => void }) {
             </div>
             <div className="sm:w-[240px] min-w-0">
               <p className="text-[12.5px] text-[#6B7393] truncate">{a.clases.length ? `Ve: ${a.clases.map(nombreClase).join(' · ')}` : ''}</p>
+              {a.a_mano ? <p className="text-[12.5px] text-[#6B7393]">Con algo puesto a mano en su ficha</p> : null}
               {a.aviso ? (
                 <p className="mt-0.5 inline-flex items-center gap-1 text-[12.5px] font-medium text-[#8A6A2A]">
                   <AlertTriangle size={13} /> {a.aviso}

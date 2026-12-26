@@ -23,6 +23,7 @@
  * correo en systeme.io, que es donde vive.
  */
 
+import { coincide } from '@/lib/nawar/buscar'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, CircleAlert, ExternalLink, Eye, Loader2, Mail, MousePointerClick, Search, X } from 'lucide-react'
@@ -340,7 +341,7 @@ export default function CorreosPanel() {
   const personas = useMemo(
     () =>
       (datos?.personas || []).filter(
-        (p) => (!situacion || p.situacion === situacion) && (!q || p.email.includes(q) || p.nombre.toLowerCase().includes(q))
+        (p) => (!situacion || p.situacion === situacion) && coincide(q, p.email, p.nombre)
       ),
     [datos?.personas, situacion, q]
   )
@@ -349,7 +350,7 @@ export default function CorreosPanel() {
       (datos?.envios || []).filter(
         (e) =>
           (envio === 'todos' || (envio === 'bf' && e.campana) || (envio === 'otros' && !e.campana) || (envio === 'fallos' && !e.ok)) &&
-          (!q || e.email.includes(q) || e.asunto.toLowerCase().includes(q) || e.nombre.toLowerCase().includes(q))
+          coincide(q, e.email, e.asunto, e.nombre)
       ),
     [datos?.envios, envio, q]
   )

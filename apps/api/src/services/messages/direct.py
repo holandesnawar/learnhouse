@@ -237,8 +237,18 @@ async def _org_admin(org_id: int, db_session: AsyncSession) -> Optional[User]:
     ).scalars().first()
 
 
+#: ¿Manda el logo subido a mano en el panel? No desde el 22/12/2026: el subido
+#: es el antiguo. Para volver, `True` aquí y `LOGO_SUBIDO_MANDA` a `true` en
+#: apps/web/lib/brand.ts (la explicación está allí).
+LOGO_SUBIDO_MANDA = False
+#: La N nueva sobre su azul (apps/web/public; la sirve la web, no /content).
+ICONO_ESCUELA = "/nawar-icono-192.png"
+
+
 async def _org_logo(org_id: int, db_session: AsyncSession) -> str:
     """El logo de la escuela: es la cara de los mensajes automáticos."""
+    if not LOGO_SUBIDO_MANDA:
+        return ICONO_ESCUELA
     org = await _org(org_id, db_session)
     if not org.logo_image:
         return ""

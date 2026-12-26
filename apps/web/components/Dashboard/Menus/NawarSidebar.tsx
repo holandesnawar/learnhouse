@@ -46,7 +46,7 @@ import { signOut } from '@components/Contexts/AuthContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import useCloserVeNumeros from '@components/Hooks/useCloserVeNumeros'
 import { getUriWithOrg } from '@services/config/config'
-import { getOrgLogoMediaDirectory } from '@services/media/media'
+import { nEscuela } from '@/lib/brand'
 import UserAvatar from '@components/Objects/UserAvatar'
 import { cn } from '@/lib/utils'
 import { ACTIVO_SOBRE_MARCA, FONDO_MARCA } from '@/lib/nawar/marca'
@@ -332,11 +332,7 @@ export default function NawarSidebar() {
       {/* Cabecera: la escuela */}
       <div className={cn('flex items-center h-16 px-3 shrink-0', isCollapsed ? 'justify-center' : 'justify-between')}>
         <Link href="/dash" className={cn('flex items-center min-w-0', isCollapsed ? '' : 'gap-2.5')}>
-          {org?.logo_image ? (
-            <img src={getOrgLogoMediaDirectory(org.org_uuid, org.logo_image)} alt={org?.name} className="h-8 w-8 object-contain rounded-lg shrink-0" />
-          ) : (
-            <span className="h-8 w-8 rounded-lg bg-white/15 text-white text-[13px] font-bold flex items-center justify-center shrink-0">N</span>
-          )}
+          <img src={nEscuela(org, 'oscuro')} alt={org?.name} className="h-8 w-8 object-contain shrink-0" />
           {!isCollapsed && (
             <span className="flex flex-col min-w-0">
               <span className="text-[13.5px] font-semibold text-white truncate">{org?.name}</span>

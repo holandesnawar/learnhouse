@@ -6,7 +6,7 @@
  * semanas; es importante que no tenga ningún botón de avisar alumnos, dinero,
  * fichas complejas, número de teléfono… nada que haga una acción con peso».
  *
- * Tres pestañas (`?ver=`): Seguimiento (las notas de cada semana, lo único
+ * Pestañas (`?ver=`): Seguimiento (las notas de cada semana, lo único
  * que escribe), Progreso y Camino de 16 semanas, SOLO PARA MIRAR: aquí no hay
  * ningún botón que mande nada a un alumno ni cambie su cuenta, y el servidor
  * ya ni manda el correo ni el teléfono
@@ -16,8 +16,13 @@
  * Cambio del 16/12/2026 (lo pidió el usuario): en Seguimiento cada alumno
  * lleva «WhatsApp», con su teléfono y mensajes ya escritos para que el
  * monitor le escriba. Solo abre WhatsApp en su móvil: no manda nada solo.
+ *
+ * Desde el 24/12/2026 empieza por «Para hoy» (`ParaHoy.tsx`): a quién escribir,
+ * por qué y qué hacer. Seguimiento es `?ver=notas`.
  */
+import { coincide } from '@/lib/nawar/buscar'
 import React, { useEffect, useMemo, useState } from 'react'
+import { useTramos } from '@components/Dashboard/Pages/Panel/useTramos'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { ChevronDown, Search } from 'lucide-react'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
@@ -31,11 +36,13 @@ import {
 import { textoBienvenida } from '@/lib/nawar/bienvenida'
 import { Barra, ModulosPorAvance, cuando, diaCorto, modulo } from '@components/Dashboard/Pages/Panel/AlumnoPiezas'
 import SeguimientoAlumnos from './SeguimientoAlumnos'
+import ParaHoy from './ParaHoy'
 import { useEspacio } from '@/lib/nawar/espacioStore'
 
-type Ver = 'seguimiento' | 'progreso' | 'camino'
+type Ver = 'hoy' | 'notas' | 'progreso' | 'camino'
 const PESTANAS: { id: Ver; titulo: string }[] = [
-  { id: 'seguimiento', titulo: 'Seguimiento' },
+  { id: 'hoy', titulo: 'Para hoy' },
+  { id: 'notas', titulo: 'Seguimiento' },
   { id: 'progreso', titulo: 'Progreso' },
   { id: 'camino', titulo: 'Camino de 16 semanas' },
 ]
@@ -244,13 +251,14 @@ function Progreso({ orgId, token }: { orgId: number; token: string }) {
   const lista = useMemo(() => {
     const q = buscar.trim().toLowerCase()
     return alumnos.filter((a) => {
-      if (q && !a.nombre.toLowerCase().includes(q)) return false
+      if (!coincide(q, a.nombre)) return false
       if (grupo && !a.grupos.includes(grupo)) return false
       if (ver === 'todos') return true
       if (ver === 'atascados') return !!a.sin_avanzar?.atascado
       return (a.estado.id === 'nunca' ? 'sin-empezar' : a.estado.id) === ver
     })
   }, [alumnos, buscar, grupo, ver])
+  const { visibles, verMas } = useTramos(lista, `${buscar}|${ver}|${grupo}`)
 
   if (error) return <p className="text-[13.5px] text-red-700">{error}</p>
   if (!datos) return <p className="text-[14px] text-[#6B7393]">Cargando el progreso…</p>
@@ -279,7 +287,7 @@ function Progreso({ orgId, token }: { orgId: number; token: string }) {
       <Buscador valor={buscar} cambiar={setBuscar} grupos={grupos} grupo={grupo} setGrupo={setGrupo} />
       <div className="divide-y divide-[#EEF1F7] border-y border-[#EEF1F7]">
         {lista.length ? (
-          lista.map((a) => {
+          visibles.map((a) => {
             const abrir = abierto === a.user_id
             return (
               <div key={a.user_id} className="py-3">
@@ -321,6 +329,7 @@ function Progreso({ orgId, token }: { orgId: number; token: string }) {
         ) : (
           <p className="py-10 text-center text-[13.5px] text-[#9AA3B5]">{alumnos.length ? 'Nadie coincide con ese filtro.' : 'Todavía no hay alumnos.'}</p>
         )}
+        {verMas}
       </div>
     </div>
   )
@@ -370,7 +379,7 @@ function Camino({ orgId, token }: { orgId: number; token: string }) {
     const q = buscar.trim().toLowerCase()
     return alumnos
       .filter((a) => {
-        if (q && !a.nombre.toLowerCase().includes(q)) return false
+        if (!coincide(q, a.nombre)) return false
         if (grupo && !a.grupos.includes(grupo)) return false
         if (ver === 'todos') return true
         if (ver === 'en-curso') return enCurso(a)
@@ -378,6 +387,7 @@ function Camino({ orgId, token }: { orgId: number; token: string }) {
       })
       .sort((x, y) => (y.entro || '').localeCompare(x.entro || ''))
   }, [alumnos, buscar, grupo, ver])
+  const { visibles, verMas } = useTramos(lista, `${buscar}|${ver}|${grupo}`)
 
   if (error) return <p className="text-[13.5px] text-red-700">{error}</p>
   if (!datos) return <p className="text-[14px] text-[#6B7393]">Cargando el camino…</p>
@@ -405,7 +415,7 @@ function Camino({ orgId, token }: { orgId: number; token: string }) {
       <Buscador valor={buscar} cambiar={setBuscar} grupos={grupos} grupo={grupo} setGrupo={setGrupo} />
       <div className="divide-y divide-[#EEF1F7] border-y border-[#EEF1F7]">
         {lista.length ? (
-          lista.map((a) => {
+          visibles.map((a) => {
             const abrir = abierto === a.user_id
             const e = ESTADO_CAMINO[a.estado] || ESTADO_CAMINO['sin-fecha']
             const pct = Math.round((Math.max(0, Math.min(a.semana, semanas)) * 100) / semanas)
@@ -471,6 +481,7 @@ function Camino({ orgId, token }: { orgId: number; token: string }) {
         ) : (
           <p className="py-10 text-center text-[13.5px] text-[#9AA3B5]">{alumnos.length ? 'Nadie coincide con ese filtro.' : 'Todavía no hay alumnos.'}</p>
         )}
+        {verMas}
       </div>
       <p className="text-[12px] leading-relaxed text-[#8A93A3]">
         Las {semanas} semanas cuentan desde el día que entró. Una clase en directo cuenta si la lista del profe dice que vino o
@@ -486,12 +497,12 @@ export default function AlumnosMonitor({ orgId, token }: { orgId: number; token:
   const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
-  const pedida = (params?.get('ver') || 'seguimiento') as Ver
-  const ver: Ver = PESTANAS.some((p) => p.id === pedida) ? pedida : 'seguimiento'
+  const pedida = (params?.get('ver') || 'hoy') as Ver
+  const ver: Ver = PESTANAS.some((p) => p.id === pedida) ? pedida : 'hoy'
 
   const ir = (v: Ver) => {
     const q = new URLSearchParams(params?.toString() || '')
-    if (v === 'seguimiento') q.delete('ver')
+    if (v === 'hoy') q.delete('ver')
     else q.set('ver', v)
     router.replace(`${pathname}?${q.toString()}`, { scroll: false })
     window.dispatchEvent(new Event('nawar-vista'))
@@ -512,8 +523,10 @@ export default function AlumnosMonitor({ orgId, token }: { orgId: number; token:
         <Progreso orgId={orgId} token={token} />
       ) : ver === 'camino' ? (
         <Camino orgId={orgId} token={token} />
-      ) : (
+      ) : ver === 'notas' ? (
         <SeguimientoAlumnos orgId={orgId} token={token} />
+      ) : (
+        <ParaHoy orgId={orgId} token={token} />
       )}
     </div>
   )

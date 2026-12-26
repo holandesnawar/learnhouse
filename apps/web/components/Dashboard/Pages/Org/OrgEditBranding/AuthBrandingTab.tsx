@@ -4,7 +4,8 @@ import { UploadCloud, Info, Image as ImageIcon, Palette, Sun, Moon } from 'lucid
 import { useRouter } from 'next/navigation'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { getOrgLogoMediaDirectory, getOrgAuthBackgroundMediaDirectory } from '@services/media/media'
+import { getOrgAuthBackgroundMediaDirectory } from '@services/media/media'
+import { nEscuela } from '@/lib/brand'
 import { toast } from 'react-hot-toast'
 import { constructAcceptValue } from '@/lib/constants'
 import { updateOrgAuthBrandingConfig, uploadOrgAuthBackground, AuthBrandingConfig } from '@services/settings/org'
@@ -323,10 +324,8 @@ export default function AuthBrandingTab() {
                   <div
                     className="w-10 h-10 bg-contain bg-no-repeat bg-center rounded-lg"
                     style={{
-                      backgroundImage: org?.logo_image
-                        ? `url(${getOrgLogoMediaDirectory(org?.org_uuid, org?.logo_image)})`
-                        : undefined,
-                      backgroundColor: org?.logo_image ? 'white' : 'rgba(255,255,255,0.2)'
+                      backgroundImage: `url(${nEscuela(org, 'claro')})`,
+                      backgroundColor: 'white'
                     }}
                   />
                   {/* Organization name */}

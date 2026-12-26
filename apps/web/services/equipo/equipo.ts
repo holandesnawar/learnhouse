@@ -67,6 +67,8 @@ export interface DocManual {
 
 /** El tema de la semana de la sala de profes (03/12/2026). */
 export interface TemaDeSemana {
+  /** El tema del banco del que sale; 0 si se escribió a mano. */
+  tema_id?: number
   semana: string
   tema: string
   nota: string
@@ -329,3 +331,84 @@ export type HoyEquipo = { yo: TrabajoHoy; /** Solo administradores. */ equipo?: 
 export const getHoy = (orgId: number, token: string) => pedir<HoyEquipo>(`${base()}/org/${orgId}/hoy`, token)
 export const asignarModulo = (orgId: number, tablero: number, persona_id: number, si: boolean, token: string) =>
   pedir<HoyEquipo>(`${base()}/org/${orgId}/hoy/modulo/${tablero}`, token, 'PUT', { persona_id, si })
+
+/* «Para hoy» (24/12/2026): a quién escribir hoy, por qué y qué hacer. La
+ * lógica, en apps/api/src/services/equipo/para_hoy.py. */
+export type Recomendacion = {
+  /** hoy = hay algo que hacer · esperando = ya se le escribió · direccion = lo lleva la dirección (monitor) */
+  estado: 'hoy' | 'esperando' | 'direccion' | 'pausa' | 'bien'
+  motivo: string
+  por_que: string
+  nombre?: string
+  urgencia?: 'alta' | 'media' | 'buena'
+  para?: 'monitor' | 'direccion'
+  paso?: number
+  pasos?: number
+  canal?: '' | 'whatsapp' | 'llamada'
+  mensaje?: string
+  que_hacer?: string[]
+  hito?: number | null
+  hasta?: string
+}
+export type ClaseDirecto = { curso: string; tema: string; dia: string; fue: boolean | null }
+export type SemanaAlumno = {
+  lunes: string
+  dias: number
+  hechas: number
+  lecciones: string[]
+  directo: { posibles: number; fue: number }
+  clases: ClaseDirecto[]
+  tareas: { tema: string; limite: string; estado: string }[]
+  antes_de_entrar: boolean
+  frase: string
+}
+export type ContactoAlumno = {
+  id: number | null
+  motivo: string
+  canal: string
+  resultado: string
+  nota: string
+  volver_el: string
+  por: string
+  por_id: number
+  at: string
+  dia: string
+}
+export type AlumnoHoy = {
+  user_id: number
+  nombre: string
+  avatar: string
+  grupos: string[]
+  telefono: string
+  alta: string
+  ultima_entrada: string
+  semana: number
+  camino: string
+  pct: number
+  seguir: string
+  objetivo: string
+  objetivo_texto: string
+  problema: string
+  recomendacion: Recomendacion
+  semanas: SemanaAlumno[]
+  tareas_sin: number
+  contactos: ContactoAlumno[]
+  notas: NotaSeguimiento[]
+}
+export type DatosHoy = {
+  hoy: string
+  alumnos: AlumnoHoy[]
+  resultados: { escritos: number; volvieron: number }
+  soy: { id: number; admin: boolean; nombre: string }
+  aviso: boolean
+}
+export type ApunteContacto = { motivo: string; canal?: string; resultado: string; nota?: string; volver_el?: string; hito?: number | null }
+
+export const getParaHoy = (orgId: number, token: string, userId?: number) =>
+  pedir<DatosHoy>(`${base()}/org/${orgId}/para-hoy${userId ? `?user_id=${userId}` : ''}`, token)
+export const apuntarContacto = (orgId: number, userId: number, datos: ApunteContacto, token: string) =>
+  pedir<{ id: number }>(`${base()}/org/${orgId}/para-hoy/${userId}`, token, 'POST', datos)
+export const deshacerContacto = (orgId: number, id: number, token: string) =>
+  pedir<{ ok: boolean }>(`${base()}/org/${orgId}/para-hoy/contacto/${id}`, token, 'DELETE')
+export const encenderAvisoHoy = (orgId: number, activo: boolean, token: string) =>
+  pedir<{ aviso: boolean }>(`${base()}/org/${orgId}/para-hoy/aviso`, token, 'PUT', { activo })

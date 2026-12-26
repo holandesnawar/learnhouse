@@ -974,6 +974,8 @@ export default function ManualEquipo({
   const [arrastre, setArrastre] = useState<Arrastre>(null)
   const [moviendo, setMoviendo] = useState<Arrastre>(null)
   useEffect(() => {
+    // Sin la escuela cargada pedía `/org/undefined/…` (422).
+    if (!orgId || !token) return
     let vivo = true
     getCarpetasProcesos(orgId, token)
       .then((r) => vivo && setVacias(r.carpetas || []))

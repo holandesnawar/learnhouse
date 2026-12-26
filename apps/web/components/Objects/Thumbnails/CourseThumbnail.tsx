@@ -64,7 +64,7 @@ type PropsType = {
 export const removeCoursePrefix = (course_uuid: string) => course_uuid.replace('course_', '')
 
 function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isSelected = false, onToggleSelect, isPriority = false, hideMeta = false }: PropsType) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const org = useOrg() as any
   const session = useLHSession() as any
   const queryClient = useQueryClient()
@@ -258,8 +258,8 @@ function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isS
             )}
             
             {course.update_date && (
-              <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">
-                {new Date(course.update_date).toLocaleDateString(i18n.language === 'fr' ? 'fr-FR' : 'en-US', { month: 'short', day: 'numeric' })}
+              <span className="text-[12.5px] text-[#6B7384]">
+                {isDashboard ? 'Cambiado el ' : ''}{new Date(course.update_date).toLocaleDateString('es-ES', { month: 'short', day: 'numeric' })}
               </span>
             )}
           </div>
@@ -267,9 +267,9 @@ function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isS
           <Link
             prefetch={false}
             href={courseLink}
-            className="text-[10px] font-bold text-gray-400 hover:text-gray-900 transition-colors uppercase tracking-wider"
+            className="text-[13px] font-medium text-[#1F3FD0] hover:underline"
           >
-            {t('courses.start_learning')}
+            {isDashboard ? 'Abrir' : t('courses.start_learning')}
           </Link>
         </div>
       </div>

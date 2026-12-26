@@ -9,6 +9,7 @@
  * su grabación, su tarea y cuántos vinieron. También las grabaciones de antes
  * que no tienen semana. Se filtra por clase, por lo que tiene y por el tema.
  */
+import { coincide } from '@/lib/nawar/buscar'
 import React, { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Search } from 'lucide-react'
@@ -66,7 +67,7 @@ export default function ArchivoClases({
       if (que === 'presentacion' && !s.presentaciones.length) return false
       if (que === 'grabacion' && !s.grabaciones.length && !s.grabacionSala) return false
       if (que === 'tarea' && !s.tieneTarea) return false
-      if (q && !`${s.tema} ${s.curso} ${quienDa(s, profeDe[s.courseUuid] || s.profe)}`.toLowerCase().includes(q)) return false
+      if (!coincide(q, s.tema, s.curso, quienDa(s, profeDe[s.courseUuid] || s.profe))) return false
       return true
     })
   }, [semanas, clase, que, buscar, cuando, hoy, profeDe])

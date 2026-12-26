@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { RefreshCcw } from 'lucide-react'
-import { BRAND_LOGO_URL, BRAND_SUPPORT_EMAIL } from '@/lib/brand'
+import MarcoAcceso from '@components/Auth/MarcoAcceso'
 
 /**
  * Lo que ve el alumno si la escuela no responde justo cuando entra.
@@ -13,8 +13,8 @@ import { BRAND_LOGO_URL, BRAND_SUPPORT_EMAIL } from '@/lib/brand'
  * arrancando, no que te hayas equivocado de sitio.
  *
  * Se recarga sola cada 5 segundos, así que el alumno entra en cuanto vuelve,
- * sin tocar nada. El logo viene de CloudFront: si cargara desde nuestra API,
- * tampoco se vería.
+ * sin tocar nada. El logo es un archivo de la propia web, no de la API: si no,
+ * tampoco se vería. La misma pantalla con todo apagado es `docker/offline.html`.
  */
 /** Cuántas veces se recarga sola antes de rendirse. Sin este tope, si el
  *  fallo fuera permanente la página entraría en un bucle de recargas. */
@@ -55,60 +55,23 @@ export default function OrgUnavailable() {
   }, [])
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center p-6"
-      style={{
-        backgroundColor: '#1D0084',
-        backgroundImage:
-          'radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px), ' +
-          'radial-gradient(circle 700px at 100% 0%, rgba(11,109,240,0.40) 0%, transparent 65%), ' +
-          'radial-gradient(circle 600px at 0% 100%, rgba(11,109,240,0.18) 0%, transparent 65%)',
-        backgroundSize: '28px 28px, auto, auto',
-        backgroundRepeat: 'repeat, no-repeat, no-repeat',
-      }}
-    >
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-7 sm:p-8 text-center">
-        <img
-          src={BRAND_LOGO_URL}
-          alt="Holandés Nawar"
-          className="h-9 mx-auto mb-6"
-        />
-        <div className="mx-auto w-11 h-11 rounded-full bg-[#F0F5FF] flex items-center justify-center mb-4">
-          <RefreshCcw size={18} className="text-[#025dc7] animate-spin" />
-        </div>
-        <h1 className="text-[19px] font-bold text-[#1D0084] leading-snug">
-          Volvemos en un momento
-        </h1>
-        <p className="text-[14px] text-[#5A6480] mt-2 leading-relaxed">
-          {autoRetry ? (
-            <>
-              La escuela se está poniendo en marcha. Esto se abre solo en{' '}
-              <span className="font-semibold text-[#1D0084] tabular-nums">{seconds}</span>{' '}
-              {seconds === 1 ? 'segundo' : 'segundos'} — no hace falta que hagas nada.
-            </>
-          ) : (
-            <>
-              La escuela sigue sin responder. Prueba otra vez en un minuto; si
-              continúa, avísanos y lo miramos enseguida.
-            </>
-          )}
-        </p>
-        <button
-          onClick={() => window.location.reload()}
-          className="mt-5 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#4da3ff] hover:bg-[#5eb4ff] text-[#0a1656] text-sm font-bold transition-colors"
-        >
-          <RefreshCcw size={15} strokeWidth={2.5} /> Probar ahora
-        </button>
-        <p className="mt-5 text-[12px] text-[#8A96AB]">
-          ¿Sigue sin entrar?{' '}
-          <a
-            href={`mailto:${BRAND_SUPPORT_EMAIL}`}
-            className="text-[#025dc7] font-semibold hover:underline"
-          >
-            {BRAND_SUPPORT_EMAIL}
-          </a>
-        </p>
-      </div>
-    </div>
+    <MarcoAcceso>
+      <h1>
+        Volvemos <span>en un momento.</span>
+      </h1>
+      <p className="ac-texto">
+        {autoRetry ? (
+          <>
+            La escuela se está poniendo en marcha. Se abre sola en <b className="tabular-nums">{seconds}</b>{' '}
+            {seconds === 1 ? 'segundo' : 'segundos'}, no hace falta que hagas nada.
+          </>
+        ) : (
+          'La escuela sigue sin responder. Prueba otra vez en un minuto. Si continúa, escríbenos y lo miramos enseguida.'
+        )}
+      </p>
+      <button type="button" onClick={() => window.location.reload()} className="ac-btn">
+        Probar ahora <RefreshCcw strokeWidth={2.2} />
+      </button>
+    </MarcoAcceso>
   )
 }

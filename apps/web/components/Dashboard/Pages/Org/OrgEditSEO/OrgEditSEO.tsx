@@ -190,7 +190,7 @@ const OrgEditSEO: React.FC = () => {
                   <Label htmlFor="default_meta_title_suffix">
                     Title Suffix
                     <span className="text-gray-500 text-sm ml-2">
-                      ({30 - (values.default_meta_title_suffix?.length || 0)} characters left)
+                      (quedan {30 - (values.default_meta_title_suffix?.length || 0)} letras)
                     </span>
                   </Label>
                   <Input
@@ -209,7 +209,7 @@ const OrgEditSEO: React.FC = () => {
                   <Label htmlFor="default_meta_description">
                     Default Description
                     <span className="text-gray-500 text-sm ml-2">
-                      ({160 - (values.default_meta_description?.length || 0)} characters left)
+                      (quedan {160 - (values.default_meta_description?.length || 0)} letras)
                     </span>
                   </Label>
                   <Textarea

@@ -512,7 +512,8 @@ export function SessionProvider({
   //    permiso caducado como un visitante anónimo y contesta 200 con solo lo
   //    público (la barra sin clases, el chat vacío), sin ningún error.
   //  - Si contesta 401, se renueva una vez (como mucho cada 30 s) y, si es una
-  //    lectura (GET), se repite con el permiso nuevo. Un POST no se repite: un
+  //    lectura (GET), se repite con el permiso nuevo. Igual si contesta 200 con
+  //    la cabecera `X-Sesion-Caducada`. Un POST no se repite: un
   //    401 puede ser «contraseña actual incorrecta».
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.fetch !== 'function') return
@@ -556,7 +557,10 @@ export function SessionProvider({
       }
 
       const res = await original.call(window, input, opciones)
-      if (!usado || res.status !== 401) return res
+      // `X-Sesion-Caducada` (24/12/2026): la API ha contestado 200 pero como a un
+      // visitante, porque el permiso ya no vale (p. ej. con el reloj del móvil
+      // mal puesto). Sin esto faltaban las clases y los chats sin ningún error.
+      if (!usado || (res.status !== 401 && res.headers.get('x-sesion-caducada') !== '1')) return res
 
       try {
         const enviado = tokenDeCabeceras(opciones?.headers) || usado

@@ -10,11 +10,13 @@ import CampanasPanel from '../Panel/CampanasPanel'
 import GastosPanel from './GastosPanel'
 import GuionPanel from './GuionPanel'
 import EstudioPanel from '../Panel/EstudioPanel'
+import PlanificadorPanel from '../Panel/Planificador/PlanificadorPanel'
 import ProcesosPanel from '../Panel/ProcesosPanel'
 import ResenasPanel from '../Panel/ResenasPanel'
 import PuntosPanel from '../Panel/PuntosPanel'
 import RetoPanel from '../Panel/RetoPanel'
 import EstadoPanel from '../Panel/EstadoPanel'
+import ActualizacionesPanel from '../Panel/ActualizacionesPanel'
 import AuditoriaPanel from '../Panel/AuditoriaPanel'
 import SoportePanel from '../Panel/SoportePanel'
 import KanbanPanel from '../Panel/KanbanPanel'
@@ -25,6 +27,7 @@ import ProgresoPanel from '../Panel/ProgresoPanel'
 import CaminoPanel from '../Panel/CaminoPanel'
 import SeguimientoPanel from '../Panel/SeguimientoPanel'
 import SeguimientoAlumnos from '@components/Pages/Equipo/SeguimientoAlumnos'
+import ParaHoyPanel from '../Panel/ParaHoyPanel'
 import TareasSemanaPanel from '../Panel/TareasSemanaPanel'
 import AnunciosPanel from '../Panel/AnunciosPanel'
 import PaginasPanel from './PaginasPanel'
@@ -40,7 +43,7 @@ import ReportesPanel from '../Panel/ReportesPanel'
 import CabeceraPagina from '../Panel/Cabecera'
 import { BOTON_PRINCIPAL, BOTON_TEXTO, Cifra as CifraTira, Fila, Seccion, Segmentado, SUB, TABLA, TD, TD_NUM, TH, TH_NUM, Tira } from '../Panel/ui'
 import ClasesProfes from '@components/Pages/Profes/ClasesProfes'
-import { getContactos, type Contacto } from '@services/stats/contactos'
+import { getNumerosLeads, type NumerosLeads } from '@services/stats/contactos'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { updateOrgAccesoCloser, updateOrgAlcanceCloser, type AlcanceCloser } from '@services/settings/org'
 import { getAPIUrl } from '@services/config/config'
@@ -99,10 +102,12 @@ import {
   NotebookPen,
   PencilLine,
   Presentation,
+  CalendarRange,
   Lightbulb,
   BookOpenCheck,
   Video,
   Activity,
+  PackageCheck,
   ShieldCheck,
   LifeBuoy,
   Flag,
@@ -142,6 +147,7 @@ const SECCIONES: Record<string, { titulo: string; icono: React.ReactNode; que: s
   facturas: { titulo: 'Facturas', icono: <Receipt {...ICONO} />, que: 'Las facturas de los alumnos (Stripe) y las de la empresa.' },
   gastos: { titulo: 'Gastos', icono: <Wallet {...ICONO} />, que: 'Lo que gastas cada mes, el margen y el coste por matrícula.' },
   campanas: { titulo: 'Campañas', icono: <Megaphone {...ICONO} />, que: 'El cierre de cada campaña: qué se gastó y en qué, qué entró, qué queda en caja, quién se quedó fuera y los números que importan.' },
+  'para-hoy': { titulo: 'Para hoy', icono: <ClipboardCheck {...ICONO} />, que: 'A quién escribir hoy, por qué y qué hacer, con el mensaje ya escrito. El monitor ve la misma lista, sin los pagos.' },
   'tareas-semana': { titulo: 'Tareas', icono: <PencilLine {...ICONO} />, que: 'La tarea de cada semana, lo que hay por corregir con la rúbrica y cómo va cada alumno en los 12 estándares A1.' },
   progreso: { titulo: 'Progreso de los alumnos', icono: <GraduationCap {...ICONO} />, que: 'Por dónde va cada alumno y cuándo entró por última vez.' },
   notas: { titulo: 'Seguimiento', icono: <NotebookPen {...ICONO} />, que: 'Tus notas internas semana a semana: cómo ves a cada alumno, qué necesita y qué le preocupa. El monitor las lee y añade la suya.' },
@@ -155,10 +161,12 @@ const SECCIONES: Record<string, { titulo: string; icono: React.ReactNode; que: s
   resenas: { titulo: 'Reseñas', icono: <Video {...ICONO} />, que: 'Pide a tus alumnos su opinión, por escrito con foto o en vídeo, con su permiso. Revísala, cópiala o bájala. El regalo es por hacerla, no por hablar bien.' },
   estado: { titulo: 'Estado de la escuela', icono: <Activity {...ICONO} />, que: 'Qué ha fallado, qué va lento y qué pantallas se han roto, para enterarte antes que los alumnos.' },
   soporte: { titulo: 'Soporte', icono: <LifeBuoy {...ICONO} />, que: 'Las solicitudes de ayuda de los alumnos, su estado y cuánto tardamos en responder.' },
+  actualizaciones: { titulo: 'Actualizaciones', icono: <PackageCheck {...ICONO} />, que: 'Lo que se va a subir, todo junto, y lo que ya se ha subido a la escuela, la web y las apps.' },
   auditoria: { titulo: 'Auditoría', icono: <ShieldCheck {...ICONO} />, que: 'La cuenta con la que un auditor externo (ARP) ve la escuela como un alumno: todo abierto y sin poder escribir.' },
   reportes: { titulo: 'Reportes', icono: <Flag {...ICONO} />, que: 'Lo que alguien ha reportado en la comunidad, en Consultas o en Mensajes. Revísalo el mismo día: quítalo de la escuela o descártalo.' },
   fallos: { titulo: 'Fallos avisados', icono: <Flag {...ICONO} />, que: 'Lo que los alumnos avisan con «¿Ves un fallo? Avísanos» de cada ejercicio, agrupado por ejercicio y listo para copiar.' },
   procesos: { titulo: 'Procesos del equipo', icono: <BookOpenCheck {...ICONO} />, que: 'Cómo se hace cada cosa en la escuela, por áreas: cada proceso con sus pasos, asignado a quien lo tiene que hacer y con quién lo ha leído.' },
+  planificador: { titulo: 'Planificador', icono: <CalendarRange {...ICONO} />, que: 'Tus campañas y tu contenido, día a día: déjalo todo preparado y, cuando llegue la fecha, solo hay que subirlo.' },
   estudio: { titulo: 'Estudio', icono: <Lightbulb {...ICONO} />, que: 'Tu pizarra para apuntar deprisa, el banco de ideas de contenido y los prompts ya preparados para Claude.' },
   profes: { titulo: 'Clases de los profes', icono: <Presentation {...ICONO} />, que: 'Las próximas clases con su presentación, lo que falta preparar y los recursos. Lo mismo que ven los profes en la escuela.' },
 }
@@ -298,7 +306,7 @@ export default function EstadisticasPage() {
   // ?tab= va a Matrículas, no a Números, o saltaría de una a otra sin parar.
   const esCloserRef = React.useRef(false)
   esCloserRef.current = isCloser
-  const [tab, setTab] = useState<'numeros' | 'contactos' | 'llamadas' | 'grabaciones' | 'facturas' | 'gastos' | 'guion' | 'paginas' | 'utm' | 'matriculas' | 'tareas' | 'clientes' | 'anuncios' | 'tareas-semana' | 'progreso' | 'recursos' | 'vision' | 'kpis' | 'plazos' | 'tandas' | 'fallos' | 'enfoque' | 'camino' | 'notas' | 'seguimiento' | 'correos' | 'profes' | 'estudio' | 'procesos' | 'resenas' | 'puntos' | 'reto' | 'estado' | 'campanas' | 'auditoria' | 'soporte' | 'reportes'>('numeros')
+  const [tab, setTab] = useState<'numeros' | 'contactos' | 'llamadas' | 'grabaciones' | 'facturas' | 'gastos' | 'guion' | 'paginas' | 'utm' | 'matriculas' | 'tareas' | 'clientes' | 'anuncios' | 'para-hoy' | 'tareas-semana' | 'progreso' | 'recursos' | 'vision' | 'kpis' | 'plazos' | 'tandas' | 'fallos' | 'enfoque' | 'camino' | 'notas' | 'seguimiento' | 'correos' | 'profes' | 'planificador' | 'estudio' | 'procesos' | 'resenas' | 'puntos' | 'reto' | 'estado' | 'campanas' | 'auditoria' | 'actualizaciones' | 'soporte' | 'reportes'>('numeros')
   // El closer arranca en Matrículas, que es lo suyo. Contactos también lo ve
   // desde el 03/11 (del 08/10 al 03/11 era solo del administrador).
   useEffect(() => {
@@ -310,7 +318,7 @@ export default function EstadisticasPage() {
   useEffect(() => {
     const leer = () => {
       const pedida = new URLSearchParams(window.location.search).get('tab')
-      if (pedida === 'numeros' || pedida === 'contactos' || pedida === 'llamadas' || pedida === 'grabaciones' || pedida === 'facturas' || pedida === 'gastos' || pedida === 'guion' || pedida === 'paginas' || pedida === 'utm' || pedida === 'matriculas' || pedida === 'tareas' || pedida === 'clientes' || pedida === 'anuncios' || pedida === 'progreso' || pedida === 'tareas-semana' || pedida === 'recursos' || pedida === 'vision' || pedida === 'kpis' || pedida === 'plazos' || pedida === 'tandas' || pedida === 'fallos' || pedida === 'enfoque' || pedida === 'camino' || pedida === 'notas' || pedida === 'seguimiento' || pedida === 'correos' || pedida === 'profes' || pedida === 'estudio' || pedida === 'procesos' || pedida === 'resenas' || pedida === 'puntos' || pedida === 'reto' || pedida === 'estado' || pedida === 'campanas' || pedida === 'auditoria' || pedida === 'soporte' || pedida === 'reportes') setTab(pedida)
+      if (pedida === 'numeros' || pedida === 'contactos' || pedida === 'llamadas' || pedida === 'grabaciones' || pedida === 'facturas' || pedida === 'gastos' || pedida === 'guion' || pedida === 'paginas' || pedida === 'utm' || pedida === 'matriculas' || pedida === 'tareas' || pedida === 'clientes' || pedida === 'anuncios' || pedida === 'progreso' || pedida === 'para-hoy' || pedida === 'tareas-semana' || pedida === 'recursos' || pedida === 'vision' || pedida === 'kpis' || pedida === 'plazos' || pedida === 'tandas' || pedida === 'fallos' || pedida === 'enfoque' || pedida === 'camino' || pedida === 'notas' || pedida === 'seguimiento' || pedida === 'correos' || pedida === 'profes' || pedida === 'planificador' || pedida === 'estudio' || pedida === 'procesos' || pedida === 'resenas' || pedida === 'puntos' || pedida === 'reto' || pedida === 'estado' || pedida === 'campanas' || pedida === 'auditoria' || pedida === 'actualizaciones' || pedida === 'soporte' || pedida === 'reportes') setTab(pedida)
       // Sin ?tab= (el enlace «Estadísticas» de la barra) = los números.
       else if (!pedida) setTab(esCloserRef.current ? 'matriculas' : 'numeros')
     }
@@ -339,22 +347,25 @@ export default function EstadisticasPage() {
   }, [tab, isCloser, router])
   const [period, setPeriod] = useState<'month' | 'quarter'>('month')
   const [stats, setStats] = useState<SchoolStats | null>(null)
-  const [contactosResumen, setContactosResumen] = useState<Contacto[] | null>(null)
+  const [numerosLeads, setNumerosLeads] = useState<NumerosLeads | null>(null)
   const [loaded, setLoaded] = useState(false)
   const [reloading, setReloading] = useState(false)
 
   const load = useCallback(async () => {
     if (!org?.id || !accessToken) return
+    // Solo en la pestaña que los enseña: hasta el 25/12/2026 cada sección del
+    // panel pedía además todos los contactos y las estadísticas para nada.
+    if (tab !== 'numeros') return
     // Al closer sin Números no se le piden: darían 403.
     if (isCloser && closerVeNumeros !== true) {
       setLoaded(true)
       return
     }
-    const [data, cs] = await Promise.all([getSchoolStats(org.id, accessToken), getContactos(org.id, '', accessToken)])
+    const [data, nl] = await Promise.all([getSchoolStats(org.id, accessToken), getNumerosLeads(org.id, accessToken)])
     setStats(data)
-    setContactosResumen(cs?.contactos ?? null)
+    setNumerosLeads(nl)
     setLoaded(true)
-  }, [org?.id, accessToken, isCloser, closerVeNumeros])
+  }, [org?.id, accessToken, isCloser, closerVeNumeros, tab])
 
   useEffect(() => {
     load()
@@ -455,6 +466,8 @@ export default function EstadisticasPage() {
         <ClientesPanel key={vuelta} />
       ) : tab === 'anuncios' ? (
         <AnunciosPanel key={vuelta} />
+      ) : tab === 'para-hoy' ? (
+        <ParaHoyPanel key={vuelta} />
       ) : tab === 'tareas-semana' ? (
         <TareasSemanaPanel key={vuelta} />
       ) : tab === 'progreso' ? (
@@ -473,6 +486,8 @@ export default function EstadisticasPage() {
         // Vive en Correos y avisos desde el 04/11 (allí lleva a «Quién recibe
         // qué»); esta dirección se queda por los enlaces viejos.
         <CorreosPanel key={vuelta} />
+      ) : tab === 'planificador' ? (
+        <PlanificadorPanel key={vuelta} />
       ) : tab === 'estudio' ? (
         <EstudioPanel key={vuelta} />
       ) : tab === 'procesos' ? (
@@ -487,6 +502,8 @@ export default function EstadisticasPage() {
         <EstadoPanel key={vuelta} />
       ) : tab === 'auditoria' ? (
         <AuditoriaPanel key={vuelta} />
+      ) : tab === 'actualizaciones' ? (
+        <ActualizacionesPanel key={vuelta} />
       ) : tab === 'soporte' ? (
         <SoportePanel key={vuelta} />
       ) : tab === 'profes' ? (
@@ -510,7 +527,7 @@ export default function EstadisticasPage() {
       ) : (
         <div className="space-y-10">
           {/* ── La escuela de un vistazo ─────────────────────────── */}
-          <Resumen stats={stats} contactos={contactosResumen} />
+          <Resumen stats={stats} leads={numerosLeads} />
 
           {/* ── Dinero ───────────────────────────────────────────── */}
           {!sales ? (
@@ -637,18 +654,8 @@ export default function EstadisticasPage() {
  * ha cobrado y cuántos alumnos siguen activos. Cada cifra con su enlace a
  * donde se trabaja (la de alumnos, a Alumnos → Progreso).
  */
-function Resumen({ stats, contactos }: { stats: SchoolStats; contactos: Contacto[] | null }) {
-  const ahora = Date.now()
-  const dentro = (iso: string, dias: number) => {
-    const t = Date.parse(iso || '')
-    return Number.isFinite(t) && ahora - t <= dias * 86400000
-  }
-  const cs = (contactos ?? []).filter((c) => !c.fuera_de_metricas)
-  const leads7 = cs.filter((c) => dentro(c.primer_contacto.when, 7)).length
-  const leads30 = cs.filter((c) => dentro(c.primer_contacto.when, 30)).length
-  const mat7 = cs.filter((c) => c.matricula_at && dentro(c.matricula_at, 7)).length
-  const mat30 = cs.filter((c) => c.matricula_at && dentro(c.matricula_at, 30)).length
-  const porAtender = cs.filter((c) => c.matricula_at && c.etapa !== 'alumno' && !c.atendida).length
+function Resumen({ stats, leads }: { stats: SchoolStats; leads: NumerosLeads | null }) {
+  const porLlamar = leads?.por_llamar ?? 0
   const ventas30 = stats.sales?.last_30_days
   const alumnos = stats.students
 
@@ -657,14 +664,14 @@ function Resumen({ stats, contactos }: { stats: SchoolStats; contactos: Contacto
       <Tira>
         <CifraTira
           rotulo="Leads nuevos en 7 días"
-          valor={contactos ? leads7 : '—'}
-          nota={contactos ? `${leads30} en 30 días` : 'Cargando…'}
+          valor={leads ? leads.leads_7d : '—'}
+          nota={leads ? `${leads.leads_30d} en 30 días` : ''}
           href="/dash/estadisticas?tab=contactos"
         />
         <CifraTira
           rotulo="Matrículas en 7 días"
-          valor={contactos ? mat7 : '—'}
-          nota={contactos ? `${mat30} en 30 días` : 'Cargando…'}
+          valor={leads ? leads.matriculas_7d : '—'}
+          nota={leads ? `${leads.matriculas_30d} en 30 días` : ''}
           href="/dash/estadisticas?tab=contactos&vista=matriculas"
         />
         <CifraTira
@@ -681,13 +688,13 @@ function Resumen({ stats, contactos }: { stats: SchoolStats; contactos: Contacto
           href="/dash/estadisticas?tab=progreso"
         />
       </Tira>
-      {porAtender > 0 ? (
+      {porLlamar > 0 ? (
         <div className="mt-1">
           <Fila
             tono="rojo"
-            titulo={`${porAtender === 1 ? 'Una matrícula espera' : `${porAtender} matrículas esperan`} que las llamen`}
-            accion="Abrir en Contactos"
-            href="/dash/estadisticas?tab=contactos&vista=matriculas"
+            titulo={porLlamar === 1 ? 'Una persona por llamar' : `${porLlamar} personas por llamar`}
+            accion="Abrir Matrículas"
+            href="/dash/estadisticas?tab=matriculas"
           />
         </div>
       ) : null}

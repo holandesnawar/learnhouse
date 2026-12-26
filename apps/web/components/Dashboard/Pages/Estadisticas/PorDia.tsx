@@ -12,6 +12,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
+import { EnTramos } from '../Panel/useTramos'
 
 export const GRUPOS_DIA = [
   { id: 'hoy', label: 'Hoy' },
@@ -94,11 +95,15 @@ export default function PorDia<T>({
               <span className="text-[12px] text-[#9CA3AF] tabular-nums">{lista.length}</span>
             </button>
             {abierto ? (
-              <div className="space-y-1.5 px-2 pb-2">
-                {lista.map((it) => (
-                  <React.Fragment key={clave(it)}>{render(it)}</React.Fragment>
-                ))}
-              </div>
+              <EnTramos lista={lista} tramo={40}>
+                {(visibles) => (
+                  <div className="space-y-1.5 px-2 pb-2">
+                    {visibles.map((it) => (
+                      <React.Fragment key={clave(it)}>{render(it)}</React.Fragment>
+                    ))}
+                  </div>
+                )}
+              </EnTramos>
             ) : null}
           </div>
         )

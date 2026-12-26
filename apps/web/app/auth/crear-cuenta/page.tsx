@@ -1,6 +1,6 @@
 import { getOrganizationContextInfo } from '@services/organizations/orgs'
 import { getOrgSlug } from '@services/org/orgResolution'
-import { getOrgLogoMediaDirectory, getOrgFaviconMediaDirectory } from '@services/media/media'
+import { iconosEscuela } from '@/lib/brand'
 import CrearCuentaClient from './crear-cuenta'
 import { Metadata } from 'next'
 import OrgNotFound from '@components/Objects/StyledElements/Error/OrgNotFound'
@@ -26,18 +26,9 @@ export async function generateMetadata(): Promise<Metadata> {
     // Stale cookie or unknown org — fall back to generic title
   }
 
-  const faviconImage =
-    org?.config?.config?.customization?.general?.favicon_image ||
-    org?.config?.config?.general?.favicon_image
-  const favicon = faviconImage
-    ? getOrgFaviconMediaDirectory(org.org_uuid, faviconImage)
-    : org?.logo_image
-    ? getOrgLogoMediaDirectory(org.org_uuid, org.logo_image)
-    : undefined
-
   return {
     title: 'Crear cuenta' + ` — ${org?.name || 'Nawar'}`,
-    ...(favicon && { icons: { icon: favicon, apple: '/nawar-apple-touch-icon.png' } }),
+    icons: iconosEscuela(org),
     robots: { index: false, follow: false },
   }
 }

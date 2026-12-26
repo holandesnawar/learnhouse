@@ -103,21 +103,19 @@ function ErrorUI(params: { message?: string; submessage?: string; reset?: () => 
   return (
     <div className="w-full px-4 py-16 sm:py-20 flex flex-col items-center justify-center">
       <div className="max-w-md w-full bg-white rounded-2xl nice-shadow border border-[#DDE6F5] p-6 sm:p-8 text-center space-y-4">
-        <div className="mx-auto w-12 h-12 rounded-full bg-[#F0F5FF] flex items-center justify-center">
-          <AlertTriangle className="text-[#025dc7]" size={22} />
-        </div>
+        <AlertTriangle className="mx-auto text-[#2474e5]" size={34} strokeWidth={1.8} />
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-gray-900 leading-tight">
+          <h2 className="text-lg sm:text-xl font-semibold tracking-[-0.02em] text-[#120a4d] leading-tight">
             {params.message || 'Hubo un problema cargando la página'}
           </h2>
           {params.submessage && (
-            <p className="text-sm text-gray-500 mt-1.5">{params.submessage}</p>
+            <p className="text-[15px] text-[#120a4d] mt-1.5">{params.submessage}</p>
           )}
-          <p className="text-sm text-gray-500 mt-3 leading-relaxed">
+          <p className="text-[15px] text-[#120a4d] mt-3 leading-relaxed">
             Suele resolverse recargando. Si sigue pasando, escríbenos a{' '}
             <a
               href="mailto:info@holandesnawar.com"
-              className="text-[#025dc7] font-semibold hover:underline"
+              className="text-[#2a10a8] font-semibold hover:underline"
             >
               info@holandesnawar.com
             </a>
@@ -127,14 +125,14 @@ function ErrorUI(params: { message?: string; submessage?: string; reset?: () => 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2 pt-2">
           <button
             onClick={() => reloadPage()}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#4da3ff] hover:bg-[#5eb4ff] text-[#1D0084] text-sm font-bold transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[linear-gradient(180deg,#2a10a8,#160070)] hover:bg-[linear-gradient(180deg,#3418c4,#1d0084)] text-white text-sm font-semibold transition-colors"
           >
             <RefreshCcw size={15} strokeWidth={2.5} />
             Reintentar
           </button>
           <Link
             href={getUriWithoutOrg('/home')}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white text-[#5A6480] border border-[#DDE6F5] hover:text-[#1D0084] hover:border-[#4da3ff] text-sm font-bold transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white text-[#2a10a8] border border-[#DDE6F5] hover:border-[#2a10a8] text-sm font-semibold transition-colors"
           >
             <HomeIcon size={15} strokeWidth={2.5} />
             Inicio

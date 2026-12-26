@@ -1,23 +1,15 @@
 'use client'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import React, { useEffect, useState } from 'react'
-import { AlertTriangle, CheckCircle, Loader2, Mail, Ticket, UserPlus, X } from 'lucide-react'
+import { Check, Mail } from 'lucide-react'
 import { useOrg } from '@components/Contexts/OrgContext'
-import UserAvatar from '@components/Objects/UserAvatar'
-import OpenSignUpComponent from './OpenSignup'
-import InviteOnlySignUpComponent from './InviteOnlySignUp'
+import FormularioRegistro from './FormularioRegistro'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { validateInviteCode } from '@services/organizations/invites'
 import { joinOrg } from '@services/organizations/orgs'
 import { getAPIUrl, getUriWithOrg } from '@services/config/config'
 import { useTranslation } from 'react-i18next'
-import AuthShell from '@components/Auth/AuthShell'
-import FormLayout, {
-  FormField,
-  FormLabelAndMessage,
-  Input,
-} from '@components/Objects/StyledElements/Form/Form'
-import * as Form from '@radix-ui/react-form'
+import MarcoAcceso, { AvisoAcceso, BotonEnviar, Campo } from '@components/Auth/MarcoAcceso'
 
 interface SignUpClientProps {
   org: any
@@ -46,28 +38,24 @@ function SignUpClient(props: SignUpClientProps) {
   }, [props.org, inviteCodeParam])
 
   return (
-    <AuthShell>
+    <MarcoAcceso>
       {joinMethod == 'open' &&
         (session.status == 'authenticated' ? (
           <LoggedInJoinScreen inviteCode={inviteCode} org={props.org} />
         ) : (
-          <div className="flex-1 flex flex-row">
-            <OpenSignUpComponent />
-          </div>
+          <FormularioRegistro />
         ))}
       {joinMethod == 'inviteOnly' &&
         (inviteCode ? (
           session.status == 'authenticated' ? (
             <LoggedInJoinScreen inviteCode={inviteCode} org={props.org} />
           ) : (
-            <div className="flex-1 flex flex-row">
-              <InviteOnlySignUpComponent inviteCode={inviteCode} />
-            </div>
+            <FormularioRegistro inviteCode={inviteCode} />
           )
         ) : (
           <NoTokenScreen org={props.org} />
         ))}
-    </AuthShell>
+    </MarcoAcceso>
   )
 }
 
@@ -84,7 +72,6 @@ const LoggedInJoinScreen = ({ inviteCode, org }: JoinScreenProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-  const [showMessage, setShowMessage] = useState(false)
   // Reenviar el correo de verificación, y saber si ya se pidió.
   const [enviandoVerificacion, setEnviandoVerificacion] = useState(false)
   const [verificacionEnviada, setVerificacionEnviada] = useState(false)
@@ -118,7 +105,6 @@ const LoggedInJoinScreen = ({ inviteCode, org }: JoinScreenProps) => {
     setIsSubmitting(true)
     setError('')
     setSuccess('')
-    setShowMessage(false)
 
     const res = await joinOrg(
       { org_id: activeOrg.id, user_id: session?.data?.user?.user_uuid, invite_code: inviteCode },
@@ -128,7 +114,6 @@ const LoggedInJoinScreen = ({ inviteCode, org }: JoinScreenProps) => {
 
     if (res.success) {
       setSuccess(typeof res.data === 'string' ? res.data : t('auth.join_organization_success'))
-      setShowMessage(true)
       // Refresh session so the new org membership appears in session.data.roles
       await session.update?.(true)
       setTimeout(() => {
@@ -143,107 +128,56 @@ const LoggedInJoinScreen = ({ inviteCode, org }: JoinScreenProps) => {
         errorMsg = detail[0]?.msg || t('common.something_went_wrong')
       }
       setError(errorMsg)
-      setShowMessage(true)
     }
     setIsSubmitting(false)
   }
 
+  const user = session.data?.user
+  const nombre = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username
+  // Con la cuenta sin verificar no se puede unir: el botón pide el correo de
+  // verdad y se dice con qué cuenta está, porque lo típico es tener otra abierta.
+  if (user?.email_verified === false) {
+    return (
+      <AvisoAcceso icono={<Mail strokeWidth={1.8} />} titulo={['Antes,', 'verifica tu correo.']}>
+        <p className="ac-texto">
+          Has entrado como <b>{user?.email}</b>. Para unirte hay que verificar ese correo.
+        </p>
+        {verificacionEnviada ? (
+          <p className="ac-texto" role="status">
+            <b>Te lo hemos mandado.</b> Mira también en spam.
+          </p>
+        ) : (
+          <button type="button" className="ac-btn" onClick={reenviarVerificacion} disabled={enviandoVerificacion}>
+            {enviandoVerificacion ? 'Enviando…' : 'Mandarme el correo'}
+          </button>
+        )}
+      </AvisoAcceso>
+    )
+  }
+  if (success) {
+    return (
+      <AvisoAcceso icono={<Check strokeWidth={2.6} />} titulo={['Ya estás', 'dentro.']}>
+        <p className="ac-texto">Te llevamos a la escuela…</p>
+      </AvisoAcceso>
+    )
+  }
   return (
     <>
-      {/* Message Top Bar */}
-      {showMessage && (error || success) && (
-        <div className={`
-          w-full px-4 py-3 flex items-center justify-between gap-3 animate-in slide-in-from-top duration-200
-          ${error ? 'bg-red-500 text-white' : 'bg-green-500 text-white'}
-        `}>
-          <div className="flex items-center gap-3 flex-1 min-w-0">
-            {error ? <AlertTriangle size={18} className="shrink-0" /> : <CheckCircle size={18} className="shrink-0" />}
-            <span className="text-sm font-medium">{error || success}</span>
-          </div>
-          <button
-            onClick={() => setShowMessage(false)}
-            className="p-1 hover:bg-white/20 rounded transition-colors shrink-0"
-          >
-            <X size={18} />
-          </button>
-        </div>
-      )}
-
-      <div className="flex-1 flex flex-row">
-        <div className="m-auto w-full max-w-sm px-6 py-8 sm:py-0">
-          {/* Header */}
-          <div className="mb-8 text-center">
-            <h1 className="text-2xl font-bold text-white">{t('auth.join_organization')}</h1>
-            <p className="text-white/70 mt-1">{t('auth.join_organization_desc')}</p>
-          </div>
-
-          {/* Join Card */}
-          <div className="bg-white rounded-xl p-6 nice-shadow">
-            <div className="flex flex-col items-center gap-6">
-              {/* User Info */}
-              <div className="flex items-center gap-3">
-                <UserAvatar rounded="rounded-xl" border="border-2" width={48} />
-                <div>
-                  <p className="font-medium text-gray-900">{session.data?.user?.first_name} {session.data?.user?.last_name}</p>
-                  <p className="text-sm text-gray-500">@{session.data?.user?.username}</p>
-                </div>
-              </div>
-
-              {/* Organization Info */}
-              <div className="w-full text-center py-4 bg-gray-50 rounded-lg">
-                <p className="text-sm text-gray-500 mb-1">{t('auth.joining')}</p>
-                <p className="font-semibold text-gray-900 text-lg">{activeOrg?.name}</p>
-              </div>
-
-              {/* Join Button or Verification Warning */}
-              {session.data?.user?.email_verified === false ? (
-                /* Antes esto era solo un aviso ámbar diciendo "revisa tu bandeja
-                   de entrada", y ese correo NO lo mandaba nadie: se quedaba
-                   esperando algo que no iba a llegar. Ahora hay un botón que lo
-                   pide de verdad. Y se dice con qué cuenta estás, porque el caso
-                   típico es tener la sesión abierta con otra en otra pestaña. */
-                <div className="w-full bg-amber-50 border border-amber-200 rounded-lg p-4 text-center">
-                  <Mail size={24} className="mx-auto mb-2 text-amber-600" />
-                  <p className="font-semibold text-amber-800 mb-1">Verifica tu correo</p>
-                  <p className="text-sm text-amber-700">
-                    Estás entrando como <strong>{session.data?.user?.email}</strong>. Para
-                    unirte hay que verificar ese correo.
-                  </p>
-                  {verificacionEnviada ? (
-                    <p className="mt-3 text-sm font-semibold text-amber-900">
-                      Correo enviado. Revisa tu bandeja de entrada y la carpeta de spam.
-                    </p>
-                  ) : (
-                    <button
-                      onClick={reenviarVerificacion}
-                      disabled={enviandoVerificacion}
-                      className="mt-3 w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition-colors disabled:opacity-60"
-                    >
-                      {enviandoVerificacion && <Loader2 size={15} className="animate-spin" />}
-                      Enviarme el correo de verificación
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <button
-                  onClick={join}
-                  disabled={isSubmitting}
-                  className="w-full bg-black text-white font-semibold text-center py-2.5 rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                  {isSubmitting ? (
-                    <Loader2 size={18} className="animate-spin" />
-                  ) : (
-                    <>
-                      <UserPlus size={18} />
-                      {t('auth.join_organization')}
-                    </>
-                  )}
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+      <h1>
+        Únete a <span>la escuela.</span>
+      </h1>
+      <p className="ac-texto">
+        Vas a entrar como <b>{nombre}</b>
+        {user?.email ? ` (${user.email})` : ''}.
+      </p>
+      <button type="button" className="ac-btn" onClick={join} disabled={isSubmitting}>
+        {isSubmitting ? 'Un momento…' : 'Unirme'}
+      </button>
+      {error ? (
+        <p className="ac-error" role="alert">
+          {error}
+        </p>
+      ) : null}
     </>
   )
 }
@@ -262,99 +196,45 @@ const NoTokenScreen = ({ org }: NoTokenScreenProps) => {
   const [inviteCode, setInviteCode] = useState('')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-  const [showMessage, setShowMessage] = useState(false)
 
   const validateCode = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
     setError('')
     setSuccess('')
-    setShowMessage(false)
 
     const res = await validateInviteCode(activeOrg?.id, inviteCode, session?.data?.tokens?.access_token)
 
     if (res.success) {
       setSuccess(t('auth.invite_code_valid'))
-      setShowMessage(true)
       setTimeout(() => {
         router.push(`/signup?inviteCode=${inviteCode}`)
       }, 1500)
     } else {
       setError(t('auth.invite_code_invalid'))
-      setShowMessage(true)
     }
     setIsSubmitting(false)
   }
 
   return (
     <>
-      {/* Message Top Bar */}
-      {showMessage && (error || success) && (
-        <div className={`
-          w-full px-4 py-3 flex items-center justify-between gap-3 animate-in slide-in-from-top duration-200
-          ${error ? 'bg-red-500 text-white' : 'bg-green-500 text-white'}
-        `}>
-          <div className="flex items-center gap-3 flex-1 min-w-0">
-            {error ? <AlertTriangle size={18} className="shrink-0" /> : <CheckCircle size={18} className="shrink-0" />}
-            <span className="text-sm font-medium">{error || success}</span>
-          </div>
-          <button
-            onClick={() => setShowMessage(false)}
-            className="p-1 hover:bg-white/20 rounded transition-colors shrink-0"
-          >
-            <X size={18} />
-          </button>
-        </div>
-      )}
-
-      <div className="flex-1 flex flex-row">
-        <div className="m-auto w-full max-w-sm px-6 py-8 sm:py-0">
-          {/* Header */}
-          <div className="mb-8 text-center">
-            <h1 className="text-2xl font-bold text-white">{t('auth.invite_required')}</h1>
-            <p className="text-white/70 mt-1">{t('auth.invite_required_desc', { org: activeOrg?.name })}</p>
-          </div>
-
-          {/* Invite Code Card */}
-          <div className="bg-white rounded-xl p-6 nice-shadow">
-            <FormLayout onSubmit={validateCode}>
-              <FormField name="invite_code">
-                <FormLabelAndMessage
-                  label={t('auth.invite_code')}
-                  message={undefined}
-                />
-                <Form.Control asChild>
-                  <Input
-                    onChange={(e) => setInviteCode(e.target.value)}
-                    value={inviteCode}
-                    type="text"
-                    placeholder={t('auth.enter_invite_code')}
-                    required
-                  />
-                </Form.Control>
-              </FormField>
-
-              <div className="pt-2">
-                <Form.Submit asChild>
-                  <button
-                    disabled={isSubmitting || !inviteCode}
-                    className="w-full bg-black text-white font-semibold text-center py-2.5 rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-                  >
-                    {isSubmitting ? (
-                      <Loader2 size={18} className="animate-spin" />
-                    ) : (
-                      <>
-                        <Ticket size={18} />
-                        {t('auth.validate_invite')}
-                      </>
-                    )}
-                  </button>
-                </Form.Submit>
-              </div>
-            </FormLayout>
-          </div>
-        </div>
-      </div>
+      <h1>
+        Necesitas <span>una invitación.</span>
+      </h1>
+      <p className="ac-texto">Escribe el código que te hemos mandado para crear tu cuenta.</p>
+      <form noValidate onSubmit={validateCode}>
+        <Campo nombre="Código de invitación" error={error}>
+          <input type="text" autoComplete="off" onChange={(e) => setInviteCode(e.target.value)} value={inviteCode} required />
+        </Campo>
+        {success ? (
+          <p className="ac-error" style={{ color: 'var(--clave)' }} role="status">
+            {success}
+          </p>
+        ) : null}
+        <BotonEnviar yendo={isSubmitting} disabled={!inviteCode}>
+          Seguir
+        </BotonEnviar>
+      </form>
     </>
   )
 }

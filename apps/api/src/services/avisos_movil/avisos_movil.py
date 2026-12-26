@@ -444,6 +444,13 @@ TIPOS: dict[str, dict] = {
         "descripcion": "Cuando el profe te corrige una tarea.",
         "ejemplo": ("Tu tarea está corregida", "Paul te ha corregido «Mijn huis». Tiene una nota de voz para ti.", "/clases"),
     },
+    "reto": {
+        # 23/12/2026: el reto de la semana (services/opdracht). Mientras no esté
+        # abierto a los alumnos, solo le sale en Mi cuenta a un administrador.
+        "para": "alumno", "personal": False, "en_pruebas": True, "nombre": "Tu reto de la semana",
+        "descripcion": "El lunes, tu reto nuevo; el domingo, solo si aún no lo has entregado.",
+        "ejemplo": ("Tu reto de la semana", "Llama al médico. Grábalo cuando te venga bien.", "/reto"),
+    },
     "modulo": {
         "para": "alumno", "personal": True, "nombre": "Módulo nuevo abierto",
         "descripcion": "Cuando se te abre el siguiente módulo de la formación.",
@@ -488,6 +495,12 @@ TIPOS: dict[str, dict] = {
         "para": "equipo", "personal": True, "nombre": "Chat del equipo",
         "descripcion": "Los mensajes de tus compañeros: siempre si te escriben o te mencionan; los demás de un canal, como mucho uno cada 10 minutos.",
         "ejemplo": ("Paul en Clases", "¿Alguien puede dar la clase del jueves?", "/equipo/chat"),
+    },
+    "para-hoy": {
+        # 24/12/2026: services/equipo/para_hoy.py. A los monitores y administradores.
+        "para": "equipo", "personal": True, "nombre": "A quién escribir hoy",
+        "descripcion": "De lunes a viernes a las 9:00, los alumnos a los que toca escribir o llamar ese día.",
+        "ejemplo": ("Hoy te toca escribir a 4 alumnos", "Ana, Luis y 2 más", "/equipo?vista=alumnos"),
     },
     "llamada": {
         "para": "admin", "personal": True, "nombre": "Llamada reservada",
@@ -576,7 +589,7 @@ def tipos_para(es_admin: bool, encendidos: Optional[set[str]] = None, equipo: bo
     return [
         {"id": k, "nombre": v["nombre"], "descripcion": v["descripcion"], "para": v["para"]}
         for k, v in TIPOS.items()
-        if (v["para"] == "alumno" and (es_admin or encendidos is None or k in encendidos))
+        if (v["para"] == "alumno" and (es_admin or ((encendidos is None or k in encendidos) and not v.get("en_pruebas"))))
         or (v["para"] == "equipo" and (es_admin or equipo))
         or (es_admin and v["para"] == "admin")
     ]
@@ -762,7 +775,9 @@ async def _a_sus_moviles(user_id: int, tipo: str, aviso: dict, db_session: Async
         return {"enviados": 0, "motivo": "tope"}
     r = await mandar(filas, aviso, db_session)
     if r.get("enviados"):
-        db_session.add(AvisoMovilEnviado(user_id=user_id, clave="hecho:" + str(aviso.get("etiqueta") or ""), tipo=tipo, at=ahora.isoformat()))
+        db_session.add(AvisoMovilEnviado(user_id=user_id, clave="hecho:" + str(aviso.get("etiqueta") or ""), tipo=tipo, at=ahora.isoformat(),
+            # Lo que decía, para enseñarlo en la ficha del alumno (24/12/2026).
+            titulo=str(aviso.get("titulo") or "")[:160], texto=str(aviso.get("texto") or "")[:300]))
         await db_session.commit()
     return r
 
@@ -1247,6 +1262,26 @@ async def vuelta(db_session: AsyncSession, ahora: Optional[datetime] = None) -> 
         try:
             salida["papeletas"] = await recordar_papeletas(org_id, db_session, ahora)
         except Exception:  # noqa: BLE001 — que no pare lo demás
+            try:
+                await db_session.rollback()
+            except Exception:  # noqa: BLE001
+                pass
+        # A quién escribir hoy (24/12/2026): de lunes a viernes, a las 9.
+        try:
+            from src.services.equipo.para_hoy import avisar_por_la_manana
+
+            salida["para_hoy"] = await avisar_por_la_manana(org_id, db_session, ahora)
+        except Exception:  # noqa: BLE001
+            try:
+                await db_session.rollback()
+            except Exception:  # noqa: BLE001
+                pass
+        # El reto de la semana (23/12/2026): lunes y domingo.
+        try:
+            from src.services.opdracht.opdracht import recordar as recordar_reto
+
+            salida["reto"] = await recordar_reto(org_id, db_session, ahora)
+        except Exception:  # noqa: BLE001
             try:
                 await db_session.rollback()
             except Exception:  # noqa: BLE001

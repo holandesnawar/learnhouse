@@ -3,14 +3,14 @@
     "hello": "Hola",
     "home": "Inicio",
     "back_to_home": "Volver al inicio",
-    "your_organization": "Tu organización",
-    "your_organizations": "Tus organizaciones",
-    "no_orgs_message": "Parece que aún no formas parte de ninguna organización. Únete a una para verla aquí.",
+    "your_organization": "Tu escuela",
+    "your_organizations": "Tus escuelas",
+    "no_orgs_message": "Parece que aún no formas parte de ninguna escuela. Únete a una para verla aquí.",
     "assignments": "Tareas",
     "boards": "Pizarras",
     "payments": "Pagos",
     "playgrounds": "Entornos interactivos",
-    "organization": "Organización",
+    "organization": "Escuela",
     "dashboard": "Panel de control",
     "settings": "Ajustes",
     "language": "Idioma",
@@ -64,58 +64,58 @@
       "feature_restricted": {
         "payments": {
           "title": "Función Standard",
-          "description": "Los pagos son una función premium disponible solo para organizaciones en nuestro plan Standard o superior. Actualiza para desbloquear el procesamiento de pagos y las funciones de monetización."
+          "description": "Los pagos son una función premium disponible solo para escuelas en nuestro plan Standard o superior. Actualiza para desbloquear el procesamiento de pagos y las funciones de monetización."
         },
         "usergroups": {
           "title": "Función Standard",
-          "description": "Los grupos de usuarios son una función premium disponible solo para organizaciones en nuestro plan Standard o superior. Actualiza para organizar usuarios en grupos para una mejor gestión de accesos."
+          "description": "Los grupos de usuarios son una función premium disponible solo para escuelas en nuestro plan Standard o superior. Actualiza para organizar usuarios en grupos para una mejor gestión de accesos."
         },
         "api_access": {
           "title": "Función Pro",
-          "description": "El acceso API es una función premium disponible solo para organizaciones en nuestro plan Pro o superior. Actualiza para desbloquear el acceso programático a los datos de tu organización."
+          "description": "El acceso API es una función premium disponible solo para escuelas en nuestro plan Pro o superior. Actualiza para desbloquear el acceso programático a los datos de tu escuela."
         },
         "roles": {
           "title": "Función Pro",
-          "description": "La creación de roles personalizados es una función premium disponible solo para organizaciones en nuestro plan Pro o superior. Actualiza para crear roles con permisos específicos."
+          "description": "La creación de roles personalizados es una función premium disponible solo para escuelas en nuestro plan Pro o superior. Actualiza para crear roles con permisos específicos."
         },
         "ai": {
           "title": "Función Standard",
-          "description": "Las funciones de IA están disponibles solo para organizaciones en nuestro plan Standard o superior. Actualiza para desbloquear la creación de contenido y la asistencia de aprendizaje con IA."
+          "description": "Las funciones de IA están disponibles solo para escuelas en nuestro plan Standard o superior. Actualiza para desbloquear la creación de contenido y la asistencia de aprendizaje con IA."
         },
         "audit_logs": {
           "title": "Función Enterprise",
-          "description": "Los registros de auditoría son una función premium disponible solo para organizaciones en nuestro plan Enterprise. Actualiza para obtener visibilidad completa de las actividades de tu organización."
+          "description": "Los registros de auditoría son una función premium disponible solo para escuelas en nuestro plan Enterprise. Actualiza para obtener visibilidad completa de las actividades de tu escuela."
         },
         "certifications": {
           "title": "Función Pro",
-          "description": "Las certificaciones son una función premium disponible solo para organizaciones en nuestro plan Pro o superior. Actualiza para emitir certificados a los estudiantes que completen tus cursos."
+          "description": "Las certificaciones son una función premium disponible solo para escuelas en nuestro plan Pro o superior. Actualiza para emitir certificados a los estudiantes que completen tus cursos."
         },
         "communities": {
           "title": "Función Estándar",
-          "description": "Las Comunidades son una función premium disponible solo para organizaciones en nuestro plan Estándar o superior. Actualiza para desbloquear comunidades de discusión para tus miembros."
+          "description": "Las Comunidades son una función premium disponible solo para escuelas en nuestro plan Estándar o superior. Actualiza para desbloquear comunidades de discusión para tus miembros."
         },
         "seo": {
-          "description": "Las herramientas de optimización SEO solo están disponibles para organizaciones en nuestro plan Standard o superior. Actualiza para personalizar la apariencia en motores de búsqueda, vistas previas de compartir en redes sociales y datos estructurados para tus cursos.",
+          "description": "Las herramientas de optimización SEO solo están disponibles para escuelas en nuestro plan Standard o superior. Actualiza para personalizar la apariencia en motores de búsqueda, vistas previas de compartir en redes sociales y datos estructurados para tus cursos.",
           "title": "Función Standard"
         },
         "sso": {
-          "description": "El inicio de sesión único (SSO) es una función premium disponible solo para organizaciones en nuestro plan Enterprise. Actualiza para habilitar la autenticación segura a través del proveedor de identidad de tu organización.",
+          "description": "El inicio de sesión único (SSO) es una función premium disponible solo para escuelas en nuestro plan Enterprise. Actualiza para habilitar la autenticación segura a través del proveedor de identidad de tu escuela.",
           "title": "Función Enterprise"
         },
         "analytics": {
-          "description": "Las analíticas son una función premium disponible solo para organizaciones con plan Estándar o superior. Actualiza para desbloquear información sobre tus estudiantes y contenido.",
+          "description": "Las analíticas son una función premium disponible solo para escuelas con plan Estándar o superior. Actualiza para desbloquear información sobre tus estudiantes y contenido.",
           "title": "Función Estándar"
         },
         "course_analytics": {
-          "description": "Las analíticas de curso son una función premium disponible solo para organizaciones con plan Pro o superior. Actualiza para desbloquear datos detallados de participación, tendencias de inscripción y progreso de los estudiantes para cursos individuales.",
+          "description": "Las analíticas de curso son una función premium disponible solo para escuelas con plan Pro o superior. Actualiza para desbloquear datos detallados de participación, tendencias de inscripción y progreso de los estudiantes para cursos individuales.",
           "title": "Función Pro"
         },
         "custom_domains": {
-          "description": "Los dominios personalizados son una función premium disponible solo para organizaciones con plan Estándar o superior. Actualiza para usar tu propio dominio para una experiencia personalizada.",
+          "description": "Los dominios personalizados son una función premium disponible solo para escuelas con plan Estándar o superior. Actualiza para usar tu propio dominio para una experiencia personalizada.",
           "title": "Función Estándar"
         },
         "podcasts": {
-          "description": "Los podcasts son una función premium disponible solo para organizaciones con plan Estándar o superior. Actualiza para crear y compartir podcasts con tus miembros.",
+          "description": "Los podcasts son una función premium disponible solo para escuelas con plan Estándar o superior. Actualiza para crear y compartir podcasts con tus miembros.",
           "title": "Función Estándar"
         },
         "boards": {
@@ -154,11 +154,11 @@
         },
         "public": {
           "title": "{{feature}} no disponible",
-          "description": "Esta función no está disponible actualmente para esta organización. Por favor, contacte a un administrador si necesita acceso."
+          "description": "Esta función no está disponible actualmente para esta escuela. Por favor, contacte a un administrador si necesita acceso."
         },
         "dashboard": {
           "title": "{{feature}} desactivado",
-          "description": "Esta función está desactivada para su organización. Actívela en la configuración para que esté disponible para los usuarios."
+          "description": "Esta función está desactivada para su escuela. Actívela en la configuración para que esté disponible para los usuarios."
         }
       }
     },
@@ -200,7 +200,7 @@
     "optional": "opcional",
     "analytics": "Analítica",
     "add": "Añadir",
-    "choose_an_organization_to_continue": "Elige una organización para continuar",
+    "choose_an_organization_to_continue": "Elige una escuela para continuar",
     "for": "para",
     "powered_by": "Desarrollado con",
     "results": "resultado",
@@ -209,7 +209,7 @@
   },
   "banner": {
     "viewing_as_guest": "Estás viendo {{name}} como invitado.",
-    "join_organization": "Únete a esta organización",
+    "join_organization": "Únete a esta escuela",
     "to_access_features": "para acceder a todas las funciones.",
     "free_plan_upgrade": "Estás en el plan gratuito. Actualiza para desbloquear la experiencia completa.",
     "free_plan_upgrade_button": "Actualizar"
@@ -292,9 +292,9 @@
     "verifying_your_email": "Verificando tu correo electrónico",
     "login_failed": "Inicio de sesión fallido",
     "try_again_in": "intentar de nuevo en {{minutes}} min",
-    "join_organization": "Unirse a la organización",
-    "join_organization_desc": "Estás a punto de unirte a esta organización",
-    "join_organization_success": "Te has unido a la organización exitosamente",
+    "join_organization": "Unirse a la escuela",
+    "join_organization_desc": "Estás a punto de unirte a esta escuela",
+    "join_organization_success": "Te has unido a la escuela exitosamente",
     "joining": "Uniéndose",
     "invite_required": "Invitación requerida",
     "invite_required_desc": "Se requiere un código de invitación para unirse a {{org}}",
@@ -319,7 +319,7 @@
       "success": "Autenticación exitosa",
       "tips": {
         "access_denied": "Si rechazaste la solicitud de inicio de sesión por error, inténtalo de nuevo y acepta los permisos.",
-        "domain_not_allowed": "Contacta al administrador de tu organización para verificar que tu dominio de correo esté permitido.",
+        "domain_not_allowed": "Contacta al administrador de tu escuela para verificar que tu dominio de correo esté permitido.",
         "invalid_state": "Tu sesión puede haber expirado. Por favor, intenta iniciar sesión nuevamente.",
         "server_error": "El proveedor de identidad está experimentando problemas. Por favor, inténtalo más tarde."
       },
@@ -327,7 +327,7 @@
     },
     "sso_error": "La autenticación SSO falló. Por favor, inténtalo de nuevo.",
     "email_verification_required": "Verificación de correo requerida",
-    "email_verification_required_join": "Por favor verifica tu dirección de correo electrónico antes de unirte a una organización. Revisa tu bandeja de entrada para el correo de verificación.",
+    "email_verification_required_join": "Por favor verifica tu dirección de correo electrónico antes de unirte a una escuela. Revisa tu bandeja de entrada para el correo de verificación.",
     "error_generic": "Algo salió mal. Por favor, inténtalo de nuevo.",
     "sign_in": "Iniciar sesión"
   },
@@ -356,9 +356,9 @@
     "you_own_this_course_description": "Has comprado este curso y tienes acceso total a todo el contenido.",
     "paid_course": "Curso de pago",
     "paid_course_description": "Este curso requiere una compra previa para acceder a su contenido.",
-    "join_org_required": "Membresía de organización requerida",
-    "join_org_required_description": "Debes unirte a esta organización para inscribirte en los cursos.",
-    "join_organization": "Unirse a la organización",
+    "join_org_required": "Membresía de escuela requerida",
+    "join_org_required_description": "Debes unirte a esta escuela para inscribirte en los cursos.",
+    "join_organization": "Unirse a la escuela",
     "purchase_course_title": "Comprar curso",
     "purchase_course_description": "Selecciona una opción de pago para acceder a este curso",
     "ready_to_begin": "¿Listo para empezar?",
@@ -619,7 +619,7 @@
       "all_courses": "Todos los cursos",
       "filter_by_group": "Filtrar por grupo",
       "info_title": "Filtro por grupo de usuarios",
-      "info_description": "Filtra los cursos por grupo de usuarios para ver solo los asignados a un grupo específico. Útil para familias o equipos que comparten la misma organización."
+      "info_description": "Filtra los cursos por grupo de usuarios para ver solo los asignados a un grupo específico. Útil para familias o equipos que comparten la misma escuela."
     },
     "courses_load_error": "Error al cargar los cursos. Por favor, inténtalo de nuevo.",
     "view_all_courses": "Ver todos los cursos"
@@ -698,7 +698,7 @@
     "comments": {
       "no_replies": "Aún no hay respuestas",
       "locked": "Esta discusión está bloqueada",
-      "join_org_to_reply": "Únete a esta organización para participar en las discusiones",
+      "join_org_to_reply": "Únete a esta escuela para participar en las discusiones",
       "sign_in_to_reply": "Inicia sesión",
       "to_reply": "para responder",
       "write_reply": "Escribe una respuesta...",
@@ -765,7 +765,7 @@
   },
   "podcasts": {
     "podcasts": "Podcasts",
-    "browse_description": "Escucha podcasts de esta organización",
+    "browse_description": "Escucha podcasts de esta escuela",
     "new_podcast": "Nuevo Podcast",
     "search_placeholder": "Buscar podcasts...",
     "no_podcasts": "Aún no hay podcasts",
@@ -789,7 +789,7 @@
     "podcast_deleted_success": "Podcast eliminado con éxito",
     "podcast_deleted_error": "Error al eliminar el podcast",
     "edit_content": "Editar Contenido",
-    "create_new_podcast": "Crear un nuevo podcast para tu organización",
+    "create_new_podcast": "Crear un nuevo podcast para tu escuela",
     "create_podcast": "Crear podcast",
     "create_podcast_btn": "Crear podcast",
     "create_podcasts_placeholder": "Crea podcasts para compartir contenido de audio con tu audiencia",
@@ -834,7 +834,7 @@
         "about_max_length": "La descripción debe tener 2000 caracteres o menos",
         "about_placeholder": "Cuéntale a los oyentes más sobre este podcast...",
         "public_hint": "Cualquiera puede encontrar y escuchar este podcast",
-        "published_hint": "Hacer visible este podcast en la página de tu organización",
+        "published_hint": "Hacer visible este podcast en la página de tu escuela",
         "tags_hint": "Separa las etiquetas con comas",
         "tags_placeholder": "música, educación, tecnología",
         "thumbnail": "Miniatura",
@@ -1035,7 +1035,7 @@
     "course": "Curso",
     "user": "Usuario",
     "start_heading": "¿Qué estás buscando?",
-    "start_subtitle": "Busca en todos los espacios de esta organización desde un solo lugar.",
+    "start_subtitle": "Busca en todos los espacios de esta escuela desde un solo lugar.",
     "all_results": "Todos los resultados",
     "filter_heading": "Filtrar por tipo",
     "empty_section": "Aún no hay nada aquí",
@@ -1143,7 +1143,7 @@
           "briefcase": "Maletín",
           "education": "Educación",
           "location": "Ubicación",
-          "organization": "Organización",
+          "organization": "Escuela",
           "speciality": "Especialidad",
           "website": "Sitio web",
           "tech": "Tecnología",
@@ -1266,8 +1266,8 @@
             "items": "Elementos de experiencia",
             "role_title": "Título",
             "role_placeholder": "Cargo o función",
-            "organization": "Organización",
-            "organization_placeholder": "Empresa u organización",
+            "organization": "Escuela",
+            "organization_placeholder": "Empresa u escuela",
             "start_date": "Fecha de inicio",
             "end_date": "Fecha de fin",
             "current": "Actual",
@@ -1295,11 +1295,11 @@
             "title": "Afiliación",
             "affiliations": "Afiliaciones",
             "name": "Nombre",
-            "name_placeholder": "Nombre de la organización",
+            "name_placeholder": "Nombre de la escuela",
             "logo_url": "URL del logo",
-            "logo_url_placeholder": "URL del logo de la organización",
+            "logo_url_placeholder": "URL del logo de la escuela",
             "description": "Descripción",
-            "description_placeholder": "Descripción de la organización",
+            "description_placeholder": "Descripción de la escuela",
             "add_affiliation": "Añadir afiliación"
           },
           "courses": {
@@ -1354,12 +1354,12 @@
           "description": "Crear y gestionar cursos, capítulos y actividades"
         },
         "organization": {
-          "title": "Organización",
-          "description": "Configurar los ajustes generales de su organización"
+          "title": "Escuela",
+          "description": "Configurar los ajustes generales de su escuela"
         },
         "users": {
           "title": "Usuarios",
-          "description": "Gestionar los usuarios y roles de su organización"
+          "description": "Gestionar los usuarios y roles de su escuela"
         },
         "account_settings": {
           "title": "Configuración de cuenta",
@@ -2184,8 +2184,8 @@
     },
     "organization": {
       "settings": {
-        "title": "Ajustes de organización",
-        "subtitle": "Gestiona el perfil y los ajustes de tu organización",
+        "title": "Ajustes de escuela",
+        "subtitle": "Gestiona el perfil y los ajustes de tu escuela",
         "tabs": {
           "general": "General",
           "landing": "Página de inicio",
@@ -2203,23 +2203,23 @@
         "pages": {
           "general": {
             "title": "General",
-            "subtitle": "Gestiona los ajustes de tu organización"
+            "subtitle": "Gestiona los ajustes de tu escuela"
           },
           "branding": {
             "title": "Marca",
-            "subtitle": "Gestiona la identidad visual y presencia social de tu organización"
+            "subtitle": "Gestiona la identidad visual y presencia social de tu escuela"
           },
           "landing": {
             "title": "Página de inicio",
-            "subtitle": "Personaliza la página de inicio de tu organización"
+            "subtitle": "Personaliza la página de inicio de tu escuela"
           },
           "other": {
             "title": "Otros",
-            "subtitle": "Gestiona ajustes adicionales de la organización"
+            "subtitle": "Gestiona ajustes adicionales de la escuela"
           },
           "ai": {
             "title": "Funciones de IA",
-            "subtitle": "Configura las capacidades de IA de tu organización"
+            "subtitle": "Configura las capacidades de IA de tu escuela"
           },
           "api": {
             "title": "Acceso API",
@@ -2227,47 +2227,47 @@
           },
           "features": {
             "title": "Funcionalidades",
-            "subtitle": "Activa o desactiva funcionalidades para tu organización"
+            "subtitle": "Activa o desactiva funcionalidades para tu escuela"
           },
           "sso": {
-            "subtitle": "Configurar SSO para tu organización",
+            "subtitle": "Configurar SSO para tu escuela",
             "title": "Inicio de sesión único"
           },
           "usage": {
             "title": "Uso",
-            "subtitle": "Monitorea el uso de recursos y los límites del plan de tu organización"
+            "subtitle": "Monitorea el uso de recursos y los límites del plan de tu escuela"
           },
           "domains": {
-            "subtitle": "Configura dominios personalizados para tu organización",
+            "subtitle": "Configura dominios personalizados para tu escuela",
             "title": "Dominios personalizados"
           }
         },
-        "name": "Nombre de la organización",
-        "name_placeholder": "Nombre de la organización",
+        "name": "Nombre de la escuela",
+        "name_placeholder": "Nombre de la escuela",
         "short_description": "Descripción corta",
-        "short_description_placeholder": "Breve descripción de tu organización",
-        "label": "Etiqueta de la organización",
-        "label_placeholder": "Seleccionar etiqueta de organización",
-        "about": "Acerca de la organización",
-        "about_placeholder": "Descripción detallada de tu organización",
+        "short_description_placeholder": "Breve descripción de tu escuela",
+        "label": "Etiqueta de la escuela",
+        "label_placeholder": "Seleccionar etiqueta de escuela",
+        "about": "Acerca de la escuela",
+        "about_placeholder": "Descripción detallada de tu escuela",
         "save_changes": "Guardar cambios",
         "saving": "Guardando...",
-        "update_success": "Organización actualizada",
-        "update_error": "Error al actualizar la organización",
-        "updating": "Actualizando organización...",
+        "update_success": "Escuela actualizada",
+        "update_error": "Error al actualizar la escuela",
+        "updating": "Actualizando escuela...",
         "footer_text": "Texto del pie de página",
         "footer_text_placeholder": "Introduce el texto del pie de página...",
-        "footer_text_desc": "Texto personalizado que se muestra en la parte inferior de las páginas de tu organización",
+        "footer_text_desc": "Texto personalizado que se muestra en la parte inferior de las páginas de tu escuela",
         "default_language": "Idioma predeterminado",
-        "default_language_desc": "El idioma que ven los nuevos visitantes por defecto y el que se utiliza para los correos enviados en nombre de esta organización. Los miembros pueden cambiar su propio idioma de la interfaz.",
-        "watermark_desc": "Mostrar la marca de agua de LearnHouse en las páginas de tu organización",
+        "default_language_desc": "El idioma que ven los nuevos visitantes por defecto y el que se utiliza para los correos enviados en nombre de esta escuela. Los miembros pueden cambiar su propio idioma de la interfaz.",
+        "watermark_desc": "Mostrar la marca de agua de LearnHouse en las páginas de tu escuela",
         "watermark_free_plan": "La marca de agua siempre se muestra en el plan gratuito",
         "watermark_label": "Marca de agua \"Hecho con LearnHouse\"",
         "watermark_ee": "Oculto por tu licencia Enterprise Edition"
       },
       "images": {
         "title": "Imágenes y vistas previas",
-        "subtitle": "Gestiona el logo, la miniatura y las imágenes de vista previa de tu organización",
+        "subtitle": "Gestiona el logo, la miniatura y las imágenes de vista previa de tu escuela",
         "tabs": {
           "logo": "Logo",
           "thumbnail": "Miniatura",
@@ -2318,7 +2318,7 @@
       },
       "branding": {
         "title": "Marca",
-        "subtitle": "Gestiona la identidad visual y presencia social de tu organización",
+        "subtitle": "Gestiona la identidad visual y presencia social de tu escuela",
         "tabs": {
           "images": "Imágenes y vistas previas",
           "social": "Enlaces sociales",
@@ -2352,7 +2352,7 @@
       },
       "socials": {
         "title": "Enlaces sociales",
-        "subtitle": "Gestiona la presencia de tu organización en redes sociales",
+        "subtitle": "Gestiona la presencia de tu escuela en redes sociales",
         "labels": {
           "social_links": "Enlaces sociales",
           "custom_links": "Enlaces personalizados"
@@ -2366,12 +2366,12 @@
           "url": "URL"
         },
         "add_link": "Añadir enlace",
-        "custom_links_desc": "Añade hasta 3 enlaces personalizados que aparecerán en el perfil de tu organización"
+        "custom_links_desc": "Añade hasta 3 enlaces personalizados que aparecerán en el perfil de tu escuela"
       },
       "scripts": {
         "title": "Scripts",
-        "subtitle": "Añade scripts JavaScript personalizados a tu organización",
-        "warning": "Para la seguridad de tu organización, asegúrate de confiar y entender cualquier script antes de añadirlo. Los scripts pueden interactuar con las páginas de tu organización.",
+        "subtitle": "Añade scripts JavaScript personalizados a tu escuela",
+        "warning": "Para la seguridad de tu escuela, asegúrate de confiar y entender cualquier script antes de añadirlo. Los scripts pueden interactuar con las páginas de tu escuela.",
         "add_script": "Añadir script",
         "no_scripts": "Aún no se han añadido scripts",
         "add_first_script": "Añade tu primer script para empezar",
@@ -2389,9 +2389,9 @@
       },
       "ai": {
         "title": "Funciones de IA",
-        "subtitle": "Configura las capacidades de IA de tu organización",
+        "subtitle": "Configura las capacidades de IA de tu escuela",
         "enable_ai": "Activar funciones de IA",
-        "enable_ai_description": "Permite funciones impulsadas por IA en el contenido y las experiencias de aprendizaje de tu organización",
+        "enable_ai_description": "Permite funciones impulsadas por IA en el contenido y las experiencias de aprendizaje de tu escuela",
         "admin_only": "Solo los administradores pueden modificar la configuración de IA.",
         "features_enabled": "Funciones de IA disponibles",
         "feature_editor": "Asistencia de IA para el editor de contenido",
@@ -2404,13 +2404,13 @@
       },
       "features": {
         "title": "Configuración de funcionalidades",
-        "subtitle": "Activa o desactiva funcionalidades para tu organización",
-        "admin_only": "Solo los administradores de la organización pueden modificar la configuración de funcionalidades.",
+        "subtitle": "Activa o desactiva funcionalidades para tu escuela",
+        "admin_only": "Solo los administradores de la escuela pueden modificar la configuración de funcionalidades.",
         "upgrade_notice": "Actualiza al plan {{plan}} para habilitar esta función",
         "toggles": {
           "communities": {
             "title": "Comunidades",
-            "description": "Habilitar comunidades de discusión para los miembros de tu organización"
+            "description": "Habilitar comunidades de discusión para los miembros de tu escuela"
           },
           "payments": {
             "title": "Pagos",
@@ -2421,11 +2421,11 @@
             "description": "Permitir organizar cursos en colecciones"
           },
           "courses": {
-            "description": "Habilitar cursos y seguimiento de progreso para tu organización",
+            "description": "Habilitar cursos y seguimiento de progreso para tu escuela",
             "title": "Cursos"
           },
           "podcasts": {
-            "description": "Habilitar creación de podcasts y contenido de audio para tu organización",
+            "description": "Habilitar creación de podcasts y contenido de audio para tu escuela",
             "title": "Podcasts"
           }
         },
@@ -2435,12 +2435,12 @@
           "enabled": "{{feature}} habilitado",
           "disabled": "{{feature}} deshabilitado",
           "error": "Error al actualizar la configuración de {{feature}}",
-          "admin_only": "Solo los administradores de la organización pueden habilitar o deshabilitar funciones"
+          "admin_only": "Solo los administradores de la escuela pueden habilitar o deshabilitar funciones"
         }
       },
       "audit_logs": {
         "title": "Registros de auditoría",
-        "subtitle": "Rastrea y supervisa todas las actividades dentro de tu organización",
+        "subtitle": "Rastrea y supervisa todas las actividades dentro de tu escuela",
         "refresh": "Actualizar registros",
         "export": "Exportar",
         "search_by": "Buscar por",
@@ -2456,7 +2456,7 @@
           "all": "Todos los recursos",
           "user": "Usuario",
           "course": "Curso",
-          "org": "Organización"
+          "org": "Escuela"
         },
         "date_ranges": {
           "all": "Todo el tiempo",
@@ -2492,12 +2492,12 @@
         },
         "enterprise_only": "Los registros de auditoría solo están disponibles en el plan Enterprise",
         "enterprise_feature": "Función Enterprise",
-        "enterprise_description": "Los registros de auditoría son una función premium disponible solo para organizaciones en nuestro plan Enterprise. Actualiza para obtener visibilidad completa de las actividades de tu organización.",
+        "enterprise_description": "Los registros de auditoría son una función premium disponible solo para escuelas en nuestro plan Enterprise. Actualiza para obtener visibilidad completa de las actividades de tu escuela.",
         "upgrade_button": "Actualizar a Enterprise"
       },
       "landing": {
         "title": "Página de inicio",
-        "subtitle": "Personaliza la página de inicio de tu organización",
+        "subtitle": "Personaliza la página de inicio de tu escuela",
         "beta": "BETA",
         "save_changes": "Guardar cambios",
         "saving": "Guardando...",
@@ -2647,10 +2647,10 @@
       },
       "theme": {
         "primary_color": "Color primario",
-        "primary_color_desc": "Elige un color primario para el encabezado y el fondo de página de tu organización.",
+        "primary_color_desc": "Elige un color primario para el encabezado y el fondo de página de tu escuela.",
         "clear_color": "Borrar color",
         "preview": "Vista previa en vivo",
-        "preview_hint": "Así se verá el encabezado y el fondo de tu organización",
+        "preview_hint": "Así se verá el encabezado y el fondo de tu escuela",
         "footer_text": "Texto del pie de página",
         "footer_text_desc": "Añade texto personalizado para mostrar en el pie de página.",
         "footer_text_placeholder": "Introduce el texto del pie de página..."
@@ -2666,7 +2666,7 @@
         "delete_success": "Configuración SSO eliminada",
         "deleting": "Eliminando...",
         "enable_sso": "Habilitar SSO",
-        "enable_sso_desc": "Permitir a los usuarios autenticarse usando el proveedor de identidad de tu organización.",
+        "enable_sso_desc": "Permitir a los usuarios autenticarse usando el proveedor de identidad de tu escuela.",
         "load_error": "Error al cargar la configuración SSO",
         "not_configured": "No configurado",
         "oidc_client_id": "ID de cliente",
@@ -2688,10 +2688,10 @@
         "setup_not_available": "Portal de configuración no disponible. Por favor configura el proveedor primero.",
         "status_disabled": "Deshabilitado",
         "status_enabled": "Habilitado",
-        "subtitle": "Configurar SSO empresarial para tu organización",
+        "subtitle": "Configurar SSO empresarial para tu escuela",
         "title": "Inicio de sesión único (SSO)",
         "workos_info": "WorkOS proporciona SSO empresarial con soporte para proveedores de identidad SAML y OIDC.",
-        "workos_org_id": "ID de organización WorkOS",
+        "workos_org_id": "ID de escuela WorkOS",
         "workos_org_id_help": "Este ID se genera automáticamente cuando configuras SSO a través del portal de configuración."
       }
     },
@@ -2708,15 +2708,15 @@
         "pages": {
           "users": {
             "title": "Usuarios",
-            "subtitle": "Gestiona los usuarios de tu organización, asigna roles y permisos"
+            "subtitle": "Gestiona los usuarios de tu escuela, asigna roles y permisos"
           },
           "signups": {
             "title": "Inscripciones y códigos de invitación",
-            "subtitle": "Elige desde dónde pueden unirse los usuarios a tu organización"
+            "subtitle": "Elige desde dónde pueden unirse los usuarios a tu escuela"
           },
           "add": {
             "title": "Inviter miembros",
-            "subtitle": "Invita miembros a unirse a tu organización"
+            "subtitle": "Invita miembros a unirse a tu escuela"
           },
           "usergroups": {
             "title": "Grupos de usuarios",
@@ -2728,7 +2728,7 @@
           },
           "audit_logs": {
             "title": "Registros de auditoría",
-            "subtitle": "Rastrea y supervisa todas las actividades dentro de tu organización"
+            "subtitle": "Rastrea y supervisa todas las actividades dentro de tu escuela"
           }
         },
         "mobile": {
@@ -2739,7 +2739,7 @@
       },
       "active_users": {
         "title": "Usuarios activos",
-        "subtitle": "Gestiona los usuarios de tu organización, asigna roles y permisos",
+        "subtitle": "Gestiona los usuarios de tu escuela, asigna roles y permisos",
         "table": {
           "user": "Usuario",
           "groups": "Grupos",
@@ -2748,9 +2748,9 @@
         },
         "actions": {
           "edit_role": "Editar rol",
-          "remove_from_org": "Eliminar de la organización",
+          "remove_from_org": "Eliminar de la escuela",
           "removing": "Eliminando...",
-          "remove_success": "Usuario eliminado de la organización",
+          "remove_success": "Usuario eliminado de la escuela",
           "remove_error": "Error al eliminar al usuario",
           "updating_role": "Actualizando rol...",
           "role_update_success": "Rol actualizado con éxito",
@@ -2763,13 +2763,13 @@
           },
           "remove_user": {
             "title": "¿Eliminar {{username}}?",
-            "message": "¿Estás seguro de que quieres eliminar a este usuario de la organización?",
+            "message": "¿Estás seguro de que quieres eliminar a este usuario de la escuela?",
             "button": "Eliminar usuario"
           }
         },
         "search_placeholder": "Buscar usuarios...",
         "no_results": "No se encontraron usuarios que coincidan con tu búsqueda",
-        "no_users": "Aún no hay usuarios en esta organización",
+        "no_users": "Aún no hay usuarios en esta escuela",
         "pagination": {
           "showing": "Mostrando {{start}}-{{end}} de {{total}}",
           "page": "Página {{current}} de {{total}}"
@@ -2777,13 +2777,13 @@
       },
       "signups": {
         "title": "Método de unión",
-        "subtitle": "Elige cómo pueden unirse los usuarios a tu organización",
+        "subtitle": "Elige cómo pueden unirse los usuarios a tu escuela",
         "open": {
           "title": "Abierto",
           "description": "Los usuarios pueden unirse libremente desde la página de registro",
           "active": "Activo",
           "change_to": "Cambiar a abierto",
-          "confirmation_message": "¿Estás seguro de que quieres cambiar el mecanismo de registro a abierto? Esto permitirá que los usuarios se unan a tu organización libremente.",
+          "confirmation_message": "¿Estás seguro de que quieres cambiar el mecanismo de registro a abierto? Esto permitirá que los usuarios se unan a tu escuela libremente.",
           "confirmation_title": "¿Cambiar a abierto?"
         },
         "closed": {
@@ -2791,12 +2791,12 @@
           "description": "Los usuarios solo pueden unirse mediante invitación",
           "active": "Activo",
           "change_to": "Cambiar a cerrado",
-          "confirmation_message": "¿Estás seguro de que quieres cambiar el mecanismo de registro a cerrado? Esto permitirá que los usuarios se unan a tu organización solo mediante invitación.",
+          "confirmation_message": "¿Estás seguro de que quieres cambiar el mecanismo de registro a cerrado? Esto permitirá que los usuarios se unan a tu escuela solo mediante invitación.",
           "confirmation_title": "¿Cambiar a cerrado?"
         },
         "invite_codes": {
           "title": "Códigos de invitación",
-          "subtitle": "Los códigos de invitación se pueden copiar y usar para unirse a tu organización",
+          "subtitle": "Los códigos de invitación se pueden copiar y usar para unirse a tu escuela",
           "table": {
             "code": "Código",
             "signup_link": "Enlace de registro",
@@ -2814,7 +2814,7 @@
             "delete_confirmation_message": "¿Estás seguro de que quieres eliminar este código de invitación?",
             "generate": "Generar código de invitación",
             "generate_title": "Generar código de invitación",
-            "generate_description": "Genera un nuevo código de invitación para tu organización"
+            "generate_description": "Genera un nuevo código de invitación para tu escuela"
           },
           "toasts": {
             "deleting": "Eliminando...",
@@ -2839,15 +2839,15 @@
         }
       },
       "invite_members": {
-        "title": "Invitar usuarios a tu organización",
+        "title": "Invitar usuarios a tu escuela",
         "subtitle": "Enviar invitación por email, separados por comas",
-        "email_placeholder": "Ejemplo: spike.spiegel@bepop.space, michael.scott@dundermifflin.com",
+        "email_placeholder": "Ejemplo: ana@correo.com, luis@correo.com",
         "invite_code_label": "Código de invitación",
         "invite_code_tooltip": "Usa uno de los códigos de invitación que generaste en la página de acceso al registro",
         "send_button": "Enviar invitaciones por email",
         "invited_users": {
           "title": "Usuarios invitados",
-          "subtitle": "Usuarios que han sido invitados a unirse a tu organización",
+          "subtitle": "Usuarios que han sido invitados a unirse a tu escuela",
           "table": {
             "email": "Correo",
             "signup_status": "Estado de registro",
@@ -2893,7 +2893,7 @@
       },
       "usergroups": {
         "title": "Gestionar grupos de usuarios y usuarios",
-        "subtitle": "Los grupos de usuarios son una forma de agrupar usuarios para gestionar su acceso a los recursos (Cursos) de tu organización.",
+        "subtitle": "Los grupos de usuarios son una forma de agrupar usuarios para gestionar su acceso a los recursos (Cursos) de tu escuela.",
         "table": {
           "usergroup": "Grupo de usuarios",
           "description": "Descripción",
@@ -2919,15 +2919,15 @@
               "linked": "Vinculado",
               "not_linked": "No vinculado",
               "in_group": "En el grupo",
-              "not_in_group": "No en el grupo"
+              "not_in_group": "Fuera del grupo"
             },
             "actions": {
-              "link": "Vincular",
-              "unlink": "Desvincular"
+              "link": "Añadir",
+              "unlink": "Quitar"
             },
             "toasts": {
-              "link_success": "Usuario vinculado con éxito",
-              "unlink_success": "Usuario desvinculado con éxito",
+              "link_success": "Añadido al grupo",
+              "unlink_success": "Quitado del grupo",
               "error": "Error {{status}}: {{detail}}",
               "bulk_add_success": "{{count}} usuarios agregados exitosamente al grupo",
               "bulk_adding": "Agregando usuarios al grupo...",
@@ -2936,33 +2936,33 @@
               "bulk_removing": "Eliminando usuarios del grupo..."
             },
             "no_results": "No se encontraron usuarios que coincidan con tu búsqueda",
-            "no_users": "Aún no hay usuarios en esta organización",
+            "no_users": "Aún no hay usuarios en esta escuela",
             "pagination": {
               "page": "Página {{current}} de {{total}}",
               "showing": "Mostrando {{start}}-{{end}} de {{total}}"
             },
-            "search_placeholder": "Buscar usuarios por nombre o nombre de usuario...",
+            "search_placeholder": "Buscar usuarios por nombre...",
             "selection": {
-              "add_selected": "Agregar {{count}} al grupo",
+              "add_selected": "Añadir {{count}} al grupo",
               "clear": "Limpiar",
-              "count": "{{count}} usuarios seleccionados",
-              "remove_selected": "Eliminar {{count}} del grupo",
+              "count": "{{count}} elegidas",
+              "remove_selected": "Quitar {{count}} del grupo",
               "select_all_visible": "Seleccionar todos los visibles"
             },
             "tabs": {
-              "all": "Todos los usuarios",
+              "all": "Todas las personas",
               "in_group": "En el grupo",
-              "not_in_group": "No en el grupo"
+              "not_in_group": "Fuera del grupo"
             }
           },
           "create": {
-            "title": "Crear un grupo de usuarios",
-            "description": "Crea un nuevo grupo de usuarios para gestionar usuarios",
+            "title": "Crear un grupo",
+            "description": "Luego eliges quién entra y qué clases ve.",
             "form": {
               "name": "Nombre",
               "name_required": "El nombre es obligatorio",
               "description": "Descripción",
-              "submit": "Crear un grupo de usuarios",
+              "submit": "Crear un grupo",
               "loading": "Cargando..."
             },
             "toasts": {
@@ -2977,7 +2977,7 @@
               "name": "Nombre",
               "name_required": "El nombre es obligatorio",
               "description": "Descripción",
-              "submit": "Guardar grupo de usuarios",
+              "submit": "Guardar",
               "loading": "Cargando..."
             },
             "toasts": {
@@ -3010,7 +3010,7 @@
       },
       "roles": {
         "title": "Gestionar roles y permisos",
-        "subtitle": "Los roles definen qué pueden hacer los usuarios dentro de tu organización. Crea roles personalizados con permisos específicos para diferentes tipos de usuarios.",
+        "subtitle": "Los roles definen qué pueden hacer los usuarios dentro de tu escuela. Crea roles personalizados con permisos específicos para diferentes tipos de usuarios.",
         "table": {
           "role_name": "Nombre del rol",
           "description": "Descripción",
@@ -3100,7 +3100,7 @@
                 "users": "Usuarios",
                 "usergroups": "Grupos de usuarios",
                 "collections": "Colecciones",
-                "organizations": "Organizaciones",
+                "organizations": "Escuelas",
                 "coursechapters": "Capítulos de cursos",
                 "activities": "Actividades",
                 "roles": "Roles",
@@ -3165,7 +3165,7 @@
                 "coursechapters": "Capítulos del curso",
                 "courses": "Cursos",
                 "dashboard": "Panel",
-                "organizations": "Organizaciones",
+                "organizations": "Escuelas",
                 "roles": "Roles",
                 "usergroups": "Grupos de usuarios",
                 "users": "Usuarios"
@@ -3197,7 +3197,7 @@
             "coursechapters": "Capítulos del curso",
             "courses": "Cursos",
             "dashboard": "Panel de control",
-            "organizations": "Organizaciones",
+            "organizations": "Escuelas",
             "roles": "Roles",
             "usergroups": "Grupos de usuarios",
             "users": "Usuarios"
@@ -3644,7 +3644,7 @@
           "keywords": "estadísticas, métricas, gráficos, informes"
         },
         "users": {
-          "description": "Gestiona los usuarios de la organización",
+          "description": "Gestiona los usuarios de la escuela",
           "keywords": "miembros, cuentas, personas"
         },
         "usergroups": {
@@ -3660,11 +3660,11 @@
           "keywords": "registros, solicitudes, peticiones"
         },
         "org_general": {
-          "description": "Configuración general de la organización",
+          "description": "Configuración general de la escuela",
           "keywords": "nombre, marca, slug, perfil"
         },
         "org_features": {
-          "description": "Gestiona las funcionalidades de la organización",
+          "description": "Gestiona las funcionalidades de la escuela",
           "keywords": "funcionalidades, módulos, interruptores"
         },
         "org_billing": {
@@ -3686,7 +3686,7 @@
           "keywords": "invitar, añadir, miembros, enviar"
         },
         "users_audit_logs": {
-          "description": "Registro de actividad de la organización",
+          "description": "Registro de actividad de la escuela",
           "keywords": "auditoría, registros, historial, seguridad, actividad"
         },
         "org_branding": {
@@ -3722,7 +3722,7 @@
           "keywords": "sso, saml, oauth, empresa, login"
         },
         "org_other": {
-          "description": "Otras configuraciones de la organización",
+          "description": "Otras configuraciones de la escuela",
           "keywords": "varios, avanzado, personalizado, extra"
         },
         "payments_groups": {
@@ -4486,14 +4486,14 @@
       "title": "Control de acceso",
       "description": "Controla quién puede acceder a este tablero",
       "set_to_public": "Establecer como público",
-      "set_to_public_confirm": "Todos los miembros de la organización que hayan iniciado sesión podrán acceder a este tablero.",
+      "set_to_public_confirm": "Todos los miembros de la escuela que hayan iniciado sesión podrán acceder a este tablero.",
       "make_board_public": "Hacer tablero público",
       "set_to_private": "Establecer como privado",
       "set_to_private_confirm": "Solo los miembros de los UserGroups vinculados podrán acceder a este tablero.",
       "make_board_private": "Hacer tablero privado",
       "active": "Activo",
       "public_option": "Público",
-      "public_description": "Todos los miembros de la organización que hayan iniciado sesión pueden acceder a este tablero",
+      "public_description": "Todos los miembros de la escuela que hayan iniciado sesión pueden acceder a este tablero",
       "private_option": "Solo usuarios",
       "private_description": "Solo los UserGroups vinculados pueden acceder a este tablero",
       "board_set_public": "Tablero establecido como público",
@@ -4531,7 +4531,7 @@
       "no_members": "Aún no hay miembros",
       "member_limit_reached": "Límite de miembros alcanzado (máx. 10)",
       "add_member": "Añadir miembro",
-      "add_member_description": "Busca un miembro de la organización para añadirlo a este tablero",
+      "add_member_description": "Busca un miembro de la escuela para añadirlo a este tablero",
       "search_placeholder": "Buscar por nombre o correo electrónico...",
       "no_users_found": "No se encontraron usuarios",
       "role_label": "Rol:",
@@ -4743,7 +4743,7 @@
         "action": "Invitar usuarios"
       },
       "customize_org": {
-        "title": "Personaliza tu organización",
+        "title": "Personaliza tu escuela",
         "description": "Añade tu logo, colores y hazla tuya.",
         "action": "Personalizar"
       },
@@ -4794,7 +4794,7 @@
     "accepted_formats": "Videos (MP4, WebM, MOV), Documentos (PDF), Imágenes (PNG, JPG, WebP), Audio (MP3, WAV)",
     "add_activity": "Agregar actividad",
     "add_chapter": "Agregar capítulo",
-    "ai_failed": "Sugerencia de IA fallida, volviendo a organización manual",
+    "ai_failed": "Sugerencia de IA fallida, volviendo a escuela manual",
     "all_files_assigned": "Todos los archivos asignados",
     "click_to_add_more": "Haz clic para agregar más archivos",
     "course_created": "¡Curso creado exitosamente!",
@@ -4866,7 +4866,7 @@
           "custom_domain": "Dominio personalizado",
           "custom_domain_desc": "Usa tu propio dominio para una academia con tu marca.",
           "roles": "Roles y permisos personalizados",
-          "roles_desc": "Controla exactamente quién puede hacer qué en tu organización.",
+          "roles_desc": "Controla exactamente quién puede hacer qué en tu escuela.",
           "api": "Acceso API y webhooks",
           "api_desc": "Integra con tus herramientas existentes y automatiza flujos de trabajo."
         }
@@ -4897,7 +4897,7 @@
       "usergroups_none_assigned": "No hay grupos asignados — solo los administradores pueden abrirlo.",
       "usergroups_remove_title": "Quitar",
       "usergroups_loading": "Cargando grupos…",
-      "usergroups_none_in_org": "Aún no hay grupos de usuarios en esta organización.",
+      "usergroups_none_in_org": "Aún no hay grupos de usuarios en esta escuela.",
       "usergroups_all_assigned": "Todos los grupos ya están asignados.",
       "usergroups_add_a_group": "Añadir un grupo",
       "toast_add_error": "No se pudo añadir el grupo",

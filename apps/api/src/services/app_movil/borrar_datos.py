@@ -32,6 +32,8 @@ CONTENT_DIR = Path("content")
 # (tabla, columnas que llevan el id de la persona, columnas con un archivo)
 _SUELTAS: list[tuple[str, tuple[str, ...], tuple[str, ...]]] = [
     ("tarea_entrega", ("user_id",), ("audio", "correccion_audio")),
+    # El reto de la semana (23/12/2026): sus archivos y su chat, en `borrar_datos`.
+    ("opdracht_entrega", ("user_id",), ()),
     ("resena", ("user_id",), ("video", "foto")),
     ("soporte_solicitud", ("user_id",), ()),
     ("consulta_mensaje", ("user_id",), ()),
@@ -44,7 +46,9 @@ _SUELTAS: list[tuple[str, tuple[str, ...], tuple[str, ...]]] = [
     ("drip_email_sent", ("user_id",), ()),
     ("ejercicio_aviso", ("user_id",), ()),
     ("seguimiento_alumno", ("user_id",), ()),
+    ("seguimiento_contacto", ("user_id",), ()),
     ("pausa_formacion", ("user_id",), ()),
+    ("acceso_persona", ("user_id",), ()),
     ("code_submission", ("user_id",), ()),
     ("aviso_movil", ("user_id",), ()),
     ("aviso_movil_pref", ("user_id",), ()),
@@ -83,6 +87,15 @@ async def borrar_datos(user_id: int, db_session: AsyncSession) -> list[Path]:
     """Borra lo suyo (sin confirmar la transacción) y devuelve los archivos que
     hay que quitar del disco DESPUÉS de confirmar."""
     archivos: list[Path] = []
+    # El reto de la semana: las grabaciones van dentro de un JSON y el chat
+    # cuelga de la entrega, así que se quitan antes que la propia entrega.
+    from src.db.opdracht import OpdrachtEntrega, OpdrachtMensaje
+    from src.services.opdracht.opdracht import archivos_de
+
+    archivos += [r for r in (_archivo(v) for v in await archivos_de(user_id, db_session)) if r is not None]
+    await db_session.execute(
+        delete(OpdrachtMensaje).where(OpdrachtMensaje.entrega_id.in_(select(OpdrachtEntrega.id).where(OpdrachtEntrega.user_id == user_id)))  # type: ignore
+    )
     for nombre, columnas, con_archivo in _SUELTAS:
         t = SQLModel.metadata.tables.get(nombre)
         if t is None:

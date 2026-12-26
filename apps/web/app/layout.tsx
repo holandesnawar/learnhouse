@@ -1,6 +1,7 @@
 import '../styles/globals.css'
 import { getLEARNHOUSE_TOP_DOMAIN_VAL, getLEARNHOUSE_TELEMETRY_DISABLED_VAL } from '@services/config/config'
 import type { Metadata, Viewport } from 'next'
+import { iconosEscuela } from '@/lib/brand'
 import Script from 'next/script'
 import Providers from '@components/Providers'
 import CajasQueCrecen from '@components/Objects/CajasQueCrecen/CajasQueCrecen'
@@ -10,21 +11,10 @@ import { Wix_Madefor_Text, Poppins, Inter, Noto_Color_Emoji } from 'next/font/go
 const isDevEnv = getLEARNHOUSE_TOP_DOMAIN_VAL() === 'localhost'
 const isTelemetryDisabled = getLEARNHOUSE_TELEMETRY_DISABLED_VAL() === 'true'
 
-// El icono de la pestaña por defecto: **el mismo archivo que la web**
-// (`nawar-web/public/favicon.png`, copiado aquí byte a byte). Antes apuntaba a
-// `docs.holandesnawar.com/img/Nawar.favicon.png`, que es un icono viejo y
-// distinto del de la web, y encima colgaba de un dominio de fuera.
-//
-// Esto es solo el valor por defecto: las páginas de la organización y las de
-// `/auth` siguen usando el favicon subido desde el panel, que manda.
-const NAWAR_FAVICON = '/nawar-favicon.png'
-
-// El icono de la pantalla de inicio al instalar la escuela como app. Es el
-// mismo dibujo que el favicon pero SIN transparencia: iOS no respeta el alfa
-// en los iconos de pantalla de inicio y las esquinas redondeadas saldrían
-// negras. Se generan desde `nawar-favicon.png` (ver manifest.webmanifest).
-const NAWAR_APPLE_ICON = '/nawar-apple-touch-icon.png'
-
+// El icono de la pestaña y el de la pantalla de inicio salen de `lib/brand.ts`
+// (`iconosEscuela`), igual que en las páginas de la organización y las de
+// `/auth`. El de la pantalla de inicio va sin transparencia: iOS no respeta el
+// alfa y las esquinas saldrían negras.
 export const metadata: Metadata = {
   applicationName: 'Holandés Nawar',
   // Instalar la escuela en el móvil (ver components/PWA/InstallAppPrompt.tsx).
@@ -32,11 +22,7 @@ export const metadata: Metadata = {
   // de `proxy.ts` excluye `[\w-]+\.\w+`, así que los archivos sueltos de /public
   // no pasan por el middleware de tenancy. Una carpeta (/icons/…) SÍ pasaría.
   manifest: '/manifest.webmanifest',
-  icons: {
-    icon: NAWAR_FAVICON,
-    shortcut: NAWAR_FAVICON,
-    apple: NAWAR_APPLE_ICON,
-  },
+  icons: iconosEscuela(),
   appleWebApp: {
     capable: true,
     title: 'Holandés Nawar',

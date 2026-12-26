@@ -1066,3 +1066,73 @@ export const pararAcceso = (orgId: number, userId: number, datos: { motivo: stri
 
 export const abrirAcceso = (orgId: number, userId: number, t: string) =>
   pedir<AccesoParado>(`panel/org/${orgId}/alumnos/${userId}/acceso/parar`, 'DELETE', null, t)
+
+// ─── Qué ve y qué le llega a un alumno (24/12/2026) ────────────────────────
+// Servidor: services/panel/acceso_persona.py. Solo administradores.
+export type RecursoAlumno = {
+  recurso: string
+  nombre: string
+  ve: boolean
+  /** Lo que vería sin nada puesto a mano. */
+  normal: boolean
+  por_que: string
+  publicado: boolean
+  a_mano: { por: string; at: string } | null
+}
+export type QueVe = {
+  es_alumno: boolean
+  grupos: string[]
+  clases: RecursoAlumno[]
+  canales: RecursoAlumno[]
+  aviso: string
+  parado: string
+}
+export type AvisoRecibido = { titulo: string; texto: string; tipo?: string; at: string; visto?: boolean }
+export type AvisosAlumno = {
+  moviles: number
+  apagados: string[]
+  enviados: AvisoRecibido[]
+  esperan: AvisoRecibido[]
+  campana: AvisoRecibido[] | null
+}
+
+export const getQueVe = (orgId: number, userId: number, t: string) =>
+  pedir<QueVe>(`panel/org/${orgId}/alumnos/${userId}/que-ve`, 'GET', null, t)
+
+/** true = encender, false = apagar, null = volver a lo de sus grupos. */
+export const ponerQueVe = (orgId: number, userId: number, recurso: string, ve: boolean | null, t: string) =>
+  pedir<QueVe>(`panel/org/${orgId}/alumnos/${userId}/que-ve`, 'PUT', { recurso, ve }, t)
+
+export const getAvisosAlumno = (orgId: number, userId: number, t: string) =>
+  pedir<AvisosAlumno>(`panel/org/${orgId}/alumnos/${userId}/avisos`, 'GET', null, t)
+
+// ─── Actualizaciones (22/12/2026) ──────────────────────────────────────────
+// Servidor: services/actualizaciones/actualizaciones.py. Solo administradores.
+export type CambioEscuela = {
+  id: string
+  titulo: string
+  que: string
+  donde: ('escuela' | 'web' | 'app')[]
+  tipo: 'nuevo' | 'mejora' | 'arreglo'
+  estado: 'apuntado' | 'haciendo' | 'listo' | 'publicado'
+  dia: string
+  decision?: '' | 'siguiente' | 'no'
+  nota?: string
+}
+export type Actualizaciones = {
+  semana: CambioEscuela[]
+  siguiente: CambioEscuela[]
+  fuera: CambioEscuela[]
+  versiones: { id: string; titulo: string; fecha: string; cambios: CambioEscuela[] }[]
+  apuntes: { id: string; texto: string; por: string; at: string }[]
+  /** Falso si no se ha podido leer lo que está sin publicar. */
+  al_dia: boolean
+}
+export const getActualizaciones = (orgId: number, t: string) =>
+  pedir<Actualizaciones>(`panel/org/${orgId}/actualizaciones`, 'GET', null, t)
+export const decidirCambio = (orgId: number, id: string, datos: { decision: string; nota: string }, t: string) =>
+  pedir<Actualizaciones>(`panel/org/${orgId}/actualizaciones/cambio/${id}`, 'PUT', datos, t)
+export const apuntarCambio = (orgId: number, texto: string, t: string) =>
+  pedir<Actualizaciones>(`panel/org/${orgId}/actualizaciones/apuntes`, 'POST', { texto }, t)
+export const borrarApunte = (orgId: number, id: string, t: string) =>
+  pedir<Actualizaciones>(`panel/org/${orgId}/actualizaciones/apuntes/${id}`, 'DELETE', {}, t)

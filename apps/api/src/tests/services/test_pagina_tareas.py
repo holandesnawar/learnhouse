@@ -3,6 +3,8 @@ semana, quién corrige, los 12 estándares y lo que ve el alumno."""
 
 import json
 
+import src.db.acceso_persona  # noqa: F401 (la tabla)
+import src.db.opdracht  # noqa: F401 (la tabla)
 from src.db.exercise_attempts import ExerciseAttempt
 from src.db.organization_config import OrganizationConfig
 from src.services.equipo import monitores as M

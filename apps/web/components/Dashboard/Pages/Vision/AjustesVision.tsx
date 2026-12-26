@@ -6,6 +6,7 @@
  * Se guardan en la configuración de la escuela (org_config `vision_ajustes`).
  */
 
+import { aNumero } from '@/lib/nawar/importe'
 import React, { useEffect, useState } from 'react'
 import { Loader2, Plus, X } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -26,7 +27,7 @@ type Texto = {
 }
 
 const coma = (n: number) => String(n).replace('.', ',')
-const numero = (t: string) => Number(String(t).replace(',', '.'))
+const numero = (t: string) => aNumero(t)
 
 function aTexto(a: Ajustes): Texto {
   return {

@@ -10,7 +10,7 @@ import AvisosEnLaApp from '@components/Objects/App/AvisosEnLaApp'
 import NativoApp from '@components/Objects/App/NativoApp'
 import RecordarCuenta from '@components/Objects/App/RecordarCuenta'
 import { getOrganizationContextInfo } from '@services/organizations/orgs'
-import { getOrgFaviconMediaDirectory, getOrgLogoMediaDirectory } from '@services/media/media'
+import { iconosEscuela } from '@/lib/brand'
 
 export async function generateMetadata({
   params,
@@ -23,20 +23,9 @@ export async function generateMetadata({
       revalidate: 86400,
       tags: ['organizations'],
     })
-    const faviconImage = org?.config?.config?.customization?.general?.favicon_image || org?.config?.config?.general?.favicon_image
-    if (faviconImage) {
-      return {
-        icons: { icon: getOrgFaviconMediaDirectory(org.org_uuid, faviconImage), apple: '/nawar-apple-touch-icon.png' },
-      }
-    }
-    // Fall back to the org logo so there's always a branded favicon.
-    if (org?.logo_image) {
-      return {
-        icons: { icon: getOrgLogoMediaDirectory(org.org_uuid, org.logo_image), apple: '/nawar-apple-touch-icon.png' },
-      }
-    }
+    return { icons: iconosEscuela(org) }
   } catch {}
-  return {}
+  return { icons: iconosEscuela() }
 }
 
 export default async function RootLayout(props: {

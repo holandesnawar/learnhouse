@@ -42,7 +42,7 @@ ROL_ALUMNO = 4
 
 
 async def list_org_recipients(
-    org_id: int, db_session: AsyncSession, grupos: Optional[List[int]] = None
+    org_id: int, db_session: AsyncSession, grupos: Optional[List[int]] = None, canal: str = ""
 ) -> List[Tuple[str, str]]:
     """(email, nombre) de cada ALUMNO de la escuela.
 
@@ -79,6 +79,15 @@ async def list_org_recipients(
                     select(UserGroupUser.user_id).where(UserGroupUser.usergroup_id.in_(grupos))  # type: ignore[attr-defined]
                 )
             ).scalars().all()
+        )
+
+    # Un aviso que sale de un canal: también a quien se le encendió a mano y
+    # nunca a quien se le apagó (24/12/2026, services/panel/acceso_persona.py).
+    if canal:
+        from src.services.panel.acceso_persona import ajustar_ids
+
+        en_grupos = await ajustar_ids(
+            canal, en_grupos if en_grupos is not None else {uid for _, _, _, uid in rows}, db_session
         )
 
     recipients: List[Tuple[str, str]] = []
@@ -219,7 +228,9 @@ async def broadcast(
         except Exception as e:  # noqa: BLE001
             logger.warning("Aviso no guardado en la campana: %s", e)
 
-    recipients = await list_org_recipients(org_id, db_session, grupos=grupos)
+    a_dedo = any(str(g).isdigit() for g in (payload.get("grupos") or []))
+    canal = "" if a_dedo else (payload.get("community_uuid") or "").strip()
+    recipients = await list_org_recipients(org_id, db_session, grupos=grupos, canal=canal)
     return {"recipients": recipients, "count": len(recipients)}
 
 

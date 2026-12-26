@@ -2715,6 +2715,8 @@ html.app-borde .fixed.inset-0.flex.justify-end:not(.hoja-app),
 html.app-borde .fixed.inset-0.flex.flex-col:not(.hoja-app):not(.cajon-app),
 html.app-borde .fixed.inset-0.flex.items-stretch:not(.hoja-app) { padding-top: var(--sa-top); }
 html.en-app .abajo-app { margin-bottom: var(--abajo-total); }
+/* Un botón pegado abajo (`sticky`): encima de la barra de pestañas. */
+html.en-app .pegado-abajo-app { bottom: var(--abajo-total); }
 html.en-app .abajo-fijo-app { padding-bottom: var(--sa-bottom); }
 html.en-app .nawar-auth-shell { padding-top: var(--sa-top); padding-bottom: var(--sa-bottom); }
 /* En la app no se elige el texto al mantener el dedo en botones y menús (sí en

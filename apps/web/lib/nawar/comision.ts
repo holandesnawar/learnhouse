@@ -7,6 +7,8 @@
  * closer la seteó): manda sobre el de Visión en lo pendiente (ComisionPct).
  * Ver apps/api/src/services/panel/comisiones.py.
  */
+import { aCentimos } from './importe'
+
 
 /** Lo que le toca con ese %, en céntimos. */
 export function comisionCents(baseCents: number, pct: number): number {
@@ -32,8 +34,6 @@ export function aCaja(cents: number): string {
 /** Lo escrito en la caja a céntimos: «65,25», «1.200,50» o «65.25» (con
  * coma, los puntos son de miles). null si no es un importe. */
 export function leerEuros(texto: string): number | null {
-  const limpio = (texto || '0').trim()
-  const numero = limpio.includes(',') ? limpio.replace(/\./g, '').replace(',', '.') : limpio
-  const cents = Math.round(parseFloat(numero) * 100)
+  const cents = aCentimos((texto || '').trim() || '0')
   return Number.isFinite(cents) && cents >= 0 ? cents : null
 }

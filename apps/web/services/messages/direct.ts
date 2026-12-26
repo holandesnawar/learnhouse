@@ -96,6 +96,8 @@ const base = () => `${getAPIUrl()}messages`
 export function mediaSrc(url: string): string {
   if (!url) return ''
   if (url.startsWith('http')) return url
+  // Los dibujos de la marca los sirve la propia web (lib/brand.ts), no la API.
+  if (url.startsWith('/nawar-')) return url
   // getBackendUrl() ya termina en "/" (así lo exige la configuración).
   return `${getBackendUrl()}${url.replace(/^\//, '')}`
 }

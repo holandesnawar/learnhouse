@@ -164,6 +164,9 @@ async def panel(org_id: int, db_session: AsyncSession) -> dict:
     # Las clases en directo, con sus grupos, quién la da y la semana en curso.
     resumen = {r["course_uuid"]: r for r in await tareas.resumen_clases(org_id, db_session)}
     enlaces = (await db_session.execute(select(UserGroupResource).where(UserGroupResource.org_id == org_id))).scalars().all()
+    from src.services.panel.acceso_persona import mapa
+
+    a_mano = await mapa(db_session)
     clases = []
     for c in await tareas.clases_en_directo(org_id, db_session):
         curso = await _curso(c["uuid"], org_id, db_session)
@@ -174,7 +177,9 @@ async def panel(org_id: int, db_session: AsyncSession) -> dict:
         alumnos = [
             p["id"]
             for p in personas.values()
-            if p["rol"] == ROL_ALUMNO and p["id"] not in excluidos and ve_la_clase(bool(curso.public), ids, grupos_de.get(p["id"], []))
+            if p["rol"] == ROL_ALUMNO
+            and p["id"] not in excluidos
+            and a_mano.get(p["id"], {}).get(curso.course_uuid, ve_la_clase(bool(curso.public), ids, grupos_de.get(p["id"], [])))
         ]
         r = resumen.get(u)
         clases.append(
@@ -217,7 +222,8 @@ async def panel(org_id: int, db_session: AsyncSession) -> dict:
         if p["rol"] != ROL_ALUMNO or p["id"] in excluidos:
             continue
         mios = grupos_de.get(p["id"], [])
-        ve = [c for c in clases if ve_la_clase(c["publico"], c["grupos"], mios)]
+        suyas = a_mano.get(p["id"], {})
+        ve = [c for c in clases if suyas.get(f"course_{c['uuid']}", ve_la_clase(c["publico"], c["grupos"], mios))]
         alumnos.append(
             {
                 "id": p["id"],
@@ -226,6 +232,8 @@ async def panel(org_id: int, db_session: AsyncSession) -> dict:
                 "grupos": sorted(mios),
                 "clases": [c["uuid"] for c in ve],
                 "aviso": avisos_de(ve),
+                # Cuántas clases o chats tiene puestos a mano (acceso_persona.py).
+                "a_mano": len(suyas),
             }
         )
 

@@ -186,7 +186,7 @@ function OrgRoles() {
                                 dialogTitle={t('dashboard.users.roles.modals.create.title')}
                                 dialogDescription={t('dashboard.users.roles.modals.create.description')}
                                 dialogTrigger={
-                                    <button className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors">
+                                    <button className="flex items-center gap-2 px-4 py-2 bg-[#0B1020] text-white rounded-lg text-sm font-medium hover:bg-[#232A3D] transition-colors">
                                         <Shield className="w-4 h-4" />
                                         <span>{t('dashboard.users.roles.actions.create')}</span>
                                     </button>
@@ -261,7 +261,7 @@ function OrgRoles() {
                                         dialogTitle={t('dashboard.users.roles.modals.view_rights.title', { roleName: role.name })}
                                         dialogDescription={t('dashboard.users.roles.modals.view_rights.description')}
                                         dialogTrigger={
-                                            <button className="flex-1 flex justify-center items-center gap-1.5 h-8 px-3 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-md text-xs font-semibold transition-all">
+                                            <button className="flex-1 flex justify-center items-center gap-1.5 h-8 px-3 border border-[#E6E8EE] text-[#0B1020] hover:border-[#D3D8E2] rounded-md text-xs font-semibold transition-all">
                                                 <Eye className="w-4 h-4" />
                                                 <span>{t('dashboard.users.roles.actions.view_rights')}</span>
                                             </button>
@@ -380,7 +380,7 @@ function OrgRoles() {
                                                     dialogTitle={t('dashboard.users.roles.modals.view_rights.title', { roleName: role.name })}
                                                     dialogDescription={t('dashboard.users.roles.modals.view_rights.description')}
                                                     dialogTrigger={
-                                                        <button className="flex items-center gap-1.5 h-8 px-3 bg-sky-50 text-sky-700 hover:bg-sky-100 rounded-md text-xs font-semibold transition-all">
+                                                        <button className="flex items-center gap-1.5 h-8 px-3 border border-[#E6E8EE] text-[#0B1020] hover:border-[#D3D8E2] rounded-md text-xs font-semibold transition-all">
                                                             <Eye className="w-3.5 h-3.5" />
                                                             <span>{t('dashboard.users.roles.actions.view_rights')}</span>
                                                         </button>

@@ -10,7 +10,9 @@ conversación».
 - Lo escribe un administrador: el tema y, si quiere, una nota corta (qué
   vocabulario, qué preguntas). Se puede dejar puesto el de la semana que viene.
 - Sin tabla: org_config `tema_semana` = {"<lunes AAAA-MM-DD>": {tema, nota,
-  por, at}}. Se guardan las últimas 26 semanas; lo más viejo se va solo.
+  por, at, tema_id}}. Se guardan las últimas 104 semanas (dos años): es también
+  el historial de qué temas se han visto (25/12/2026). `tema_id` es el tema del
+  banco del que sale (`services/temas/temas.py`); escrito a mano, no lo lleva.
 - Tema vacío = se quita el de esa semana.
 - Solo el equipo: los alumnos no lo ven.
 """
@@ -24,7 +26,7 @@ from typing import Any, Optional
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 CLAVE = "tema_semana"
-MAX_SEMANAS = 26
+MAX_SEMANAS = 104
 TOPE_TEMA = 140
 TOPE_NOTA = 600
 
@@ -44,7 +46,7 @@ def de_la_semana(temas: dict[str, dict], lunes: str) -> Optional[dict]:
     t = temas.get(lunes)
     if not t:
         return None
-    return {"semana": lunes, "tema": t.get("tema") or "", "nota": t.get("nota") or "", "por": t.get("por") or ""}
+    return {"semana": lunes, "tema": t.get("tema") or "", "nota": t.get("nota") or "", "por": t.get("por") or "", "tema_id": int(t.get("tema_id") or 0)}
 
 
 def para_la_sala(temas: dict[str, dict], hoy: date) -> dict:
@@ -60,14 +62,19 @@ def para_la_sala(temas: dict[str, dict], hoy: date) -> dict:
     }
 
 
-def poner(temas: dict[str, dict], lunes: str, tema: str, nota: str, por: str, ahora: str) -> dict[str, dict]:
-    """Devuelve los temas con el de esa semana puesto (o quitado). Pura."""
+def poner(temas: dict[str, dict], lunes: str, tema: str, nota: str, por: str, ahora: str, tema_id: int = 0) -> dict[str, dict]:
+    """Devuelve los temas con el de esa semana puesto (o quitado). Cambiar solo
+    la nota no suelta el tema del banco. Pura."""
     nuevos = dict(temas)
     tema = _linea(tema, TOPE_TEMA)
     if not tema:
         nuevos.pop(lunes, None)
     else:
+        antes = temas.get(lunes) or {}
+        ident = int(tema_id or 0) or (int(antes.get("tema_id") or 0) if antes.get("tema") == tema else 0)
         nuevos[lunes] = {"tema": tema, "nota": str(nota or "").strip()[:TOPE_NOTA], "por": por, "at": ahora}
+        if ident:
+            nuevos[lunes]["tema_id"] = ident
     return dict(sorted(nuevos.items())[-MAX_SEMANAS:])
 
 

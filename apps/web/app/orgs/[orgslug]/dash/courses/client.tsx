@@ -20,6 +20,7 @@ import { Download, Copy } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { PlanLevel } from '@services/plans/plans'
 import { OrgUsageResponse, orgUsageFetcher } from '@services/orgs/usage'
+import { BOTON } from '@components/Dashboard/Pages/Panel/ui'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { deleteCourseFromBackend, cloneCourse } from '@services/courses/courses'
 import { exportCoursesBatch, downloadBlob, ExportStatus } from '@services/courses/transfer'
@@ -428,7 +429,7 @@ function CoursesHome(params: CourseProps) {
 
   if (isCoursesLoading) {
     return (
-      <div className="h-full w-full bg-[#f8f8f8] pl-4 pr-4 sm:pl-10 sm:pr-10">
+      <div className="h-full w-full bg-white pl-4 pr-4 sm:pl-10 sm:pr-10">
         <div className="mb-6 pt-6 animate-pulse">
           <div className="h-4 bg-gray-200 rounded w-32 mb-6" />
           <div className="h-8 bg-gray-200 rounded w-48 mb-8" />
@@ -450,14 +451,14 @@ function CoursesHome(params: CourseProps) {
 
   return (
     <FeatureGate feature="courses" orgslug={orgslug} context="dashboard">
-    <div className="h-full w-full bg-[#f8f8f8] pl-4 pr-4 sm:pl-10 sm:pr-10">
+    <div className="h-full w-full bg-white pl-4 pr-4 sm:pl-10 sm:pr-10">
       <div className="mb-6 pt-6">
         <Breadcrumbs items={[
           { label: t('courses.courses'), href: '/dash/courses', icon: <BookCopy size={14} /> }
         ]} />
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mt-4">
           <div className="flex items-center space-x-4">
-            <h1 className="text-3xl font-bold mb-4 sm:mb-0">{t('dashboard.courses.title')}</h1>
+            <h1 className="text-[22px] sm:text-[26px] font-semibold text-[#0B1020] tracking-[-0.02em] mb-4 sm:mb-0" style={{ fontFamily: 'Poppins, sans-serif' }}>{t('dashboard.courses.title')}</h1>
           </div>
           <AuthenticatedClientElement
             checkMethod="roles"
@@ -485,9 +486,7 @@ function CoursesHome(params: CourseProps) {
                 dialogTrigger={
                   <button
                     disabled={courseLimitReached}
-                    className={`rounded-lg bg-black transition-all duration-100 ease-linear antialiased p-2 px-5 my-auto font text-xs font-bold text-white nice-shadow flex space-x-2 items-center ${
-                      courseLimitReached ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105'
-                    }`}
+                    className={`${BOTON} ${courseLimitReached ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     <Download className="w-4 h-4" />
                     <span>{t('dashboard.courses.import_course')}</span>

@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { BRAND } from '@/lib/brand'
 
 /**
  * El logo de la escuela con vida (18/12/2026, para la app; el logo nuevo desde
@@ -14,7 +15,7 @@ export default function LogoVivo({ ancho = 190, className = '' }: { ancho?: numb
   useEffect(() => {
     if (copia) return
     let vivo = true
-    fetch('/nawar-marca.svg')
+    fetch(BRAND.logo.claro)
       .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
       .then((t) => {
         if (!t.includes('<svg')) return
@@ -29,7 +30,7 @@ export default function LogoVivo({ ancho = 190, className = '' }: { ancho?: numb
   return (
     <div className={`logo-vivo ${className}`} style={{ width: ancho }} aria-label="Holandés Nawar" role="img">
       <style>{CSS}</style>
-      {svg ? <div dangerouslySetInnerHTML={{ __html: svg }} /> : <img src="/nawar-marca.svg" alt="" className="w-full" />}
+      {svg ? <div dangerouslySetInnerHTML={{ __html: svg }} /> : <img src={BRAND.logo.claro} alt="" className="w-full" />}
     </div>
   )
 }

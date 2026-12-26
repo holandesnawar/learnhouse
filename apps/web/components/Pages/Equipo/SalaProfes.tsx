@@ -11,6 +11,8 @@
  *   siguientes y lo pendiente de las anteriores.
  * - **Calendario** (`CalendarioEquipo`): todas las clases de las próximas
  *   semanas, con quién da cada una.
+ * - **Temas de clase** (25/12/2026, `Temas/TemasClase`): el tema de cada
+ *   semana para todas las clases, el banco y lo que ya se ha visto.
  * - **Presentaciones** (22/11/2026, `PresentacionesEquipo`): qué presentación
  *   tiene cada clase, cuál abre la pizarra, si tiene notas y qué ven los
  *   alumnos; arriba, lo que hay que revisar.
@@ -44,6 +46,7 @@ import ArchivoClases from './ArchivoClases'
 import PresentacionesEquipo from './PresentacionesEquipo'
 import ManualEquipo from './ManualEquipo'
 import TareasEquipo from './TareasEquipo'
+import TemasClase from './Temas/TemasClase'
 import LoQueToca from './LoQueToca'
 import QuienVeEspacios from './QuienVeEspacios'
 import { POPPINS } from './estilo'
@@ -51,13 +54,14 @@ import { useEspacio } from '@/lib/nawar/espacioStore'
 import { esDe } from '@/lib/nawar/clasesProfes'
 import { agendaEquipo, cuando } from '@/lib/nawar/salaProfes'
 
-type Vista = 'clases' | 'tareas' | 'calendario' | 'presentaciones' | 'archivo' | 'manual' | 'alumnos'
+type Vista = 'clases' | 'tareas' | 'calendario' | 'temas' | 'presentaciones' | 'archivo' | 'manual' | 'alumnos'
 
 /** En el Panel, una línea debajo del título de cada parte. */
 const QUE_ES: Record<Vista, string> = {
   clases: '',
   tareas: 'Lo que no es dar clase: vídeos, encargos y lo que os vais pasando.',
   calendario: 'Todas las clases de las próximas semanas y quién da cada una.',
+  temas: 'Un tema por semana para todas las clases: los que vienen, los que se han visto y los que faltan.',
   presentaciones: 'Qué presentación tiene cada clase y qué ven los alumnos.',
   archivo: 'Las clases que ya se han dado, mes a mes.',
   manual: 'Cómo hacemos cada cosa, paso a paso.',
@@ -84,7 +88,6 @@ export default function SalaProfes() {
   const [docAbrir, setDocAbrir] = useState<number | null>(() => Number(params?.get('doc')) || null)
   // `?tarea=` lo pone el aviso «Te han asignado una tarea».
   const tareaAbrir = Number(params?.get('tarea')) || null
-  const { clases, semanas, hoy, recargar } = useClasesEquipo(org, token)
 
   const monitor = !!yo.monitor
   // Los nombres de pila del equipo: para proponer quién da cada clase.
@@ -94,6 +97,8 @@ export default function SalaProfes() {
     // Las tareas que no son dar clase (03/12/2026): vídeos de YouTube, encargos…
     { id: 'tareas', titulo: 'Tareas' },
     { id: 'calendario', titulo: 'Calendario' },
+    // Un tema por semana para todas las clases, con antelación (25/12/2026).
+    { id: 'temas', titulo: 'Temas de clase' },
     // Qué presentación tiene cada clase y cuál abre la pizarra (22/11/2026). También el monitor.
     { id: 'presentaciones', titulo: 'Presentaciones' },
     { id: 'archivo', titulo: 'Clases dadas' },
@@ -104,6 +109,8 @@ export default function SalaProfes() {
   ]
   const pedida = (params?.get('vista') || 'clases') as Vista
   const vista: Vista = vistas.some((v) => v.id === pedida) ? pedida : 'clases'
+  // Solo en las partes que enseñan clases: Procesos, Tareas o Alumnos no las usan.
+  const { clases, semanas, hoy, recargar } = useClasesEquipo(org, token, !['tareas', 'manual', 'alumnos', 'temas'].includes(vista))
 
   useEffect(() => {
     window.dispatchEvent(new Event('nawar-vista'))
@@ -139,7 +146,7 @@ export default function SalaProfes() {
   const ver = params?.get('ver') || ''
   const tituloVista =
     vista === 'alumnos'
-      ? { progreso: 'Progreso', camino: 'Camino de 16 semanas' }[ver] || 'Seguimiento'
+      ? { notas: 'Seguimiento', progreso: 'Progreso', camino: 'Camino de 16 semanas' }[ver] || 'Para hoy'
       : vista === 'clases' && yo.admin
         ? 'Quién tiene qué'
         : vistas.find((v) => v.id === vista)?.titulo || ''
@@ -176,7 +183,7 @@ export default function SalaProfes() {
             </div>
           ) : null}
         </div>
-        {vista === 'clases' || (conEspacios && vista !== 'calendario') ? null : <TemaSemana orgId={org?.id} token={token} admin={yo.admin} temas={temas} onCambio={setTemas} />}
+        {vista === 'clases' || vista === 'temas' || (conEspacios && vista !== 'calendario') ? null : <TemaSemana orgId={org?.id} token={token} admin={yo.admin} temas={temas} onCambio={setTemas} />}
         {conEspacios ? null : <nav className={`mt-5 flex gap-1 overflow-x-auto border-b border-[#E4E8F2] -mx-4 px-4 sm:mx-0 sm:px-0`}>
           {vistas.map((v) => (
             <button
@@ -243,6 +250,8 @@ export default function SalaProfes() {
             recargar={recargar}
             nombres={nombres}
           />
+        ) : vista === 'temas' ? (
+          <TemasClase orgId={org?.id} token={token} yo={yo.id} abrir={Number(params?.get('tema')) || null} ruta={ruta} />
         ) : vista === 'presentaciones' ? (
           <PresentacionesEquipo
             clases={clases}

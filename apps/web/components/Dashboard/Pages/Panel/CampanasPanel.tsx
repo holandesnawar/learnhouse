@@ -6,6 +6,7 @@
  * normal con su campaña: sale también en Gastos y en Facturas); lo demás lo
  * calcula la escuela. Servidor: services/stats/campanas_cierre.py.
  */
+import { aNumero } from '@/lib/nawar/importe'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { CheckCircle2, ChevronRight, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
@@ -651,7 +652,7 @@ function DondeSeFue({
   }
 
   async function apuntar() {
-    const importe = parseFloat(String(nuevo.importe).replace(',', '.'))
+    const importe = aNumero(nuevo.importe)
     if (!nuevo.concepto.trim() || !(importe > 0)) return toast.error('Pon qué fue y cuánto costó')
     setGuardando(true)
     const r = await apuntarGasto(

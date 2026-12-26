@@ -90,7 +90,7 @@ ENFOQUE_DE_FABRICA = """## Qué ha cambiado (desde el 26/10/2026)
 ## Cómo es una semana del alumno
 - Sus lecciones y ejercicios en la escuela: 20-30 minutos al día, cuando le venga bien.
 - 1 masterclass en directo con un profesor. [POR COMPLETAR: día, hora y duración]
-- 2 spreekuren: sesiones en directo para hablar en neerlandés con otros alumnos, con un profe que guía la conversación. [POR COMPLETAR: días, horas, duración y cuántos alumnos por sesión]
+- 2 spreekuren (el Spreek Club), lunes y viernes de 18:00 a 21:00, para hablar en neerlandés con otros alumnos. De 18:00 a 19:00 hay un profe nativo que explica lo básico del tema y corrige; después se sigue practicando con el monitor. Puede ir solo a la primera hora.
 - Dudas por consultas y la comunidad de alumnos, cuando quiera.
 
 ## Qué incluye
@@ -125,7 +125,7 @@ ENFOQUE_DE_FABRICA = """## Qué ha cambiado (desde el 26/10/2026)
 Una clase en directo cada semana con un profesor de la escuela. [POR COMPLETAR: qué se trabaja en ella (el tema del módulo, dudas…), día, hora y duración]
 
 ### ¿Qué son los spreekuren?
-Sesiones en directo, dos veces por semana, para practicar hablando en neerlandés con otros alumnos, con un profe que guía la conversación. Son para soltarse a hablar con lo que va aprendiendo en las lecciones. [POR COMPLETAR: días, horas, duración y cuántos alumnos por sesión]
+Es el Spreek Club: lunes y viernes de 18:00 a 21:00, para practicar hablando con otros alumnos. La primera hora la abre un profe nativo con el monitor: explican lo básico para hablar del tema y corrigen. Las otras dos se practica con el monitor. Se puede ir solo un rato.
 
 ### ¿Tengo que saber hablar para ir a los spreekuren?
 No hace falta saber hablar: son para practicar lo que va aprendiendo, a su nivel. [POR COMPLETAR: si puede ir desde el primer día o a partir de cierto módulo]
@@ -137,7 +137,7 @@ Hay más práctica de hablar que eso: dos veces por semana habla en los spreekur
 Las lecciones y los ejercicios están abiertos a cualquier hora. [POR COMPLETAR: si la masterclass queda grabada y dónde se ve]. Los spreekuren son para hablar en directo.
 
 ### ¿Quién da las clases?
-[POR COMPLETAR: quién da la masterclass y quién los spreekuren]
+La masterclass, un profesor de la escuela. En los spreekuren, la primera hora la da un profe nativo y las otras dos las lleva el monitor, que no es profe: guía la práctica. No digas que las tres horas son con profe.
 
 ### ¿Cuándo empiezo?
 El mismo día que paga: le llega un correo para crear su contraseña y entra en la escuela. El acceso a la masterclass y a los spreekuren se lo activamos nosotros en cuanto vemos su pago.

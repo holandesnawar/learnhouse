@@ -22,6 +22,7 @@ from src.services.payments.payments import (
     process_webhook_event,
 )
 from src.services.security.rate_limiting import check_enroll_rate_limit
+from src.services.utils.pagina_aviso import pagina_aviso
 
 
 logger = logging.getLogger(__name__)
@@ -104,13 +105,6 @@ async def api_enroll_intent(
     return EnrollmentIntentResponse(**result)
 
 
-_PAGINA_ENLACE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Holandés Nawar</title></head>
-<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-background:#1D0084;color:#fff;font-family:system-ui,sans-serif;padding:24px;text-align:center">
-<div style="max-width:420px"><h1 style="font-size:22px;margin:0 0 12px">{titulo}</h1>
-<p style="font-size:16px;line-height:1.6;opacity:.9;margin:0">{texto}</p></div></body></html>"""
-
 # Los robots que abren un enlace para pintar su vista previa (16/11). Al pegar
 # el enlace de pago en WhatsApp, WhatsApp lo abre él solo: eso creaba una
 # matrícula «llegó al pago», un cliente de Stripe y, en una reserva, caducaba
@@ -156,15 +150,14 @@ _PAGINA_VISTA_PREVIA = """<!doctype html><html lang="es"><head><meta charset="ut
 
 # Quien ya pagó la formación y abre otra vez un enlace de pago (16/11): no se
 # le abre la caja, se le manda a entrar en la escuela.
-_PAGINA_YA_ALUMNA = """<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Ya estás en la escuela · Holandés Nawar</title></head>
-<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-background:#1D0084;color:#fff;font-family:system-ui,sans-serif;padding:24px;text-align:center">
-<div style="max-width:420px"><h1 style="font-size:22px;margin:0 0 12px">Ya estás matriculado/a</h1>
-<p style="font-size:16px;line-height:1.6;opacity:.9;margin:0 0 24px">Tu pago de la formación ya está hecho: no tienes que pagar nada más.
-Entra en la escuela con tu correo y tu contraseña. Si no la tienes, mira el correo «Welkom» que te mandamos.</p>
-<a href="{url}" style="display:inline-block;background:#4da3ff;color:#0a1656;font-weight:700;text-decoration:none;
-padding:14px 24px;border-radius:8px;font-size:15px">Entrar en la escuela</a></div></body></html>"""
+def _pagina_ya_alumna(url: str):
+    return pagina_aviso(
+        "Ya estás matriculado/a",
+        "Tu pago de la formación ya está hecho: no tienes que pagar nada más. Entra en la escuela con tu correo y tu "
+        "contraseña. Si no la tienes, mira el correo «Welkom» que te mandamos.",
+        "Entrar en la escuela",
+        url,
+    )
 
 
 @router.get(
@@ -197,11 +190,9 @@ async def api_pagar_enlace(
 
     datos = verificar(token, get_learnhouse_config().security_config.auth_jwt_secret_key)
     if not datos or not tipo_vale(datos, TIPO_PAGAR) or not datos.get("e"):
-        return HTMLResponse(
-            _PAGINA_ENLACE.format(
-                titulo="Este enlace ya no vale",
-                texto="Ha caducado o no está completo. Escríbenos por WhatsApp y te mandamos uno nuevo.",
-            ),
+        return pagina_aviso(
+            titulo="Este enlace|ya no vale.",
+            texto="Ha caducado o no está completo. Escríbenos por WhatsApp y te mandamos uno nuevo.",
             status_code=410,
         )
     # Ya pagó la formación: no se abre otra caja (16/11). Las cuotas de un
@@ -210,9 +201,7 @@ async def api_pagar_enlace(
     from src.services.payments.payments import ya_pago_la_formacion
 
     if await ya_pago_la_formacion(str(datos.get("e") or ""), db_session):
-        import html as _html
-
-        return HTMLResponse(_PAGINA_YA_ALUMNA.format(url=_html.escape(f"{_academy_url()}/login")), status_code=200)
+        return _pagina_ya_alumna(f"{_academy_url()}/login")
     pedido = EnrollmentCreate(
         email=datos["e"],
         first_name=datos.get("f") or "",
@@ -268,13 +257,9 @@ async def api_pagar_enlace(
                 precio_cents=pu if pu >= 50 else 0,
             )
     except HTTPException as exc:
-        import html
-
-        return HTMLResponse(
-            _PAGINA_ENLACE.format(
-                titulo="Ya está en marcha" if exc.status_code == 409 else "Ahora mismo no se puede pagar",
-                texto=html.escape(f"{exc.detail}. Escríbenos por WhatsApp y lo vemos."),
-            ),
+        return pagina_aviso(
+            titulo="Ya está|en marcha." if exc.status_code == 409 else "Ahora mismo|no se puede pagar.",
+            texto=f"{exc.detail}. Escríbenos por WhatsApp y lo vemos.",
             status_code=exc.status_code,
         )
     return RedirectResponse(url=resultado["payment_url"], status_code=303)
@@ -304,19 +289,15 @@ async def api_pagar_reserva(
     try:
         url = await abrir_pago(token, db_session)
     except HTTPException as exc:
-        titulo = "Ya está todo pagado" if exc.status_code == 409 else (
-            "Este enlace ya no vale" if exc.status_code == 410 else "Ahora mismo no se puede pagar"
+        titulo = "Ya está|todo pagado." if exc.status_code == 409 else (
+            "Este enlace|ya no vale." if exc.status_code == 410 else "Ahora mismo|no se puede pagar."
         )
-        import html
-
         detalle = str(exc.detail).rstrip()
         if detalle and detalle[-1] not in ".!?":
             detalle += "."
-        return HTMLResponse(
-            _PAGINA_ENLACE.format(
-                titulo=titulo,
-                texto=html.escape(f"{detalle} Si tienes cualquier duda, escríbenos por WhatsApp."),
-            ),
+        return pagina_aviso(
+            titulo=titulo,
+            texto=f"{detalle} Si tienes cualquier duda, escríbenos por WhatsApp.",
             status_code=exc.status_code,
         )
     return RedirectResponse(url=url, status_code=303)

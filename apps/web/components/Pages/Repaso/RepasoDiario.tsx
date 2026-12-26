@@ -9,13 +9,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, Check, X, SpeakerHigh, SpeakerSimpleHigh, Microphone, Lightning, ArrowCounterClockwise, Leaf } from '@phosphor-icons/react'
+import { ArrowRight, Check, X, SpeakerHigh, Microphone, Lightning, ArrowCounterClockwise, Leaf } from '@phosphor-icons/react'
 import { LESSONS, MODULES } from '@/lib/exercises-app/courseData'
 import { armarRepaso, leccionesVistas, TOTAL_PREGUNTAS, type PreguntaRepaso } from '@/lib/nawar/repasoDiario'
 import { useStudentInsights } from '@/hooks/queries/useStudentInsights'
 import { useRepaso, guardarRepaso } from '@services/student/repaso'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import DiloTu, { decirNl, parar, useSonando, OndasSonido } from '@components/Objects/Grabar/DiloTu'
+import DiloTu, { decirNl, parar, useSonando, useRepetirUltimo, olvidarUltimo, OndasSonido } from '@components/Objects/Grabar/DiloTu'
 import { pedirAudio, urlVoz } from '@/lib/nawar/vozPrecarga'
 
 const ordenModulo = new Map(MODULES.map((m) => [m.id, m.order]))
@@ -41,7 +41,21 @@ export default function RepasoDiario() {
   const [hablados, setHablados] = useState(0)
   const [final, setFinal] = useState<{ racha: number } | null>(null)
   // Al irse del repaso se para lo que suene (o esté a punto).
-  useEffect(() => () => parar(), [])
+  useEffect(() => () => {
+    parar()
+    olvidarUltimo()
+  }, [])
+  // En la app, arriba pone «Repaso diario» mientras se juega (antes se quedaba
+  // el título de la pantalla de antes, «Prepárate en 10 segundos»).
+  useEffect(() => {
+    const poner = (t: string) => {
+      ;(window as any).__nawarTituloApp = t
+      window.dispatchEvent(new Event('nawar-titulo-app'))
+    }
+    if (fase !== 'jugando') return
+    poner('Repaso diario')
+    return () => poner('')
+  }, [fase])
 
   const armadas = useMemo(() => {
     if (!insights || !repaso) return null
@@ -58,6 +72,8 @@ export default function RepasoDiario() {
 
   function empezar() {
     if (!armadas?.length) return
+    parar()
+    olvidarUltimo()
     setPreguntas(armadas)
     setI(0)
     setResultados([])
@@ -74,6 +90,8 @@ export default function RepasoDiario() {
   async function siguiente(r?: { id: string; ok: boolean }, hablo?: boolean) {
     const res = r ? [...resultados, r] : resultados
     const hab = hablados + (hablo ? 1 : 0)
+    parar()
+    olvidarUltimo()
     setResultados(res)
     setHablados(hab)
     const n = preguntas[i + 2]
@@ -202,7 +220,7 @@ export default function RepasoDiario() {
         <span className="shrink-0 text-[13px] font-medium tabular-nums text-[#5A6480]">
           {i + 1}/{preguntas.length}
         </span>
-        <IndicadorSonido />
+        <BotonOtraVez />
       </div>
       <div className={`${CAJA} px-5 py-6 sm:px-7`}>
         <p className="mb-3 text-[12px] font-medium text-[#8A93A3]">{p.leccion}</p>
@@ -252,7 +270,7 @@ function ElegirPaso({ p, onSiguiente }: { p: Extract<PreguntaRepaso, { tipo: 'el
             {suena && <span className="absolute inset-0 animate-ping rounded-full bg-[#0b2da0]/25" />}
             {suena ? <OndasSonido className="relative scale-150" /> : <SpeakerHigh size={34} weight="fill" />}
           </button>
-          <p className="mt-5 h-5 text-[13px] font-medium text-[#0b2da0]">{suena ? 'Sonando…' : ''}</p>
+          <p className="mt-4 h-5 text-[14px] font-medium text-[#0b2da0]">{suena ? 'Sonando…' : 'Escuchar otra vez'}</p>
           <p className={`mt-3 min-h-[28px] text-[20px] font-semibold text-[#0B1020] transition-opacity ${elegida ? 'opacity-100' : 'opacity-0'}`}>{p.nl}</p>
         </div>
       ) : (
@@ -319,16 +337,31 @@ function DecirPaso({ p, onSiguiente }: { p: Extract<PreguntaRepaso, { tipo: 'dec
   )
 }
 
-/** Arriba a la derecha mientras se juega: el altavoz se enciende al sonar. */
-function IndicadorSonido() {
+/**
+ * Arriba a la derecha mientras se juega: escuchar otra vez lo último que ha
+ * sonado en esta pregunta. Apagado hasta que suena algo: en una pregunta
+ * escrita, oírlo antes de contestar daría la respuesta.
+ */
+function BotonOtraVez() {
   const suena = useSonando()
+  const repetir = useRepetirUltimo()
   return (
-    <span
-      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${suena ? 'bg-[#0b2da0] text-white' : 'text-[#B9C3D6]'}`}
-      aria-label={suena ? 'Está sonando' : 'En silencio'}
+    <button
+      type="button"
+      onClick={() => repetir?.()}
+      disabled={!repetir}
+      aria-label="Escuchar otra vez"
+      title="Escuchar otra vez"
+      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors active:scale-95 ${
+        suena
+          ? 'border-[#0b2da0] bg-[#0b2da0] text-white'
+          : repetir
+            ? 'border-[#D9DFEA] bg-white text-[#0b2da0]'
+            : 'border-[#E9EDF5] bg-transparent text-[#B9C3D6]'
+      }`}
     >
-      {suena ? <OndasSonido className="scale-75" /> : <SpeakerSimpleHigh size={18} weight="fill" />}
-    </span>
+      {suena ? <OndasSonido className="scale-90" /> : <SpeakerHigh size={20} weight="fill" />}
+    </button>
   )
 }
 

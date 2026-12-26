@@ -19,6 +19,7 @@ from src.db.users import AnonymousUser, PublicUser
 from src.routers.salas import _roles
 from src.security.auth import get_current_user
 from src.services.equipo import equipo as E
+from src.services.equipo import para_hoy as PH  # (registra la tabla seguimiento_contacto)
 from src.services.equipo import seguimiento_alumnos as _seguimiento  # noqa: F401  (registra la tabla seguimiento_alumno)
 
 router = APIRouter()
@@ -357,6 +358,76 @@ async def api_seguimiento(
         "nombre": str(getattr(current_user, "first_name", "") or "").strip(),
     }
     return datos
+
+
+class ContactoIn(BaseModel):
+    motivo: str
+    canal: Optional[str] = ""
+    resultado: str
+    nota: Optional[str] = ""
+    volver_el: Optional[str] = ""
+    hito: Optional[int] = None
+
+
+class AvisoDiarioIn(BaseModel):
+    activo: bool
+
+
+@router.get("/org/{org_id}/para-hoy", summary="A quién escribir hoy, por qué y qué hacer (administradores y monitor; el monitor, sin pagos).")
+async def api_para_hoy(
+    org_id: int,
+    user_id: Optional[int] = None,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    admin = await _ve_seguimiento(current_user, org_id, db_session)
+    nombre = str(getattr(current_user, "first_name", "") or "").strip()
+    datos = await PH.leer(org_id, db_session, admin, nombre, solo=user_id)
+    datos["soy"] = {"id": int(current_user.id), "admin": admin, "nombre": nombre}
+    datos["aviso"] = await PH.aviso_encendido(org_id, db_session)
+    return datos
+
+
+@router.put("/org/{org_id}/para-hoy/aviso", summary="Encender o apagar el aviso de cada mañana (administradores).")
+async def api_para_hoy_aviso(
+    org_id: int,
+    datos: AvisoDiarioIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    if not await _ve_seguimiento(current_user, org_id, db_session):
+        raise HTTPException(status_code=403, detail="Solo lo cambia un administrador")
+    return {"aviso": await PH.encender_aviso(org_id, datos.activo, db_session)}
+
+
+@router.post("/org/{org_id}/para-hoy/{user_id}", summary="Apuntar que se ha escrito, llamado o hablado con un alumno.")
+async def api_para_hoy_apuntar(
+    org_id: int,
+    user_id: int,
+    datos: ContactoIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    admin = await _ve_seguimiento(current_user, org_id, db_session)
+    try:
+        return await PH.apuntar(org_id, user_id, datos.model_dump(), E.nombre_de(current_user), current_user.id, admin, db_session)
+    except PH.ParaHoyError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje)
+
+
+@router.delete("/org/{org_id}/para-hoy/contacto/{contacto_id}", summary="Deshacer un contacto apuntado.")
+async def api_para_hoy_borrar(
+    org_id: int,
+    contacto_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    admin = await _ve_seguimiento(current_user, org_id, db_session)
+    try:
+        await PH.borrar(org_id, contacto_id, current_user.id, admin, db_session)
+    except PH.ParaHoyError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje)
+    return {"ok": True}
 
 
 @router.get("/org/{org_id}/alumnos/progreso", summary="Progreso de cada alumno, solo para mirar y sin datos de contacto (administradores y monitor).")

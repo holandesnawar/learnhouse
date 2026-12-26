@@ -12,8 +12,8 @@ import { getLEARNHOUSE_TOP_DOMAIN_VAL, getDeploymentMode } from '@services/confi
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useTranslation } from 'react-i18next'
 import { resendVerificationEmail } from '@services/auth/auth'
-import { getOrgLogoMediaDirectory } from '@services/media/media'
 import AuthShell from '@components/Auth/AuthShell'
+import MarcoAcceso, { Ayuda, BotonEnviar, Campo, CampoClave } from '@components/Auth/MarcoAcceso'
 import InstallAppPrompt from '@components/PWA/InstallAppPrompt'
 import { useEsApp, barraEstado } from '@/lib/nawar/app'
 import { rutaParaVolver } from '@/lib/auth/volver'
@@ -38,35 +38,21 @@ const LoginClient = (props: LoginClientProps) => {
   const [ssoEnabled, setSsoEnabled] = useState(false)
   const [ssoLoading, setSsoLoading] = useState(false)
   const enApp = useEsApp()
-  // En la app (18/12/2026), la pantalla de entrar es blanca, como la de
-  // cualquier programa; en la web sigue en azul. `c` = las clases de cada una.
-  const c = enApp
-    ? {
-        bloque: 'w-full',
-        sub: 'text-center text-[15px] text-[#5B6382] mt-3 mb-7',
-        label: 'text-[13px] font-semibold text-[#2B3150] tracking-[0.01em]',
-        input:
-          'w-full px-4 py-3.5 rounded-xl bg-white text-[#0B1033] placeholder:text-[#8A93A3] outline-none border border-[#DCE2EF] focus:border-[#0b2da0] focus:ring-[3px] focus:ring-[#0b2da0]/12 text-[16px] transition-colors',
-        ojo: 'text-[#8A93A3] hover:text-[#0B1033]',
-        error: 'text-xs text-rose-600',
-        olvido: 'text-[13px] font-semibold text-[#0b2da0]',
-        boton: 'mt-2 w-full inline-flex items-center justify-center gap-2.5 bg-[#0b2da0] active:bg-[#0a2690] text-white font-semibold py-3.5 rounded-xl transition-colors text-[16px]',
-        ayuda: 'text-center text-[13px] text-[#6B7393]',
-        ayudaLink: 'text-[#0b2da0] font-semibold',
-      }
-    : {
-        bloque: 'w-full text-white/95',
-        sub: 'text-center text-[15px] text-white/70 mt-4 mb-7',
-        label: 'text-[13px] font-semibold text-white/90 tracking-[0.01em]',
-        input:
-          'w-full px-4 py-3.5 rounded-xl bg-[#F0F5FF] hover:bg-[#E5ECFF] focus:bg-white text-[#1D0084] placeholder:text-[#1D0084]/45 outline-none border border-transparent focus:border-[#4da3ff] focus:ring-[3px] focus:ring-[#4da3ff]/22 text-[15px] transition-colors',
-        ojo: 'text-[#1D0084]/60 hover:text-[#1D0084]',
-        error: 'text-xs text-rose-300',
-        olvido: 'text-[12.5px] text-white/75 hover:text-white underline underline-offset-2',
-        boton: 'mt-2 w-full inline-flex items-center justify-center gap-2.5 bg-[#4da3ff] hover:bg-[#5eb4ff] text-[#1D0084] font-bold py-3.5 rounded-xl transition-colors text-[15px]',
-        ayuda: 'text-center text-[13px] text-white/55',
-        ayudaLink: 'text-white/85 underline underline-offset-2 hover:text-white',
-      }
+  // La pantalla de entrar DENTRO de la app (18/12/2026): blanca, con las cuentas
+  // del móvil. En la web es la del marco nuevo (26/12/2026, `MarcoAcceso`).
+  const c = {
+    bloque: 'w-full',
+    sub: 'text-center text-[15px] text-[#5B6382] mt-3 mb-7',
+    label: 'text-[13px] font-semibold text-[#2B3150] tracking-[0.01em]',
+    input:
+      'w-full px-4 py-3.5 rounded-xl bg-white text-[#0B1033] placeholder:text-[#8A93A3] outline-none border border-[#DCE2EF] focus:border-[#0b2da0] focus:ring-[3px] focus:ring-[#0b2da0]/12 text-[16px] transition-colors',
+    ojo: 'text-[#8A93A3] hover:text-[#0B1033]',
+    error: 'text-xs text-rose-600',
+    olvido: 'text-[13px] font-semibold text-[#0b2da0]',
+    boton: 'mt-2 w-full inline-flex items-center justify-center gap-2.5 bg-[#0b2da0] active:bg-[#0a2690] text-white font-semibold py-3.5 rounded-xl transition-colors text-[16px]',
+    ayuda: 'text-center text-[13px] text-[#6B7393]',
+    ayudaLink: 'text-[#0b2da0] font-semibold',
+  }
   useEffect(() => {
     if (enApp) barraEstado(true)
   }, [enApp])
@@ -281,8 +267,76 @@ const LoginClient = (props: LoginClientProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // En la web (26/12/2026): el marco nuevo, con el fallo dicho debajo de los
+  // campos y no en una franja arriba.
+  if (!enApp) {
+    const minutos = retryAfter ? ` ${t('auth.try_again_in', { minutes: Math.max(1, Math.ceil(retryAfter / 60)) })}` : ''
+    const fallo = !showErrorModal || verificationResent
+      ? ''
+      : errorType === 'ACCOUNT_LOCKED' || errorType === 'RATE_LIMITED'
+        ? `Demasiados intentos seguidos.${minutos || ' Espera unos minutos y vuelve a probar.'}`
+        : error
+    return (
+      <MarcoAcceso ayuda={false}>
+        <h1>
+          Iniciar sesión <span>en tu escuela.</span>
+        </h1>
+        <form noValidate onSubmit={formik.handleSubmit}>
+          <Campo nombre="Correo electrónico" error={formik.touched.email && (formik.errors.email as string)}>
+            <input
+              type="email"
+              name="email"
+              inputMode="email"
+              placeholder="tu@correo.com"
+              autoComplete="email"
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              value={formik.values.email}
+            />
+          </Campo>
+          <CampoClave
+            nombre="Contraseña"
+            name="password"
+            autoComplete="current-password"
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            value={formik.values.password}
+            error={formik.touched.password && (formik.errors.password as string)}
+          />
+          <Link href={formik.values.email ? `/forgot?email=${encodeURIComponent(formik.values.email)}` : '/forgot'} className="ac-olvido">
+            ¿Olvidaste tu contraseña?
+          </Link>
+          {fallo ? (
+            <p className="ac-error" role="alert">
+              {fallo}{' '}
+              {errorType === 'EMAIL_NOT_VERIFIED' ? (
+                <button type="button" onClick={handleResendVerification} disabled={isResendingVerification}>
+                  {isResendingVerification ? 'Enviando…' : 'Mándame otra vez el correo'}
+                </button>
+              ) : null}
+            </p>
+          ) : null}
+          {verificationResent ? (
+            <p className="ac-error" style={{ color: 'var(--clave)' }} role="status">
+              Te lo hemos mandado otra vez. Mira también en spam.
+            </p>
+          ) : null}
+          <BotonEnviar yendo={isSubmitting}>{isSubmitting ? 'Entrando…' : 'Entrar'}</BotonEnviar>
+        </form>
+        <InstallAppPrompt />
+        <Ayuda texto="¿No puedes entrar?" />
+        <a href="https://www.holandesnawar.com/formacion" className="ac-nuevo">
+          <span>
+            <b>¿Todavía no estudias con nosotros?</b>Mira cómo es la formación por dentro.
+          </span>
+          <ArrowRight strokeWidth={2.2} />
+        </a>
+      </MarcoAcceso>
+    )
+  }
+
   return (
-    <AuthShell claro={enApp}>
+    <AuthShell claro>
         {/* Error Top Bar */}
         {showErrorModal && (
           <div className={`
@@ -347,7 +401,7 @@ const LoginClient = (props: LoginClientProps) => {
           </div>
         )}
 
-        {enApp && vista === 'cuentas' ? (
+        {vista === 'cuentas' ? (
           <CuentasGuardadas
             cuentas={cuentas}
             onElegir={(c) => {
@@ -369,14 +423,7 @@ const LoginClient = (props: LoginClientProps) => {
           />
         ) : (
         <div className="relative z-0 w-full max-w-[420px] flex flex-col items-center gap-8">
-          {/* Open block — no glass card, matches the nawar-web look.
-              Logo intentionally omitted: the AuthShell navbar already
-              carries the Nawar logo at the top of every auth screen. */}
           <div className={c.bloque}>
-            {/* Title — same treatment as nawar-web hero on the landing:
-                Poppins 700, -0.03em tracking, white→45%-white gradient
-                identical to .text-gradient-white in the brand stylesheet.
-                Continues the home hero look on the auth screens. */}
             <h1
               className="text-center font-bold leading-[1.1]"
               style={{
@@ -386,21 +433,12 @@ const LoginClient = (props: LoginClientProps) => {
               }}
             >
               <span
-                style={
-                  enApp
-                    ? { color: '#0B1033' }
-                    : {
-                        background: 'linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0.45) 100%)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
-                      }
-                }
+                style={{ color: '#0B1033' }}
               >
-                {enApp && elegida ? 'Hola,' : 'Bienvenid@'}
+                {elegida ? 'Hola,' : 'Bienvenid@'}
               </span>{' '}
-              <span style={{ color: enApp ? '#0b2da0' : '#4da3ff' }}>
-                {enApp && elegida ? nombreDePila(elegida.nombre) || 'de vuelta' : 'de vuelta'}
+              <span style={{ color: '#0b2da0' }}>
+                {elegida ? nombreDePila(elegida.nombre) || 'de vuelta' : 'de vuelta'}
               </span>
             </h1>
             {/* "Tu escuela", no "tu plataforma de alumno": la palabra del
@@ -408,13 +446,12 @@ const LoginClient = (props: LoginClientProps) => {
                 no a un sitio al que perteneces). `mt-4` en vez de `mt-2`: iba
                 pegada al titular y se leía como parte de él. */}
             <p className={c.sub}>
-              {enApp && elegida ? 'Pon tu contraseña para entrar.' : 'Accede a tu escuela.'}
+              {elegida ? 'Pon tu contraseña para entrar.' : 'Accede a tu escuela.'}
             </p>
 
-          {/* Form — open block (no card), inputs in #F0F5FF with brand-blue text */}
           <FormLayout onSubmit={formik.handleSubmit}>
             <div className="flex flex-col gap-4 text-left">
-              {enApp && elegida ? (
+              {elegida ? (
                 <div className="flex items-center gap-3 rounded-2xl border-2 border-[#E3E8F3] bg-white px-3.5 py-3">
                   {/* El correo va en un campo (escondido) para que el llavero
                       del iPhone sepa de qué cuenta es la contraseña. */}
@@ -467,7 +504,7 @@ const LoginClient = (props: LoginClientProps) => {
                     <input
                       type={showPassword ? 'text' : 'password'}
                       autoComplete="current-password"
-                      autoFocus={enApp && !!elegida}
+                      autoFocus={!!elegida}
                       placeholder="••••••••"
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -518,21 +555,7 @@ const LoginClient = (props: LoginClientProps) => {
                 </button>
               </Form.Submit>
 
-              {/* Instalar la escuela como app. Va DEBAJO del botón de entrar,
-                  no encima: quien llega aquí viene a entrar, y una oferta por
-                  delante del formulario es una distracción en el peor sitio.
-                  El componente se esconde solo si ya está instalada, si el
-                  alumno la descartó, o en un escritorio que no puede
-                  instalarla. */}
-              {/* Dentro de la app no se ofrece instalar la app. */}
-              {!enApp ? <InstallAppPrompt /> : null}
-
-              {/* Sin `mt-4`. Ese margen, sumado al hueco que ya pone el `gap-4`
-                  del formulario, dejaba "¿Problemas para entrar?" descolgado al
-                  final. Y el envoltorio del botón de instalar se ha quitado
-                  porque en escritorio ese componente no pinta nada: quedaba un
-                  div vacío ocupando otro hueco entero. */}
-              {enApp && !elegida && cuentas.length ? (
+              {!elegida && cuentas.length ? (
                 <button type="button" onClick={() => setVista('cuentas')} className="text-center text-[14px] font-semibold text-[#0b2da0] active:opacity-60">
                   Volver a mis cuentas
                 </button>
@@ -540,7 +563,7 @@ const LoginClient = (props: LoginClientProps) => {
               <p className={c.ayuda}>
                 ¿Problemas para entrar?{' '}
                 <a
-                  href={enApp ? 'mailto:info@holandesnawar.com' : 'https://www.holandesnawar.com/contacto'}
+                  href="mailto:info@holandesnawar.com"
                   className={`${c.ayudaLink} transition-colors`}
                 >
                   Escríbenos
@@ -548,26 +571,15 @@ const LoginClient = (props: LoginClientProps) => {
                 .
               </p>
               {/* Las normas de la comunidad y la privacidad se aceptan al entrar (22/12/2026). */}
-              {enApp ? (
-                <p className="text-center text-[12.5px] leading-relaxed text-[#4B5272]">
-                  Al entrar aceptas las{' '}
-                  <Link href="/auth/condiciones" className="font-semibold text-[#0b2da0]">condiciones de uso</Link> y la{' '}
-                  <Link href="/auth/privacidad" className="font-semibold text-[#0b2da0]">política de privacidad</Link>.
-                </p>
-              ) : null}
+              <p className="text-center text-[12.5px] leading-relaxed text-[#4B5272]">
+                Al entrar aceptas las{' '}
+                <Link href="/auth/condiciones" className="font-semibold text-[#0b2da0]">condiciones de uso</Link> y la{' '}
+                <Link href="/auth/privacidad" className="font-semibold text-[#0b2da0]">política de privacidad</Link>.
+              </p>
             </div>
           </FormLayout>
           </div>
 
-          {/* Dentro de la app no se lleva a la web (allí se vende la formación). */}
-          {!enApp ? (
-            <a
-              href="https://www.holandesnawar.com"
-              className="text-[13px] text-white/55 hover:text-white/90 transition-colors"
-            >
-              ← Volver al inicio
-            </a>
-          ) : null}
         </div>
         )}
     </AuthShell>

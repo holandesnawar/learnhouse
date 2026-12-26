@@ -349,6 +349,16 @@ _ADDED_COLUMNS = [
     # El reto de 7 días: las grabaciones del primer día y del último (26/12/2026).
     "ALTER TABLE IF EXISTS reto_semana ADD COLUMN IF NOT EXISTS voces TEXT DEFAULT '{}'",
     "ALTER TABLE IF EXISTS reto_semana ADD COLUMN IF NOT EXISTS prueba BOOLEAN DEFAULT FALSE",
+    # El Planificador: las piezas del Estudio, en el calendario (25/12/2026).
+    "ALTER TABLE IF EXISTS estudio_item ADD COLUMN IF NOT EXISTS hora VARCHAR(5) DEFAULT ''",
+    "ALTER TABLE IF EXISTS estudio_item ADD COLUMN IF NOT EXISTS campana_id INTEGER DEFAULT 0",
+    "ALTER TABLE IF EXISTS estudio_item ADD COLUMN IF NOT EXISTS listo BOOLEAN DEFAULT FALSE",
+    "ALTER TABLE IF EXISTS estudio_item ADD COLUMN IF NOT EXISTS responsable VARCHAR(80) DEFAULT ''",
+    "ALTER TABLE IF EXISTS estudio_item ADD COLUMN IF NOT EXISTS archivos TEXT DEFAULT '[]'",
+    "ALTER TABLE IF EXISTS estudio_item ADD COLUMN IF NOT EXISTS enlaces TEXT DEFAULT '[]'",
+    # Lo que decía cada aviso al móvil, para la ficha del alumno (24/12/2026).
+    "ALTER TABLE IF EXISTS aviso_movil_enviado ADD COLUMN IF NOT EXISTS titulo VARCHAR(160) DEFAULT ''",
+    "ALTER TABLE IF EXISTS aviso_movil_enviado ADD COLUMN IF NOT EXISTS texto VARCHAR(300) DEFAULT ''",
     # Tableros: compartir con quien se quiera y @menciones (11/12/2026).
     "ALTER TABLE IF EXISTS prod_tablero ADD COLUMN IF NOT EXISTS visible VARCHAR(12) DEFAULT ''",
     "ALTER TABLE IF EXISTS prod_tablero ADD COLUMN IF NOT EXISTS compartido TEXT DEFAULT '[]'",

@@ -10,6 +10,7 @@
  * apps/api/src/services/equipo/tema_semana.py.
  */
 import React, { useState } from 'react'
+import Link from 'next/link'
 import { MessagesSquare, Pencil } from 'lucide-react'
 import { guardarTemaSemana, type TemasSala } from '@services/equipo/equipo'
 import { POPPINS } from './estilo'
@@ -158,6 +159,9 @@ export default function TemaSemana({
             </p>
             <p className="mt-0.5 text-[13.5px] text-[#5B6382]">Es el tema de la conversación en las clases de esta semana.</p>
             {t.nota ? <p className="mt-2 text-[14px] text-[#0B1033] whitespace-pre-wrap">{t.nota}</p> : null}
+            <Link href={`/equipo?vista=temas${t.tema_id ? `&tema=${t.tema_id}` : ''}`} className="mt-1.5 inline-block text-[13.5px] font-semibold text-[#0b2da0] hover:underline">
+              {t.tema_id ? 'Cómo trabajarlo en cada clase' : 'Ver los temas de las próximas semanas'}
+            </Link>
             {sig ? (
               <p className="mt-2 text-[13px] text-[#5B6382]">
                 La semana que viene: <span className="font-semibold text-[#0B1033]">{sig.tema}</span>
@@ -187,13 +191,18 @@ export default function TemaSemana({
             ) : null}
           </p>
           {!editando ? (
-            <button
-              type="button"
-              onClick={() => setEditando(true)}
-              className="h-9 px-3.5 rounded-lg bg-[#0b2da0] text-white text-[13.5px] font-semibold hover:bg-[#0a2690]"
-            >
-              Poner el tema de la semana
-            </button>
+            <>
+              <Link href="/equipo?vista=temas" className="text-[13.5px] font-semibold text-[#0b2da0] hover:underline">
+                Elegirlo del banco
+              </Link>
+              <button
+                type="button"
+                onClick={() => setEditando(true)}
+                className="h-9 px-3.5 rounded-lg bg-[#0b2da0] text-white text-[13.5px] font-semibold hover:bg-[#0a2690]"
+              >
+                Escribirlo
+              </button>
+            </>
           ) : null}
         </div>
       )}

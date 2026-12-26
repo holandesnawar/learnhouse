@@ -58,11 +58,16 @@ const KIND_STYLE: Record<string, { icon: any; color: string }> = {
   // La lectura de la semana, en Recursos (12/11/2026).
   lectura: { icon: BookOpenText, color: 'text-[#0b2da0]' },
   tarea: { icon: Mic, color: 'text-emerald-500' },
+  // El reto de la semana (23/12/2026): el nuevo, y lo que dice tu profe.
+  reto: { icon: Mic, color: 'text-[#0b2da0]' },
+  'reto-chat': { icon: MessageCircle, color: 'text-emerald-500' },
   corregir: { icon: ClipboardCheck, color: 'text-[#0b2da0]' },
   // «N avisos de fallos en ejercicios», a los administradores (23/11/2026).
   fallos: { icon: Flag, color: 'text-[#0b2da0]' },
   // Ayuda y soporte (14/12/2026): respuesta del equipo / solicitudes sin responder.
   soporte: { icon: LifeBuoy, color: 'text-[#0b2da0]' },
+  // «Hoy te toca escribir a Ana y 2 más» (24/12/2026).
+  'para-hoy': { icon: ClipboardCheck, color: 'text-[#0b2da0]' },
   checkin: { icon: PhoneCall, color: 'text-[#0b2da0]' },
   // «Te han asignado una tarea» de la sala de profes (03/12/2026).
   'tarea-equipo': { icon: ListChecks, color: 'text-[#0b2da0]' },

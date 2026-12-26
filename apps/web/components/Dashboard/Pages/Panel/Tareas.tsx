@@ -89,7 +89,7 @@ export function MedidorSemana({ balance, compacto = false }: { balance?: Balance
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3 text-[13px] text-[#4B5565]">
-        <span className="min-w-0 truncate">
+        <span className="min-w-0">
           {total ? (
             <>
               <b className="font-semibold text-[#0B1020]">

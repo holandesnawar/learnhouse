@@ -217,6 +217,35 @@ class ResourceAccessChecker:
                     context=context.value,
                 )
 
+        # Lo puesto a mano a un alumno (24/12/2026,
+        # services/panel/acceso_persona.py): gana a sus grupos. Encendido abre
+        # solo para leer y solo lo publicado; apagado cierra. Sin nada puesto
+        # es mirar un diccionario en memoria; nunca lanza.
+        if config.resource_type in ("courses", "communities") and isinstance(self.current_user, PublicUser):
+            from src.services.panel import acceso_persona as _acceso
+
+            a_mano = await _acceso.regla(self.current_user.id, resource_uuid, self.db_session)
+            if a_mano is False:
+                return AccessDecision(
+                    allowed=False,
+                    reason=_acceso.MOTIVO,
+                    resource_uuid=resource_uuid,
+                    user_id=self.current_user.id,
+                    action=action.value,
+                    context=context.value,
+                )
+            if a_mano is True and action == AccessAction.READ:
+                _, publicado = await self._is_public_and_published(resource_uuid, config)
+                if publicado or not config.has_published_field:
+                    return AccessDecision(
+                        allowed=True,
+                        reason="Encendido a mano para esta persona",
+                        resource_uuid=resource_uuid,
+                        user_id=self.current_user.id,
+                        action=action.value,
+                        context=context.value,
+                    )
+
         # Route to appropriate check based on action
         if action == AccessAction.READ:
             return await self._check_read_access(resource_uuid, context, config)

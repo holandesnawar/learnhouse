@@ -16,7 +16,7 @@ enseñaba las clases. Aquí se junta, sin tabla nueva:
   cuentan en la barra del módulo: de esas solo salen las que le ha puesto otra
   persona (un encargo).
 - **Procesos por leer**: los asignados que aún no ha leído o que han cambiado.
-- **Por corregir**: tareas semanales que esperan a un profe.
+- **Por corregir**: tareas semanales y retos que esperan a un profe.
 
 Las clases las pone la pantalla (ya las tiene leídas). El administrador recibe
 además `equipo`: lo mismo de cada persona, para ver quién tiene qué y asignar.
@@ -136,6 +136,15 @@ async def _por_corregir(org_id: int, user_id: int, monitor: bool, db: AsyncSessi
             out.append({"que": "tareas", "n": n, "url": "/seguimiento"})
     except Exception as exc:  # noqa: BLE001
         logger.warning("Hoy: no se han podido contar las tareas por corregir. %s", exc)
+    try:
+        from src.services.opdracht import opdracht as O
+
+        if (await O.acceso(user_id, org_id, db))["corrige"]:
+            n = len(await O.pendientes(org_id, db))
+            if n:
+                out.append({"que": "retos", "n": n, "url": "/equipo/retos"})
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Hoy: no se han podido contar los retos por corregir. %s", exc)
     return out
 
 

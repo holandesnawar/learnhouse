@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { getAPIUrl, getDeploymentMode } from '@services/config/config'
 import { getOrgLogoMediaDirectory, getUserAvatarMediaDirectory } from '@services/media/media'
+import { BRAND, LOGO_SUBIDO_MANDA } from '@/lib/brand'
 import { apiFetch } from '@services/utils/ts/requests'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import Link from 'next/link'
@@ -61,6 +62,7 @@ interface VisitRow {
 }
 
 function getLogoUrl(orgUuid: string, logoImage: string): string {
+  if (!LOGO_SUBIDO_MANDA) return BRAND.icono.mediano
   if (logoImage.startsWith('http')) return logoImage
   return getOrgLogoMediaDirectory(orgUuid, logoImage)
 }

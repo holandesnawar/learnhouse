@@ -13,7 +13,8 @@ junto con el progreso de cada alumno». Panel → Alumnos → Tareas y
   administradores, org_config `rubrica.clase`), que es la que tienen todos los
   alumnos nuevos. Una semana del calendario = la sesión de esa clase de lunes a
   domingo.
-- **El banco**: los 15 retos escritos en `services/opdracht/banco.py` ), pasados a las cinco partes de una
+- **El banco**: los 15 retos escritos en `services/opdracht/banco.py` (con lo
+  que se haya cambiado y revisado en Retos), pasados a las cinco partes de una
   tarea (`tarea_de_reto`). No se toca el reto de la semana, que sigue en pruebas.
 - **Quién**: pone la tarea un administrador, o un profe con la rúbrica
   encendida. **El monitor corrige** (también en la Masterclass) y mira el
@@ -182,12 +183,17 @@ async def clase_de_las_tareas(org_id: int, db: AsyncSession) -> tuple[Optional[d
 
 
 async def _banco(org_id: int, db: AsyncSession) -> list[dict]:
-    """Los retos escritos en el código, como tareas."""
+    """Los retos escritos, como tareas, con si un nativo los ha revisado. Lee lo
+    que se haya cambiado en Retos; lo que aún no se ha copiado, del código."""
+    from src.db.opdracht import Opdracht
+    from src.services.opdracht import opdracht as O
     from src.services.opdracht.banco import BANCO
 
+    filas = (await db.execute(select(Opdracht).where(Opdracht.org_id == org_id))).scalars().all()
+    copiados = {f.clave: O._reto_dict(f) for f in filas}
     salida = []
     for r in BANCO:
-        reto = r
+        reto = copiados.get(r["clave"]) or {**r, "revisado_por": ""}
         salida.append(
             {
                 "clave": r["clave"],

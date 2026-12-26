@@ -19,6 +19,8 @@ export function useCursosEnDirecto() {
     queryKey: ['cursos', 'en-directo', org?.slug],
     queryFn: async () => cursosEnDirecto(await getOrgCourses(org.slug, null, accessToken)),
     enabled: !!org?.slug && !!accessToken,
-    staleTime: 5 * 60_000,
+    // Un minuto (antes cinco): a quien se acaba de meter en un grupo, o se le ha
+    // encendido la clase a mano, le sale enseguida.
+    staleTime: 60_000,
   })
 }

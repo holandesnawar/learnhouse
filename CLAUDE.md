@@ -134,19 +134,22 @@ cambia el texto por debajo de React y React revienta al actualizar. Ahora
 `<meta name="google" content="notranslate">`. Si vuelve a salir ese error,
 lo primero: ¿tiene la página traducida o una extensión que toque la página?
 
-### El icono de la pestaña (ago 2026)
-**Manda el favicon subido en el panel** (Organización → personalización); si no
-hay, el logo de la organización. Lo leen el layout de `/orgs/[orgslug]` y las
-cuatro páginas de `/auth`, así que cambiarlo desde el panel funciona.
-
-Lo único fijo es el valor por defecto del layout raíz:
-`apps/web/public/nawar-favicon.png`, **copia exacta de
-`nawar-web/public/favicon.png`** — el mismo icono que la web. Si se cambia el de
-la web, se copia otra vez.
-
-⚠️ Antes ese defecto era un enlace a `docs.holandesnawar.com/img/Nawar.favicon.png`:
-un icono **viejo y distinto** del de la web (una "n" azul), colgando además de un
-dominio de fuera. Ese es el que salía en `/auth/bienvenido` y compañía.
+### El logo y los iconos: `apps/web/lib/brand.ts` (22/12/2026)
+**Todo logo sale de ahí** (`BRAND`, `logoEscuela(org, fondo)`, `nEscuela`,
+`iconosEscuela`), se elige por el FONDO: `claro` (letra marino) u `oscuro`
+(letra blanca). La barra azul lleva el de oscuro; la blanca, el de claro.
+- ⚠️ **El logo y el favicon subidos en el panel ya NO mandan**
+  (`LOGO_SUBIDO_MANDA = false`: son los antiguos). Para volver, `true` ahí y
+  `True` en `services/messages/direct.py`. Lo subido no se borró.
+- Los PNG (iconos, avisos y correos) los saca `scripts/generar-marca.cjs` de los
+  vectores de `/public`. Un dibujo nuevo lleva nombre nuevo (caché). Los nombres
+  viejos (`nawar-favicon.png`, `nawar-icon-192.png`…) siguen, con el dibujo nuevo.
+- Correos: PNG de la propia escuela (`nawar-correo-*.png`), con su azul dentro
+  para el modo oscuro. No borrarlos: los piden los correos ya enviados.
+- Certificado: `nawar-certificado-fondo.png`, el diseño de Canva con el logo y la
+  marca de agua cambiados encima (el de antes, en git: `Certificado-fondo.png`).
+- Siguen con el logo antiguo los PDF ya hechos (`werkboek_m4/`,
+  `presentaciones_leccion/`) y lo subido a mano (vídeos, portadas, Bunny).
 
 ### Reglas de aplicación de la marca (repaso ago 2026)
 Decidido tras ver que la plataforma "parecía Temu": el problema no era una pantalla, era el sistema.
@@ -209,10 +212,7 @@ constante `COURSE_IMAGE` (que apuntaba a `Portada Nawar 169.png`) el resumen del
 curso enseñó el icono de imagen rota durante días. Ahora hay `onError`, pero el
 nombre hay que cambiarlo igual.
 
-**Logo:** el bueno, con transparencia, está en la propia escuela:
-`content/orgs/org_d790ce63-.../logos/3e936ab0-..._logo.png` (el slug de la org
-es `holandesrida`). `docs.holandesnawar.com` y CloudFront están **bloqueados**
-por el proxy del entorno con 403 de política — no insistir.
+**Logo:** el de `apps/web/public/nawar-marca*.svg` (ver «El logo y los iconos»).
 
 ## Estabilidad — qué evita que la escuela se caiga
 - ⚠️ **nginx NO está bajo pm2 y no hay `--restart-delay`** (comprobado el
@@ -452,7 +452,7 @@ Fichero canónico: `apps/web/app/auth/matricula-formacion-nawar-a0-a1/checkout.t
   ```
   Aplicar en el contenedor de la página (no `position: fixed`) para que escrolle con el contenido.
 - **Card central**: `bg-white rounded-2xl p-4 sm:p-7 shadow-xl`, centrada con `max-w-md mx-auto` (form) o `max-w-5xl` + grid `lg:grid-cols-[minmax(0,1fr)_360px]` (checkout con summary lateral).
-- **Logo**: `https://d1yei2z3i6k35z.cloudfront.net/9533860/671a9c9265e23_Logo_Nawar_2.png` arriba dentro del contenedor (no fixed al viewport): `h-10 sm:h-11 mb-5 sm:mb-6`, linkeado a `https://www.holandesnawar.com/`. Sin navbar ni footer.
+- **Logo**: `BRAND.logo.oscuro` (`lib/brand.ts`) arriba dentro del contenedor (no fixed al viewport): `h-10 sm:h-11 mb-5 sm:mb-6`, linkeado a `https://www.holandesnawar.com/`. Sin navbar ni footer.
 - **Eyebrow** encima del título: `text-[12px] font-bold text-[#4da3ff] tracking-wider uppercase` → "PASO 1 DE 2" / "PASO 2 DE 2".
 - **Título**: Poppins, `text-[24px] sm:text-[30px] font-bold text-[#1D0084] leading-tight mt-1`.
 - **Inputs**: `bg-[#F0F5FF] rounded-xl px-4 py-3 text-[#1D0084] placeholder:text-[#1D0084]/45 border border-transparent outline-none focus:bg-white focus:border-[#4da3ff] focus:ring-[3px] focus:ring-[#4da3ff]/22 transition-colors`.
@@ -469,13 +469,8 @@ nuestro gana en casi todo. Lo que hace que gane, para no desmontarlo por error:
 - **La garantía va pegada al precio, en su propio bloque con escudo**, no como un
   check más de la lista. Enterrada entre "Certificado al terminar" pesaba lo
   mismo que cualquier otra cosa; ahí abajo es donde el comprador duda.
-- **Ancla de precio**: el total enseña el `597 €` tachado al lado del `435 €` y
-  "Precio fundador · después 597 €" (desde el 20/10/2026; antes 497 junto a
-  397). Un 435 a secas es solo un número. La constante es
-  `REGULAR_PRICE_CENTS` y **el ancla se esconde sola** si algún día el precio
-  ya vale eso o más. ⚠️ Se avisó al usuario de que un precio tachado que nunca
-  se ha cobrado puede leerse como engañoso (normas europeas de anuncio de
-  precios); él eligió el 597 tachado.
+- **Sin precio tachado ni «precio fundador»** (26/12/2026, usuario: «ya no hay
+  precio fundador»): la caja enseña solo lo que se paga. No volver a ponerlo.
 - **iDEAL como pestaña visible es CRÍTICO** para este público: los alumnos viven
   en Países Bajos y ahí iDEAL no es "otro método", es EL método. Esconderlo
   detrás de un desplegable con "Tarjeta" preseleccionada mata ventas.
@@ -3526,8 +3521,6 @@ Usuario: "cambia el precio azul del CRM y ponlo 597"; preguntado, eligió
   landings con precio (`nawar-web/src/lib/precio.ts`) y `mapaWeb.ts` siguen en
   **435 €**. Quien vio 435 € en la landing y recibe un enlace del panel verá
   597 €: para respetarle el 435, «Otro importe».
-- A 597 € la caja no enseña el ancla «Precio fundador · después 597 €»
-  (`showAnchor` solo si el precio es menor).
 - Guion y Enfoque de fábrica dicen 597 € y 3 × 230 € (si se editaron en el
   panel, manda lo editado: cambiarlo allí). Visión → Ajustes guarda su propio
   precio (para el CAC máximo): cambiarlo allí si hace falta.
@@ -3568,7 +3561,7 @@ Usuario: "cambia el precio azul del CRM y ponlo 597"; preguntado, eligió
   demás es el plan de siempre (entra con el primer pago, el calendario corta al
   último, céntimos que sobran en las primeras cuotas). Closer y administradores.
   Tests en `test_precio_435.py` y `test_plazos.py`.
-- **Caja de pago**: ancla `597 €` tachado (antes 497). La web
+- **Caja de pago**: sin precio tachado desde el 26/12/2026. La web
   (`nawar-web/src/lib/precio.ts`, `PRECIO_FORMACION`) enseña 435 en las
   landings con precio y en el píxel de la compra.
 - Guion de fábrica, Visión (precio de fábrica 435) y `mapaWeb.ts`, a 435. ⚠️
@@ -8965,6 +8958,128 @@ participación).
   Seguimiento (se guarda al pulsar «Marcar corregida»), y la vista del alumno
   en `/tarea/<id>`. «Guardar también en el otro grupo» copia la rúbrica.
 
+## Tu reto de la semana (23/12/2026, EN PRUEBAS)
+Decidido con el usuario: las clases de conversación (Conversatieles)
+desaparecerán (fecha sin decidir) y, en su lugar, los PROFES nativos corrigen la
+voz de cada alumno: una situación real a la semana, grabada, con respuesta en
+un chat. No depende de grupos ni de horarios. Lo ven solo los administradores y
+la lista de pruebas de Novedades. En el código, `opdracht` («reto» ya era el
+regalo «Mijn eerste week»). Cabecera de `services/opdracht/opdracht.py`: LEERLA.
+- **Banco de 15 retos** (`banco.py`, sale del «Banco de tareas» de la rúbrica; la
+  semana 16 es el examen): conversación (la otra persona habla con la voz de
+  `/api/tts` y el alumno graba una respuesta por turno), «lo cuenta» o «escribe
+  y lee». Cada uno en versión fácil y completa. Se copia a la tabla y desde ahí
+  se cambia en la escuela. ⚠️ El neerlandés lo tiene que revisar un nativo:
+  «Está bien, lo he revisado»; cambiarlo lo vuelve a dejar sin revisar.
+- **Un reto por semana para todos** (Retos → Semanas), también como tema de la
+  Masterclass y del Spreek Club. Con entregas ya no se cambia. Se puede entregar
+  hasta una semana después de su domingo.
+- **Alumno**: tarjeta arriba del Inicio con UN botón, `/reto` (cómo va y los de
+  antes) y `/reto/<semana>` (`components/Pages/Reto/`): qué decir, frases con
+  audio, un ejemplo, grabarlo y el chat con su profe. Lo cambia hasta que está
+  corregido. Al repetir palabras, su grabación no sale del móvil.
+- **Profe**: Trabajo → Alumnos → Retos (`/equipo/retos`): escuchar → puntuar
+  (los 4 criterios de `rubrica.py`) → 2 o 3 palabras para repetir → nota de voz.
+  Una corrección por entrega; lo de después va en el chat. El monitor no
+  corrige: mira «Quién falta» y escribe a quien no ha entregado.
+- **Avisos**: campana (`_reto_items`) y móvil (tipo `reto`): lunes 9-12, el reto
+  nuevo; domingo 11-14, solo a quien no lo ha entregado; y al corregir.
+- Tablas nuevas `opdracht`, `opdracht_semana`, `opdracht_entrega`,
+  `opdracht_mensaje`. Las grabaciones, privadas en `content/privado/tareas/`.
+- **Abrirlo a los alumnos** = org_config `reto_semanal.abierto` = true; no hay
+  botón todavía. Antes: el neerlandés revisado, qué profe corrige y la fecha de
+  las Conversatieles. No cuenta para los puntos ni toca la tarea semanal de
+  siempre (con el reto abierto, la rúbrica de esas tareas sobraría).
+- Test `test_opdracht.py`, `lib/nawar/__tests__/reto.test.ts`. Probado en local
+  con micrófono simulado; sin probar en un iPhone ni con las voces de verdad.
+
+## Spreek Club: una hora con profe nativo y dos con el monitor (24/12/2026)
+Decidido con el usuario: las Conversatieles desaparecen SIN sustituto propio; sus
+profes pasan al Spreek Club («vendemos profes nativos» y el monitor no es profe).
+Lunes y viernes, 18:00-21:00: de 18:00 a 19:00, profe y monitor juntos abren el
+tema y explican lo básico para hablar; después sigue el monitor. Con la
+Masterclass, 7 horas en directo a la semana. Descartado: que los profes solo
+corrijan y las charlas uno a uno. «Tu reto de la semana» se queda guardado, en
+pruebas. El proceso, en `services/equipo/procesos_spreekclub.py` (se crea una vez,
+en borrador, marca `spreekclub-v1`). Sin decidir: la fecha y dónde van las
+tareas semanales con rúbrica, que hoy cuelgan de las Conversatieles.
+
+## «Para hoy»: a quién escribir, por qué y qué hacer (24/12/2026)
+Usuario: «que la plataforma sepa qué pasa con cada alumno y recomiende algo… los
+pasos fáciles, el WhatsApp directo, qué hizo esta semana, dónde asistió y dónde
+no… delegar en el monitor… y no estar un jueves de noche viendo quién se queda
+atrás». Una sola lista: Panel → Alumnos → **Para hoy** (`?tab=para-hoy`, la
+primera pestaña) y, para el monitor, Sala de profesores → Alumnos (Seguimiento
+pasa a `?ver=notas`). Sustituye a «Sin avanzar en la formación» (`Atascados.tsx`,
+borrado).
+- **Cerebro**: `services/equipo/para_hoy.py` (cabecera: LEERLA; reglas arriba del
+  todo, puras con test `test_para_hoy.py`). A cada alumno UNA recomendación, la más
+  importante: pago pendiente, nunca entró, la dirección pide atención, 7 días sin
+  entrar (con 14, llamada), bienvenida, llamada de la semana 4/8/12 (solo esa
+  semana y la siguiente), 14 días sin avanzar, no viene a las clases, tareas, fin
+  del camino, módulo superado. Cada motivo con sus pasos (WhatsApp → llamada →
+  dirección) y su mensaje. En pausa, nada.
+- **Nada se manda solo**: abre WhatsApp y pregunta «¿Se lo has enviado?». Lo que
+  se apunta va a la tabla nueva `seguimiento_contacto`; de ahí sale «Esperando»,
+  el paso siguiente y «N han vuelto».
+- **El monitor no ve los pagos** ni lo que pasa a dirección (sale «lo lleva la
+  dirección»). Profes, closers y alumnos: 403.
+- **Aviso de cada mañana** (campana y móvil, L-V 9-12), APAGADO de serie: casilla
+  «Avisar cada mañana…» (org_config `seguimiento_diario.activo`). El monitor
+  recibe lo suyo; el administrador, solo lo de dirección.
+- Pantalla `Pages/Equipo/ParaHoy.tsx` + `ParaHoyCaso.tsx` (también en la ficha del
+  alumno, por `Panel/ParaHoyPanel.tsx`). Proceso en borrador para el monitor:
+  `services/equipo/procesos_para_hoy.py`.
+
+## Financiar por Mollie: Riverty, in3, Klarna… (24/12/2026)
+Los Payment Links hechos a mano en Mollie no ofrecen estas formas de pago: solo
+los de la API. Todo en `services/payments/mollie.py` (cabecera: LEERLA), test
+`test_mollie.py` con un Mollie de mentira.
+- **Lo que se ofrece lo decide la cuenta de Mollie**: se le pregunta qué hay
+  activo para ese importe y país (`/v2/methods`, 5 min en memoria). Activar otro
+  allí basta para que salga, si está en `METODOS` (in3, Klarna, Alma, Riverty,
+  Billink; no los de empresas).
+- **«Financiar con …»** en `EnlacePago.tsx` (closers y administradores): se pone
+  el importe (597 € puesto; un closer, 100 € o más) y la persona da su dirección
+  y elige en nuestra página (`auth/matricula-…/financiar.tsx`).
+- ⚠️ **Por Mollie, Riverty es UN pago en 30 días**, valga lo que valga
+  (comprobado con la clave de verdad). «Betaal in 3» (desde 30 €) y
+  «Deelbetalingen» se contratan aparte con Riverty. Para 3 pagos: **in3** (NL, de
+  50 a 5.000 €; hoy, a los 30 y a los 60 días). En Países Bajos no se puede cobrar
+  recargo.
+- Riverty, Klarna y Billink: aprobado (`authorized`) NO es cobrado, la escuela lo
+  cobra («capture») y con `paid` da el alta de siempre. in3 y Alma pasan a `paid`
+  solos. La factura NAWAR la emite Stripe como pagada por fuera
+  (`reserva_pago.factura`). La tarea diaria repasa lo que quedó a medias.
+- Es la reserva de «Otro importe». **Un pago único a otro precio cambia el total
+  de una reserva abierta sin nada pagado** (vale también para «Otro importe»):
+  antes se quedaba el precio del primer enlace y, al pagar menos, no entraba.
+- **Clave `LEARNHOUSE_MOLLIE_API_KEY` en Railway.** Sin ella el botón no sale; con
+  una `test_…`, solo a administradores (⚠️ un pago de prueba da acceso de verdad).
+- **Cada una en un solo sitio** (usuario, 24/12): Stripe lleva tarjeta, iDEAL,
+  Bancontact, Klarna y Scalapay; Mollie, in3 y Riverty (Klarna salió de
+  `METODOS`). **Las dos páginas tienen el mismo diseño**: `financiar.tsx` usa la
+  cabecera, el «Pagando como», el aviso y el resumen de `checkout.tsx`; cambiarlos
+  allí. El botón del panel es «Pago único, Klarna o Scalapay · 597 €».
+  **Publicado el 24/12 con el logo nuevo, solo en las páginas de pago** (lo pidió
+  el usuario); el resto, la noche del 26/12 con toda la rama. La web www, aparte.
+- **Logos** en la página: `/pago-<id>.svg` en `/public` (sueltos, por el
+  middleware; sacados de activemerchant/payment_icons). Un método nuevo sin su
+  archivo sale solo con el nombre.
+- **in3, probado de verdad el 24/12**: la primera vez pide móvil, correo,
+  condiciones y confirmar la identidad con un banco neerlandés (iDIN: ING,
+  Rabobank, ABN AMRO, ASN, SNS, RegioBank, bunq) o itsme. Sin eso no se puede
+  usar. Desde 20 años. **Es la primera opción para pagar en 3** (usuario).
+- **Proceso «Cómo cobrar: qué forma de pago usar y qué ve la persona»**
+  (`services/equipo/procesos_pagos.py`, marca `pagos-v1`, en borrador, Ventas /
+  Llamadas), con capturas (`procesos_pagos/*.webp`, públicas por /content: sin
+  datos de nadie). `a_editor` pasa el formato sencillo con tablas y fotos al
+  JSON del editor: sirve para otro proceso con capturas (`preparar` en
+  `procesos_equipo.crear_si_toca`). **Mientras nadie lo edite en el panel, un texto
+  nuevo en el código le llega solo.** El editor de Procesos deja ya subir fotos.
+- Publicado solo, sin el resto de la semana, el 24/12. La web y la API de Mollie
+  no se alcanzan desde aquí: Klarna, Alma y Billink, sin probar de verdad.
+
 ## Propuestas de una closer: «Más adelante», la ficha en una página y confirmar la llamada (24/12/2026)
 Las tres nacen de un documento suyo; el usuario: «Monta las tres».
 - **Columna «Más adelante»** (id `mas-adelante`, en las dos mesas: Ventas si ya
@@ -8992,6 +9107,27 @@ Las tres nacen de un documento suyo; el usuario: «Monta las tres».
   llamada?». El texto de fábrica del correo cambió; uno retocado a mano se queda.
   Tests `test_confirmar_enlace.py`, `confirmarLlamada.test.ts`. Probado con un
   Calendly de mentira, no con el de verdad.
+
+## «Qué ve y qué le llega» a cada alumno (24/12/2026)
+Usuario: «en grupos no me fío mucho, no sé bien qué ven y por qué no… si por usuario
+pudiéramos activar lo que ve y lo que no». Ficha del alumno → pestaña «Qué ve y qué
+le llega» (solo administradores; `Panel/QueVe.tsx`).
+- **Cada clase en directo y cada chat, con interruptor y el porqué** («Por su grupo
+  «Programa nuevo»», «No está en «Beta»», «Apagada a mano por…»). Los grupos dan lo
+  normal; lo puesto a mano manda (tabla `acceso_persona`). Solo alumnos. La formación
+  grabada no va aquí («Parar acceso»), y las pausas ganan a todo.
+- ⚠️ `services/panel/acceso_persona.py` (cabecera: LEERLA) dice los sitios que deciden
+  quién ve una clase o un canal. **Una lista nueva de clases, canales o «alumnos de
+  esta clase» tiene que usar `regla` / `ajustar_ids` / `filtro_cursos`.** El test
+  `test_acceso_persona.py` pregunta lo mismo en todos y exige que coincidan.
+- **Lo que le llega**: avisos al móvil (desde ahora con su texto: columnas `titulo` y
+  `texto` de `aviso_movil_enviado`; de los de antes, solo el tipo), si los tiene
+  activados o ha apagado alguno, lo que tiene en la campana y los correos.
+- **Clases que desaparecían sin decir nada**: con el permiso caducado la API contesta
+  200 como a un visitante. Ahora añade `X-Sesion-Caducada` (`core/middleware/sesion.py`)
+  y el vigilante de `AuthContext` renueva y repite. No es un 401 a propósito: rompería
+  las páginas que pinta Next. Las listas de clases y chats se refrescan al minuto.
+- Los eventos del calendario siguen yendo por grupos, no por estos interruptores.
 
 ## La página «Tareas»: poner, corregir con la rúbrica y el progreso (24/12/2026)
 Usuario: «la rúbrica, ¿dónde la encuentro?… cómo pongo la tarea semanal y que el
@@ -9049,6 +9185,12 @@ Escuela (lo que ve un alumno). Botón **Panel / Escuela** arriba de la barra.
   cambió una vez también en los guardados. Si se mueve una página, añadir su
   cambio con otra marca. Donde esta ficha diga «Trabajo → …», «Sala de profesores
   → …» o «Panel → Comunicación / Escuela / Web», buscarlo en `panel.ts`.
+
+## La portada de un curso, entera (24/12/2026)
+En `course.tsx` la foto de portada era un fondo de 180 px de alto y en el móvil se
+cortaba por los lados. Ahora es una `<img>` a todo el ancho con su propio alto (340
+px como mucho en el ordenador), como ya salía en las clases en directo. Medida que
+encaja en todas partes: 1600 × 560.
 
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
@@ -11445,6 +11587,11 @@ cortos… la letra más negra… cada botón tiene un diseño, el alumno se pier
   pantalla con «Sube el volumen» (y «Probar el sonido»), «Busca un sitio
   tranquilo» y «Ten el micrófono a mano»; luego «Estoy listo, empezar»
   (`AntesDeEmpezar` en `RepasoDiario.tsx`).
+- **Escuchar otra vez** (23/12/2026): en el repaso, el altavoz del centro y el
+  de arriba a la derecha son botones que repiten lo último que ha sonado
+  (`useRepetirUltimo`; apagado hasta que suena algo, para no dar la respuesta) y
+  la pastilla «Sonando» no sale ahí. Todo suena por UN solo `Audio`
+  (`altavoz` en `DiloTu.tsx`): uno nuevo cada vez se quedaba mudo en el iPhone.
 - **Se ve cuándo suena algo**: `useSonando()` y `OndasSonido` en `DiloTu.tsx`
   (todo lo que suena por `decirNl`/`sonar`): el altavoz de arriba a la derecha
   del repaso se enciende con ondas, el botón de «¿Qué significa?» late y las
@@ -11825,8 +11972,8 @@ Apple (lo demás sale desde la web sin revisión). Necesita una versión nueva
 
 ## El logo nuevo, en la app (22/12/2026, app 2.2)
 El usuario tiene el logo nuevo («N» tulipán + «holandés nawar») y lo puso en la
-ficha de Google Play; la app va ya con él, **la web y la escuela en el navegador
-siguen con el de siempre** hasta que se cambie en todos lados. Sustituye a lo de
+ficha de Google Play; la app va ya con él y la escuela también (ver «El logo y los
+iconos»); la web www, aún no. Sustituye a lo de
 «el icono es el logo de siempre» (20/12) y a la entrada con las letras y la bandera.
 - **Icono y pantalla de carga** (`apps/movil/recursos/generar.cjs`, `nawar-n.svg`):
   la N sobre azul noche #160E70. En Android 12+ la carga es `splash_icono.png`
@@ -11926,9 +12073,6 @@ leerla), `routers/moderacion.py` (`/api/v1/moderacion/…`), tablas nuevas
   (`lib/nawar/borradores.ts`, `useBorrador`), cerrar una ventana con texto
   pregunta (`cerrarConCuidado.ts`) y, si algo no carga, `Objects/NoCargo.tsx` con
   «Reintentar». Usarlos en cualquier pantalla nueva.
-- **El logo nuevo está preparado y SIN publicar** (rama local `logo-nuevo` en los
-  dos repos): sustituye al antiguo en la escuela, los correos, los PDF de
-  Procesos, el certificado y la web.
 - **Páginas legales de la escuela**: `/auth/privacidad` (la dirección que va en
   App Store y Google Play), `/auth/condiciones` (tolerancia cero en la comunidad
   y bases del sorteo, `#sorteo`) y `/auth/borrar-cuenta` (la pide Google).
@@ -12007,6 +12151,27 @@ lo que hay que corregir y los procesos por leer; debajo, el tema y sus clases.
   lo que le sale a ella, y «Asignar» (módulo, tarea, proceso o clase). Asignar un
   módulo no avisa (`AVISAR_ASIGNACIONES` sigue en `False`).
 
+## Actualizaciones: una subida a la semana (22/12/2026)
+Usuario: «una parte de developer en la escuela, con todos los mini cambios que te
+voy diciendo, para subir 1 vez a la semana todo junto… con un título que yo
+conozca». **Desde ahora los cambios NO se publican uno a uno**: se hacen y se
+guardan en la rama de trabajo, y se mezclan a `dev` (y `main` en la web) cuando el
+usuario dice «sube la semana», por la mañana y sin clases. **Lo urgente no
+espera** (fallos en clase, pagos, seguridad): se sube el mismo día y se apunta igual.
+- Panel → Ajustes → **Actualizaciones** (`?tab=actualizaciones`, solo
+  administradores; `Panel/ActualizacionesPanel.tsx`): la próxima subida, lo que
+  se deja para la siguiente, lo ya subido por versiones y «Apuntar algo».
+  «Copiar para Claude» monta el texto que el usuario pega en el chat (la sesión
+  no llega a la base de datos).
+- **La lista es `apps/api/src/services/actualizaciones/cambios.json`**: apuntar ahí
+  CADA cosa que pida el usuario, en el mismo commit, con un título que él
+  reconozca. Cabecera de `actualizaciones.py`: leerla. Lo pendiente se lee de la
+  rama de trabajo en GitHub (`rama` en el archivo: **cambiarla si la sesión usa
+  otra**); publicado es solo lo que dice el archivo de la escuela que corre.
+- Al publicar: `estado: publicado` + `version` en cada cambio que entra y la
+  versión en `versiones`. Test `test_actualizaciones.py`.
+- ⚠️ El repo es público: en la lista, nunca un hueco de seguridad ni nada privado.
+
 ## «Contactado» por seguimientos y la rúbrica entera (24/12/2026)
 Usuario: «arriba del todo solo salen los que contactaste por tercera vez, para
 encontrar los demás es una mierda… y que no sea en más columnas». La columna
@@ -12057,6 +12222,53 @@ entras en pantalla completa coge también todo lo de arriba y no te deja salir»
   No volver a ponerla fija en la página: iba un instante por detrás al deslizar.
 - Probado con una llamada de Daily de mentira, no con una de verdad ni en un iPhone.
 
+## El Planificador y los Temas de clase (25/12/2026)
+Usuario: «nos faltan dos cosas grandes… un calendario interno mío para campañas
+(cuándo subir historias, cuándo vídeo, cuándo email) y dejarlo todo apuntado para, una
+semana antes, solo ir subiendo el material… y el tema de las clases: cuáles vistos,
+cuáles no, un tema que englobe Spreek Club, Masterclass y Conversatieles, con
+antelación». Es para trabajar en el ordenador, no se enlaza desde la app.
+- **Planificador** (`?tab=planificador`, solo administradores;
+  `Panel/Planificador/`). Servidor `services/estudio/planificador.py` (cabecera:
+  LEERLA). Una pieza es una idea del Estudio (`estudio_item`) con día, hora, campaña,
+  material y enlaces: **no hay dos listas de ideas**. Las campañas son las de Dinero →
+  Campañas (tabla `campana`). Plantillas de lanzamiento y de clase gratis, semanas
+  normales con el tema de clase, repetir una campaña con otras fechas y diario
+  (`tipo = diario`). Archivos en `content/privado/estudio/`. Inicio → Hoy enseña
+  «Contenido para hoy». Nada se publica solo.
+- **Temas de clase** (`/equipo?vista=temas`, todo el equipo;
+  `Pages/Equipo/Temas/`). Servidor `services/temas/temas.py` (cabecera: LEERLA), tabla
+  nueva `tema_clase`, semilla de 29 en `banco.py` (se copia una vez al arrancar, marca
+  `temas_semilla`). El plan es el **mismo tema de la semana** de la sala de profes
+  (`tema_semana`, ahora con `tema_id` y dos años de historial). Visto o no sale solo de
+  las clases dadas, comparando el nombre; si una se llamó distinto, «¿Qué tema del
+  banco es?». Cambia la dirección; profes y monitor dejan notas y proponen temas.
+  ⚠️ El neerlandés del banco lo tiene que revisar un nativo («revisado» en cada tema).
+- Tests `test_planificador.py`, `test_temas_clase.py`, `planificador.test.ts`.
+
+## Repaso de la escuela entera (25/12/2026)
+Usuario: «seguir viendo la plataforma… buscar fallos, mejoras de funciones, en CRM, en
+todos lados». Recorrida por papel (administrador, profe, monitor, closer, alumno). Reglas
+que salen de ahí, para pantallas nuevas:
+- **Buscar personas**: `coincide(q, …campos)` de `lib/nawar/buscar.ts` (tildes, orden y
+  espacios del teléfono dan igual); en el servidor, `busca_persona` en
+  `services/search/normalization.py`. No `includes` a pelo.
+- **Importes escritos a mano**: `aCentimos` / `aNumero` de `lib/nawar/importe.ts`
+  («1.250» son mil doscientos cincuenta).
+- **Cifras de leads**: `GET /contactos/org/{id}/numeros` (`numeros_de_leads`), contadas en
+  el servidor sobre todos. No contar en la pantalla sobre una lista con tope.
+- **Listas de personas**: `useTramos` / `EnTramos` (`Panel/useTramos.tsx`, 30 y «Ver más»);
+  cifras que filtran, `CifraFiltro` en `ui.tsx`.
+- **Calendario**: las clases en directo salen solas de las semanas creadas
+  (`useClasesCalendario`, `eventosDeClases`); un evento a mano igual no se repite.
+  `proximaFecha` se salta las vacaciones (`cerrado`).
+- **Seguimiento**: si nadie entró en la sala ni hay lista, la clase no se dio
+  (`no_se_dio`): «no se sabe», nunca «No fue» a todo el grupo.
+- El buscador de arriba del Panel encuentra personas y abre su ficha (administradores).
+- Usuarios y Ajustes son nuestros (`OrgUsers`, `OrgUserGroups`); escondidas las pestañas
+  de fábrica que no se usan (IA, dominios, SSO, registro de auditoría).
+- Tests `test_repaso_dic.py`, `buscar`, `importe`, `usuarios`, `clasesCalendario`.
+
 ## El reto de 7 días hablando (26/12/2026, EN PRUEBAS)
 Sustituye por dentro a «Mijn eerste week», el regalo para captar en enero (misma
 dirección `/auth/primera-semana`, mismo enlace personal). Usuario: «más humanidad,
@@ -12080,3 +12292,24 @@ con IA al enviar el audio… solo para testers y admin».
 - `/auth/primera-semana?nuevo=1` empieza de cero. Tests `test_reto.py`, `test_reto_voz.py`.
 - Sin hacer: los correos de cada día (desde systeme.io) y «instala la app» cuando esté en
   las tiendas. Sin probar con ElevenLabs y Claude de verdad ni en un iPhone.
+
+## Entrar, crear cuenta y pagar, con la marca nueva (26/12/2026)
+El diseño es el de `nawar-web` (`src/styles/acceso-v2.css`, `/zz-marca-q7x3k9/acceso`): si
+cambia allí, cambiar `components/Auth/acceso.css`. Panel azul noche con el logo y el
+formulario al lado; en el móvil, el panel arriba.
+- **Piezas** en `components/Auth/MarcoAcceso.tsx` (`Campo`, `CampoClave`, `ReglasClave`,
+  `BotonEnviar`, `BotonIr`, `AvisoAcceso`) y, para pagar, `MarcoPago` y `PanelCurso` en
+  `checkout.tsx`. **Una pantalla nueva de fuera de la escuela sale de ahí.** Las reglas de
+  la contraseña, en `lib/nawar/clave.ts` (con test; las mismas del servidor).
+- Los avisos que contesta el servidor (enlace caducado, plaza ya pagada, baja) salen de
+  `services/utils/pagina_aviso.py`; escapa el texto ella sola. `docker/offline.html` lleva
+  el logo dentro (con la escuela caída no hay de dónde cargarlo).
+- Lo que corrigió el usuario (regla para las siguientes): **todo a la izquierda**, también
+  «¿Necesitas ayuda?» y los enlaces pequeños; un título corto va en UNA línea (la parte
+  azul solo baja si no cabe); «Introduce» o «Crea» una contraseña, nunca «Pon»; bajo el
+  precio, solo «Pago único, IVA incluido» (fuera «Precio fundador» y el 597 € tachado); los
+  iconos sobre blanco, en `--clave` (#2a10a8, el de los títulos), no en azul claro.
+- El inicio de sesión DENTRO de la app no cambió, y en la app nada enlaza a la web.
+- Fuera el botón de Google y la biografía del registro por invitación. Las pausas
+  (`AccesoPausa`, `FormacionPausada`) siguen con la cara de la escuela.
+- Los colores de dentro de la caja de Stripe se ponen en Stripe → Configuración → Marca.

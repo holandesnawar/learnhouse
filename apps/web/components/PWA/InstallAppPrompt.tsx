@@ -132,14 +132,7 @@ export function VentanaInstalar({ onCerrar }: { onCerrar: () => void }) {
           <div
             className="relative w-full max-w-md rounded-2xl border border-white/12 p-5 sm:p-7 shadow-2xl max-h-full overflow-y-auto"
             style={{
-              backgroundColor: '#1D0084',
-              backgroundImage: [
-                'radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px)',
-                'radial-gradient(circle 420px at 100% 0%, rgba(11,109,240,0.45) 0%, transparent 65%)',
-                'radial-gradient(circle 360px at 0% 100%, rgba(11,109,240,0.20) 0%, transparent 65%)',
-              ].join(','),
-              backgroundSize: '28px 28px, auto, auto',
-              backgroundRepeat: 'repeat, no-repeat, no-repeat',
+              background: 'radial-gradient(circle at 88% 0%, #2474e5 0%, transparent 52%), linear-gradient(165deg, #2a10a8 0%, #160e70 60%, #0f0858 100%)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -323,7 +316,7 @@ export default function InstallAppPrompt() {
       <button
         type="button"
         onClick={abrirModal}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 px-4 py-3 text-[13.5px] font-semibold text-white/85 hover:text-white transition-colors"
+        className="mt-3 w-full inline-flex h-[50px] items-center justify-center gap-2 rounded-xl border border-[#c3cee6] bg-white px-4 text-[15.5px] font-semibold text-[#2a10a8] transition-colors hover:border-[#2a10a8]"
       >
         <Download size={16} strokeWidth={2.2} />
         Instalar la escuela en tu móvil

@@ -368,6 +368,11 @@ async def get_courses_orgslug(
                 from src.services.panel.tandas import clases_del_closer_de
 
                 clases_closer = await clases_del_closer_de(org.id, db_session)
+            # Nawar (24/12/2026): lo encendido o apagado a mano a un alumno
+            # (services/panel/acceso_persona.py) gana a sus grupos.
+            from src.services.panel.acceso_persona import filtro_cursos
+
+            a_mano_si, a_mano_no = await filtro_cursos(acting_user_id, db_session)
             query = (
                 query
                 .outerjoin(UserGroupResource, UserGroupResource.resource_uuid == Course.course_uuid)  # type: ignore
@@ -387,7 +392,9 @@ async def get_courses_orgslug(
                     ResourceAuthor.user_id.isnot(None),  # Courses where user is an ACTIVE resource author
                     *([Course.published == True] if del_equipo or auditor else []),  # Nawar: el equipo (y el auditor), todos los publicados
                     *([and_(Course.published == True, Course.course_uuid.in_(sorted(clases_closer)))] if clases_closer else []),  # Nawar: el closer, las del programa nuevo
+                    *a_mano_si,
                 ))
+                .where(*a_mano_no)
             )
             if solo_monitor is not None:
                 query = query.where(Course.course_uuid.in_(sorted(solo_monitor) or [""]))
@@ -490,6 +497,10 @@ async def get_courses_count_orgslug(
         # 2. Published courses not in any UserGroup
         # 3. Courses (including unpublished) in UserGroups where the user is a member
         # 4. Courses (including unpublished) where the user is a resource author
+        # 5. (Nawar) lo encendido a mano, y nunca lo apagado a mano
+        from src.services.panel.acceso_persona import filtro_cursos
+
+        a_mano_si, a_mano_no = await filtro_cursos(acting_user_id, db_session)
         query = (
             query
             .outerjoin(UserGroupResource, UserGroupResource.resource_uuid == Course.course_uuid)  # type: ignore
@@ -506,8 +517,10 @@ async def get_courses_count_orgslug(
                 and_(Course.published == True, Course.public == True),  # Published public courses
                 and_(Course.published == True, UserGroupResource.resource_uuid.is_(None)),  # Published courses not in any UserGroup
                 UserGroupUser.user_id == acting_user_id,  # Courses in UserGroups where user is a member (including unpublished)
-                ResourceAuthor.user_id.isnot(None)  # Courses where user is an ACTIVE resource author
+                ResourceAuthor.user_id.isnot(None),  # Courses where user is an ACTIVE resource author
+                *a_mano_si,
             ))
+            .where(*a_mano_no)
         )
 
     count = (await db_session.execute(query)).scalar_one()
@@ -565,7 +578,11 @@ async def search_courses(
         # 2. Published courses not in any UserGroup
         # 3. Courses (including unpublished) in UserGroups where the user is a member
         # 4. Courses (including unpublished) where the user is a resource author
+        # 5. (Nawar) lo encendido a mano, y nunca lo apagado a mano
         needs_distinct = True
+        from src.services.panel.acceso_persona import filtro_cursos
+
+        a_mano_si, a_mano_no = await filtro_cursos(search_acting_user_id, db_session)
         query = (
             query
             .outerjoin(UserGroupResource, UserGroupResource.resource_uuid == Course.course_uuid)  # type: ignore
@@ -582,8 +599,10 @@ async def search_courses(
                 and_(Course.published == True, Course.public == True),  # Published public courses
                 and_(Course.published == True, UserGroupResource.resource_uuid.is_(None)),  # Published courses not in any UserGroup
                 UserGroupUser.user_id == search_acting_user_id,  # Courses in UserGroups where user is a member (including unpublished)
-                ResourceAuthor.user_id.isnot(None)  # Courses where user is an ACTIVE resource author
+                ResourceAuthor.user_id.isnot(None),  # Courses where user is an ACTIVE resource author
+                *a_mano_si,
             ))
+            .where(*a_mano_no)
         )
 
     # Apply ordering and pagination — only use DISTINCT when outerjoins may produce duplicates

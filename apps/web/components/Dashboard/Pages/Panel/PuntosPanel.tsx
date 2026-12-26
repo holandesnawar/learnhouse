@@ -4,6 +4,7 @@
  * alumno hoy, quién los ve en pruebas, el premio y el sorteo del mes.
  * Todo lo importante, en apps/api/src/services/puntos/puntos.py.
  */
+import { coincide } from '@/lib/nawar/buscar'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Copy, Loader2, Search, Trash2, Trophy, UserPlus } from 'lucide-react'
@@ -62,7 +63,7 @@ export default function PuntosPanel() {
 
   const personas = useMemo(() => {
     const t = q.trim().toLowerCase()
-    return (datos?.personas || []).filter((p) => !t || `${p.nombre} ${p.email}`.toLowerCase().includes(t))
+    return (datos?.personas || []).filter((p) => coincide(t, p.nombre, p.email))
   }, [datos, q])
 
   async function guardarPruebas(ids: number[]) {

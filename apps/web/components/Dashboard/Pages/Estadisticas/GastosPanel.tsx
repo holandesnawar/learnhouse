@@ -8,29 +8,21 @@
  * gestor (Moneybird / Holded). Solo administradores.
  */
 
+import { aNumero } from '@/lib/nawar/importe'
 import React, { useCallback, useEffect, useState } from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { borrarFijo, borrarGasto, cambiarFijo, crearFijo, deleteManualEntry, euros, getGastos, guardarGasto, type Gasto, type GastoFijo, type PanelGastos } from '@services/stats/school'
 import { hoyISO } from '@services/stats/contactos'
-import { Loader2, Plus, Repeat, Trash2 } from 'lucide-react'
+import { Loader2, Plus, Trash2 } from 'lucide-react'
+import { BOTON, BOTON_TEXTO, Cifra, ENLACE, ROJO, Seccion, TABLA, TD, TD_NUM, TH, TH_NUM, Tira, VERDE } from '../Panel/ui'
 import toast from 'react-hot-toast'
 import { confirmar } from '@lib/nawar/confirmar'
 
-const CARD = 'rounded-2xl border border-[#DDE6F5] bg-white p-3.5 sm:p-5'
-const LABEL = 'text-[10px] sm:text-[11px] font-semibold text-[#8A96AB] uppercase tracking-[0.08em]'
+// Las piezas del resto del panel (25/12/2026): sin cajas de color ni rótulos en mayúsculas.
 const INPUT =
-  'w-full bg-[#F0F5FF] rounded-lg px-3 py-2 text-[13.5px] text-[#1D0084] border border-transparent outline-none focus:bg-white focus:border-[#4da3ff]'
-
-function Cifra({ label, valor, nota, color = 'text-[#1D0084]' }: { label: string; valor: string; nota?: string; color?: string }) {
-  return (
-    <div className={CARD}>
-      <p className={LABEL}>{label}</p>
-      <p className={`text-[22px] sm:text-[26px] font-semibold tabular-nums leading-tight mt-1 ${color}`}>{valor}</p>
-      {nota ? <p className="text-[11.5px] text-gray-500 mt-0.5 leading-snug">{nota}</p> : null}
-    </div>
-  )
-}
+  'w-full h-9 bg-white rounded-lg px-3 text-[13.5px] text-[#0B1020] placeholder:text-[#8A93A3] border border-[#E6E8EE] outline-none hover:border-[#D3D8E2] focus:border-[#1F3FD0]'
+const CATEGORIA = 'shrink-0 w-[150px] truncate text-[13px] text-[#6B7384]'
 
 const MES_ACTUAL = () => new Date().toISOString().slice(0, 7)
 
@@ -51,7 +43,7 @@ function GastosFijos({ datos, orgId, accessToken, onCambio }: { datos: PanelGast
   const cat = datos.categorias
 
   async function anadir() {
-    const importe = Number(String(form.importe).replace(',', '.'))
+    const importe = aNumero(form.importe)
     if (!form.concepto.trim() || !(importe > 0)) {
       toast.error('Pon qué es y cuánto cuesta al mes')
       return
@@ -86,16 +78,15 @@ function GastosFijos({ datos, orgId, accessToken, onCambio }: { datos: PanelGast
   const inactivos = datos.fijos.filter((f) => !f.activo)
 
   return (
-    <div className={CARD}>
-      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
-        <p className="text-[14px] font-bold text-gray-900 flex items-center gap-2">
-          <Repeat size={15} className="text-[#025dc7]" /> Gastos fijos mensuales
-        </p>
-        <p className="text-[13px] text-[#5A6480]">
-          Ahora: <strong className="text-[#1D0084] tabular-nums">{euros(datos.fijos_al_mes_cents)}</strong> al mes
-        </p>
-      </div>
-      <p className="text-[12.5px] text-[#5A6480] mb-3">Se apuntan una vez y cuentan solos cada mes: herramientas, cuotas, un profe con sueldo fijo.</p>
+    <Seccion
+      titulo="Gastos fijos mensuales"
+      nota="Se apuntan una vez y cuentan solos cada mes: herramientas, cuotas, un profe con sueldo fijo."
+      extra={
+        <span className="text-[13px] text-[#4B5565]">
+          Ahora: <strong className="font-semibold text-[#0B1020] tabular-nums">{euros(datos.fijos_al_mes_cents)}</strong> al mes
+        </span>
+      }
+    >
       <div className="grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_150px_120px_140px_auto] gap-2">
         <input
           value={form.concepto}
@@ -115,27 +106,27 @@ function GastosFijos({ datos, orgId, accessToken, onCambio }: { datos: PanelGast
         <button
           onClick={anadir}
           disabled={guardando}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#4da3ff] hover:bg-[#5eb4ff] text-[#0a1656] text-[13px] font-bold disabled:opacity-50"
+          className={`${BOTON} h-9`}
         >
           <Plus size={14} /> Añadir
         </button>
       </div>
       {datos.fijos.length ? (
-        <ul className="mt-3 divide-y divide-[#EEF2F9]">
+        <ul className="mt-3 divide-y divide-[#F0F1F5]">
           {[...activos, ...inactivos].map((f) => (
             <li key={f.id} className={`py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 ${f.activo ? '' : 'opacity-55'}`}>
-              <span className="shrink-0 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[#EAF3FF] text-[#025dc7]">{cat[f.categoria] || f.categoria}</span>
-              <span className="flex-1 min-w-0 text-[13px] text-gray-800 truncate">{f.concepto}</span>
-              <span className="text-[12px] text-[#8A96AB]">
+              <span className={CATEGORIA}>{cat[f.categoria] || f.categoria}</span>
+              <span className="flex-1 min-w-0 text-[13px] text-[#0B1020] truncate">{f.concepto}</span>
+              <span className="text-[12px] text-[#8A93A3]">
                 {f.activo ? `desde ${mesLargo(f.desde)}` : f.hasta ? `hasta ${mesLargo(f.hasta)}` : `empieza ${mesLargo(f.desde)}`}
               </span>
-              <span className="text-[13px] font-semibold tabular-nums text-gray-900">{euros(f.importe_cents)}/mes</span>
+              <span className="text-[13px] font-semibold tabular-nums text-[#0B1020]">{euros(f.importe_cents)}/mes</span>
               {f.activo ? (
-                <button onClick={() => baja(f)} className="text-[12px] font-semibold text-[#5A6480] hover:text-gray-900">
+                <button onClick={() => baja(f)} className={`${BOTON_TEXTO} h-7 px-2`}>
                   Dar de baja
                 </button>
               ) : f.hasta ? (
-                <button onClick={() => reactivar(f)} className="text-[12px] font-semibold text-[#025dc7] hover:underline">
+                <button onClick={() => reactivar(f)} className={ENLACE}>
                   Reactivar
                 </button>
               ) : null}
@@ -146,7 +137,7 @@ function GastosFijos({ datos, orgId, accessToken, onCambio }: { datos: PanelGast
           ))}
         </ul>
       ) : null}
-    </div>
+    </Seccion>
   )
 }
 
@@ -156,34 +147,35 @@ function IngresosVsGastos({ datos }: { datos: PanelGastos }) {
   if (!meses.length) return null
   const max = Math.max(1, ...meses.map((m) => Math.max(m.ingresos_cents, m.gastos_cents)))
   return (
-    <div className={CARD}>
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <p className="text-[14px] font-bold text-gray-900">Cobrado y gastos por mes</p>
-        <div className="flex items-center gap-3 text-[11.5px] text-[#5A6480]">
+    <Seccion
+      titulo="Cobrado y gastos por mes"
+      extra={
+        <div className="flex items-center gap-3 text-[12.5px] text-[#4B5565]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-2 rounded-sm bg-[#0E9F6E]" /> Cobrado
+            <span className="w-3 h-2 rounded-sm bg-[#1D0084]" /> Cobrado
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="w-3 h-2 rounded-sm bg-[#E5484D]" /> Gastos
+            <span className="w-3 h-2 rounded-sm bg-[#C5CAD6]" /> Gastos
           </span>
         </div>
-      </div>
+      }
+    >
       <div className="space-y-2.5">
         {meses.map((m) => (
           <div key={m.mes} className="grid grid-cols-[112px_minmax(0,1fr)_92px] items-center gap-3">
-            <span className="text-[12px] text-[#5A6480] capitalize truncate">{m.label}</span>
+            <span className="text-[12px] text-[#4B5565] capitalize truncate">{m.label}</span>
             <div className="space-y-1">
-              <div className="h-2.5 rounded-full bg-[#0E9F6E]" style={{ width: `${Math.max(m.ingresos_cents ? 1.5 : 0, (m.ingresos_cents / max) * 100)}%` }} />
-              <div className="h-2.5 rounded-full bg-[#E5484D]" style={{ width: `${Math.max(m.gastos_cents ? 1.5 : 0, (m.gastos_cents / max) * 100)}%` }} />
+              <div className="h-2 rounded-sm bg-[#1D0084]" style={{ width: `${Math.max(m.ingresos_cents ? 1.5 : 0, (m.ingresos_cents / max) * 100)}%` }} />
+              <div className="h-2 rounded-sm bg-[#C5CAD6]" style={{ width: `${Math.max(m.gastos_cents ? 1.5 : 0, (m.gastos_cents / max) * 100)}%` }} />
             </div>
-            <span className={`text-right text-[12.5px] font-semibold tabular-nums ${m.margen_cents < 0 ? 'text-red-600' : 'text-[#0E9F6E]'}`}>
+            <span className={`text-right text-[12.5px] font-semibold tabular-nums ${m.margen_cents < 0 ? 'text-[#C8322B]' : 'text-[#0E8A4F]'}`}>
               {m.margen_cents >= 0 ? '+' : ''}
               {euros(m.margen_cents)}
             </span>
           </div>
         ))}
       </div>
-    </div>
+    </Seccion>
   )
 }
 
@@ -208,7 +200,7 @@ export default function GastosPanel() {
   }, [cargar])
 
   async function anadir() {
-    const importe = Number(String(form.importe).replace(',', '.'))
+    const importe = aNumero(form.importe)
     if (!form.fecha || !(importe > 0)) {
       toast.error('Pon la fecha y un importe mayor que cero')
       return
@@ -246,9 +238,7 @@ export default function GastosPanel() {
   }
   if (!datos) {
     return (
-      <div className={CARD}>
-        <p className="text-[14px] text-gray-600">No se han podido cargar los gastos. Prueba a actualizar.</p>
-      </div>
+      <p className="text-[14px] text-[#4B5565]">No se han podido cargar los gastos. Prueba a actualizar.</p>
     )
   }
 
@@ -256,45 +246,44 @@ export default function GastosPanel() {
   const cat = datos.categorias
 
   return (
-    <div className="space-y-5">
-      <p className="text-[13px] text-[#5A6480] leading-relaxed max-w-3xl">
+    <div className="space-y-10">
+      <p className="text-[13.5px] text-[#4B5565] leading-relaxed max-w-3xl">
         Apunta aquí lo que gastas (profes, publicidad, herramientas) para ver cómo va el negocio. Lo cobrado sale solo
-        de lo que han pagado los alumnos. <strong className="text-gray-800">No es la contabilidad</strong>: las facturas
+        de lo que han pagado los alumnos. <strong className="text-[#0B1020]">No es la contabilidad</strong>: las facturas
         siguen yendo al programa de tu gestor.
       </p>
 
       {/* Las cuatro cifras que deciden algo */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <Tira>
         {/* El margen va sobre lo COBRADO (caja). Lo vendido sale al lado: una
             venta a plazos vale más de lo que ha entrado hasta hoy. */}
         <Cifra
-          label="Cobrado"
+          rotulo="Cobrado"
           valor={euros(t.ingresos_cents)}
           nota={`${t.ventas} ${t.ventas === 1 ? 'venta' : 'ventas'} · vendido ${euros(t.vendido_cents ?? t.ingresos_cents)}${
             (t.por_cobrar_cents ?? 0) > 0 ? ` · por cobrar ${euros(t.por_cobrar_cents ?? 0)}` : ''
           }`}
         />
-        <Cifra label="Gastos" valor={euros(t.gastos_cents)} nota="Todo lo apuntado" />
+        <Cifra rotulo="Gastos" valor={euros(t.gastos_cents)} nota="Todo lo apuntado" />
         <Cifra
-          label="Margen"
+          rotulo="Margen"
           valor={euros(t.margen_cents)}
           nota={t.margen_pct !== null ? `${t.margen_pct}% de lo cobrado` : 'Sin cobros todavía'}
-          color={t.margen_cents < 0 ? 'text-red-600' : 'text-[#0E9F6E]'}
+          color={t.margen_cents < 0 ? ROJO : undefined}
         />
         <Cifra
-          label="Coste por matrícula"
+          rotulo="Coste por matrícula"
           valor={t.coste_por_matricula_cents !== null ? euros(t.coste_por_matricula_cents) : '—'}
           nota="Publicidad entre ventas: lo que cuesta traer a un alumno"
         />
-      </div>
+      </Tira>
 
       <IngresosVsGastos datos={datos} />
 
       <GastosFijos datos={datos} orgId={org?.id} accessToken={accessToken} onCambio={cargar} />
 
       {/* Apuntar un gasto */}
-      <div className={CARD}>
-        <p className="text-[14px] font-bold text-gray-900 mb-3">Apuntar un gasto suelto</p>
+      <Seccion titulo="Apuntar un gasto suelto">
         <div className="grid grid-cols-2 sm:grid-cols-[130px_150px_minmax(0,1fr)_120px] gap-2">
           <input type="date" value={form.fecha} onChange={(e) => setForm({ ...form, fecha: e.target.value })} className={INPUT} />
           <select value={form.categoria} onChange={(e) => setForm({ ...form, categoria: e.target.value })} className={INPUT}>
@@ -328,85 +317,83 @@ export default function GastosPanel() {
           <button
             onClick={anadir}
             disabled={guardando}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#4da3ff] hover:bg-[#5eb4ff] text-[#0a1656] text-[13px] font-bold disabled:opacity-50"
+            className={`${BOTON} h-9`}
           >
             <Plus size={14} /> Apuntar
           </button>
         </div>
-      </div>
+      </Seccion>
 
       {/* Mes a mes */}
-      <div className={CARD}>
-        <p className="text-[14px] font-bold text-gray-900 mb-3">Mes a mes</p>
+      <Seccion titulo="Mes a mes">
         {datos.meses.length === 0 ? (
-          <p className="text-[13px] text-gray-500">Aún no hay ventas ni gastos apuntados.</p>
+          <p className="text-[13px] text-[#6B7384]">Aún no hay ventas ni gastos apuntados.</p>
         ) : (
           <div className="overflow-x-auto -mx-1">
-            <table className="w-full text-[13px] min-w-[720px]">
+            <table className={`${TABLA} min-w-[720px]`}>
               <thead>
-                <tr className="text-left text-[11px] uppercase tracking-[0.06em] text-[#8A96AB]">
-                  <th className="py-2 px-1 font-semibold">Mes</th>
-                  <th className="py-2 px-1 font-semibold text-right">Ventas</th>
-                  <th className="py-2 px-1 font-semibold text-right">Vendido</th>
-                  <th className="py-2 px-1 font-semibold text-right">Cobrado</th>
-                  <th className="py-2 px-1 font-semibold text-right">Gastos</th>
-                  <th className="py-2 px-1 font-semibold text-right">Margen</th>
-                  <th className="py-2 px-1 font-semibold text-right">Coste/matrícula</th>
-                  <th className="py-2 px-1 font-semibold text-right">Coste/alumno</th>
+                <tr>
+                  <th className={TH}>Mes</th>
+                  <th className={TH_NUM}>Ventas</th>
+                  <th className={TH_NUM}>Vendido</th>
+                  <th className={TH_NUM}>Cobrado</th>
+                  <th className={TH_NUM}>Gastos</th>
+                  <th className={TH_NUM}>Margen</th>
+                  <th className={TH_NUM}>Coste/matrícula</th>
+                  <th className={TH_NUM}>Coste/alumno</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF2F9]">
+              <tbody>
                 {datos.meses.map((m) => (
                   <tr key={m.mes}>
-                    <td className="py-2.5 px-1 font-semibold text-gray-900 capitalize">{m.label}</td>
-                    <td className="py-2.5 px-1 text-right tabular-nums">{m.ventas}</td>
-                    <td className="py-2.5 px-1 text-right tabular-nums">{euros(m.vendido_cents ?? m.ingresos_cents)}</td>
-                    <td className="py-2.5 px-1 text-right tabular-nums">{euros(m.ingresos_cents)}</td>
-                    <td className="py-2.5 px-1 text-right tabular-nums" title={Object.entries(m.por_categoria).filter(([, v]) => v).map(([k, v]) => `${cat[k] || k}: ${euros(v)}`).join(' · ')}>
+                    <td className={`${TD} font-medium capitalize`}>{m.label}</td>
+                    <td className={TD_NUM}>{m.ventas}</td>
+                    <td className={TD_NUM}>{euros(m.vendido_cents ?? m.ingresos_cents)}</td>
+                    <td className={TD_NUM}>{euros(m.ingresos_cents)}</td>
+                    <td className={TD_NUM} title={Object.entries(m.por_categoria).filter(([, v]) => v).map(([k, v]) => `${cat[k] || k}: ${euros(v)}`).join(' · ')}>
                       {euros(m.gastos_cents)}
                     </td>
-                    <td className={`py-2.5 px-1 text-right tabular-nums font-semibold ${m.margen_cents < 0 ? 'text-red-600' : 'text-[#0E9F6E]'}`}>
+                    <td className={`${TD_NUM} font-medium`} style={{ color: m.margen_cents < 0 ? ROJO : VERDE }}>
                       {euros(m.margen_cents)}
                     </td>
-                    <td className="py-2.5 px-1 text-right tabular-nums">{m.coste_por_matricula_cents !== null ? euros(m.coste_por_matricula_cents) : '—'}</td>
-                    <td className="py-2.5 px-1 text-right tabular-nums">{m.coste_por_alumno_cents !== null ? euros(m.coste_por_alumno_cents) : '—'}</td>
+                    <td className={TD_NUM}>{m.coste_por_matricula_cents !== null ? euros(m.coste_por_matricula_cents) : '—'}</td>
+                    <td className={TD_NUM}>{m.coste_por_alumno_cents !== null ? euros(m.coste_por_alumno_cents) : '—'}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         )}
-        <p className="mt-3 text-[11.5px] text-[#9CA3AF] leading-relaxed">
+        <p className="mt-3 text-[12.5px] text-[#8A93A3] leading-relaxed">
           Coste por matrícula = publicidad del mes entre las ventas del mes. Coste por alumno = todo el gasto del mes entre
           los {datos.alumnos} alumnos que hay ahora.
           {datos.desde ? ` Las ventas cuentan desde el ${datos.desde} (antes eran pruebas).` : ''} Pasa el ratón por
           encima de un gasto para ver el reparto por categoría.
         </p>
-      </div>
+      </Seccion>
 
       {/* Lo apuntado */}
-      <div className={CARD}>
-        <p className="text-[14px] font-bold text-gray-900 mb-3">Lo apuntado</p>
+      <Seccion titulo="Lo apuntado">
         {datos.gastos.length === 0 ? (
-          <p className="text-[13px] text-gray-500">Todavía no has apuntado ningún gasto.</p>
+          <p className="text-[13px] text-[#6B7384]">Todavía no has apuntado ningún gasto.</p>
         ) : (
-          <ul className="divide-y divide-[#EEF2F9]">
+          <ul className="divide-y divide-[#F0F1F5]">
             {datos.gastos.map((g) => (
               <li key={g.id ?? (g.anuncio_id ? `anuncio-${g.anuncio_id}` : g.vision_id ? `vision-${g.vision_id}-${g.concepto}` : `antiguo-${g.antiguo_id}`)} className="py-2.5 flex items-center gap-3">
-                <span className="text-[12px] text-gray-500 tabular-nums w-[82px] shrink-0">{g.fecha}</span>
-                <span className="shrink-0 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[#EAF3FF] text-[#025dc7]">
+                <span className="text-[12px] text-[#6B7384] tabular-nums w-[82px] shrink-0">{g.fecha}</span>
+                <span className={CATEGORIA}>
                   {cat[g.categoria] || g.categoria}
                 </span>
-                <span className="flex-1 min-w-0 text-[13px] text-gray-800 truncate" title={g.nota || undefined}>
+                <span className="flex-1 min-w-0 text-[13px] text-[#0B1020] truncate" title={g.nota || undefined}>
                   {g.concepto || <span className="text-gray-400">Sin concepto</span>}
                 </span>
-                <span className="text-[13px] font-semibold tabular-nums text-gray-900">{euros(g.importe_cents)}</span>
+                <span className="text-[13px] font-semibold tabular-nums text-[#0B1020]">{euros(g.importe_cents)}</span>
                 {g.anuncio_id ? (
-                  <a href="/dash/estadisticas?tab=anuncios" className="text-[12px] font-semibold text-[#025dc7] hover:underline">
+                  <a href="/dash/estadisticas?tab=anuncios" className={ENLACE}>
                     Anuncios
                   </a>
                 ) : g.vision_id ? (
-                  <a href="/dash/estadisticas?tab=vision" className="text-[12px] font-semibold text-[#025dc7] hover:underline">
+                  <a href="/dash/estadisticas?tab=vision" className={ENLACE}>
                     Visión
                   </a>
                 ) : (
@@ -418,7 +405,7 @@ export default function GastosPanel() {
             ))}
           </ul>
         )}
-      </div>
+      </Seccion>
     </div>
   )
 }

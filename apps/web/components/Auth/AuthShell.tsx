@@ -2,6 +2,7 @@
 
 import React from 'react'
 import LogoVivo from '@components/Objects/App/LogoVivo'
+import { BRAND } from '@/lib/brand'
 import { useEsApp } from '@/lib/nawar/app'
 
 // Focused auth screen (login, forgot, reset, crear-cuenta): no marketing
@@ -12,8 +13,6 @@ import { useEsApp } from '@/lib/nawar/app'
 // Not a hard `position:fixed` lock on the card: the content can still scroll
 // when the viewport is short (small phones, on-screen keyboard) so the submit
 // button is always reachable.
-
-const LOGO_URL = 'https://d1yei2z3i6k35z.cloudfront.net/9533860/671a9c9265e23_Logo_Nawar_2.png'
 
 // `claro` (18/12/2026): el inicio de sesión de la app, en blanco como el de
 // cualquier programa. La web sigue con el azul.
@@ -64,7 +63,7 @@ export default function AuthShell({ children, claro = false }: { children: React
           aria-label="Holandés Nawar"
         >
           <img
-            src={LOGO_URL}
+            src={BRAND.logo.oscuro}
             alt="Holandés Nawar"
             className="h-10 sm:h-11 w-auto object-contain"
           />

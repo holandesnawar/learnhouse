@@ -8,7 +8,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.equipo import EquipoDocumento
 from src.db.organization_config import OrganizationConfig
-from src.services.equipo import procesos_auditoria_textos, procesos_equipo, procesos_monitor, rutas_panel as R
+from src.services.equipo import procesos_auditoria_textos, procesos_equipo, procesos_monitor, procesos_para_hoy, procesos_spreekclub, rutas_panel as R
 
 
 def test_repetirlo_no_cambia_nada_mas():
@@ -18,7 +18,7 @@ def test_repetirlo_no_cambia_nada_mas():
 
 
 def test_los_textos_del_codigo_ya_estan_al_dia():
-    for m in (procesos_auditoria_textos, procesos_equipo, procesos_monitor):
+    for m in (procesos_auditoria_textos, procesos_equipo, procesos_monitor, procesos_para_hoy, procesos_spreekclub):
         with open(m.__file__, encoding="utf-8") as f:
             codigo = f.read()
         assert R.poner(codigo) == codigo, m.__name__

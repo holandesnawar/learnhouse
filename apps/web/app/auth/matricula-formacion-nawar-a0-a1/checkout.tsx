@@ -1,7 +1,6 @@
 'use client'
 
 import React, { Suspense } from 'react'
-import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { loadStripe, type Stripe as StripeJS } from '@stripe/stripe-js'
 import {
@@ -12,19 +11,21 @@ import {
   useElements,
   useStripe,
 } from '@stripe/react-stripe-js'
-import { AlertTriangle, CheckCircle, CreditCard, Info, Mail, ShieldCheck } from 'lucide-react'
+import { Check, ChevronDown, ShieldCheck } from 'lucide-react'
 import { getSchoolUrl } from '@services/config/config'
+import { BRAND } from '@/lib/brand'
+import { AvisoAcceso, BotonEnviar, BotonIr } from '@components/Auth/MarcoAcceso'
+import '@components/Auth/acceso.css'
 
-// Minimal chrome on the checkout: just the Nawar logo top-left linking back
-// to the landing. Full navbar + footer kill the focus the buyer needs on a
-// payment page.
-// El logo nuevo, para fondo oscuro. De momento solo en las páginas de pago.
-export const LOGO_URL = '/nawar-marca-oscuro.svg'
+// El aspecto (26/12/2026) es el de la entrada de la escuela: a un lado, en azul,
+// qué se compra y cuánto; al otro, pagar. Los estilos, en
+// `components/Auth/acceso.css` (`.pg`). Sin menú ni pie: una página de pago tiene
+// un solo trabajo.
 
-// What lands on the right rail. Tweak the copy here without touching layout.
-const COURSE_IMAGE = 'https://docs.holandesnawar.com/img/Portada%2016x9.png'
+// Lo que se compra. La portada no va: llevaba el logo antiguo y empujaba el pago
+// hacia abajo en el móvil.
 const COURSE_TITLE = 'Formación Nawar A0-A1'
-const COURSE_SUBTITLE = 'De cero a A1 en neerlandés'
+const COURSE_SUBTITLE = 'De cero al A1 en holandés'
 // El orden importa: primero lo que el comprador viene a comprar (aprender), y
 // al final lo que remata. "Acceso de por vida" se quitó (sept 2026): no es un
 // beneficio, es una condición del producto, y ocupaba el primer sitio —el que
@@ -68,23 +69,16 @@ const MATRICULA_URL = 'https://www.holandesnawar.com/matricula-formacion-nawar'
 
 export const GUARANTEE_DAYS = 15
 
-// El precio de después. Sirve de ancla: un 435 € a secas es solo un número; al
-// lado del 597 € es una decisión. 20/10/2026: el pago único pasa de 397 a 435 y
-// el ancla de 497 a 597 ("ya que seguirá subiendo"; 497 es ahora el total a 3
-// plazos y tacharlo confundiría). Si algún día el total ya vale esto o más, el
-// ancla se esconde sola (ver `showAnchor` más abajo).
-const REGULAR_PRICE_CENTS = 59700
-
 // Stripe Appearance API — palette + spacing matches the rest of /auth/* and
 // nawar-web inputs. Card iframe colours are passed via `variables` (Stripe
 // limits HTML access for PCI); the rest is normal Tailwind on the wrapper.
 const NAWAR_APPEARANCE = {
   theme: 'flat' as const,
   variables: {
-    colorPrimary: '#4da3ff',
+    colorPrimary: '#2a10a8',
     colorBackground: '#F0F5FF',
-    colorText: '#1D0084',
-    colorTextSecondary: '#1D0084',
+    colorText: '#120a4d',
+    colorTextSecondary: '#120a4d',
     colorDanger: '#dc2626',
     fontFamily:
       'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
@@ -102,8 +96,8 @@ const NAWAR_APPEARANCE = {
     '.Input:hover': { backgroundColor: '#E5ECFF' },
     '.Input:focus': {
       backgroundColor: '#ffffff',
-      border: '1px solid #4da3ff',
-      boxShadow: '0 0 0 3px rgba(77,163,255,0.22)',
+      border: '1px solid #2a10a8',
+      boxShadow: 'none',
     },
     '.Label': {
       color: '#0a1656',
@@ -121,8 +115,8 @@ const NAWAR_APPEARANCE = {
     '.Tab:hover': { backgroundColor: '#E5ECFF', color: '#1D0084' },
     '.Tab--selected': {
       backgroundColor: '#ffffff',
-      border: '1px solid #4da3ff',
-      boxShadow: '0 0 0 3px rgba(77,163,255,0.22)',
+      border: '1px solid #2a10a8',
+      boxShadow: 'none',
       color: '#1D0084',
     },
     '.Tab--selected:hover': {
@@ -145,44 +139,26 @@ const NAWAR_APPEARANCE = {
 
 function MissingParams() {
   return (
-    <div className="w-full max-w-md mx-auto bg-white rounded-2xl p-6 sm:p-8 shadow-xl text-center">
-      <AlertTriangle size={36} className="mx-auto text-amber-500 mb-3" />
-      <h1
-        className="text-2xl font-bold text-[#1D0084]"
-        style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif, "Apple Color Emoji", var(--font-emoji, "Segoe UI Emoji")' }}
-      >
-        Falta información para abrir el pago
-      </h1>
-      <p className="text-[14.5px] text-gray-600 mt-3 leading-relaxed">
-        Volvemos al formulario de matrícula para preparar tu pago de nuevo.
-      </p>
-      <a
-        href={MATRICULA_URL}
-        className="mt-6 inline-flex items-center justify-center gap-2 bg-[#4da3ff] hover:bg-[#5eb4ff] text-[#0a1656] font-bold py-3 px-6 rounded-xl transition-colors text-[14.5px]"
-      >
-        Volver a la matrícula
-      </a>
-    </div>
+    <AvisoAcceso titulo={['Falta algo', 'para abrir el pago.']}>
+      <p className="ac-texto">Vuelve al formulario de matrícula y lo preparamos otra vez.</p>
+      <BotonIr href={MATRICULA_URL}>Volver a la matrícula</BotonIr>
+    </AvisoAcceso>
   )
 }
 
-/**
- * El "Paso 2 de 2 · Pago seguro" de siempre. Con un pago por partes (señal o
- * lo que falta, ver `TipoPago`) el rótulo dice qué se está pagando.
- */
+/** El título. Con un pago por partes (señal o lo que falta, ver `TipoPago`) dice qué se está pagando. */
 export function CabeceraPago({ tipo = '', cuotas = 0 }: { tipo?: TipoPago; cuotas?: number }) {
+  const [a, b] = cuotas
+    ? ['Tu matrícula,', `en ${cuotas} pagos.`]
+    : tipo === 'resto'
+      ? ['Completa', 'tu matrícula.']
+      : tipo
+        ? ['Reserva', 'tu plaza.']
+        : ['Elige cómo', 'quieres pagar.']
   return (
-    <div>
-      <div className="text-[12px] font-bold text-[#4da3ff] tracking-wider uppercase">
-        {cuotas ? `Pago en ${cuotas} plazos` : tipo === 'resto' ? 'Completa tu matrícula' : tipo ? 'Reserva de plaza' : 'Paso 2 de 2'}
-      </div>
-      <h1
-        className="text-[24px] sm:text-[30px] font-bold text-[#1D0084] leading-tight mt-1"
-        style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif, "Apple Color Emoji", var(--font-emoji, "Segoe UI Emoji")' }}
-      >
-        Pago seguro
-      </h1>
-    </div>
+    <h1>
+      {a} <span>{b}</span>
+    </h1>
   )
 }
 
@@ -196,47 +172,28 @@ export function CabeceraPago({ tipo = '', cuotas = 0 }: { tipo?: TipoPago; cuota
 export function PagandoComo({ email, fullName, cambiar = true }: { email: string; fullName: string; cambiar?: boolean }) {
   if (!email) return null
   return (
-    <div className="flex items-start gap-2.5 sm:gap-3 bg-[#F0F5FF] rounded-xl px-3 sm:px-4 py-2.5 sm:py-3">
-      <Mail size={16} className="shrink-0 mt-0.5 text-[#4da3ff]" strokeWidth={2.5} />
-      <div className="flex-1 min-w-0">
-        <div className="text-[11px] uppercase tracking-wider font-semibold text-gray-500">
-          Pagando como
-        </div>
-        <div className="text-[13.5px] sm:text-[14px] font-semibold text-[#1D0084] truncate">
-          {fullName ? `${fullName} · ` : ''}
-          <span className="font-normal text-[#0a1656]">{email}</span>
-        </div>
-      </div>
-      {cambiar ? (
-        <a
-          href={MATRICULA_URL}
-          className="shrink-0 self-center text-[12px] font-semibold text-[#4da3ff] hover:underline"
-        >
-          Cambiar
-        </a>
-      ) : null}
+    <div className="pg-como">
+      <span>
+        {fullName ? <b>{fullName}</b> : null}
+        {email}
+      </span>
+      {cambiar ? <a href={MATRICULA_URL}>Cambiar</a> : null}
     </div>
   )
 }
 
-/** El recuadro azul claro con la «i». El mismo en las dos páginas de pago:
+/** Una explicación corta encima de pagar. La misma en las dos páginas de pago:
  *  la de Stripe (esta) y la de Mollie (financiar.tsx). */
 export function AvisoPago({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex items-start gap-2.5 bg-[#F0F5FF] rounded-xl px-3 sm:px-4 py-3 text-[13px] text-[#0a1656] leading-relaxed">
-      <Info size={16} className="shrink-0 mt-0.5 text-[#4da3ff]" />
-      <div>{children}</div>
-    </div>
-  )
+  return <p className="pg-aviso">{children}</p>
 }
 
 /** El aviso de los plazos, que es de los que más pesan en la decisión. */
 function AvisoPlazos() {
   return (
     <AvisoPago>
-      <strong className="text-[#1D0084]">¿Quieres pagar a plazos?</strong> Selecciona{' '}
-      <strong className="text-[#1D0084]">Klarna</strong> (30 días sin comisiones o 3 plazos sin intereses) o{' '}
-      <strong className="text-[#1D0084]">Scalapay</strong> (3 o 4 plazos sin intereses, con tu tarjeta).
+      ¿Quieres pagar a plazos? Selecciona <b>Klarna</b> (30 días sin comisiones o 3 plazos sin intereses) o{' '}
+      <b>Scalapay</b> (3 o 4 plazos sin intereses, con tu tarjeta).
     </AvisoPago>
   )
 }
@@ -244,10 +201,10 @@ function AvisoPlazos() {
 /** El pie de "pago seguro", sin nombrar a Stripe (decisión del usuario). */
 export function PieSeguro() {
   return (
-    <div className="flex items-center justify-center gap-1.5 text-[12px] text-gray-500">
-      <ShieldCheck size={13} />
-      Pago seguro · Cifrado de extremo a extremo
-    </div>
+    <p className="pg-seguro">
+      <ShieldCheck strokeWidth={2} />
+      Pago seguro y cifrado
+    </p>
   )
 }
 
@@ -281,34 +238,21 @@ function CajaDeStripe({
   cuotas?: number
 }) {
   return (
-    <div className="space-y-5">
+    <>
       <CabeceraPago tipo={tipo} cuotas={cuotas} />
       <PagandoComo email={email} fullName={fullName} cambiar={!tipo && !cuotas} />
       {/* En una señal (50 €) hablar de pagar a plazos confunde; y en el plan
           propio de plazos, Klarna es justo lo que no ha funcionado. */}
       {tipo === 'senal' || cuotas ? null : <AvisoPlazos />}
-      {/* La caja de pago se sale del relleno de la tarjeta y llega de borde a
-          borde, pegada abajo.
-
-          Metida dentro del relleno quedaba estrecha, con marco propio y con la
-          lista de métodos de pago comprimida: se leía como un recuadro ajeno
-          pegado en medio de la página. Ocupando el ancho entero se lee como lo
-          que es — la parte de pagar de esta pantalla.
-
-          Los márgenes negativos LATERALES cancelan el `p-4 sm:p-7` de la
-          tarjeta; si algún día cambia ese relleno, hay que cambiarlos aquí
-          también. Abajo NO se cancela a propósito: el relleno de la tarjeta es
-          lo que le da aire y evita que la lista de métodos de pago quede
-          cortada contra el borde. */}
-      <div className="-mx-4 sm:-mx-7 border-t border-[#EEF2FB] overflow-hidden">
+      {/* Los colores de DENTRO de este recuadro (botón, campos) no se cambian
+          aquí: salen de la marca puesta en Stripe (Configuración → Marca). */}
+      <div className="pg-stripe">
         <EmbeddedCheckoutProvider stripe={stripePromise} options={{ clientSecret }}>
           <EmbeddedCheckout className="min-h-[420px]" />
         </EmbeddedCheckoutProvider>
       </div>
-      {/* Debajo de la caja, no encima: encima se quedaba flotando en mitad de
-          la tarjeta sin nada a lo que pertenecer. Aquí cierra la pantalla. */}
       <PieSeguro />
-    </div>
+    </>
   )
 }
 
@@ -350,16 +294,10 @@ function CheckoutInner({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
-      {error && (
-        <div className="flex items-start gap-2.5 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-[13.5px] text-red-700">
-          <AlertTriangle size={16} className="shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
-      )}
-
+    <form onSubmit={onSubmit}>
       <CabeceraPago />
       <PagandoComo email={email} fullName={fullName} />
+      <AvisoPlazos />
 
       <PaymentElement
         options={{
@@ -377,16 +315,14 @@ function CheckoutInner({
         }}
       />
 
-      <AvisoPlazos />
-
-      <button
-        type="submit"
-        disabled={submitting || !stripe || !elements}
-        className="w-full inline-flex items-center justify-center gap-2.5 bg-[#4da3ff] hover:bg-[#5eb4ff] disabled:opacity-60 disabled:cursor-not-allowed text-[#0a1656] font-bold py-3.5 rounded-xl transition-colors text-[15px]"
-      >
-        <CreditCard size={16} strokeWidth={2.5} />
+      {error ? (
+        <p className="ac-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <BotonEnviar yendo={submitting} disabled={!stripe || !elements}>
         {submitting ? 'Procesando…' : 'Pagar y entrar'}
-      </button>
+      </BotonEnviar>
 
       <PieSeguro />
     </form>
@@ -416,35 +352,35 @@ function DesglosePorPartes({
   const quedara = Math.max(0, totalCents - prevCents - amountCents)
   const etiqueta = tipo === 'senal' ? 'Señal · reserva tu plaza' : tipo === 'resto' ? 'Pagas ahora (lo que falta)' : 'Pagas ahora'
   return (
-    <div className="border-t border-gray-200 mt-6 pt-4 space-y-2">
-      <div className="flex items-baseline justify-between gap-3 text-[13.5px] text-gray-600">
+    <div className="pg-dinero">
+      <div className="pg-fila">
         <span>Total de la formación</span>
-        <span className="tabular-nums">{money(totalCents / 100)}</span>
+        <span>{money(totalCents / 100)}</span>
       </div>
       {prevCents > 0 ? (
-        <div className="flex items-baseline justify-between gap-3 text-[13.5px] text-gray-600">
+        <div className="pg-fila">
           <span>Ya pagado</span>
-          <span className="tabular-nums">− {money(prevCents / 100)}</span>
+          <span>− {money(prevCents / 100)}</span>
         </div>
       ) : null}
-      <div className="flex items-baseline justify-between gap-3 pt-1">
-        <span className="text-[13px] text-[#1D0084] font-semibold uppercase tracking-wider">{etiqueta}</span>
-        <span className="text-[24px] font-extrabold text-[#1D0084] leading-none tabular-nums">{money(amountCents / 100)}</span>
+      <div className="pg-fila total">
+        <span>{etiqueta}</span>
+        <span className="cifra">{money(amountCents / 100)}</span>
       </div>
-      <p className="text-[12.5px] text-[#0a1656] bg-[#F0F5FF] rounded-xl px-3 py-2.5 leading-relaxed">
+      <p className="pg-nota">IVA incluido</p>
+      <p className="pg-nota">
         {tipo === 'resto' ? (
           <>
-            <strong className="text-[#1D0084]">Con este pago completas tu matrícula.</strong> Al terminar te llega un
-            correo para crear tu contraseña y entrar en la escuela.
+            <b>Con este pago completas tu matrícula.</b> Al terminar te llega un correo para crear tu contraseña y entrar
+            en la escuela.
           </>
         ) : (
           <>
-            <strong className="text-[#1D0084]">Tu plaza queda reservada.</strong> El acceso a la escuela se abre cuando
-            completes el pago: te quedarán {money(quedara / 100)}.
+            <b>Tu plaza queda reservada.</b> El acceso a la escuela se abre cuando completes el pago: te quedarán{' '}
+            {money(quedara / 100)}.
           </>
         )}
       </p>
-      <div className="text-[12px] text-gray-500 text-right">IVA incl.</div>
     </div>
   )
 }
@@ -476,18 +412,18 @@ function DesglosePlazos({
   const siguientes = Array.from({ length: cuotas }, (_, i) => (i < resto ? base + 1 : base)).slice(1)
   const iguales = siguientes.every((c) => c === siguientes[0])
   return (
-    <div className="border-t border-gray-200 mt-6 pt-4 space-y-2">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[13px] text-[#1D0084] font-semibold uppercase tracking-wider">Hoy pagas</span>
-        <span className="text-[24px] font-extrabold text-[#1D0084] leading-none tabular-nums">{money(cuotaCents / 100)}</span>
+    <div className="pg-dinero">
+      <div className="pg-fila total">
+        <span>Hoy pagas</span>
+        <span className="cifra">{money(cuotaCents / 100)}</span>
       </div>
-      <div className="flex items-baseline justify-between gap-3 text-[13.5px] text-gray-600">
+      <div className="pg-fila">
         <span>
           Después, {cuotas - 1} {cuotas - 1 === 1 ? 'pago' : 'pagos'} más al mes
         </span>
-        <span className="tabular-nums text-right shrink-0">
+        <span>
           {iguales
-            ? `${money(siguientes[0] / 100)} / mes`
+            ? `${money(siguientes[0] / 100)} al mes`
             : siguientes.map((c, i) => (
                 <span key={i} className="block whitespace-nowrap">
                   {money(c / 100)}
@@ -495,15 +431,15 @@ function DesglosePlazos({
               ))}
         </span>
       </div>
-      <div className="flex items-baseline justify-between gap-3 text-[13.5px] text-gray-600">
+      <div className="pg-fila">
         <span>Total en {cuotas} pagos</span>
-        <span className="tabular-nums">{money(total / 100)}</span>
+        <span>{money(total / 100)}</span>
       </div>
-      <p className="text-[12.5px] text-[#0a1656] bg-[#F0F5FF] rounded-xl px-3 py-2.5 leading-relaxed">
-        <strong className="text-[#1D0084]">Entras en la escuela desde hoy.</strong> Los otros pagos se cobran solos cada
-        mes con el mismo método de pago, y al {ORDINAL[cuotas] || `pago ${cuotas}`} se acaba: no hay nada que cancelar.
+      <p className="pg-nota">IVA incluido</p>
+      <p className="pg-nota">
+        <b>Entras en la escuela desde hoy.</b> Los otros pagos se cobran solos cada mes con el mismo método de pago, y al{' '}
+        {ORDINAL[cuotas] || `pago ${cuotas}`} se acaba: no hay nada que cancelar.
       </p>
-      <div className="text-[12px] text-gray-500 text-right">IVA incl.</div>
     </div>
   )
 }
@@ -538,100 +474,69 @@ export function CourseSummary({
       maximumFractionDigits: 2,
     }).format(value)
   const totalLabel = money(totalValue)
-  // El ancla solo tiene sentido mientras el precio de hoy sea menor.
-  // El día que la formación valga 597, enseñar "después 597" sería ridículo.
-  const showAnchor = amountCents > 0 && amountCents < REGULAR_PRICE_CENTS
-  const anchorLabel = money(REGULAR_PRICE_CENTS / 100)
-
-  // Si el CDN falla o alguien renombra la portada, la imagen se esconde y
-  // queda el bloque azul limpio. Antes salía el icono de imagen rota con el
-  // texto alternativo suelto, justo al lado del botón de pagar.
-  const [imageOk, setImageOk] = React.useState(true)
 
   return (
-    <aside className="min-w-0 bg-white rounded-2xl p-4 sm:p-7 shadow-xl order-1 lg:order-2 lg:sticky lg:top-8 lg:self-start">
-      <div className="rounded-xl overflow-hidden aspect-[16/9] mb-5 bg-[#F0F5FF]">
-        {imageOk && (
-          <img
-            src={COURSE_IMAGE}
-            alt={COURSE_TITLE}
-            onError={() => setImageOk(false)}
-            className="w-full h-full object-cover"
-          />
-        )}
-      </div>
-
-      <h2
-        className="text-[20px] font-bold text-[#1D0084] leading-tight"
-        style={{ fontFamily: 'var(--font-poppins), system-ui, sans-serif, "Apple Color Emoji", var(--font-emoji, "Segoe UI Emoji")' }}
-      >
-        {COURSE_TITLE}
-      </h2>
-      <p className="text-[13.5px] text-[#4da3ff] font-semibold mt-0.5">
-        {COURSE_SUBTITLE}
-      </p>
-
-      <ul className="mt-5 space-y-2.5">
-        {COURSE_FEATURES.map((f) => (
-          <li
-            key={f}
-            className="flex items-start gap-2 text-[14px] text-gray-700 leading-snug"
-          >
-            <CheckCircle
-              size={16}
-              className="shrink-0 mt-0.5 text-[#4da3ff]"
-              strokeWidth={2.5}
-            />
-            <span>{f}</span>
-          </li>
-        ))}
-      </ul>
-
+    <PanelCurso>
       {cuotas && amountCents > 0 ? (
         <DesglosePlazos cuotas={cuotas} cuotaCents={amountCents} totalCents={totalCents} money={money} />
       ) : tipo && totalCents > 0 ? (
         <DesglosePorPartes tipo={tipo} amountCents={amountCents} totalCents={totalCents} prevCents={prevCents} money={money} />
       ) : (
-      <div className="border-t border-gray-200 mt-6 pt-4 flex items-baseline justify-between gap-3">
-        <span className="text-[13px] text-gray-500 font-semibold uppercase tracking-wider">
-          Total
-        </span>
-        <div className="text-right min-w-0">
-          <div className="flex items-baseline justify-end gap-2">
-            {showAnchor && (
-              <span className="text-[15px] text-gray-400 line-through">{anchorLabel}</span>
-            )}
-            <span className="text-[24px] font-extrabold text-[#1D0084] leading-none">
-              {totalLabel}
-            </span>
+        <div className="pg-dinero">
+          <div className="pg-fila total">
+            <span>Total</span>
+            <span className="cifra">{totalLabel}</span>
           </div>
-          {showAnchor && (
-            <div className="text-[12px] font-semibold text-[#4da3ff] mt-1">
-              Precio fundador · después {anchorLabel}
-            </div>
-          )}
-          <div className="text-[12px] text-gray-500 mt-1">{pagos ? 'IVA incl.' : 'Pago único · IVA incl.'}</div>
+          <p className="pg-nota">
+            {pagos ? 'IVA incluido' : 'Pago único, IVA incluido'}
+          </p>
         </div>
-      </div>
       )}
       {pagos?.length ? (
-        <div className="border-t border-gray-200 mt-4 pt-4 space-y-2">
+        <div className="pg-dinero">
           {pagos.map((p, i) => (
-            <div key={p.cuando} className={`flex items-baseline justify-between gap-3 text-[14px] ${i ? 'text-gray-700' : 'font-bold text-[#1D0084]'}`}>
+            <div key={p.cuando} className={`pg-fila${i ? '' : ' total'}`}>
               <span>{p.cuando}</span>
-              <span className="tabular-nums">{money(p.cents / 100)}</span>
+              <span>{money(p.cents / 100)}</span>
             </div>
           ))}
         </div>
       ) : null}
+    </PanelCurso>
+  )
+}
 
-      <div className="mt-4 flex items-start gap-2.5 bg-[#F0F5FF] rounded-xl px-3 py-3">
-        <ShieldCheck size={16} className="shrink-0 mt-0.5 text-[#4da3ff]" strokeWidth={2.5} />
-        <p className="text-[12.5px] text-[#0a1656] leading-relaxed">
-          <strong className="text-[#1D0084]">{GUARANTEE_DAYS} días de garantía.</strong>{' '}
-          Si no es para ti, escribes a soporte@holandesnawar.com y te devolvemos el 100 %.
-        </p>
-      </div>
+/** El panel azul: el curso, el dinero (lo que se le pase), qué incluye y, pegada
+ *  al precio, la garantía. En el móvil, «Qué incluye» va plegado. */
+export function PanelCurso({ children }: { children?: React.ReactNode }) {
+  return (
+    <aside className="ac-panel">
+      <img src={BRAND.n.oscuro} alt="" className="n" />
+      <a href="https://www.holandesnawar.com/" aria-label="Volver a Holandés Nawar">
+        <img src={BRAND.logo.oscuro} alt="Holandés Nawar" className="logo" />
+      </a>
+      <p className="pg-que">{COURSE_TITLE}</p>
+      <p className="pg-sub">{COURSE_SUBTITLE}</p>
+      <details className="pg-incluye">
+        <summary>
+          Qué incluye <ChevronDown strokeWidth={2.2} />
+        </summary>
+        <ul className="pg-lista">
+          {COURSE_FEATURES.map((f) => (
+            <li key={f}>
+              <Check strokeWidth={2.6} />
+              {f}
+            </li>
+          ))}
+        </ul>
+      </details>
+      {children}
+      <p className="pg-garantia">
+        <ShieldCheck strokeWidth={1.9} />
+        <span>
+          <b>{GUARANTEE_DAYS} días de garantía.</b> Si no es para ti, escribes a soporte@holandesnawar.com y te devolvemos el 100 %.
+        </span>
+      </p>
     </aside>
   )
 }
@@ -660,45 +565,18 @@ function CheckoutPageBody() {
   }, [publishableKey])
 
   if (!clientSecret || !publishableKey || !stripePromise) {
-    return <MissingParams />
+    return (
+      <MarcoPago resumen={<PanelCurso />}>
+        <MissingParams />
+      </MarcoPago>
+    )
   }
 
   const esSesionDePago = clientSecret.startsWith('cs_')
 
   return (
-    <div className="w-full max-w-5xl mx-auto min-w-0">
-      <Link
-        href="https://www.holandesnawar.com/"
-        className="inline-flex items-center mb-5 sm:mb-6"
-        aria-label="Volver a Holandés Nawar"
-      >
-        <img src={LOGO_URL} alt="Holandés Nawar" className="h-10 sm:h-11 w-auto" />
-      </Link>
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-5 sm:gap-6 lg:gap-8 items-start">
-        <div className="min-w-0 bg-white rounded-2xl p-4 sm:p-7 shadow-xl order-2 lg:order-1">
-          {/* Cuál de los dos, por el prefijo del secreto.
-              `cs_…` es una sesión de pago de Stripe (lo normal desde ahora, y
-              lo que hace que la factura salga sola). `pi_…` es el PaymentIntent
-              del camino anterior, que se queda funcionando por si hubiera algún
-              enlace de pago a medias dando vueltas. */}
-          {esSesionDePago ? (
-            <CajaDeStripe
-              clientSecret={clientSecret}
-              stripePromise={stripePromise}
-              email={email}
-              fullName={fullName}
-              tipo={tipo}
-              cuotas={cuotas}
-            />
-          ) : (
-            <Elements
-              stripe={stripePromise}
-              options={{ clientSecret, appearance: NAWAR_APPEARANCE, locale: 'es' }}
-            >
-              <CheckoutInner email={email} fullName={fullName} phone={phone} />
-            </Elements>
-          )}
-        </div>
+    <MarcoPago
+      resumen={
         <CourseSummary
           amountCents={amountCents}
           currency={currency}
@@ -707,46 +585,51 @@ function CheckoutPageBody() {
           prevCents={prevCents}
           cuotas={cuotas}
         />
-      </div>
-    </div>
+      }
+    >
+      {/* Cuál de los dos, por el prefijo del secreto.
+          `cs_…` es una sesión de pago de Stripe (lo normal desde ahora, y
+          lo que hace que la factura salga sola). `pi_…` es el PaymentIntent
+          del camino anterior, que se queda funcionando por si hubiera algún
+          enlace de pago a medias dando vueltas. */}
+      {esSesionDePago ? (
+        <CajaDeStripe
+          clientSecret={clientSecret}
+          stripePromise={stripePromise}
+          email={email}
+          fullName={fullName}
+          tipo={tipo}
+          cuotas={cuotas}
+        />
+      ) : (
+        <Elements stripe={stripePromise} options={{ clientSecret, appearance: NAWAR_APPEARANCE, locale: 'es' }}>
+          <CheckoutInner email={email} fullName={fullName} phone={phone} />
+        </Elements>
+      )}
+    </MarcoPago>
   )
 }
 
-// Minimal page chrome: just the Nawar gradient background + logo top-left
-// linking back to the landing. No navbar, no footer — a payment page has
-// one job and every other element competes with it. Background is the
-// EXACT same recipe as AuthShell (color + dots + corner glows) on the
-// page container, so it scrolls with content the way the other auth
-// pages do — not pinned to the viewport.
-export function FondoPago({ children }: { children: React.ReactNode }) {
+/** El marco de todas las páginas de pago: el resumen en azul y, al lado, lo que toque. */
+export function MarcoPago({ resumen, children }: { resumen: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div
-      className="relative min-h-screen flex flex-col text-white overflow-x-hidden"
-      style={{
-        backgroundColor: '#1D0084',
-        backgroundImage:
-          'radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px), ' +
-          'radial-gradient(ellipse 960px 560px at 50% 0%, rgba(11,109,240,0.50) 0%, transparent 65%), ' +
-          'radial-gradient(ellipse 600px 400px at 100% 100%, rgba(77,163,255,0.16) 0%, transparent 65%)',
-        backgroundSize: '28px 28px, auto, auto',
-        backgroundRepeat: 'repeat, no-repeat, no-repeat',
-      }}
-    >
-      <main className="relative w-full flex items-start justify-center px-3 sm:px-6 pt-6 sm:pt-12 pb-10 sm:pb-16">
-        <Suspense
-          fallback={<div className="text-white/70 mt-12">Cargando pago…</div>}
-        >
-          {children}
-        </Suspense>
+    <div className="ac pg">
+      {resumen}
+      <main className="ac-lado">
+        <div className="ac-in">{children}</div>
       </main>
     </div>
   )
 }
 
+export function EsperaPago({ children }: { children: React.ReactNode }) {
+  return <Suspense fallback={<div className="min-h-dvh bg-white" />}>{children}</Suspense>
+}
+
 export default function PagoClient() {
   return (
-    <FondoPago>
+    <EsperaPago>
       <CheckoutPageBody />
-    </FondoPago>
+    </EsperaPago>
   )
 }

@@ -16,6 +16,7 @@
  * servidor: `apps/api/src/services/estudio/estudio.py`).
  */
 
+import { coincide } from '@/lib/nawar/buscar'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Check, ClipboardPaste, Copy, ExternalLink, Lightbulb, Loader2, Pin, Sparkles, Trash2, X } from 'lucide-react'
@@ -123,7 +124,9 @@ export default function EstudioPanel() {
     )
 
   const notas = datos.items.filter((i) => i.tipo === 'nota')
-  const ideas = datos.items.filter((i) => i.tipo === 'idea')
+  // Lo de una campaña (sus correos, sus tareas…) está en el Planificador.
+  const formatos = new Set(['', ...datos.formatos.map((f) => f.id)])
+  const ideas = datos.items.filter((i) => i.tipo === 'idea' && !i.campana_id && formatos.has(i.formato))
   const accion = { orgId: org.id as number, token, datos, cambiar, borrar, anadir }
 
   return (
@@ -441,7 +444,7 @@ function Ideas({ orgId, token, datos, cambiar, borrar, anadir, ideas, onGuion }:
         (!verObjetivo || i.objetivo === verObjetivo) &&
         (!verFormato || i.formato === verFormato) &&
         (ver === 'todas' || (ver === 'publicadas' ? publicada(i) : !publicada(i))) &&
-        (!q || `${i.titulo} ${i.texto}`.toLowerCase().includes(q))
+        coincide(q, i.titulo, i.texto)
     )
   }, [ideas, verObjetivo, verFormato, ver, busca])
   const nPublicadas = ideas.filter(publicada).length

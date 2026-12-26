@@ -182,6 +182,14 @@ async def get_communities_by_org(
         communities = (await db_session.execute(query)).scalars().all()
         return [CommunityRead.model_validate(c.model_dump()) for c in communities]
 
+    # Nawar (24/12/2026): los chats encendidos o apagados a mano a un alumno
+    # (services/panel/acceso_persona.py) ganan a sus grupos.
+    from src.services.panel.acceso_persona import reglas_de
+
+    a_mano = await reglas_de(acting_user_id, db_session)
+    encendidos = [r for r, v in a_mano.items() if v]
+    apagados = [r for r, v in a_mano.items() if not v]
+
     # For regular users, use a subquery approach to avoid DISTINCT with JSON columns
     # Get IDs of communities the user has access to
     accessible_community_ids_query = (
@@ -197,7 +205,9 @@ async def get_communities_by_org(
             UserGroupResource.resource_uuid.is_(None),  # Not in any UserGroup
             UserGroupUser.user_id == acting_user_id,  # User in linked UserGroup
             *([UserGroupResource.usergroup_id == programa_closer] if programa_closer else []),  # Nawar: el closer
+            *([Community.community_uuid.in_(encendidos)] if encendidos else []),  # type: ignore
         ))
+        .where(*([Community.community_uuid.notin_(apagados)] if apagados else []))  # type: ignore
         .distinct()
     )
 
@@ -498,6 +508,12 @@ async def get_community_user_rights(
         len(rights["access"]["via_usergroups"]) > 0 or
         is_admin_or_maintainer
     )
+    # Lo puesto a mano a un alumno (24/12/2026) gana a sus grupos.
+    from src.services.panel.acceso_persona import regla
+
+    a_mano = await regla(acting_user_id, community_uuid, db_session)
+    if a_mano is not None:
+        has_access = a_mano
 
     if has_access:
         rights["permissions"]["read"] = True

@@ -635,7 +635,15 @@ async def _canales_de_la_comunidad(user_id: int, org_ids: List[int], db_session:
             select(Community.id, Community.community_uuid, Community.public).where(Community.org_id.in_(org_ids))  # type: ignore
         )
     ).all()
-    return {cid for cid, uuid, publico in canales if puede_ver_canal(publico, grupos_de.get(uuid, set()), mis_grupos)}
+    # Lo puesto a mano a un alumno gana a sus grupos (24/12/2026).
+    from src.services.panel.acceso_persona import reglas_de
+
+    a_mano = await reglas_de(user_id, db_session)
+    return {
+        cid
+        for cid, uuid, publico in canales
+        if a_mano.get(uuid, puede_ver_canal(publico, grupos_de.get(uuid, set()), mis_grupos))
+    }
 
 
 ####################################################
@@ -1097,6 +1105,17 @@ async def _decidir_items(user_id: int, org_ids: List[int], db_session: AsyncSess
     return out
 
 
+async def _reto_items(user_id: int, org_ids: List[int], db_session: AsyncSession) -> List[dict]:
+    """El reto de la semana (services/opdracht/opdracht.py, 23/12/2026)."""
+    from src.services.opdracht.opdracht import avisos_alumno, avisos_equipo
+
+    out: List[dict] = []
+    for org_id in org_ids:
+        out.extend(await avisos_alumno(user_id, org_id, db_session))
+        out.extend(await avisos_equipo(user_id, org_id, db_session))
+    return out
+
+
 async def _tareas_items(user_id: int, org_ids: List[int], db_session: AsyncSession) -> List[dict]:
     """Las tareas de las clases (services/tareas/tareas.py): al alumno, la
     presentación nueva de su clase y sus correcciones sin escuchar; al equipo,
@@ -1121,6 +1140,13 @@ async def _tareas_items(user_id: int, org_ids: List[int], db_session: AsyncSessi
                 await db_session.rollback()
         if equipo:
             out.extend(await avisos_equipo(org_id, admin, db_session, user_id))
+            # «Hoy te toca escribir a 4 alumnos» (24/12/2026), si está encendido.
+            try:
+                from src.services.equipo.para_hoy import para_la_campana as _para_hoy
+
+                out.extend(await _para_hoy(org_id, user_id, admin, db_session))
+            except Exception:  # noqa: BLE001
+                await db_session.rollback()
             # «N avisos de fallos en ejercicios» (23/11/2026), a los administradores.
             if admin:
                 try:
@@ -1269,6 +1295,7 @@ async def list_notifications(
         # sigue aquí por si se quiere volver a encender.
         _decidir_items(user_id, org_ids, db_session),
         _tareas_items(user_id, org_ids, db_session),
+        _reto_items(user_id, org_ids, db_session),
         _lectura_items(org_ids, db_session),
         _insignia_items(user_id, db_session),
         _nivel_items(user_id, org_ids, db_session),

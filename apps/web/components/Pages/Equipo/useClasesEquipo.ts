@@ -6,7 +6,7 @@
  * corregir y los check-in. No guarda nada.
  */
 import { useEffect, useRef, useState } from 'react'
-import { getCheckins, getClasesEnDirecto, getPorCorregir, getSemanas, type Semana } from '@services/tareas/tareas'
+import { getClasesEnDirecto, getPorCorregir, getSemanas, type Semana } from '@services/tareas/tareas'
 import { ajustesDirecto, colorDeEtiqueta, CURSO_CLASE_SEMANAL_UUID } from '@/lib/nawar/cursos'
 import type { SemanaEquipo } from '@/lib/nawar/salaProfes'
 
@@ -23,27 +23,24 @@ export function hoyNL(): string {
   }
 }
 
-export default function useClasesEquipo(org: any, token: string) {
+export default function useClasesEquipo(org: any, token: string, haceFalta = true) {
   const configRef = useRef(org?.config?.config)
   configRef.current = org?.config?.config
   const [clases, setClases] = useState<ClaseEquipo[]>([])
   const [semanas, setSemanas] = useState<SemanaEquipo[] | null>(null)
-  const [porCorregir, setPorCorregir] = useState(0)
-  const [checkins, setCheckins] = useState(0)
   const [hoy, setHoy] = useState(hoyNL())
   const [error, setError] = useState('')
   const [vuelta, setVuelta] = useState(0)
 
   useEffect(() => {
-    if (!org?.id || !token) return
+    if (!org?.id || !token || !haceFalta) return
     let vivo = true
     const config = configRef.current
     ;(async () => {
       try {
-        const [{ clases: lista }, corregir, chk] = await Promise.all([
+        const [{ clases: lista }, corregir] = await Promise.all([
           getClasesEnDirecto(org.id, token),
           getPorCorregir(org.id, token).catch(() => ({ entregas: [] as any[] })),
-          getCheckins(org.id, token).catch(() => ({ hitos: [], toca: [] as any[] })),
         ])
         const porSemana: Record<number, number> = {}
         for (const e of corregir.entregas || []) porSemana[e.tarea_id] = (porSemana[e.tarea_id] || 0) + 1
@@ -123,8 +120,6 @@ export default function useClasesEquipo(org: any, token: string) {
         if (dia) setHoy(dia)
         setClases(conColor)
         setSemanas(todas)
-        setPorCorregir((corregir.entregas || []).length)
-        setCheckins((chk.toca || []).length)
       } catch (e: any) {
         if (vivo) setError(e?.message || 'No se han podido cargar las clases.')
       }
@@ -132,7 +127,7 @@ export default function useClasesEquipo(org: any, token: string) {
     return () => {
       vivo = false
     }
-  }, [org?.id, token, vuelta])
+  }, [org?.id, token, vuelta, haceFalta])
 
-  return { clases, semanas, porCorregir, checkins, hoy, error, recargar: () => setVuelta((v) => v + 1) }
+  return { clases, semanas, hoy, error, recargar: () => setVuelta((v) => v + 1) }
 }

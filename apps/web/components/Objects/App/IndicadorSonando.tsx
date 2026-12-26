@@ -5,9 +5,11 @@
  * (lecciones, repaso, «Dilo tú»: `lib/nawar/sonando.ts`), una pastilla de
  * cristal arriba en el centro, como la de «Ahora suena» del iPhone, con las
  * ondas. Al tocarla, se para. Solo en la app; en la web no pinta nada.
+ * En el repaso no sale (23/12/2026): allí ya hay dos botones que se encienden.
  */
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { usePathname } from 'next/navigation'
 import { Stop } from '@phosphor-icons/react'
 import { useEsApp, vibrar } from '@/lib/nawar/app'
 import { useSonando, pararSonido } from '@/lib/nawar/sonando'
@@ -16,6 +18,7 @@ import { OndasSonido } from '@components/Objects/Grabar/DiloTu'
 export default function IndicadorSonando() {
   const enApp = useEsApp()
   const suena = useSonando()
+  const enRepaso = /\/repaso\/?$/.test(usePathname() || '')
   const [ver, setVer] = useState(false)
   useEffect(() => {
     if (!suena) {
@@ -26,7 +29,7 @@ export default function IndicadorSonando() {
     const t = setTimeout(() => setVer(true), 150)
     return () => clearTimeout(t)
   }, [suena])
-  if (!enApp || typeof document === 'undefined') return null
+  if (!enApp || enRepaso || typeof document === 'undefined') return null
   return createPortal(
     <button
       type="button"

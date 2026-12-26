@@ -7,6 +7,9 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { updateOrgEvents } from '@services/organizations/orgs'
 import { broadcastNotification } from '@services/notifications/broadcast'
+import { useRouter } from 'next/navigation'
+import { getUriWithOrg } from '@services/config/config'
+import { leerEventos, useClasesCalendario } from '@/hooks/queries/useClasesCalendario'
 import { useMisGrupos } from '@/hooks/queries/useMisGrupos'
 import { eventoParaMi, paraQuien } from '@/lib/nawar/eventosGrupo'
 import {
@@ -41,6 +44,8 @@ interface LhEvent {
   /** Vacaciones (25/11/2026): de `date` a `hasta`, los dos incluidos. */
   tipo?: 'vacaciones'
   hasta?: string
+  /** Una clase en directo: su página. Sale sola, no se edita aquí (25/12/2026). */
+  clase?: string
 }
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
@@ -50,10 +55,7 @@ const MONTHS = [
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ]
 
-function readEvents(org: any): LhEvent[] {
-  const e = org?.config?.config?.customization?.events || org?.config?.config?.events
-  return Array.isArray(e?.events) ? e.events : []
-}
+const readEvents = (org: any): LhEvent[] => leerEventos<LhEvent>(org)
 
 function newId() {
   try {
@@ -104,7 +106,7 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
   const notifyEvent = async (ev: LhEvent, soloAMi = false) => {
     if (!org?.id || notifying) return
     const whenText = [
-      `${WEEKDAYS_FULL[(dayjs(ev.date).day() + 6) % 7]} ${dayjs(ev.date).date()} de ${MONTHS[dayjs(ev.date).month()]}`,
+      `${WEEKDAYS_FULL[(dayjs(ev.date).day() + 6) % 7]} ${dayjs(ev.date).date()} de ${MONTHS[dayjs(ev.date).month()].toLowerCase()}`,
       ev.time ? `· ${ev.time}` : '',
     ]
       .filter(Boolean)
@@ -156,7 +158,17 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
   const enApp = useEsApp()
   const [elegido, setElegido] = useState(() => dayjs().format('YYYY-MM-DD'))
 
-  const visibles = useMemo(() => events.filter((e) => eventoParaMi(e, yo)), [events, yo])
+  const mios = useMemo(() => events.filter((e) => eventoParaMi(e, yo)), [events, yo])
+  // Las clases en directo de cada uno salen solas, sin apuntarlas dos veces.
+  const clases = useClasesCalendario(mios, !!isStaff)
+  const visibles = useMemo(() => [...mios, ...(clases as LhEvent[])], [mios, clases])
+  const router = useRouter()
+  /** Tocar un evento: la clase lleva a su página; lo demás se edita o se abre. */
+  const abrir = (ev: LhEvent) => {
+    if (ev.clase) router.push(getUriWithOrg(orgslug, ev.clase))
+    else if (canEdit) setEditing(ev)
+    else if (ev.link) window.open(ev.link, '_blank')
+  }
 
   const eventsByDay = useMemo(() => {
     const map: Record<string, LhEvent[]> = {}
@@ -288,10 +300,7 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
           onElegir={setElegido}
           eventosDe={(d) => eventsByDay[d] || []}
           vacacionDe={(d) => vacaciones.find((v) => cubre(v, d))}
-          onAbrir={(ev) => {
-            if (canEdit) setEditing(ev)
-            else if (ev.link) window.open(ev.link, '_blank')
-          }}
+          onAbrir={abrir}
           onNuevo={canEdit ? () => openNew(elegido) : undefined}
         />
       ) : (
@@ -350,8 +359,7 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
                       key={ev.id}
                       onClick={(e) => {
                         e.stopPropagation()
-                        if (canEdit) setEditing(ev)
-                        else if (ev.link) window.open(ev.link, '_blank')
+                        abrir(ev)
                       }}
                       className="w-full flex items-center gap-1.5 text-left rounded px-1 py-0.5 text-[12px] text-[#0B1033]"
                       title={ev.title}
@@ -410,7 +418,7 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
                     <span className="first-letter:uppercase">
                       {esVacaciones(ev)
                         ? `${textoRango(ev)}${ev.date <= todayStr ? ' · ahora' : ''}`
-                        : `${WEEKDAYS_FULL[(dayjs(ev.date).day() + 6) % 7]} ${dayjs(ev.date).date()} de ${MONTHS[dayjs(ev.date).month()]}`}
+                        : `${WEEKDAYS_FULL[(dayjs(ev.date).day() + 6) % 7]} ${dayjs(ev.date).date()} de ${MONTHS[dayjs(ev.date).month()].toLowerCase()}`}
                     </span>
                     {ev.time && (
                       <span className="inline-flex items-center gap-1">
@@ -420,6 +428,11 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
                     {canEdit && ev.grupos?.length ? <span className="text-[#0b2da0]">{paraQuien(ev, yo?.todos)}</span> : null}
                   </div>
                   {ev.description && <p className="mt-1 text-sm text-gray-600 whitespace-pre-line">{ev.description}</p>}
+                  {ev.clase ? (
+                    <button type="button" onClick={() => abrir(ev)} className="mt-2 text-sm font-semibold text-[#0b2da0] hover:underline">
+                      Ver la clase
+                    </button>
+                  ) : null}
                   {ev.link && (
                     <a
                       href={ev.link}
@@ -431,7 +444,7 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
                     </a>
                   )}
                 </div>
-                {canEdit && (
+                {canEdit && !ev.clase && (
                   <div className="shrink-0 flex items-center gap-1">
                     {canNotify && !esVacaciones(ev) ? (
                     <>

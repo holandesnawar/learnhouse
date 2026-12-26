@@ -11,6 +11,7 @@ import toast from 'react-hot-toast'
 import { Loader2, Send, Smartphone } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
+import { BRAND } from '@/lib/brand'
 import { avisoDePrueba, avisosEscuela, encenderAvisoEscuela, type AvisosEscuela } from '@services/avisosMovil/avisosMovil'
 
 export default function AvisosAlumnos() {
@@ -95,7 +96,7 @@ export default function AvisosAlumnos() {
               {/* Cómo le llega al alumno */}
               <div className={`mt-3 flex max-w-[420px] items-start gap-3 rounded-2xl bg-[#F4F6FA] px-3.5 py-3 ${t.encendido ? '' : 'opacity-55'}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/nawar-favicon.png" alt="" className="mt-0.5 h-8 w-8 shrink-0 rounded-lg" />
+                <img src={BRAND.icono.mediano} alt="" className="mt-0.5 h-8 w-8 shrink-0 rounded-lg" />
                 <span className="min-w-0">
                   <span className="block text-[13px] font-semibold text-[#0B1020]">{t.ejemplo.titulo}</span>
                   <span className="block text-[12.5px] leading-snug text-[#4B5565]">{t.ejemplo.texto}</span>

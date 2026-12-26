@@ -168,7 +168,7 @@ def elegir_eventos(eventos: list) -> list:
     return salida
 
 
-async def listar_llamadas(db_session: AsyncSession, limite: int = 200) -> list[dict]:
+async def listar_llamadas(db_session: AsyncSession, limite: int = 2000) -> list[dict]:
     """Las cualificaciones y los que empezaron sin terminar, la más reciente
     arriba, con la marca de atendida."""
     todos = (

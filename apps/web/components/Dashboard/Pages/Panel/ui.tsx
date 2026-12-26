@@ -250,6 +250,20 @@ export function Cifra({
 }
 
 /**
+ * Una cifra de la tira que además filtra la lista de abajo (Progreso, Camino).
+ * La elegida lleva una raya debajo; tocarla otra vez la suelta.
+ */
+export function CifraFiltro({ rotulo, valor, nota, activo, onClick }: { rotulo: string; valor: React.ReactNode; nota?: string; activo: boolean; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={activo} className={`text-left transition-shadow ${activo ? 'shadow-[inset_0_-2px_0_#0B1020]' : 'hover:shadow-[inset_0_-2px_0_#D3D8E2]'}`}>
+      <span className="block text-[13px] text-[#4B5565]">{rotulo}</span>
+      <span className="block text-[24px] sm:text-[28px] font-semibold leading-[1.1] mt-1.5 tabular-nums tracking-[-0.025em] text-[#0B1020]">{valor}</span>
+      {nota ? <span className="hidden sm:block text-[12.5px] text-[#8A93A3] mt-1.5 leading-snug">{nota}</span> : null}
+    </button>
+  )
+}
+
+/**
  * Una fila de lista: punto de color, título con su línea gris, una cifra y la
  * acción a la derecha. La primera de la lista lleva el filete más marcado.
  */

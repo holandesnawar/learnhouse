@@ -89,19 +89,6 @@ export function Barra({ pct, llena }: { pct: number; llena?: boolean }) {
   )
 }
 
-export function Cifra({ label, valor, nota, activo, onClick }: { label: string; valor: number; nota: string; activo: boolean; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`${TARJETA} text-left p-3.5 sm:p-4 transition-colors ${activo ? 'border-gray-900 ring-1 ring-gray-900' : 'hover:bg-[#F9FAFB]'}`}
-    >
-      <p className="text-[11px] font-semibold text-[#6B7280] uppercase tracking-[0.08em]">{label}</p>
-      <p className="text-[24px] sm:text-[26px] font-semibold tabular-nums text-gray-900 leading-tight mt-1">{valor}</p>
-      <p className="hidden sm:block text-[12px] text-[#9CA3AF] mt-0.5">{nota}</p>
-    </button>
-  )
-}
-
 export function haceDias(iso: string): string {
   const t = Date.parse(iso)
   if (!Number.isFinite(t)) return ''

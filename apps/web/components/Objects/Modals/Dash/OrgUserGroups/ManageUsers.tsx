@@ -211,7 +211,7 @@ function ManageUsers(props: ManageUsersProps) {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
         <input
           placeholder={t('dashboard.users.usergroups.modals.manage_users.search_placeholder')}
-          className="pl-10 pr-4 py-2 w-full border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 transition-all"
+          className="pl-10 pr-4 py-2 w-full border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#0B1020] transition-all"
           value={searchValue}
           onChange={(e) => setSearchValue(e.target.value)}
         />
@@ -234,14 +234,14 @@ function ManageUsers(props: ManageUsersProps) {
 
       {/* Selection Bar */}
       {selectedUserIds.size > 0 && (
-        <div className="flex items-center justify-between bg-indigo-50 px-4 py-2 rounded-lg">
+        <div className="flex items-center justify-between bg-[#F7F8FA] px-4 py-2 rounded-lg">
           <div className="flex items-center gap-3">
-            <span className="text-sm font-medium text-indigo-700">
+            <span className="text-sm font-medium text-[#0B1020]">
               {t('dashboard.users.usergroups.modals.manage_users.selection.count', { count: selectedUserIds.size })}
             </span>
             <button
               onClick={clearSelection}
-              className="text-sm text-indigo-600 hover:text-indigo-800 font-medium"
+              className="text-sm text-[#1F3FD0] hover:underline font-medium"
             >
               {t('dashboard.users.usergroups.modals.manage_users.selection.clear')}
             </button>
@@ -250,7 +250,7 @@ function ManageUsers(props: ManageUsersProps) {
             {selectedNotInGroup.length > 0 && (
               <button
                 onClick={handleBulkAdd}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-cyan-600 text-white text-sm font-medium rounded-md hover:bg-cyan-700 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0B1020] text-white text-sm font-medium rounded-md hover:bg-[#232A3D] transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 {t('dashboard.users.usergroups.modals.manage_users.selection.add_selected', { count: selectedNotInGroup.length })}
@@ -332,7 +332,7 @@ function ManageUsers(props: ManageUsersProps) {
             return (
               <div
                 key={user.user.id}
-                className={`group flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-all duration-200 ${isSelected ? 'bg-indigo-50/50' : ''}`}
+                className={`group flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-all duration-200 ${isSelected ? 'bg-[#F7F8FA]' : ''}`}
               >
                 <div className="flex items-center gap-3 flex-1 min-w-0">
                   <Checkbox
@@ -358,7 +358,7 @@ function ManageUsers(props: ManageUsersProps) {
                 </div>
                 <div className="ml-4">
                   {inGroup ? (
-                    <Badge variant="default" className="bg-cyan-100 text-cyan-800 hover:bg-cyan-100">
+                    <Badge variant="default" className="bg-[#F0F1F5] text-[#0B1020] hover:bg-[#F0F1F5]">
                       <Check className="w-3 h-3 mr-1" />
                       {t('dashboard.users.usergroups.modals.manage_users.status.in_group')}
                     </Badge>

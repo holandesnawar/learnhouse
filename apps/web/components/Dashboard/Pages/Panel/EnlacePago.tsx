@@ -32,6 +32,7 @@
  *    Mollie está puesta; con una de pruebas, solo a los administradores.
  */
 
+import { aCentimos } from '@/lib/nawar/importe'
 import React, { useState } from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -122,7 +123,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
     })
   }
 
-  const centsMollie = Math.round(parseFloat(importeMollie.replace(',', '.')) * 100)
+  const centsMollie = aCentimos(importeMollie)
   const activosMollie = mollie?.metodos || []
 
   async function crearMollie() {
@@ -141,7 +142,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
     setMollieAbierto(false)
   }
 
-  const centsOtro = Math.round(parseFloat(otro.replace(',', '.')) * 100)
+  const centsOtro = aCentimos(otro)
 
   async function crearOtro() {
     const cents = centsOtro
