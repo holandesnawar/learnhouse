@@ -5,20 +5,27 @@
  * poner (las carpetas de Recursos, la descripción de un canal).
  *
  * Lo pone el administrador con «Editar portada»: título, una frase y una
- * imagen (una dirección https). Sin imagen, el azul de la escuela con su luz
+ * imagen, que se sube ahí mismo (26/12/2026, «como en las clases»). Con
+ * `solo_imagen` (de serie al subirla) el diseño ya trae el título: sale entero,
+ * sin texto ni velo encima, también en la app. Medida: 1600 × 560, la misma que
+ * las portadas de los cursos. Sin imagen, el azul de la escuela con su luz
  * y sus puntos, igual que el banner de «Bienvenida» (08/11).
  * Se guarda en org_config `portadas[clave]` (`PUT /orgs/{id}/config/portadas/{clave}`).
  */
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Pencil, X } from 'lucide-react'
+import { ImagePlus, Pencil, Trash2, X } from 'lucide-react'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { getAPIUrl } from '@services/config/config'
 import { useEsApp } from '@/lib/nawar/app'
+import { fotoEnJpeg } from '@/lib/nawar/prepararFoto'
+import { subirImagenNovedad } from '@services/novedades/novedades'
+import EnElCuerpo from '@components/Objects/EnElCuerpo'
+import { mediaSrc } from '@services/messages/direct'
 
-export type PortadaDatos = { titulo: string; subtitulo: string; imagen: string }
+export type PortadaDatos = { titulo: string; subtitulo: string; imagen: string; solo_imagen?: boolean }
 
 const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
 
@@ -29,6 +36,7 @@ export function usePortada(clave: string, porDefecto: Partial<PortadaDatos>) {
     titulo: guardada?.titulo || porDefecto.titulo || '',
     subtitulo: guardada?.subtitulo ?? porDefecto.subtitulo ?? '',
     imagen: guardada?.imagen || porDefecto.imagen || '',
+    solo_imagen: !!guardada?.imagen && !!guardada?.solo_imagen,
   }
 }
 
@@ -58,7 +66,7 @@ export default function Portada({
   // Lo guardado puede llegar después de pintar (la escuela aún cargaba) o
   // cambiar al guardar: la portada sigue a lo guardado (09/11/2026, "lo guardo
   // y me lo pone como antes").
-  const huella = `${inicial.titulo}|${inicial.subtitulo}|${inicial.imagen}`
+  const huella = `${inicial.titulo}|${inicial.subtitulo}|${inicial.imagen}|${inicial.solo_imagen}`
   useEffect(() => {
     setDatos(inicial)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -67,6 +75,21 @@ export default function Portada({
   const [borrador, setBorrador] = useState<PortadaDatos>(inicial)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
+  const [subiendo, setSubiendo] = useState(false)
+  const archivo = useRef<HTMLInputElement>(null)
+  // Una imagen que ya no se puede cargar no deja un hueco: vuelve el azul.
+  const [rota, setRota] = useState('')
+
+  async function subir(f: File | undefined) {
+    if (!f) return
+    setSubiendo(true)
+    setError('')
+    // 2400 px de ancho: nítida también en pantallas retina.
+    const r = await subirImagenNovedad(org.id, await fotoEnJpeg(f, 2400, 0.9), session?.data?.tokens?.access_token)
+    setSubiendo(false)
+    if (!r.ok || !r.url) return setError(r.error || 'No se ha podido subir la imagen')
+    setBorrador((b) => ({ ...b, imagen: r.url!, solo_imagen: b.imagen ? b.solo_imagen : true }))
+  }
 
   async function guardar() {
     setGuardando(true)
@@ -79,7 +102,7 @@ export default function Portada({
       })
       if (!r.ok) throw new Error((await r.json().catch(() => ({})))?.detail || 'No se pudo guardar')
       const d = await r.json()
-      setDatos({ titulo: d.titulo || titulo, subtitulo: d.subtitulo ?? '', imagen: d.imagen || '' })
+      setDatos({ titulo: d.titulo || titulo, subtitulo: d.subtitulo ?? '', imagen: d.imagen || '', solo_imagen: !!d.solo_imagen })
       setEditando(false)
       // Que la escuela vuelva a leer su configuración: si no, al volver a
       // esta página salía la portada de antes (la guardada en memoria 5 min).
@@ -91,15 +114,16 @@ export default function Portada({
     }
   }
 
-  const conImagen = !!datos.imagen
+  const conImagen = !!datos.imagen && rota !== datos.imagen
+  const soloImagen = conImagen && !!datos.solo_imagen
   const fondo = conImagen
-    ? { backgroundImage: `linear-gradient(rgba(6,18,80,0.45), rgba(6,18,80,0.45)), url('${datos.imagen}')`, backgroundSize: 'cover', backgroundPosition: 'center' }
+    ? { backgroundImage: `linear-gradient(rgba(6,18,80,0.45), rgba(6,18,80,0.45)), url('${mediaSrc(datos.imagen)}')`, backgroundSize: 'cover', backgroundPosition: 'center' }
     : undefined
   const frase = datos.subtitulo
 
   // En la app, sin el cartel azul (19/12/2026: «parece una web»): un título
   // grande como el de las apps del iPhone, la frase debajo y lo de dentro.
-  if (enApp) {
+  if (enApp && !soloImagen) {
     return (
       <div>
         <div className="px-1 pb-3 pt-1">
@@ -113,10 +137,37 @@ export default function Portada({
     )
   }
 
+  const editar = isAdmin ? (
+      <button
+        type="button"
+        onClick={() => {
+          setBorrador(datos)
+          setEditando(true)
+        }}
+        className="absolute top-3 right-3 inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-white/90 text-[#0b2da0] text-[12.5px] font-semibold hover:bg-white"
+      >
+        <Pencil size={13} /> Editar portada
+      </button>
+  ) : null
+
   return (
     <div className={children ? 'rounded-2xl overflow-hidden border border-[#E4E8F2] bg-white' : ''}>
       {/* El mismo banner que «Bienvenida» (Empieza aquí): azul de la escuela,
           la luz arriba a la derecha y los puntos de la marca. */}
+      {soloImagen ? (
+        <section className={`relative overflow-hidden rounded-2xl ${children ? 'rounded-b-none' : ''} bg-[#F0F5FF]`}>
+          <h1 className="sr-only">{datos.titulo || titulo}</h1>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={mediaSrc(datos.imagen)}
+            alt=""
+            fetchPriority="high"
+            onError={() => setRota(datos.imagen)}
+            className="block h-auto max-h-[460px] w-full object-cover"
+          />
+          {editar}
+        </section>
+      ) : (
       <section
         className={`rounded-2xl ${children ? 'rounded-b-none' : ''} bg-[#0b2da0] text-white px-5 sm:px-8 ${pequena ? 'py-6 sm:py-7' : 'py-7 sm:py-9'} relative overflow-hidden`}
         style={fondo}
@@ -131,24 +182,15 @@ export default function Portada({
           </h1>
           {frase ? <p className="mt-2 text-[15px] text-white/90 max-w-[560px]">{frase}</p> : null}
         </div>
-        {isAdmin ? (
-          <button
-            type="button"
-            onClick={() => {
-              setBorrador(datos)
-              setEditando(true)
-            }}
-            className="absolute top-3 right-3 inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-white/90 text-[#0b2da0] text-[12.5px] font-semibold hover:bg-white"
-          >
-            <Pencil size={13} /> Editar portada
-          </button>
-        ) : null}
+        {editar}
       </section>
+      )}
       {children ? <div className="px-5 sm:px-6 py-4">{children}</div> : null}
 
       {editando ? (
+        <EnElCuerpo>
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-[#0a1656]/40" onClick={() => setEditando(false)}>
-          <div className="w-full max-w-[460px] rounded-2xl bg-white p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-h-full max-w-[520px] overflow-y-auto rounded-2xl bg-white p-5 space-y-3.5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 className="text-[16px] font-bold text-[#0B1033]">Portada de «{titulo}»</h2>
               <button type="button" onClick={() => setEditando(false)} className="p-1.5 rounded-lg text-[#6B7393] hover:bg-[#F2F5FB]" aria-label="Cerrar">
@@ -159,7 +201,6 @@ export default function Portada({
               [
                 ['titulo', 'Título', titulo],
                 ['subtitulo', 'Frase debajo (opcional)', 'Para qué sirve este espacio'],
-                ['imagen', 'Imagen (dirección https, opcional)', 'https://…'],
               ] as const
             ).map(([k, etiqueta, ph]) => (
               <label key={k} className="block">
@@ -172,18 +213,69 @@ export default function Portada({
                 />
               </label>
             ))}
-            <p className="text-[12px] text-[#6B7393]">Sin imagen sale el azul de la escuela, como el de Bienvenida.</p>
+            <div>
+              <span className="mb-1 block text-[12.5px] font-semibold text-[#3B4262]">Banner (opcional)</span>
+              <input
+                ref={archivo}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0]
+                  e.target.value = ''
+                  subir(f)
+                }}
+              />
+              {borrador.imagen ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={mediaSrc(borrador.imagen)} alt="" className="mb-2 block h-auto max-h-[220px] w-full rounded-xl border border-[#E4E8F2] object-cover" />
+              ) : null}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <button
+                  type="button"
+                  disabled={subiendo}
+                  onClick={() => archivo.current?.click()}
+                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#DDE3F0] px-3.5 text-[13.5px] font-semibold text-[#0b2da0] hover:border-[#0b2da0] disabled:opacity-60"
+                >
+                  <ImagePlus size={16} /> {subiendo ? 'Subiendo…' : borrador.imagen ? 'Cambiar la imagen' : 'Subir una imagen'}
+                </button>
+                {borrador.imagen && !subiendo ? (
+                  <button
+                    type="button"
+                    onClick={() => setBorrador({ ...borrador, imagen: '', solo_imagen: false })}
+                    className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#6B7393] hover:text-red-600"
+                  >
+                    <Trash2 size={15} /> Quitarla
+                  </button>
+                ) : null}
+              </div>
+              {borrador.imagen ? (
+                <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-[13.5px] text-[#171a2e]">
+                  <input
+                    type="checkbox"
+                    checked={!!borrador.solo_imagen}
+                    onChange={(e) => setBorrador({ ...borrador, solo_imagen: e.target.checked })}
+                    className="mt-0.5 h-4 w-4 accent-[#0b2da0]"
+                  />
+                  El título ya va en la imagen: enseñarla sola, sin texto encima
+                </label>
+              ) : null}
+              <p className="mt-2 text-[12.5px] text-[#3B4262]">
+                1600 × 560 px, como las portadas de los cursos. Sin imagen sale el azul de la escuela.
+              </p>
+            </div>
             {error ? <p className="text-[13px] text-red-600">{error}</p> : null}
             <div className="flex justify-end gap-2 pt-1">
               <button type="button" onClick={() => setEditando(false)} className="h-9 px-3.5 rounded-lg text-[13.5px] font-semibold text-[#3B4262] hover:bg-[#F2F5FB]">
                 Cancelar
               </button>
-              <button type="button" disabled={guardando} onClick={guardar} className="h-9 px-4 rounded-lg bg-[#0b2da0] text-white text-[13.5px] font-semibold disabled:opacity-60">
+              <button type="button" disabled={guardando || subiendo} onClick={guardar} className="h-9 px-4 rounded-lg bg-[#0b2da0] text-white text-[13.5px] font-semibold disabled:opacity-60">
                 {guardando ? 'Guardando…' : 'Guardar'}
               </button>
             </div>
           </div>
         </div>
+        </EnElCuerpo>
       ) : null}
     </div>
   )

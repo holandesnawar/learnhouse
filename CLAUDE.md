@@ -9211,6 +9211,12 @@ borra por `/consultas/org/{id}/tablon` (`services/consultas/tablon.py`, cabecera
 - Test `test_consultas_tablon.py`. Para probar en local: un PostgREST de mentira con
   `CONSULTAS_SUPABASE_URL` y `CONSULTAS_SUPABASE_SERVICE_KEY`.
 
+## El banner de Recursos y de los canales se sube (27/12/2026)
+«Editar portada» (`Pages/Espacios/Portada.tsx`) sube la imagen: 1600 × 560, la misma
+medida que las portadas de los cursos. Con `solo_imagen` (de serie al subirla) el
+diseño ya trae el título y sale entero, sin texto encima, también en la app; sin esa
+casilla, el título va encima como antes. Si la imagen no carga, vuelve el azul.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.
