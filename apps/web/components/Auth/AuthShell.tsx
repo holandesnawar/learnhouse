@@ -13,7 +13,11 @@ import { useEsApp } from '@/lib/nawar/app'
 // when the viewport is short (small phones, on-screen keyboard) so the submit
 // button is always reachable.
 
-const LOGO_URL = 'https://d1yei2z3i6k35z.cloudfront.net/9533860/671a9c9265e23_Logo_Nawar_2.png'
+// El logo nuevo, versión para fondo oscuro (26/12/2026).
+const LOGO_URL = '/nawar-marca-oscuro.svg'
+// La N del logo en grande y muy suave. Sin texto ni logo: se recorta por los
+// lados o por arriba según la pantalla, con el pétalo siempre en el centro.
+const FONDO_URL = '/nawar-fondo-acceso.webp'
 
 // `claro` (18/12/2026): el inicio de sesión de la app, en blanco como el de
 // cualquier programa. La web sigue con el azul.
@@ -48,12 +52,10 @@ export default function AuthShell({ children, claro = false }: { children: React
       className="nawar-auth-shell fixed inset-0 overflow-y-auto overscroll-none text-white"
       style={{
         backgroundColor: '#1D0084',
-        backgroundImage:
-          'radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px), ' +
-          'radial-gradient(ellipse 960px 560px at 50% 0%, rgba(11,109,240,0.50) 0%, transparent 65%), ' +
-          'radial-gradient(ellipse 600px 400px at 100% 100%, rgba(77,163,255,0.16) 0%, transparent 65%)',
-        backgroundSize: '28px 28px, auto, auto',
-        backgroundRepeat: 'repeat, no-repeat, no-repeat',
+        backgroundImage: `url(${FONDO_URL})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
       }}
     >
       <div className="min-h-full flex flex-col items-center justify-center px-6 py-12 sm:py-16">
