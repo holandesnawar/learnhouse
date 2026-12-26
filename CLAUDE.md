@@ -141,6 +141,8 @@ lo primero: ¿tiene la página traducida o una extensión que toque la página?
 - ⚠️ **El logo y el favicon subidos en el panel ya NO mandan**
   (`LOGO_SUBIDO_MANDA = false`: son los antiguos). Para volver, `true` ahí y
   `True` en `services/messages/direct.py`. Lo subido no se borró.
+- **Pestaña del navegador** (26/12/2026): `nawar-pestana.png` y `favicon.ico`, con las
+  proporciones que pasó el usuario. Logo de la barra a 29 px («algo más pequeño»).
 - Los PNG (iconos, avisos y correos) los saca `scripts/generar-marca.cjs` de los
   vectores de `/public`. Un dibujo nuevo lleva nombre nuevo (caché). Los nombres
   viejos (`nawar-favicon.png`, `nawar-icon-192.png`…) siguen, con el dibujo nuevo.
