@@ -32,5 +32,10 @@ class RetoSemana(SQLModel, table=True):
     inicio: str = Field(default="", max_length=10)
     # Si pulsó el botón de la llamada, y cuándo.
     llamada_at: str = Field(default="", max_length=40)
+    # Sus dos grabaciones, la del primer día y la del 7, con lo medido
+    # (26/12/2026, `services/reto/voz.py`). Los archivos, en content/privado/reto.
+    voces: str = Field(default="{}", sa_column=Column(Text, default="{}"))
+    # Se apuntó probándolo con el reto cerrado: ni Contactos ni Matrículas.
+    prueba: bool = Field(default=False)
     created_at: str = ""
     updated_at: str = ""

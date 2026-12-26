@@ -3,8 +3,8 @@ import { Suspense } from 'react'
 import PrimeraSemana from './primera-semana'
 
 export const metadata: Metadata = {
-  title: 'Mijn eerste week · Tu primera semana en neerlandés | Holandés Nawar',
-  description: 'Siete días, diez minutos al día, con las frases de tu vida y tus datos ya puestos. Gratis.',
+  title: '7 días para hablar holandés | Holandés Nawar',
+  description: 'Te grabas hoy, te grabas el día 7 y oyes la diferencia. Diez minutos al día, con tus frases. Gratis.',
   robots: { index: false, follow: false },
 }
 

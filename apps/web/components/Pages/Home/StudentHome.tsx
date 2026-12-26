@@ -1,6 +1,7 @@
 'use client'
 import RepasoEnInicio from '@components/Pages/Repaso/RepasoEnInicio'
 import TareaEnInicio from './TareaEnInicio'
+import RetoVozEnInicio from '@components/Pages/RetoVoz/RetoVozEnInicio'
 import PalabrasEnInicio from '@components/Pages/Palabras/PalabrasEnInicio'
 import ColumnaPegajosa from '@components/Objects/Columna/ColumnaPegajosa'
 import React, { useEffect, useState } from 'react'
@@ -195,6 +196,10 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
           {/* La tarea de la semana (24/12/2026, con la rúbrica encendida). */}
           <SafeArea nombre="Tarea de la semana" fallback={null}>
             <TareaEnInicio />
+          </SafeArea>
+          {/* El reto de 7 días para captar (26/12/2026): solo para probarlo. */}
+          <SafeArea nombre="Reto de 7 días" fallback={null}>
+            <RetoVozEnInicio />
           </SafeArea>
           <SafeArea nombre="Siguiente clase" fallback={null}>
             <SiguienteClase orgslug={orgslug} />
