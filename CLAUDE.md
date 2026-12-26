@@ -12299,3 +12299,19 @@ con IA al enviar el audio… solo para testers y admin».
 - `/auth/primera-semana?nuevo=1` empieza de cero. Tests `test_reto.py`, `test_reto_voz.py`.
 - Sin hacer: los correos de cada día (desde systeme.io) y «instala la app» cuando esté en
   las tiendas. Sin probar con ElevenLabs y Claude de verdad ni en un iPhone.
+
+## Entrar, crear cuenta y pagar, con la marca nueva (26/12/2026)
+El diseño es el de `nawar-web` (`src/styles/acceso-v2.css`, `/zz-marca-q7x3k9/acceso`): si
+cambia allí, cambiar `components/Auth/acceso.css`. Panel azul noche con el logo y el
+formulario al lado; en el móvil, el panel arriba.
+- **Piezas** en `components/Auth/MarcoAcceso.tsx` (`Campo`, `CampoClave`, `ReglasClave`,
+  `BotonEnviar`, `BotonIr`, `AvisoAcceso`) y, para pagar, `MarcoPago` y `PanelCurso` en
+  `checkout.tsx`. **Una pantalla nueva de fuera de la escuela sale de ahí.** Las reglas de
+  la contraseña, en `lib/nawar/clave.ts` (con test; las mismas del servidor).
+- Los avisos que contesta el servidor (enlace caducado, plaza ya pagada, baja) salen de
+  `services/utils/pagina_aviso.py`; escapa el texto ella sola. `docker/offline.html` lleva
+  el logo dentro (con la escuela caída no hay de dónde cargarlo).
+- El inicio de sesión DENTRO de la app no cambió, y en la app nada enlaza a la web.
+- Fuera el botón de Google y la biografía del registro por invitación. Las pausas
+  (`AccesoPausa`, `FormacionPausada`) siguen con la cara de la escuela.
+- Los colores de dentro de la caja de Stripe se ponen en Stripe → Configuración → Marca.

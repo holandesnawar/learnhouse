@@ -9,9 +9,9 @@
 
 import React, { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { CalendarClock, CheckCircle2, Loader2 } from 'lucide-react'
+import { CalendarClock, Check, Loader2 } from 'lucide-react'
 import { getAPIUrl } from '@services/config/config'
-import { BRAND, BRAND_SUPPORT_EMAIL } from '@/lib/brand'
+import MarcoAcceso, { AvisoAcceso } from '@components/Auth/MarcoAcceso'
 import { diaYHoraPara } from '@/lib/nawar/confirmarLlamada'
 
 type Datos = {
@@ -23,8 +23,6 @@ type Datos = {
   antes?: string
   reprogramada?: boolean
 }
-
-const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
 
 export default function ConfirmarLlamada() {
   const c = useSearchParams().get('c') || ''
@@ -67,87 +65,85 @@ export default function ConfirmarLlamada() {
   const limite = datos?.antes ? diaYHoraPara(datos.antes) : null
   const pasado = datos?.antes ? new Date(datos.antes).getTime() < Date.now() : false
 
-  let titulo = ''
+  let titulo: [string, string] = ['', '']
   let texto: React.ReactNode = null
   if (datos?.estado === 'pendiente') {
-    titulo = datos.nombre ? `${datos.nombre}, ¿vienes a tu llamada?` : '¿Vienes a tu llamada?'
+    titulo = datos.nombre ? [`${datos.nombre},`, '¿vienes a tu llamada?'] : ['¿Vienes', 'a tu llamada?']
     texto =
       limite && !pasado
         ? `Confírmala antes del ${limite.dia} a las ${limite.hora}. Si no, podremos darle tu hueco a otra persona.`
         : 'Confírmala ahora para no perder tu hueco.'
   } else if (datos?.estado === 'confirmada') {
-    titulo = datos.nombre ? `¡Perfecto, ${datos.nombre}! Te esperamos` : '¡Perfecto! Te esperamos'
+    titulo = [datos.nombre ? `Perfecto, ${datos.nombre}.` : 'Perfecto.', 'Te esperamos.']
     texto = 'Tu llamada está confirmada. El enlace para entrar lo tienes en el correo de la reserva, y te lo mandaremos también por WhatsApp unas horas antes.'
   } else if (datos?.estado === 'cancelada') {
-    titulo = datos.reprogramada ? 'Esta llamada tiene otra hora' : 'Esta llamada se ha cancelado'
+    titulo = datos.reprogramada ? ['Esta llamada', 'tiene otra hora.'] : ['Esta llamada', 'se ha cancelado.']
     texto = datos.reprogramada ? 'Mira el último correo que te llegó: ahí está la hora nueva.' : 'Si quieres buscar otro momento, escríbenos y lo vemos.'
   } else if (datos?.estado === 'pasada') {
-    titulo = 'Esta llamada ya ha pasado'
+    titulo = ['Esta llamada', 'ya ha pasado.']
     texto = 'Si no pudiste venir, escríbenos y buscamos otro momento.'
   } else if (datos?.estado === 'no-vale') {
-    titulo = 'Este enlace no está completo'
+    titulo = ['Este enlace', 'no está completo.']
     texto = 'Ábrelo otra vez desde el correo o el WhatsApp. Si sigue igual, contéstanos y lo confirmamos nosotros.'
   } else if (datos) {
-    titulo = 'Ahora mismo no podemos ver tu llamada'
+    titulo = ['Ahora mismo no podemos', 'ver tu llamada.']
     texto = 'Prueba dentro de unos minutos, o contesta a nuestro WhatsApp y la confirmamos nosotros.'
   }
   const conHora = cuando && (datos?.estado === 'pendiente' || datos?.estado === 'confirmada')
 
   return (
-    <main className="min-h-dvh bg-[#F4F7FE] text-[#0B1033] flex flex-col items-center px-5 pb-16" style={{ paddingTop: 'calc(var(--sa-top, 0px) + 40px)' }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={BRAND.logo.claro} alt="Holandés Nawar" className="h-11 w-auto mb-8" />
-      <div className="w-full max-w-[460px] rounded-2xl border border-[#DFE5F3] bg-white px-6 py-8 sm:px-9 sm:py-10 text-center" aria-live="polite">
+    <MarcoAcceso>
+      <div aria-live="polite">
         {!datos && !fallo ? (
-          <Loader2 className="mx-auto my-10 animate-spin text-[#8A93A3]" size={26} aria-label="Cargando" />
+          <span className="ac-icono">
+            <Loader2 className="animate-spin" strokeWidth={1.8} aria-label="Cargando" />
+          </span>
         ) : !datos ? (
-          <>
-            <p className="text-[16px] leading-relaxed">{fallo}</p>
-            <button onClick={mirar} className="mt-5 h-12 w-full rounded-xl bg-[#0b2da0] text-[16px] font-semibold text-white hover:bg-[#09237e]">
+          <AvisoAcceso titulo={['No hemos podido', 'abrir tu llamada.']}>
+            <p className="ac-texto">Comprueba tu conexión y vuelve a probar.</p>
+            <button onClick={mirar} className="ac-btn">
               Volver a intentarlo
             </button>
-          </>
+          </AvisoAcceso>
         ) : (
-          <>
-            {datos.estado === 'confirmada' ? <CheckCircle2 size={44} strokeWidth={1.8} className="mx-auto mb-4 text-[#16A34A]" /> : null}
-            <h1 className="text-[25px] sm:text-[28px] font-bold leading-tight tracking-tight text-balance" style={POPPINS}>
-              {titulo}
-            </h1>
+          <AvisoAcceso key={datos.estado} icono={datos.estado === 'confirmada' ? <Check strokeWidth={2.6} /> : undefined} titulo={titulo}>
+            <p className="ac-texto">{texto}</p>
             {conHora ? (
-              <p className="mt-5 rounded-xl bg-[#F4F7FE] px-4 py-4">
-                <span className="block text-[17px] font-semibold first-letter:uppercase">{cuando.dia}</span>
-                <span className="block mt-0.5 text-[16px]">
-                  a las {cuando.hora}
-                  {cuando.otraZona ? ' en tu hora' : ''}
-                </span>
-                {datos.plataforma ? <span className="block mt-0.5 text-[15px]">Por {datos.plataforma}</span> : null}
-              </p>
+              <dl className="ac-cuentas">
+                <div>
+                  <dt>Día</dt>
+                  <dd className="dia">{cuando.dia}</dd>
+                </div>
+                <div>
+                  <dt>{cuando.otraZona ? 'Hora (la tuya)' : 'Hora'}</dt>
+                  <dd>{cuando.hora}</dd>
+                </div>
+                {datos.plataforma ? (
+                  <div>
+                    <dt>Por</dt>
+                    <dd>{datos.plataforma}</dd>
+                  </div>
+                ) : null}
+              </dl>
             ) : null}
-            <p className="mt-5 text-[16px] leading-relaxed text-[#1B2142]">{texto}</p>
             {datos.estado === 'pendiente' ? (
-              <button
-                onClick={confirmar}
-                disabled={mandando}
-                className="mt-6 h-[52px] w-full rounded-xl bg-[#0b2da0] text-[17px] font-semibold text-white hover:bg-[#09237e] disabled:opacity-60 inline-flex items-center justify-center gap-2"
-              >
-                {mandando ? <Loader2 size={18} className="animate-spin" /> : null} Confirmo mi asistencia
+              <button onClick={confirmar} disabled={mandando} className="ac-btn">
+                {mandando ? <Loader2 className="animate-spin" /> : null} Confirmo mi asistencia
               </button>
             ) : null}
-            {fallo ? <p className="mt-3 text-[14.5px] text-[#B4271F]">{fallo}</p> : null}
+            {fallo ? (
+              <p className="ac-error" role="alert">
+                {fallo}
+              </p>
+            ) : null}
             {conHora && datos.cambiar_url ? (
-              <a href={datos.cambiar_url} className="mt-4 inline-flex min-h-11 items-center gap-2 text-[15.5px] font-semibold text-[#0b2da0] hover:underline">
-                <CalendarClock size={17} /> Elegir otra hora
+              <a href={datos.cambiar_url} className="ac-btn borde">
+                <CalendarClock strokeWidth={2} /> Elegir otra hora
               </a>
             ) : null}
-          </>
+          </AvisoAcceso>
         )}
       </div>
-      <p className="mt-6 text-[14.5px] text-[#4B5272]">
-        ¿Alguna duda?{' '}
-        <a href={`mailto:${BRAND_SUPPORT_EMAIL}`} className="font-semibold text-[#0b2da0] hover:underline">
-          {BRAND_SUPPORT_EMAIL}
-        </a>
-      </p>
-    </main>
+    </MarcoAcceso>
   )
 }

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
-import AuthShell from '@components/Auth/AuthShell'
+import { Check, Mail } from 'lucide-react'
+import MarcoAcceso, { AvisoAcceso, BotonIr } from '@components/Auth/MarcoAcceso'
 
 export const metadata: Metadata = {
   title: 'Bienvenido a Holandés Nawar',
@@ -32,41 +31,25 @@ function euros(cents: number, moneda: string): string {
  */
 function PlazaReservada({ pagado, pendiente, moneda }: { pagado: number; pendiente: number; moneda: string }) {
   return (
-    <AuthShell>
-      <div className="relative z-0 w-full max-w-[480px] flex flex-col items-center gap-8 text-center">
-        <span className="text-5xl block" aria-hidden>🔒</span>
-        <div className="w-full text-white/95">
-          <h1
-            className="text-center font-bold leading-[1.1]"
-            style={{
-              fontFamily: 'var(--font-poppins), system-ui, sans-serif, "Apple Color Emoji", var(--font-emoji, "Segoe UI Emoji")',
-              fontSize: 'clamp(30px, 5vw, 40px)',
-              letterSpacing: '-0.03em',
-            }}
-          >
-            <span style={{ color: '#4da3ff' }}>¡Plaza reservada!</span>
-          </h1>
-          <p className="text-[15px] text-white mt-4 leading-relaxed">
-            Hemos recibido tu pago. Llevas <strong>{euros(pagado, moneda)}</strong> pagados y tu plaza en la
-            formación ya está guardada.
-          </p>
-          <p className="text-[15px] text-white mt-3 leading-relaxed">
-            Te quedan <strong>{euros(pendiente, moneda)}</strong>. En cuanto los pagues, te llegará un correo para
-            crear tu contraseña y entrar en la escuela.
-          </p>
-          <p className="text-[13px] text-white/85 mt-3 leading-relaxed">
-            El recibo de este pago te llega por correo. Si tienes cualquier duda, escríbenos por WhatsApp.
-          </p>
-          <a
-            href="https://www.holandesnawar.com/"
-            className="mt-7 w-full inline-flex items-center justify-center gap-2.5 bg-[#4da3ff] hover:bg-[#5eb4ff] text-[#0a1656] font-bold py-3.5 rounded-xl transition-colors text-[15px]"
-          >
-            Volver a Holandés Nawar
-            <ArrowRight size={15} strokeWidth={2.5} />
-          </a>
-        </div>
-      </div>
-    </AuthShell>
+    <MarcoAcceso>
+      <AvisoAcceso icono={<Check strokeWidth={2.6} />} titulo={['Tu plaza', 'está reservada.']}>
+        <p className="ac-texto">
+          Hemos recibido tu pago. Cuando pagues el resto, te llegará un correo para crear tu contraseña y entrar en la escuela.
+        </p>
+        <dl className="ac-cuentas">
+          <div>
+            <dt>Has pagado</dt>
+            <dd>{euros(pagado, moneda)}</dd>
+          </div>
+          <div>
+            <dt>Te queda</dt>
+            <dd>{euros(pendiente, moneda)}</dd>
+          </div>
+        </dl>
+        <p className="ac-texto">El recibo de este pago te llega por correo.</p>
+        <BotonIr href="https://www.holandesnawar.com/">Volver a la web</BotonIr>
+      </AvisoAcceso>
+    </MarcoAcceso>
   )
 }
 
@@ -75,10 +58,6 @@ function PlazaReservada({ pagado, pendiente, moneda }: { pagado: number; pendien
  * Account provisioning happens server-side via the webhook (seconds), and a
  * "create your password" link arrives by email. This page tells them that
  * and offers a button to log in once they have the password set.
- *
- * Visual language matches nawar-web/src/pages/acceso.astro: Poppins title
- * with a soft white→translucent gradient + #4da3ff accent, #4da3ff CTA
- * with #1D0084 text.
  */
 export default async function BienvenidoPage({
   searchParams,
@@ -91,53 +70,14 @@ export default async function BienvenidoPage({
     return <PlazaReservada pagado={parseInt(sp.pag || '0', 10) || 0} pendiente={pendiente} moneda={sp.cur || 'eur'} />
   }
   return (
-    <AuthShell>
-      <div className="relative z-0 w-full max-w-[480px] flex flex-col items-center gap-8 text-center">
-        <span className="text-5xl block" aria-hidden>🎉</span>
-
-        <div className="w-full text-white/95">
-          <h1
-            className="text-center font-bold leading-[1.1]"
-            style={{
-              fontFamily: 'var(--font-poppins), system-ui, sans-serif, "Apple Color Emoji", var(--font-emoji, "Segoe UI Emoji")',
-              fontSize: 'clamp(32px, 5vw, 44px)',
-              letterSpacing: '-0.03em',
-            }}
-          >
-            <span
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0.45) 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-              }}
-            >
-              ¡Bienvenid@ a
-            </span>{' '}
-            <span style={{ color: '#4da3ff' }}>Holandés Nawar!</span>
-          </h1>
-
-          <p className="text-[15px] text-white mt-4 leading-relaxed">
-            Tu compra está confirmada. Te acabamos de mandar un email con un
-            enlace para crear tu contraseña.
-          </p>
-          <p className="text-[13px] text-white/85 mt-3 leading-relaxed">
-            ¿No lo ves? Mira la carpeta de Spam o Promociones. Suele tardar un minuto.
-          </p>
-
-          <Link
-            href="/auth/login"
-            className="mt-7 w-full inline-flex items-center justify-center gap-2.5 bg-[#4da3ff] hover:bg-[#5eb4ff] text-[#1D0084] font-bold py-3.5 rounded-xl transition-colors text-[15px]"
-          >
-            Ya creé mi contraseña — Entrar
-            <ArrowRight size={15} strokeWidth={2.5} />
-          </Link>
-          <p className="text-[12px] text-white/85 mt-3 leading-relaxed">
-            Si ya pulsaste el enlace del email y pusiste tu contraseña, entra desde aquí.
-          </p>
-        </div>
-      </div>
-    </AuthShell>
+    <MarcoAcceso>
+      <AvisoAcceso icono={<Mail strokeWidth={1.8} />} titulo={['Ya formas parte', 'de la escuela.']}>
+        <p className="ac-texto">
+          Tu compra está confirmada. Te acabamos de mandar un correo con un enlace para crear tu contraseña.
+        </p>
+        <p className="ac-texto">¿No lo ves? Mira en spam o en promociones. Suele tardar un minuto.</p>
+        <BotonIr href="/login">Ya he creado mi contraseña</BotonIr>
+      </AvisoAcceso>
+    </MarcoAcceso>
   )
 }

@@ -1,51 +1,18 @@
 'use client'
 import React from 'react'
-import FormLayout from '@components/Objects/StyledElements/Form/Form'
-import * as Form from '@radix-ui/react-form'
-import { AlertTriangle, ArrowRight, CheckCircle, Eye, EyeOff, X } from 'lucide-react'
+import { Check, Mail } from 'lucide-react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useFormik } from 'formik'
 import { estadoEnlaceAlta, resetPassword } from '@services/auth/auth'
 import { useTranslation } from 'react-i18next'
-import AuthShell from '@components/Auth/AuthShell'
+import MarcoAcceso, { AvisoAcceso, BotonEnviar, BotonIr, Campo, CampoClave, ReglasClave } from '@components/Auth/MarcoAcceso'
 import { useAuth } from '@components/Contexts/AuthContext'
-import {
-  PasswordStrengthIndicator,
-  validatePasswordStrength,
-} from '@components/Auth/PasswordStrengthIndicator'
-
-const validate = (values: any, t: any) => {
-  const errors: any = {}
-  if (!values.email) {
-    errors.email = t('validation.required')
-  } else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)) {
-    errors.email = t('validation.invalid_email')
-  }
-  if (!values.new_password) {
-    errors.new_password = t('validation.required')
-  } else if (!validatePasswordStrength(values.new_password).isValid) {
-    errors.new_password = t('auth.password_requirements_not_met')
-  }
-  if (!values.confirm_password) {
-    errors.confirm_password = t('validation.required')
-  }
-  if (values.new_password !== values.confirm_password) {
-    errors.confirm_password = t('auth.passwords_do_not_match')
-  }
-  if (!values.reset_code) {
-    errors.reset_code = t('validation.required')
-  }
-  return errors
-}
+import { fallosClave } from '@/lib/nawar/clave'
 
 interface CrearCuentaClientProps {
   org: any
 }
-
-const inputBase =
-  'w-full px-4 py-3.5 rounded-xl bg-[#F0F5FF] hover:bg-[#E5ECFF] focus:bg-white text-[#1D0084] placeholder:text-[#1D0084]/45 outline-none border border-transparent focus:border-[#4da3ff] focus:ring-[3px] focus:ring-[#4da3ff]/22 text-[15px] transition-colors'
-const inputWithEye = `${inputBase} pr-11`
 
 function CrearCuentaClient({ org }: CrearCuentaClientProps) {
   const { t } = useTranslation()
@@ -55,10 +22,6 @@ function CrearCuentaClient({ org }: CrearCuentaClientProps) {
 
   const [isSubmitting, setIsSubmitting] = React.useState(false)
   const [error, setError] = React.useState('')
-  const [message, setMessage] = React.useState('')
-  const [showMessage, setShowMessage] = React.useState(false)
-  const [showNewPassword, setShowNewPassword] = React.useState(false)
-  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false)
   const { signIn } = useAuth()
   // ⚠️ Un solo envío (14/10/2026). Antes, tras crear la cuenta, el formulario
   // seguía ahí con «Crear cuenta y entrar» activo: quien lo pulsaba otra vez
@@ -97,15 +60,17 @@ function CrearCuentaClient({ org }: CrearCuentaClientProps) {
       confirm_password: '',
       reset_code,
     },
-    validate: (values) => validate(values, t),
+    validate: (v) => {
+      const f: Record<string, string> = { ...fallosClave(v.new_password, v.confirm_password) }
+      if (!v.email || !v.reset_code) f.new_password = 'Al enlace le falta algo. Ábrelo otra vez desde el correo.'
+      return f
+    },
     enableReinitialize: true,
     onSubmit: async (values) => {
       if (enviando.current || hecho) return
       enviando.current = true
       setIsSubmitting(true)
       setError('')
-      setMessage('')
-      setShowMessage(false)
       const res = await resetPassword(
         values.email,
         values.new_password,
@@ -114,8 +79,6 @@ function CrearCuentaClient({ org }: CrearCuentaClientProps) {
       )
       if (res.status == 200) {
         setHecho(true)
-        setMessage('Cuenta creada. Entrando en la escuela…')
-        setShowMessage(true)
         // Lo que promete el botón: crear la cuenta Y entrar.
         try {
           const puente = `${window.location.origin}/redirect_from_auth`
@@ -132,7 +95,6 @@ function CrearCuentaClient({ org }: CrearCuentaClientProps) {
         } catch {
           /* si no entra solo, queda el botón de «Entrar» */
         }
-        setMessage('Cuenta creada. Ya puedes entrar a la escuela.')
         setIsSubmitting(false)
       } else {
         const detalle = res.data?.detail
@@ -141,232 +103,86 @@ function CrearCuentaClient({ org }: CrearCuentaClientProps) {
             ? detalle
             : detalle?.message ?? t('auth.error_generic')
         )
-        setShowMessage(true)
         setIsSubmitting(false)
         enviando.current = false
       }
     },
   })
 
-  return (
-    <AuthShell>
-      {showMessage && (error || message) && (
-        <div
-          className={`
-            absolute top-0 inset-x-0 z-10 w-full px-4 py-3 flex items-center justify-between gap-3 animate-in slide-in-from-top duration-200
-            ${error ? 'bg-red-500 text-white' : 'bg-green-500 text-white'}
-          `}
-        >
-          <div className="flex items-center gap-3 flex-1 min-w-0">
-            {error ? (
-              <AlertTriangle size={18} className="shrink-0" />
-            ) : (
-              <CheckCircle size={18} className="shrink-0" />
-            )}
-            <div className="flex-1 min-w-0">
-              <span className="text-sm font-medium">{error || message}</span>
-              {message && (
-                <span className="text-sm ml-2">
-                  ·{' '}
-                  <Link href="/login" className="underline hover:no-underline">
-                    Entrar
-                  </Link>
-                </span>
-              )}
-            </div>
-          </div>
-          <button
-            onClick={() => setShowMessage(false)}
-            className="p-1 hover:bg-white/20 rounded transition-colors shrink-0"
-          >
-            <X size={18} />
-          </button>
-        </div>
-      )}
+  if (yaTiene) {
+    return (
+      <MarcoAcceso>
+        {enlace === 'usado' ? (
+          <AvisoAcceso icono={<Check strokeWidth={2.6} />} titulo={['Ya creaste', 'tu contraseña.']}>
+            <p className="ac-texto">Entra con tu correo y la contraseña que pusiste.</p>
+            <BotonIr href={conCorreo('/login')}>Iniciar sesión</BotonIr>
+            <button type="button" className="ac-otro" onClick={() => setPonerOtra(true)}>
+              ¿No la recuerdas? Pon una nueva
+            </button>
+          </AvisoAcceso>
+        ) : (
+          <AvisoAcceso icono={<Mail strokeWidth={1.8} />} titulo={['Este enlace', 'ya no vale.']}>
+            <p className="ac-texto">Si ya creaste tu contraseña, entra con ella. Si no la recuerdas, te mandamos un enlace nuevo.</p>
+            <BotonIr href={conCorreo('/forgot')}>Pedir un enlace nuevo</BotonIr>
+            <Link href={conCorreo('/login')} className="ac-otro">
+              Iniciar sesión
+            </Link>
+          </AvisoAcceso>
+        )}
+      </MarcoAcceso>
+    )
+  }
 
-      <div className="relative z-0 w-full max-w-[420px] flex flex-col items-center gap-8">
-        {/* Logo omitted: AuthShell navbar already shows it. */}
-        <div className="w-full text-white/95">
-          <h1
-            className="text-center font-bold leading-[1.1]"
-            style={{
-              fontFamily: 'var(--font-poppins), system-ui, sans-serif, "Apple Color Emoji", var(--font-emoji, "Segoe UI Emoji")',
-              fontSize: 'clamp(26px, 4vw, 36px)',
-              letterSpacing: '-0.03em',
-            }}
-          >
-            <span
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0.45) 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-              }}
-            >
-              {yaTiene ? 'Entra en la' : 'Crea tu'}
-            </span>{' '}
-            <span style={{ color: '#4da3ff' }}>{yaTiene ? 'escuela' : 'cuenta'}</span>
-          </h1>
-          <p className="text-center text-[15px] text-white/70 mt-2 mb-7">
-            {yaTiene ? 'Con tu correo y tu contraseña.' : 'Pon una contraseña para entrar a la escuela.'}
+  if (hecho) {
+    return (
+      <MarcoAcceso>
+        <AvisoAcceso icono={<Check strokeWidth={2.6} />} titulo={['Tu cuenta', 'está creada.']}>
+          <p className="ac-texto">
+            {isSubmitting ? 'Hemos guardado tu contraseña. Entrando en tu escuela…' : 'Hemos guardado tu contraseña. Ya puedes entrar en tu escuela.'}
           </p>
+          {isSubmitting ? null : <BotonIr href={conCorreo('/login')}>Entrar en la escuela</BotonIr>}
+        </AvisoAcceso>
+      </MarcoAcceso>
+    )
+  }
 
-          {!hecho && !ponerOtra && (enlace === 'usado' || enlace === 'no_vale') ? (
-            <div className="flex flex-col items-center gap-4 text-center">
-              <CheckCircle size={40} className="text-[#4da3ff]" />
-              <p className="text-[16px] font-semibold text-white">
-                {enlace === 'usado' ? 'Ya creaste tu contraseña' : 'Este enlace ya no vale'}
-              </p>
-              <p className="text-[14.5px] text-white/75 leading-relaxed">
-                {enlace === 'usado'
-                  ? 'Entra con tu correo y la contraseña que pusiste.'
-                  : 'Si ya creaste tu contraseña, entra con ella. Si no la recuerdas, te mandamos un enlace nuevo.'}
-              </p>
-              <Link
-                href={conCorreo('/login')}
-                className="w-full inline-flex items-center justify-center gap-2.5 bg-[#4da3ff] hover:bg-[#5eb4ff] text-[#0a1656] font-bold py-3.5 rounded-xl transition-colors text-[15px]"
-              >
-                Entrar a la escuela
-                <ArrowRight size={15} strokeWidth={2.5} />
-              </Link>
-              {enlace === 'usado' ? (
-                <button
-                  type="button"
-                  onClick={() => setPonerOtra(true)}
-                  className="text-[13.5px] text-white/70 underline hover:text-white"
-                >
-                  ¿No la recuerdas? Pon una nueva con este enlace
-                </button>
-              ) : (
-                <Link href={conCorreo('/forgot')} className="text-[13.5px] text-white/70 underline hover:text-white">
-                  Pedir un enlace nuevo
-                </Link>
-              )}
-            </div>
-          ) : hecho ? (
-            <div className="flex flex-col items-center gap-4 text-center">
-              <CheckCircle size={40} className="text-[#4da3ff]" />
-              <p className="text-[15px] text-white/85">
-                Tu contraseña está guardada.
-                {isSubmitting ? ' Entrando en la escuela…' : ''}
-              </p>
-              {!isSubmitting ? (
-                <Link
-                  href="/login"
-                  className="w-full inline-flex items-center justify-center gap-2.5 bg-[#4da3ff] hover:bg-[#5eb4ff] text-[#0a1656] font-bold py-3.5 rounded-xl transition-colors text-[15px]"
-                >
-                  Entrar a la escuela
-                  <ArrowRight size={15} strokeWidth={2.5} />
-                </Link>
-              ) : null}
-            </div>
-          ) : (
-          <FormLayout onSubmit={formik.handleSubmit}>
-            <div className="flex flex-col gap-4 text-left">
-              {/* Email — pre-llenado y solo lectura porque viene del email de bienvenida */}
-              <Form.Field name="email" className="flex flex-col gap-1.5">
-                <Form.Label className="text-[13px] font-semibold text-white/90 tracking-[0.01em]">
-                  {t('auth.email')}
-                </Form.Label>
-                <Form.Control asChild>
-                  <input
-                    type="email"
-                    value={formik.values.email}
-                    readOnly
-                    className={`${inputBase} cursor-not-allowed opacity-90`}
-                  />
-                </Form.Control>
-              </Form.Field>
-
-              {/* Hidden reset_code — viene de la URL, no la mostramos */}
-              <input type="hidden" name="reset_code" value={formik.values.reset_code} />
-
-              <Form.Field name="new_password" className="flex flex-col gap-1.5">
-                <Form.Label className="text-[13px] font-semibold text-white/90 tracking-[0.01em]">
-                  Contraseña
-                </Form.Label>
-                <div className="relative">
-                  <Form.Control asChild>
-                    <input
-                      type={showNewPassword ? 'text' : 'password'}
-                      autoComplete="new-password"
-                      onChange={formik.handleChange}
-                      value={formik.values.new_password}
-                      className={inputWithEye}
-                    />
-                  </Form.Control>
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword((v) => !v)}
-                    tabIndex={-1}
-                    aria-label={showNewPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                    className="absolute top-1/2 right-3 -translate-y-1/2 text-[#1D0084]/60 hover:text-[#1D0084] transition-colors"
-                  >
-                    {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
-                <PasswordStrengthIndicator password={formik.values.new_password} />
-                {formik.touched.new_password && formik.errors.new_password && (
-                  <p className="text-xs text-rose-300">{formik.errors.new_password as string}</p>
-                )}
-              </Form.Field>
-
-              <Form.Field name="confirm_password" className="flex flex-col gap-1.5">
-                <Form.Label className="text-[13px] font-semibold text-white/90 tracking-[0.01em]">
-                  Confirmar contraseña
-                </Form.Label>
-                <div className="relative">
-                  <Form.Control asChild>
-                    <input
-                      type={showConfirmPassword ? 'text' : 'password'}
-                      autoComplete="new-password"
-                      onChange={formik.handleChange}
-                      value={formik.values.confirm_password}
-                      className={inputWithEye}
-                    />
-                  </Form.Control>
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword((v) => !v)}
-                    tabIndex={-1}
-                    aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                    className="absolute top-1/2 right-3 -translate-y-1/2 text-[#1D0084]/60 hover:text-[#1D0084] transition-colors"
-                  >
-                    {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
-                {formik.touched.confirm_password && formik.errors.confirm_password && (
-                  <p className="text-xs text-rose-300">{formik.errors.confirm_password as string}</p>
-                )}
-              </Form.Field>
-
-              <Form.Submit asChild>
-                <button
-                  disabled={isSubmitting}
-                  className="mt-2 w-full inline-flex items-center justify-center gap-2.5 bg-[#4da3ff] hover:bg-[#5eb4ff] text-[#0a1656] font-bold py-3.5 rounded-xl transition-colors text-[15px] disabled:opacity-70 disabled:cursor-wait"
-                >
-                  {isSubmitting ? t('common.loading') : (
-                    <>
-                      Crear cuenta y entrar
-                      <ArrowRight size={15} strokeWidth={2.5} />
-                    </>
-                  )}
-                </button>
-              </Form.Submit>
-            </div>
-          </FormLayout>
-          )}
-        </div>
-
-        <Link
-          href="/login"
-          className="text-[13px] text-white/55 hover:text-white/90 transition-colors"
-        >
-          Ya tengo cuenta — Entrar
-        </Link>
-      </div>
-    </AuthShell>
+  const err = (k: 'new_password' | 'confirm_password') => formik.touched[k] && (formik.errors[k] as string)
+  return (
+    <MarcoAcceso>
+      <h1>
+        {ponerOtra ? 'Pon una' : 'Crea'}
+        <span>{ponerOtra ? 'contraseña nueva.' : 'tu cuenta.'}</span>
+      </h1>
+      <p className="ac-texto">Elige una contraseña y ya puedes entrar en tu escuela.</p>
+      <form noValidate onSubmit={formik.handleSubmit}>
+        <Campo nombre="Correo electrónico">
+          <input type="email" name="email" autoComplete="username" value={formik.values.email} readOnly />
+        </Campo>
+        <CampoClave
+          nombre="Contraseña"
+          name="new_password"
+          autoComplete="new-password"
+          onChange={formik.handleChange}
+          value={formik.values.new_password}
+          error={err('new_password')}
+        />
+        <ReglasClave clave={formik.values.new_password} />
+        <CampoClave
+          nombre="Repite la contraseña"
+          name="confirm_password"
+          autoComplete="new-password"
+          onChange={formik.handleChange}
+          value={formik.values.confirm_password}
+          error={err('confirm_password')}
+        />
+        {error ? (
+          <p className="ac-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <BotonEnviar yendo={isSubmitting}>{isSubmitting ? 'Creando tu cuenta…' : ponerOtra ? 'Guardar y entrar' : 'Crear cuenta y entrar'}</BotonEnviar>
+      </form>
+    </MarcoAcceso>
   )
 }
 

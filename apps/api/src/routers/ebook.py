@@ -11,13 +11,12 @@ El ebook de Black Friday a 1 € (28/10/2026). La explicación entera está en
 - Lo demás (textos, el PDF, los números): administradores.
 """
 
-import html
 import logging
 import re
 from typing import Any, Optional, Union
 
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, field_validator
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -27,6 +26,7 @@ from src.routers.panel import _admin_progreso
 from src.security.auth import get_current_user
 from src.services.ebook import ebook as E
 from src.services.security.rate_limiting import check_rate_limit, get_client_ip
+from src.services.utils.pagina_aviso import pagina_aviso
 
 logger = logging.getLogger(__name__)
 
@@ -120,39 +120,17 @@ async def api_compra(session_id: str, db_session: AsyncSession = Depends(get_db_
         raise _error(exc)
 
 
-def _pagina(titulo: str, texto: str, boton: str = "", enlace: str = "") -> HTMLResponse:
-    """Una página suelta y sencilla, con la marca (para la baja y los enlaces
-    caducados)."""
-    accion = (
-        f'<a href="{html.escape(enlace)}" style="display:inline-block;margin-top:22px;padding:13px 26px;'
-        f'background:#4da3ff;color:#0a1656;border-radius:10px;font-weight:700;text-decoration:none">'
-        f"{html.escape(boton)}</a>"
-        if boton and enlace
-        else ""
-    )
-    return HTMLResponse(
-        f"""<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>{html.escape(titulo)} · Holandés Nawar</title></head>
-<body style="margin:0;background:#F0F5FF;font-family:Inter,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#171a2e">
-<main style="max-width:520px;margin:12vh auto;padding:32px 24px;background:#fff;border-radius:16px;border:1px solid #DDE6F5">
-<h1 style="margin:0 0 12px;font-size:24px;color:#1D0084">{html.escape(titulo)}</h1>
-<p style="margin:0;font-size:16px;line-height:1.6">{html.escape(texto)}</p>{accion}
-</main></body></html>"""
-    )
-
-
 @router.get("/descarga/{token}", summary="Descargar el ebook (enlace del correo).")
 async def api_descarga(token: str, db_session: AsyncSession = Depends(get_db_session)):
     if not E.leer_token(token, "ebook"):
-        return _pagina(
+        return pagina_aviso(
             "Este enlace no vale",
             "El enlace de descarga está mal copiado o ha caducado. Escríbenos a info@holandesnawar.com y te lo "
             "mandamos de nuevo.",
         )
     ruta = await E.pdf_para_descargar(db_session)
     if ruta is None:
-        return _pagina(
+        return pagina_aviso(
             "El ebook se está preparando",
             "Estamos subiendo el PDF. Vuelve a abrir este enlace en un rato; si sigue sin funcionar, escríbenos a "
             "info@holandesnawar.com.",
@@ -169,9 +147,9 @@ async def api_descarga(token: str, db_session: AsyncSession = Depends(get_db_ses
 async def api_baja(token: str, db_session: AsyncSession = Depends(get_db_session)):
     email = E.leer_token(token, "baja")
     if not email:
-        return _pagina("Este enlace no vale", "Escríbenos a info@holandesnawar.com y te damos de baja a mano.")
+        return pagina_aviso("Este enlace no vale", "Escríbenos a info@holandesnawar.com y te damos de baja a mano.")
     await E.baja(email, db_session)
-    return _pagina(
+    return pagina_aviso(
         "Hecho",
         "Ya no te mandaremos más correos de esta campaña. Tu ebook sigue siendo tuyo: el enlace de descarga de "
         "tu primer correo sigue funcionando.",
