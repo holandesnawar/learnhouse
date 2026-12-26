@@ -17,10 +17,10 @@ _CSS = """*{box-sizing:border-box}body{margin:0;background:#fff;color:#120a4d;fo
 .p{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:28px;background:radial-gradient(circle at 88% 8%,#2474e5 0%,transparent 52%),linear-gradient(165deg,#2a10a8 0%,#160e70 60%,#0f0858 100%)}
 .p .n{position:absolute;right:-16%;bottom:-14%;width:88%;opacity:.1}.p .l{position:relative;width:min(46%,302px)}
 main{display:grid;align-items:center;padding:40px 48px}main>div{width:100%;max-width:440px;margin:0 auto}
-h1{margin:0 0 16px;font-size:42px;line-height:1.14;font-weight:600;letter-spacing:-.04em;text-wrap:balance}h1 span{display:block;color:#2a10a8}
+h1{margin:0 0 16px;font-size:42px;line-height:1.14;font-weight:600;letter-spacing:-.04em;text-wrap:balance}h1 span{display:inline-block;color:#2a10a8}
 p{margin:0;font-size:17px;line-height:27px}form{margin:0}
 .b{display:flex;align-items:center;justify-content:center;width:100%;height:52px;margin-top:34px;padding:0 20px;border:0;border-radius:12px;background:linear-gradient(180deg,#2a10a8,#160070);color:#fff;font:600 16px Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-decoration:none;cursor:pointer}
-.b:hover{background:linear-gradient(180deg,#3418c4,#1d0084)}.a{margin-top:24px;font-size:15.5px;text-align:center}.a a{color:#2a10a8;font-weight:600;text-underline-offset:3px}
+.b:hover{background:linear-gradient(180deg,#3418c4,#1d0084)}.a{margin-top:24px;font-size:15.5px}.a a{color:#2a10a8;font-weight:600;text-underline-offset:3px}
 @media(max-width:900px){.ac{display:block;padding:20px 24px}.p{height:128px;border-radius:18px}.p .n{right:-8%;bottom:-70%;width:62%}.p .l{width:148px}main{padding:28px 0}h1{margin-bottom:12px;font-size:27px}p{font-size:16px;line-height:25px}.b{height:50px;margin-top:26px}}"""
 
 
@@ -44,6 +44,6 @@ def pagina_aviso(
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>{t} · Holandés Nawar</title><style>{_CSS}</style></head>
 <body><div class="ac"><div class="p"><img src="/nawar-n.svg" alt="" class="n"><img src="/nawar-marca-oscuro.svg" alt="Holandés Nawar" class="l"></div>
-<main><div><h1>{uno}{f'<span>{dos}</span>' if dos else ''}</h1><p>{x}</p>{pieza}<p class="a">¿Necesitas ayuda? <a href="mailto:info@holandesnawar.com">Escríbenos</a></p></div></main></div></body></html>""",
+<main><div><h1>{uno}{f' <span>{dos}</span>' if dos else ''}</h1><p>{x}</p>{pieza}<p class="a">¿Necesitas ayuda? <a href="mailto:info@holandesnawar.com">Escríbenos</a></p></div></main></div></body></html>""",
         status_code=status_code,
     )

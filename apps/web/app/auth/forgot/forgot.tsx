@@ -72,7 +72,7 @@ function ForgotPasswordClient({ org }: ForgotPasswordClientProps) {
       <MarcoAcceso>
         <AvisoAcceso icono={<Mail strokeWidth={1.8} />} titulo={['Mira', 'tu correo.']}>
           <p className="ac-texto">
-            Si tienes cuenta con <b>{enviadoA}</b>, te llegará un enlace para poner una contraseña nueva.
+            Si tienes cuenta con <b>{enviadoA}</b>, te llegará un enlace para crear una contraseña nueva.
           </p>
           <p className="ac-texto">¿No lo ves? Mira en spam o en promociones. Suele tardar un minuto.</p>
           <BotonIr href={`/login?email=${encodeURIComponent(enviadoA)}`}>Volver a iniciar sesión</BotonIr>
@@ -90,9 +90,9 @@ function ForgotPasswordClient({ org }: ForgotPasswordClientProps) {
         <ArrowLeft strokeWidth={2.2} /> Volver a iniciar sesión
       </Link>
       <h1>
-        ¿Olvidaste tu<span>contraseña?</span>
+        ¿Olvidaste tu <span>contraseña?</span>
       </h1>
-      <p className="ac-texto">Escribe el correo con el que entras y te mandamos un enlace para poner una nueva.</p>
+      <p className="ac-texto">Escribe el correo con el que entras y te mandamos un enlace para crear una nueva.</p>
       <form noValidate onSubmit={formik.handleSubmit}>
         <Campo nombre="Correo electrónico" error={formik.touched.email && (formik.errors.email as string)}>
           <input

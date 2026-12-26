@@ -164,7 +164,7 @@ const LoggedInJoinScreen = ({ inviteCode, org }: JoinScreenProps) => {
   return (
     <>
       <h1>
-        Únete a<span>la escuela.</span>
+        Únete a <span>la escuela.</span>
       </h1>
       <p className="ac-texto">
         Vas a entrar como <b>{nombre}</b>
@@ -219,7 +219,7 @@ const NoTokenScreen = ({ org }: NoTokenScreenProps) => {
   return (
     <>
       <h1>
-        Necesitas<span>una invitación.</span>
+        Necesitas <span>una invitación.</span>
       </h1>
       <p className="ac-texto">Escribe el código que te hemos mandado para crear tu cuenta.</p>
       <form noValidate onSubmit={validateCode}>

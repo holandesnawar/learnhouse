@@ -84,7 +84,7 @@ export default function FormularioRegistro({ inviteCode = '' }: { inviteCode?: s
   return (
     <>
       <h1>
-        Crea<span>tu cuenta.</span>
+        Crea <span>tu cuenta.</span>
       </h1>
       <form noValidate onSubmit={formik.handleSubmit}>
         <div className="ac-dos nombres">

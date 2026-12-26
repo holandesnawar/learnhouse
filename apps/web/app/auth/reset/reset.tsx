@@ -91,7 +91,7 @@ function ResetPasswordClient({ org }: ResetPasswordClientProps) {
         <ArrowLeft strokeWidth={2.2} /> Volver a iniciar sesión
       </Link>
       <h1>
-        Pon una<span>contraseña nueva.</span>
+        Introduce una <span>contraseña nueva.</span>
       </h1>
       <p className="ac-texto">Elige una nueva y vuelve a entrar con ella.</p>
       <form noValidate onSubmit={formik.handleSubmit}>

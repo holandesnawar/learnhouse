@@ -75,7 +75,7 @@ export default function MatriculaClient() {
   return (
     <MarcoPago resumen={<PanelCurso />}>
       <h1>
-        Tu<span>matrícula.</span>
+        Tu <span>matrícula.</span>
       </h1>
       <p className="ac-texto">Rellena tus datos y pasa al pago. Solo tarda un minuto.</p>
       <form onSubmit={onSubmit}>

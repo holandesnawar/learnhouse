@@ -117,7 +117,7 @@ function CrearCuentaClient({ org }: CrearCuentaClientProps) {
             <p className="ac-texto">Entra con tu correo y la contraseña que pusiste.</p>
             <BotonIr href={conCorreo('/login')}>Iniciar sesión</BotonIr>
             <button type="button" className="ac-otro" onClick={() => setPonerOtra(true)}>
-              ¿No la recuerdas? Pon una nueva
+              ¿No la recuerdas? Crea una nueva
             </button>
           </AvisoAcceso>
         ) : (
@@ -150,8 +150,7 @@ function CrearCuentaClient({ org }: CrearCuentaClientProps) {
   return (
     <MarcoAcceso>
       <h1>
-        {ponerOtra ? 'Pon una' : 'Crea'}
-        <span>{ponerOtra ? 'contraseña nueva.' : 'tu cuenta.'}</span>
+        {ponerOtra ? 'Introduce una' : 'Crea'} <span>{ponerOtra ? 'contraseña nueva.' : 'tu cuenta.'}</span>
       </h1>
       <p className="ac-texto">Elige una contraseña y ya puedes entrar en tu escuela.</p>
       <form noValidate onSubmit={formik.handleSubmit}>

@@ -279,7 +279,7 @@ const LoginClient = (props: LoginClientProps) => {
     return (
       <MarcoAcceso ayuda={false}>
         <h1>
-          Iniciar sesión<span>en tu escuela.</span>
+          Iniciar sesión <span>en tu escuela.</span>
         </h1>
         <form noValidate onSubmit={formik.handleSubmit}>
           <Campo nombre="Correo electrónico" error={formik.touched.email && (formik.errors.email as string)}>

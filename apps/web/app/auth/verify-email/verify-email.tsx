@@ -45,7 +45,7 @@ function VerifyEmailClient(_: VerifyEmailClientProps) {
             {isVerifying ? (
                 <>
                     <span className="ac-icono"><Loader2 className="animate-spin" strokeWidth={1.8} /></span>
-                    <h1>Un momento,<span>estamos verificando tu correo.</span></h1>
+                    <h1>Un momento, <span>estamos verificando tu correo.</span></h1>
                 </>
             ) : success ? (
                 <AvisoAcceso icono={<Check strokeWidth={2.6} />} titulo={['Tu correo', 'está verificado.']}>

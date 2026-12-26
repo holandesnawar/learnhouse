@@ -67,7 +67,7 @@ function Elegir() {
   return (
     <MarcoPago resumen={<PanelCurso />}>
       <h1>
-        Elige en<span>cuántos pagos.</span>
+        Elige en <span>cuántos pagos.</span>
       </h1>
       <PagandoComo email={email} fullName={nombre} cambiar={false} />
       <AvisoPago>

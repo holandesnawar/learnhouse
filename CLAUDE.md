@@ -12311,6 +12311,10 @@ formulario al lado; en el móvil, el panel arriba.
 - Los avisos que contesta el servidor (enlace caducado, plaza ya pagada, baja) salen de
   `services/utils/pagina_aviso.py`; escapa el texto ella sola. `docker/offline.html` lleva
   el logo dentro (con la escuela caída no hay de dónde cargarlo).
+- Lo que corrigió el usuario (regla para las siguientes): **todo a la izquierda**, también
+  «¿Necesitas ayuda?» y los enlaces pequeños; un título corto va en UNA línea (la parte
+  azul solo baja si no cabe); «Introduce» o «Crea» una contraseña, nunca «Pon»; bajo el
+  precio, solo «Pago único, IVA incluido» (fuera «Precio fundador»).
 - El inicio de sesión DENTRO de la app no cambió, y en la app nada enlaza a la web.
 - Fuera el botón de Google y la biografía del registro por invitación. Las pausas
   (`AccesoPausa`, `FormacionPausada`) siguen con la cara de la escuela.

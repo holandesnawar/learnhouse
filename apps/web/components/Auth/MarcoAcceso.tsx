@@ -130,7 +130,7 @@ export function BotonIr({ href, children }: { href: string; children: React.Reac
   )
 }
 
-/** Un aviso de una pantalla: icono, título en dos líneas y lo que toque hacer. */
+/** Un aviso de una pantalla: icono, título (la segunda parte, en azul) y lo que toque hacer. */
 export function AvisoAcceso({ icono, titulo, children }: { icono?: React.ReactNode; titulo: [string, string]; children: React.ReactNode }) {
   const h = React.useRef<HTMLHeadingElement>(null)
   // Al pasar del formulario a este aviso, que el lector de pantalla lo lea.
@@ -141,8 +141,7 @@ export function AvisoAcceso({ icono, titulo, children }: { icono?: React.ReactNo
     <>
       {icono ? <span className="ac-icono">{icono}</span> : null}
       <h1 ref={h} tabIndex={-1}>
-        {titulo[0]}
-        <span>{titulo[1]}</span>
+        {titulo[0]} <span>{titulo[1]}</span>
       </h1>
       {children}
     </>

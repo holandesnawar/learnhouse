@@ -164,8 +164,7 @@ export function CabeceraPago({ tipo = '', cuotas = 0 }: { tipo?: TipoPago; cuota
         : ['Elige cómo', 'quieres pagar.']
   return (
     <h1>
-      {a}
-      <span>{b}</span>
+      {a} <span>{b}</span>
     </h1>
   )
 }
@@ -375,7 +374,7 @@ function DesglosePorPartes({
         <span>{etiqueta}</span>
         <span className="cifra">{money(amountCents / 100)}</span>
       </div>
-      <p className="pg-nota der">IVA incluido</p>
+      <p className="pg-nota">IVA incluido</p>
       <p className="pg-nota">
         {tipo === 'resto' ? (
           <>
@@ -443,7 +442,7 @@ function DesglosePlazos({
         <span>Total en {cuotas} pagos</span>
         <span>{money(total / 100)}</span>
       </div>
-      <p className="pg-nota der">IVA incluido</p>
+      <p className="pg-nota">IVA incluido</p>
       <p className="pg-nota">
         <b>Entras en la escuela desde hoy.</b> Los otros pagos se cobran solos cada mes con el mismo método de pago, y al{' '}
         {ORDINAL[cuotas] || `pago ${cuotas}`} se acaba: no hay nada que cancelar.
@@ -502,8 +501,7 @@ export function CourseSummary({
               <span className="cifra">{totalLabel}</span>
             </span>
           </div>
-          <p className="pg-nota der">
-            {showAnchor ? <b>Precio fundador, después {anchorLabel}. </b> : null}
+          <p className="pg-nota">
             {pagos ? 'IVA incluido' : 'Pago único, IVA incluido'}
           </p>
         </div>

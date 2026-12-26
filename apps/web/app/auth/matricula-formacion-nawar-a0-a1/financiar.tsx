@@ -228,7 +228,7 @@ function Formulario() {
         </BotonEnviar>
       </form>
       {otro ? (
-        <a href={otraForma} className="ac-otro text-center">
+        <a href={otraForma} className="ac-otro">
           Prefiero pagar con tarjeta, iDEAL, Klarna o Scalapay
         </a>
       ) : null}

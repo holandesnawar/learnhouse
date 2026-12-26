@@ -17,7 +17,7 @@ def test_la_baja_va_por_post():
     assert "class=\"b\"" not in pagina_aviso("Sin botón", "x").body.decode()
 
 
-def test_el_titulo_en_dos_lineas():
+def test_el_titulo_en_dos_tonos():
     cuerpo = pagina_aviso("Este enlace|ya no vale.", "x").body.decode()
-    assert "<h1>Este enlace<span>ya no vale.</span></h1>" in cuerpo
+    assert "<h1>Este enlace <span>ya no vale.</span></h1>" in cuerpo
     assert "<title>Este enlace ya no vale. · Holandés Nawar</title>" in cuerpo
