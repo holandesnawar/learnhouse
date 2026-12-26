@@ -37,7 +37,7 @@ export const BRAND = {
   logo: { claro: '/nawar-marca.svg', oscuro: '/nawar-marca-oscuro.svg' },
   n: { claro: '/nawar-n-claro.svg', oscuro: '/nawar-n.svg' },
   icono: {
-    pestana: '/nawar-icono-96.png',
+    pestana: '/nawar-pestana.png',
     apple: '/nawar-icono-180.png',
     mediano: '/nawar-icono-192.png',
     grande: '/nawar-icono-512.png',
