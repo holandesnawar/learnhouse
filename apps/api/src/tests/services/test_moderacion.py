@@ -258,8 +258,15 @@ async def test_reportar_una_consulta_y_quitarla(db, tablon):
     ana = SimpleNamespace(id=ANA, email="Ana@e.com")
     Mensaje = await _tabla_de_mensajes(db)
     r = await M.reportar(1, ana, "consulta", "q1", "ofensivo", "", True, db)
-    assert r["bloqueada"] and await M.consultas_ocultas(ANA, db) == ["q1"]
-    assert await M.consultas_ocultas(LUIS, db) == []
+    # El tablón que se le manda ya va sin las de Luis; a él le sigue saliendo.
+    from src.services.consultas import tablon as T
+
+    async def que_ve(uid):
+        T._cache["version"] = -1
+        return [c["id"] for c in await T.tablon("", await M.correos_bloqueados(uid, db))]
+
+    assert r["bloqueada"] and "q1" not in await que_ve(ANA)
+    assert "q1" in await que_ve(LUIS)
     uno = (await M.lista(1, db))["reportes"][0]
     assert uno["autor"] == "Luis" and uno["donde"] == "Consultas" and uno["url"] == "/consultas?id=q1" and uno["sigue"]
     assert uno["texto"] == "¿De o het?\nSois unos\ninútiles\nY tontos"  # sin HTML ni lo del equipo
@@ -267,7 +274,6 @@ async def test_reportar_una_consulta_y_quitarla(db, tablon):
     # Si Supabase no contesta: la lista sale igual y quitar da el error sin cerrar el reporte.
     tablon.estado["caido"] = True
     assert (await M.lista(1, db))["reportes"][0]["sigue"]
-    assert await M.consultas_ocultas(ANA, db) == []
     with pytest.raises(HTTPException):
         await M.resolver(1, uno["id"], "quitar", ADMIN, db)
     tablon.estado["caido"] = False

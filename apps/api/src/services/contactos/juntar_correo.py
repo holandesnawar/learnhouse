@@ -101,6 +101,12 @@ async def mover(antes: str, ahora: str, db_session: AsyncSession, por: str = "",
         hechas = await _uno(db_session, f"UPDATE {tabla} SET email = :n WHERE lower(email) = :a", {"n": n, "a": a})
         if hechas:
             por_tabla[tabla] = hechas
+    # Sus consultas viven fuera (Supabase) y se reconocen por el correo.
+    from src.services.consultas.tablon import cambiar_correo
+
+    consultas = await cambiar_correo(antes, n)
+    if consultas:
+        por_tabla["consultas"] = consultas
     movidas = sum(por_tabla.values())
     # Que quede en su ficha. Es un evento de la escuela, no algo que hizo ella.
     try:

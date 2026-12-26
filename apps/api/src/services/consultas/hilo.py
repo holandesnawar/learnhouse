@@ -20,7 +20,7 @@ Dos caminos, según la casilla:
   valoración. Eso es lo que se enseña en la auditoría (ARP).
 
 Avisos: el alumno que contesta → correo y móvil a los administradores; el
-equipo que contesta → correo al alumno (como la primera respuesta). En
+equipo que contesta → correo y móvil al alumno (como la primera respuesta). En
 segundo plano y en blando: un fallo al avisar no deshace el mensaje.
 """
 
@@ -120,6 +120,10 @@ async def escribir(
         raise HTTPException(status_code=404, detail="Esa consulta no existe")
     if not equipo and not es_autor(consulta, getattr(user, "email", "")):
         raise HTTPException(status_code=403, detail="Solo puede contestar quien hizo la consulta")
+    if not equipo:
+        from src.services.moderacion.filtro import exigir_limpio
+
+        exigir_limpio(texto)
     m = ConsultaMensaje(
         org_id=org_id,
         consulta_id=str(consulta_id),
@@ -182,7 +186,7 @@ async def _correo_al_equipo(consulta: dict, nombre: str, texto: str) -> None:
                     title=f"Respuesta en una consulta: {titulo[:90]}",
                     body_html=cuerpo,
                     cta_label="Responder la consulta",
-                    cta_url=f"{ACADEMY_URL}/responder-consultas",
+                    cta_url=f"{ACADEMY_URL}/responder-consultas?id={consulta.get('id')}",
                 )
             except Exception:  # noqa: BLE001
                 logger.warning("Consultas: no se pudo avisar por correo a un administrador")
@@ -193,6 +197,19 @@ async def _correo_al_equipo(consulta: dict, nombre: str, texto: str) -> None:
 def _avisar_al_alumno(consulta: dict, m: ConsultaMensaje) -> None:
     from src.services.soporte.soporte import _en_segundo_plano
 
+    try:
+        from src.services.avisos_movil.avisos_movil import avisar_por_correo_sin_esperar
+
+        avisar_por_correo_sin_esperar(
+            (consulta.get("author_email") or "").strip(),
+            "consulta",
+            f"{(m.nombre or 'El equipo').split(' ')[0]} te ha contestado",
+            m.texto[:120],
+            f"/consultas?id={consulta.get('id')}",
+            f"consulta-hilo:{m.id}",
+        )
+    except Exception:  # noqa: BLE001
+        pass
     _en_segundo_plano(_correo_al_alumno(consulta, m.nombre, m.texto))
 
 

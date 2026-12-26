@@ -19,10 +19,9 @@ comentarios, sus menciones, lo suyo no cuenta como «sin leer», y si es del
 equipo, nuestra conversación privada desaparece y no puede escribirme en ella.
 Se filtra EN EL SERVIDOR (`bloqueados_de`): cualquier lista nueva de cosas
 escritas por personas tiene que pasar por ahí. La otra persona no se entera. Se
-deshace en Mi cuenta. Las **consultas** del tablón viven en Supabase, y el
-navegador las lee de allí directamente, sin saber de quién son: el autor se busca
-por el correo que dejó en la consulta, y a quien ha bloqueado a alguien se le
-dice qué consultas esconder (`consultas_ocultas`). No se puede bloquear a los administradores (la escuela
+deshace en Mi cuenta. Las **consultas** del tablón viven en Supabase y no saben de
+qué cuenta son: el autor se busca por su correo, y el tablón que se manda ya va sin
+las de las personas bloqueadas (`consultas/tablon.py`). No se puede bloquear a los administradores (la escuela
 tiene que poder escribir) ni bloquea nadie del equipo (tiene que ver para
 moderar; puede borrar).
 """
@@ -172,21 +171,6 @@ async def correos_bloqueados(user_id: int, db_session: AsyncSession) -> set[str]
         return set()
     filas = (await db_session.execute(select(User.email).where(User.id.in_(list(ids))))).scalars().all()  # type: ignore
     return {(e or "").strip().lower() for e in filas} - {""}
-
-
-async def consultas_ocultas(user_id: int, db_session: AsyncSession) -> list[str]:
-    """Las consultas de las personas que ha bloqueado. Sin bloqueos no se le
-    pregunta nada a Supabase; si no contesta, el tablón se ve entero."""
-    correos = await correos_bloqueados(user_id, db_session)
-    if not correos:
-        return []
-    from src.services.consultas.admin import list_consultas
-
-    try:
-        return [str(c["id"]) for c in await list_consultas() if (c.get("author_email") or "").strip().lower() in correos]
-    except HTTPException as e:
-        logger.warning("Bloqueos en consultas: %s", e.detail)
-        return []
 
 
 def texto_de_consulta(consulta: dict, mensajes: list[dict]) -> str:

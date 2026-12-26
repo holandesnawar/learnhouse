@@ -108,7 +108,7 @@ export default function MenuPerfil({ claro = false }: { claro?: boolean }) {
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href={ruta('/mis-consultas')} className={item}>
+          <Link href={ruta('/consultas?ver=mias')} className={item}>
             <ChatCircleDots size={tam} /> Mis consultas
           </Link>
         </DropdownMenuItem>

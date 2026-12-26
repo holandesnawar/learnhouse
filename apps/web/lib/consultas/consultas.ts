@@ -1,4 +1,4 @@
-import { consultasClient } from './supabase'
+import { coincide } from '@/lib/nawar/buscar'
 import { getAPIUrl } from '@services/config/config'
 import { BRAND } from '@/lib/brand'
 import { RequestBodyWithAuthHeader } from '@services/utils/ts/requests'
@@ -33,143 +33,59 @@ export interface Consulta {
   created_at: string
   resolved: boolean
   respuesta_nawar: string | null
+  /** La ha hecho quien mira. Solo viene en el tablón del alumno. */
+  mia?: boolean
 }
 
 export type StatusFilter = 'all' | 'pending' | 'resolved'
 
-const FEED_COLUMNS =
-  'id,title,content,category,author_name,created_at,resolved,respuesta_nawar'
-
-export async function listConsultas(opts: {
-  category?: string
-  status?: StatusFilter
-} = {}): Promise<Consulta[]> {
-  let query = consultasClient
-    .from('consultas')
-    .select(FEED_COLUMNS)
-    .order('created_at', { ascending: false })
-
-  if (opts.category) query = query.eq('category', opts.category)
-  if (opts.status === 'resolved') query = query.eq('resolved', true)
-  if (opts.status === 'pending') query = query.eq('resolved', false)
-
-  const { data, error } = await query
-  if (error) throw error
-  return (data ?? []) as Consulta[]
-}
-
-// Fetch a single consulta by id (used by the lesson deep-link "?id=..." so the
-// detail modal opens reliably, independent of whatever the feed currently has
-// loaded or filtered). Compares loosely on the DB side, so it works whether the
-// id column is text/uuid or numeric. Never throws — returns null on any miss.
-export async function getConsulta(id: string): Promise<Consulta | null> {
-  if (!id) return null
+/**
+ * El tablón del alumno pasa por la escuela, con su sesión (26/12/2026):
+ * apps/api/src/services/consultas/tablon.py. `mia` lo decide el servidor por la
+ * cuenta, así que vale en cualquier aparato.
+ */
+async function pedirTablon<T>(
+  orgId: number,
+  ruta: string,
+  metodo: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  cuerpo: unknown,
+  accessToken: string | undefined,
+  porDefecto: string
+): Promise<T> {
+  if (!accessToken) throw new Error('Necesitas iniciar sesión.')
+  let r: Response
   try {
-    const { data, error } = await consultasClient
-      .from('consultas')
-      .select(FEED_COLUMNS)
-      .eq('id', id)
-      .maybeSingle()
-    if (error) return null
-    return (data as Consulta) ?? null
+    r = await fetch(`${adminBase(orgId)}/tablon${ruta}`, RequestBodyWithAuthHeader(metodo, cuerpo as any, null, accessToken))
   } catch {
-    return null
+    throw new Error('No hay conexión. Inténtalo de nuevo.')
   }
+  if (!r.ok) throw new Error(await detalle(r, porDefecto))
+  return (await r.json()) as T
 }
 
-// "Mis consultas": las creadas por el usuario actual (por su email), con su
-// estado (resuelta/pendiente) y la respuesta. Nunca lanza — devuelve [] si falla.
-export async function listMyConsultas(email: string): Promise<Consulta[]> {
-  if (!email) return []
-  try {
-    const { data, error } = await consultasClient
-      .from('consultas')
-      .select(FEED_COLUMNS)
-      .eq('author_email', email)
-      .order('created_at', { ascending: false })
-    if (error) return []
-    return (data ?? []) as Consulta[]
-  } catch {
-    return []
-  }
-}
-
-export async function createConsulta(input: {
+export interface DatosConsulta {
   title: string
   content: string
   category: string
-  author_name: string
-  author_email: string
-}): Promise<string | null> {
-  const { data, error } = await consultasClient
-    .from('consultas')
-    .insert([
-      {
-        title: input.title,
-        content: input.content,
-        category: input.category,
-        author_name: input.author_name,
-        author_email: input.author_email,
-      },
-    ])
-    .select('id, edit_token')
-    .single()
-  if (error) throw error
-  const row = data as { id?: string; edit_token?: string } | null
-  if (row?.id && row?.edit_token) setMyToken(row.id, row.edit_token)
-  return row?.id || null
 }
 
-/**
- * Traduce el error que devuelve Supabase a algo que se le pueda enseñar a una
- * alumna.
- *
- * Las funciones `update_my_consulta` / `delete_my_consulta` viven en la base de
- * datos de Consultas, no en este código, y cuando no dejan pasar contestan
- * *"Token inválido, consulta no encontrada o ya resuelta"*. Eso salía tal cual
- * en la pantalla. **`Token` es una palabra nuestra**, de cómo está montado por
- * dentro: la alumna no sabe qué es ni puede hacer nada con esa información, y
- * un mensaje que suena a avería asusta cuando en realidad no ha pasado nada
- * malo —simplemente su consulta ya está respondida y por eso no se toca—.
- *
- * Se traduce aquí y no allí porque el mensaje de la base de datos lo comparten
- * las dos operaciones y no se puede cambiar desde este repositorio.
- */
-function enCastellano(error: { message?: string } | null, accion: 'editar' | 'borrar'): Error {
-  const crudo = (error?.message || '').toLowerCase()
-  if (crudo.includes('token') || crudo.includes('no encontrada') || crudo.includes('resuelta')) {
-    return new Error('Consulta no encontrada o ya respondida.')
-  }
-  return new Error(error?.message || `No se pudo ${accion} la consulta.`)
-}
+const cuerpoDe = (d: DatosConsulta) => ({ titulo: d.title, texto: d.content, categoria: d.category })
 
-export async function updateMyConsulta(
-  id: string,
-  input: { title: string; content: string; category: string }
-): Promise<void> {
-  const token = getMyTokens()[id]
-  if (!token) throw new Error('No tienes permiso para editar esta consulta.')
-  const { error } = await consultasClient.rpc('update_my_consulta', {
-    consulta_id: id,
-    consulta_token: token,
-    new_title: input.title,
-    new_content: input.content,
-    new_category: input.category,
-  })
-  if (error) throw enCastellano(error, 'editar')
-}
+export const listConsultas = (orgId: number, token: string | undefined): Promise<Consulta[]> =>
+  pedirTablon<{ consultas: Consulta[] }>(orgId, '', 'GET', null, token, 'No se han podido cargar las consultas.').then((d) => d.consultas)
 
-export async function deleteMyConsulta(id: string): Promise<void> {
-  const token = getMyTokens()[id]
-  if (!token) throw new Error('No tienes permiso para borrar esta consulta.')
-  const { error } = await consultasClient.rpc('delete_my_consulta', {
-    consulta_id: id,
-    consulta_token: token,
-  })
-  if (error) throw enCastellano(error, 'borrar')
-  removeMyToken(id)
-}
+export const createConsulta = (orgId: number, d: DatosConsulta, token: string | undefined): Promise<Consulta> =>
+  pedirTablon(orgId, '', 'POST', cuerpoDe(d), token, 'No se ha podido publicar. Inténtalo de nuevo.')
 
+export const updateMyConsulta = (orgId: number, id: string, d: DatosConsulta, token: string | undefined): Promise<Consulta> =>
+  pedirTablon(orgId, `/${encodeURIComponent(id)}`, 'PUT', cuerpoDe(d), token, 'No se ha podido guardar. Inténtalo de nuevo.')
+
+export const deleteMyConsulta = (orgId: number, id: string, token: string | undefined): Promise<unknown> =>
+  pedirTablon(orgId, `/${encodeURIComponent(id)}`, 'DELETE', null, token, 'No se ha podido borrar. Inténtalo de nuevo.')
+
+/** Si una consulta habla de lo que se busca: título, pregunta y respuesta. */
+export const hablaDe = (c: Consulta, q: string): boolean =>
+  coincide(q, c.title, htmlToText(c.content), htmlToText(c.respuesta_nawar))
 
 /**
  * El tablón visto desde el panel de la escuela.
@@ -191,7 +107,7 @@ const adminBase = (orgId: number) => `${getAPIUrl()}consultas/org/${orgId}`
 async function detalle(r: Response, porDefecto: string): Promise<string> {
   try {
     const data = await r.json()
-    if (data?.detail) return String(data.detail)
+    if (typeof data?.detail === 'string' && data.detail) return data.detail
   } catch {
     /* respuesta sin JSON: nos quedamos con el mensaje genérico */
   }
@@ -255,58 +171,7 @@ export async function deleteConsultaAsAdmin(
     `${getAPIUrl()}consultas/org/${orgId}/${encodeURIComponent(id)}`,
     RequestBodyWithAuthHeader('DELETE', null, null, accessToken)
   )
-  if (!r.ok) {
-    let detalle = 'No se pudo borrar la consulta.'
-    try {
-      const data = await r.json()
-      if (data?.detail) detalle = data.detail
-    } catch {
-      /* respuesta sin JSON: nos quedamos con el mensaje genérico */
-    }
-    throw new Error(detalle)
-  }
-  removeMyToken(id)
-}
-
-/* ── Ownership: a student "owns" a consulta if we hold its edit_token locally.
-   Mirrors the original app's token pattern (no full auth needed to edit/delete
-   your own consulta). ── */
-
-const TOKENS_KEY = 'nawar_consulta_tokens'
-
-function getMyTokens(): Record<string, string> {
-  if (typeof window === 'undefined') return {}
-  try {
-    return JSON.parse(localStorage.getItem(TOKENS_KEY) || '{}')
-  } catch {
-    return {}
-  }
-}
-
-function setMyToken(id: string, token: string): void {
-  if (typeof window === 'undefined') return
-  const tokens = getMyTokens()
-  tokens[id] = token
-  try {
-    localStorage.setItem(TOKENS_KEY, JSON.stringify(tokens))
-  } catch {
-    /* la consulta ya está creada: solo no podrá editarla desde aquí */
-  }
-}
-
-function removeMyToken(id: string): void {
-  if (typeof window === 'undefined') return
-  const tokens = getMyTokens()
-  delete tokens[id]
-  try {
-    localStorage.setItem(TOKENS_KEY, JSON.stringify(tokens))
-  } catch {
-    /* nada */
-  }
-}
-
-export function isMyConsulta(id: string): boolean {
-  return Boolean(getMyTokens()[id])
+  if (!r.ok) throw new Error(await detalle(r, 'No se pudo borrar la consulta.'))
 }
 
 // Rich-text answers/content from the old app may contain HTML. We never inject

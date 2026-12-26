@@ -1,5 +1,5 @@
 'use client'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import {
   Plus, X, Loader2, CheckCircle2, Clock, Pencil, Trash2, MessageCircleQuestion, Search, Flag,
@@ -8,12 +8,11 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import {
-  CONSULTA_CATEGORIES, CATEGORY_BY_ID, listConsultas, getConsulta, createConsulta,
-  updateMyConsulta, deleteMyConsulta, deleteConsultaAsAdmin, isMyConsulta, htmlToText,
+  CONSULTA_CATEGORIES, CATEGORY_BY_ID, listConsultas, createConsulta,
+  updateMyConsulta, deleteMyConsulta, deleteConsultaAsAdmin, hablaDe, htmlToText,
   catClasses, TEAM_LOGO,
   type Consulta, type StatusFilter,
 } from '@/lib/consultas/consultas'
-import { avisarConsultaNueva } from '@services/consultas/aviso'
 import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import { confirmar } from '@lib/nawar/confirmar'
 import { cerrarConCuidado, fondoConCuidado } from '@/lib/nawar/cerrarConCuidado'
@@ -21,7 +20,6 @@ import { borrarBorrador, claveBorrador, guardarBorrador, leerBorrador } from '@/
 import toast from 'react-hot-toast'
 import HiloConsulta from './HiloConsulta'
 import { useModeracion } from '@components/Objects/Moderacion/useModeracion'
-import { consultasOcultas } from '@services/moderacion/moderacion'
 import { UnaSolicitud } from '@components/Pages/Soporte/SoportePage'
 import { crearSolicitud, getMisSolicitudes, marcarVista, type Solicitud } from '@services/soporte/soporte'
 import { Lock } from 'lucide-react'
@@ -35,8 +33,12 @@ function formatDate(iso: string): string {
   }
 }
 
-const STATUS_PILLS: { id: StatusFilter; label: string }[] = [
+/** «Mías» son las suyas, públicas y privadas (antes era otra página, «Mis consultas»). */
+type Vista = StatusFilter | 'mias'
+
+const STATUS_PILLS: { id: Vista; label: string }[] = [
   { id: 'all', label: 'Todas' },
+  { id: 'mias', label: 'Mías' },
   { id: 'pending', label: 'Pendientes' },
   { id: 'resolved', label: 'Resueltas' },
 ]
@@ -47,14 +49,12 @@ interface FormState {
   category: string
   title: string
   content: string
-  name: string
-  email: string
   /** «No quiero que mi duda se comparta» (14/12/2026): va como consulta privada. */
   privada: boolean
 }
 
 const EMPTY_FORM: FormState = {
-  open: false, editingId: null, category: '', title: '', content: '', name: '', email: '', privada: false,
+  open: false, editingId: null, category: '', title: '', content: '', privada: false,
 }
 
 interface ConsultasBoardProps {
@@ -98,16 +98,11 @@ export default function ConsultasBoard({
   // Hardcoded Nawar avatar for the team reply, so the answer always carries
   // the brand mark regardless of whatever org logo is currently uploaded.
   const teamLogo = TEAM_LOGO
-  const sessionName = useMemo(
-    () => [user?.first_name, user?.last_name].filter(Boolean).join(' ').trim() || user?.username || '',
-    [user?.first_name, user?.last_name, user?.username]
-  )
-  const sessionEmail = user?.email || ''
 
   const [consultas, setConsultas] = useState<Consulta[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [status, setStatus] = useState<StatusFilter>('all')
+  const [status, setStatus] = useState<Vista>(searchParams.get('ver') === 'mias' ? 'mias' : 'all')
   const enApp = useEsApp()
   const [category, setCategory] = useState<string>('')
   const [query, setQuery] = useState<string>(effQuery)
@@ -138,28 +133,27 @@ export default function ConsultasBoard({
     if (!submitting) vaciarForm()
   }
 
+  // El tablón se pide UNA vez y se filtra aquí: cambiar de pestaña o de
+  // categoría es al momento. Las de personas bloqueadas ya no vienen.
   const loadFeed = useCallback(async () => {
-    setLoading(true)
+    if (!org?.id || !accessToken) return
     setError(null)
     try {
-      const data = await listConsultas({ category: category || undefined, status })
-      setConsultas(data)
+      setConsultas(await listConsultas(org.id, accessToken))
     } catch (e: any) {
-      setError(e?.message || 'No se pudieron cargar las consultas.')
+      setError(e?.message || 'No se han podido cargar las consultas.')
     } finally {
       setLoading(false)
     }
-  }, [category, status])
+  }, [org?.id, accessToken])
 
   useEffect(() => { loadFeed() }, [loadFeed])
+  // «Mis consultas» del menú de la foto, estando ya en esta página.
+  const ver = searchParams.get('ver')
+  useEffect(() => {
+    if (ver === 'mias') setStatus('mias')
+  }, [ver])
 
-  // Lo de las personas que ha bloqueado (22/12/2026) no sale.
-  const [ocultas, setOcultas] = useState<Set<string>>(new Set())
-  const cargarOcultas = useCallback(async () => {
-    if (!org?.id || !accessToken) return
-    setOcultas(await consultasOcultas(org.id, accessToken))
-  }, [org?.id, accessToken])
-  useEffect(() => { cargarOcultas() }, [cargarOcultas])
   const { puedeReportarConsulta, reportar } = useModeracion()
   async function reportarConsulta(c: Consulta) {
     const bloqueada = await reportar({
@@ -169,8 +163,8 @@ export default function ConsultasBoard({
       autor: { nombre: c.author_name || 'esta persona' },
     })
     if (!bloqueada) return
-    setSelected(null)
-    await cargarOcultas()
+    cerrarDetalle()
+    await loadFeed()
   }
 
   // Las consultas privadas de quien mira (14/12/2026): solo las ve él y el
@@ -183,11 +177,10 @@ export default function ConsultasBoard({
     if (r.ok && r.datos) setPrivadas(r.datos.solicitudes)
   }, [org?.id, accessToken])
   useEffect(() => { loadPrivadas() }, [loadPrivadas])
+  const effPrivada = Number(searchParams.get('privada') || 0)
   useEffect(() => {
-    const p = Number(searchParams.get('privada') || 0)
-    if (p) setPrivadaAbierta(p)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    if (effPrivada) setPrivadaAbierta(effPrivada)
+  }, [effPrivada])
   function abrirPrivada(id: number) {
     const abrir = privadaAbierta !== id
     setPrivadaAbierta(abrir ? id : null)
@@ -207,8 +200,6 @@ export default function ConsultasBoard({
       setForm({
         ...EMPTY_FORM,
         open: true,
-        name: sessionName,
-        email: sessionEmail,
         title: effQuery || leerBorrador(claveTitulo),
         content: leerBorrador(claveTexto),
       })
@@ -216,41 +207,40 @@ export default function ConsultasBoard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Open the detail modal for ?id=... Fetch the consulta DIRECTLY by id (not
-  // from the feed) so the deep-link from a lesson ALWAYS opens it — regardless
-  // of feed timing, filters, or whether the id comes back as text or number.
+  // ?id=… (un aviso, un correo, el buscador de una lección): abre esa consulta
+  // UNA vez. Antes se volvía a abrir sola al cambiar de filtro.
+  const abierta = useRef('')
   useEffect(() => {
-    if (!effOpenId) return
-    let cancelled = false
-    // Open immediately if it's already in the loaded feed…
-    const inFeed = consultas.find((c) => String(c.id) === String(effOpenId))
-    if (inFeed) {
-      setSelected(inFeed)
+    if (!effOpenId) {
+      abierta.current = ''
       return
     }
-    // …otherwise fetch it straight from the source.
-    getConsulta(effOpenId).then((c) => {
-      if (!cancelled && c) setSelected(c)
-    })
-    return () => {
-      cancelled = true
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [effOpenId, consultas.length])
+    if (loading || error || abierta.current === effOpenId) return
+    abierta.current = effOpenId
+    const c = consultas.find((x) => String(x.id) === String(effOpenId))
+    if (c) setSelected(c)
+    else toast('Esa consulta ya no está en el tablón.')
+  }, [effOpenId, loading, error, consultas])
+  function cerrarDetalle() {
+    setSelected(null)
+    if (!searchParams.get('id')) return
+    // Fuera el ?id= de la dirección: al recargar no se vuelve a abrir, y el
+    // mismo aviso tocado otra vez sí.
+    const u = new URL(window.location.href)
+    u.searchParams.delete('id')
+    window.history.replaceState(null, '', u.pathname + u.search)
+  }
 
-  // Filter the loaded feed by the user's typed query. Matches against title,
-  // content, AND the team's answer so anything mentioning the term surfaces.
-  const visibleConsultas = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    const vistas = ocultas.size ? consultas.filter((c) => !ocultas.has(String(c.id))) : consultas
-    if (!q) return vistas
-    return vistas.filter((c) => {
-      const blob = [c.title, c.content, c.respuesta_nawar ?? '']
-        .map((s) => (s ? htmlToText(s).toLowerCase() : ''))
-        .join(' ')
-      return blob.includes(q)
-    })
-  }, [consultas, query, ocultas])
+  const visibleConsultas = useMemo(
+    () =>
+      consultas.filter(
+        (c) =>
+          (status === 'all' || (status === 'mias' ? !!c.mia : (status === 'resolved') === !!c.resolved)) &&
+          (!category || c.category === category) &&
+          hablaDe(c, query)
+      ),
+    [consultas, status, category, query]
+  )
 
   function openNew() {
     setFormError(null)
@@ -258,8 +248,6 @@ export default function ConsultasBoard({
     setForm({
       ...EMPTY_FORM,
       open: true,
-      name: sessionName,
-      email: sessionEmail,
       title: leerBorrador(claveTitulo),
       content: leerBorrador(claveTexto),
     })
@@ -271,9 +259,9 @@ export default function ConsultasBoard({
     setForm({
       open: true, editingId: c.id, category: c.category,
       title: c.title, content: htmlToText(c.content),
-      name: sessionName, email: sessionEmail, privada: false,
+      privada: false,
     })
-    setSelected(null)
+    cerrarDetalle()
   }
 
   async function submitForm() {
@@ -284,14 +272,10 @@ export default function ConsultasBoard({
       setFormError('Elige categoría, escribe un título y los detalles.')
       return
     }
-    if (!form.editingId && (!form.name.trim() || !form.email.trim())) {
-      setFormError('Necesitamos tu nombre y email para avisarte de la respuesta.')
-      return
-    }
     setSubmitting(true)
     try {
       if (form.editingId) {
-        await updateMyConsulta(form.editingId, { title, content, category: form.category })
+        await updateMyConsulta(org?.id, form.editingId, { title, content, category: form.category }, accessToken)
       } else if (form.privada) {
         // Privada: no va al tablón; la ve solo el equipo.
         const r = await crearSolicitud(
@@ -306,13 +290,11 @@ export default function ConsultasBoard({
         setPrivadaAbierta(r.datos.id)
         return
       } else {
-        const nuevaId = await createConsulta({
-          title, content, category: form.category,
-          author_name: form.name.trim(), author_email: form.email.trim(),
-        })
-        // Correo al equipo para responder rápido (14/11/2026). En blando:
-        // si falla, la consulta ya está publicada igual.
-        if (nuevaId && org?.id && accessToken) avisarConsultaNueva(org.id, nuevaId, accessToken)
+        await createConsulta(org?.id, { title, content, category: form.category }, accessToken)
+        toast.success('Publicada. Te avisamos cuando te respondamos.')
+        setCategory('')
+        setQuery('')
+        setStatus('mias')
       }
       vaciarForm()
       await loadFeed()
@@ -324,17 +306,16 @@ export default function ConsultasBoard({
   }
 
   async function handleDelete(c: Consulta) {
-    const propia = isMyConsulta(c.id)
+    const propia = !!c.mia
     const aviso = propia
       ? '¿Borrar tu consulta? Esta acción no se puede deshacer.'
       : `¿Borrar la consulta de ${c.author_name || 'este alumno'}? No se puede deshacer.`
     if (!(await confirmar(aviso, { boton: 'Borrar', peligro: true }))) return
     try {
-      // Si es tuya se borra con tu permiso local; si no, hace falta ser del
-      // equipo y va por el servidor.
-      if (propia) await deleteMyConsulta(c.id)
+      // Un administrador borra cualquiera, también la suya ya respondida.
+      if (propia && !canModerate) await deleteMyConsulta(org?.id, c.id, accessToken)
       else await deleteConsultaAsAdmin(org?.id, c.id, accessToken)
-      setSelected(null)
+      cerrarDetalle()
       await loadFeed()
     } catch (e: any) {
       toast.error(e?.message || 'No se pudo borrar.')
@@ -370,7 +351,7 @@ export default function ConsultasBoard({
             <button
               key={p.id}
               onClick={() => setStatus(p.id)}
-              className={`${enApp ? 'flex-1 py-2' : 'py-1.5'} px-3 rounded-lg text-sm font-semibold transition-colors ${
+              className={`${enApp ? 'flex-1 px-1.5 py-2' : 'px-3 py-1.5'} rounded-lg text-sm font-semibold transition-colors ${
                 status === p.id ? 'bg-[#0b2da0] text-white' : 'text-[#5A6480] hover:text-[#0b2da0]'
               }`}
             >
@@ -409,7 +390,7 @@ export default function ConsultasBoard({
         ))}
       </div>
 
-      {privadas.length ? (
+      {privadas.length && (status === 'mias' || status === 'all') && !query.trim() ? (
         <div className="mb-6 rounded-2xl bg-white nice-shadow px-4 sm:px-5">
           <p className="flex items-center gap-1.5 pt-4 text-[13px] font-semibold text-[#5A6480]">
             <Lock size={14} /> Tus consultas privadas · solo las ve el equipo
@@ -446,23 +427,25 @@ export default function ConsultasBoard({
           <p className="text-gray-900 font-bold mt-3">
             {query.trim()
               ? `Ninguna consulta menciona "${query.trim()}"`
-              : 'Aún no hay consultas aquí'}
+              : status === 'mias'
+                ? 'Aún no has hecho ninguna consulta'
+                : 'Aún no hay consultas aquí'}
           </p>
           <p className="text-gray-500 text-sm mt-1">
             {query.trim()
-              ? 'Crea la tuya y te avisamos por email cuando la respondamos.'
-              : 'Sé el primero en preguntar — te respondemos en menos de 24 h.'}
+              ? 'Crea la tuya y te avisamos cuando la respondamos.'
+              : 'Pregunta lo que necesites: solemos responder en menos de 24 h.'}
           </p>
           {query.trim() && (
             <button
               onClick={() => {
                 setFormError(null)
+                setFormInicial({ title: query.trim(), content: '' })
                 setForm({
                   ...EMPTY_FORM,
                   open: true,
-                  name: sessionName,
-                  email: sessionEmail,
                   title: query.trim(),
+                  content: leerBorrador(claveTexto),
                 })
               }}
               className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0b2da0] hover:bg-[#0a2690] text-white text-sm font-bold transition-colors"
@@ -507,16 +490,16 @@ export default function ConsultasBoard({
       )}
 
       {/* Detail modal */}
-      {selected && !ocultas.has(String(selected.id)) && (
-        <Overlay onClose={() => setSelected(null)}>
+      {selected && (
+        <Overlay onClose={cerrarDetalle}>
           <DetailView
             consulta={selected}
             teamLogo={teamLogo}
             canModerate={canModerate}
             onEdit={() => openEdit(selected)}
             onDelete={() => handleDelete(selected)}
-            onReportar={puedeReportarConsulta(isMyConsulta(selected.id)) ? () => reportarConsulta(selected) : undefined}
-            onClose={() => setSelected(null)}
+            onReportar={puedeReportarConsulta(!!selected.mia) ? () => reportarConsulta(selected) : undefined}
+            onClose={cerrarDetalle}
           />
         </Overlay>
       )}
@@ -536,7 +519,7 @@ export default function ConsultasBoard({
             <div className="p-5 space-y-4">
               {!form.editingId && (
                 <p className="text-[13px] text-[#5A6480] -mt-1">
-                  Solemos responder en menos de 24&nbsp;h. Te llegará un email con el aviso.
+                  Solemos responder en menos de 24&nbsp;h. Te avisamos en tu correo{enApp ? ' y en el móvil' : ''}.
                 </p>
               )}
 
@@ -576,30 +559,6 @@ export default function ConsultasBoard({
                   className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 outline-none focus:border-[#0b2da0] focus:ring-1 focus:ring-[#0b2da0] resize-y"
                 />
               </div>
-
-              {!form.editingId && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1.5">Tu nombre</label>
-                    <input
-                      type="text"
-                      value={form.name}
-                      onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                      className="w-full h-10 px-3 text-sm rounded-lg border border-gray-200 outline-none focus:border-[#0b2da0] focus:ring-1 focus:ring-[#0b2da0]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1.5">Tu email</label>
-                    <input
-                      type="email"
-                      value={form.email}
-                      onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                      placeholder="Para avisarte de la respuesta"
-                      className="w-full h-10 px-3 text-sm rounded-lg border border-gray-200 outline-none focus:border-[#0b2da0] focus:ring-1 focus:ring-[#0b2da0]"
-                    />
-                  </div>
-                </div>
-              )}
 
               {!form.editingId && (
                 <label className="flex items-start gap-2.5 rounded-xl bg-[#F7F8FB] px-3.5 py-3 cursor-pointer">
@@ -673,7 +632,7 @@ function DetailView({
   onClose: () => void
 }) {
   const cat = CATEGORY_BY_ID[consulta.category]
-  const own = isMyConsulta(consulta.id)
+  const own = !!consulta.mia
   const answer = htmlToText(consulta.respuesta_nawar)
   return (
     // En móvil el panel sube: con una respuesta corta se quedaba pegado abajo
@@ -746,7 +705,8 @@ function DetailView({
           <HiloConsulta consultaId={String(consulta.id)} respondida={!!answer} />
         </div>
 
-        {(own || canModerate) && (
+        {/* Respondida, ya no se cambia ni se borra: se sigue en la conversación. */}
+        {(canModerate || (own && !consulta.resolved)) && (
           <div className="flex gap-2 mt-6">
             {own && !consulta.resolved && (
             <button

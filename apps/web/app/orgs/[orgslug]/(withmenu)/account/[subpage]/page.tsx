@@ -10,7 +10,7 @@ type MetadataProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
-const VALID_SUBPAGES = ['general', 'profile', 'security', 'consultas']
+const VALID_SUBPAGES = ['general', 'profile', 'security']
 
 const getSubpageTitle = (subpage: string): string => {
   const titles: Record<string, string> = {
@@ -18,7 +18,6 @@ const getSubpageTitle = (subpage: string): string => {
     'profile': 'Mi perfil',
     'security': 'Contraseña y seguridad',
     'purchases': 'Compras',
-    'consultas': 'Mis consultas',
   }
   return titles[subpage] || 'Mi cuenta'
 }
@@ -64,6 +63,9 @@ const AccountSubPage = async (props: { params: Promise<{ orgslug: string; subpag
   if (!session) {
     redirect(`/`)
   }
+
+  // La llevan los avisos al móvil ya enviados (26/12/2026).
+  if (params.subpage === 'consultas') redirect('/consultas?ver=mias')
 
   // Redirect to general if invalid subpage
   if (!VALID_SUBPAGES.includes(params.subpage)) {

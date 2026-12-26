@@ -459,7 +459,7 @@ TIPOS: dict[str, dict] = {
     "consulta": {
         "para": "alumno", "personal": True, "nombre": "Respuesta a tu consulta",
         "descripcion": "Cuando el equipo responde una consulta tuya.",
-        "ejemplo": ("Ya tienes respuesta a tu consulta", "«¿Cuándo se usa het y cuándo de?»", "/account/consultas"),
+        "ejemplo": ("Ya tienes respuesta a tu consulta", "«¿Cuándo se usa het y cuándo de?»", "/consultas?ver=mias"),
     },
     "mensaje": {
         "para": "alumno", "personal": True, "nombre": "Mensajes del equipo",

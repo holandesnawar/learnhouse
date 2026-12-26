@@ -5,14 +5,14 @@ import Link from 'next/link'
 import { HelpCircle, Search, Loader2, ArrowUpRight, Plus } from 'lucide-react'
 import {
   listConsultas,
-  htmlToText,
+  hablaDe,
   type Consulta,
   CATEGORY_BY_ID,
 } from '@/lib/consultas/consultas'
+import NoCargo from '@components/Objects/NoCargo'
 import { getUriWithOrg } from '@services/config/config'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { consultasOcultas } from '@services/moderacion/moderacion'
 
 interface ConsultaSearchBarProps {
   initialQuery?: string
@@ -33,20 +33,19 @@ export default function ConsultaSearchBar({ initialQuery = '' }: ConsultaSearchB
   const [all, setAll] = useState<Consulta[] | null>(null)
   const [loading, setLoading] = useState(false)
   const fetched = useRef(false)
+  const [fallo, setFallo] = useState(false)
 
   async function ensureLoaded() {
-    if (fetched.current || loading) return
+    if (fetched.current || !org?.id || !token) return
     fetched.current = true
     setLoading(true)
+    setFallo(false)
     try {
-      // Sin las de quien ha bloqueado (22/12/2026).
-      const [todas, ocultas] = await Promise.all([
-        listConsultas(),
-        org?.id && token ? consultasOcultas(org.id, token) : new Set<string>(),
-      ])
-      setAll(todas.filter((c) => !ocultas.has(String(c.id))))
+      setAll(await listConsultas(org.id, token))
     } catch {
-      setAll([])
+      // Que se note: «no hay ninguna» cuando no han cargado no es verdad.
+      fetched.current = false
+      setFallo(true)
     } finally {
       setLoading(false)
     }
@@ -57,25 +56,8 @@ export default function ConsultaSearchBar({ initialQuery = '' }: ConsultaSearchB
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    if (!q || !all) return []
-    // Match the search term across title, content and the published answer
-    // (respuesta_nawar) so any consulta that mentions the word — whether in
-    // the question or in our reply — surfaces here.
-    return all
-      .filter((c) => {
-        const blob = [
-          c.title,
-          c.content,
-          c.respuesta_nawar ?? '',
-        ]
-          .map((s) => (s ? htmlToText(s).toLowerCase() : ''))
-          .join(' ')
-        return blob.includes(q)
-      })
-      .slice(0, 3)
-  }, [all, query])
+  const todas = useMemo(() => (query.trim() && all ? all.filter((c) => hablaDe(c, query)) : []), [all, query])
+  const matches = todas.slice(0, 3)
 
   const consultasHref = (extra: string = '') =>
     getUriWithOrg(orgslug, `/consultas${extra}`)
@@ -141,7 +123,7 @@ export default function ConsultaSearchBar({ initialQuery = '' }: ConsultaSearchB
           {!loading && matches.length > 0 && (
             <>
               <p className="text-[11px] font-semibold text-[#0b2da0] uppercase tracking-wider px-1">
-                {matches.length} {matches.length === 1 ? 'resultado' : 'resultados'}
+                {todas.length} {todas.length === 1 ? 'resultado' : 'resultados'}
               </p>
               <ul className="space-y-1.5">
                 {matches.map((c) => {
@@ -180,9 +162,18 @@ export default function ConsultaSearchBar({ initialQuery = '' }: ConsultaSearchB
                   )
                 })}
               </ul>
+              {todas.length > matches.length ? (
+                <Link
+                  href={consultasHref(`?q=${encodeURIComponent(query.trim())}`)}
+                  className="inline-block px-1 text-[13.5px] font-semibold text-[#0b2da0] hover:underline"
+                >
+                  Ver las {todas.length}
+                </Link>
+              ) : null}
             </>
           )}
-          {!loading && matches.length === 0 && all !== null && (
+          {!loading && fallo ? <NoCargo texto="No se han podido cargar las consultas" onReintentar={ensureLoaded} className="py-3" /> : null}
+          {!loading && !fallo && matches.length === 0 && all !== null && (
             <div className="rounded-lg bg-[#F0F5FF] px-3 py-3 text-sm text-gray-600 flex items-center justify-between gap-2 flex-wrap">
               <span>
                 No encontramos consultas con <strong>{query.trim()}</strong>.
