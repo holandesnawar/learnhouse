@@ -1128,7 +1128,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     <div className="flex flex-col h-full">
       {conLogo ? (
         <div className="h-16 shrink-0 flex items-center justify-between pl-3.5 pr-2">
-          <Link href={ruta('/')} className="flex items-center h-9">
+          <Link href={ruta('/')} className="flex items-center h-[29px]">
             <img src={logoSobreAzul} alt="" onError={sinRomper} className="h-full w-auto" />
           </Link>
           <BotonBarra claro={false} />
@@ -1372,7 +1372,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             {/* La cabecera de las pestañas en la app (19/12/2026, «como
                 Circle»): del color de la página y sin raya; al bajar se vuelve
                 de cristal y el logo deja sitio al nombre de la sección. */}
-            <Link href={ruta('/')} className="relative flex items-center h-8 shrink-0 logo-cabecera-app">
+            <Link href={ruta('/')} className="relative flex items-center h-[26px] shrink-0 logo-cabecera-app">
               <img src={logoSobreBlanco} alt="" onError={sinRomper} className="h-full w-auto" />
             </Link>
             <span className="titulo-cabecera-app letra-titulo-app absolute left-4 text-[17px] text-[#0B1033] truncate max-w-[45%]" style={{ top: 'var(--sa-top, 0px)', lineHeight: '3.5rem' }}>
@@ -1397,7 +1397,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             >
               <List size={22} weight="bold" />
             </button>
-            <Link href={ruta('/')} className="flex items-center h-[26px] min-[390px]:h-8 shrink-0">
+            <Link href={ruta('/')} className="flex items-center h-6 min-[390px]:h-[26px] shrink-0">
               <img src={azul ? logoSobreBlanco : logoSobreAzul} alt="" onError={sinRomper} className="h-full w-auto" />
             </Link>
             <div className="ml-auto flex items-center gap-2 shrink-0">
@@ -1422,7 +1422,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           {cerrada ? (
             <div className="flex items-center gap-1 shrink-0">
               <BotonBarra claro />
-              <Link href={ruta('/')} className="flex items-center h-8">
+              <Link href={ruta('/')} className="flex items-center h-[26px]">
                 <img src={logoSobreBlanco} alt="" onError={sinRomper} className="h-full w-auto" />
               </Link>
               {conEspacios ? <div className="ml-2 w-[208px]">{CambiarEspacio({})}</div> : null}
@@ -1445,7 +1445,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         <header className="cabecera-app hidden md:flex fixed top-0 inset-x-0 h-14 items-center gap-3 pl-2.5 pr-5" style={{ ...FONDO_MARCA, zIndex: 'var(--z-nav)' }}>
           <div className="flex items-center gap-1 shrink-0 w-[246px]">
             <BotonBarra claro={false} />
-            <Link href={ruta('/')} className="flex items-center h-8">
+            <Link href={ruta('/')} className="flex items-center h-[26px]">
               <img src={logoSobreAzul} alt="" onError={sinRomper} className="h-full w-auto" />
             </Link>
           </div>
@@ -1491,7 +1491,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             style={azul ? FONDO_MARCA : undefined}
           >
             <div className={`h-14 flex items-center justify-between px-3 border-b ${azul ? 'border-white/10' : 'border-[#E6EAF3]'}`}>
-              <img src={azul ? logoSobreAzul : logoSobreBlanco} alt="" onError={sinRomper} className="h-8 w-auto" />
+              <img src={azul ? logoSobreAzul : logoSobreBlanco} alt="" onError={sinRomper} className="h-[26px] w-auto" />
               <button
                 onClick={() => setAbierta(false)}
                 aria-label="Cerrar"
@@ -1654,7 +1654,7 @@ function HojaMas({
             <span className="w-10 h-[5px] rounded-full bg-[#0B1033]/18" />
           </div>
           <div className="h-12 flex items-center justify-between px-5">
-            <img src={logo} alt="" onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} className="h-7 w-auto" />
+            <img src={logo} alt="" onError={(e) => ((e.currentTarget as HTMLImageElement).style.visibility = 'hidden')} className="h-[26px] w-auto" />
             <button
               onClick={cerrar}
               aria-label="Cerrar"

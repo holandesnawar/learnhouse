@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    {"id": "2026-12-26c", "titulo": "Logo más pequeño y favicon nuevo", "fecha": "2026-12-26"},
     {"id": "2026-12-26b", "titulo": "La marca nueva, Para hoy, Planificador y Temas de clase", "fecha": "2026-12-26"},
     { "id": "2026-12-26", "titulo": "El reto de 7 días hablando, en pruebas", "fecha": "2026-12-26" },
     { "id": "2026-12-25", "titulo": "La app lista para revisión y la clase en directo en el móvil", "fecha": "2026-12-25" },
@@ -13,6 +14,7 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    { "id": "logo-pequeno-favicon", "titulo": "Logo más pequeño en la escuela y tu favicon", "que": "El logo de la barra ocupa menos y la pestaña del navegador lleva el icono que pasaste.", "donde": ["escuela", "app"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-26", "version": "2026-12-26c" },
     {"id": "logo-web", "titulo": "El logo nuevo en la web", "que": "La home y las demás páginas de holandesnawar.com pasan al logo nuevo. Va con la web nueva, en su propio chat.", "donde": ["web"], "tipo": "mejora", "estado": "apuntado", "version": "", "dia": "2026-12-26"},
     {"id": "entrada-marca", "titulo": "Entrar, crear cuenta y pagar con la marca nueva", "que": "26 pantallas: entrar, contraseña, invitación, pago, señal, pago en 3, confirmar la llamada y los avisos.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-26", "version": "2026-12-26b"},
     { "id": "reto-7-dias-voz", "titulo": "Reto de 7 días hablando, para captar en enero", "que": "Las preguntas las hace Rida, cada día se habla y se corrige al momento, y el día 7 oyes tu voz del primer día y la de hoy. En pruebas: solo dirección y testers. Se lleva desde Panel → Ventas → Reto de 7 días.", "donde": ["escuela", "app"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-26", "dia": "2026-12-26" },

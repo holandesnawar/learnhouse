@@ -58,8 +58,10 @@ const fondo = (extra = '') => `<div style="position:absolute;inset:0;background:
     await pagina.close()
     console.log('✓', archivo, `${px}×${px}`, (datos.length / 1024).toFixed(1) + ' KB')
   }
-  // En la pestaña el icono mide 16-32 px: la N va algo más grande para que se lea.
-  await icono('nawar-icono-96.png', 96, 760)
+  // El de la pestaña, con las proporciones del favicon que pasó el usuario
+  // (26/12/2026): la N ocupa algo más de la mitad del cuadro.
+  await icono('nawar-pestana.png', 192, 575)
+  await icono('favicon.png', 48, 575)
   await icono('nawar-icono-180.png', 180)
   await icono('nawar-icono-192.png', 192)
   await icono('nawar-icono-512.png', 512)
@@ -71,12 +73,23 @@ const fondo = (extra = '') => `<div style="position:absolute;inset:0;background:
   // Los nombres de antes, con el dibujo nuevo: los piden todavía las escuelas
   // ya instaladas y el sw-avisos.js viejo hasta que se ponen al día.
   for (const [viejo, nuevo] of [
-    ['nawar-favicon.png', 'nawar-icono-96.png'],
+    ['nawar-favicon.png', 'nawar-pestana.png'],
+    ['nawar-icono-96.png', 'nawar-pestana.png'],
     ['nawar-apple-touch-icon.png', 'nawar-icono-180.png'],
     ['nawar-icon-192.png', 'nawar-icono-192.png'],
     ['nawar-icon-512.png', 'nawar-icono-512.png'],
     ['nawar-badge.png', 'nawar-aviso-96.png'],
   ]) writeFileSync(join(PUBLICO, viejo), readFileSync(join(PUBLICO, nuevo)))
+
+  // favicon.ico: lo piden solos algunos navegadores y buscadores. Es un PNG
+  // metido en la cabecera de un .ico (vale en todos los navegadores de hoy).
+  const png = readFileSync(join(PUBLICO, 'favicon.png'))
+  const cab = Buffer.alloc(22)
+  cab.writeUInt16LE(1, 2); cab.writeUInt16LE(1, 4)
+  cab.writeUInt8(48, 6); cab.writeUInt8(48, 7)
+  cab.writeUInt16LE(1, 10); cab.writeUInt16LE(24, 12)
+  cab.writeUInt32LE(png.length, 14); cab.writeUInt32LE(22, 18)
+  writeFileSync(join(PUBLICO, 'favicon.ico'), Buffer.concat([cab, png]))
 
   // Los correos, al doble de tamaño. PNG porque Gmail no pinta SVG ni WebP.
   // Los tres llevan su propio azul noche dentro: si el correo se ve en modo
