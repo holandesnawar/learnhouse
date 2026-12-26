@@ -95,7 +95,9 @@ NOMBRES_TIPO = {
     "correo-bf": "Le llegó un correo de la campaña de Black Friday",
     "baja-bf": "Se dio de baja de la campaña de Black Friday",
     # «Mijn eerste week», el reto de 7 días (10/11, services/reto/reto.py).
-    "reto": "Empezó «Mijn eerste week» (el reto de 7 días)",
+    "reto": "Empezó el reto de 7 días",
+    # Hizo cinco días o pidió la llamada: entra en Matrículas (26/12/2026).
+    "reto-caliente": "Va en serio con el reto de 7 días (5 días hechos o pidió la llamada)",
 }
 
 #: Los tipos en los que la persona ha visto el precio con seguridad: llegar al
@@ -909,6 +911,10 @@ async def borrar_contacto(email: str, db_session: AsyncSession) -> dict:
     from src.services.contactos.templadas import borrar_templadas_de
 
     await borrar_templadas_de(clave, db_session)
+    # Y del reto de 7 días, con sus grabaciones.
+    from src.services.reto.voz import borrar_de as borrar_reto_de
+
+    await borrar_reto_de(clave, db_session)
 
     await db_session.commit()
     tiene_cuenta = clave in await _emails_con_cuenta(db_session, clave)

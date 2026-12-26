@@ -2,6 +2,7 @@
 import RepasoEnInicio from '@components/Pages/Repaso/RepasoEnInicio'
 import TareaEnInicio from './TareaEnInicio'
 import RetoEnInicio from '@components/Pages/Reto/RetoEnInicio'
+import RetoVozEnInicio from '@components/Pages/RetoVoz/RetoVozEnInicio'
 import PalabrasEnInicio from '@components/Pages/Palabras/PalabrasEnInicio'
 import ColumnaPegajosa from '@components/Objects/Columna/ColumnaPegajosa'
 import React, { useEffect, useState } from 'react'
@@ -200,6 +201,10 @@ export default function StudentHome({ orgslug }: { orgslug: string }) {
           {/* El reto de la semana (23/12/2026, en pruebas). */}
           <SafeArea nombre="Reto de la semana" fallback={null}>
             <RetoEnInicio />
+          </SafeArea>
+          {/* El reto de 7 días para captar (26/12/2026): solo para probarlo. */}
+          <SafeArea nombre="Reto de 7 días" fallback={null}>
+            <RetoVozEnInicio />
           </SafeArea>
           <SafeArea nombre="Siguiente clase" fallback={null}>
             <SiguienteClase orgslug={orgslug} />

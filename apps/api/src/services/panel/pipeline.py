@@ -136,7 +136,7 @@ def mesa_de(etapa: str, tuvo_llamada: bool) -> str:
 #: Etapas de Contactos que entran en el tablero.
 _EN_TABLERO = {"pidio", "en-pago", "alumno"}
 #: Pasos que también meten a alguien en el tablero aunque su etapa sea "lead".
-_TAMBIEN_ENTRAN = {"enlace-pago"}
+_TAMBIEN_ENTRAN = {"enlace-pago", "reto-caliente"}
 
 
 def _ahora() -> str:

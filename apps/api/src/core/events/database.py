@@ -346,6 +346,9 @@ if not is_testing:
 # así que da igual ejecutarlo mil veces o que la tabla acabe de nacer con la
 # forma nueva.
 _ADDED_COLUMNS = [
+    # El reto de 7 días: las grabaciones del primer día y del último (26/12/2026).
+    "ALTER TABLE IF EXISTS reto_semana ADD COLUMN IF NOT EXISTS voces TEXT DEFAULT '{}'",
+    "ALTER TABLE IF EXISTS reto_semana ADD COLUMN IF NOT EXISTS prueba BOOLEAN DEFAULT FALSE",
     # El Planificador: las piezas del Estudio, en el calendario (25/12/2026).
     "ALTER TABLE IF EXISTS estudio_item ADD COLUMN IF NOT EXISTS hora VARCHAR(5) DEFAULT ''",
     "ALTER TABLE IF EXISTS estudio_item ADD COLUMN IF NOT EXISTS campana_id INTEGER DEFAULT 0",

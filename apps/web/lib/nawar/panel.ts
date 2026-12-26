@@ -137,6 +137,7 @@ export function seccionesDe(q: QuienEntra): SeccionPanel[] {
         p('llamadas', 'Llamadas', dash('llamadas'), 'calendly agenda whatsapp'),
         p('grabaciones-llamadas', 'Grabaciones', dash('grabaciones'), 'llamadas grabadas zoom drive objeciones notas'),
         p('contactos', 'Contactos', dash('contactos'), 'leads personas buscar'),
+        p('reto', 'Reto de 7 días', dash('reto'), 'lead magnet regalo mijn eerste week enero voz videos'),
         p('tareas-ventas', 'Tareas', dash('tareas'), 'tareas de ventas flotar mover pendientes'),
         ...grupo('material', 'Material', [
           p('guion', 'Guion', dash('guion'), 'guion de llamada material de venta'),
@@ -232,7 +233,7 @@ export function seccionesDe(q: QuienEntra): SeccionPanel[] {
  */
 const BARRA_ADMIN: { titulo: string; ids: (string | { id: string; label: string; juntas?: string[] })[] }[] = [
   { titulo: '', ids: [{ id: 'hoy', label: 'Inicio' }, 'planificador', 'estudio'] },
-  { titulo: 'Ventas', ids: ['matriculas', 'llamadas', 'grabaciones-llamadas', 'contactos', 'tareas-ventas', { id: 'guion', label: 'Material de venta', juntas: ['enfoque', 'recursos-venta'] }] },
+  { titulo: 'Ventas', ids: ['matriculas', 'llamadas', 'grabaciones-llamadas', 'contactos', 'reto', 'tareas-ventas', { id: 'guion', label: 'Material de venta', juntas: ['enfoque', 'recursos-venta'] }] },
   {
     titulo: 'Alumnos',
     ids: ['para-hoy', { id: 'progreso-alumnos', label: 'Progreso', juntas: ['seguimiento', 'camino'] }, { id: 'tareas-semana', label: 'Tarea semanal' }, 'retos', 'notas', 'consultas', 'mensajes', 'usuarios', 'grupos'],

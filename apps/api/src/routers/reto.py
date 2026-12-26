@@ -5,23 +5,28 @@ explicación entera, en `src/services/reto/reto.py`.
 - Las opciones del formulario, apuntarse, leer el plan y terminar un día:
   PÚBLICO (son leads, sin cuenta). Apuntarse lleva tope por IP y campo trampa;
   leer y terminar van con el enlace personal firmado.
-- Un administrador con la sesión abierta ve los siete días abiertos, para
-  poder revisarlo entero sin esperar una semana.
+- Mientras está cerrado (`services/reto/ajustes.py`), solo se apuntan los
+  administradores, la lista de pruebas y el grupo Testers, y ven los siete días
+  abiertos para revisarlo entero sin esperar una semana.
+- Las grabaciones (`services/reto/voz.py`) van también con el enlace personal.
 - La lista de quién lo ha empezado: la puerta de contactos (administradores y
   closer).
 """
 
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
-from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.events.database import get_db_session
 from src.db.users import AnonymousUser, PublicUser
 from src.security.auth import get_current_user
+from src.services.reto import ajustes as A
+from src.services.reto import contenido as C
 from src.services.reto import reto as R
+from src.services.reto import voz as Z
 from src.services.security.rate_limiting import check_rate_limit, get_client_ip
 
 router = APIRouter()
@@ -31,21 +36,18 @@ def _error(exc: R.RetoError) -> HTTPException:
     return HTTPException(status_code=exc.status, detail=exc.mensaje)
 
 
-async def _es_admin(current_user, db_session: AsyncSession) -> bool:
-    """Si quien mira es un administrador de la escuela (o superadmin)."""
-    if isinstance(current_user, AnonymousUser) or not getattr(current_user, "id", 0):
+async def _en_pruebas(current_user, db_session: AsyncSession) -> bool:
+    """Administradores, lista de pruebas y grupo Testers: entran con el reto
+    cerrado y ven los siete días abiertos."""
+    if isinstance(current_user, AnonymousUser):
         return False
-    try:
-        from src.db.user_organizations import UserOrganization
-        from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS
-        from src.security.rbac.rbac import is_user_superadmin
+    return await A.en_pruebas(int(getattr(current_user, "id", 0) or 0), db_session)
 
-        if await is_user_superadmin(current_user.id, db_session):
-            return True
-        roles = (await db_session.execute(select(UserOrganization.role_id).where(UserOrganization.user_id == current_user.id))).scalars().all()
-        return any(r in ADMIN_OR_MAINTAINER_ROLE_IDS for r in roles)
-    except Exception:  # noqa: BLE001
-        return False
+
+class AjustesIn(BaseModel):
+    abierto: Optional[bool] = None
+    salida: Optional[str] = None
+    videos: Optional[dict] = None
 
 
 class EmpezarIn(BaseModel):
@@ -74,6 +76,12 @@ async def api_opciones():
     return R.opciones()
 
 
+@router.get("/estado", summary="Si está abierto, y si quien mira lo está probando (público).")
+async def api_estado(current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
+    a = await A.ajustes(db_session)
+    return {"abierto": a["abierto"], "salida": a["salida"] if a["salida"] > R.hoy_nl() else "", "prueba": await _en_pruebas(current_user, db_session)}
+
+
 @router.get("/escuela", summary="La escuela por dentro (nombres y cifras) para enseñarla con candado a los invitados (público).")
 async def api_escuela(request: Request, db_session: AsyncSession = Depends(get_db_session)):
     from src.services.reto import escuela as E
@@ -85,7 +93,12 @@ async def api_escuela(request: Request, db_session: AsyncSession = Depends(get_d
 
 
 @router.post("/empezar", summary="Apuntarse al reto y recibir el enlace personal (público).")
-async def api_empezar(request: Request, datos: EmpezarIn, db_session: AsyncSession = Depends(get_db_session)):
+async def api_empezar(
+    request: Request,
+    datos: EmpezarIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
     permitido, _n, espera = check_rate_limit(key=f"reto:{get_client_ip(request)}", max_attempts=10, window_seconds=3600)
     if not permitido:
         raise HTTPException(status_code=429, detail="Demasiados intentos. Vuelve a probar en unos minutos.", headers={"Retry-After": str(max(1, espera))})
@@ -94,8 +107,14 @@ async def api_empezar(request: Request, datos: EmpezarIn, db_session: AsyncSessi
     cuerpo = datos.model_dump()
     if isinstance(cuerpo.get("recorrido"), list):
         cuerpo["recorrido"] = ",".join(str(x) for x in cuerpo["recorrido"])
+    ajuste = await A.ajustes(db_session)
+    prueba = False
+    if not ajuste["abierto"]:
+        prueba = await _en_pruebas(current_user, db_session)
+        if not prueba:
+            raise HTTPException(status_code=403, detail="El reto todavía no está abierto. Vuelve pronto.")
     try:
-        return await R.empezar(cuerpo, db_session)
+        return await R.empezar(cuerpo, db_session, prueba=prueba, salida=ajuste["salida"])
     except R.RetoError as exc:
         raise _error(exc)
 
@@ -107,7 +126,7 @@ async def api_plan(
     db_session: AsyncSession = Depends(get_db_session),
 ):
     try:
-        return await R.leer(token, db_session, todo=await _es_admin(current_user, db_session))
+        return await R.leer(token, db_session, todo=await _en_pruebas(current_user, db_session))
     except R.RetoError as exc:
         raise _error(exc)
 
@@ -120,7 +139,7 @@ async def api_hecho(
     db_session: AsyncSession = Depends(get_db_session),
 ):
     try:
-        return await R.terminar_dia(token, body.dia, db_session, todo=await _es_admin(current_user, db_session))
+        return await R.terminar_dia(token, body.dia, db_session, todo=await _en_pruebas(current_user, db_session))
     except R.RetoError as exc:
         raise _error(exc)
 
@@ -129,6 +148,92 @@ async def api_hecho(
 async def api_llamada(token: str, db_session: AsyncSession = Depends(get_db_session)):
     await R.pulso_la_llamada(token, db_session)
     return {"ok": True}
+
+
+def _tope_ip(request: Request, que: str, maximo: int) -> None:
+    permitido, _n, _espera = check_rate_limit(key=f"reto-{que}:{get_client_ip(request)}", max_attempts=maximo, window_seconds=3600)
+    if not permitido:
+        raise HTTPException(status_code=429, detail="Demasiadas grabaciones seguidas. Prueba en un rato.")
+
+
+@router.post("/plan/{token}/corregir", summary="Corregir una frase dicha en voz alta (con el enlace personal). No se guarda.")
+async def api_corregir(
+    request: Request,
+    token: str,
+    es: str = Form(""),
+    nl: str = Form(""),
+    oyes: str = Form(""),
+    audio: UploadFile = File(...),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.voz.correccion import TOPE_BYTES
+
+    _tope_ip(request, "corregir", 200)
+    contenido = await audio.read(TOPE_BYTES + 1)
+    try:
+        return await Z.corregir(token, contenido, audio.content_type or "", es, nl, oyes, db_session)
+    except R.RetoError as exc:
+        raise _error(exc)
+
+
+@router.post("/plan/{token}/voz/{cual}", summary="Guardar la grabación del primer día o la del último.")
+async def api_guardar_voz(
+    request: Request,
+    token: str,
+    cual: str,
+    segundos: float = Form(0),
+    audio: UploadFile = File(...),
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    _tope_ip(request, "voz", 40)
+    todo = await _en_pruebas(current_user, db_session)
+    contenido = await audio.read(Z.TOPE_BYTES + 1)
+    try:
+        return await Z.guardar(token, cual, contenido, audio.content_type or "", segundos, db_session, todo=todo)
+    except R.RetoError as exc:
+        raise _error(exc)
+
+
+@router.get("/plan/{token}/voz/{cual}", summary="Oír su grabación (solo con el enlace personal).")
+async def api_oir_voz(token: str, cual: str, db_session: AsyncSession = Depends(get_db_session)):
+    email = R.email_de(token)
+    fila = await R._la_fila(email, db_session) if email else None
+    voces = Z.leer_voces(fila.voces) if fila is not None else {}
+    archivo = Z.ruta(voces, cual) if cual in Z.CUALES else None
+    if archivo is None:
+        raise HTTPException(status_code=404, detail="Esa grabación ya no está.")
+    return FileResponse(archivo, media_type=str(voces[cual].get("mime") or "audio/mp4").split(";")[0], headers={"Cache-Control": "private, no-store"})
+
+
+@router.delete("/plan/{token}/voz", summary="Borrar mis grabaciones.")
+async def api_borrar_voz(token: str, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
+    try:
+        return await Z.borrar(token, db_session, todo=await _en_pruebas(current_user, db_session))
+    except R.RetoError as exc:
+        raise _error(exc)
+
+
+async def _solo_admin(org_id: int, current_user, db_session: AsyncSession) -> None:
+    from src.services.novedades.novedades import es_admin
+
+    if isinstance(current_user, AnonymousUser) or not await es_admin(int(getattr(current_user, "id", 0) or 0), org_id, db_session):
+        raise HTTPException(status_code=403, detail="Solo administradores")
+
+
+@router.get("/org/{org_id}/panel", summary="Panel → Ventas → Reto de 7 días (administradores).")
+async def api_panel(org_id: int, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
+    await _solo_admin(org_id, current_user, db_session)
+    return {"ajustes": await A.ajustes(db_session), "guiones": C.GUIONES, "personas": await R.todos(db_session)}
+
+
+@router.put("/org/{org_id}/panel", summary="Abrir o cerrar el reto, su día de salida y los vídeos (administradores).")
+async def api_guardar_panel(org_id: int, datos: AjustesIn, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
+    await _solo_admin(org_id, current_user, db_session)
+    try:
+        return await A.guardar(org_id, db_session, **datos.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.get("/org/{org_id}/personas", summary="Quién ha empezado el reto y cuántos días lleva.")

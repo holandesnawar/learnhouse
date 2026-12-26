@@ -125,6 +125,7 @@ export const ICONO_PAGINA: Record<string, React.ElementType> = {
   campanas: Flag,
   canales: ChatsCircle,
   puntos: Trophy,
+  reto: Microphone,
   resenas: Star,
   reportes: ShieldWarning,
   correos: EnvelopeSimple,

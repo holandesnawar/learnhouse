@@ -11,6 +11,7 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    { "id": "reto-7-dias-voz", "titulo": "Reto de 7 días hablando, para captar en enero", "que": "Las preguntas las hace Rida, cada día se habla y se corrige al momento, y el día 7 oyes tu voz del primer día y la de hoy. En pruebas: solo dirección y testers. Se lleva desde Panel → Ventas → Reto de 7 días.", "donde": ["escuela", "app"], "tipo": "nuevo", "estado": "listo" },
     { "id": "crm-todos-los-contactos", "titulo": "Contactos y Estadísticas cuentan a todo el mundo", "que": "Solo miraban a las 500 personas más recientes, así que con más gente las cifras de leads y de «por llamar» salían cortas. Ahora las cuenta la escuela entera, y Llamadas y Estadísticas dicen lo mismo.", "donde": ["escuela"], "tipo": "arreglo", "estado": "listo", "dia": "2026-12-25" },
     { "id": "buscar-personas", "titulo": "Buscar a una persona desde cualquier página del Panel", "que": "El buscador de arriba encuentra también personas (por nombre, correo o teléfono) y abre su ficha. En todas las listas da igual el orden, las tildes o los espacios del teléfono.", "donde": ["escuela"], "tipo": "mejora", "estado": "listo", "dia": "2026-12-25" },
     { "id": "importes-con-punto", "titulo": "Un importe escrito «1.250» ya no se guarda como 1,25 €", "que": "En gastos, facturas, anuncios, campañas, enlaces de pago y señales.", "donde": ["escuela"], "tipo": "arreglo", "estado": "listo", "dia": "2026-12-25" },

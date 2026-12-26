@@ -12275,3 +12275,27 @@ que salen de ahí, para pantallas nuevas:
 - Usuarios y Ajustes son nuestros (`OrgUsers`, `OrgUserGroups`); escondidas las pestañas
   de fábrica que no se usan (IA, dominios, SSO, registro de auditoría).
 - Tests `test_repaso_dic.py`, `buscar`, `importe`, `usuarios`, `clasesCalendario`.
+
+## El reto de 7 días hablando (26/12/2026, EN PRUEBAS)
+Sustituye por dentro a «Mijn eerste week», el regalo para captar en enero (misma
+dirección `/auth/primera-semana`, mismo enlace personal). Usuario: «más humanidad,
+mejores preguntas, que al grabarse al entrar y al salir note la diferencia, corrección
+con IA al enviar el audio… solo para testers y admin».
+- **Contenido** en `services/reto/contenido.py` (cabecera: LEERLA): las preguntas con lo
+  que contesta Rida, seis situaciones (la suya es el día 4), ejercicios por tipo (la
+  opción buena va PRIMERA y la pantalla baraja) y una conversación hablada al día. Todo
+  fijo; la IA solo corrige la voz. ⚠️ El neerlandés lo tiene que mirar un nativo.
+- **La voz** (`services/reto/voz.py`): se graba lo mismo antes de aprender nada y el día 7,
+  y se comparan palabras entendidas y segundos (nunca se enseña una comparación que
+  salga peor). Privadas en `content/privado/reto/`, las borra quien las grabó y se tiran
+  solas a los 120 días. Las correcciones de cada día no se guardan. Topes: 80 por persona
+  y día, y `LEARNHOUSE_RETO_TOPE_IA` (3.000 al día) para toda la escuela.
+- **Panel → Ventas → Reto de 7 días** (`Panel/RetoPanel.tsx`; `services/reto/ajustes.py`,
+  org_config `reto`): «Abrir a todos», el día de salida (11/01/2027: quien se apunte antes
+  empieza ese día), los 7 vídeos de Rida con su guion y quién lo hace. Cerrado, solo entran
+  administradores, la lista de Novedades y Testers; ven los siete días abiertos y no cuentan.
+- Con 5 días hechos, o si pide la llamada, entra sola en Matrículas (`reto-caliente`). La
+  llamada no se ofrece hasta el día 3.
+- `/auth/primera-semana?nuevo=1` empieza de cero. Tests `test_reto.py`, `test_reto_voz.py`.
+- Sin hacer: los correos de cada día (desde systeme.io) y «instala la app» cuando esté en
+  las tiendas. Sin probar con ElevenLabs y Claude de verdad ni en un iPhone.

@@ -975,6 +975,10 @@ export interface RetoFicha {
   pulso_llamada: boolean
   /** Cinco días o más, o pidió la llamada: a quién llamar primero. */
   caliente: boolean
+  /** Desde el 26/12/2026: qué le pasa al hablar, cuánto lleva allí y qué haría si ya hablara. */
+  bloqueo?: string
+  tiempo?: string
+  meta?: string
 }
 
 /* ── El inicio del panel del administrador (22/11/2026, services/panel/inicio.py) ── */
