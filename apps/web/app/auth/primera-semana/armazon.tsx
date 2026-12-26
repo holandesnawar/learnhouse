@@ -138,7 +138,7 @@ export default function Armazon({
 
       <Bloque titulo="Tu regalo">
         <Fila s="semana" candado={false}>
-          Tu primera semana
+          Reto de 7 días
         </Fila>
         {dias.length ? (
           <div className="ml-3 border-l border-white/20 pl-2">
@@ -198,7 +198,7 @@ export default function Armazon({
               Reservar mi llamada <ArrowRight size={14} strokeWidth={2.6} />
             </button>
           ) : (
-            <p className="mt-1 text-[12.5px] leading-snug text-white/75">Empieza por tu primera semana: es gratis.</p>
+            <p className="mt-1 text-[12.5px] leading-snug text-white/75">Empieza por tu reto: es gratis.</p>
           )}
         </div>
       </div>
@@ -272,7 +272,7 @@ function Aviso({ titulo, texto, onLlamada, onEmpezar }: { titulo: string; texto:
         </button>
       ) : (
         <button onClick={onEmpezar} className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#0b2da0] px-4 py-2.5 text-[14px] font-semibold text-white">
-          Empezar mi primera semana <ArrowRight size={15} strokeWidth={2.6} />
+          Empezar mi reto <ArrowRight size={15} strokeWidth={2.6} />
         </button>
       )}
     </div>
@@ -319,7 +319,7 @@ export function PaginaConCandado({
         </div>
         <Aviso
           titulo="Esto es lo que hacen los alumnos"
-          texto="Tu primera semana es una muestra de cómo se aprende aquí. Dentro, cada módulo se abre cuando terminas el anterior, con vídeo, flashcards, ejercicios, lectura y audio."
+          texto="El reto es una muestra de cómo se aprende aquí. Dentro, cada módulo se abre cuando terminas el anterior, con vídeo, flashcards, ejercicios, lectura y audio."
           {...cta}
         />
         <div className="overflow-hidden rounded-2xl border border-[#DDE6F5] bg-white">
@@ -419,7 +419,7 @@ export function PaginaConCandado({
         </h1>
         <p className="mt-1 text-[14.5px] text-[#171a2e]">Cuando te atascas, hay alguien al otro lado.</p>
       </div>
-      <Aviso titulo="La ayuda de los profes es de los alumnos" texto="Durante tu primera semana puedes escribirnos a info@holandesnawar.com. Dentro de la formación, las dudas se resuelven aquí mismo." {...cta} />
+      <Aviso titulo="La ayuda de los profes es de los alumnos" texto="Durante el reto puedes escribirnos a info@holandesnawar.com. Dentro de la formación, las dudas se resuelven aquí mismo." {...cta} />
       <div className="divide-y divide-[#EEF1F7] overflow-hidden rounded-2xl border border-[#DDE6F5] bg-white">
         <FilaCerrada detalle="Escribes tu duda de neerlandés y te responde un profe">Consultas a un profe</FilaCerrada>
         <FilaCerrada detalle="Por texto o con una nota de voz">Mensajes con el equipo</FilaCerrada>

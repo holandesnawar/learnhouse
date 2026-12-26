@@ -102,11 +102,13 @@ export function BloqueReto({ reto }: { reto: NonNullable<Ficha['reto']> }) {
     { t: 'Para qué lo necesita', v: reto.motivo },
     { t: 'A qué se dedica', v: reto.trabajo },
     { t: 'Cuánto sabe', v: reto.nivel },
-    { t: 'Dónde vive', v: [reto.vive, reto.origen ? `de ${reto.origen}` : ''].filter(Boolean).join(' · ') },
+    ...(reto.bloqueo ? [{ t: 'Qué le pasa al hablar', v: reto.bloqueo }] : []),
+    ...(reto.meta ? [{ t: 'Qué haría si ya hablara', v: reto.meta }] : []),
+    { t: 'Dónde vive', v: [reto.vive, reto.tiempo?.toLowerCase(), reto.origen ? `de ${reto.origen}` : ''].filter(Boolean).join(' · ') },
     { t: 'Empezó', v: fechaCorta(reto.empezo) + (reto.ultimo ? ` · último día hecho el ${fechaCorta(reto.ultimo)}` : '') },
   ]
   return (
-    <Bloque icono={<Tag size={15} />} titulo="Mijn eerste week · reto de 7 días">
+    <Bloque icono={<Tag size={15} />} titulo="Reto de 7 días">
       <Estado tono={reto.caliente ? 'verde' : reto.hechos ? 'azul' : 'gris'} className="!text-[13px] !text-gray-900">
         {reto.hechos} de {reto.de} días hechos
         {reto.pulso_llamada ? ' · pulsó el botón de la llamada' : ''}

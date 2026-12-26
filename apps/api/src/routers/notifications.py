@@ -223,6 +223,16 @@ async def tarea_diaria(org_id: int, db_session: AsyncSession) -> dict:
         await _soltar_transaccion(db_session)
         resultado["plazos"] = {"error": type(e).__name__}
 
+    # Las grabaciones viejas del reto de 7 días (26/12/2026).
+    try:
+        from src.services.reto.voz import limpiar_viejas
+
+        resultado["reto_voces_borradas"] = await limpiar_viejas(db_session)
+    except Exception as e:  # noqa: BLE001
+        logger.exception("Limpieza de las voces del reto falló")
+        await _soltar_transaccion(db_session)
+        resultado["reto_voces_borradas"] = {"error": type(e).__name__}
+
     # Pagos de Mollie a medias, por si un aviso de Mollie no llegó (24/12/2026).
     try:
         from src.services.payments.mollie import repasar

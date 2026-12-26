@@ -49,7 +49,7 @@ def test_cada_respuesta_cambia_el_plan():
 
 def test_respuestas_raras_no_rompen_nada():
     r = R.limpiar_respuestas({"vive": "marte", "ciudad": "<b>Den Haag</b>;", "origen": 3, "motivo": None})
-    assert r == {"vive": "nl", "ciudad": "bDen Haagb", "origen": "otro", "motivo": "dia", "trabajo": "anders", "nivel": "nada"}
+    assert r == {"vive": "nl", "ciudad": "bDen Haagb", "origen": "otro", "motivo": "dia", "trabajo": "anders", "nivel": "nada", "tiempo": "", "bloqueo": "", "meta": ""}
     assert len(R.armar("", None)) == 7
 
 

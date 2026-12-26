@@ -52,6 +52,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.reto import RetoSemana
+from src.services.reto import contenido as C
 
 logger = logging.getLogger(__name__)
 
@@ -129,6 +130,8 @@ NIVELES = [
     {"id": "algo", "nombre": "Me defiendo un poco"},
 ]
 _NIVELES = {n["id"]: n["nombre"] for n in NIVELES}
+_TIEMPOS = {x["id"]: x["nombre"] for x in C.TIEMPOS}
+_BLOQUEOS = {x["id"]: x["nombre"] for x in C.BLOQUEOS}
 
 
 class RetoError(Exception):
@@ -146,6 +149,10 @@ def opciones() -> dict:
         "motivos": MOTIVOS,
         "trabajos": [{"id": i, "nombre": es} for i, es, _nl, _tr in TRABAJOS],
         "niveles": NIVELES,
+        "tiempos": C.TIEMPOS,
+        "bloqueos": C.BLOQUEOS,
+        "metas": C.METAS,
+        "reacciones": C.REACCIONES,
     }
 
 
@@ -160,6 +167,11 @@ def limpiar_respuestas(r: Any) -> dict:
         "motivo": r.get("motivo") if r.get("motivo") in _MOTIVOS else "dia",
         "trabajo": r.get("trabajo") if r.get("trabajo") in _TRABAJO else "anders",
         "nivel": r.get("nivel") if r.get("nivel") in _NIVELES else "nada",
+        # Desde el 26/12: cuánto lleva allí, qué le pasa al hablar y qué haría
+        # si ya hablara (con sus palabras). Vacío en los de antes.
+        "tiempo": r.get("tiempo") if r.get("tiempo") in _TIEMPOS else "",
+        "bloqueo": r.get("bloqueo") if r.get("bloqueo") in _BLOQUEOS else "",
+        "meta": re.sub(r"\s+", " ", re.sub(r"[<>{}]", "", str(r.get("meta") or ""))).strip()[:140],
     }
 
 
@@ -225,6 +237,7 @@ _SITUACIONES: dict[str, dict] = {
             _f("Mijn kind is vandaag ziek.", "Mi hijo está enfermo hoy."),
             _f("Hoe laat is de school uit?", "¿A qué hora termina el colegio?"),
             _f("Ik heb een vraag over het huiswerk.", "Tengo una pregunta sobre los deberes."),
+            _f("Ik weet het nog niet.", "Todavía no lo sé."),
         ],
         "ojo": "«Mijn kind» vale para hijo y para hija. Si quieres decirlo: mijn zoon (mi hijo), mijn dochter (mi hija).",
         "reto": "Mañana en la puerta del colegio, saluda a otro padre con «Goedemorgen!» y pregunta «Hoe gaat het?».",
@@ -241,7 +254,7 @@ _SITUACIONES: dict[str, dict] = {
             _f("Bedankt voor de uitnodiging.", "Gracias por la invitación."),
         ],
         "ojo": "«Jullie» es vosotros. Con la familia, siempre «je» y «jullie», nunca «u» (salvo con los abuelos, si ellos lo prefieren).",
-        "reto": "En la próxima comida, di «Het eten is heel lekker». Es la frase que más puntos da en una mesa holandesa.",
+        "reto": "En la próxima comida, di «Het eten is heel lekker». En una mesa holandesa da muchos puntos.",
     },
     "dia": {
         "nl": "In de supermarkt",
@@ -335,10 +348,10 @@ def armar(nombre: str, respuestas: dict) -> list[dict]:
 
     d3 = [_f(trabajo_nl, trabajo_tr), _f("Wat voor werk doe jij?", "¿A qué te dedicas tú?")]
     if r["trabajo"] in _SIN_COMPANEROS:
-        d3 += [_f("Ik ben overdag thuis.", "Durante el día estoy en casa."), _f("Ik heb het druk.", "Estoy muy ocupado.")]
+        d3 += [_f("Ik ben overdag thuis.", "Durante el día estoy en casa."), _f("Ik heb het druk.", "Tengo mucho que hacer.")]
     else:
         d3 += [_f("Ik werk van maandag tot en met vrijdag.", "Trabajo de lunes a viernes."), _f("Ik heb vandaag vrij.", "Hoy tengo el día libre.")]
-    d3 += [_f("Tot morgen!", "¡Hasta mañana!"), _f("Fijn weekend!", "¡Buen fin de semana!")]
+    d3 += [_f("Tot morgen!", "¡Hasta mañana!"), _f("Fijn weekend!", "¡Buen fin de semana!"), _f("Dank je, jij ook!", "¡Gracias, igualmente!")]
 
     principal = _SITUACIONES[r["motivo"]]
     # La segunda situación: el súper le sirve a todo el mundo; a quien ya lo
@@ -356,14 +369,14 @@ def armar(nombre: str, respuestas: dict) -> list[dict]:
 
     p = presentacion(nombre, r)
 
-    return [
+    dias = [
         {
             "n": 1,
             "nl": "Wie ben ik?",
             "titulo": "Preséntate",
             "intro": f"Empezamos por ti, {nombre}. Estas frases son las tuyas: ya llevan tu nombre y tu sitio. Son las primeras que te van a pedir en cualquier parte.",
             "frases": d1,
-            "ojo": "Para decir de dónde eres se usa «Ik kom uit…». Traducir «soy de» palabra por palabra («Ik ben van…») es el error número uno de quien habla español.",
+            "ojo": "Para decir de dónde eres se usa «Ik kom uit…». Traducir «soy de» palabra por palabra («Ik ben van…») es un fallo muy típico de quien habla español.",
             "reto": "Dilo tres veces en voz alta, de corrido. Y hoy, díselo a una persona: un vecino, alguien del trabajo, quien te atienda en una tienda.",
         },
         {
@@ -403,13 +416,27 @@ def armar(nombre: str, respuestas: dict) -> list[dict]:
             "n": 7,
             "nl": "Dit ben ik",
             "titulo": "Tu presentación entera",
-            "intro": f"Hace una semana no podías decir esto, {nombre}. Hoy lo juntas todo en una sola presentación. Léela, escúchala y dila sin mirar.",
+            "intro": "Todo lo de la semana, en una sola presentación. Escúchala, repítela y, cuando te salga, grábala.",
             "frases": p["frases"],
             "presentacion": {"nl": p["nl"], "es": p["es"]},
             "ojo": "Fíjate en «maar ik oefen elke dag»: después de «maar» (pero) la frase sigue en su orden normal. No hace falta más gramática para sonar bien.",
-            "reto": "Grábate diciéndola con el móvil y escúchate. Guarda ese audio: dentro de unas semanas vas a notar la diferencia.",
+            "reto": "Hoy, preséntate en holandés a una persona. Entero, sin pasarte al inglés.",
         },
     ]
+    return C.enriquecer(
+        dias,
+        nombre,
+        r,
+        {
+            "origen": origen,
+            "origen_es": origen_es,
+            "sitio": r["ciudad"] or _PAIS_NL.get(r["vive"], "Nederland"),
+            "sitio_es": r["ciudad"] or ("Bélgica" if r["vive"] == "be" else "Países Bajos"),
+            "trabajo_nl": trabajo_nl,
+            "trabajo_es": trabajo_tr,
+            "con_companeros": r["trabajo"] not in _SIN_COMPANEROS,
+        },
+    )
 
 
 # ── El reloj: un día cada día ────────────────────────────────────────────
@@ -511,10 +538,13 @@ async def _la_fila(email: str, db: AsyncSession) -> Optional[RetoSemana]:
     return (await db.execute(select(RetoSemana).where(RetoSemana.email == email).order_by(RetoSemana.id).limit(1))).scalars().first()  # type: ignore[arg-type]
 
 
-def vista(fila: RetoSemana, todo: bool = False, hoy: Optional[str] = None) -> dict:
+def vista(fila: RetoSemana, todo: bool = False, hoy: Optional[str] = None, videos: Optional[dict] = None) -> dict:
     """Lo que ve la persona: sus siete días, cuáles están abiertos y hechos.
     De un día cerrado solo salen el título y cuándo se abre: las frases, no."""
+    from src.services.reto.voz import para_la_vista
+
     hoy = hoy or hoy_nl()
+    videos = videos or {}
     try:
         respuestas = json.loads(fila.respuestas or "{}")
     except (ValueError, TypeError):
@@ -524,7 +554,7 @@ def vista(fila: RetoSemana, todo: bool = False, hoy: Optional[str] = None) -> di
     for d in armar(fila.nombre, respuestas):
         abierto = esta_abierto(fila.inicio, d["n"], hoy, todo)
         base = {"n": d["n"], "nl": d["nl"], "titulo": d["titulo"], "abierto": abierto, "hecho": d["n"] in hechos, "se_abre": se_abre(fila.inicio, d["n"])}
-        dias.append({**d, **base} if abierto else base)
+        dias.append({**d, **base, "video": videos.get(str(d["n"]), "")} if abierto else base)
     return {
         "nombre": (fila.nombre or "").split(" ")[0],
         "dias": dias,
@@ -534,12 +564,18 @@ def vista(fila: RetoSemana, todo: bool = False, hoy: Optional[str] = None) -> di
         "llamada": url_de_la_llamada(fila.nombre, fila.email, hoy),
         "todo_abierto": todo,
         "hoy": hoy,
+        # Se apuntó antes de la salida: aún no ha empezado.
+        "empieza": fila.inicio if fila.inicio > hoy and not todo else "",
+        "meta": limpiar_respuestas(respuestas)["meta"],
+        "voz": para_la_vista(fila, respuestas),
     }
 
 
-async def empezar(datos: dict, db: AsyncSession) -> dict:
+async def empezar(datos: dict, db: AsyncSession, prueba: bool = False, salida: str = "") -> dict:
     """Apuntarse al reto. El mismo correo otra vez no empieza de cero: se le
-    devuelve su plan (con las respuestas nuevas solo si aún no ha hecho nada)."""
+    devuelve su plan (con las respuestas nuevas solo si aún no ha hecho nada).
+    `prueba`: con el reto cerrado; no deja rastro en Contactos ni en Matrículas.
+    `salida`: el día en que arranca para todos; si ya pasó, empieza hoy."""
     email = str(datos.get("email") or "").strip().lower()[:255]
     nombre = re.sub(r"\s+", " ", str(datos.get("nombre") or "")).strip()[:120]
     if not nombre:
@@ -554,8 +590,8 @@ async def empezar(datos: dict, db: AsyncSession) -> dict:
     fila = await _la_fila(email, db)
     nuevo = fila is None
     if fila is None:
-        fila = RetoSemana(email=email, inicio=hoy_nl(), created_at=_ahora())
-    if nuevo or not leer_hechos(fila.hechos):
+        fila = RetoSemana(email=email, inicio=hoy_nl() if prueba else max(hoy_nl(), salida), prueba=prueba, created_at=_ahora())
+    if nuevo or prueba or not leer_hechos(fila.hechos):
         fila.respuestas = json.dumps(respuestas, ensure_ascii=False)
         fila.nombre = nombre
     fila.telefono = telefono or fila.telefono
@@ -566,12 +602,13 @@ async def empezar(datos: dict, db: AsyncSession) -> dict:
 
     token = token_de(email)
     if nuevo:
-        await _a_la_ficha(email, nombre, telefono, datos, respuestas, db)
+        if not prueba:
+            await _a_la_ficha(TIPO, email, nombre, telefono, datos, respuestas, db)
         await en_hilo(_mandar_enlace, email, nombre, token)
     return {"ok": True, "nuevo": nuevo, "token": token}
 
 
-async def _a_la_ficha(email: str, nombre: str, telefono: str, datos: dict, respuestas: dict, db: AsyncSession) -> None:
+async def _a_la_ficha(tipo: str, email: str, nombre: str, telefono: str, datos: dict, respuestas: dict, db: AsyncSession) -> None:
     """Queda en Contactos, con de dónde vino. En blando: sin esto, el reto funciona igual."""
     try:
         from src.db.contact_event import ContactEvent
@@ -583,7 +620,7 @@ async def _a_la_ficha(email: str, nombre: str, telefono: str, datos: dict, respu
         db.add(
             ContactEvent(
                 email=email,
-                kind=TIPO,
+                kind=tipo,
                 source="reto",
                 first_name=partes[0][:120],
                 last_name=(partes[1] if len(partes) > 1 else "")[:120],
@@ -609,18 +646,18 @@ def _mandar_enlace(email: str, nombre: str, token: str) -> None:
         pila = (nombre or "").split(" ")[0]
         send_carta_ebook_email(
             email,
-            "Tu primera semana en neerlandés empieza hoy",
+            "Tu reto de 7 días para hablar holandés",
             (
                 f"Hola {pila}:\n\n"
-                "Ya está montada tu primera semana en neerlandés. Son siete días, diez minutos al día, "
+                "Ya está montado tu reto. Son siete días, diez minutos al día, "
                 "con las frases de tu situación y con tus datos ya puestos.\n\n"
                 "Guarda este correo: el botón de abajo es tu enlace personal. Con él entras siempre, sin contraseña.\n\n"
                 "[boton]\n\n"
-                "Cada día se abre uno nuevo. El de hoy ya te está esperando.\n\n"
+                "Lo primero es grabarte hablando, aunque salga regular. El día 7 te grabas otra vez y lo comparas.\n\n"
                 "Rida"
             ),
-            botones=[("boton", "Abrir mi primera semana", url_del_reto(token))],
-            por_que="Te escribimos porque te apuntaste a «Mijn eerste week», tu primera semana en neerlandés.",
+            botones=[("boton", "Abrir mi reto", url_del_reto(token))],
+            por_que="Te escribimos porque te apuntaste al reto de 7 días para hablar holandés.",
         )
     except Exception as exc:  # pragma: no cover - en blando
         logger.warning("Reto: no se pudo mandar el enlace: %s", exc)
@@ -631,7 +668,35 @@ async def leer(token: str, db: AsyncSession, todo: bool = False) -> dict:
     fila = await _la_fila(email, db) if email else None
     if fila is None:
         raise RetoError("Este enlace ya no vale. Vuelve a apuntarte con tu correo y te damos uno nuevo.", 404)
-    return vista(fila, todo)
+    return vista(fila, todo, videos=await _videos(db))
+
+
+async def _videos(db: AsyncSession) -> dict:
+    """Los vídeos de Rida que ya estén puestos, con la dirección de su reproductor."""
+    from src.services.reto.ajustes import ajustes, reproductor
+
+    return {n: reproductor(v) for n, v in (await ajustes(db))["videos"].items()}
+
+
+#: Los días hechos con los que se le llama primero.
+CALIENTE = 5
+
+
+async def _calentar(fila: RetoSemana, db: AsyncSession) -> None:
+    """Ha hecho cinco días o ha pedido la llamada: entra en Matrículas, una vez.
+    En blando. Quien lo prueba, no."""
+    if fila.prueba:
+        return
+    try:
+        from src.db.contact_event import ContactEvent
+
+        ya = (await db.execute(select(ContactEvent.id).where(ContactEvent.email == fila.email, ContactEvent.kind == "reto-caliente").limit(1))).first()
+        if ya is None:
+            email, nombre, telefono = fila.email, fila.nombre, fila.telefono
+            await _a_la_ficha("reto-caliente", email, nombre, telefono, {}, json.loads(fila.respuestas or "{}"), db)
+            await db.refresh(fila)
+    except Exception as exc:  # pragma: no cover - en blando
+        logger.warning("Reto: no se pudo pasar a Matrículas: %s", exc)
 
 
 async def terminar_dia(token: str, n: int, db: AsyncSession, todo: bool = False) -> dict:
@@ -651,7 +716,9 @@ async def terminar_dia(token: str, n: int, db: AsyncSession, todo: bool = False)
         db.add(fila)
         await db.commit()
         await db.refresh(fila)
-    return vista(fila, todo)
+        if len(hechos) >= CALIENTE:
+            await _calentar(fila, db)
+    return vista(fila, todo, videos=await _videos(db))
 
 
 async def pulso_la_llamada(token: str, db: AsyncSession) -> None:
@@ -661,6 +728,8 @@ async def pulso_la_llamada(token: str, db: AsyncSession) -> None:
         fila.llamada_at = _ahora()
         db.add(fila)
         await db.commit()
+        await db.refresh(fila)
+        await _calentar(fila, db)
 
 
 # ── Para el closer ───────────────────────────────────────────────────────
@@ -668,6 +737,8 @@ async def pulso_la_llamada(token: str, db: AsyncSession) -> None:
 
 def resumen(fila: RetoSemana, hoy: Optional[str] = None) -> dict:
     """Lo que ve el closer en la ficha. Pura sobre la fila."""
+    from src.services.reto.voz import leer_voces
+
     try:
         r = limpiar_respuestas(json.loads(fila.respuestas or "{}"))
     except (ValueError, TypeError):
@@ -689,7 +760,12 @@ def resumen(fila: RetoSemana, hoy: Optional[str] = None) -> dict:
         "origen": origen_es if r["origen"] != "otro" else "",
         "pulso_llamada": bool(fila.llamada_at),
         # A quién se llama primero: quien ha hecho cinco o más, o pidió la llamada.
-        "caliente": len(hechos) >= 5 or bool(fila.llamada_at),
+        "caliente": len(hechos) >= CALIENTE or bool(fila.llamada_at),
+        "bloqueo": _BLOQUEOS.get(r["bloqueo"], ""),
+        "tiempo": _TIEMPOS.get(r["tiempo"], ""),
+        "meta": r["meta"],
+        "se_grabo": [c for c in ("inicio", "fin") if isinstance(leer_voces(fila.voces).get(c), dict)],
+        "prueba": bool(fila.prueba),
     }
 
 
