@@ -469,13 +469,8 @@ nuestro gana en casi todo. Lo que hace que gane, para no desmontarlo por error:
 - **La garantía va pegada al precio, en su propio bloque con escudo**, no como un
   check más de la lista. Enterrada entre "Certificado al terminar" pesaba lo
   mismo que cualquier otra cosa; ahí abajo es donde el comprador duda.
-- **Ancla de precio**: el total enseña el `597 €` tachado al lado del `435 €` y
-  "Precio fundador · después 597 €" (desde el 20/10/2026; antes 497 junto a
-  397). Un 435 a secas es solo un número. La constante es
-  `REGULAR_PRICE_CENTS` y **el ancla se esconde sola** si algún día el precio
-  ya vale eso o más. ⚠️ Se avisó al usuario de que un precio tachado que nunca
-  se ha cobrado puede leerse como engañoso (normas europeas de anuncio de
-  precios); él eligió el 597 tachado.
+- **Sin precio tachado ni «precio fundador»** (26/12/2026, usuario: «ya no hay
+  precio fundador»): la caja enseña solo lo que se paga. No volver a ponerlo.
 - **iDEAL como pestaña visible es CRÍTICO** para este público: los alumnos viven
   en Países Bajos y ahí iDEAL no es "otro método", es EL método. Esconderlo
   detrás de un desplegable con "Tarjeta" preseleccionada mata ventas.
@@ -3526,8 +3521,6 @@ Usuario: "cambia el precio azul del CRM y ponlo 597"; preguntado, eligió
   landings con precio (`nawar-web/src/lib/precio.ts`) y `mapaWeb.ts` siguen en
   **435 €**. Quien vio 435 € en la landing y recibe un enlace del panel verá
   597 €: para respetarle el 435, «Otro importe».
-- A 597 € la caja no enseña el ancla «Precio fundador · después 597 €»
-  (`showAnchor` solo si el precio es menor).
 - Guion y Enfoque de fábrica dicen 597 € y 3 × 230 € (si se editaron en el
   panel, manda lo editado: cambiarlo allí). Visión → Ajustes guarda su propio
   precio (para el CAC máximo): cambiarlo allí si hace falta.
@@ -3568,7 +3561,7 @@ Usuario: "cambia el precio azul del CRM y ponlo 597"; preguntado, eligió
   demás es el plan de siempre (entra con el primer pago, el calendario corta al
   último, céntimos que sobran en las primeras cuotas). Closer y administradores.
   Tests en `test_precio_435.py` y `test_plazos.py`.
-- **Caja de pago**: ancla `597 €` tachado (antes 497). La web
+- **Caja de pago**: sin precio tachado desde el 26/12/2026. La web
   (`nawar-web/src/lib/precio.ts`, `PRECIO_FORMACION`) enseña 435 en las
   landings con precio y en el píxel de la compra.
 - Guion de fábrica, Visión (precio de fábrica 435) y `mapaWeb.ts`, a 435. ⚠️
@@ -12314,7 +12307,8 @@ formulario al lado; en el móvil, el panel arriba.
 - Lo que corrigió el usuario (regla para las siguientes): **todo a la izquierda**, también
   «¿Necesitas ayuda?» y los enlaces pequeños; un título corto va en UNA línea (la parte
   azul solo baja si no cabe); «Introduce» o «Crea» una contraseña, nunca «Pon»; bajo el
-  precio, solo «Pago único, IVA incluido» (fuera «Precio fundador»).
+  precio, solo «Pago único, IVA incluido» (fuera «Precio fundador» y el 597 € tachado); los
+  iconos sobre blanco, en `--clave` (#2a10a8, el de los títulos), no en azul claro.
 - El inicio de sesión DENTRO de la app no cambió, y en la app nada enlaza a la web.
 - Fuera el botón de Google y la biografía del registro por invitación. Las pausas
   (`AccesoPausa`, `FormacionPausada`) siguen con la cara de la escuela.

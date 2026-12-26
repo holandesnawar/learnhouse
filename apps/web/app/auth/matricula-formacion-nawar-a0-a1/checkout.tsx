@@ -69,13 +69,6 @@ const MATRICULA_URL = 'https://www.holandesnawar.com/matricula-formacion-nawar'
 
 export const GUARANTEE_DAYS = 15
 
-// El precio de después. Sirve de ancla: un 435 € a secas es solo un número; al
-// lado del 597 € es una decisión. 20/10/2026: el pago único pasa de 397 a 435 y
-// el ancla de 497 a 597 ("ya que seguirá subiendo"; 497 es ahora el total a 3
-// plazos y tacharlo confundiría). Si algún día el total ya vale esto o más, el
-// ancla se esconde sola (ver `showAnchor` más abajo).
-const REGULAR_PRICE_CENTS = 59700
-
 // Stripe Appearance API — palette + spacing matches the rest of /auth/* and
 // nawar-web inputs. Card iframe colours are passed via `variables` (Stripe
 // limits HTML access for PCI); the rest is normal Tailwind on the wrapper.
@@ -481,10 +474,6 @@ export function CourseSummary({
       maximumFractionDigits: 2,
     }).format(value)
   const totalLabel = money(totalValue)
-  // El ancla solo tiene sentido mientras el precio de hoy sea menor.
-  // El día que la formación valga 597, enseñar "después 597" sería ridículo.
-  const showAnchor = amountCents > 0 && amountCents < REGULAR_PRICE_CENTS
-  const anchorLabel = money(REGULAR_PRICE_CENTS / 100)
 
   return (
     <PanelCurso>
@@ -496,10 +485,7 @@ export function CourseSummary({
         <div className="pg-dinero">
           <div className="pg-fila total">
             <span>Total</span>
-            <span>
-              {showAnchor ? <s>{anchorLabel}</s> : null}
-              <span className="cifra">{totalLabel}</span>
-            </span>
+            <span className="cifra">{totalLabel}</span>
           </div>
           <p className="pg-nota">
             {pagos ? 'IVA incluido' : 'Pago único, IVA incluido'}
