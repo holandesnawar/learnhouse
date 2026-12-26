@@ -9194,6 +9194,23 @@ cortaba por los lados. Ahora es una `<img>` a todo el ancho con su propio alto (
 px como mucho en el ordenador), como ya salía en las clases en directo. Medida que
 encaja en todas partes: 1600 × 560.
 
+## Las consultas pasan por la escuela (26/12/2026)
+El tablón del alumno ya no habla con Supabase desde el navegador: lee, pregunta, edita y
+borra por `/consultas/org/{id}/tablon` (`services/consultas/tablon.py`, cabecera: LEERLA).
+**Una pantalla nueva que enseñe consultas las pide ahí** (`listConsultas` y `hablaDe` en
+`lib/consultas/consultas.ts`).
+- Lo que cada uno ha escrito se reconoce por su CUENTA (`mia`), no por un permiso guardado
+  en ese navegador. El nombre y el correo salen de la cuenta. Respondida, ya no se edita ni
+  se borra: se sigue en la conversación. Cambiar el correo de un alumno mueve también sus
+  consultas (`juntar_correo.py`).
+- «Mis consultas» es la pestaña **«Mías»** (`/consultas?ver=mias`), con las privadas; las
+  direcciones viejas (`/mis-consultas`, `/account/consultas`) llevan ahí.
+- Corregir una respuesta publicada solo cambia el texto: ni correo ni fecha nueva. La
+  respuesta a medias del equipo se guarda en su navegador.
+- Todo lo escrito en el tablón pasa ya por el filtro de palabras.
+- Test `test_consultas_tablon.py`. Para probar en local: un PostgREST de mentira con
+  `CONSULTAS_SUPABASE_URL` y `CONSULTAS_SUPABASE_SERVICE_KEY`.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.
@@ -12199,8 +12216,7 @@ de Google no se pueden leer desde aquí: support.google.com está cortado). Regl
   «Revisión de la app», en Ajustes → Auditoría (`auditores.solo_mira`). Una por
   tienda: si la borran al probar, se vuelve a crear.
 - **Filtro de palabras** (`services/moderacion/filtro.py`): un test comprueba que
-  ninguna frase del curso se queda fuera. Las consultas del tablón no pasan por ahí
-  (van directas a Supabase); se reportan.
+  ninguna frase del curso se queda fuera. Las consultas del tablón también pasan.
 - **Dentro de la app no se abre nada que venda** (`esDeComprar`), salvo en el Panel.
   Un sitio nuevo de pago: añadirlo ahí.
 - Los avisos de arriba (`Toast.tsx`) bajan de la hora con `--sa-top`.

@@ -16,8 +16,8 @@ estar en el navegador: quien la tenga puede leer y borrar todo. Vive solo en
 las variables de Railway y todas las llamadas salen desde aquí, después de que
 la escuela haya comprobado quién lo pide (ver `src/routers/consultas.py`).
 
-Un alumno sigue editando y borrando LO SUYO por su cuenta, con el permiso por
-consulta que guarda su navegador (`edit_token`). Eso no pasa por aquí.
+Lo del alumno (ver el tablón, preguntar, editar y borrar lo suyo) también pasa
+por la escuela desde el 26/12/2026: `tablon.py`.
 """
 
 from __future__ import annotations
@@ -77,13 +77,22 @@ def _supabase() -> tuple[str, str]:
     return url, key
 
 
+# Sube con cada cambio: el tablón del alumno (tablon.py) sabe que su copia ya no vale.
+_version = 0
+
+
+def version() -> int:
+    return _version
+
+
 async def _llamar(
-    method: Literal["GET", "PATCH", "DELETE"],
+    method: Literal["GET", "POST", "PATCH", "DELETE"],
     *,
     params: dict[str, str] | None = None,
     json: dict[str, Any] | None = None,
 ) -> httpx.Response:
     """Una llamada a la tabla `consultas` con la clave maestra."""
+    global _version
     url, key = _supabase()
     headers = {
         "apikey": key,
@@ -108,8 +117,11 @@ async def _llamar(
     except httpx.HTTPError as exc:
         logger.exception("Consultas: fallo de red (%s)", method)
         raise HTTPException(
-            status_code=502, detail=f"No se pudo contactar con Supabase: {exc}"
+            status_code=502, detail="Las consultas no contestan ahora mismo. Inténtalo en un momento."
         )
+    finally:
+        if method != "GET":
+            _version += 1
 
 
 def _filas(response: httpx.Response) -> list[dict]:
@@ -163,9 +175,10 @@ async def answer_consulta(consulta_id: str, respuesta: str, respondido_por: str)
     pintan con `whitespace-pre-wrap`, así que los saltos de línea se respetan y
     no hay ni una etiqueta que pueda inyectar nadie.
 
-    Escribir `respuesta_nawar` dispara en Supabase el aviso por correo a la
-    alumna (`trg_consulta_respondida`), igual que cuando se respondía desde la
-    pantalla vieja. No hay que mandar nada desde aquí.
+    **Corregir una respuesta ya publicada no es responder otra vez**
+    (26/12/2026): solo cambia el texto. Antes, arreglar una errata le mandaba a
+    la alumna otro «ya tienes respuesta» y movía la fecha de la respuesta, que es
+    la que cuenta para los tiempos (soporte.planas_de_publicas).
     """
     clean_id = (consulta_id or "").strip()
     if not clean_id:
@@ -175,7 +188,12 @@ async def answer_consulta(consulta_id: str, respuesta: str, respondido_por: str)
     if not texto:
         raise HTTPException(status_code=400, detail="La respuesta está vacía")
 
-    cambios: dict[str, Any] = {
+    antes = await una_consulta(clean_id)
+    if not antes:
+        raise HTTPException(status_code=404, detail="Esa consulta ya no existe")
+    primera = not (antes.get("resolved") and (antes.get("respuesta_nawar") or "").strip())
+
+    cambios: dict[str, Any] = {"respuesta_nawar": texto} if not primera else {
         "respuesta_nawar": texto,
         "resolved": True,
         "resolved_at": datetime.now(timezone.utc).isoformat(),
@@ -210,7 +228,10 @@ async def answer_consulta(consulta_id: str, respuesta: str, respondido_por: str)
         raise HTTPException(status_code=404, detail="Esa consulta ya no existe")
 
     fila = _recortar(filas[0])
-    logger.info("Consulta %s respondida desde el panel por %s", clean_id, respondido_por)
+    if not primera:
+        logger.info("Consulta %s: respuesta corregida", clean_id)
+        return fila
+    logger.info("Consulta %s respondida desde el panel", clean_id)
     await en_hilo(_avisar_a_la_alumna, fila)
     # Aviso en el móvil (29/11/2026; solo si la alumna lo tiene activado).
     try:
@@ -220,7 +241,7 @@ async def answer_consulta(consulta_id: str, respuesta: str, respondido_por: str)
         avisar_por_correo_sin_esperar(
             (fila.get("author_email") or "").strip(), "consulta", "Ya tienes respuesta a tu consulta",
             f"«{titulo_consulta[:120]}»" if titulo_consulta else "El equipo ha respondido tu consulta.",
-            "/account/consultas", f"consulta:{clean_id}",
+            f"/consultas?id={clean_id}", f"consulta:{clean_id}",
         )
     except Exception:  # noqa: BLE001
         pass
@@ -257,7 +278,7 @@ def _avisar_a_la_alumna(fila: dict) -> None:
             email=email,
             name=(fila.get("author_name") or "alumno/a"),
             question_excerpt=(fila.get("title") or "")[:160],
-            link=f"{ACADEMY_URL}/mis-consultas",
+            link=f"{ACADEMY_URL}/consultas?id={fila.get('id')}",
         )
     except Exception:  # noqa: BLE001
         logger.exception("No se pudo avisar por correo de la consulta %s", fila.get("id"))
@@ -292,10 +313,10 @@ async def delete_consulta(consulta_id: str) -> dict:
 # respondo rápido» y «que las consultas respondidas salgan en el Inicio, una,
 # si es nueva». Las consultas se escriben directamente en Supabase desde el
 # navegador del alumno (ConsultasBoard), así que la escuela no se entera sola:
-# en cuanto se guarda, el navegador avisa a `POST /consultas/org/{id}/nueva/{cid}`
-# con su sesión. Aquí se comprueba con la clave maestra que la consulta existe
-# y es de los últimos 15 minutos (el aviso no se puede inventar ni repetir con
-# una vieja) y se escribe a los administradores, una sola vez por consulta.
+# en cuanto se guarda, el navegador avisaba a `POST /consultas/org/{id}/nueva/{cid}`.
+# Desde el 26/12/2026 la consulta se crea en la escuela (tablon.py) y el aviso sale
+# de ahí; esa ruta sigue para las pantallas abiertas de antes. Se comprueba que
+# existe y es de los últimos 15 minutos, y se escribe una sola vez por consulta.
 
 _RECIENTE_SEG = 15 * 60
 # Cuánto tiempo sale en el Inicio la última consulta respondida.
@@ -312,6 +333,10 @@ def _fecha(v: Any) -> datetime | None:
 
 async def una_consulta(consulta_id: str) -> dict | None:
     r = await _llamar("GET", params={"select": "*", "id": f"eq.{consulta_id}", "limit": "1"})
+    # Un 4xx es un id que no puede ser (viene de un enlace mal copiado); un 5xx es
+    # que Supabase no contesta, y eso no es «no existe».
+    if r.status_code >= 500:
+        raise HTTPException(status_code=502, detail="Las consultas no contestan ahora mismo. Inténtalo en un momento.")
     filas = _filas(r) if r.status_code < 400 else []
     return _recortar(filas[0]) if filas else None
 
@@ -354,6 +379,18 @@ async def avisar_consulta_nueva(consulta_id: str, destinos: list[str]) -> dict:
     from src.services.users.emails import ACADEMY_URL, send_news_email
 
     asunto, cuerpo = correo_consulta_nueva(fila)
+    # Al móvil también, como las privadas.
+    try:
+        from src.services.avisos_movil.avisos_movil import avisar_admins_sin_esperar
+
+        avisar_admins_sin_esperar(
+            f"💬 {asunto}"[:120],
+            f"{(fila.get('author_name') or 'Un alumno').strip()} · {' '.join((fila.get('content') or '').split())[:120]}",
+            f"/dash/consultas?id={consulta_id}",
+            clave=f"soporte:consulta-nueva:{consulta_id}",
+        )
+    except Exception:  # noqa: BLE001
+        pass
     avisados = 0
     for destino in destinos:
         try:
@@ -364,7 +401,7 @@ async def avisar_consulta_nueva(consulta_id: str, destinos: list[str]) -> dict:
                 title=asunto,
                 body_html=cuerpo,
                 cta_label="Responder la consulta",
-                cta_url=f"{ACADEMY_URL}/responder-consultas",
+                cta_url=f"{ACADEMY_URL}/responder-consultas?id={consulta_id}",
             )
             avisados += 1
         except Exception:  # noqa: BLE001

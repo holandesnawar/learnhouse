@@ -15,13 +15,13 @@ Quién puede hacer qué, y por qué:
   escrito otra persona es moderación, no atención, y el rol de profe deja
   fuera a propósito los permisos sobre la organización.
 
-Un alumno no pasa por aquí para lo suyo: edita y borra sus consultas con el
-permiso que su navegador guarda por consulta.
+· **Ver el tablón, preguntar, y cambiar o borrar lo suyo** — cualquiera de la
+  escuela, con su cuenta (`/tablon`, services/consultas/tablon.py).
 """
 
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -156,7 +156,11 @@ async def api_delete_consulta(
     db_session: AsyncSession = Depends(get_db_session),
 ):
     await _admin_or_403(request, org_id, current_user, db_session)
-    return await delete_consulta(consulta_id)
+    hecho = await delete_consulta(consulta_id)
+    from src.services.consultas.tablon import borrar_conversacion
+
+    await borrar_conversacion(consulta_id, db_session)
+    return hecho
 
 
 async def _de_la_escuela_or_403(org_id: int, current_user, db_session: AsyncSession) -> None:
@@ -173,6 +177,81 @@ async def _de_la_escuela_or_403(org_id: int, current_user, db_session: AsyncSess
     ).scalars().first()
     if not m:
         raise HTTPException(status_code=403, detail="No eres de esta escuela")
+
+
+class ConsultaBody(BaseModel):
+    titulo: str = Field(default="", max_length=400)
+    texto: str = Field(default="", max_length=20000)
+    categoria: str = Field(default="", max_length=40)
+
+
+async def _puede_escribir_or_403(org_id: int, current_user, db_session: AsyncSession) -> None:
+    await _de_la_escuela_or_403(org_id, current_user, db_session)
+    from src.services.equipo.auditores import solo_mira
+
+    if await solo_mira(current_user.id, org_id, db_session):
+        raise HTTPException(status_code=403, detail="Esta cuenta solo puede mirar")
+
+
+@router.get("/org/{org_id}/tablon", summary="El tablón que ven los alumnos: sin correos y con las suyas marcadas.")
+async def api_tablon(
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _de_la_escuela_or_403(org_id, current_user, db_session)
+    from src.services.consultas.tablon import tablon
+    from src.services.moderacion.moderacion import correos_bloqueados
+
+    return {"consultas": await tablon(current_user.email, await correos_bloqueados(current_user.id, db_session))}
+
+
+@router.post("/org/{org_id}/tablon", summary="Publica una consulta con la cuenta de quien pregunta.")
+async def api_crear_consulta(
+    org_id: int,
+    body: ConsultaBody,
+    segundo_plano: BackgroundTasks,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _puede_escribir_or_403(org_id, current_user, db_session)
+    from src.services.consultas.tablon import crear
+    from src.services.contactos.llamadas import emails_de_administradores
+
+    nueva = await crear(current_user, body.titulo, body.texto, body.categoria)
+    # Quien pregunta no espera a los correos del equipo.
+    try:
+        segundo_plano.add_task(avisar_consulta_nueva, str(nueva["id"]), await emails_de_administradores(db_session))
+    except Exception:  # noqa: BLE001
+        logger.exception("Consultas: no se pudo preparar el aviso de una consulta nueva")
+    return nueva
+
+
+@router.put("/org/{org_id}/tablon/{consulta_id}", summary="Cambia una consulta suya que aún no tiene respuesta.")
+async def api_editar_consulta(
+    org_id: int,
+    consulta_id: str,
+    body: ConsultaBody,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _puede_escribir_or_403(org_id, current_user, db_session)
+    from src.services.consultas.tablon import editar
+
+    return await editar(consulta_id, current_user.email, body.titulo, body.texto, body.categoria)
+
+
+@router.delete("/org/{org_id}/tablon/{consulta_id}", summary="Borra una consulta suya que aún no tiene respuesta.")
+async def api_borrar_consulta_mia(
+    org_id: int,
+    consulta_id: str,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _puede_escribir_or_403(org_id, current_user, db_session)
+    from src.services.consultas.tablon import borrar
+
+    return await borrar(consulta_id, current_user.email, db_session)
 
 
 @router.post(
@@ -275,7 +354,7 @@ async def api_escribir_hilo(
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ):
-    await _de_la_escuela_or_403(org_id, current_user, db_session)
+    await _puede_escribir_or_403(org_id, current_user, db_session)
     from src.services.consultas.hilo import escribir
 
     equipo = await _es_del_equipo(org_id, current_user, db_session)

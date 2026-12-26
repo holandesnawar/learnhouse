@@ -12,6 +12,7 @@ import toast from 'react-hot-toast'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { escribirHilo, getHilo, type MensajeHilo } from '@services/consultas/hilo'
+import NoCargo from '@components/Objects/NoCargo'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
 import { claveBorrador, useBorrador } from '@/lib/nawar/borradores'
 
@@ -30,6 +31,7 @@ export default function HiloConsulta({
   const token: string = session?.data?.tokens?.access_token || ''
   const [mensajes, setMensajes] = useState<MensajeHilo[] | null>(null)
   const [puedo, setPuedo] = useState(false)
+  const [fallo, setFallo] = useState(false)
   const [equipo, setEquipo] = useState(false)
   const [texto, setTexto] = useBorrador(claveBorrador('consulta-hilo', session?.data?.user?.id, consultaId))
   const [enviando, setEnviando] = useState(false)
@@ -41,7 +43,8 @@ export default function HiloConsulta({
       setMensajes(r.datos.mensajes)
       setPuedo(r.datos.puedo_escribir)
       setEquipo(r.datos.equipo)
-    } else setMensajes([])
+      setFallo(false)
+    } else setFallo(true)
   }, [org?.id, token, consultaId])
 
   useEffect(() => {
@@ -59,6 +62,7 @@ export default function HiloConsulta({
     alEscribir?.(r.datos)
   }
 
+  if (fallo && mensajes === null) return <NoCargo texto="No se ha podido cargar la conversación" onReintentar={cargar} className="py-3" />
   if (mensajes === null) return null
   if (!mensajes.length && !puedo) return null
 

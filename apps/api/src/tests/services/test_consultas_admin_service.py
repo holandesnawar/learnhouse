@@ -84,8 +84,8 @@ async def test_no_se_publica_una_respuesta_vacia(texto):
 
 async def test_responder_marca_resuelta_y_apunta_quien():
     resuelta = {**FILA, "resolved": True, "respuesta_nawar": "Se dice zo laat"}
-    llamar = AsyncMock(return_value=_respuesta(200, [resuelta]))
-    with patch.object(svc, "_llamar", llamar):
+    llamar = AsyncMock(side_effect=[_respuesta(200, [FILA]), _respuesta(200, [resuelta])])
+    with patch.object(svc, "_llamar", llamar), patch.object(svc, "_avisar_a_la_alumna") as aviso:
         fila = await svc.answer_consulta("c-1", "  Se dice zo laat  ", "profe@escuela.com")
 
     enviado = llamar.await_args.kwargs["json"]
@@ -95,17 +95,28 @@ async def test_responder_marca_resuelta_y_apunta_quien():
     assert enviado["resolved_at"]
     assert fila["resolved"] is True
     assert "edit_token" not in fila
+    aviso.assert_called_once()
+
+
+async def test_corregir_una_respuesta_no_avisa_otra_vez_ni_mueve_la_fecha():
+    ya = {**FILA, "resolved": True, "respuesta_nawar": "Se dise", "resolved_at": "2026-08-01T11:00:00Z"}
+    llamar = AsyncMock(side_effect=[_respuesta(200, [ya]), _respuesta(200, [{**ya, "respuesta_nawar": "Se dice"}])])
+    with patch.object(svc, "_llamar", llamar), patch.object(svc, "_avisar_a_la_alumna") as aviso:
+        fila = await svc.answer_consulta("c-1", "Se dice", "otro@escuela.com")
+    assert llamar.await_args.kwargs["json"] == {"respuesta_nawar": "Se dice"}
+    assert fila["respuesta_nawar"] == "Se dice"
+    aviso.assert_not_called()
 
 
 async def test_si_faltan_las_columnas_de_registro_se_guarda_igual():
     """Sin `resolved_at`/`resolved_by` la respuesta se publica de todas formas."""
     fallo = _respuesta(400, None, text='{"message":"column \\"resolved_at\\" does not exist"}')
     ok = _respuesta(200, [{**FILA, "resolved": True, "respuesta_nawar": "Hola"}])
-    llamar = AsyncMock(side_effect=[fallo, ok])
-    with patch.object(svc, "_llamar", llamar):
+    llamar = AsyncMock(side_effect=[_respuesta(200, [FILA]), fallo, ok])
+    with patch.object(svc, "_llamar", llamar), patch.object(svc, "_avisar_a_la_alumna"):
         fila = await svc.answer_consulta("c-1", "Hola", "profe@escuela.com")
 
-    assert llamar.await_count == 2
+    assert llamar.await_count == 3
     segundo = llamar.await_args.kwargs["json"]
     assert segundo == {"respuesta_nawar": "Hola", "resolved": True}
     assert fila["resolved"] is True
