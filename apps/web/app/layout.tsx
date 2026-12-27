@@ -6,6 +6,8 @@ import Script from 'next/script'
 import Providers from '@components/Providers'
 import CajasQueCrecen from '@components/Objects/CajasQueCrecen/CajasQueCrecen'
 import PuenteApp from '@components/Objects/App/PuenteApp'
+import EntradaWeb from '@components/Objects/Entrada/EntradaWeb'
+import { GUION_ENTRADA } from '@/lib/nawar/entradaWeb'
 import { Wix_Madefor_Text, Poppins, Inter, Noto_Color_Emoji } from 'next/font/google'
 
 const isDevEnv = getLEARNHOUSE_TOP_DOMAIN_VAL() === 'localhost'
@@ -111,6 +113,8 @@ export default function RootLayout({
               "if(/NawarApp/.test(navigator.userAgent)){['/nawar-n.svg'].forEach(function(h){var l=document.createElement('link');l.rel='preload';l.as='image';l.href=h;document.head.appendChild(l)})}",
           }}
         />
+        {/* La pantalla de entrada en el navegador: lib/nawar/entradaWeb.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: GUION_ENTRADA }} />
       </head>
       <body suppressHydrationWarning>
         {
@@ -120,6 +124,7 @@ export default function RootLayout({
                                 src="/umami/script.js"
                             />
         }
+        <EntradaWeb />
         <Providers>
           <CajasQueCrecen />
           <PuenteApp />

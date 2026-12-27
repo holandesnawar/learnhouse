@@ -198,13 +198,26 @@ function AvisoPlazos() {
   )
 }
 
-/** El pie de "pago seguro", sin nombrar a Stripe (decisión del usuario). */
+/**
+ * El pie de "pago seguro", sin nombrar a Stripe (decisión del usuario), y las
+ * condiciones de contratación: quien paga tiene que poder leerlas ANTES. Desde
+ * el 27/12/2026 ya no están en el pie de la web nueva, así que no quitarlas.
+ */
 export function PieSeguro() {
   return (
-    <p className="pg-seguro">
-      <ShieldCheck strokeWidth={2} />
-      Pago seguro y cifrado
-    </p>
+    <>
+      <p className="pg-seguro">
+        <ShieldCheck strokeWidth={2} />
+        Pago seguro y cifrado
+      </p>
+      <p className="pg-condiciones">
+        Al pagar aceptas las{' '}
+        <a href="https://www.holandesnawar.com/condiciones-de-contratacion" target="_blank" rel="noreferrer">
+          condiciones de contratación
+        </a>
+        .
+      </p>
+    </>
   )
 }
 

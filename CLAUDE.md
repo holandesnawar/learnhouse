@@ -9217,6 +9217,16 @@ medida que las portadas de los cursos. Con `solo_imagen` (de serie al subirla) e
 diseño ya trae el título y sale entero, sin texto encima, también en la app; sin esa
 casilla, el título va encima como antes. Si la imagen no carga, vuelve el azul.
 
+## La pantalla de entrada en el navegador (27/12/2026)
+Como campus.udia.es: azul noche con la N y «Entrando en tu escuela».
+`lib/nawar/entradaWeb.ts` (cabecera: LEERLA; con test) + `Objects/Entrada/EntradaWeb.tsx`.
+- Sale en la primera página de cada pestaña, al llegar al inicio de sesión desde la web y
+  después de entrar. Dura lo que tarde la página (0,6 s como mínimo, 4 s como mucho).
+- **Entre páginas NO** (el usuario ya lo quitó en la app), ni en la app, el Panel o las
+  páginas de fuera (`SIN_ENTRADA`: pagar, crear cuenta, legales).
+- La web enseña la misma al tocar «Acceso alumnos» (nawar-web, `EntradaEscuela.astro`).
+- `PieSeguro` (caja de pago) enlaza las condiciones de contratación: no quitarlo.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.
