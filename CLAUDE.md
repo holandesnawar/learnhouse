@@ -9234,7 +9234,10 @@ Como campus.udia.es: azul noche y SOLO la N, sin ningún texto (lo pidió el usu
   (`semana` en los eventos de `clasesCalendario.ts`); los demás van a su página. La próxima
   fecha que sale sola, sin sesión creada, no se quita: es el día del recuadro.
 - El banner de los correos es `nawar-correo-banner-2.png`, hecho por el usuario, con 10 px de
-  redondez dibujados en la imagen. Botones y firma en #2a10a8. No borrar el de antes.
+  redondez dibujados en la imagen. No borrar los de antes: los piden los correos ya enviados.
+  Botones y firma en el marino #1d0084; el logo del pie, el del kit con borde blanco y sin
+  placa. El botón no se aclara en el modo oscuro de Gmail (`_botones` y `ESTILO_GMAIL` en
+  `emails.py`): un botón principal nuevo tiene que llevar `class="brand-btn"`.
 
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con

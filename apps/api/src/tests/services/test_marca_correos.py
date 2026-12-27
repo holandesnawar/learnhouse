@@ -22,3 +22,11 @@ def test_ningun_correo_lleva_ya_el_logo_antiguo():
 
 def test_la_cara_del_equipo_existe():
     assert (PUBLICO / direct.ICONO_ESCUELA.lstrip("/")).exists()
+
+
+def test_los_botones_aguantan_el_modo_oscuro():
+    boton = f'<a href="https://x.nl" class="brand-btn" style="{E.STYLES["button"]}">\n  Entrar\n</a>'
+    for html in (E._email_layout("t", boton), E._carta_layout("t", boton)):
+        assert f"linear-gradient({E.MARINO}, {E.MARINO})" in html
+        assert html.count('class="gm-a"') == 1 and ">Entrar</span></span></a>" in html
+        assert 'class="cuerpo"' in html and "u + .cuerpo .gm-b" in html
