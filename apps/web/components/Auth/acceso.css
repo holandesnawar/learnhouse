@@ -141,6 +141,8 @@
 .pg .pg-aviso b, .pg .pg-aviso strong { font-weight: 600; color: var(--clave); }
 .pg .pg-stripe { min-height: 420px; margin: 0 -8px; }
 .pg .pg-seguro { display: flex; align-items: center; gap: 7px; margin: 22px 0 0; font-size: 14px; color: var(--tinta); }
+.pg .pg-condiciones { margin: 8px 0 0; font-size: 13px; line-height: 19px; color: var(--tinta); }
+.pg .pg-condiciones a { color: var(--clave); text-decoration: underline; text-underline-offset: 3px; }
 .pg .pg-seguro svg { width: 16px; height: 16px; color: var(--clave); }
 .pg fieldset { min-width: 0; margin: 0 0 30px; }
 .pg legend { margin-bottom: 10px; font-size: 14.5px; font-weight: 600; }
