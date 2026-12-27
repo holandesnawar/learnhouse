@@ -12359,3 +12359,13 @@ formulario al lado; en el móvil, el panel arriba.
 - Fuera el botón de Google y la biografía del registro por invitación. Las pausas
   (`AccesoPausa`, `FormacionPausada`) siguen con la cara de la escuela.
 - Los colores de dentro de la caja de Stripe se ponen en Stripe → Configuración → Marca.
+
+## systeme.io: tope de 10 etiquetas (27/12/2026)
+El plan del usuario no deja más de 10 («Please upgrade your plan to create more tags»). Desde
+octubre ninguna etiqueta nueva que ponía el código («Admisión - …», «Llamada», «Matrícula»,
+«Lista de espera A1-A2») se creaba: el contacto entraba sin etiqueta y sin aviso.
+- Se borraron «Ebook Black Friday» y «Black Friday - no encaja» (con su regla) y se crearon
+  «Admisión - datos» y «Reto 7 días» (esta aún sin conectar). **No queda ninguna libre.**
+- ⚠️ **Las newsletters se envían por etiquetas: quien no tiene ninguna no las recibe.** «Black
+  Friday - lista» NO se borra: más de 280 personas solo tienen esa. Antes de quitar una
+  etiqueta, mirar quién se queda sin ninguna. Una etiqueta nueva hay que marcarla en cada envío.
