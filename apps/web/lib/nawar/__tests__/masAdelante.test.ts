@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { fechaPropuesta, lineaMasAdelante, mesesQueVienen, nombreMes } from '../masAdelante'
+import { fechaPropuesta, filtrosDeNivel, lineaMasAdelante, mesesQueVienen, nombreMes } from '../masAdelante'
 
 const HOY = '2026-12-24'
 
@@ -22,4 +22,10 @@ describe('Más adelante', () => {
     expect(lineaMasAdelante({}, HOY)).toBe('')
     expect(nombreMes('2027-13')).toBe('')
   })
+})
+
+test('la lista de espera de intermedio, por su nombre y en su filtro', () => {
+  expect(lineaMasAdelante({ nivel_interes: 'a1-a2', en_lista_intermedio: true }, HOY)).toBe('En la lista de espera de Holandés intermedio')
+  expect(filtrosDeNivel([{ nivel_interes: 'a1-a2' }, { nivel_interes: '' }]).map((f) => `${f.nombre} ${f.n}`)).toEqual(['Todos 2', 'Nivel intermedio 1'])
+  expect(filtrosDeNivel([]).map((f) => f.id)).toEqual(['', 'a1-a2'])
 })

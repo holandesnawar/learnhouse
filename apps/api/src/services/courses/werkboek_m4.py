@@ -238,3 +238,70 @@ async def meter_si_toca(db: AsyncSession) -> list[int]:
         await db.rollback()
         logger.exception("Werkboek M4: no se pudieron meter en la formación")
     return hechos_org
+
+
+# ── El logo nuevo en los que ya están puestos (27/12/2026) ──────────────────
+# Los PDF del repo llevan ya el logo nuevo, pero los del curso son una copia
+# hecha el 07/12. Se cambia el archivo de cada clase «Werkboek» que siga siendo
+# la nuestra (por su nombre de archivo): el nombre nuevo evita que alguien vea
+# el viejo de la caché. Una sola vez; la clase y su progreso no cambian.
+MARCA_LOGO = "m4-logo-v1"
+_NUESTRO = re.compile(r"^documentpdf_werkboek_(m4-(?:\d|extra)\.pdf)$")
+
+
+async def renovar_logo(db: AsyncSession) -> int:
+    """Pone el PDF con el logo nuevo en los Werkboek del módulo 4. Devuelve cuántos."""
+    from src.db.courses.activities import Activity
+    from src.db.courses.courses import Course
+    from src.db.organization_config import OrganizationConfig
+    from src.db.organizations import Organization
+    from src.services.utils.upload_content import upload_content
+
+    curso = (
+        await db.execute(select(Course).where(Course.course_uuid.in_([FORMACION, FORMACION.removeprefix("course_")])))  # type: ignore[attr-defined]
+    ).scalars().first()
+    if curso is None:
+        return 0
+    try:
+        fila = (await db.execute(select(OrganizationConfig).where(OrganizationConfig.org_id == curso.org_id))).scalars().first()
+        org = (await db.execute(select(Organization).where(Organization.id == curso.org_id))).scalars().first()
+        if org is None or fila is None or not isinstance(fila.config, dict):
+            return 0
+        marcas = fila.config.get("werkboeks_subidos")
+        marcas = marcas if isinstance(marcas, list) else []
+        if MARCA_LOGO in marcas:
+            return 0
+        n = 0
+        for act in (await db.execute(select(Activity).where(Activity.course_id == curso.id))).scalars().all():
+            m = _NUESTRO.match(str((act.content or {}).get("filename") or "")) if isinstance(act.content, dict) else None
+            if not m or not (CARPETA / m.group(1)).exists():
+                continue
+            nombre = f"documentpdf_werkboek_logo2_{m.group(1)}"
+            await upload_content(
+                directory=f"courses/{curso.course_uuid}/activities/{act.activity_uuid}/documentpdf",
+                type_of_dir="orgs",
+                uuid=org.org_uuid,
+                file_binary=(CARPETA / m.group(1)).read_bytes(),
+                file_and_format=nombre,
+                allowed_formats=None,
+            )
+            act.content = {**act.content, "filename": nombre}
+            flag_modified(act, "content")
+            db.add(act)
+            n += 1
+        fila.config = {**fila.config, "werkboeks_subidos": marcas + [MARCA_LOGO]}
+        flag_modified(fila, "config")
+        db.add(fila)
+        await db.commit()
+        try:
+            from src.services.courses.cache import invalidate_course_meta_cache
+
+            invalidate_course_meta_cache(FORMACION)
+            invalidate_course_meta_cache(FORMACION.removeprefix("course_"))
+        except Exception:  # noqa: BLE001
+            pass
+        return n
+    except Exception:  # noqa: BLE001
+        await db.rollback()
+        logger.exception("Werkboek M4: no se pudo cambiar el logo")
+        return 0

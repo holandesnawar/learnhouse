@@ -11,7 +11,7 @@
  *   - redirects:  nawar-web/astro.config.mjs
  *   - etiquetas:  cada página (`ETIQUETA_CRM`, `tagName`), waitlist.ts
  *                 (`TAG_NAME`) e inro-systeme.ts (`ETIQUETA_POR_DEFECTO`).
- * Última revisión: 29/09/2026 (formulario corto para lo general, /agendar para las landings sin precio).
+ * Última revisión: 27/12/2026 (web nueva publicada; la anterior, guardada en /zz-web-anterior).
  */
 
 export type Etapa = 'captar' | 'convencer' | 'matricular' | 'pagar'
@@ -91,6 +91,24 @@ export const MAPA_WEB: PaginaWeb[] = [
     etiquetas: ['Lista de espera'],
   },
   {
+    ruta: '/recursos',
+    nombre: 'Recursos gratuitos',
+    etapa: 'captar',
+    que: 'Las dos guías, con su ficha cada una (/recursos/bases-neerlandes y /recursos/hebben-zijn). Piden nombre, correo y teléfono.',
+    boton: 'Descargar → gracias',
+    precio: false,
+    etiquetas: ['Guía Bases', 'Hebben / Zijn'],
+  },
+  {
+    ruta: '/lista-de-espera-a1-a2',
+    nombre: 'Lista de espera de intermedio',
+    etapa: 'captar',
+    que: 'Para el nivel siguiente (A1-A2), aún sin fecha. Sale en Matrículas → «Más adelante», con el nivel puesto.',
+    boton: 'Me apunto',
+    precio: false,
+    etiquetas: [],
+  },
+  {
     ruta: 'Instagram (DM por Inrō)',
     nombre: 'DM de Instagram',
     etapa: 'captar',
@@ -106,7 +124,7 @@ export const MAPA_WEB: PaginaWeb[] = [
     nombre: 'Home',
     etapa: 'convencer',
     que: 'La portada. Sin precio.',
-    boton: 'Matricularme → formulario corto (/matricula-a0-a1)',
+    boton: 'Ver formación → /formacion · Hablar con un asesor → ventana (nombre, teléfono y WhatsApp)',
     precio: false,
     etiquetas: [],
   },
@@ -152,7 +170,7 @@ export const MAPA_WEB: PaginaWeb[] = [
     nombre: 'Nuestra visión',
     etapa: 'convencer',
     que: 'Quiénes somos. Sin precio.',
-    boton: 'Matricularme → formulario corto (/matricula-a0-a1)',
+    boton: 'Ver la formación → /formacion',
     precio: false,
     etiquetas: [],
   },
@@ -171,7 +189,7 @@ export const MAPA_WEB: PaginaWeb[] = [
     ruta: '/matricula-a0-a1',
     nombre: 'Formulario corto (matrícula general)',
     etapa: 'matricular',
-    que: 'Nombre, correo y teléfono (obligatorio). NO cobra: la venta se cierra hablando. Es el destino del menú de toda la web, la home, Nuestra visión y el blog. Sale en Contactos como «Pidió plaza».',
+    que: 'Nombre, correo y teléfono (obligatorio). NO cobra: la venta se cierra hablando. Se manda por enlace (WhatsApp, bio). Sale en Contactos como «Pidió plaza».',
     boton: 'Enviar → gracias',
     precio: false,
     etiquetas: ['Matrícula'],
@@ -187,7 +205,7 @@ export const MAPA_WEB: PaginaWeb[] = [
   },
   {
     ruta: '/proceso-de-admision',
-    nombre: 'Proceso de admisión (en pruebas, solo por enlace)',
+    nombre: 'Proceso de admisión (solo por enlace)',
     etapa: 'matricular',
     que: 'Embudo nuevo del 02/10, en tres pasos. 1) Vídeo bloqueado: para verlo deja nombre, correo y WhatsApp (con prefijo del país). 2) El vídeo; el botón de seguir está bloqueado hasta que termina. 3) Las mismas preguntas que /agendar con los datos ya puestos (/proceso-de-admision/paso-3) y, si encaja, Calendly. En Llamadas sale marcado "Proceso de admisión" y si vio el vídeo entero.',
     boton: 'Siguiente paso → /proceso-de-admision/paso-3 → Calendly',
@@ -205,9 +223,9 @@ export const MAPA_WEB: PaginaWeb[] = [
   },
   {
     ruta: '/formacion',
-    nombre: 'Página de la formación de la web (en pruebas)',
+    nombre: 'Página de la formación de la web',
     etapa: 'matricular',
-    que: 'Desde el 09/10: la MISMA página que la del anuncio (/formacion-nawar-fb), pero con la barra y el pie de la web, para quien llega desde la web. Su propio camino: /formacion/vsl (el vídeo) y /formacion/proceso-de-admision (las preguntas y Calendly). En el panel cuenta como el proceso de admisión y su recorrido dice "la página de la formación de la web"; en systeme.io, origen "formacion-web". Fuera de Google mientras se prueba; los botones de la web aún no llevan aquí.',
+    que: 'Desde el 09/10: la MISMA página que la del anuncio (/formacion-nawar-fb), pero con la barra y el pie de la web, para quien llega desde la web. Su propio camino: /formacion/vsl (el vídeo) y /formacion/proceso-de-admision (las preguntas y Calendly). En el panel cuenta como el proceso de admisión y su recorrido dice "la página de la formación de la web"; en systeme.io, origen "formacion-web". Es la página principal de venta: sale en Google y los botones de la web llevan aquí.',
     boton: 'Solicitar información → vídeo → formulario de admisión → Calendly',
     precio: false,
     etiquetas: ['Admisión - datos', 'Admisión - vio el vídeo', 'Llamada'],
@@ -245,6 +263,8 @@ export const SABE_POR_RUTA: Record<string, string> = {
   '/guia/bases-neerlandes-a': 'Viene de un anuncio y ha bajado la guía. No conoce el precio.',
   '/guia/hebben-zijn': 'Ha bajado la guía de hebben/zijn. No conoce el precio.',
   '/guia/hebben-zijn-a': 'Viene de un anuncio; tras la guía pasa por la landing de anuncios, sin precio.',
+  '/recursos': 'Ha bajado una guía gratis desde la web y ha dejado su teléfono. No conoce el precio.',
+  '/lista-de-espera-a1-a2': 'Quiere el nivel intermedio, que aún no está abierto. Ya tiene base.',
   '/lista-de-espera': 'Quería apuntarse cuando la matrícula estaba cerrada. Tiene interés, pero no sabe el precio.',
   '/formacion-nawar': 'Ha visto la landing CON precio (435 €, pago a plazos con Klarna). Ya sabe cuánto cuesta.',
   '/formacion-nawar-a0-a1': 'Ha visto la landing SIN precio. Sabe qué es la formación, pero no cuánto cuesta.',

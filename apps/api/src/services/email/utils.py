@@ -236,6 +236,12 @@ def send_email(to: EmailStr, subject: str, body: str, dry_run: bool = False, rep
     # so a malformed stored email surfaces here rather than as an opaque
     # provider 4xx.
     to_addr = str(to).strip()
+    # Quien solo dejó su teléfono tiene un correo provisional: nunca se le escribe.
+    from src.services.contactos.asesor import es_provisional
+
+    if es_provisional(to_addr):
+        logger.info("Correo sin mandar: esa persona solo dejó su teléfono")
+        return {"id": ""}
     if not to_addr or "@" not in to_addr:
         logger.error("Refusing to send email: invalid recipient %r", to)
         raise HTTPException(status_code=400, detail="Invalid recipient email address")

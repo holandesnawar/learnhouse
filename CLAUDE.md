@@ -9239,6 +9239,19 @@ Como campus.udia.es: azul noche y SOLO la N, sin ningún texto (lo pidió el usu
   placa. El botón no se aclara en el modo oscuro de Gmail (`_botones` y `ESTILO_GMAIL` en
   `emails.py`): un botón principal nuevo tiene que llevar `class="brand-btn"`.
 
+## Leads con solo el teléfono y la lista de intermedio (27/12/2026)
+- **«Habla con un asesor»** (ventana de la web): nombre, teléfono y qué busca, a
+  `POST /contactos/asesor` (`services/contactos/asesor.py`, cabecera: LEERLA). Todo el CRM
+  va por correo, así que lleva uno provisional (`tel-…@sin-correo.holandesnawar.com`):
+  nunca se le manda nada y no deja crear enlace de pago ni agendar hasta poner el de
+  verdad en la ficha («Añadir correo», que mueve todo lo suyo). Si ese teléfono ya es de
+  alguien, va a su ficha. **Una pantalla que enseñe o use el correo de un lead:
+  `es_provisional` / `lib/nawar/sinCorreo.ts`.**
+- **La lista de espera de intermedio** (`lista-intermedio`) entra en «Más adelante» con el
+  nivel puesto, y la columna lleva arriba «Todos / Nivel intermedio» (`filtrosDeNivel`). No
+  es otra columna.
+- Las cartas (`_carta_layout`) llevan el mismo banner que los demás correos.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.
@@ -12359,3 +12372,21 @@ formulario al lado; en el móvil, el panel arriba.
 - Fuera el botón de Google y la biografía del registro por invitación. Las pausas
   (`AccesoPausa`, `FormacionPausada`) siguen con la cara de la escuela.
 - Los colores de dentro de la caja de Stripe se ponen en Stripe → Configuración → Marca.
+
+## systeme.io: tope de 10 etiquetas (27/12/2026)
+El plan del usuario no deja más de 10 («Please upgrade your plan to create more tags»). Desde
+octubre ninguna etiqueta nueva que ponía el código («Admisión - …», «Llamada», «Matrícula»,
+«Lista de espera A1-A2») se creaba: el contacto entraba sin etiqueta y sin aviso.
+- Se borraron «Ebook Black Friday» y «Black Friday - no encaja» (con su regla) y se crearon
+  «Admisión - datos» y «Reto 7 días» (esta aún sin conectar). **No queda ninguna libre.**
+- ⚠️ **Las newsletters se envían por etiquetas: quien no tiene ninguna no las recibe.** «Black
+  Friday - lista» NO se borra: más de 280 personas solo tienen esa. Antes de quitar una
+  etiqueta, mirar quién se queda sin ninguna. Una etiqueta nueva hay que marcarla en cada envío.
+
+## La web nueva, publicada, y el logo en los PDF (27/12/2026)
+- **www.holandesnawar.com es ya la web nueva** (nawar-web #323). La anterior sigue en
+  `/zz-web-anterior/…`, sin medir nada y fuera de Google. Donde esta ficha hable de
+  `/zz-marca-q7x3k9`, la página está ahora en su dirección de verdad.
+- Los PDF de `presentaciones_leccion/` y `werkboek_m4/` llevan el logo nuevo. Los Werkboek ya puestos
+  los cambia `werkboek_m4.renovar_logo` al arrancar, una vez. Una presentación nueva: pasarla ya con el logo nuevo.
+- El mapa de páginas para los closers (`mapaWeb.ts`) está al día con la web nueva.

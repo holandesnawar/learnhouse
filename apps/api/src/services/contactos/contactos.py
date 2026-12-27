@@ -52,6 +52,10 @@ NOMBRES_TIPO = {
     "guia-hebben": "Descargó la guía hebben/zijn",
     "guia": "Descargó una guía",
     "lista-espera": "Se apuntó a la lista de espera",
+    # 27/12/2026: entra en Matrículas, en «Más adelante» con nivel intermedio.
+    "lista-intermedio": "Se apuntó a la lista de espera de Holandés intermedio",
+    # 27/12/2026: la ventana de la web con nombre y teléfono (asesor.py).
+    "asesor": "Pidió hablar con un asesor (dejó su teléfono)",
     "instagram": "Escribió por Instagram",
     "solicitud": "Pidió plaza por el formulario",
     "agendar-empezado": "Empezó el formulario de llamada (dejó sus datos)",
@@ -112,10 +116,10 @@ _CON_PRECIO = {"matricula", "pago", "senal"}
 # ("reunion") se ha matriculado, aunque la solicitud que manda la web no
 # llegue (la puerta de /payments/solicitudes tiene tope por IP). Sin esto no
 # saldría en el Contactos del closer, que filtra por esta fecha.
-_MATRICULA = {"solicitud", "matricula", "agendar-empezado", "admision", "cualificacion", "reunion", "senal", "llamada-equipo"}
+_MATRICULA = {"asesor", "solicitud", "matricula", "agendar-empezado", "admision", "cualificacion", "reunion", "senal", "llamada-equipo"}
 
 #: Pidió hablar con nosotros: el formulario de plaza o el de la llamada.
-_PIDIO = {"solicitud", "cualificacion", "agendar-empezado", "admision", "reunion", "llamada-equipo"}
+_PIDIO = {"asesor", "solicitud", "cualificacion", "agendar-empezado", "admision", "reunion", "llamada-equipo"}
 
 
 def etapa_de(tipos: set[str], tiene_cuenta: bool) -> str:
@@ -158,7 +162,7 @@ _VENTANA_AGENDAR_SEG = 24 * 3600
 
 #: Los eventos que se van REESCRIBIENDO mientras la persona avanza (una línea
 #: por persona y visita): /agendar y el proceso de admisión.
-_SE_COMPLETAN = ("agendar-empezado", "admision")
+_SE_COMPLETAN = ("agendar-empezado", "admision", "asesor")
 
 
 async def _empezado_reciente(email: str, db_session: AsyncSession, kind: str = "agendar-empezado") -> Optional[ContactEvent]:
@@ -301,6 +305,8 @@ def _que(kind: str, campos: dict) -> str:
     extra = campos.get("extra") or {}
     if kind == "admision":
         return _que_admision(extra)
+    if kind == "asesor" and extra.get("busca"):
+        return f"Pidió hablar con un asesor. Busca: «{extra['busca']}»"
     if kind == "matricula":
         if campos.get("utm_medium") == "enlace-pago" or "enlace-pago" in str(campos.get("recorrido") or ""):
             return "Abrió el enlace de pago que le mandó el equipo (llegó al pago y vio el precio)"

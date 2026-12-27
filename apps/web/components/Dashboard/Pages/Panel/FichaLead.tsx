@@ -35,6 +35,7 @@ import { colorCloser } from '@lib/nawar/colorCloser'
 import { avisoTrasBorrar, borrarContacto, cuandoLlamar, hoyISO, mandarATemplada, ponerRecordatorio, type Cita, type VolverALlamar } from '@services/stats/contactos'
 import { CANALES, asignarCloser, euros, fechaCorta, haceCuanto, moverTarjeta, type Canal, type EtapaTablero, type FichaCliente as Ficha } from '@services/panel/panel'
 import EditarDatos from './EditarDatos'
+import { correoVisible, sinCorreo } from '@/lib/nawar/sinCorreo'
 import EnlacePago from './EnlacePago'
 import IntentosContacto from './IntentosContacto'
 import NuevaLlamada from './NuevaLlamada'
@@ -126,6 +127,8 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
   // «Lo que ha pasado» entero o solo lo último.
   const [todo, setTodo] = useState(false)
   const cobrar = useRef<HTMLDivElement | null>(null)
+  // Solo dejó su teléfono en la web (27/12): sin su correo no hay ni llamada ni pago.
+  const falta = sinCorreo(ficha.email)
   const [agendar, setAgendar] = useState(false)
   const [cambiarCita, setCambiarCita] = useState<Cita | null>(null)
   const [editando, setEditando] = useState(false)
@@ -300,7 +303,7 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
             Escribirle
           </a>
         ) : null}
-        <button onClick={() => setAgendar(true)} className={BOTON}>
+        <button onClick={() => (falta ? setEditando(true) : setAgendar(true))} className={BOTON}>
           Agendar llamada
         </button>
       </Paso>
@@ -364,7 +367,7 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
           <MessageCircle size={14} /> WhatsApp
         </a>
       ) : null}
-      <button onClick={() => setAgendar(true)} className={BOTON}>
+      <button onClick={() => (falta ? setEditando(true) : setAgendar(true))} className={BOTON}>
         <CalendarPlus size={14} /> Agendar<span className="max-sm:hidden"> llamada</span>
       </button>
       {/* En el ordenador, «Cobrar» está siempre a la vista a la derecha; en el
@@ -376,14 +379,14 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
         {(cerrar) => (
           <>
             {tel ? <Opcion href={`tel:+${tel}`}>Llamar por teléfono</Opcion> : null}
-            <Opcion href={`mailto:${ficha.email}`}>Escribirle un correo</Opcion>
+            {falta ? null : <Opcion href={`mailto:${ficha.email}`}>Escribirle un correo</Opcion>}
             <Opcion
               onClick={() => {
                 cerrar()
                 setEditando(true)
               }}
             >
-              {ficha.telefono ? 'Corregir nombre o teléfono' : 'Añadir su teléfono'}
+              {falta ? 'Añadir su correo' : ficha.telefono ? 'Corregir nombre o teléfono' : 'Añadir su teléfono'}
             </Opcion>
             {ficha.templada?.estado === 'pendiente' ? null : (
               <Opcion
@@ -476,8 +479,20 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
 
       <div ref={cobrar} className="mt-[22px] scroll-mt-4 rounded-[10px] border border-[#E6E8EE] bg-white px-4 py-3.5">
         <p className="text-[14px] font-semibold mb-2.5">Cobrar</p>
-        <EnlacePago email={ficha.email} nombre={ficha.nombre} telefono={ficha.telefono} />
-        <div className="mt-3 pt-3 border-t border-[#F0F1F5]">{plaza}</div>
+        {falta ? (
+          <p className="text-[13.5px]">
+            Solo dejó su teléfono.{' '}
+            <button onClick={() => setEditando(true)} className={ENLACE}>
+              Añade su correo
+            </button>{' '}
+            para crearle un enlace de pago.
+          </p>
+        ) : (
+          <>
+            <EnlacePago email={ficha.email} nombre={ficha.nombre} telefono={ficha.telefono} />
+            <div className="mt-3 pt-3 border-t border-[#F0F1F5]">{plaza}</div>
+          </>
+        )}
         {ficha.pagos.length ? (
           <div className="mt-3 pt-3 border-t border-[#F0F1F5]">
             <p className="flex items-baseline justify-between gap-3 text-[13px] font-medium">
@@ -520,7 +535,7 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
       <LadoTitulo
         extra={
           <button onClick={() => setEditando((x) => !x)} className={ENLACE}>
-            {ficha.telefono ? 'Editar' : 'Añadir teléfono'}
+            {falta ? 'Añadir correo' : ficha.telefono ? 'Editar' : 'Añadir teléfono'}
           </button>
         }
       >
@@ -528,9 +543,13 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
       </LadoTitulo>
       <Props>
         <Prop t="Correo">
-          <a href={`mailto:${ficha.email}`} className="hover:underline">
-            {ficha.email}
-          </a>
+          {falta ? (
+            <span className="text-[#8A93A3]">No lo tenemos</span>
+          ) : (
+            <a href={`mailto:${ficha.email}`} className="hover:underline">
+              {ficha.email}
+            </a>
+          )}
         </Prop>
         <Prop t="WhatsApp">
           {tel ? (
@@ -556,7 +575,7 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
   return (
     <>
       <Marco
-        nombre={ficha.nombre || ficha.email}
+        nombre={ficha.nombre || correoVisible(ficha.email)}
         estado={estado}
         acciones={acciones}
         bajoCabecera={
@@ -566,10 +585,12 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
               nombre={ficha.nombre}
               telefono={ficha.telefono}
               onCancelar={() => setEditando(false)}
-              onGuardado={() => {
+              onGuardado={(nuevo) => {
                 setEditando(false)
-                cargar()
                 onCambio?.()
+                // Con su correo ya puesto es otra ficha: esta se cierra.
+                if (nuevo) onClose()
+                else cargar()
               }}
             />
           ) : null

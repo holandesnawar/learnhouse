@@ -205,6 +205,32 @@ async def api_evento(
     return {"ok": True, "id": fila.id}
 
 
+class PedidoAsesor(BaseModel):
+    nombre: str = ""
+    telefono: str = ""
+    #: Qué busca con la formación (la segunda pantalla). Vacío en el primer aviso.
+    busca: str = ""
+    recorrido: list[str] = []
+    referrer: str = ""
+    utm_source: str = ""
+    utm_medium: str = ""
+    utm_campaign: str = ""
+    utm_content: str = ""
+    utm_term: str = ""
+    utm_placement: str = ""
+
+
+@router.post("/asesor", summary="La web avisa de quien pide hablar con un asesor (nombre y teléfono, sin correo).")
+async def api_asesor(request: Request, data: PedidoAsesor, db_session: AsyncSession = Depends(get_db_session)):
+    _candado_web(request)
+    from src.services.contactos.asesor import dejar_datos
+
+    try:
+        return await dejar_datos(data.model_dump(), db_session)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @router.get(
     "/org/{org_id}",
     summary="Todos los contactos, una ficha por persona, el más reciente primero.",
@@ -628,6 +654,9 @@ async def api_reservar(
     db_session: AsyncSession = Depends(get_db_session),
 ):
     await exigir_acceso(request, org_id, current_user, "contactos", db_session)
+    from src.services.contactos.asesor import exigir_correo_de_verdad
+
+    exigir_correo_de_verdad(data.email)
     from src.services.contactos.reservar import reservar
 
     await _comprobar_evento(data.evento, data.email.strip().lower(), current_user, org_id, db_session)
@@ -1033,6 +1062,9 @@ async def api_enlace_pago(
     from src.services.payments.enlace import DIAS_VALIDEZ, firmar
     from src.services.payments.payments import _academy_url, precio_panel_cents
 
+    from src.services.contactos.asesor import exigir_correo_de_verdad
+
+    exigir_correo_de_verdad(data.email)
     email = data.email.strip().lower()
     if "@" not in email or not data.first_name.strip():
         raise HTTPException(status_code=400, detail="Hacen falta el nombre y un correo válido")
@@ -1277,6 +1309,8 @@ class DatosContacto(BaseModel):
     nombre: str = ""
     apellidos: str = ""
     telefono: str = ""
+    # Su correo de verdad, si solo había dejado el teléfono (27/12/2026, asesor.py).
+    correo: str = ""
     # La cuenta del alumno, si se corrige desde su ficha de alumno (06/12/2026).
     user_id: Optional[int] = None
 
@@ -1298,9 +1332,15 @@ async def api_corregir_datos(
     from src.services.contactos.contactos import corregir_datos
 
     try:
-        return await corregir_datos(
-            data.email, data.nombre, data.apellidos, data.telefono, _nombre(current_user), db_session, org_id=org_id, user_id=data.user_id
+        email = data.email
+        if data.correo.strip():
+            from src.services.contactos.asesor import poner_correo
+
+            email = await poner_correo(email, data.correo, _nombre(current_user), db_session)
+        hecho = await corregir_datos(
+            email, data.nombre, data.apellidos, data.telefono, _nombre(current_user), db_session, org_id=org_id, user_id=data.user_id
         )
+        return {**hecho, "email": email}
     except LookupError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except ValueError as e:
