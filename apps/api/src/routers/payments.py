@@ -44,6 +44,29 @@ def _enforce_enroll_rate_limit(request: Request) -> None:
         )
 
 
+def venta_por_la_web() -> bool:
+    """¿Se puede comprar sin un enlace del equipo? De serie, no."""
+    import os
+
+    return (os.environ.get("LEARNHOUSE_VENTA_WEB") or "").strip().lower() in ("si", "sí")
+
+
+def solo_con_enlace() -> None:
+    """Cierra las rutas que abren un pago a cualquiera (27/12/2026).
+
+    Cobraban 435 € mientras los enlaces del panel cobran 597 €, y se llegaba a
+    ellas desde el «Cambiar» de la propia caja. Los enlaces del equipo no pasan
+    por aquí: van por `/pagar/{token}` y `/reserva/{token}`. Para volver a
+    vender desde la web, `LEARNHOUSE_VENTA_WEB=si`, y antes mirar el precio
+    (`precio_base_cents`).
+    """
+    if not venta_por_la_web():
+        raise HTTPException(
+            status_code=403,
+            detail="La matrícula se hace con un asesor. Escríbenos y te mandamos tu enlace de pago.",
+        )
+
+
 def _es_la_web(request: Request) -> bool:
     """La cabecera X-Web-Token coincide con LEARNHOUSE_WEB_TOKEN. Sin la
     variable puesta, nunca: si no, cualquiera se saltaría el tope."""
@@ -57,6 +80,7 @@ def _es_la_web(request: Request) -> bool:
 
 @router.post(
     "/enroll",
+    dependencies=[Depends(solo_con_enlace)],
     response_model=EnrollmentResponse,
     summary="Save the enrollment intent + open a pre-filled Stripe Checkout.",
 )
@@ -72,6 +96,7 @@ async def api_enroll(
 
 @router.post(
     "/enroll-intent",
+    dependencies=[Depends(solo_con_enlace)],
     response_model=EnrollmentIntentResponse,
     summary="Guarda la matrícula y abre la sesión de pago embebida de Stripe.",
     description=(
@@ -351,6 +376,7 @@ async def api_mollie_aviso(request: Request, db_session: AsyncSession = Depends(
 
 @router.get(
     "/checkout/formacion",
+    dependencies=[Depends(solo_con_enlace)],
     summary="Redirect the buyer to a Stripe Checkout Session for the formación.",
     description=(
         "Public endpoint. The external landing's 'Comprar' button can link straight "

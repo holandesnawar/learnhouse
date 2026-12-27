@@ -50,22 +50,13 @@ const COURSE_FEATURES = [
 // landing dice 15 en nueve sitios. Prometer 14 aquí sería ofrecer menos de lo
 // que ya está publicado, que es la dirección mala del error.
 /**
- * A dónde vuelve quien pulsa "Cambiar" para corregir una errata.
+ * A dónde va quien ve un dato mal escrito, o llega aquí sin su enlace.
  *
- * ⚠️ Iba a /matricula-formacion-nawar-a0-a1 (con el A0-A1 al final), y esa URL
- * tiene una REDIRECCIÓN 302 a la lista de espera en astro.config.mjs de
- * nawar-web. O sea que alguien a punto de pagar, que solo quería arreglar una
- * letra de su correo, acababa en la lista de espera. El peor sitio posible
- * para perder a alguien: ya había decidido comprar.
- *
- * La buena es /matricula-formacion-nawar, que además tiene su propia puerta de
- * plazas: si la convocatoria está cerrada, redirige ella sola a la lista de
- * espera, que ahí sí es lo correcto.
- *
- * Está aquí arriba y no escrita dos veces abajo para que no vuelvan a
- * separarse: la usan el "Cambiar" y el "Volver a la matrícula" del error.
+ * ⚠️ Nunca a un formulario que cobre (27/12/2026). Había un «Cambiar» que
+ * llevaba al de la web, y ese abría un pago nuevo de 435 € a quien tenía un
+ * enlace nuestro de 597 €. Los datos los corrige el equipo mandando otro enlace.
  */
-const MATRICULA_URL = 'https://www.holandesnawar.com/matricula-formacion-nawar'
+const ESCRIBENOS_URL = 'https://www.holandesnawar.com/contacto'
 
 export const GUARANTEE_DAYS = 15
 
@@ -139,9 +130,9 @@ const NAWAR_APPEARANCE = {
 
 function MissingParams() {
   return (
-    <AvisoAcceso titulo={['Falta algo', 'para abrir el pago.']}>
-      <p className="ac-texto">Vuelve al formulario de matrícula y lo preparamos otra vez.</p>
-      <BotonIr href={MATRICULA_URL}>Volver a la matrícula</BotonIr>
+    <AvisoAcceso titulo={['Falta tu', 'enlace de pago.']}>
+      <p className="ac-texto">Abre el enlace completo que te enviamos. Si ya no funciona, escríbenos y te mandamos otro.</p>
+      <BotonIr href={ESCRIBENOS_URL}>Escríbenos</BotonIr>
     </AvisoAcceso>
   )
 }
@@ -163,13 +154,13 @@ export function CabeceraPago({ tipo = '', cuotas = 0 }: { tipo?: TipoPago; cuota
 }
 
 /**
- * "Pagando como X · email", con su botón de Cambiar.
+ * "Pagando como X · email".
  *
- * Se queda aunque la caja de pago la pinte Stripe: le confirma al comprador
- * que sus datos han viajado bien desde el formulario, y el "Cambiar" le deja
- * corregir una errata sin tener que rehacer el pago.
+ * Se queda aunque la caja de pago la pinte Stripe: le confirma al comprador que
+ * el enlace es el suyo. Con `corregir`, a la derecha sale cómo avisar de un dato
+ * mal escrito (se abre aparte, sin perder el pago).
  */
-export function PagandoComo({ email, fullName, cambiar = true }: { email: string; fullName: string; cambiar?: boolean }) {
+export function PagandoComo({ email, fullName, corregir = true }: { email: string; fullName: string; corregir?: boolean }) {
   if (!email) return null
   return (
     <div className="pg-como">
@@ -177,7 +168,11 @@ export function PagandoComo({ email, fullName, cambiar = true }: { email: string
         {fullName ? <b>{fullName}</b> : null}
         {email}
       </span>
-      {cambiar ? <a href={MATRICULA_URL}>Cambiar</a> : null}
+      {corregir ? (
+        <a href={ESCRIBENOS_URL} target="_blank" rel="noreferrer">
+          ¿Un dato mal? Escríbenos
+        </a>
+      ) : null}
     </div>
   )
 }
@@ -253,7 +248,7 @@ function CajaDeStripe({
   return (
     <>
       <CabeceraPago tipo={tipo} cuotas={cuotas} />
-      <PagandoComo email={email} fullName={fullName} cambiar={!tipo && !cuotas} />
+      <PagandoComo email={email} fullName={fullName} corregir={!tipo && !cuotas} />
       {/* En una señal (50 €) hablar de pagar a plazos confunde; y en el plan
           propio de plazos, Klarna es justo lo que no ha funcionado. */}
       {tipo === 'senal' || cuotas ? null : <AvisoPlazos />}

@@ -21,6 +21,7 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    {"id": "pago-solo-con-enlace", "titulo": "La formación solo se paga con vuestro enlace", "que": "En la caja, «Cambiar» llevaba a un formulario que cobraba 435 € a quien tenía un enlace de 597 €. Ahora dice «¿Un dato mal? Escríbenos», y los formularios que cobraban sin enlace quedan cerrados en la web y en la escuela.", "donde": ["escuela", "web"], "tipo": "arreglo", "estado": "listo", "dia": "2026-12-27"},
     {"id": "web-nueva", "titulo": "La web nueva, publicada", "que": "La home, la formación, el blog y las demás páginas pasan al diseño nuevo. La web anterior queda guardada y fuera de Google.", "donde": ["web"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-27g", "dia": "2026-12-27"},
     {"id": "logo-pdf-curso", "titulo": "El logo nuevo en los PDF del curso", "que": "Las presentaciones de los módulos 5 a 8 y los Werkboek del módulo 4 llevaban aún el logo antiguo.", "donde": ["escuela"], "tipo": "arreglo", "estado": "publicado", "version": "2026-12-27g", "dia": "2026-12-27"},
     {"id": "asesor-telefono", "titulo": "«Hablar con un asesor» entra en Matrículas", "que": "Quien deja su nombre y su teléfono en la ventana de la web sale en Nuevo con lo que busca. Como no deja correo, la ficha lo pide antes de crear un enlace de pago o agendar.", "donde": ["escuela", "web"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-27g", "dia": "2026-12-27"},

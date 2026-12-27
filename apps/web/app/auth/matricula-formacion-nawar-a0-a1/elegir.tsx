@@ -69,7 +69,7 @@ function Elegir() {
       <h1>
         Elige en <span>cuántos pagos.</span>
       </h1>
-      <PagandoComo email={email} fullName={nombre} cambiar={false} />
+      <PagandoComo email={email} fullName={nombre} corregir={false} />
       <AvisoPago>
         Entras en la escuela con el primer pago. Los demás se cobran solos cada mes con el mismo método de pago, y con el
         último se acaba: no hay nada que cancelar.

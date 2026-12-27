@@ -265,3 +265,27 @@ async def test_un_closer_no_baja_de_100_euros_a_plazos_a_medida():
     # El administrador, sin límite.
     r, firmado = await _crear_enlace({"plan": "plazos", "total_cents": 100, "cuotas": 2}, admin=True)
     assert firmado["pt"] == 100
+
+
+# ── Solo se paga con un enlace del equipo (27/12/2026) ───────────────────────
+
+
+def _dependencias(ruta):
+    return [d.call for r in R.router.routes if r.path == ruta for d in r.dependant.dependencies]
+
+
+def test_nadie_abre_un_pago_de_435_sin_enlace(monkeypatch):
+    monkeypatch.delenv("LEARNHOUSE_VENTA_WEB", raising=False)
+    for ruta in ("/enroll", "/enroll-intent", "/checkout/formacion"):
+        assert R.solo_con_enlace in _dependencias(ruta), ruta
+    with pytest.raises(R.HTTPException) as e:
+        R.solo_con_enlace()
+    assert e.value.status_code == 403
+
+
+def test_los_enlaces_del_equipo_siguen_abiertos(monkeypatch):
+    for ruta in ("/pagar/{token}", "/reserva/{token}", "/webhook"):
+        assert any(r.path == ruta for r in R.router.routes), ruta
+        assert R.solo_con_enlace not in _dependencias(ruta), ruta
+    monkeypatch.setenv("LEARNHOUSE_VENTA_WEB", "si")
+    R.solo_con_enlace()
