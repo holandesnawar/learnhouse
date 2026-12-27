@@ -9220,7 +9220,7 @@ Los canales de chat (Victorias) no llevan portada de serie: «⋯ → Poner port
 (`Portada enChat`), encima de los mensajes y sin pasar del 30 % de la pantalla.
 
 ## La pantalla de entrada en el navegador (27/12/2026)
-Como campus.udia.es: azul noche con la N y «Entrando en tu escuela».
+Como campus.udia.es: azul noche y SOLO la N, sin ningún texto (lo pidió el usuario).
 `lib/nawar/entradaWeb.ts` (cabecera: LEERLA; con test) + `Objects/Entrada/EntradaWeb.tsx`.
 - Sale en la primera página de cada pestaña, al llegar al inicio de sesión desde la web y
   después de entrar. Dura lo que tarde la página (0,6 s como mínimo, 4 s como mucho).

@@ -7,7 +7,7 @@ import { seQuita } from '@/lib/nawar/entradaWeb'
  * La pantalla de entrada en el navegador. Leer la cabecera de
  * lib/nawar/entradaWeb.ts: ahí se decide cuándo sale (clase `entrada` en
  * <html>); aquí se pinta y se quita. Si esto no llegara a arrancar, se quita
- * sola a los 6 s (globals.css).
+ * sola a los 6 s (globals.css). Solo el logo, SIN texto (lo pidió el usuario).
  */
 export default function EntradaWeb() {
   useEffect(() => {
@@ -30,7 +30,6 @@ export default function EntradaWeb() {
     <div className="entrada-web" aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={BRAND.n.oscuro} alt="" width={88} height={83} loading="lazy" />
-      <p>Entrando en tu escuela</p>
     </div>
   )
 }
