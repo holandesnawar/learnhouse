@@ -75,6 +75,25 @@ def test_una_parte_mal_enlazada_no_descoloca_el_cuaderno():
     assert p["raras"] == [{"cap": 0, "clase": "2.2 Flashcards", "abre": l3, "es_de": L2}]
 
 
+def test_uno_nuestro_a_mitad_se_rehace_al_final():
+    p = W.plan([[
+        _c("2.1 Samenvatting", L2),
+        {**_c("2.2 Werkboek", pdf=True), "nuestro": True},
+        _c("2.2 Flashcards", "les-3-werkwoorden"),
+        _c("2.3 Oefening", L2),
+        _c("2.4 Lezen", L2),
+    ]])
+    assert p["quitar"] == [{"cap": 0, "i": 1}] and not [x for x in p["cambiar"] if x["leccion"] == L2]
+    assert [(x["leccion"], x["detras_de"], x["nombre"]) for x in p["crear"]] == [(L2, 4, "2.5 Werkboek")]
+
+
+def test_enlaces_de_las_dos_partes_mal_puestas():
+    assert W.enlace_bueno("2.2 Flashcards", "nawar:boodschappen/m3-les-3-grammatica/flashcards") == "nawar:boodschappen/m3-les-2-grammatica/flashcards"
+    assert W.enlace_bueno("5.2 Flashcards", "nawar:vrije-tijd/m5-les-2-meervoud/flashcards") == "nawar:vrije-tijd/m5-les-5-vergelijken/flashcards"
+    assert W.enlace_bueno("3.2 Flashcards", "nawar:boodschappen/m3-les-3-grammatica/flashcards") is None
+    assert W.enlace_bueno("2.2 Flashcards", "nawar:vrije-tijd/m5-les-2-meervoud/flashcards") is None
+
+
 def test_un_extra_metido_en_medio():
     p = W.plan([[
         _c("1.1 Samenvatting", L1),
@@ -193,9 +212,32 @@ def test_los_pone_una_vez_y_conserva_la_clase(tmp_path, monkeypatch):
             assert r["quitados"] == 1 and r["cambiados"] == [] == r["creados"]
             assert [(a.name, a.activity_uuid) for _, a in await lista(c1)] == antes and mal.published is False
 
+            # El módulo 5 de verdad: el de la lección 5 a mitad y sus tarjetas mal enlazadas
+            f5 = await lista(c5)
+            ca, wb5 = next((c, a) for c, a in f5 if a.name == "5.3 Werkboek")
+            wb5.name = "5.2 Werkboek"
+            ca.order = -1 + next(c.order for c, a in f5 if a.name == "5.2 lezen")
+            otra = next(a for _, a in f5 if a.name == "5.2 lezen")
+            otra.name, otra.content = "5.2 Flashcards", {"embed_url": "nawar:vrije-tijd/m5-les-2-meervoud/flashcards"}
+            sig = Activity(name="5.3 Oefening", activity_type=ActivityTypeEnum.TYPE_DYNAMIC, activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_EMBED,
+                           content={"embed_url": "nawar:vrije-tijd/m5-les-5-vergelijken/oefeningen"}, published=True, org_id=org.id, course_id=curso.id,
+                           activity_uuid="activity_sig", creation_date="", update_date="")
+            db.add(sig)
+            await db.flush()
+            db.add(ChapterActivity(order=ca.order + 1, chapter_id=c5, activity_id=sig.id, course_id=curso.id, org_id=org.id, creation_date="", update_date=""))
+            cfg.config = {**cfg.config, "werkboeks_subidos": ["m4-v1", "m4-logo-v1"]}
+            db.add_all([ca, wb5, otra, cfg])
+            await db.commit()
+            r = await W.poner_si_toca(db)
+            assert r["creados"] == ["m5-les-5-vergelijken"] and r["quitados"] == 1
+            cinco = [a for _, a in await lista(c5) if a.name.startswith("5.")]
+            assert [a.name for a in cinco] == ["5.1 resumen", "5.2 Flashcards", "5.3 Oefening", "5.4 Werkboek"]
+            assert cinco[1].content["embed_url"] == "nawar:vrije-tijd/m5-les-5-vergelijken/flashcards"
+            assert (await W.detalle(db, curso.id))["raras"] == []
+
             # Una sola vez, y sin perder las marcas de antes
             assert await W.poner_si_toca(db) is None
             assert cfg.config["werkboeks_subidos"] == ["m4-v1", "m4-logo-v1", W.MARCA]
-            assert len(await lista(c5)) == 18
+            assert len(await lista(c5)) == 19  # 18 y la que añade esta prueba
 
     asyncio.run(prueba())
