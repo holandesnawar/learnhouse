@@ -37,7 +37,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 logger = logging.getLogger(__name__)
 
-MARCA = "todos-2026-12-27b"  # la «b» arregla el módulo 3 (ver `plan`)
+MARCA = "todos-2026-12-27c"  # la «b» arregló el módulo 3; la «c», el 5.2 (ver `plan`)
 _NUESTRO = "documentpdf_werkboek_todos-2026-12-27_"  # así empiezan los archivos de esta tanda
 CARPETA = Path(__file__).parent / "werkboeks"
 FORMACION = "course_8a1d1fab-ffbb-44ef-8f21-04ef63676d6e"
@@ -81,6 +81,22 @@ LECCIONES: list[tuple[str, str, str]] = [
 ]
 
 _ES_CUADERNO = re.compile(r"werk\s*(?:boek|book)|cuaderno", re.I)
+
+
+# Dos partes que abrían las tarjetas de otra lección (vistas el 27/12/2026 en
+# `raras`): (nombre de la clase, lección que abría, la suya).
+MAL_ENLAZADAS = [
+    ("2.2 Flashcards", "m3-les-3-grammatica", "m3-les-2-grammatica"),
+    ("5.2 Flashcards", "m5-les-2-meervoud", "m5-les-5-vergelijken"),
+]
+
+
+def enlace_bueno(nombre: str, embed: str) -> str | None:
+    """El enlace corregido de una parte mal enlazada, o None. Pura."""
+    for clase, mala, buena in MAL_ENLAZADAS:
+        if (nombre or "").strip() == clase and leccion_de(embed) == mala:
+            return embed.replace(f"/{mala}/", f"/{buena}/", 1)
+    return None
 
 
 def leccion_de(embed: Any) -> str | None:
@@ -151,6 +167,10 @@ def plan(capitulos: list[list[dict]]) -> dict:
 
     def repartir(k: int, lid: str, ultima: int, candidatos: list[int]) -> None:
         puestas.add(lid)
+        # Uno nuestro a mitad de la lección no vale: se rehace al final.
+        for j in [j for j in candidatos if j < ultima and capitulos[k][j].get("nuestro")]:
+            quitar.append({"cap": k, "i": j})
+            candidatos = [x for x in candidatos if x != j]
         buenos = [j for j in candidatos if not capitulos[k][j].get("nuestro")] or candidatos[-1:]
         if buenos:
             cambiar.append({"cap": k, "i": buenos[0], "leccion": lid, "archivo": datos[lid][0]})
@@ -310,6 +330,15 @@ async def poner_si_toca(db: AsyncSession) -> dict | None:
             db.add(act)
             cambiados.append(x["leccion"])
             logger.warning("Werkboeks: «%s» lleva ahora %s", act.name, x["archivo"])
+        for x in p["raras"]:
+            act = next((a for _, a in caps[x["cap"]][2] if a.name == x["clase"] and leccion_de((a.content or {}).get("embed_url")) == x["abre"]), None)
+            nuevo = enlace_bueno(x["clase"], str((act.content or {}).get("embed_url") or "")) if act else None
+            if act and nuevo:
+                act.content = {**act.content, "embed_url": nuevo}
+                act.update_date = ahora
+                flag_modified(act, "content")
+                db.add(act)
+                logger.warning("Werkboeks: «%s» abre ya su lección (%s)", act.name, x["es_de"])
         # Los que creamos de más: fuera del capítulo (la clase queda sin publicar)
         for x in p["quitar"]:
             ca, act = caps[x["cap"]][2][x["i"]]
