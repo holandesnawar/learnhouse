@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import CheckoutClient from './checkout'
 import ElegirPlazos from './elegir'
-import MatriculaClient from './matricula'
 import Financiar from './financiar'
 
 export const metadata: Metadata = {
@@ -11,15 +10,13 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic'
 
-// Two-step flow lives on one route so the page is always served by Next
-// (new auth subpaths kept 404ing in the Railway image even after
-// cache-bumps). When the backend has redirected back with the Stripe
-// client_secret + publishable_key, we mount the embedded checkout;
-// otherwise we show the matricula form.
+// La caja de pago: se abre solo con un enlace del equipo (`cs` + `pk`). Sin él
+// sale «Falta tu enlace de pago». Aquí hubo un formulario que cobraba 435 € a
+// cualquiera; se quitó el 27/12/2026 (ver `solo_con_enlace` en routers/payments.py).
 export default async function MatriculaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ cs?: string; pk?: string; ei?: string; elegir?: string; t?: string; financiar?: string }>
+  searchParams: Promise<{ elegir?: string; t?: string; financiar?: string }>
 }) {
   const params = await searchParams
   // El enlace «A plazos» del equipo: primero se elige 3 o 4 pagos (elegir.tsx).
@@ -30,8 +27,5 @@ export default async function MatriculaPage({
   if (params.financiar) {
     return <Financiar />
   }
-  if (params.cs && params.pk) {
-    return <CheckoutClient />
-  }
-  return <MatriculaClient />
+  return <CheckoutClient />
 }

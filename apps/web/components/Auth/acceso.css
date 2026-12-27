@@ -133,7 +133,7 @@
 .pg .ac-lado { align-items: start; padding: 56px 48px 40px; }
 .pg .ac-in { max-width: 580px; }
 .pg h1 { margin-bottom: 26px; font-size: 38px; }
-.pg .pg-como { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 24px; padding: 14px 0; border-top: 1px solid var(--raya); border-bottom: 1px solid var(--raya); font-size: 15.5px; line-height: 23px; }
+.pg .pg-como { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 24px; padding: 14px 0; border-top: 1px solid var(--raya); border-bottom: 1px solid var(--raya); font-size: 15.5px; line-height: 23px; }
 .pg .pg-como > span { min-width: 0; overflow-wrap: anywhere; }
 .pg .pg-como b { display: block; font-weight: 600; }
 .pg .pg-como a { flex: none; font-weight: 600; color: var(--clave); }

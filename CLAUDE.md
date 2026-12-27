@@ -9252,6 +9252,17 @@ Como campus.udia.es: azul noche y SOLO la N, sin ningún texto (lo pidió el usu
   es otra columna.
 - Las cartas (`_carta_layout`) llevan el mismo banner que los demás correos.
 
+## Solo se paga con un enlace del equipo (27/12/2026)
+El «Cambiar» de la caja de pago llevaba al formulario de la web, que abría un pago de 435 € a quien
+tenía un enlace del panel de 597 €. Cerradas todas las entradas sin enlace:
+- `/payments/enroll`, `/enroll-intent` y `/checkout/formacion` contestan 403 (`solo_con_enlace` en
+  `routers/payments.py`; `LEARNHOUSE_VENTA_WEB=si` las reabre, y en Vercel `VENTA_WEB=si`). Los enlaces
+  del equipo (`/pagar/{token}`, `/reserva/{token}`) no pasan por ahí.
+- En la caja, «¿Un dato mal? Escríbenos» (se abre aparte). Sin enlace sale «Falta tu enlace de pago»:
+  el formulario viejo (`matricula.tsx`) se quitó. **Nunca poner en la caja un enlace a algo que cobre.**
+- En la web, `/matricula-formacion-nawar`, `/formacion-nawar` y `/formacion-a0-a1` mandan a `/formacion`.
+- Los 435 € (`PRECIO_BASE_CENTS`) ya no los cobra nadie salvo los enlaces antiguos que los llevan firmados.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.

@@ -149,7 +149,7 @@ function Formulario() {
     >
       <form onSubmit={seguir}>
         <CabeceraPago />
-        <PagandoComo email={email} fullName={`${d.nombre} ${d.apellidos}`.trim()} cambiar={false} />
+        <PagandoComo email={email} fullName={`${d.nombre} ${d.apellidos}`.trim()} corregir={false} />
         <AvisoPago>
           <b>Entra hoy y paga después o en varias veces.</b> Escribe tu nombre y tu dirección como en tu documento. Te dicen
           al momento si está aprobado.
