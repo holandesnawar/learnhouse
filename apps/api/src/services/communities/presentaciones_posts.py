@@ -142,11 +142,13 @@ async def pasar_si_toca() -> None:
                     logger.exception("No se pudo crear la novedad en borrador")
                 # Los Werkboek del módulo 4, al final de cada lección (07/12/2026).
                 try:
-                    from src.services.courses.werkboek_m4 import meter_si_toca
+                    from src.services.courses.werkboek_m4 import meter_si_toca, renovar_logo
 
                     for org_id in await meter_si_toca(db):
                         hechos.setdefault(org_id, [])
                         logger.warning("Werkboek del módulo 4 metidos en la escuela %s", org_id)
+                    if cambiados := await renovar_logo(db):
+                        logger.warning("Werkboek del módulo 4 con el logo nuevo: %s", cambiados)
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudieron meter los Werkboek del módulo 4")
                 # El banco de temas de las clases en directo, una vez (25/12/2026).

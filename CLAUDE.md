@@ -12382,3 +12382,11 @@ octubre ninguna etiqueta nueva que ponía el código («Admisión - …», «Lla
 - ⚠️ **Las newsletters se envían por etiquetas: quien no tiene ninguna no las recibe.** «Black
   Friday - lista» NO se borra: más de 280 personas solo tienen esa. Antes de quitar una
   etiqueta, mirar quién se queda sin ninguna. Una etiqueta nueva hay que marcarla en cada envío.
+
+## La web nueva, publicada, y el logo en los PDF (27/12/2026)
+- **www.holandesnawar.com es ya la web nueva** (nawar-web #323). La anterior sigue en
+  `/zz-web-anterior/…`, sin medir nada y fuera de Google. Donde esta ficha hable de
+  `/zz-marca-q7x3k9`, la página está ahora en su dirección de verdad.
+- Los PDF de `presentaciones_leccion/` y `werkboek_m4/` llevan el logo nuevo. Los Werkboek ya puestos
+  los cambia `werkboek_m4.renovar_logo` al arrancar, una vez. Una presentación nueva: pasarla ya con el logo nuevo.
+- El mapa de páginas para los closers (`mapaWeb.ts`) está al día con la web nueva.

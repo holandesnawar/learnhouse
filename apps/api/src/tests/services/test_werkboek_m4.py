@@ -112,4 +112,17 @@ def test_mete_los_werkboek_en_su_sitio_una_vez(tmp_path, monkeypatch):
             n = len((await db.execute(select(ChapterActivity))).all())
             assert n == len(filas)
 
+            # El logo nuevo: cambia el archivo de los nuestros, una vez, y no toca otros
+            otro = Activity(name="1.9 Werkboek", activity_type=ActivityTypeEnum.TYPE_DOCUMENT, activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DOCUMENT_PDF,
+                            content={"filename": "documentpdf_mio.pdf"}, published=True, org_id=org.id, course_id=curso.id, activity_uuid="activity_otro",
+                            creation_date="", update_date="")
+            db.add(otro)
+            await db.commit()
+            uuid0 = wb[0].activity_uuid
+            assert await W.renovar_logo(db) == 6
+            assert otro.content["filename"] == "documentpdf_mio.pdf"
+            assert wb[0].activity_uuid == uuid0 and wb[0].content["filename"].startswith("documentpdf_werkboek_logo2_m4-")
+            assert (f.parent / wb[0].content["filename"]).read_bytes()[:5] == b"%PDF-"
+            assert await W.renovar_logo(db) == 0
+
     asyncio.run(prueba())
