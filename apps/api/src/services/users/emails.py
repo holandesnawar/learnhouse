@@ -1,5 +1,6 @@
 import html
 import logging
+import re
 from datetime import datetime
 from typing import List, Optional
 from urllib.parse import quote
@@ -82,9 +83,10 @@ PRIVACY_URL = "https://www.holandesnawar.com/politica-de-privacidad"
 # `apps/web/scripts/generar-marca.cjs`). Antes venían de CloudFront, el almacén
 # de systeme.io, con el logo antiguo dibujado dentro.
 #
-# - Las tres llevan su azul noche (#160E70) DENTRO de la imagen: en modo oscuro
-#   el correo cambia los colores de alrededor, pero no los de una imagen, así
-#   que el logo se lee igual. Por eso el del pie es una placa y no el logo suelto.
+# - En modo oscuro el correo cambia los colores de alrededor, pero no los de una
+#   imagen: el banner y la franja llevan su azul dentro, y el del pie es el logo
+#   sin fondo con borde blanco (kit de la marca, 06-bordes): sobre blanco el borde
+#   no se ve y sobre oscuro es lo que deja leer las letras marino.
 # - Si la escuela está reiniciándose justo al abrir el correo, sale el texto
 #   «Holandés Nawar» (`alt`) hasta que vuelva; Gmail además guarda su copia.
 # - ⚠️ No borrar ni renombrar esos archivos: los correos ya enviados los siguen
@@ -98,13 +100,37 @@ BANNER_HTML = (
     f'style="display: block; width: 100%; max-width: 600px; height: auto; border: 0; border-radius: 10px;" />'
 )
 # El del pie de todos los correos.
-LOGO_URL = f"{ACADEMY_URL}/nawar-correo-pie.png"
+LOGO_URL = f"{ACADEMY_URL}/nawar-correo-pie-2.png"
 FOOTER_LOGO_HTML = (
-    f'<img src="{LOGO_URL}" alt="Holandés Nawar" width="132" '
-    f'style="display: block; width: 132px; height: auto; border: 0;" />'
+    f'<img src="{LOGO_URL}" alt="Holandés Nawar" width="156" '
+    f'style="display: block; width: 156px; height: auto; border: 0;" />'
 )
 # El de la franja de las cartas (`_carta_layout`).
 FRANJA_URL = f"{ACADEMY_URL}/nawar-correo-franja.png"
+
+
+#: El azul de los botones y de la firma: el marino del logo (27/12/2026, «debe ser
+#: oscuro en modo claro y oscuro»). Gmail en modo oscuro aclara los colores planos
+#: pero no toca un degradado: por eso va también como `background-image`.
+MARINO = "#1d0084"
+
+#: Gmail del iPhone, además, oscurece el texto blanco del botón. Estas dos capas
+#: solo las entiende Gmail (`u + .cuerpo`) y lo devuelven a blanco sin tocar nada
+#: en los demás.
+ESTILO_GMAIL = """
+        u + .cuerpo .gm-a { background: #000; mix-blend-mode: screen; }
+        u + .cuerpo .gm-b { background: #000; mix-blend-mode: difference; }"""
+
+
+def _botones(cuerpo: str) -> str:
+    """Mete el texto de cada botón principal (`brand-btn`) en las dos capas."""
+    return re.sub(
+        r'(<a [^>]*class="brand-btn"[^>]*>)(.*?)(</a>)',
+        lambda m: f'{m[1]}<span class="gm-a" style="display: inline-block;"><span class="gm-b" '
+        f'style="display: inline-block; color: #ffffff;">{m[2].strip()}</span></span>{m[3]}',
+        cuerpo,
+        flags=re.S,
+    )
 
 
 # Shared email styles matching the platform's design system
@@ -116,7 +142,7 @@ STYLES = {
     "content": "padding: 36px 48px 48px 48px; text-align: center;",
     "h1": "margin: 0 0 12px 0; font-size: 22px; font-weight: 900; color: #000000; letter-spacing: -0.02em; line-height: 1.3;",
     "p": "margin: 0 0 20px 0; font-size: 14px; color: rgba(0,0,0,0.78); font-weight: 500; line-height: 1.7;",
-    "button": "display: inline-block; padding: 14px 32px; background-color: #2a10a8; color: #ffffff; text-decoration: none; border-radius: 10px; font-size: 14px; font-weight: 700; line-height: 1;",
+    "button": f"display: inline-block; padding: 14px 32px; background-color: {MARINO}; background-image: linear-gradient({MARINO}, {MARINO}); color: #ffffff; text-decoration: none; border-radius: 10px; font-size: 14px; font-weight: 700; line-height: 1;",
     "link_text": "margin: 24px 0 0 0; font-size: 11px; color: rgba(0,0,0,0.2); word-break: break-all; font-weight: 500; line-height: 1.6;",
     "divider": "margin: 28px 0; border: none; border-top: 1px solid #f0f0f0;",
     "footer": "padding: 0 48px 40px 48px; text-align: center;",
@@ -135,14 +161,14 @@ def _company_footer() -> str:
     year = datetime.now().year
     return f"""
                     <tr>
-                        <td style="padding: 8px 32px 12px 32px; text-align: left; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                        <td style="padding: 8px 20px 12px 20px; text-align: left; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
                             <p style="margin: 0 0 2px 0; font-size: 14px; color: rgba(0,0,0,0.78); line-height: 1.6;">Un saludo,</p>
-                            <p style="margin: 0 0 18px 0; font-size: 15px; font-weight: 800; color: #2a10a8 !important; line-height: 1.4;">El equipo de Nawar</p>
+                            <p style="margin: 0 0 18px 0; font-size: 15px; font-weight: 800; color: {MARINO} !important; line-height: 1.4;">El equipo de Nawar</p>
                             {FOOTER_LOGO_HTML}
                         </td>
                     </tr>
                     <tr>
-                        <td style="padding: 24px 32px 32px 32px;">
+                        <td style="padding: 24px 20px 32px 20px;">
                             <hr style="border: none; border-top: 1px solid #DDE6F5; margin: 0 0 16px 0;" />
                             <p style="margin: 0; font-size: 11px; color: rgba(0,0,0,0.4); line-height: 1.7; text-align: left;">
                                 © {year} Holandés Nawar
@@ -164,7 +190,7 @@ def _email_layout(title: str, body_content: str, footer_note: str = "") -> str:
     if footer_note:
         note_block = f"""
                     <tr>
-                        <td style="padding: 0 32px 8px 32px;">
+                        <td style="padding: 0 20px 8px 20px;">
                             <p style="margin: 0; font-size: 12px; color: rgba(0,0,0,0.55); line-height: 1.6; text-align: left;">
                                 {footer_note}
                             </p>
@@ -181,10 +207,10 @@ def _email_layout(title: str, body_content: str, footer_note: str = "") -> str:
     <title>{title}</title>
     <style>
         body {{ margin: 0; padding: 0; background-color: #ffffff; }}
-        a {{ text-decoration: none; }}
+        a {{ text-decoration: none; }}{ESTILO_GMAIL}
     </style>
 </head>
-<body style="margin: 0; padding: 0; background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<body class="cuerpo" style="margin: 0; padding: 0; background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color: #ffffff;">
         <tr>
             <td align="center" style="padding: 0;">
@@ -195,8 +221,8 @@ def _email_layout(title: str, body_content: str, footer_note: str = "") -> str:
                         </td>
                     </tr>
                     <tr>
-                        <td style="padding: 40px 32px 28px 32px; text-align: left;">
-                            {body_content}
+                        <td style="padding: 32px 20px 28px 20px; text-align: left;">
+                            {_botones(body_content)}
                         </td>
                     </tr>{note_block}{_company_footer()}
                 </table>
@@ -240,7 +266,7 @@ def _carta_layout(title: str, body_content: str) -> str:
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
     <style>
         body {{ margin: 0; padding: 0; }}
-        a {{ text-decoration: none; }}
+        a {{ text-decoration: none; }}{ESTILO_GMAIL}
         @media (prefers-color-scheme: dark) {{
             .carta p {{ color: #e6e8ef !important; }}
             .carta p.carta-rotulo {{ color: #9aa3b5 !important; }}
@@ -249,19 +275,19 @@ def _carta_layout(title: str, body_content: str) -> str:
         }}
     </style>
 </head>
-<body style="margin: 0; padding: 0; font-family: {FUENTE_CARTA};">
+<body class="cuerpo" style="margin: 0; padding: 0; font-family: {FUENTE_CARTA};">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
         <tr>
             <td align="center" style="padding: 12px 12px 0 12px;">
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width: 600px; width: 100%;">
                     <tr>
-                        <td align="center" bgcolor="#160E70" style="background-color: #160E70; background-image: linear-gradient(#160E70, #160E70); border-radius: 14px; padding: 16px 24px; font-size: 0; line-height: 0;">
+                        <td align="center" bgcolor="#160E70" style="background-color: #160E70; background-image: linear-gradient(#160E70, #160E70); border-radius: 10px; padding: 16px 24px; font-size: 0; line-height: 0;">
                             <img src="{FRANJA_URL}" alt="Holandés Nawar" width="136" style="display: inline-block; width: 136px; height: auto; border: 0;" />
                         </td>
                     </tr>
                     <tr>
                         <td class="carta" style="padding: 28px 20px 8px 20px; text-align: left; font-family: {FUENTE_CARTA};">
-                            {body_content}
+                            {_botones(body_content)}
                         </td>
                     </tr>
                     <tr>

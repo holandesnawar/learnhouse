@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    {"id": "2026-12-27f", "titulo": "Correos: logo sin fondo y azul más oscuro", "fecha": "2026-12-27"},
     {"id": "2026-12-27e", "titulo": "Pantalla de entrada, solo el logo", "fecha": "2026-12-27"},
     {"id": "2026-12-27d", "titulo": "Calendario, correos y portada en los chats", "fecha": "2026-12-27"},
     {"id": "2026-12-27c", "titulo": "Pantalla de entrada con el logo", "fecha": "2026-12-27"},
@@ -62,6 +63,7 @@
     {"id": "logo-nuevo", "titulo": "El logo nuevo en todas partes", "que": "La escuela en el navegador, los correos, los PDF de Procesos y el certificado pasan al logo nuevo, el mismo que ya lleva la app.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-26b", "dia": "2026-12-22"},
     {"id": "actualizaciones", "titulo": "Esta página: Actualizaciones", "que": "Todo lo que pides, con su título y su estado, para subirlo junto una vez a la semana.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-26b", "dia": "2026-12-22"},
     { "id": "iphone-nueva", "titulo": "Versión nueva del iPhone para Apple", "que": "La que se manda a revisión, con el archivo de privacidad que pide Apple.", "donde": ["app"], "tipo": "mejora", "estado": "apuntado", "version": "", "dia": "2026-12-22" },
+    {"id": "correos-modo-oscuro", "titulo": "Correos: logo sin fondo y azul más oscuro", "que": "El logo de abajo va sin la placa azul, y los botones y la firma en el azul marino del logo. El botón se queda oscuro también en modo oscuro.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-27f", "dia": "2026-12-27"},
     {"id": "entrada-sin-texto", "titulo": "Pantalla de entrada, solo el logo", "que": "Fuera el texto de debajo de la N al entrar en la escuela desde el navegador.", "donde": ["escuela"], "tipo": "arreglo", "estado": "publicado", "version": "2026-12-27e", "dia": "2026-12-27"},
     {"id": "quitar-clase-calendario", "titulo": "Quitar una clase desde el calendario", "que": "Al tocar una clase en el calendario, un administrador la puede quitar. Y al equipo ya no le salen dobles las que también estaban apuntadas a mano.", "donde": ["escuela", "app"], "tipo": "arreglo", "estado": "publicado", "version": "2026-12-27d", "dia": "2026-12-27"},
     {"id": "banner-correos", "titulo": "Banner y botones nuevos en los correos", "que": "Todos los correos de la escuela llevan tu banner, con las esquinas redondeadas, y los botones en el azul de la marca.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-27d", "dia": "2026-12-27"},
