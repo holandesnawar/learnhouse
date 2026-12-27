@@ -91,9 +91,13 @@ async def _formacion(db_session: AsyncSession) -> dict:
         return {"nombre": "Formación A0-A1", "modulos": [], "clases": 0}
     clases = await clases_en_orden(db_session, curso.id or 0)
     modulos = modulos_de(clases)
-    for m in modulos:  # cuántos cuadernos para imprimir lleva cada módulo
-        m["cuadernos"] = sum(1 for c in clases if (c.get("modulo") or "").strip() == m["nombre"] and "werkboek" in (c.get("clase") or "").lower())
-    return {"nombre": curso.name, "modulos": modulos, "clases": len(clases)}
+    try:  # los cuadernos para imprimir: qué lección lleva cada uno (solo títulos)
+        from src.services.courses.werkboeks import detalle
+
+        cuadernos = await detalle(db_session, curso.id or 0)
+    except Exception:  # noqa: BLE001
+        cuadernos = None
+    return {"nombre": curso.name, "modulos": modulos, "clases": len(clases), "cuadernos": cuadernos}
 
 
 async def _clases(org_id: int, db_session: AsyncSession) -> list[dict]:

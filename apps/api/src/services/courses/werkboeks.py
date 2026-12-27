@@ -37,7 +37,8 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 logger = logging.getLogger(__name__)
 
-MARCA = "todos-2026-12-27"
+MARCA = "todos-2026-12-27b"  # la «b» arregla el módulo 3 (ver `plan`)
+_NUESTRO = "documentpdf_werkboek_todos-2026-12-27_"  # así empiezan los archivos de esta tanda
 CARPETA = Path(__file__).parent / "werkboeks"
 FORMACION = "course_8a1d1fab-ffbb-44ef-8f21-04ef63676d6e"
 
@@ -102,59 +103,160 @@ def nombre_detras(ultimo: str, titulo: str = "") -> str:
     return f"Werkboek | {titulo}" if titulo else "Werkboek"
 
 
-def plan(clases: list[dict], mias: set[str] | None = None) -> tuple[list[dict], list[dict], list[str]]:
-    """Qué se cambia y qué se crea en UN capítulo. Pura.
+def plan(capitulos: list[list[dict]]) -> dict:
+    """Qué se cambia, se crea y se quita en TODO el curso. Pura.
 
-    `clases`: las del capítulo EN ORDEN, {name, embed, pdf (es una clase de PDF)}.
-    `mias`: las lecciones que tocan en este capítulo (todas si no se dice).
-    Devuelve (cambiar [{leccion, archivo, i}], crear [{leccion, archivo,
-    detras_de, nombre}], las que no están).
+    Cada capítulo es la lista de sus clases EN ORDEN: {name, embed, pdf (es una
+    clase de PDF), nuestro (la creó este archivo)}.
+
+    Manda el NÚMERO del nombre («2.x» = lección 2), no la lección a la que apunta
+    una clase suelta: una parte mal enlazada (una de la 2 que abre la 3) hizo que
+    el 27/12 saliera un «2.3 Werkboek» a mitad de la lección 2. Cada tramo de
+    clases con el mismo número es de la lección que más partes tiene en él; las
+    que no cuadran salen en `raras`. Las clases sin número (algunos extras) van
+    por su sitio.
+
+    Devuelve {cambiar: [{cap, i, leccion, archivo}], crear: [{cap, detras_de,
+    leccion, archivo, nombre}], quitar: [{cap, i}], faltan: [leccion],
+    raras: [{cap, clase, abre, es_de}]}.
     """
-    lecs = [leccion_de(c.get("embed")) for c in clases]
+    datos = {lid: (archivo, titulo) for lid, archivo, titulo in LECCIONES}
+    lecs = [[leccion_de(c.get("embed")) for c in cap] for cap in capitulos]
+    tramos: list[dict] = []
+    for k, cap in enumerate(capitulos):
+        for i, c in enumerate(cap):
+            num = numero_de(c.get("name") or "")
+            if num is None:
+                continue
+            if not tramos or tramos[-1]["cap"] != k or tramos[-1]["num"] != num:
+                tramos.append({"cap": k, "num": num, "idx": []})
+            tramos[-1]["idx"].append(i)
+    votos = []
+    for t, tr in enumerate(tramos):
+        suyas = [lecs[tr["cap"]][i] for i in tr["idx"] if lecs[tr["cap"]][i] in datos]
+        votos += [(-suyas.count(lid), t, lid) for lid in dict.fromkeys(suyas)]
+    de_tramo: dict[int, str] = {}
+    for _n, t, lid in sorted(votos, key=lambda v: (v[0], v[1])):
+        if t not in de_tramo and lid not in de_tramo.values():
+            de_tramo[t] = lid
+
     cambiar: list[dict] = []
     crear: list[dict] = []
-    faltan: list[str] = []
-    todas = {lid for lid, _, _ in LECCIONES}
-    for lid, archivo, titulo in LECCIONES:
-        if mias is not None and lid not in mias:
-            continue
-        if lid not in lecs:
-            faltan.append(lid)
-            continue
-        primera = lecs.index(lid)
-        fin = len(clases)
-        for j in range(primera + 1, len(clases)):
-            if lecs[j] and lecs[j] != lid and lecs[j] in todas:
-                fin = j
-                break
-        ultima = max(j for j in range(primera, fin) if lecs[j] == lid)
-        # Su cuaderno: el que lleva su mismo número («2.6 Werkboek» para la 2) o,
-        # si no va numerado, el que está detrás de su última parte.
-        num = numero_de(clases[ultima]["name"])
-        libres = [
-            j
-            for j, c in enumerate(clases)
-            if c.get("pdf") and _ES_CUADERNO.search(c.get("name") or "") and all(x["i"] != j for x in cambiar)
-        ]
-        hasta = next((j for j in range(ultima + 1, len(clases)) if lecs[j]), len(clases))
-        iguales = [j for j in libres if num and numero_de(clases[j]["name"]) == num]
-        suyo = min(iguales, key=lambda j: (j < ultima, abs(j - ultima)), default=None)
-        if suyo is None:
-            suyo = next((j for j in libres if ultima < j < hasta and (num is None or numero_de(clases[j]["name"]) is None)), None)
-        if suyo is not None:
-            cambiar.append({"leccion": lid, "archivo": archivo, "i": suyo})
+    quitar: list[dict] = []
+    raras: list[dict] = []
+    puestas: set[str] = set()
+
+    def es_cuaderno(c: dict) -> bool:
+        return bool(c.get("pdf") and _ES_CUADERNO.search(c.get("name") or ""))
+
+    def repartir(k: int, lid: str, ultima: int, candidatos: list[int]) -> None:
+        puestas.add(lid)
+        buenos = [j for j in candidatos if not capitulos[k][j].get("nuestro")] or candidatos[-1:]
+        if buenos:
+            cambiar.append({"cap": k, "i": buenos[0], "leccion": lid, "archivo": datos[lid][0]})
+            quitar.extend({"cap": k, "i": j} for j in candidatos if j != buenos[0] and capitulos[k][j].get("nuestro"))
         else:
             crear.append(
-                {"leccion": lid, "archivo": archivo, "detras_de": ultima, "nombre": nombre_detras(clases[ultima]["name"], titulo)}
+                {
+                    "cap": k,
+                    "detras_de": ultima,
+                    "leccion": lid,
+                    "archivo": datos[lid][0],
+                    "nombre": nombre_detras(capitulos[k][ultima]["name"], datos[lid][1]),
+                }
             )
-    return cambiar, crear, faltan
+
+    def sin_numero_detras(k: int, ultima: int) -> list[int]:
+        cap = capitulos[k]
+        hasta = next((j for j in range(ultima + 1, len(cap)) if lecs[k][j] or numero_de(cap[j].get("name") or "")), len(cap))
+        return [j for j in range(ultima + 1, hasta) if es_cuaderno(cap[j])]
+
+    for t, tr in enumerate(tramos):
+        k, lid = tr["cap"], de_tramo.get(t)
+        if lid is None:
+            continue
+        for i in tr["idx"]:
+            if lecs[k][i] and lecs[k][i] != lid:
+                raras.append({"cap": k, "clase": capitulos[k][i]["name"], "abre": lecs[k][i], "es_de": lid})
+        ultima = max(i for i in tr["idx"] if not es_cuaderno(capitulos[k][i]))
+        repartir(k, lid, ultima, [i for i in tr["idx"] if es_cuaderno(capitulos[k][i])] or sin_numero_detras(k, ultima))
+
+    # Las que no van numeradas
+    for lid in datos:
+        if lid in puestas:
+            continue
+        for k, cap in enumerate(capitulos):
+            idx = [i for i, x in enumerate(lecs[k]) if x == lid and numero_de(cap[i].get("name") or "") is None]
+            if idx:
+                repartir(k, lid, idx[-1], sin_numero_detras(k, idx[-1]))
+                break
+    return {
+        "cambiar": cambiar,
+        "crear": crear,
+        "quitar": quitar,
+        "faltan": [lid for lid in datos if lid not in puestas],
+        "raras": raras,
+    }
+
+
+async def _capitulos(db: AsyncSession, course_id: int) -> list[tuple[int, str, list, list[dict]]]:
+    """Cada capítulo de la formación: (id, nombre, filas, clases para `plan`)."""
+    from src.db.courses.activities import Activity, ActivitySubTypeEnum
+    from src.db.courses.chapter_activities import ChapterActivity
+    from src.db.courses.chapters import Chapter
+    from src.db.courses.course_chapters import CourseChapter
+
+    out = []
+    caps = (
+        await db.execute(
+            select(CourseChapter.chapter_id, Chapter.name)
+            .join(Chapter, Chapter.id == CourseChapter.chapter_id)
+            .where(CourseChapter.course_id == course_id)
+            .order_by(CourseChapter.order)  # type: ignore
+        )
+    ).all()
+    for cid, nombre in caps:
+        filas = (
+            await db.execute(
+                select(ChapterActivity, Activity)
+                .join(Activity, Activity.id == ChapterActivity.activity_id)
+                .where(ChapterActivity.chapter_id == cid)
+                .order_by(ChapterActivity.order, ChapterActivity.id)  # type: ignore
+            )
+        ).all()
+        clases = []
+        for _, a in filas:
+            cont = a.content if isinstance(a.content, dict) else {}
+            clases.append(
+                {
+                    "name": a.name,
+                    "embed": cont.get("embed_url"),
+                    "pdf": a.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_DOCUMENT_PDF,
+                    # Creada por este archivo y sin tocar después
+                    "nuestro": _NUESTRO in str(cont.get("filename") or "") and a.creation_date == a.update_date,
+                }
+            )
+        out.append((cid, nombre, filas, clases))
+    return out
+
+
+async def detalle(db: AsyncSession, course_id: int) -> dict:
+    """Qué cuaderno lleva cada lección y qué partes abren otra lección: solo títulos."""
+    caps = await _capitulos(db, course_id)
+    p = plan([c for _, _, _, c in caps])
+    puestos = []
+    for _cid, nombre, filas, clases in caps:
+        for (_, a), c in zip(filas, clases):
+            if c["pdf"] and _ES_CUADERNO.search(a.name or ""):
+                m = re.search(r"(m\d-(?:extra-)?\d)\.pdf$", str((a.content or {}).get("filename") or ""))
+                puestos.append({"modulo": nombre, "clase": a.name, "pdf": m.group(1) if m else "", "publicada": bool(a.published)})
+    return {"puestos": puestos, "faltan": p["faltan"], "raras": [{**r, "cap": caps[r["cap"]][1]} for r in p["raras"]]}
 
 
 async def poner_si_toca(db: AsyncSession) -> dict | None:
     """Pone los cuadernos, una vez. Devuelve {cambiados, creados, faltan} o None."""
     from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
     from src.db.courses.chapter_activities import ChapterActivity
-    from src.db.courses.course_chapters import CourseChapter
     from src.db.courses.courses import Course
     from src.db.organization_config import OrganizationConfig
     from src.db.organizations import Organization
@@ -179,7 +281,7 @@ async def poner_si_toca(db: AsyncSession) -> dict | None:
             return None
 
         async def subir(activity_uuid: str, archivo: str) -> str:
-            nombre = f"documentpdf_werkboek_{MARCA}_{archivo}"
+            nombre = f"{_NUESTRO}{archivo}"
             await upload_content(
                 directory=f"courses/{curso.course_uuid}/activities/{activity_uuid}/documentpdf",
                 type_of_dir="orgs",
@@ -190,74 +292,54 @@ async def poner_si_toca(db: AsyncSession) -> dict | None:
             )
             return nombre
 
-        ids_cap = (
-            await db.execute(select(CourseChapter.chapter_id).where(CourseChapter.course_id == curso.id).order_by(CourseChapter.order))  # type: ignore
-        ).scalars().all()
-        capitulos: list[tuple[int, list, list[dict]]] = []
-        for cid in ids_cap:
-            filas = (
-                await db.execute(
-                    select(ChapterActivity, Activity)
-                    .join(Activity, Activity.id == ChapterActivity.activity_id)
-                    .where(ChapterActivity.chapter_id == cid)
-                    .order_by(ChapterActivity.order, ChapterActivity.id)  # type: ignore
-                )
-            ).all()
-            clases = [
-                {
-                    "name": a.name,
-                    "embed": (a.content or {}).get("embed_url") if isinstance(a.content, dict) else None,
-                    "pdf": a.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_DOCUMENT_PDF,
-                }
-                for _, a in filas
-            ]
-            capitulos.append((cid, filas, clases))
-        # Cada lección, en el capítulo donde tiene más partes
-        donde: dict[str, int] = {}
-        for lid, _, _ in LECCIONES:
-            cuantas = [sum(leccion_de(c["embed"]) == lid for c in clases) for _, _, clases in capitulos]
-            if cuantas and max(cuantas) > 0:
-                donde[lid] = cuantas.index(max(cuantas))
-        if not donde:
+        caps = await _capitulos(db, curso.id or 0)
+        p = plan([c for _, _, _, c in caps])
+        if not p["cambiar"] and not p["crear"]:
             logger.warning("Werkboeks: no se encontraron las lecciones en la formación")
             return None
 
         ahora = str(datetime.now())
         cambiados: list[str] = []
+        for x in p["cambiar"]:
+            act = caps[x["cap"]][2][x["i"]][1]
+            if (act.content or {}).get("filename") == f"{_NUESTRO}{x['archivo']}":
+                continue  # ya lleva el suyo
+            act.content = {**(act.content or {}), "filename": await subir(act.activity_uuid, x["archivo"]), "activity_uuid": act.activity_uuid}
+            act.update_date = ahora
+            flag_modified(act, "content")
+            db.add(act)
+            cambiados.append(x["leccion"])
+            logger.warning("Werkboeks: «%s» lleva ahora %s", act.name, x["archivo"])
+        # Los que creamos de más: fuera del capítulo (la clase queda sin publicar)
+        for x in p["quitar"]:
+            ca, act = caps[x["cap"]][2][x["i"]]
+            act.published = False
+            db.add(act)
+            await db.delete(ca)
+            logger.warning("Werkboeks: «%s» estaba de más, fuera", act.name)
         creados: list[str] = []
-        for n, (cid, filas, clases) in enumerate(capitulos):
-            mias = {lid for lid, k in donde.items() if k == n}
-            if not mias:
-                continue
-            cambiar, crear, _ = plan(clases, mias)
-            for p in cambiar:
-                act = filas[p["i"]][1]
-                act.content = {**(act.content or {}), "filename": await subir(act.activity_uuid, p["archivo"]), "activity_uuid": act.activity_uuid}
-                act.update_date = ahora
-                flag_modified(act, "content")
-                db.add(act)
-                cambiados.append(p["leccion"])
-                logger.warning("Werkboeks: «%s» tiene ya el cuaderno nuevo (%s)", act.name, p["archivo"])
-            if not crear:
+        for k, (cid, _nombre, filas, _clases) in enumerate(caps):
+            detras = {x["detras_de"]: x for x in p["crear"] if x["cap"] == k}
+            if not detras:
                 continue
             # Órdenes seguidos, con un hueco detrás de cada lección que lo estrena
-            detras = {p["detras_de"]: p for p in crear}
             orden = 0
             for i, (ca, _a) in enumerate(filas):
-                if ca.order != orden:
-                    ca.order = orden
-                    ca.update_date = ahora
-                    db.add(ca)
-                orden += 1
-                p = detras.get(i)
-                if not p:
+                if {"cap": k, "i": i} not in p["quitar"]:
+                    if ca.order != orden:
+                        ca.order = orden
+                        ca.update_date = ahora
+                        db.add(ca)
+                    orden += 1
+                x = detras.get(i)
+                if not x:
                     continue
                 au = f"activity_{uuid4()}"
                 act = Activity(
-                    name=p["nombre"],
+                    name=x["nombre"],
                     activity_type=ActivityTypeEnum.TYPE_DOCUMENT,
                     activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DOCUMENT_PDF,
-                    content={"filename": await subir(au, p["archivo"]), "activity_uuid": au},
+                    content={"filename": await subir(au, x["archivo"]), "activity_uuid": au},
                     published=True,
                     org_id=curso.org_id,
                     course_id=curso.id,
@@ -279,11 +361,13 @@ async def poner_si_toca(db: AsyncSession) -> dict | None:
                     )
                 )
                 orden += 1
-                creados.append(p["leccion"])
-                logger.warning("Werkboeks: «%s» creado detrás de «%s»", p["nombre"], filas[i][1].name)
-        faltan = [lid for lid, _, _ in LECCIONES if lid not in donde]
+                creados.append(x["leccion"])
+                logger.warning("Werkboeks: «%s» creado detrás de «%s»", x["nombre"], filas[i][1].name)
+        faltan = p["faltan"]
         if faltan:
             logger.warning("Werkboeks: no están en la formación: %s", ", ".join(faltan))
+        for r in p["raras"]:
+            logger.warning("Werkboeks: «%s» abre %s y es de %s", r["clase"], r["abre"], r["es_de"])
 
         fila.config = {**fila.config, "werkboeks_subidos": marcas + [MARCA]}
         flag_modified(fila, "config")
@@ -296,7 +380,7 @@ async def poner_si_toca(db: AsyncSession) -> dict | None:
             invalidate_course_meta_cache(FORMACION.removeprefix("course_"))
         except Exception:  # noqa: BLE001
             pass
-        return {"cambiados": cambiados, "creados": creados, "faltan": faltan}
+        return {"cambiados": cambiados, "creados": creados, "faltan": faltan, "quitados": len(p["quitar"])}
     except Exception:  # noqa: BLE001
         await db.rollback()
         logger.exception("Werkboeks: no se pudieron poner en la formación")
