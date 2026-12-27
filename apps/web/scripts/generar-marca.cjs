@@ -98,6 +98,8 @@ const fondo = (extra = '') => `<div style="position:absolute;inset:0;background:
     'background-image:radial-gradient(ellipse 420px 190px at 50% -8%, rgba(77,163,255,.36), transparent 78%),' +
     'radial-gradient(ellipse 260px 150px at 100% 110%, rgba(36,116,229,.40), transparent 70%),' +
     'radial-gradient(ellipse 260px 150px at 0% 110%, rgba(36,116,229,.28), transparent 70%);'
+  // El banner que se usa hoy es nawar-correo-banner-2.png, hecho por el usuario
+  // (27/12/2026): no sale de aquí. Este lo piden los correos ya enviados.
   await foto('nawar-correo-banner.png', fondo(luz) + centro(MARCA_OSCURO, 236), 600, 144, { escala: 2, colores: 256 })
   await foto('nawar-correo-franja.png', fondo() + centro(MARCA_OSCURO, 128), 136, 40, { escala: 2 })
   await foto(

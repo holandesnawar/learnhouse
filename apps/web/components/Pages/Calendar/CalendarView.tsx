@@ -8,6 +8,9 @@ import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { updateOrgEvents } from '@services/organizations/orgs'
 import { broadcastNotification } from '@services/notifications/broadcast'
 import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
+import { borrarSemana } from '@services/tareas/tareas'
+import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import { getUriWithOrg } from '@services/config/config'
 import { leerEventos, useClasesCalendario } from '@/hooks/queries/useClasesCalendario'
 import { useMisGrupos } from '@/hooks/queries/useMisGrupos'
@@ -46,6 +49,8 @@ interface LhEvent {
   hasta?: string
   /** Una clase en directo: su página. Sale sola, no se edita aquí (25/12/2026). */
   clase?: string
+  /** Si esa clase tiene su sesión creada, un administrador la puede quitar (27/12/2026). */
+  semana?: number
 }
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
@@ -163,9 +168,33 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
   const clases = useClasesCalendario(mios, !!isStaff)
   const visibles = useMemo(() => [...mios, ...(clases as LhEvent[])], [mios, clases])
   const router = useRouter()
+  const queryClient = useQueryClient()
+  const [claseAbierta, setClaseAbierta] = useState<LhEvent | null>(null)
+  const [quitando, setQuitando] = useState(false)
+  /** Quitar una sesión creada (de prueba, o que no se da). Lo mismo que «Quitar
+   *  esta clase» en su ficha; antes, desde aquí no se podía. */
+  const quitarClase = async (ev: LhEvent) => {
+    const ok = await confirmar(
+      `¿Quitar «${ev.title}» del ${dayjs(ev.date).date()} de ${MONTHS[dayjs(ev.date).month()].toLowerCase()}?\n\nDeja de salir en el calendario y en la página de los alumnos. Si tenía grabación publicada, asistencia o tareas entregadas, se pierden.`,
+      { boton: 'Quitar la clase', peligro: true }
+    )
+    if (!ok) return
+    setQuitando(true)
+    try {
+      await borrarSemana(ev.semana!, accessToken)
+      await queryClient.invalidateQueries({ queryKey: ['tareas', 'semanas'] })
+      setClaseAbierta(null)
+      toast.success('Clase quitada')
+    } catch (e: any) {
+      toast.error(e?.message || 'No se ha podido quitar')
+    } finally {
+      setQuitando(false)
+    }
+  }
   /** Tocar un evento: la clase lleva a su página; lo demás se edita o se abre. */
   const abrir = (ev: LhEvent) => {
-    if (ev.clase) router.push(getUriWithOrg(orgslug, ev.clase))
+    if (ev.clase && ev.semana && isAdmin) setClaseAbierta(ev)
+    else if (ev.clase) router.push(getUriWithOrg(orgslug, ev.clase))
     else if (canEdit) setEditing(ev)
     else if (ev.link) window.open(ev.link, '_blank')
   }
@@ -480,6 +509,45 @@ export default function CalendarView({ orgslug }: { orgslug: string }) {
           </div>
         )}
       </div>
+
+      {claseAbierta ? (
+        <EnElCuerpo>
+          <div className="ventana-app fixed inset-0 z-[1000] flex items-center justify-center bg-[#0a1656]/40 p-4" onClick={() => setClaseAbierta(null)}>
+            <div role="dialog" aria-modal="true" className="w-full max-w-[420px] rounded-2xl bg-white p-5" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="text-[18px] font-bold leading-snug text-[#0B1033]">{claseAbierta.title}</h2>
+                <button type="button" onClick={() => setClaseAbierta(null)} aria-label="Cerrar" className="-mr-1 -mt-1 p-1.5 text-[#3B4262] hover:text-[#0B1033]">
+                  <X size={18} />
+                </button>
+              </div>
+              <p className="mt-1.5 text-[14.5px] text-[#3B4262]">
+                <span className="inline-block first-letter:uppercase">
+                  {WEEKDAYS_FULL[(dayjs(claseAbierta.date).day() + 6) % 7]} {dayjs(claseAbierta.date).date()} de {MONTHS[dayjs(claseAbierta.date).month()].toLowerCase()}
+                </span>
+                {claseAbierta.time ? ` · ${claseAbierta.time}` : ''}
+                {claseAbierta.description ? ` · ${claseAbierta.description}` : ''}
+              </p>
+              <div className="mt-6 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  disabled={quitando}
+                  onClick={() => quitarClase(claseAbierta)}
+                  className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#B4413C] hover:text-[#8E2F2B] disabled:opacity-60"
+                >
+                  <Trash2 size={15} /> {quitando ? 'Quitando…' : 'Quitar esta clase'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => router.push(getUriWithOrg(orgslug, claseAbierta.clase!))}
+                  className="h-10 rounded-lg bg-[#0b2da0] px-4 text-[14px] font-semibold text-white hover:bg-[#0a2690]"
+                >
+                  Ver la clase
+                </button>
+              </div>
+            </div>
+          </div>
+        </EnElCuerpo>
+      ) : null}
 
       {/* Editor modal */}
       {editing && (

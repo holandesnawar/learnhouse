@@ -3,10 +3,11 @@
 import React from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
-import { ArrowLeft, MoreHorizontal, Pin, Search, X } from 'lucide-react'
+import { ArrowLeft, Image as ImageIcon, MoreHorizontal, Pin, Search, X } from 'lucide-react'
 import { ChannelChat } from '@components/Objects/Communities/ChannelChat'
 import ChannelPosts from '@components/Objects/Communities/ChannelPosts'
-import Portada from '@components/Pages/Espacios/Portada'
+import Portada, { usePortada } from '@components/Pages/Espacios/Portada'
+import useAdminStatus from '@components/Hooks/useAdminStatus'
 import ThreadPanel from '@components/Objects/Communities/ThreadPanel'
 import PinnedFeed from '@components/Objects/Communities/PinnedFeed'
 import { getUriWithOrg } from '@services/config/config'
@@ -50,6 +51,10 @@ const CommunityClient = ({ community, orgslug, equipo }: CommunityClientProps) =
   const { text } = splitChannelEmoji(community.name)
   const isBoard = community.kind === 'posts'
   const enApp = useEsApp()
+  // La portada de un canal de chat (27/12/2026, Victorias): solo si se ha puesto.
+  const { isAdmin } = useAdminStatus() as any
+  const tienePortada = !!usePortada(community.community_uuid, {}).imagen
+  const [portadaAbierta, setPortadaAbierta] = React.useState(false)
 
   // En la app (19/12/2026, «sale doble»): el nombre del canal va arriba, en
   // la cabecera de la app, y la lupa y «⋯» se pasan a su lado derecho (en el
@@ -240,6 +245,19 @@ const CommunityClient = ({ community, orgslug, equipo }: CommunityClientProps) =
                   <Pin size={15} />
                   {(esMovil ? fijadosMovil : pinnedOpen) ? 'Ocultar los fijados' : 'Ver los fijados'}
                 </button>
+                {isAdmin && !equipo ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPortadaAbierta(true)
+                      setMenuOpen(false)
+                    }}
+                    className="w-full text-left px-3.5 py-2 text-[13.5px] text-[#3F4A61] hover:text-[#025dc7] transition-colors flex items-center gap-2.5"
+                  >
+                    <ImageIcon size={15} />
+                    {tienePortada ? 'Cambiar la portada' : 'Poner portada'}
+                  </button>
+                ) : null}
                 {equipo?.menu}
               </div>
             )}
@@ -264,6 +282,18 @@ const CommunityClient = ({ community, orgslug, equipo }: CommunityClientProps) =
       {/* Cuerpo: el chat y, si toca, el panel de la derecha */}
       <div className="flex-1 min-h-0 flex">
         <div className="flex-1 min-w-0 flex flex-col">
+          {equipo ? null : (
+            <div className={`sin-teclado-app shrink-0 ${tienePortada ? 'px-4 pb-3 pt-4 sm:px-6' : ''}`}>
+              <Portada
+                enChat
+                clave={community.community_uuid}
+                titulo={text}
+                subtitulo={community.description || ''}
+                abierta={portadaAbierta}
+                onCerrar={() => setPortadaAbierta(false)}
+              />
+            </div>
+          )}
           <ChannelChat
             communityUuid={community.community_uuid}
             channelName={text}

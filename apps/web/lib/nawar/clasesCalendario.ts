@@ -6,14 +6,15 @@
  * su semana todavía no está creada (no en vacaciones).
  *
  * Si alguien ya había escrito el evento de esa clase ese mismo día, manda el
- * suyo y la clase no sale repetida. Puro, con test.
+ * suyo y la clase no sale repetida (se compara sin el « · grupo » que ve el
+ * equipo: si no, a él le salían dobles). Puro, con test.
  */
 import { proximaFecha } from '@/lib/course/weeklyClass'
 import { cubre, type EventoConRango } from '@/lib/nawar/vacaciones'
 import { sinTildes } from '@/lib/nawar/buscar'
 import { tipoDeClase } from '@/lib/nawar/visitaGuiada'
 
-export type EventoClase = { id: string; title: string; date: string; time?: string; description?: string; clase: string }
+export type EventoClase = { id: string; title: string; date: string; time?: string; description?: string; clase: string; /** La sesión creada: se puede quitar. */ semana?: number }
 export type ClaseParaCalendario = {
   uuid: string
   nombre: string
@@ -46,8 +47,8 @@ export function eventosDeClases(clases: ClaseParaCalendario[], manuales: Manual[
     const uuid = c.uuid.replace(/^course_/, '')
     const hora = horaLimpia(c.recuadro?.schedule)
     const profe = (c.recuadro?.teacher || '').trim()
-    const poner = (id: string, fecha: string, tema: string) => {
-      if (manuales.some((m) => m.tipo !== 'vacaciones' && m.date === fecha && esLaMisma(m, c.nombre))) return
+    const poner = (id: string, fecha: string, tema: string, semana?: number) => {
+      if (manuales.some((m) => m.tipo !== 'vacaciones' && m.date === fecha && esLaMisma(m, c.nombre.split(' · ')[0]))) return
       salida.push({
         id,
         title: tema ? `${c.nombre}: ${tema}` : c.nombre,
@@ -55,6 +56,7 @@ export function eventosDeClases(clases: ClaseParaCalendario[], manuales: Manual[
         time: hora || undefined,
         description: profe ? `Con ${profe}` : undefined,
         clase: `/course/${uuid}`,
+        ...(semana ? { semana } : {}),
       })
     }
     const dias = new Set<string>()
@@ -62,7 +64,7 @@ export function eventosDeClases(clases: ClaseParaCalendario[], manuales: Manual[
       const f = (s.fecha || '').slice(0, 10)
       if (!f || dias.has(f)) continue
       dias.add(f)
-      poner(`clase-${uuid}-${s.id}`, f, (s.tema || '').trim())
+      poner(`clase-${uuid}-${s.id}`, f, (s.tema || '').trim(), s.id)
     }
     const f = proximaFecha(c.recuadro?.next_weekday || '', c.recuadro?.next_date || '', ahora, Array.from(dias), c.recuadro?.schedule || '', (d) => manuales.some((m) => cubre(m, d)))
     if (f && !dias.has(f)) poner(`clase-${uuid}-proxima`, f, '')

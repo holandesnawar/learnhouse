@@ -14,7 +14,7 @@ const navidad = { date: '2026-12-21', hasta: '2027-01-03', tipo: 'vacaciones', t
 describe('las clases en el calendario', () => {
   test('salen las creadas y la próxima, con hora, profe y su página', () => {
     expect(eventosDeClases([master], [], viernes)).toEqual([
-      { id: 'clase-m1-7', title: 'Masterclass: Eten', date: '2026-12-22', time: '19:00', description: 'Con Luna', clase: '/course/m1' },
+      { id: 'clase-m1-7', title: 'Masterclass: Eten', date: '2026-12-22', time: '19:00', description: 'Con Luna', clase: '/course/m1', semana: 7 },
       { id: 'clase-m1-proxima', title: 'Masterclass', date: '2026-12-29', time: '19:00', description: 'Con Luna', clase: '/course/m1' },
     ])
   })
@@ -28,6 +28,14 @@ describe('las clases en el calendario', () => {
   })
   test('la hora escrita de cualquier forma', () => {
     expect(['19:00', '9.30 h', '18:00 - 21:00', ''].map(horaLimpia)).toEqual(['19:00', '09:30', '18:00', ''])
+  })
+})
+
+describe('al equipo no le salen dobles', () => {
+  test('un evento a mano tapa la clase aunque lleve su grupo detrás', () => {
+    const c = { uuid: 'c1', nombre: 'Conversatieles · Groep blauw', recuadro: null, semanas: [{ id: 3, fecha: '2026-12-07', tema: '' }] }
+    expect(eventosDeClases([c], [{ title: 'Conversatieles', date: '2026-12-07' } as any], new Date('2026-12-01T10:00:00'))).toEqual([])
+    expect(eventosDeClases([c], [], new Date('2026-12-01T10:00:00'))[0]?.semana).toBe(3)
   })
 })
 
