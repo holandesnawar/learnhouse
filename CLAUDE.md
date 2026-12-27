@@ -9263,6 +9263,13 @@ tenía un enlace del panel de 597 €. Cerradas todas las entradas sin enlace:
 - En la web, `/matricula-formacion-nawar`, `/formacion-nawar` y `/formacion-a0-a1` mandan a `/formacion`.
 - Los 435 € (`PRECIO_BASE_CENTS`) ya no los cobra nadie salvo los enlaces antiguos que los llevan firmados.
 
+## Los cuadernos (Werkboek) de los módulos 1 a 5, con el logo nuevo (27/12/2026)
+`services/courses/werkboeks.py` (cabecera: LEERLA; sustituye a `werkboek_m4.py`) pone al arrancar, una vez,
+los 34 PDF de `werkboeks/`: donde la lección ya tiene su Werkboek cambia solo el archivo (la clase y quién la ha
+hecho se quedan) y donde no, lo crea al final. Para otra tanda: los PDF, sus líneas en `LECCIONES` y otra `MARCA`.
+- **Faltan** los cuatro extras de meses, días, rutinas y abreviaturas, y los módulos 6 y 7 enteros.
+- `/api/v1/reto/escuela` (público) dice cuántos cuadernos lleva cada módulo (`cuadernos`).
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.
@@ -12398,6 +12405,5 @@ octubre ninguna etiqueta nueva que ponía el código («Admisión - …», «Lla
 - **www.holandesnawar.com es ya la web nueva** (nawar-web #323). La anterior sigue en
   `/zz-web-anterior/…`, sin medir nada y fuera de Google. Donde esta ficha hable de
   `/zz-marca-q7x3k9`, la página está ahora en su dirección de verdad.
-- Los PDF de `presentaciones_leccion/` y `werkboek_m4/` llevan el logo nuevo. Los Werkboek ya puestos
-  los cambia `werkboek_m4.renovar_logo` al arrancar, una vez. Una presentación nueva: pasarla ya con el logo nuevo.
+- Los PDF de `presentaciones_leccion/` y los cuadernos llevan el logo nuevo. Una presentación nueva: pasarla ya con el logo nuevo.
 - El mapa de páginas para los closers (`mapaWeb.ts`) está al día con la web nueva.

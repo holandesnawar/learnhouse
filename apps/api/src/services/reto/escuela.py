@@ -90,7 +90,10 @@ async def _formacion(db_session: AsyncSession) -> dict:
     if curso is None:
         return {"nombre": "Formación A0-A1", "modulos": [], "clases": 0}
     clases = await clases_en_orden(db_session, curso.id or 0)
-    return {"nombre": curso.name, "modulos": modulos_de(clases), "clases": len(clases)}
+    modulos = modulos_de(clases)
+    for m in modulos:  # cuántos cuadernos para imprimir lleva cada módulo
+        m["cuadernos"] = sum(1 for c in clases if (c.get("modulo") or "").strip() == m["nombre"] and "werkboek" in (c.get("clase") or "").lower())
+    return {"nombre": curso.name, "modulos": modulos, "clases": len(clases)}
 
 
 async def _clases(org_id: int, db_session: AsyncSession) -> list[dict]:
