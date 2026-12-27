@@ -9216,6 +9216,8 @@ borra por `/consultas/org/{id}/tablon` (`services/consultas/tablon.py`, cabecera
 medida que las portadas de los cursos. Con `solo_imagen` (de serie al subirla) el
 diseño ya trae el título y sale entero, sin texto encima, también en la app; sin esa
 casilla, el título va encima como antes. Si la imagen no carga, vuelve el azul.
+Los canales de chat (Victorias) no llevan portada de serie: «⋯ → Poner portada»
+(`Portada enChat`), encima de los mensajes y sin pasar del 30 % de la pantalla.
 
 ## La pantalla de entrada en el navegador (27/12/2026)
 Como campus.udia.es: azul noche con la N y «Entrando en tu escuela».
@@ -9226,6 +9228,13 @@ Como campus.udia.es: azul noche con la N y «Entrando en tu escuela».
   páginas de fuera (`SIN_ENTRADA`: pagar, crear cuenta, legales).
 - La web enseña la misma al tocar «Acceso alumnos» (nawar-web, `EntradaEscuela.astro`).
 - `PieSeguro` (caja de pago) enlaza las condiciones de contratación: no quitarlo.
+
+## Quitar una clase desde el calendario y los correos (27/12/2026)
+- En el Calendario, al tocar una sesión creada, un administrador ve «Quitar esta clase»
+  (`semana` en los eventos de `clasesCalendario.ts`); los demás van a su página. La próxima
+  fecha que sale sola, sin sesión creada, no se quita: es el día del recuadro.
+- El banner de los correos es `nawar-correo-banner-2.png`, hecho por el usuario, con 10 px de
+  redondez dibujados en la imagen. Botones y firma en #2a10a8. No borrar el de antes.
 
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con

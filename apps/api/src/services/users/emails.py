@@ -89,10 +89,13 @@ PRIVACY_URL = "https://www.holandesnawar.com/politica-de-privacidad"
 #   «Holandés Nawar» (`alt`) hasta que vuelva; Gmail además guarda su copia.
 # - ⚠️ No borrar ni renombrar esos archivos: los correos ya enviados los siguen
 #   pidiendo. Un dibujo nuevo va con otro nombre (…-2.png).
-BANNER_URL = f"{ACADEMY_URL}/nawar-correo-banner.png"
+# - El banner (27/12/2026) es el que hizo el usuario, con 10 px de redondez: van
+#   dibujados en la imagen (Outlook no entiende `border-radius`) y en el estilo,
+#   para que en el móvil, más estrecho, sigan siendo 10.
+BANNER_URL = f"{ACADEMY_URL}/nawar-correo-banner-2.png"
 BANNER_HTML = (
     f'<img src="{BANNER_URL}" alt="Holandés Nawar" width="600" '
-    f'style="display: block; width: 100%; max-width: 600px; height: auto; border: 0;" />'
+    f'style="display: block; width: 100%; max-width: 600px; height: auto; border: 0; border-radius: 10px;" />'
 )
 # El del pie de todos los correos.
 LOGO_URL = f"{ACADEMY_URL}/nawar-correo-pie.png"
@@ -113,7 +116,7 @@ STYLES = {
     "content": "padding: 36px 48px 48px 48px; text-align: center;",
     "h1": "margin: 0 0 12px 0; font-size: 22px; font-weight: 900; color: #000000; letter-spacing: -0.02em; line-height: 1.3;",
     "p": "margin: 0 0 20px 0; font-size: 14px; color: rgba(0,0,0,0.78); font-weight: 500; line-height: 1.7;",
-    "button": "display: inline-block; padding: 14px 32px; background-color: #4da3ff; color: #0a1656; text-decoration: none; border-radius: 10px; font-size: 14px; font-weight: 700; line-height: 1;",
+    "button": "display: inline-block; padding: 14px 32px; background-color: #2a10a8; color: #ffffff; text-decoration: none; border-radius: 10px; font-size: 14px; font-weight: 700; line-height: 1;",
     "link_text": "margin: 24px 0 0 0; font-size: 11px; color: rgba(0,0,0,0.2); word-break: break-all; font-weight: 500; line-height: 1.6;",
     "divider": "margin: 28px 0; border: none; border-top: 1px solid #f0f0f0;",
     "footer": "padding: 0 48px 40px 48px; text-align: center;",
@@ -134,7 +137,7 @@ def _company_footer() -> str:
                     <tr>
                         <td style="padding: 8px 32px 12px 32px; text-align: left; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
                             <p style="margin: 0 0 2px 0; font-size: 14px; color: rgba(0,0,0,0.78); line-height: 1.6;">Un saludo,</p>
-                            <p style="margin: 0 0 18px 0; font-size: 15px; font-weight: 800; color: #4da3ff !important; line-height: 1.4;">El equipo de Nawar</p>
+                            <p style="margin: 0 0 18px 0; font-size: 15px; font-weight: 800; color: #2a10a8 !important; line-height: 1.4;">El equipo de Nawar</p>
                             {FOOTER_LOGO_HTML}
                         </td>
                     </tr>
@@ -187,7 +190,7 @@ def _email_layout(title: str, body_content: str, footer_note: str = "") -> str:
             <td align="center" style="padding: 0;">
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width: 600px; width: 100%;">
                     <tr>
-                        <td style="padding: 0; font-size: 0; line-height: 0;">
+                        <td style="padding: 12px 12px 0 12px; font-size: 0; line-height: 0;">
                             {BANNER_HTML}
                         </td>
                     </tr>

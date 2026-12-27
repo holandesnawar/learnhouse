@@ -10,6 +10,10 @@
  * sin texto ni velo encima, también en la app. Medida: 1600 × 560, la misma que
  * las portadas de los cursos. Sin imagen, el azul de la escuela con su luz
  * y sus puntos, igual que el banner de «Bienvenida» (08/11).
+ *
+ * `enChat` (27/12/2026, Victorias): un canal de chat no lleva portada de serie.
+ * Con imagen, sale encima de los mensajes sin pasar del 30 % de la pantalla; la
+ * pone el administrador desde «⋯ → Poner portada» (`abierta`).
  * Se guarda en org_config `portadas[clave]` (`PUT /orgs/{id}/config/portadas/{clave}`).
  */
 import React, { useEffect, useRef, useState } from 'react'
@@ -46,6 +50,9 @@ export default function Portada({
   subtitulo = '',
   pequena = false,
   etiqueta = '',
+  enChat = false,
+  abierta = false,
+  onCerrar,
   children,
 }: {
   clave: string
@@ -54,6 +61,10 @@ export default function Portada({
   pequena?: boolean
   /** La línea pequeña encima del título («Comunidad», «Empieza aquí»). */
   etiqueta?: string
+  enChat?: boolean
+  /** La ventana de editar, abierta desde fuera (con `onCerrar`). */
+  abierta?: boolean
+  onCerrar?: () => void
   children?: React.ReactNode
 }) {
   const org = useOrg() as any
@@ -71,10 +82,19 @@ export default function Portada({
     setDatos(inicial)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [huella])
-  const [editando, setEditando] = useState(false)
+  const [editandoAqui, setEditandoAqui] = useState(false)
+  const editando = editandoAqui || abierta
+  const setEditando = (v: boolean) => {
+    setEditandoAqui(v)
+    if (!v) onCerrar?.()
+  }
   const [borrador, setBorrador] = useState<PortadaDatos>(inicial)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
+  useEffect(() => {
+    if (abierta) setBorrador(inicial)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [abierta])
   const [subiendo, setSubiendo] = useState(false)
   const archivo = useRef<HTMLInputElement>(null)
   // Una imagen que ya no se puede cargar no deja un hueco: vuelve el azul.
@@ -123,7 +143,7 @@ export default function Portada({
 
   // En la app, sin el cartel azul (19/12/2026: «parece una web»): un título
   // grande como el de las apps del iPhone, la frase debajo y lo de dentro.
-  if (enApp && !soloImagen) {
+  if (enApp && !soloImagen && !enChat) {
     return (
       <div>
         <div className="px-1 pb-3 pt-1">
@@ -137,7 +157,7 @@ export default function Portada({
     )
   }
 
-  const editar = isAdmin ? (
+  const editar = isAdmin && !enChat ? (
       <button
         type="button"
         onClick={() => {
@@ -154,7 +174,7 @@ export default function Portada({
     <div className={children ? 'rounded-2xl overflow-hidden border border-[#E4E8F2] bg-white' : ''}>
       {/* El mismo banner que «Bienvenida» (Empieza aquí): azul de la escuela,
           la luz arriba a la derecha y los puntos de la marca. */}
-      {soloImagen ? (
+      {enChat && !conImagen ? null : soloImagen ? (
         <section className={`relative overflow-hidden rounded-2xl ${children ? 'rounded-b-none' : ''} bg-[#F0F5FF]`}>
           <h1 className="sr-only">{datos.titulo || titulo}</h1>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -163,7 +183,7 @@ export default function Portada({
             alt=""
             fetchPriority="high"
             onError={() => setRota(datos.imagen)}
-            className="block h-auto max-h-[460px] w-full object-cover"
+            className={`block h-auto w-full object-cover ${enChat ? 'max-h-[30vh]' : 'max-h-[460px]'}`}
           />
           {editar}
         </section>
