@@ -9268,7 +9268,9 @@ tenía un enlace del panel de 597 €. Cerradas todas las entradas sin enlace:
 los 34 PDF de `werkboeks/`: donde la lección ya tiene su Werkboek cambia solo el archivo (la clase y quién la ha
 hecho se quedan) y donde no, lo crea al final. Para otra tanda: los PDF, sus líneas en `LECCIONES` y otra `MARCA`.
 - **Faltan** los cuatro extras de meses, días, rutinas y abreviaturas, y los módulos 6 y 7 enteros.
-- `/api/v1/reto/escuela` (público) dice cuántos cuadernos lleva cada módulo (`cuadernos`).
+- Manda el NÚMERO de la clase («2.x» = lección 2), no la lección que abre: una parte mal enlazada descolocó uno
+  en el módulo 3. `/api/v1/reto/escuela` (público) da en `formacion.cuadernos` qué PDF lleva cada lección (`puestos`),
+  las que no están (`faltan`) y las partes que abren otra lección (`raras`).
 
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con

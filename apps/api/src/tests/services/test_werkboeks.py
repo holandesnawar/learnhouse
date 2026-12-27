@@ -37,7 +37,7 @@ def test_nombre_con_el_numero_siguiente():
 
 
 def test_cambia_el_que_hay_y_crea_el_que_falta():
-    clases = [
+    p = W.plan([[
         _c("1 - Video | Jezelf voorstellen"),
         _c("1.1 Samenvatting", L1),
         _c("1.2 Luisteren", L1),
@@ -46,27 +46,50 @@ def test_cambia_el_que_hay_y_crea_el_que_falta():
         _c("2.1 Samenvatting", L2),
         _c("Extra 1 | Kleuren", EX),
         _c("Presentación del módulo", pdf=True),  # un PDF que no es cuaderno
-    ]
-    cambiar, crear, faltan = W.plan(clases)
-    assert [(p["leccion"], p["i"]) for p in cambiar] == [(L1, 3)]
-    assert [(p["leccion"], p["detras_de"], p["nombre"]) for p in crear] == [
+    ]])
+    assert [(x["leccion"], x["i"]) for x in p["cambiar"]] == [(L1, 3)]
+    assert [(x["leccion"], x["detras_de"], x["nombre"]) for x in p["crear"]] == [
         (L2, 5, "2.2 Werkboek"),
         (EX, 6, "Werkboek | Kleuren"),
     ]
-    assert "m5-les-1-hobbys" in faltan
+    assert "m5-les-1-hobbys" in p["faltan"] and p["quitar"] == [] == p["raras"]
 
 
-def test_manda_el_numero_aunque_haya_un_extra_en_medio():
-    clases = [
+def test_una_parte_mal_enlazada_no_descoloca_el_cuaderno():
+    """Lo que pasó en el módulo 3: una parte de la 2 abre la lección 3."""
+    l3 = "les-3-werkwoorden"
+    cap = [
+        _c("2.1 Samenvatting", L2),
+        _c("2.2 Flashcards", l3),
+        {**_c("2.3 Werkboek", pdf=True), "nuestro": True},  # el que se creó de más
+        _c("2.3 Oefening", L2),
+        _c("2.6 Werkboek", pdf=True),
+        _c("3 - Video | De werkwoorden"),
+        _c("3.1 Samenvatting", l3),
+        _c("3.2 Oefening", l3),
+        _c("3.3 Werkboek", pdf=True),
+    ]
+    p = W.plan([cap])
+    assert [(x["leccion"], x["i"]) for x in p["cambiar"]] == [(L2, 4), (l3, 8)]
+    assert p["quitar"] == [{"cap": 0, "i": 2}] and p["crear"] == []
+    assert p["raras"] == [{"cap": 0, "clase": "2.2 Flashcards", "abre": l3, "es_de": L2}]
+
+
+def test_un_extra_metido_en_medio():
+    p = W.plan([[
         _c("1.1 Samenvatting", L1),
-        _c("Kleuren", EX),  # un extra metido entre la lección y su cuaderno
+        _c("Kleuren", EX),
         _c("1.2 Werkboek", pdf=True),
         _c("2.1 Samenvatting", L2),
         _c("2.2 Cuaderno de repaso", pdf=True),
-    ]
-    cambiar, crear, _ = W.plan(clases, {L1, L2, EX})
-    assert [(p["leccion"], p["i"]) for p in cambiar] == [(L1, 2), (L2, 4)]
-    assert [p["leccion"] for p in crear] == [EX]
+    ]])
+    assert [(x["leccion"], x["i"]) for x in p["cambiar"]] == [(L1, 2), (L2, 4)]
+    assert [(x["leccion"], x["detras_de"]) for x in p["crear"]] == [(EX, 1)]
+
+
+def test_el_extra_que_ya_lo_tiene_se_queda_igual():
+    p = W.plan([[_c("Kleuren", EX), {**_c("Werkboek | Kleuren", pdf=True), "nuestro": True}]])
+    assert [(x["leccion"], x["i"]) for x in p["cambiar"]] == [(EX, 1)] and not p["crear"] and not p["quitar"]
 
 
 def test_estan_los_pdf_y_no_sobra_ninguno():
@@ -142,7 +165,7 @@ def test_los_pone_una_vez_y_conserva_la_clase(tmp_path, monkeypatch):
             wb = [a for _, a in f1 if "Werkboek" in a.name]
             base = tmp_path / "content/orgs/org_x/courses" / W.FORMACION / "activities"
             for i, a in enumerate(wb, 1):
-                assert a.content["filename"] == f"documentpdf_werkboek_{W.MARCA}_m1-{i}.pdf"
+                assert a.content["filename"] == f"{W._NUESTRO}m1-{i}.pdf"
                 assert (base / a.activity_uuid / "documentpdf" / a.content["filename"]).read_bytes() == (W.CARPETA / f"m1-{i}.pdf").read_bytes()
 
             # Módulo 5: uno nuevo al final de cada lección
@@ -151,6 +174,24 @@ def test_los_pone_una_vez_y_conserva_la_clase(tmp_path, monkeypatch):
             assert [c.order for c, _ in f5] == list(range(18))
             nuevos = [a for _, a in f5 if "Werkboek" in a.name]
             assert len(nuevos) == 6 and all(a.published and a.activity_type == ActivityTypeEnum.TYPE_DOCUMENT for a in nuevos)
+
+            # El detalle que se mira desde fuera
+            d = await W.detalle(db, curso.id)
+            assert [x["pdf"] for x in d["puestos"]] == [f"m1-{i}" for i in range(1, 7)] + [f"m5-{i}" for i in range(1, 7)] and not d["raras"]
+
+            # La segunda vuelta quita el que se creó de más y deja lo demás como está
+            mal = Activity(name="1.2 Werkboek", activity_type=ActivityTypeEnum.TYPE_DOCUMENT, activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DOCUMENT_PDF,
+                           content={"filename": W._NUESTRO + "m1-2.pdf"}, published=True, org_id=org.id, course_id=curso.id,
+                           activity_uuid="activity_mal", creation_date="x", update_date="x")
+            db.add(mal)
+            await db.flush()
+            db.add(ChapterActivity(order=0, chapter_id=c1, activity_id=mal.id, course_id=curso.id, org_id=org.id, creation_date="", update_date=""))
+            cfg.config = {**cfg.config, "werkboeks_subidos": ["m4-v1", "m4-logo-v1"]}
+            db.add(cfg)
+            await db.commit()
+            r = await W.poner_si_toca(db)
+            assert r["quitados"] == 1 and r["cambiados"] == [] == r["creados"]
+            assert [(a.name, a.activity_uuid) for _, a in await lista(c1)] == antes and mal.published is False
 
             # Una sola vez, y sin perder las marcas de antes
             assert await W.poner_si_toca(db) is None
