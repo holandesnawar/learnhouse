@@ -258,6 +258,9 @@ async def crear_enlace(
     from src.services.payments.enlace import DIAS_VALIDEZ, TIPO_RESERVA, firmar
     from src.services.payments.payments import _academy_url
 
+    from src.services.contactos.asesor import exigir_correo_de_verdad
+
+    exigir_correo_de_verdad(email)
     clave = (email or "").strip().lower()
     if "@" not in clave:
         raise HTTPException(status_code=400, detail="Hace falta un correo válido")

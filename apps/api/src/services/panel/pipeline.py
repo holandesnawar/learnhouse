@@ -136,7 +136,10 @@ def mesa_de(etapa: str, tuvo_llamada: bool) -> str:
 #: Etapas de Contactos que entran en el tablero.
 _EN_TABLERO = {"pidio", "en-pago", "alumno"}
 #: Pasos que también meten a alguien en el tablero aunque su etapa sea "lead".
-_TAMBIEN_ENTRAN = {"enlace-pago", "reto-caliente"}
+_TAMBIEN_ENTRAN = {"enlace-pago", "reto-caliente", "lista-intermedio"}
+#: La lista de espera de Holandés intermedio (27/12/2026): a «Más adelante», con
+#: ese nivel puesto y sin día de volver. Esperan a que se abra el curso.
+_LISTA_INTERMEDIO = {"lista-intermedio"}
 
 
 def _ahora() -> str:
@@ -162,6 +165,11 @@ def _cuando_paso(ficha: dict, kinds: set[str]) -> str:
         if e.get("kind") in kinds:
             return e.get("when") or ""
     return ""
+
+
+def _ultima_vez(ficha: dict, kinds: set[str]) -> str:
+    """La última vez que la persona hizo alguno de esos pasos."""
+    return next((e.get("when") or "" for e in reversed(ficha.get("eventos") or []) if e.get("kind") in kinds), "")
 
 
 def etapa_guardada(etapa: str) -> str:
@@ -537,16 +545,24 @@ def colocar(
     if bf.solo_lista(ficha) and not pendiente:
         a_llamar = "llamar"
     ha_vuelto = False
+    en_lista = _ultima_vez(ficha, _LISTA_INTERMEDIO)
     if ficha.get("etapa") == "alumno":
         etapa = "alumno"
     elif movida:
         volvio = pendiente and _instante(llamada.get("desde", "")) > _instante(guardada.get("updated_at", "")) + _MARGEN_SEG
+        # Ya se la había movido y ha vuelto a pedir un asesor en la web (27/12).
+        volvio = volvio or _instante(_ultima_vez(ficha, {"asesor"})) > _instante(guardada.get("updated_at", "")) + _MARGEN_SEG
         etapa = a_llamar if volvio else movida
         # «Más adelante» (24/12): llegó su día, a Por llamar y arriba del todo.
         if etapa == mas_adelante.ETAPA and mas_adelante.ha_vuelto(guardada, mas_adelante.hoy_nl(ahora)):
             etapa, calor, ha_vuelto = "llamar", "caliente", True
+        # Se descartó y luego se apunta a la lista de intermedio: ahí le interesa.
+        elif etapa == "descartado" and _instante(en_lista) > _instante(guardada.get("updated_at", "")):
+            etapa = mas_adelante.ETAPA
     elif pendiente:
         etapa = a_llamar
+    elif en_lista and ficha.get("etapa") == "lead":
+        etapa = mas_adelante.ETAPA
     else:
         etapa = "contactado" if ficha.get("atendida") or en_llamadas == "hecha" else a_llamar
     # Reservó una llamada en Calendly después del último movimiento: Agendado.
@@ -594,7 +610,8 @@ def colocar(
         # «Más adelante» (24/12, `mas_adelante.py`): cuándo quería empezar, qué
         # nivel le interesa, qué día vuelve y si es que ya ha vuelto hoy.
         "empieza_mes": guardada.get("empieza_mes", "") or "",
-        "nivel_interes": guardada.get("nivel_interes", "") or "",
+        "nivel_interes": guardada.get("nivel_interes", "") or ("a1-a2" if en_lista else ""),
+        "en_lista_intermedio": bool(en_lista),
         "vuelve_el": (guardada.get("vuelve_el", "") or "") if etapa == mas_adelante.ETAPA else "",
         "ha_vuelto": ha_vuelto and etapa == "llamar",
     }

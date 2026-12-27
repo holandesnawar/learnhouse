@@ -669,13 +669,13 @@ export async function getSeguimiento(orgId: number, email: string, accessToken: 
  */
 export async function corregirDatos(
   orgId: number,
-  datos: { email: string; nombre: string; telefono: string; userId?: number },
+  datos: { email: string; nombre: string; telefono: string; userId?: number; correo?: string },
   accessToken: string
 ) {
-  return pedir<{ ok: boolean; cambios: string[]; cuenta?: boolean; nombre: string; telefono: string }>(
+  return pedir<{ ok: boolean; cambios: string[]; cuenta?: boolean; nombre: string; telefono: string; email?: string }>(
     `contactos/org/${orgId}/contacto/datos`,
     'PUT',
-    { email: datos.email, nombre: datos.nombre, apellidos: '', telefono: datos.telefono, user_id: datos.userId || null },
+    { email: datos.email, nombre: datos.nombre, apellidos: '', telefono: datos.telefono, user_id: datos.userId || null, correo: datos.correo || '' },
     accessToken
   )
 }

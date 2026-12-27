@@ -48,9 +48,26 @@ export function fechaPropuesta(mes: string, hoy: string): string {
 }
 
 /** Lo que se lee en la tarjeta: «Quiere empezar en marzo · A1-A2». */
-export function lineaMasAdelante(t: { empieza_mes?: string; nivel_interes?: string }, hoy: string): string {
+export function lineaMasAdelante(t: { empieza_mes?: string; nivel_interes?: string; en_lista_intermedio?: boolean }, hoy: string): string {
+  if (t.en_lista_intermedio && !t.empieza_mes) return 'En la lista de espera de Holandés intermedio'
   const mes = nombreMes(t.empieza_mes || '', hoy)
   const nivel = NIVELES_INTERES.find((n) => n.id === t.nivel_interes)?.nombre || ''
   if (!mes && !nivel) return ''
   return [mes ? `Quiere empezar en ${mes}` : 'Quiere empezar más adelante', nivel].filter(Boolean).join(' · ')
+}
+
+/** Arriba de la columna «Más adelante» (27/12/2026): por qué curso esperan. Se
+ *  toca uno y la columna enseña solo esos. El intermedio sale siempre: ahí caen
+ *  solos los de la lista de espera de la web. */
+export const FILTROS_NIVEL: { id: string; nombre: string }[] = [
+  { id: '', nombre: 'Todos' },
+  { id: 'a1-a2', nombre: 'Nivel intermedio' },
+  { id: 'a0-a1', nombre: 'Principiantes' },
+  { id: 'a2-b1', nombre: 'A2-B1 o más' },
+]
+
+export function filtrosDeNivel(tarjetas: { nivel_interes?: string }[]): { id: string; nombre: string; n: number }[] {
+  return FILTROS_NIVEL.map((f) => ({ ...f, n: f.id ? tarjetas.filter((t) => t.nivel_interes === f.id).length : tarjetas.length })).filter(
+    (f) => f.n || !f.id || f.id === 'a1-a2'
+  )
 }

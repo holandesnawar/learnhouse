@@ -68,7 +68,8 @@ import { Termometro } from '../Estadisticas/LlamadasTempladas'
 import { cuandoLlamar, hoyISO } from '@services/stats/contactos'
 import { quitarPersona } from './quitarPersona'
 import { preguntarMasAdelante } from './MasAdelante'
-import { lineaMasAdelante } from '@/lib/nawar/masAdelante'
+import { filtrosDeNivel, lineaMasAdelante } from '@/lib/nawar/masAdelante'
+import { correoVisible } from '@/lib/nawar/sinCorreo'
 import { contarSeguimientos, deLaEtapa, ETAPAS_SEGUIMIENTO, leerEtapa, type EtapaSeguimiento } from '@/lib/nawar/seguimientosTablero'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { quitarDeMetricas, volverAContar } from '@services/stats/contactos'
@@ -157,9 +158,31 @@ const CLAVE_SEGUIMIENTO = 'nawar.tablero.seguimiento'
 function EtapasSeguimiento({ tarjetas, etapa, onElegir }: { tarjetas: Tarjeta[]; etapa: EtapaSeguimiento; onElegir: (e: EtapaSeguimiento) => void }) {
   const n = contarSeguimientos(tarjetas)
   return (
-    <div role="group" aria-label="En qué seguimiento van" className="mb-2 rounded-md border border-[#E5E7EB] bg-white p-1">
-      {ETAPAS_SEGUIMIENTO.map((e) => {
-        const elegida = e.id === etapa
+    <ListaCorta
+      etiqueta="En qué seguimiento van"
+      opciones={ETAPAS_SEGUIMIENTO.map((e) => ({ ...e, n: n[e.id] }))}
+      elegida={etapa}
+      onElegir={(id) => onElegir(id as EtapaSeguimiento)}
+    />
+  )
+}
+
+/** La lista corta de arriba de una columna: cada opción con cuántos hay. */
+function ListaCorta({
+  etiqueta,
+  opciones,
+  elegida: actual,
+  onElegir,
+}: {
+  etiqueta: string
+  opciones: { id: string | number; nombre: string; n: number }[]
+  elegida: string | number
+  onElegir: (id: string | number) => void
+}) {
+  return (
+    <div role="group" aria-label={etiqueta} className="mb-2 rounded-md border border-[#E5E7EB] bg-white p-1">
+      {opciones.map((e) => {
+        const elegida = e.id === actual
         return (
           <button
             key={e.id}
@@ -171,7 +194,7 @@ function EtapasSeguimiento({ tarjetas, etapa, onElegir }: { tarjetas: Tarjeta[];
             }`}
           >
             <span className="truncate">{e.nombre}</span>
-            <span className={`tabular-nums ${elegida ? '' : n[e.id] ? 'text-gray-500' : 'text-gray-300'}`}>{n[e.id]}</span>
+            <span className={`tabular-nums ${elegida ? '' : e.n ? 'text-gray-500' : 'text-gray-300'}`}>{e.n}</span>
           </button>
         )
       })}
@@ -238,7 +261,7 @@ function TarjetaVista({
       }`}
     >
       <div className="flex items-baseline gap-2">
-        <p className="flex-1 min-w-0 text-[13.5px] font-medium text-gray-900 truncate">{t.nombre || t.email}</p>
+        <p className="flex-1 min-w-0 text-[13.5px] font-medium text-gray-900 truncate">{t.nombre || correoVisible(t.email)}</p>
         <span className="shrink-0 text-[11.5px] text-gray-400 tabular-nums" title="Cuándo llegó">
           {haceCuanto(t.llegada || t.desde)}
         </span>
@@ -460,6 +483,8 @@ export default function KanbanPanel() {
       setSeguimientoEstado(leerEtapa(localStorage.getItem(CLAVE_SEGUIMIENTO)))
     } catch {}
   }, [])
+  // Por qué curso esperan los de «Más adelante» (27/12).
+  const [nivelEspera, setNivelEspera] = useState('')
   function setSeguimiento(e: EtapaSeguimiento) {
     setSeguimientoEstado(e)
     setCuantas((c) => ({ ...c, contactado: POR_COLUMNA }))
@@ -648,8 +673,18 @@ export default function KanbanPanel() {
   // la etapa elegida. Buscando salen todas: si no, alguien parecería no estar.
   const lasDe = (id: ColumnaId): Tarjeta[] => {
     const todas = porColumna[id] ?? []
+    if (id === 'mas-adelante' && !q.trim() && nivelEspera) return todas.filter((t) => t.nivel_interes === nivelEspera)
     return id === 'contactado' && !q.trim() ? deLaEtapa(todas, seguimiento) : todas
   }
+
+  const nivelesDeEspera = (
+    <ListaCorta
+      etiqueta="Qué nivel esperan"
+      opciones={filtrosDeNivel(porColumna['mas-adelante'] ?? [])}
+      elegida={nivelEspera}
+      onElegir={(id) => setNivelEspera(String(id))}
+    />
+  )
 
   // Asignada desde «Por asignar» (o la ficha): se ve ya y se relee.
   function asignada(id: string, closerId: number, closer: string, releer = true) {
@@ -920,7 +955,7 @@ export default function KanbanPanel() {
           {quitadas.map((t) => (
             <div key={t.id} className="flex items-center gap-3 px-3 py-2">
               <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-semibold text-gray-900 truncate">{t.nombre || t.email}</p>
+                <p className="text-[13px] font-semibold text-gray-900 truncate">{t.nombre || correoVisible(t.email)}</p>
                 <p className="text-[11.5px] text-[#9CA3AF] truncate">
                   {t.fuera_de_metricas ? 'Prueba: fuera del tablero y de los números' : 'Quitado del tablero (sigue contando)'}
                 </p>
@@ -956,6 +991,7 @@ export default function KanbanPanel() {
           {columnaMovil === 'contactado' && !q.trim() ? (
             <EtapasSeguimiento tarjetas={porColumna.contactado ?? []} etapa={seguimiento} onElegir={setSeguimiento} />
           ) : null}
+          {columnaMovil === 'mas-adelante' && !q.trim() ? nivelesDeEspera : null}
           {lasDe(columnaMovil).slice(0, verCuantas(columnaMovil)).map((t) => (
             <TarjetaVista
               key={t.id}
@@ -1036,6 +1072,7 @@ export default function KanbanPanel() {
                     {e.id === 'contactado' && !q.trim() ? (
                       <EtapasSeguimiento tarjetas={porColumna.contactado ?? []} etapa={seguimiento} onElegir={setSeguimiento} />
                     ) : null}
+                    {e.id === 'mas-adelante' && !q.trim() ? nivelesDeEspera : null}
                     <div className="space-y-2">
                       {lasDe(e.id).slice(0, verCuantas(e.id)).map((t, i) => (
                         <Draggable key={t.id} draggableId={t.id} index={i} isDragDisabled={t.etapa === 'alumno' || Boolean(t.suelta)}>

@@ -9239,6 +9239,19 @@ Como campus.udia.es: azul noche y SOLO la N, sin ningún texto (lo pidió el usu
   placa. El botón no se aclara en el modo oscuro de Gmail (`_botones` y `ESTILO_GMAIL` en
   `emails.py`): un botón principal nuevo tiene que llevar `class="brand-btn"`.
 
+## Leads con solo el teléfono y la lista de intermedio (27/12/2026)
+- **«Habla con un asesor»** (ventana de la web): nombre, teléfono y qué busca, a
+  `POST /contactos/asesor` (`services/contactos/asesor.py`, cabecera: LEERLA). Todo el CRM
+  va por correo, así que lleva uno provisional (`tel-…@sin-correo.holandesnawar.com`):
+  nunca se le manda nada y no deja crear enlace de pago ni agendar hasta poner el de
+  verdad en la ficha («Añadir correo», que mueve todo lo suyo). Si ese teléfono ya es de
+  alguien, va a su ficha. **Una pantalla que enseñe o use el correo de un lead:
+  `es_provisional` / `lib/nawar/sinCorreo.ts`.**
+- **La lista de espera de intermedio** (`lista-intermedio`) entra en «Más adelante» con el
+  nivel puesto, y la columna lleva arriba «Todos / Nivel intermedio» (`filtrosDeNivel`). No
+  es otra columna.
+- Las cartas (`_carta_layout`) llevan el mismo banner que los demás correos.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.

@@ -89,6 +89,8 @@ export interface Tarjeta {
   nivel_interes?: string
   vuelve_el?: string
   ha_vuelto?: boolean
+  /** Se apuntó en la web a la lista de espera de intermedio (27/12). */
+  en_lista_intermedio?: boolean
 }
 
 /** Los intentos de contacto de «Contactado» (08/11, services/panel/intentos.py). */

@@ -24,6 +24,7 @@
  * vivo y eso tarda.
  */
 
+import { correoVisible } from '@/lib/nawar/sinCorreo'
 import { coincide } from '@/lib/nawar/buscar'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -227,11 +228,11 @@ function Fila({
         <Avatar c={c} color={color} />
         <div className="flex-1 min-w-0">
           <p className="text-[13.5px] font-semibold text-gray-900 flex items-center gap-2 min-w-0">
-            <span className="truncate">{c.nombre || c.email}</span>
+            <span className="truncate">{c.nombre || correoVisible(c.email)}</span>
             <EtapaPunto etapa={c.etapa} />
           </p>
           <p className="text-[12px] text-gray-500 truncate">
-            {c.email}
+            {correoVisible(c.email)}
             {c.telefono ? ` · ${c.telefono}` : ''}
           </p>
           <p className="text-[12px] mt-0.5 text-[#4B5563] truncate">
@@ -309,7 +310,7 @@ function TarjetaContacto({
       <div className="flex items-center gap-2.5 min-w-0">
         <Avatar c={c} color={color} />
         <div className="min-w-0 flex-1">
-          <p className="text-[13.5px] font-semibold text-gray-900 truncate">{c.nombre || c.email}</p>
+          <p className="text-[13.5px] font-semibold text-gray-900 truncate">{c.nombre || correoVisible(c.email)}</p>
           <p className="text-[12px] text-gray-500 truncate" title={origen.detalle}>
             {origen.detalle}
           </p>

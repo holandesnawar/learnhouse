@@ -84,14 +84,15 @@ PRIVACY_URL = "https://www.holandesnawar.com/politica-de-privacidad"
 # de systeme.io, con el logo antiguo dibujado dentro.
 #
 # - En modo oscuro el correo cambia los colores de alrededor, pero no los de una
-#   imagen: el banner y la franja llevan su azul dentro, y el del pie es el logo
+#   imagen: el banner lleva su azul dentro, y el del pie es el logo
 #   sin fondo con borde blanco (kit de la marca, 06-bordes): sobre blanco el borde
 #   no se ve y sobre oscuro es lo que deja leer las letras marino.
 # - Si la escuela está reiniciándose justo al abrir el correo, sale el texto
 #   «Holandés Nawar» (`alt`) hasta que vuelva; Gmail además guarda su copia.
 # - ⚠️ No borrar ni renombrar esos archivos: los correos ya enviados los siguen
 #   pidiendo. Un dibujo nuevo va con otro nombre (…-2.png).
-# - El banner (27/12/2026) es el que hizo el usuario, con 10 px de redondez: van
+# - El banner (27/12/2026) es el que hizo el usuario, el MISMO de sus correos de
+#   systeme.io, y va en todos, también en las cartas, con 10 px de redondez: van
 #   dibujados en la imagen (Outlook no entiende `border-radius`) y en el estilo,
 #   para que en el móvil, más estrecho, sigan siendo 10.
 BANNER_URL = f"{ACADEMY_URL}/nawar-correo-banner-2.png"
@@ -105,8 +106,6 @@ FOOTER_LOGO_HTML = (
     f'<img src="{LOGO_URL}" alt="Holandés Nawar" width="156" '
     f'style="display: block; width: 156px; height: auto; border: 0;" />'
 )
-# El de la franja de las cartas (`_carta_layout`).
-FRANJA_URL = f"{ACADEMY_URL}/nawar-correo-franja.png"
 
 
 #: El azul de los botones y de la firma: el marino del logo (27/12/2026, «debe ser
@@ -242,11 +241,9 @@ ESTILO_CARTA_P = "margin: 0 0 18px 0; font-size: 16px; line-height: 1.65; color:
 def _carta_layout(title: str, body_content: str) -> str:
     """Un correo que firma una persona (27/10/2026: el de Rida al reservar).
 
-    Distinto de `_email_layout` a propósito ("el banner grande y la letra
-    chica… en el móvil como doble fondo"):
-    - **Franja baja** con el azul del banner y el logo, en vez del banner
-      entero (144 px de alto a 600 de ancho). El azul va también como imagen de
-      fondo: Gmail en modo oscuro cambia los colores, pero no las imágenes.
+    Distinto de `_email_layout` a propósito ("la letra chica… en el móvil como
+    doble fondo"). El banner es el mismo de todos (27/12/2026); hasta entonces
+    llevaba una franja lisa más baja.
     - **Letra de 16 px** (los demás llevan 14) y menos aire arriba.
     - **Sin fondo propio**: con el blanco puesto, Gmail en modo oscuro lo
       convierte en un gris que no es el suyo y sale una caja dentro de otra.
@@ -281,8 +278,8 @@ def _carta_layout(title: str, body_content: str) -> str:
             <td align="center" style="padding: 12px 12px 0 12px;">
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width: 600px; width: 100%;">
                     <tr>
-                        <td align="center" bgcolor="#160E70" style="background-color: #160E70; background-image: linear-gradient(#160E70, #160E70); border-radius: 10px; padding: 16px 24px; font-size: 0; line-height: 0;">
-                            <img src="{FRANJA_URL}" alt="Holandés Nawar" width="136" style="display: inline-block; width: 136px; height: auto; border: 0;" />
+                        <td style="font-size: 0; line-height: 0;">
+                            {BANNER_HTML}
                         </td>
                     </tr>
                     <tr>
@@ -1069,7 +1066,7 @@ def send_correo_reserva_email(
     Sale solo, una vez por persona, cuando Calendly avisa de la reserva
     (`services/contactos/correo_reserva.py`).
 
-    Es una carta (`_carta_layout`): franja baja con el logo, letra de 16 px y
+    Es una carta (`_carta_layout`): letra de 16 px y
     sin «El equipo de Nawar» al pie, porque la firma Rida dentro del texto. El
     texto llega ya rellenado y en plano: `parrafos()` lo escapa entero. Si la
     persona contesta, la respuesta va a info@ (no al noreply del remitente).
