@@ -1580,7 +1580,7 @@ function Lista({
                 <Meta
                   partes={[
                     l.terminado ? `${l.apto ? 'Encaja' : 'No encaja'} · ${l.puntuacion} pts` : 'No terminó',
-                    l.embudo === 'admision' ? `Proceso de admisión · ${l.video === 'visto' ? 'vio el vídeo entero' : 'no terminó el vídeo'}` : '',
+                    l.embudo === 'admision' ? `Proceso de admisión${l.video === 'visto' ? ' · vio el vídeo entero' : l.video ? ' · no terminó el vídeo' : ''}` : '',
                     l.email,
                     l.phone,
                     fecha(l.created_at),
@@ -1603,7 +1603,7 @@ function Lista({
                 {l.terminado && !l.apto && l.motivo_fuera ? <p className="text-[13px] text-gray-700">Se quedó fuera por: {l.motivo_fuera}.</p> : null}
                 {!l.terminado && l.respuestas.length === 0 ? (
                   <p className="text-[13px] text-gray-700">
-                    {l.embudo === 'admision'
+                    {l.embudo === 'admision' && l.video
                       ? l.video === 'visto'
                         ? 'Dejó sus datos y vio el vídeo entero, pero no contestó las preguntas. Escríbele: está muy cerca.'
                         : 'Dejó sus datos para ver el vídeo y no lo terminó. Escríbele: ya mostró interés.'

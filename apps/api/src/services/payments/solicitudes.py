@@ -109,7 +109,7 @@ _POR_DONDE = {
 _NOMBRES = {
     "home": "el inicio de la web",
     "agendar": "la página de agendar llamada",
-    "admision": "el proceso de admisión (el vídeo)",
+    "admision": "el proceso de admisión",
     "admision-preguntas": "las preguntas del proceso de admisión",
     "landing": "la página de la formación (sin precio)",
     "landing-precio": "la página de la formación CON el precio",

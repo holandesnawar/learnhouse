@@ -164,7 +164,7 @@ def proceso_admision(eventos: list[dict]) -> dict | None:
     respuestas = _respuestas(extra)
     ultima = str(extra.get("ultima") or "").strip()
     if embudo:
-        inicio = "Vio el vídeo entero" if video == "visto" else "Dejó sus datos y no terminó el vídeo"
+        inicio = {"visto": "Vio el vídeo entero", "": "Dejó sus datos"}.get(video, "Dejó sus datos y no terminó el vídeo")
     else:
         inicio = "Dejó sus datos"
     if respuestas:

@@ -100,3 +100,9 @@ def test_venta_de_la_ficha_vendido_no_es_cobrado():
     assert un_pago == {"vendido_cents": 43500, "cobrado_cents": 43500, "por_cobrar_cents": 0}
     # Nunca menos vendido que cobrado (una señal más el resto, p. ej.).
     assert venta_de_la_ficha({"vendido_cents": 100}, 500)["por_cobrar_cents"] == 0
+
+
+def test_sin_video_no_se_dice_que_no_lo_termino():
+    a = proceso_admision([{"kind": "admision", "when": "2026-12-28T10:00:00", "extra": {"embudo": "admision", "respuestas": [_r("Nivel", "Cero")], "ultima": "Nivel"}}])
+    assert a["embudo"] == "admision"
+    assert a["resumen"] == "Dejó sus datos. Contestó 1 pregunta y se fue después de «Nivel»."

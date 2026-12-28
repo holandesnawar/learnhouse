@@ -192,6 +192,8 @@ def _pasos(filas: list) -> list[dict]:
     total = cuentas["visita"]
     for clave, nombre in ESCALONES:
         n = cuentas[clave]
+        if clave in ("play", "mitad", "entero") and not cuentas["play"]:
+            continue  # sin vídeo en la web (desde el 28/12/2026) esos pasos no existen
         salida.append(
             {
                 "clave": clave,

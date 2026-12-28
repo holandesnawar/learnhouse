@@ -12525,3 +12525,10 @@ simple, me faltan opciones». Los ve quien tiene el Panel nuevo; los demás, las
   la historia junta notas, WhatsApp, llamadas y pasos. Sin dinero (lo ve el monitor) y nada se manda solo.
 - Python 3.14 no avisa al arrancar de un tipo sin importar en un modelo: da 500 al guardar.
   `test_every_request_body_is_fully_defined` lo caza.
+
+## Fuera el vídeo de admisión antiguo (28/12/2026)
+Llevaba la marca vieja y explicaba el producto de antes; el usuario prepara otro con una persona del equipo. En la web
+no sale en ningún sitio: `CON_VIDEO = false` en `nawar-web/src/lib/admision.ts` (con `true` vuelve). Sin él,
+`/proceso-de-admision` pide los datos y pasa a las preguntas. En la escuela, un evento de admisión **sin `video`** es de
+alguien que nunca lo tuvo: no se dice «no terminó el vídeo», y los KPIs se saltan esos pasos si nadie lo vio. Donde esta
+ficha cuente el camino con vídeo, es de antes.
