@@ -9216,6 +9216,7 @@ borra por `/consultas/org/{id}/tablon` (`services/consultas/tablon.py`, cabecera
 medida que las portadas de los cursos. Con `solo_imagen` (de serie al subirla) el
 diseño ya trae el título y sale entero, sin texto encima, también en la app; sin esa
 casilla, el título va encima como antes. Si la imagen no carga, vuelve el azul.
+«Bienvenida» también la lleva (28/12/2026, clave `bienvenida`): su título guarda el hueco `{nombre}` (`rellenar`).
 Los canales de chat (Victorias) no llevan portada de serie: «⋯ → Poner portada»
 (`Portada enChat`), encima de los mensajes y sin pasar del 30 % de la pantalla.
 

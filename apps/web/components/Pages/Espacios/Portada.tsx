@@ -53,6 +53,8 @@ export default function Portada({
   enChat = false,
   abierta = false,
   onCerrar,
+  rellenar = (t) => t,
+  ayudaTitulo = '',
   children,
 }: {
   clave: string
@@ -65,6 +67,9 @@ export default function Portada({
   /** La ventana de editar, abierta desde fuera (con `onCerrar`). */
   abierta?: boolean
   onCerrar?: () => void
+  /** Lo que cambia según quién mira («{nombre}»): se guarda el hueco, no el nombre. */
+  rellenar?: (texto: string) => string
+  ayudaTitulo?: string
   children?: React.ReactNode
 }) {
   const org = useOrg() as any
@@ -139,7 +144,8 @@ export default function Portada({
   const fondo = conImagen
     ? { backgroundImage: `linear-gradient(rgba(6,18,80,0.45), rgba(6,18,80,0.45)), url('${mediaSrc(datos.imagen)}')`, backgroundSize: 'cover', backgroundPosition: 'center' }
     : undefined
-  const frase = datos.subtitulo
+  const frase = rellenar(datos.subtitulo)
+  const nombre = rellenar(datos.titulo || titulo)
 
   // En la app, sin el cartel azul (19/12/2026: «parece una web»): un título
   // grande como el de las apps del iPhone, la frase debajo y lo de dentro.
@@ -148,7 +154,7 @@ export default function Portada({
       <div>
         <div className="px-1 pb-3 pt-1">
           <h1 className="text-[28px] font-bold leading-tight text-[#0B1033]" style={POPPINS}>
-            {datos.titulo || titulo}
+            {nombre}
           </h1>
           {frase ? <p className="mt-1 text-[15px] leading-snug text-[#6B7393]">{frase}</p> : null}
         </div>
@@ -176,7 +182,7 @@ export default function Portada({
           la luz arriba a la derecha y los puntos de la marca. */}
       {enChat && !conImagen ? null : soloImagen ? (
         <section className={`relative overflow-hidden rounded-2xl ${children ? 'rounded-b-none' : ''} bg-[#F0F5FF]`}>
-          <h1 className="sr-only">{datos.titulo || titulo}</h1>
+          <h1 className="sr-only">{nombre}</h1>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={mediaSrc(datos.imagen)}
@@ -198,7 +204,7 @@ export default function Portada({
         <div className="relative pr-28 sm:pr-36">
           {etiqueta ? <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9CC9FF]">{etiqueta}</p> : null}
           <h1 className={`${etiqueta ? 'mt-2' : ''} text-[26px] sm:text-[32px] font-bold leading-tight`} style={POPPINS}>
-            {datos.titulo || titulo}
+            {nombre}
           </h1>
           {frase ? <p className="mt-2 text-[15px] text-white/90 max-w-[560px]">{frase}</p> : null}
         </div>
@@ -212,7 +218,7 @@ export default function Portada({
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-[#0a1656]/40" onClick={() => setEditando(false)}>
           <div className="w-full max-h-full max-w-[520px] overflow-y-auto rounded-2xl bg-white p-5 space-y-3.5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <h2 className="text-[16px] font-bold text-[#0B1033]">Portada de «{titulo}»</h2>
+              <h2 className="text-[16px] font-bold text-[#0B1033]">Portada de «{rellenar(titulo)}»</h2>
               <button type="button" onClick={() => setEditando(false)} className="p-1.5 rounded-lg text-[#6B7393] hover:bg-[#F2F5FB]" aria-label="Cerrar">
                 <X size={18} />
               </button>
@@ -231,6 +237,7 @@ export default function Portada({
                   placeholder={ph}
                   className="w-full h-10 px-3 rounded-lg border border-[#DDE3F0] text-[14px] outline-none focus:border-[#0b2da0]"
                 />
+                {k === 'titulo' && ayudaTitulo ? <span className="mt-1 block text-[12.5px] text-[#3B4262]">{ayudaTitulo}</span> : null}
               </label>
             ))}
             <div>
