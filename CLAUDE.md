@@ -9295,6 +9295,11 @@ propuestas de reuniones llegando por mail la hora propuesta… procesos en cuade
   La pantalla (rehecha el mismo día: solo con el mes era «cutre») es la semana con horas o el mes; las clases salen con
   la «Duración» de su recuadro. Las cuentas, en `lib/nawar/reuniones.ts` (`repartir`: lo que se pisa, lado a lado).
 - `send_email(adjuntos=…)` ya sabe adjuntar archivos.
+- **Avisos al móvil del equipo** («cualquier notificación a mí directamente»): lo que un alumno escribe en Mensajes (`mensaje-alumno`:
+  al equipo Nawar, a los administradores; a una persona, a ella), las consultas y los fallos avisados (`soporte`), y las menciones por su
+  nombre o los comentarios en lo suyo (`mencion`, `services/communities/avisar_movil.py`; un @all no cuenta). Se apagan en Mi cuenta. ⚠️ Un
+  móvil recibe los avisos de la cuenta con la que se entró POR ÚLTIMA VEZ en la app: con la de pruebas abierta, no llegan los de administrador.
+- **El servidor está en Estados Unidos** (medido el 28/12; 574 MB de archivos). Pasarlo a Ámsterdam se recomendó y está sin decidir.
 - **Procesos**: un cuaderno es la carpeta de primer nivel de `seccion` (no hay tabla ni se movió nada). Tapas y
   portadas en `Pages/Equipo/Cuadernos.tsx` (el color y el icono salen del NOMBRE, iguales para todos); el proceso
   abierto y las carpetas, en `ManualEquipo.tsx`. El sitio va en la dirección (`cuaderno`, `pagina`; `doc` y `p`
@@ -9324,7 +9329,7 @@ Usuario: «todo en un lateral casi infinito que me haga buscar no me gusta… Ne
 subsecciones» y, de la primera versión: «mediocre… hay muchas secciones que quitaste». **En pruebas**: lo ven los
 administradores y la lista de pruebas de Novedades con acceso al Panel (`puedeNuevo` en `OrgSidebar`); los demás, la barra de siempre.
 - **El diseño** (lo eligió entre dos): las secciones en una columna azul a la izquierda y, al lado, un lateral blanco estrecho
-  (`--lat` en `globals.css`: 200 px; 236 si dentro va una lista con títulos largos, `lateral-propio`). Sin botón para volver al de antes.
+  (`--carril` y `--lat` en `globals.css`: 76 y 214 px; 236 si dentro va una lista con títulos largos, `lateral-propio`). Sin botón para volver al de antes.
 - **El mapa** es `PANEL_NUEVO` en `lib/nawar/panel.ts` (el de antes, `seccionesDe`, sigue): **una página nueva hay que
   ponerla en los dos** (`panel.test.ts` falla si no). **Cada página, su propia fila: no volver a juntarlas.** Piezas en
   `Objects/Menus/PanelNuevo.tsx`. En el móvil, el menú de siempre con las páginas como pestañas.

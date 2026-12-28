@@ -11,7 +11,8 @@ import { useAvisosMovil } from './useAvisosMovil'
  * clase; si es que sí, se avisa de lo demás también». Así que arriba hay UN
  * interruptor (activar en este móvil) con lo que trae, y debajo, plegado,
  * «Elegir qué avisos te llegan» con uno por tipo (todos encendidos de serie).
- * El administrador ve además los suyos de ventas y «Mandarme un ejemplo».
+ * El equipo ve además los suyos (28/12/2026: mensajes de los alumnos, consultas,
+ * menciones, ventas…), arriba del todo, y el administrador «Mandarme un ejemplo».
  */
 function Interruptor({ encendido, onClick, etiqueta, desactivado }: { encendido: boolean; onClick: () => void; etiqueta: string; desactivado?: boolean }) {
   return (
@@ -34,7 +35,7 @@ export default function AvisosEnCuenta() {
   if (a.motivo === 'cargando' || a.motivo === 'sin-acceso') return null
 
   const alumnos = a.tipos.filter((t) => t.para === 'alumno')
-  const ventas = a.tipos.filter((t) => t.para === 'admin')
+  const mios = a.tipos.filter((t) => t.para !== 'alumno')
   const puedeAqui = !a.motivo
 
   const Fila = ({ id, nombre, descripcion }: { id: string; nombre: string; descripcion: string }) => {
@@ -101,22 +102,22 @@ export default function AvisosEnCuenta() {
           </button>
           {elegir && (
             <>
-              {a.admin && <p className="mt-3 text-[13px] font-medium text-gray-500">Los de los alumnos</p>}
+              {mios.length > 0 && (
+                <>
+                  <p className="mt-3 text-[13px] font-medium text-gray-900">Los tuyos, del equipo</p>
+                  <ul className="divide-y divide-gray-100">
+                    {mios.map((t) => (
+                      <Fila key={t.id} {...t} />
+                    ))}
+                  </ul>
+                  <p className="mt-5 text-[13px] font-medium text-gray-900">Los de los alumnos</p>
+                </>
+              )}
               <ul className="divide-y divide-gray-100">
                 {alumnos.map((t) => (
                   <Fila key={t.id} {...t} />
                 ))}
               </ul>
-              {ventas.length > 0 && (
-                <>
-                  <p className="mt-3 text-[13px] font-medium text-gray-500">Los tuyos, de ventas</p>
-                  <ul className="divide-y divide-gray-100">
-                    {ventas.map((t) => (
-                      <Fila key={t.id} {...t} />
-                    ))}
-                  </ul>
-                </>
-              )}
             </>
           )}
         </div>

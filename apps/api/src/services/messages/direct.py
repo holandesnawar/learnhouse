@@ -865,6 +865,10 @@ async def post_message(
         except Exception:  # noqa: BLE001
             pass
 
+    # Y al revés: lo que escribe un alumno, al móvil del equipo (28/12/2026).
+    if not staff:
+        _avisar_al_equipo(thread, message, _display_name(await _user(user_id, db_session)), bool(files))
+
     org = await _org(org_id, db_session)
     author = await _user(user_id, db_session)
     return DirectMessageRead(
@@ -886,6 +890,23 @@ async def post_message(
         ),
         from_staff=staff,
     )
+
+
+def _avisar_al_equipo(thread: DirectThread, m: DirectMessage, quien: str, con_archivos: bool) -> None:
+    """El hilo con «el equipo Nawar», a los administradores; el de una persona
+    concreta, a esa persona. Uno por mensaje, como WhatsApp."""
+    try:
+        from src.services.avisos_movil import avisos_movil as AM
+
+        texto = " ".join(_sin_asteriscos(m.body or "").split())
+        vista = texto[:160] if texto else ("Ha mandado una nota de voz." if m.audio_file else "Ha mandado un archivo." if con_archivos else "Mensaje nuevo")
+        url, clave = f"/mensajes?hilo={thread.id}", f"mensaje-alumno:{m.id}"
+        if thread.staff_id:
+            AM.avisar_usuario_sin_esperar(thread.staff_id, "mensaje-alumno", quien or "Un alumno", vista, url, clave)
+        else:
+            AM.avisar_admins_sin_esperar(quien or "Un alumno", vista, url, clave=clave)
+    except Exception:  # noqa: BLE001 - un aviso nunca impide mandar el mensaje
+        pass
 
 
 async def _save_audio(audio: UploadFile, org_id: int, db_session: AsyncSession) -> str:

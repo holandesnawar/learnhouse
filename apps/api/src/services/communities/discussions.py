@@ -162,6 +162,11 @@ async def create_discussion(
         from src.services.equipo.chat_equipo import avisar as _avisar_equipo
 
         await _avisar_equipo(community, discussion, current_user.id, db_session)
+    elif "@" in f"{title}{content}":
+        # Si nombra a alguien del equipo, también a su móvil (28/12/2026).
+        from src.services.communities import avisar_movil
+
+        avisar_movil.sin_esperar(avisar_movil.de_la_publicacion, discussion.id or 0)
 
     # Las menciones NO mandan correo: aparecen en la campana de la plataforma
     # (GET /community-engagement/notifications). Decisión del usuario — un

@@ -7,7 +7,7 @@ import { getAPIUrl } from '@services/config/config'
  * recibe el móvil, en public/sw-avisos.js.
  */
 
-export type TipoAviso = { id: string; nombre: string; descripcion: string; para: 'alumno' | 'admin' }
+export type TipoAviso = { id: string; nombre: string; descripcion: string; para: 'alumno' | 'equipo' | 'admin' }
 export type EstadoAvisos = {
   puede: boolean
   admin?: boolean
