@@ -471,6 +471,8 @@ _ADDED_COLUMNS = [
     "ALTER TABLE IF EXISTS llamada_templada ADD COLUMN IF NOT EXISTS temperatura_manual VARCHAR(12) DEFAULT ''",
     # El total del plan de pagos propio (19/10): 435 o 497 €. 0 = cuotas × cuota.
     "ALTER TABLE IF EXISTS plan_pagos ADD COLUMN IF NOT EXISTS total_cents INTEGER DEFAULT 0",
+    # Los plazos con nosotros, con un primer pago más alto (28/12/2026).
+    "ALTER TABLE IF EXISTS plan_pagos ADD COLUMN IF NOT EXISTS primero_cents INTEGER DEFAULT 0",
     # La regla de los plazos sin pagar (23/11/2026, services/payments/pausa.py):
     # la factura que se debe y desde cuándo, y «no pausar a esta persona».
     "ALTER TABLE IF EXISTS plan_pagos ADD COLUMN IF NOT EXISTS impago TEXT DEFAULT '{}'",

@@ -25,7 +25,8 @@ junto con el progreso de cada alumno». Panel → Alumnos → Tareas y
   corregidas con la rúbrica; las del 1 al 4, el último intento terminado de
   cada Luisteren (1 y 2) y Lezen (3 y 4): 80 % = logrado, 60 % = en camino.
 - **El alumno** la ve en su Inicio y en la campana (`para_el_alumno`,
-  `avisos_de_tarea`), solo con la rúbrica encendida y desde el día de la clase.
+  `avisos_de_tarea`) desde el día de la clase. Con la rúbrica apagada, solo los
+  administradores y la lista de pruebas (`rubrica.la_ve_como_alumno`).
 
 Todo se calcula al preguntar: no se guarda ningún estado.
 """
@@ -362,10 +363,10 @@ async def progreso(org_id: int, db: AsyncSession) -> dict:
 
 async def _suyas(org_id: int, user_id: int, db: AsyncSession) -> list[dict]:
     """Sus tareas con rúbrica ya abiertas de las últimas 3 semanas, de las
-    clases que ve. Vacío con la rúbrica apagada."""
+    clases que ve. Con la rúbrica apagada, solo para quien la está probando."""
     from src.services.panel.tandas import hoy_nl
 
-    if not (await R.config(org_id, db))["activo"]:
+    if not await R.la_ve_como_alumno(user_id, org_id, db):
         return []
     hoy = hoy_nl()
     desde = (date.fromisoformat(hoy) - timedelta(days=T.DIAS_AVISO)).isoformat()

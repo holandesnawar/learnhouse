@@ -592,7 +592,7 @@ export default function FichaAlumno({
             )}
             {plan?.proximo_cobro && plan.cuotas_pagadas < plan.cuotas && plan.estado !== 'cancelado' ? (
               <Prop t="Próximo">
-                {dia(plan.proximo_cobro)} · {euros(plan.cuota_cents)}
+                {dia(plan.proximo_cobro)} · {euros(plan.partes?.[plan.cuotas_pagadas] ?? plan.cuota_cents)}
               </Prop>
             ) : null}
             <Prop t="Closer">

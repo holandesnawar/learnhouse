@@ -118,7 +118,7 @@ async def test_un_enlace_del_panel_cobra_597():
 def test_el_precio_del_panel_es_otro_price_del_mismo_producto(monkeypatch):
     monkeypatch.delenv("LEARNHOUSE_FORMACION_PRECIO_CENTS", raising=False)
     monkeypatch.delenv("LEARNHOUSE_PRECIO_PANEL_CENTS", raising=False)
-    assert P.precio_panel_cents() == 59700 and P.precio_base_cents() == 43500
+    assert P.precio_panel_cents() == 79700 and P.precio_base_cents() == 43500
     falso = _StripePrecios()
     with patch.object(P, "stripe", falso), patch.object(P, "_formacion_price_id", lambda: "price_397"), patch.object(P, "_PRECIOS", {}):
         assert P._precio_base_id(59700) == "price_nawar-formacion-unico-59700"
@@ -157,21 +157,23 @@ async def _crear_enlace(pedido: dict, admin: bool = True):
 
 
 @pytest.mark.asyncio
-async def test_el_boton_azul_del_panel_firma_597():
+async def test_el_pago_unico_del_panel_firma_797():
     r, firmado = await _crear_enlace({})
-    assert firmado["pu"] == 59700 and r["precio_cents"] == 59700
+    assert firmado["pu"] == 79700 and r["precio_cents"] == 79700
     assert "pl" not in firmado
 
 
 @pytest.mark.asyncio
-async def test_el_boton_a_plazos_del_panel_son_3_pagos_de_230():
+async def test_los_plazos_de_serie_son_300_hoy_y_tres_pagos():
     r, firmado = await _crear_enlace({"plan": "plazos"})
-    assert (firmado["pl"], firmado["pv"], firmado["pn"], firmado["pt"]) == ("plazos", 3, 3, 69000)
-    assert r["opciones"] == [Z.condiciones_de(3, 69000)]
-    assert r["opciones"][0]["cuota_cents"] == 23000
+    assert (firmado["pl"], firmado["pv"], firmado["pn"], firmado["pt"], firmado["p1"]) == ("plazos", 3, 4, 79700, 30000)
+    assert r["opciones"][0]["pagos"] == [30000, 16567, 16567, 16566]
+    # El closer pone lo que paga hoy.
+    r, firmado = await _crear_enlace({"plan": "plazos", "total_cents": 79700, "cuotas": 5, "primero_cents": 40000})
+    assert (firmado["pn"], firmado["p1"]) == (5, 40000)
     # «Otro importe» a plazos sigue mandando lo que pone el equipo.
     r, firmado = await _crear_enlace({"plan": "plazos", "total_cents": 43500, "cuotas": 3})
-    assert (firmado["pn"], firmado["pt"]) == (3, 43500) and r["a_medida"] is True
+    assert (firmado["pn"], firmado["pt"]) == (3, 43500) and "p1" not in firmado and r["a_medida"] is True
 
 
 @pytest.mark.asyncio

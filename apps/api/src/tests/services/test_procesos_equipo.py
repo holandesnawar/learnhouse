@@ -54,3 +54,36 @@ def test_se_crean_una_vez_en_borrador():
             assert all(d.visible == "asignados" and " / " in d.seccion for d in nuevos)
 
     asyncio.run(prueba())
+
+
+def test_la_llamada_manda_a_como_cobrar_y_no_lo_repite():
+    texto = P.PROCESOS[1][3]
+    assert "Aquí termina este proceso y empieza «Cómo cobrar»" in texto and "**797 €" in texto
+    assert not [x for x in ("in3", "Scalapay", "Klarna", "señal", "597") if x in texto]
+
+
+def test_la_llamada_se_pone_al_dia_y_las_clases_se_juntan(monkeypatch):
+    from src.services.equipo import carpetas_procesos as C
+    from src.services.equipo.procesos_pagos import huella
+
+    async def prueba():
+        engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+        async with engine.begin() as conn:
+            await conn.run_sync(lambda c: SQLModel.metadata.create_all(c, tables=[t.__table__ for t in (Organization, OrganizationConfig, EquipoDocumento)]))
+        async with async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)() as db:
+            db.add(OrganizationConfig(org_id=1, config={C.CLAVE: ["Cada semana de clase / Vacía"]}, creation_date="", update_date=""))
+            titulo = P.PROCESOS[1][1]
+            monkeypatch.setattr(P, "HUELLAS_LLAMADA", {huella("la de antes")})
+            db.add(EquipoDocumento(org_id=1, titulo=titulo, creado_por=P.AUTOR, texto="## La de **antes**", seccion="Ventas / Llamadas"))
+            db.add(EquipoDocumento(org_id=2, titulo=titulo, creado_por=P.AUTOR, texto="retocada", seccion="Ventas / Llamadas"))
+            db.add(EquipoDocumento(org_id=1, titulo="Antes de la clase", texto="", seccion="Cada semana de clase"))
+            db.add(EquipoDocumento(org_id=1, titulo="Spreek Club", texto="", seccion="Clases y evaluación / Clases en directo"))
+            await db.commit()
+            assert await P.llamada_al_dia(db) == [1] and await P.llamada_al_dia(db) == []
+            assert await C.juntar_clases(db) == [1] and await C.juntar_clases(db) == []
+            docs = {(d.org_id, d.titulo): d for d in (await db.execute(select(EquipoDocumento))).scalars().all()}
+            assert "Aquí termina este proceso" in docs[1, titulo].texto and docs[2, titulo].texto == "retocada"
+            assert docs[1, "Antes de la clase"].seccion == docs[1, "Spreek Club"].seccion
+            assert await C.listar(1, db) == ["Clases y evaluación / Clases en directo / Vacía"]
+
+    asyncio.run(prueba())

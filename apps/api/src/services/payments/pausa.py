@@ -81,6 +81,13 @@ from src.db.plan_pagos import PlanPagos
 
 logger = logging.getLogger(__name__)
 
+
+def _lo_que_cuesta(plan, numero: int) -> int:
+    """El importe de ese pago: el primero puede ser más alto que los demás."""
+    from src.services.payments.plazos import importe_de_pago
+
+    return importe_de_pago(plan, numero)
+
 CLAVE = "plazos_regla"
 DIAS_DE_SERIE = 7
 DIAS_MIN, DIAS_MAX = 3, 30
@@ -639,7 +646,7 @@ async def avisar_de_la_pausa(info: dict, r: dict, db_session: AsyncSession) -> b
         "telefono": plan.phone,
         "numero": info["numero"],
         "cuotas": info["cuotas"],
-        "importe_cents": imp["cents"] or int(plan.cuota_cents or 0),
+        "importe_cents": imp["cents"] or _lo_que_cuesta(plan, int(plan.cuotas_pagadas or 0) + 1),
         "pagar_url": imp["url"],
         "dias": r["dias"],
         "sin_pagar_desde": info["sin_pagar_desde"],

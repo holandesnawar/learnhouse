@@ -86,7 +86,7 @@ export function Interruptor({ cfg }: { cfg: ConfigRubrica }) {
       <span>
         {cfg.activo
           ? 'Rúbrica encendida: la usan todos los profes y la ven los alumnos.'
-          : 'Apagada: solo la ven los administradores. Al encenderla, los alumnos ven la tarea en su Inicio y el equipo la corrige con la rúbrica.'}
+          : 'En pruebas: la ves tú y las cuentas de prueba (la lista de Novedades). Los alumnos y el resto del equipo no ven nada hasta que la enciendas.'}
       </span>
       <button onClick={cambiar} disabled={cambiando} className="font-semibold text-[#0b2da0] hover:underline disabled:opacity-60">
         {cfg.activo ? 'Apagar' : 'Encender para todos'}

@@ -387,10 +387,12 @@ async def _clases_de_la_semana(org_id: int, lunes: date, hoy: str, db_session: A
     """({alumno: sus clases en directo de esta semana}, {alumno: sus tareas
     pendientes}). Las tareas son de las clases que ve, abiertas y con plazo."""
     from src.db.tareas import TareaEntrega, TareaSemana
+    from src.services.tareas import rubrica as R
     from src.services.tareas import tareas as T
     from src.services.tareas.cambio_semana import leer_cambios
     from src.services.users.emails import ACADEMY_URL
 
+    con_rubrica = await R.encendida(org_id, db_session)
     domingo = (lunes + timedelta(days=6)).isoformat()
     config = await T._config(org_id, db_session)
     todas = list((await db_session.execute(select(TareaSemana).where(TareaSemana.org_id == org_id))).scalars().all())
@@ -438,7 +440,7 @@ async def _clases_de_la_semana(org_id: int, lunes: date, hoy: str, db_session: A
                     clases.setdefault(uid, []).append(ficha(destino, otro) if destino is not None and otro is not None else ficha(s, curso))
             # 2) La tarea abierta y con plazo que aún no ha entregado.
             limite = T.limite_de(s.fecha, s.fecha_limite)
-            if (s.enunciado or "").strip() and T.abierta(s.fecha, hoy) and limite and limite[:10] >= hoy:
+            if (s.enunciado or "").strip() and (con_rubrica or not R.es_de_rubrica(s)) and T.abierta(s.fecha, hoy) and limite and limite[:10] >= hoy:
                 pendientes_de.append((s, u))
                 for uid in ids:
                     if entro.get(uid) and limite[:10] < entro[uid]:

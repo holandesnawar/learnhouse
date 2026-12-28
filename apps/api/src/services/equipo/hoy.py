@@ -133,7 +133,7 @@ async def _por_corregir(org_id: int, user_id: int, monitor: bool, db: AsyncSessi
     try:
         from src.services.tareas.tareas import por_corregir
 
-        n = len(await por_corregir(org_id, db))
+        n = len(await por_corregir(org_id, db, admin=False))
         if n:
             out.append({"que": "tareas", "n": n, "url": "/seguimiento"})
     except Exception as exc:  # noqa: BLE001

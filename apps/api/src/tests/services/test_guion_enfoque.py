@@ -12,7 +12,7 @@ from datetime import datetime
 from src.db.organization_config import OrganizationConfig
 from src.services.contactos import guion
 from src.services.payments.payments import PRECIO_PANEL_CENTS
-from src.services.payments.plazos import PLAZOS_PANEL, reparto
+from src.services.payments.plazos import PLAZOS_PANEL
 
 
 def _euros(cents: int) -> str:
@@ -24,8 +24,8 @@ def test_los_precios_de_los_textos_son_los_del_cobro():
         # Lo que vende el closer es lo que cobran sus enlaces (el panel), no la
         # caja de la web (01/11/2026).
         assert _euros(PRECIO_PANEL_CENTS) in texto
-        n, total = PLAZOS_PANEL
-        assert _euros(total) in texto and f"{n} pagos de {_euros(reparto(total, n)[0])}" in texto
+        assert "597" not in texto and "690" not in texto
+        assert PLAZOS_PANEL[1] == PRECIO_PANEL_CENTS and f"hoy de {PLAZOS_PANEL[2] // 100} a 400 €" in texto
         assert "15 días" in texto
 
 

@@ -5,6 +5,7 @@ import json
 
 import src.db.acceso_persona  # noqa: F401 (la tabla)
 import src.db.opdracht  # noqa: F401 (la tabla)
+import pytest
 from src.db.exercise_attempts import ExerciseAttempt
 from src.db.organization_config import OrganizationConfig
 from src.services.equipo import monitores as M
@@ -105,8 +106,29 @@ async def test_de_principio_a_fin(db, org, monkeypatch, contenido):  # noqa: F81
     await T.guardar_rubrica_tarea(t, uno, db)
     assert t.enunciado == "Mío"
 
-    # Apagada, el alumno no ve nada; encendida, tarjeta y campana.
+    # Apagada (28/12/2026): el alumno no ve nada, ni la tarea de siempre ni la
+    # rúbrica; quien está en la lista de pruebas la ve y la entrega.
+    async def en_pruebas(user_id, org_id, db_):
+        return user_id == 8
+
+    monkeypatch.setattr("src.services.novedades.novedades.en_pruebas", en_pruebas)
+    await T.guardar_rubrica_tarea(t, {}, db)
+    t.enunciado = ""
+    await T.guardar_rubrica_tarea(t, uno, db)
+    assert R.es_de_rubrica(t)
     assert (await PG.para_el_alumno(org.id, 7, db))["tarea"] is None and await PG.avisos_de_tarea(org.id, 7, db) == []
+    assert (await PG.para_el_alumno(org.id, 8, db))["tarea"]["tarea_id"] == s["id"]
+    curso = await T.curso_de("mc", db)
+    una = lambda datos: next(x for x in datos["semanas"] if x["id"] == s["id"])  # noqa: E731
+    nada, algo = una(await T.semanas_para_alumno(curso, 7, db)), una(await T.semanas_para_alumno(curso, 8, db))
+    assert not nada["tiene_tarea"] and nada["enunciado"] == "" and nada["tarea"]["estado"] == "sin-tarea" and algo["tiene_tarea"]
+    assert not (await T.tarea_para(t, curso, 7, db))["tiene_tarea"] and (await T.tarea_para(t, curso, 8, db))["tiene_tarea"]
+    with pytest.raises(T.TareaError):
+        await T.entregar(t, 7, "Hoi!", None, 0, False, db)
+    # Una tarea de antes, escrita a mano, la siguen viendo todos.
+    t.enunciado = "Mío"
+    assert una(await T.semanas_para_alumno(curso, 7, db))["enunciado"] == "Mío"
+    t.enunciado = R.texto_de(uno)
     await R.poner_activo(org.id, True, "", db)
     tarjeta = (await PG.para_el_alumno(org.id, 7, db))["tarea"]
     assert tarjeta["tarea_id"] == s["id"] and tarjeta["estado"] == "pendiente" and tarjeta["limite"] == "2026-11-08"

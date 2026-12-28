@@ -21,7 +21,7 @@ from src.services.equipo.procesos_auditoria import CLAVE
 
 logger = logging.getLogger(__name__)
 
-MARCA = "rutas-panel-v3"
+MARCA = "rutas-panel-v4"
 
 #: En orden: lo más largo, antes. Ninguno deja nada que otro vuelva a cambiar.
 CAMBIOS = [
@@ -54,8 +54,12 @@ CAMBIOS = [
     ("«Otro importe»", "«Cuánto paga»"),
     (" (en 1 pago o a plazos)", ": cambia ahí la cifra antes de crear el enlace"),
     # Cobrar se cuenta entero en un solo proceso, «Cómo cobrar» (28/12).
-    ("**597 €** en un pago (o con Klarna) o **3 pagos de 230 €**.", "**597 €**, en un pago o repartido con in3, Scalapay o Klarna. Nuestros plazos (3 pagos de 230 €), solo si no se lo aprueban."),
+    ("**597 €** en un pago (o con Klarna) o **3 pagos de 230 €**.", "**797 €, IVA incluido**. Lo dices y te callas."),
     ("Al pagar, la escuela le da de alta sola: cuenta, correo para crear la contraseña y factura.", "Al pagar, la escuela le da de alta sola (cuenta, correo para crear la contraseña y factura). Todo lo de cobrar, paso a paso y con capturas, está en el proceso «Cómo cobrar»."),
+    # El precio de ahora (797 €) y, para cobrar, el otro proceso (28/12).
+    ("**597 €**, en un pago o repartido con in3, Scalapay o Klarna. Nuestros plazos (3 pagos de 230 €), solo si no se lo aprueban.", "**797 €, IVA incluido**. Lo dices y te callas."),
+    (", en un pago o repartido con in3, Scalapay o Klarna. Nuestros plazos (3 pagos de 230 €), solo si no se lo aprueban.", ", IVA incluido. Cómo lo paga está en «Cómo cobrar»."),
+    ("597 €", "797 €"),
 ]
 
 

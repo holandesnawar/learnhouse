@@ -264,6 +264,15 @@ async def pasar_si_toca() -> None:
                         hechos.setdefault(org_id, [])
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudo crear el proceso de las formas de pago")
+                # La llamada de venta solo habla de la llamada, y las clases en un solo cuaderno (28/12/2026).
+                try:
+                    from src.services.equipo.carpetas_procesos import juntar_clases
+                    from src.services.equipo.procesos_equipo import llamada_al_dia
+
+                    for org_id in [*await llamada_al_dia(db), *await juntar_clases(db)]:
+                        hechos.setdefault(org_id, [])
+                except Exception:  # noqa: BLE001
+                    logger.exception("No se pudieron poner al día la llamada de venta y los cuadernos")
                 # Los caminos del Panel único en todos los procesos, una vez (24/12/2026).
                 try:
                     from src.services.equipo.rutas_panel import al_dia as rutas_panel

@@ -51,7 +51,7 @@ def test_texto_del_fallo():
 
 
 def test_condiciones_de_serie():
-    assert Z.condiciones() == {"cuotas": 3, "cuota_cents": 14500, "ultima_cents": 14500, "total_cents": 43500, "moneda": "eur"}
+    assert Z.condiciones() == {"cuotas": 3, "cuota_cents": 14500, "ultima_cents": 14500, "total_cents": 43500, "moneda": "eur", "pagos": [14500] * 3}
 
 
 def test_497_en_tres_cuotas_sin_perder_un_centimo():
@@ -64,7 +64,7 @@ def test_497_en_tres_cuotas_sin_perder_un_centimo():
     # Solo los totales ofrecidos: otro cualquiera (o ninguno) es el de serie.
     assert Z.total_valido(49700) == 49700
     assert Z.total_valido(12345) == Z.total_valido(None) == Z.total_valido("x") == 43500
-    assert Z.condiciones(49700) == {"cuotas": 3, "cuota_cents": 16567, "ultima_cents": 16566, "total_cents": 49700, "moneda": "eur"}
+    assert Z.condiciones(49700) == {"cuotas": 3, "cuota_cents": 16567, "ultima_cents": 16566, "total_cents": 49700, "moneda": "eur", "pagos": [16567, 16567, 16566]}
 
 
 # ── un Stripe de mentira ───────────────────────────────────────────────────
@@ -470,8 +470,8 @@ def test_un_plan_de_antes_sin_total_guardado_sigue_contando_3_por_145():
 
 def test_las_dos_opciones_de_la_pagina_de_pago():
     assert Z.opciones() == [
-        {"cuotas": 3, "cuota_cents": 16567, "ultima_cents": 16566, "total_cents": 49700, "moneda": "eur"},
-        {"cuotas": 4, "cuota_cents": 13500, "ultima_cents": 13500, "total_cents": 54000, "moneda": "eur"},
+        {"cuotas": 3, "cuota_cents": 16567, "ultima_cents": 16566, "total_cents": 49700, "moneda": "eur", "pagos": [16567, 16567, 16566]},
+        {"cuotas": 4, "cuota_cents": 13500, "ultima_cents": 13500, "total_cents": 54000, "moneda": "eur", "pagos": [13500] * 4},
     ]
 
 
@@ -758,3 +758,34 @@ def test_dos_facturas_para_el_mismo_pago():
     assert Z.facturas_repetidas(pagada, {"s1": {}, "s2": {}, "s3": {}}, abierto) == ([], ["x"])
     # Un enlace para el pago 4 (que la suscripción ya no factura) no se toca.
     assert Z.facturas_repetidas(pagada, {}, {"y": {"n": [4], "estado": "abierta"}}) == ([], [])
+
+
+# ── con nosotros: un primer pago más alto (28/12/2026) ─────────────────────
+
+
+def test_el_primer_pago_mas_alto_y_lo_demas_igual():
+    assert Z.reparto(79700, 4, 30000) == [30000, 16567, 16567, 16566]
+    assert Z.a_medida(79700, 4, 30000) == (4, 79700, 30000) and Z.a_medida(79700, 4) == (4, 79700)
+    # Lo de hoy no puede llegar al total ni ser menos que el mínimo de Stripe.
+    assert Z.a_medida(79700, 2, 79700) is None and Z.a_medida(79700, 3, 10) is None and Z.a_medida(79700, 2, "x") is None
+    assert Z.condiciones_de(*Z.PLAZOS_PANEL)["pagos"] == [30000, 16567, 16567, 16566]
+
+
+@pytest.mark.asyncio
+async def test_300_hoy_y_tres_pagos_mas_que_se_cortan_solos(db, org):
+    falso = StripeFalso()
+    await _primer_pago(db, falso, medida=(4, 79700, 30000))
+    sesion = falso.sesiones[0]
+    assert sesion["line_items"] == [{"price": "price_30000", "quantity": 1}]
+    assert sesion["metadata"]["primero_cents"] == "30000"
+    plan = (await db.execute(select(PlanPagos))).scalars().one()
+    assert (plan.cuotas, plan.total_cents, plan.primero_cents, plan.pagado_cents) == (4, 79700, 30000, 30000)
+    assert Z.partes_de(plan) == [30000, 16567, 16567, 16566] and Z.importe_de_pago(plan, 2) == 16567
+    r = Z.resumen(plan)
+    assert r["partes"] == [30000, 16567, 16567, 16566] and r["pendiente_cents"] == 49700
+    # Un mes a 300 €, dos a 165,67, uno a 165,66 y Stripe lo corta.
+    cal = falso.calendarios[0]
+    assert cal["end_behavior"] == "cancel"
+    assert [(f["items"][0]["price"], f["duration"]["interval_count"]) for f in cal["phases"]] == [
+        ("price_30000", 1), ("price_16567", 2), ("price_16566", 1),
+    ]

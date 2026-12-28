@@ -437,6 +437,29 @@ def _entrega_dict(e: Optional[TareaEntrega]) -> Optional[dict]:
     }
 
 
+def _sin_tarea(semana: dict) -> dict:
+    """La semana como si no llevara tarea (la de la rúbrica, en pruebas)."""
+    semana["enunciado"] = ""
+    semana["tiene_tarea"] = False
+    return semana
+
+
+async def _esconder_pruebas(filas: list[TareaSemana], semanas: list[dict], org_id: int, db_session: AsyncSession, user_id: int = 0) -> None:
+    """Con la rúbrica apagada, las tareas escritas solo con ella no existen: ni
+    para los alumnos ni en las cuentas del equipo. Con `user_id`, sí para quien
+    la está probando (28/12/2026, rubrica.py)."""
+    from src.services.tareas import rubrica as R
+
+    suyas = {f.id for f in filas if R.es_de_rubrica(f)}
+    if not suyas:
+        return
+    if await (R.la_ve_como_alumno(user_id, org_id, db_session) if user_id else R.encendida(org_id, db_session)):
+        return
+    for s in semanas:
+        if s["id"] in suyas:
+            _sin_tarea(s)
+
+
 async def semanas_de(org_id: int, course_uuid: str, db_session: AsyncSession) -> list[TareaSemana]:
     limpio = uuid_curso(course_uuid)
     return list(
@@ -726,6 +749,7 @@ async def semanas_para_alumno(
     hoy = hoy_nl()
     filas = await semanas_de(course.org_id, course.course_uuid, db_session)
     semanas = [_semana_dict(s) for s in filas]
+    await _esconder_pruebas(filas, semanas, course.org_id, db_session, user_id)
     clases = await _clases([s["chapter_uuid"] for s in semanas], db_session)
     sueltas = await _sueltas(course, {s["chapter_uuid"] for s in semanas}, db_session) if con_archivo else []
     ids = [c["id"] for lista in clases.values() for c in lista] + [c["id"] for c in sueltas]
@@ -990,6 +1014,7 @@ async def tarea_para(
     semana = {**_semana_dict(t), "abierta": abierta(t.fecha, hoy_nl())}
     if not semana["abierta"] and not equipo:
         semana["enunciado"] = ""
+    await _esconder_pruebas([t], [semana], course.org_id, db_session, user_id)
     entrega = _entrega_dict(e)
     rubrica: dict = {}
     if con_rubrica:
@@ -1058,7 +1083,9 @@ async def entregar(
     El alumno, desde el día de la clase."""
     from src.services.panel.tandas import hoy_nl
 
-    if not (t.enunciado or "").strip():
+    from src.services.tareas import rubrica as R
+
+    if not (t.enunciado or "").strip() or (R.es_de_rubrica(t) and not await R.la_ve_como_alumno(user_id, t.org_id, db_session)):
         raise TareaError("Esta semana no tiene tarea")
     if not equipo and not abierta(t.fecha, hoy_nl()):
         raise TareaError("La tarea se abre el día de la clase", 409)
@@ -1263,6 +1290,7 @@ async def seguimiento(org_id: int, course_uuid: str, semana_id: Optional[int], d
     filas_semana = await semanas_de(org_id, course.course_uuid, db_session)
     marcas: dict[int, dict] = {int(s.id or 0): leer_asistencia(getattr(s, "asistencia", "")) for s in filas_semana}
     semanas = _orden_reciente([_semana_dict(s) for s in filas_semana])
+    await _esconder_pruebas(filas_semana, semanas, org_id, db_session)
     base = {"curso": course.name, "course_uuid": uuid_curso(course.course_uuid), "hoy": hoy}
     if not semanas:
         return {**base, "semanas": [], "semana": None, "alumnos": [], "cifras": None, "aviso": ""}
@@ -1452,8 +1480,12 @@ async def puntuar_entrega(e: TareaEntrega, datos: dict, autor: str, db_session: 
     return {"ok": True, "rubrica": R.leer_puntos(e.rubrica)}
 
 
-async def por_corregir(org_id: int, db_session: AsyncSession) -> list[dict]:
-    """Todas las entregas sin corregir de la escuela, la más antigua primero."""
+async def por_corregir(org_id: int, db_session: AsyncSession, admin: bool = True) -> list[dict]:
+    """Todas las entregas sin corregir de la escuela, la más antigua primero.
+    A quien no es administrador, sin las de prueba de la rúbrica apagada."""
+    from src.services.tareas import rubrica as R
+
+    con_pruebas = admin or await R.encendida(org_id, db_session)
     filas = (
         await db_session.execute(
             select(TareaEntrega, TareaSemana, User)
@@ -1462,6 +1494,7 @@ async def por_corregir(org_id: int, db_session: AsyncSession) -> list[dict]:
             .where(TareaSemana.org_id == org_id, TareaEntrega.estado == "entregada")
         )
     ).all()
+    filas = [f for f in filas if con_pruebas or not R.es_de_rubrica(f[1])]
     nombres = {}
     for _e, t, _u in filas:
         if t.course_uuid not in nombres:
@@ -2000,14 +2033,14 @@ async def avisos_equipo(org_id: int, admin: bool, db_session: AsyncSession, user
     url = "/dash/estadisticas?tab=seguimiento" if admin else "/seguimiento"
     url_corregir = url
     out: list[dict] = []
-    pendientes = await por_corregir(org_id, db_session)
+    pendientes = await por_corregir(org_id, db_session, admin)
     if pendientes:
         # Con la rúbrica encendida se corrige en la página «Tareas» (24/12/2026)
         # y el monitor también lleva las de la Masterclass.
         from src.services.tareas import rubrica as R
 
         encendida = (await R.config(org_id, db_session))["activo"]
-        if encendida:
+        if encendida or any(p["rubrica_tarea"] for p in pendientes):
             url_corregir = "/dash/estadisticas?tab=tareas-semana&ver=corregir" if admin else "/equipo/tareas?ver=corregir"
         if user_id and not admin:
             from src.services.equipo.monitores import es_monitor, la_corrige_el_monitor

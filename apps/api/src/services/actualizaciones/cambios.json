@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    {"id": "2026-12-28c", "titulo": "Precio de 797 €, orden de cobro, cuadernos y la rúbrica en pruebas", "fecha": "2026-12-28"},
     {"id": "2026-12-28b", "titulo": "Reuniones, cuadernos, WhatsApp en la ficha y cobro", "fecha": "2026-12-28"},
     {"id": "2026-12-28", "titulo": "Cobrar: una cifra y cómo paga", "fecha": "2026-12-28"},
     {"id": "2026-12-27j", "titulo": "Dos flashcards y un cuaderno en su sitio", "fecha": "2026-12-27"},
@@ -26,6 +27,11 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    {"id": "precio-797", "titulo": "La formación, a 797 €", "que": "El botón de cobrar y los textos de venta pasan a 797 €. Los enlaces ya mandados siguen cobrando lo que decían.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28c"},
+    {"id": "plazos-primer-pago", "titulo": "Plazos con nosotros, con un primer pago más alto", "que": "Pones cuánto paga hoy (300 € de serie) y en cuántos meses el resto. De serie, 3.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28c"},
+    {"id": "procesos-orden-cobro", "titulo": "Los procesos de venta, sin repetirse", "que": "«La llamada de venta» habla solo de la llamada y manda a «Cómo cobrar», que va en orden: in3, Scalapay, Klarna, lo que pueda pagar hoy y, lo último, con nosotros.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28c"},
+    {"id": "cuadernos-limpios", "titulo": "Los cuadernos de Procesos, más limpios", "que": "Sin la línea de la izquierda, un icono por cuaderno y todo lo de clases, con el Spreek Club, en «Clases y evaluación».", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28c"},
+    {"id": "rubrica-pruebas", "titulo": "La rúbrica, para probarla ya", "que": "La tarea de la semana con su rúbrica la ven solo la dirección y las cuentas de prueba hasta que se encienda.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28c"},
     {"id": "reuniones-equipo", "titulo": "Reuniones del equipo", "que": "Calendario con las reuniones: propones una o varias horas, a cada uno le llega un correo para decir cuáles le van, eliges la definitiva y les llega la confirmación para su calendario. También se puede invitar a alguien de fuera.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28b"},
     {"id": "procesos-cuadernos", "titulo": "Procesos en cuadernos", "que": "Cada área es un cuaderno con su color. Dentro, sus procesos a la izquierda y el que lees a la derecha, con índice y con el anterior y el siguiente.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28b"},
     {"id": "whatsapp-ficha", "titulo": "WhatsApp en la ficha del lead, con ocho mensajes", "que": "Cuatro para antes de la llamada y cuatro para después, ya escritos con su nombre.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28b"},

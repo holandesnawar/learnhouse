@@ -177,9 +177,9 @@ async def api_tarea(
 ):
     t, curso = await _tarea_y_curso(request, tarea_id, current_user, db_session)
     equipo, admin = await _roles(current_user, curso.org_id, db_session, curso.course_uuid)
-    # La rúbrica (21/12/2026): apagada, solo la ven los administradores.
+    # La rúbrica (21/12/2026): apagada, los administradores y quien la prueba.
     ve = R.puede_ver(await R.config(curso.org_id, db_session), equipo, admin)
-    con = ve["preparar"] if equipo else ve["alumno"]
+    con = ve["preparar"] if equipo else await R.la_ve_como_alumno(current_user.id, curso.org_id, db_session)
     return {
         **await T.tarea_para(t, curso, current_user.id, db_session, equipo=equipo, con_rubrica=con),
         "equipo": equipo,
@@ -890,7 +890,7 @@ async def api_por_corregir(
     db_session: AsyncSession = Depends(get_db_session),
 ):
     admin = await _equipo(current_user, org_id, db_session)
-    entregas = await T.por_corregir(org_id, db_session)
+    entregas = await T.por_corregir(org_id, db_session, admin)
     if not admin:
         # Al monitor, solo las de su clase (16/11/2026).
         from src.services.equipo.monitores import es_monitor, la_corrige_el_monitor

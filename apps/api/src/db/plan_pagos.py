@@ -43,6 +43,9 @@ class PlanPagos(SQLModel, table=True):
     # Lo que se paga en total (19/10: elegir 435 o 497 €). 0 en los planes de
     # antes de que existiera: entonces es cuotas × cuota_cents.
     total_cents: int = 0
+    # Con un primer pago más alto que los demás (28/12/2026), ese primero; 0 =
+    # todas las cuotas iguales. Ver `partes_de` en plazos.py.
+    primero_cents: int = 0
     currency: str = Field(default="eur", max_length=8)
     cuotas_pagadas: int = 0
     pagado_cents: int = 0

@@ -7,22 +7,22 @@
  * abierto y las carpetas siguen en `ManualEquipo.tsx`.
  */
 import React from 'react'
-import { Bank, Books, ChalkboardTeacher, ChatsCircle, Globe, Handshake, Megaphone, Notebook, Star, Student, UsersThree } from '@phosphor-icons/react'
+import { Bank, Books, ChalkboardTeacher, ChatsCircle, GearSix, Globe, Handshake, Megaphone, Notebook, Star, Student, UsersThree } from '@phosphor-icons/react'
 import { ChevronLeft, ChevronRight, Lock } from 'lucide-react'
 import type { DocManual } from '@services/equipo/equipo'
 import { normal, nombreDe, rutaDe, type Carpeta } from '@/lib/nawar/carpetasProcesos'
 import { POPPINS } from './estilo'
 
 type Icono = React.ComponentType<any>
-export type Tapa = { fondo: string; color: string; Icono: Icono }
+export type Tapa = { color: string; Icono: Icono }
 
-const VERDE = { fondo: '#E4F6EC', color: '#1B8A55' }
-const TURQUESA = { fondo: '#DFF5F7', color: '#0C7F8D' }
-const LILA = { fondo: '#EDE9FE', color: '#6D4AE0' }
-const AZUL = { fondo: '#E6F0FE', color: '#2474E5' }
-const CREMA = { fondo: '#FDF3DC', color: '#A8730C' }
-const MARINO = { fondo: '#E4E4F7', color: '#2A10A8' }
-const ROSA = { fondo: '#FDE9EF', color: '#C93B6D' }
+const VERDE = { color: '#1B8A55' }
+const TURQUESA = { color: '#0C7F8D' }
+const LILA = { color: '#6D4AE0' }
+const AZUL = { color: '#2474E5' }
+const CREMA = { color: '#A8730C' }
+const MARINO = { color: '#2A10A8' }
+const ROSA = { color: '#C93B6D' }
 const TAPAS: [RegExp, Tapa][] = [
   [/alumn|estudiant/, { ...VERDE, Icono: Student }],
   [/spreek|conversaci/, { ...TURQUESA, Icono: ChatsCircle }],
@@ -30,6 +30,7 @@ const TAPAS: [RegExp, Tapa][] = [
   [/venta|llamad|closer/, { ...AZUL, Icono: Handshake }],
   [/contenid|curso|calidad/, { ...CREMA, Icono: Books }],
   [/admin|dinero|legal|gestor|cobro/, { ...MARINO, Icono: Bank }],
+  [/operaci|dia a dia/, { ...TURQUESA, Icono: GearSix }],
   [/marketing|redes|anuncio|campan/, { ...ROSA, Icono: Megaphone }],
   [/equipo|personas/, { ...AZUL, Icono: UsersThree }],
   [/web|app|tecnic/, { ...TURQUESA, Icono: Globe }],
@@ -59,7 +60,8 @@ export const diaDe = (d: DocManual) => {
   return f ? new Date(f).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) : ''
 }
 
-/** Una tapa: el lomo de color, el icono y qué hay dentro. */
+/** Una tapa: el icono en su color, el nombre y qué hay dentro. Sin lomo ni fondo de
+ *  color (28/12/2026: "quita la línea de la izquierda, se ve menos profesional"). */
 function Cuaderno({ c, tapa, admin, onAbrir }: { c: Carpeta<DocManual>; tapa: Tapa; admin: boolean; onAbrir: () => void }) {
   const docs = paginasDe(c)
   const leer = docs.filter(porLeer).length
@@ -68,23 +70,19 @@ function Cuaderno({ c, tapa, admin, onAbrir }: { c: Carpeta<DocManual>; tapa: Ta
   return (
     <button
       onClick={onAbrir}
-      className="group relative flex h-[164px] w-full sm:h-[196px] overflow-hidden rounded-l-[6px] rounded-r-2xl text-left outline-offset-4 transition-transform duration-200 hover:-translate-y-1"
-      style={{ background: tapa.fondo }}
+      className="group flex h-full min-h-[172px] w-full flex-col rounded-2xl border border-[#E1E6F1] bg-white p-5 text-left transition-colors hover:border-[#0b2da0]"
     >
-      <span aria-hidden className="w-3 shrink-0" style={{ background: tapa.color }} />
-      <span className="flex min-w-0 flex-1 flex-col px-5 pb-4 pt-5">
-        <span className="flex items-start justify-between gap-2">
-          <tapa.Icono size={32} weight="duotone" color={tapa.color} />
-          {leer ? <span className="rounded-full bg-[#0b2da0] px-2.5 py-1 text-[12px] font-semibold leading-none text-white">{leer} por leer</span> : null}
-        </span>
-        <span className="mt-3 line-clamp-2 text-[19px] font-bold leading-[1.2] text-[#0B1033]" style={POPPINS}>
-          {c.nombre}
-        </span>
-        <span className="mt-1.5 line-clamp-2 text-[13.5px] leading-snug text-[#2B3152]">{partes.length ? partes.join(', ') : docs.slice(0, 2).map((d) => d.titulo).join(', ')}</span>
-        <span className="mt-auto pt-2 text-[13px] font-semibold text-[#0B1033]">
-          {c.total ? cuantos(c.total) : 'Vacío'}
-          {borradores ? <span className="font-normal"> · {borradores === c.total ? 'en borrador' : `${borradores} en borrador`}</span> : null}
-        </span>
+      <span className="flex w-full items-start justify-between gap-2">
+        <tapa.Icono size={34} weight="duotone" color={tapa.color} />
+        {leer ? <span className="text-[13px] font-semibold text-[#0b2da0]">{leer} por leer</span> : null}
+      </span>
+      <span className="mt-4 text-[18px] font-semibold leading-[1.25] text-[#0B1033] transition-colors group-hover:text-[#0b2da0]" style={POPPINS}>
+        {c.nombre}
+      </span>
+      <span className="mt-1 line-clamp-2 text-[14px] leading-snug text-[#3B4262]">{partes.length ? partes.join(', ') : docs.slice(0, 2).map((d) => d.titulo).join(', ')}</span>
+      <span className="mt-auto pt-4 text-[13.5px] text-[#0B1033]">
+        <b className="font-semibold">{c.total ? cuantos(c.total) : 'Vacío'}</b>
+        {borradores ? ` · ${borradores === c.total ? 'en borrador' : `${borradores} en borrador`}` : ''}
       </span>
     </button>
   )
@@ -144,7 +142,7 @@ export function TodosLosCuadernos({
           </ul>
         </section>
       ) : null}
-      <section className="grid gap-x-6 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {cuadernos.filter((c) => admin || c.total).map((c) => (
           <Cuaderno key={c.ruta} c={c} tapa={tapaDe(c.nombre)} admin={admin} onAbrir={() => onCuaderno(c)} />
         ))}
@@ -205,9 +203,8 @@ export function PortadaCuaderno({
       <button onClick={onVolver} className="mb-4 inline-flex items-center gap-1 text-[14px] font-semibold text-[#0b2da0] lg:hidden">
         <ChevronLeft size={16} /> Cuadernos
       </button>
-      <div className="flex rounded-l-[6px] rounded-r-2xl" style={{ background: tapa.fondo }}>
-        <span aria-hidden className="w-3 shrink-0 rounded-l-[6px]" style={{ background: tapa.color }} />
-        <div className="flex min-w-0 flex-1 items-center gap-4 px-5 py-6 sm:gap-5 sm:px-7">
+      <div className="border-b border-[#E1E6F1] pb-6">
+        <div className="flex min-w-0 items-center gap-4">
           <tapa.Icono size={42} weight="duotone" color={tapa.color} className="shrink-0" />
           <div className="min-w-0 flex-1">
             <h1 className="text-[24px] font-bold leading-tight text-[#0B1033] sm:text-[28px]" style={POPPINS}>

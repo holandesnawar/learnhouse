@@ -170,14 +170,14 @@ def precio_base_cents() -> int:
 
 
 #: El precio en un pago de los enlaces que crea el equipo desde el panel
-#: (01/11/2026: "el precio azul del CRM, ponerlo 597… solo el panel"). La caja
+#: (01/11/2026: "el precio azul del CRM, ponerlo 597… solo el panel"; 797 € desde el 28/12/2026). La caja
 #: de la web sigue con `precio_base_cents` (435 €). Los plazos del panel van
 #: aparte (`PLAZOS_PANEL` en plazos.py).
-PRECIO_PANEL_CENTS = 59700
+PRECIO_PANEL_CENTS = 79700
 
 
 def precio_panel_cents() -> int:
-    """`LEARNHOUSE_PRECIO_PANEL_CENTS` lo cambia sin desplegar; 597 € de serie."""
+    """`LEARNHOUSE_PRECIO_PANEL_CENTS` lo cambia sin desplegar; 797 € de serie."""
     raw = (os.environ.get("LEARNHOUSE_PRECIO_PANEL_CENTS") or "").strip()
     return int(raw) if raw.isdigit() and int(raw) >= 50 else PRECIO_PANEL_CENTS
 

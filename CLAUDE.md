@@ -9302,6 +9302,20 @@ propuestas de reuniones llegando por mail la hora propuesta… procesos en cuade
 - **«Cómo cobrar»** (`procesos_pagos.py`) es EL proceso de cobro. Un texto nuevo del código llega solo mientras
   nadie haya editado el suyo (`HUELLAS`: añadir la de antes al cambiarlo). Los días 1, 3 y 7 son propuesta.
 
+## 797 €, el orden de cobro y la rúbrica en pruebas (28/12/2026)
+- **El panel cobra 797 €** (`PRECIO_PANEL_CENTS`; donde esta ficha diga 597 € es de antes). Los enlaces ya mandados
+  llevan firmado lo suyo. Visión → Ajustes guarda su propio precio.
+- **Plazos con nosotros, con un primer pago más alto** (`PLAZOS_PANEL`, `reparto(total, n, primero)`, columna
+  `plan_pagos.primero_cents`; en la web `lib/nawar/plazosNuestros.ts`): «Paga hoy» 300 € de serie y el resto en los menos
+  meses posibles (3; si no puede, 4). `plan.partes` da los importes uno a uno: no dividir el total a mano.
+- **Orden de cobro** (el usuario): in3 (banco holandés, no neobancos) → Scalapay → Klarna → lo que pueda pagar hoy →
+  con nosotros. Vive en «Cómo cobrar»; «La llamada de venta» habla solo de la llamada y manda ahí.
+- **Procesos**: sin líneas a la izquierda ni fondos de color, un icono por cuaderno. «Clases y evaluación» lleva todo lo
+  de clases, con el Spreek Club dentro (`juntar_clases`, una vez).
+- **La rúbrica apagada se puede probar**: la ven como alumno los administradores y la lista de pruebas de Novedades
+  (`rubrica.la_ve_como_alumno`). Una tarea escrita solo con la rúbrica (`es_de_rubrica`) no existe para los demás: **una
+  pantalla nueva que enseñe tareas tiene que pasar por `_esconder_pruebas`**.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.
