@@ -95,7 +95,8 @@ def detalle_de(origen: str, extra: dict) -> str:
         return f"{que} ({encaje}) y no reservó hora"
     ultima = str(extra.get("ultima") or "").strip()
     if origen == "admision":
-        texto = "Dejó sus datos y vio el vídeo entero" if extra.get("video") == "visto" else "Dejó sus datos y no terminó el vídeo"
+        # Sin `video`: entró sin vídeo en la web (desde el 28/12/2026).
+        texto = "Dejó sus datos" + {"visto": " y vio el vídeo entero", "": ""}.get(str(extra.get("video") or ""), " y no terminó el vídeo")
         return texto + (f"; en las preguntas se quedó en «{ultima}»" if ultima else "")
     if ultima:
         return f"Dejó sus datos y se fue después de «{ultima}»"

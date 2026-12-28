@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    {"id": "2026-12-28n", "titulo": "Fuera el vídeo antiguo", "fecha": "2026-12-28"},
     {"id": "2026-12-28m", "titulo": "KPIs y Seguimiento nuevos", "fecha": "2026-12-28"},
     {"id": "2026-12-28l", "titulo": "Los avisos que van para ti, en la app", "fecha": "2026-12-28"},
     {"id": "2026-12-28k", "titulo": "Reuniones: un calendario de verdad", "fecha": "2026-12-28"},
@@ -37,6 +38,7 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    { "id": "video-antiguo-fuera", "titulo": "El vídeo antiguo, fuera de toda la web", "que": "Quien llega a pedir plaza deja sus datos y pasa directo a las preguntas. En las fichas ya no se dice «no terminó el vídeo» de quien nunca lo tuvo. Vuelve cuando esté el nuevo.", "donde": ["web", "escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-28n", "dia": "2026-12-28" },
     { "id": "kpis-nuevos", "titulo": "KPIs: de la agenda a la venta, ROAS, CAC y lo que te queda", "que": "Cuánto vendes contra tu objetivo, dónde se caen las llamadas, qué deja una venta de 797 € y qué trae cada canal. Solo lo ve quien tiene el Panel nuevo.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-28m", "dia": "2026-12-28" },
     { "id": "gasto-meta", "titulo": "El gasto de Meta, leído solo cada mañana", "que": "En cuanto pongas la clave (KPIs → Conectar). Ya no hay que teclearlo y sale también en Gastos, Anuncios y Campañas.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-28m", "dia": "2026-12-28" },
     { "id": "una-formula-roas", "titulo": "ROAS y CAC, con la misma cuenta en todo el Panel", "que": "ROAS es lo vendido entre lo gastado en anuncios. CAC es anuncios y contenido entre alumnos nuevos. La comisión del closer va aparte.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-28m", "dia": "2026-12-28" },

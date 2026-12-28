@@ -85,7 +85,9 @@ def test_atendido_en_la_lista_vieja_entra_como_hecha():
 
 
 def test_admision_antigua_marcada_con_embudo():
-    assert detalle_de("admision", {}).startswith("Dejó sus datos y no terminó el vídeo")
+    assert detalle_de("admision", {"video": "empezado"}).startswith("Dejó sus datos y no terminó el vídeo")
+    # Sin vídeo en la web (28/12/2026) no se habla de él.
+    assert detalle_de("admision", {"ultima": "Nivel"}) == "Dejó sus datos; en las preguntas se quedó en «Nivel»"
     filas = filas_automaticas([_ev("a@x.com", extra={"embudo": "admision"})], set(), set(), set(), {}, AHORA)
     assert filas[0]["origen"] == "admision"
 

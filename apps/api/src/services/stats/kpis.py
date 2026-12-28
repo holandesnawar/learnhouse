@@ -230,7 +230,7 @@ def _embudo_ventas(entradas: list[dict], citas_por_email: dict[str, list], prese
             pagan += 1
     pasos = [
         ("entran", "Entran (dejan sus datos o llegan al pago)", n, None),
-        ("admision", "Por el proceso de admisión (vídeo)", admision, n),
+        ("admision", "Por el proceso de admisión", admision, n),
         ("video", "Ven el vídeo entero", video, admision),
         ("preguntas", "Terminan las preguntas", preguntas, n),
         ("encajan", "Encajan", encajan, preguntas),
@@ -242,6 +242,7 @@ def _embudo_ventas(entradas: list[dict], citas_por_email: dict[str, list], prese
         "pasos": [
             {"clave": c, "nombre": nombre, "n": v, "sobre": base, "pct": _pct(v, base) if base is not None else None}
             for c, nombre, v, base in pasos
+            if c != "video" or v  # sin vídeo en la web, ese paso no existe
         ]
     }
 

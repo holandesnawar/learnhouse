@@ -291,7 +291,7 @@ def _que_admision(extra: dict) -> str:
     texto = "Proceso de admisión: dejó sus datos"
     if (extra or {}).get("video") == "visto":
         texto += " y vio el vídeo entero"
-    else:
+    elif (extra or {}).get("video"):  # sin nada: entonces no había vídeo (28/12/2026)
         texto += ", no terminó el vídeo"
     ultima = str((extra or {}).get("ultima") or "")
     if ultima:
