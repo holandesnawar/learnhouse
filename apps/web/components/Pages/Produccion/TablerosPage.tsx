@@ -68,6 +68,8 @@ import {
 } from '@services/produccion/produccion'
 import FichaTarjeta, { ChipEtiqueta } from './FichaTarjeta'
 import { AjustesCurso, CAMPO, Duplicar, ElegirColor, ImportarNextcloud, NuevoCurso, NuevoTablero, PRIMARIO, SECUNDARIO, Ventana } from './Dialogos'
+import EnLateral from '@components/Objects/Menus/EnLateral'
+import { useHuecoLateral } from '@/lib/nawar/lateral'
 import { POPPINS } from '@components/Pages/Equipo/estilo'
 import CompartirTablero from './Compartir'
 import { useSearchParams } from 'next/navigation'
@@ -556,6 +558,7 @@ export default function TablerosPage() {
   const [panel, setPanel] = useState(false)
   // La barra de los tableros se esconde, como la de la escuela (08/12/2026).
   const [escondido, setEscondido] = useState(false)
+  const hueco = useHuecoLateral()
   useEffect(() => {
     try {
       setEscondido(localStorage.getItem('nawar.tableros.panel.cerrado') === '1')
@@ -879,7 +882,7 @@ export default function TablerosPage() {
             onClick={() => esconderPanel(true)}
             aria-label="Esconder la barra"
             title="Esconder la barra"
-            className="hidden md:flex w-8 h-8 rounded-lg items-center justify-center text-[#8A93A3] hover:text-[#0B1020]"
+            className={`hidden ${hueco ? '' : 'md:flex'} w-8 h-8 rounded-lg items-center justify-center text-[#8A93A3] hover:text-[#0B1020]`}
           >
             <SidebarSimple size={18} weight="fill" />
           </button>
@@ -1420,7 +1423,9 @@ export default function TablerosPage() {
   return (
     <FotosEquipo.Provider value={[...(todo?.miembros || []), ...(tablero?.personas || []).filter((p) => !(todo?.miembros || []).some((m) => m.id === p.id))]}>
     <div className="h-[calc(100dvh-3.5rem)] flex bg-white">
-      {escondido ? (
+      {hueco ? (
+        <EnLateral titulo="Tableros">{panelIzquierdo}</EnLateral>
+      ) : escondido ? (
         <aside className="hidden md:flex w-12 shrink-0 flex-col items-center pt-5 border-r border-[#EEF0F4] bg-white">
           <button
             onClick={() => esconderPanel(false)}

@@ -27,6 +27,8 @@ export interface PersonaReunion {
   email: string
   votos: Votos
   va: '' | 'si' | 'no'
+  /** La hora que propone esta persona porque la que hay no le va. */
+  propone: string
   contestado: boolean
   correo: { at: string; que: string; ok: boolean } | null
 }
@@ -82,6 +84,7 @@ export interface ReunionEnlace {
   opciones?: { id: string; inicio: string; si: number }[]
   votos?: Votos
   va?: '' | 'si' | 'no'
+  propone?: string
   contestado?: boolean
   google?: string
 }
@@ -106,10 +109,10 @@ export const crearReunion = (org: number, d: CambioReunion, token: string) => pe
 export const cambiarReunion = (org: number, id: number, d: CambioReunion, token: string) => pedir<Reunion>(`${base()}/org/${org}/${id}`, token, 'PUT', d)
 export const elegirHora = (org: number, id: number, opcion: string, token: string) => pedir<Reunion>(`${base()}/org/${org}/${id}/elegir`, token, 'POST', { opcion })
 export const recordarReunion = (org: number, id: number, token: string) => pedir<{ avisados: number }>(`${base()}/org/${org}/${id}/recordar`, token, 'POST', {})
-export const contestarReunion = (org: number, id: number, r: { votos?: Votos; va?: string }, token: string) =>
+export const contestarReunion = (org: number, id: number, r: { votos?: Votos; va?: string; propone?: string }, token: string) =>
   pedir<Reunion>(`${base()}/org/${org}/${id}/respuesta`, token, 'PUT', r)
 export const cancelarReunion = (org: number, id: number, token: string) => pedir<{ ok: boolean }>(`${base()}/org/${org}/${id}`, token, 'DELETE')
 
 export const verEnlaceReunion = (r: string) => pedir<ReunionEnlace>(`${base()}/enlace?r=${encodeURIComponent(r)}`)
-export const contestarEnlaceReunion = (r: string, x: { votos?: Votos; va?: string }) => pedir<ReunionEnlace>(`${base()}/enlace`, '', 'POST', { r, ...x })
+export const contestarEnlaceReunion = (r: string, x: { votos?: Votos; va?: string; propone?: string }) => pedir<ReunionEnlace>(`${base()}/enlace`, '', 'POST', { r, ...x })
 export const icsDeEnlace = (r: string) => `${base()}/enlace/reunion.ics?r=${encodeURIComponent(r)}`

@@ -32,7 +32,7 @@ export type PaginaPanel = {
   /** Páginas hermanas que van juntas en una pestaña (salen debajo, en pequeño). */
   sub?: PaginaPanel[]
 }
-export type SeccionId = 'inicio' | 'ventas' | 'alumnos' | 'clases' | 'equipo' | 'dinero' | 'ajustes'
+export type SeccionId = 'inicio' | 'ventas' | 'marketing' | 'alumnos' | 'clases' | 'equipo' | 'dinero' | 'ajustes'
 export type SeccionPanel = { id: SeccionId; label: string; paginas: PaginaPanel[] }
 
 export type QuienEntra = {
@@ -258,6 +258,71 @@ export function barraAdmin(secciones: SeccionPanel[]): { titulo: string; filas: 
       return pagina ? [{ pagina, label: label || pagina.label, juntas }] : []
     }),
   })).filter((b) => b.filas.length)
+}
+
+/**
+ * El Panel nuevo (28/12/2026, EN PRUEBAS: administradores y lista de pruebas).
+ * Usuario: «todo en un lateral casi infinito no me gusta… Nextcloud lo tenía
+ * arriba… el lateral para subsecciones y no para secciones generales… que hable
+ * por sí solo». Las secciones van ARRIBA, con icono y nombre, y el lateral lleva
+ * solo las páginas de la sección abierta (ocho como mucho). Dentro de un cuaderno
+ * de Procesos, del chat o de los Tableros, el lateral pasa a ser el suyo
+ * (`lib/nawar/lateral.ts`).
+ *
+ * Son las MISMAS páginas y direcciones que `seccionesDe`, recolocadas: aquí solo
+ * se dice en qué sección va cada una. Lo único nuevo es Dinero, que pasa a tres
+ * páginas (Resumen, Cobros y Gastos); Clientes, Pagos a plazos y Facturas siguen
+ * en su dirección y encienden Cobros.
+ */
+type Sitio = string | { id: string; label?: string; juntas?: string[] }
+const PANEL_NUEVO: { id: SeccionId; label: string; paginas: Sitio[] }[] = [
+  { id: 'inicio', label: 'Inicio', paginas: ['hoy', 'numeros', 'kpis', 'vision'] },
+  { id: 'ventas', label: 'Ventas', paginas: ['matriculas', 'llamadas', 'contactos', 'grabaciones-llamadas', 'tareas-ventas', { id: 'material', label: 'Material de venta', juntas: ['guion', 'enfoque', 'recursos-venta'] }] },
+  { id: 'marketing', label: 'Marketing', paginas: ['planificador', { id: 'estudio', label: 'Ideas' }, 'anuncios', 'campanas', 'reto', 'web'] },
+  {
+    id: 'alumnos',
+    label: 'Alumnos',
+    paginas: [
+      'para-hoy',
+      { id: 'progreso', label: 'Progreso', juntas: ['progreso-alumnos', 'seguimiento', 'camino'] },
+      { id: 'tareas', label: 'Tareas', juntas: ['tareas-semana', 'retos'] },
+      'notas',
+      'consultas',
+      'mensajes',
+      { id: 'comunidad', label: 'Comunidad', juntas: ['canales', 'puntos', 'resenas', 'reportes'] },
+      { id: 'cuentas', label: 'Usuarios', juntas: ['usuarios', 'grupos'] },
+    ],
+  },
+  { id: 'clases', label: 'Clases', paginas: ['calendario', 'temas', 'presentaciones', 'grabaciones', 'dadas', { id: 'organizar', label: 'Grupos' }, 'cursos', 'fallos'] },
+  { id: 'equipo', label: 'Equipo', paginas: ['reuniones', 'chat', 'tareas-equipo', 'tableros', 'procesos', 'equipo-hoy'] },
+  { id: 'dinero', label: 'Dinero', paginas: ['dinero-resumen', 'cobros', 'gastos-mes'] },
+  { id: 'ajustes', label: 'Ajustes', paginas: ['escuela', 'correos', 'novedades', 'automatizaciones', 'estado', 'actualizaciones', 'auditoria'] },
+]
+/** Las páginas que solo existen en el Panel nuevo. */
+const DEL_NUEVO: PaginaPanel[] = [
+  p('dinero-resumen', 'Resumen', dash('dinero'), 'dinero margen vendido cobrado gastado queda mes'),
+  p('gastos-mes', 'Gastos', dash('gastos-mes'), 'margen fijos facturas empresa gestor csv proveedor', { tambien: [dash('gastos')] }),
+  p('cobros', 'Cobros', dash('cobros'), 'clientes pagos plazos cuotas facturas comisiones deben señal stripe', { tambien: [dash('clientes'), dash('plazos'), dash('facturas')] }),
+]
+
+export function seccionesNuevas(q: QuienEntra): SeccionPanel[] {
+  const antes = seccionesDe(q)
+  // Los profes y el monitor ya tienen pocas páginas: las suyas, en este orden.
+  if (!q.admin) return (['inicio', 'clases', 'alumnos', 'equipo'] as SeccionId[]).flatMap((id) => antes.filter((s) => s.id === id))
+  const todas = new Map([...antes.flatMap(hojas), ...DEL_NUEVO].map((h) => [h.id, h]))
+  return PANEL_NUEVO.map(({ id, label, paginas }) => ({
+    id,
+    label,
+    paginas: paginas.flatMap((x): PaginaPanel[] => {
+      const sitio = typeof x === 'string' ? { id: x } : x
+      if ('juntas' in sitio && sitio.juntas) {
+        const g = grupo(sitio.id, sitio.label || '', sitio.juntas.map((j) => todas.get(j)))
+        return g.map((pg) => ({ ...pg, label: sitio.label || pg.label }))
+      }
+      const pg = todas.get(sitio.id)
+      return pg ? [{ ...pg, label: ('label' in sitio && sitio.label) || pg.label }] : []
+    }),
+  })).filter((s) => s.paginas.length)
 }
 
 function partir(dir: string): [string, URLSearchParams] {

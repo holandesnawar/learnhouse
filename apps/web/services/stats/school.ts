@@ -477,6 +477,33 @@ export async function getGastos(orgId: number, accessToken: string | undefined):
   }
 }
 
+/** Dinero → Resumen: cada mes, con cada pago en el mes en que entró (stats/dinero.py). */
+export interface MesDinero {
+  mes: string
+  label: string
+  ventas: number
+  vendido_cents: number
+  cobrado_cents: number
+  gastos_cents: number
+  queda_cents: number
+  por_categoria: Record<string, number>
+}
+export interface PanelDinero {
+  meses: MesDinero[]
+  categorias: Record<string, string>
+  por_cobrar_cents: number
+  sin_factura: number
+}
+export async function getDinero(orgId: number, accessToken: string | undefined): Promise<PanelDinero | null> {
+  if (!orgId || !accessToken) return null
+  try {
+    const r = await fetch(`${base()}/org/${orgId}/dinero`, RequestBodyWithAuthHeader('GET', null, null, accessToken))
+    return r.ok ? await r.json() : null
+  } catch {
+    return null
+  }
+}
+
 export async function guardarGasto(
   orgId: number,
   datos: { fecha: string; categoria: string; concepto: string; importe: number; nota: string; proveedor?: string; numero?: string; fijo_id?: number },

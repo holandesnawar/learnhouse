@@ -75,7 +75,7 @@ export function necesitaAlgo(p: PlanEnLista): boolean {
 }
 
 /** Una frase con lo que pasa ahora con este plan. */
-function queLePasa(p: PlanEnLista): { texto: string; tono: Tono } {
+export function queLePasa(p: PlanEnLista): { texto: string; tono: Tono } {
   const falta = p.cuotas - p.cuotas_pagadas
   if (p.estado === 'completado') return { texto: 'Pagado entero', tono: 'verde' }
   if (p.pausa?.debe) return { texto: `Debe el pago ${p.cuotas_pagadas + 1} de ${p.cuotas}`, tono: 'rojo' }
@@ -560,7 +560,7 @@ function LineaPausa({ plan, activa, onCambio }: { plan: PlanEnLista; activa: boo
 }
 
 /** El interruptor de la regla, con sus días y a quién afectaría hoy. */
-function ReglaPausa({ regla, onCambio }: { regla: ReglaPlazos; onCambio: (d: ListaPlazos) => void }) {
+export function ReglaPausa({ regla, onCambio }: { regla: ReglaPlazos; onCambio: (d: ListaPlazos) => void }) {
   const org = useOrg() as any
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
@@ -682,13 +682,14 @@ function ReglaPausa({ regla, onCambio }: { regla: ReglaPlazos; onCambio: (d: Lis
   )
 }
 
-function FilaPlan({
+export function FilaPlan({
   plan,
   activa,
   recordatorios,
   onAbrir,
   onCambio,
   onLista,
+  sinNombre = false,
 }: {
   plan: PlanEnLista
   activa: boolean
@@ -696,6 +697,8 @@ function FilaPlan({
   onAbrir: () => void
   onCambio: (p: PlanEnLista) => void
   onLista: (d: ListaPlazos) => void
+  /** Dentro de una fila que ya dice quién es (Dinero → Cobros). */
+  sinNombre?: boolean
 }) {
   const org = useOrg() as any
   const session = useLHSession() as any
@@ -736,7 +739,8 @@ function FilaPlan({
     frase = `Próximo cobro el ${fecha(plan.proximo_cobro)}: ${euros(cuotaDel(plan, plan.cuotas_pagadas + 1))}.`
 
   return (
-    <div className="px-4 py-3.5 space-y-2">
+    <div className={sinNombre ? 'space-y-2' : 'px-4 py-3.5 space-y-2'}>
+      {sinNombre ? null : (
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <button onClick={onAbrir} className="text-left min-w-0">
           <span className="text-[14.5px] font-semibold text-gray-900 hover:underline">{plan.nombre || plan.email}</span>
@@ -744,7 +748,8 @@ function FilaPlan({
         </button>
         <Estado tono={que.tono}>{que.texto}</Estado>
       </div>
-      <Meta partes={[plan.email, plan.telefono, `${euros(plan.pagado_cents)} de ${euros(plan.total_cents)}`, plan.creado_por ? `enlace de ${plan.creado_por}` : '']} />
+      )}
+      <Meta partes={[sinNombre ? '' : plan.email, sinNombre ? '' : plan.telefono, `${euros(plan.pagado_cents)} de ${euros(plan.total_cents)}`, plan.creado_por ? `enlace de ${plan.creado_por}` : '']} />
       <Cuotas plan={plan} />
       {frase ? <p className={`text-[13px] ${fraseRoja ? 'text-red-700' : 'text-gray-700'}`}>{frase}</p> : null}
       {necesitaAlgo(plan) ? (

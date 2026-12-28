@@ -9316,6 +9316,22 @@ propuestas de reuniones llegando por mail la hora propuesta… procesos en cuade
   (`rubrica.la_ve_como_alumno`). Una tarea escrita solo con la rúbrica (`es_de_rubrica`) no existe para los demás: **una
   pantalla nueva que enseñe tareas tiene que pasar por `_esconder_pruebas`**.
 
+## El Panel nuevo, Dinero en tres páginas y reuniones con propuesta (28/12/2026)
+Usuario: «todo en un lateral casi infinito que me haga buscar no me gusta… Nextcloud lo tenía arriba… el lateral para
+subsecciones». **En pruebas**: lo ven los administradores y la lista de pruebas de Novedades con acceso al Panel
+(`puedeNuevo` en `OrgSidebar`); los demás, la barra de siempre. «Volver a la barra de antes», abajo del lateral.
+- **El mapa** es `seccionesNuevas` en `lib/nawar/panel.ts` (el de antes, `seccionesDe`, sigue): **una página nueva hay que
+  ponerla en los dos** (`panel.test.ts` falla si no). Piezas en `Objects/Menus/PanelNuevo.tsx`. En el móvil, el menú de
+  siempre con las secciones y las páginas como pestañas.
+- **Una página puede meter su lista en el lateral** con `<EnLateral>` (`lib/nawar/lateral.ts`): el índice de un cuaderno,
+  los canales del chat, los tableros. No poner otra columna al lado del lateral.
+- **Dinero** (`Dashboard/Pages/Dinero/`): Resumen (`services/stats/dinero.py`: lo cobrado con plazos cuenta en el mes de
+  CADA pago), Cobros (una fila por alumno: plazos, comisión, ficha; reutiliza `FilaPlan`) y Gastos (por mes, cada uno con
+  su factura; el papel de un fijo no suma). Mismas tablas y rutas de antes; Clientes, Plazos, Facturas y Gastos siguen.
+- **Reuniones** (para todo el equipo): SIEMPRE nacen como propuesta, también con una hora. Se confirman solas al aceptar
+  todos, o con «Confirmar ya». Quien no puede propone otra hora (`respuestas[clave].propone`) y quien organiza la pasa ahí
+  con un botón: vuelve a salir como propuesta. Los botones del correo abren la página; ninguno contesta solo.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.

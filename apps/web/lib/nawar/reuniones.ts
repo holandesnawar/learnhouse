@@ -77,7 +77,10 @@ export function porDia(eventos: EventoEquipo[]): Record<string, EventoEquipo[]> 
 }
 
 /** ¿Ha terminado ya? */
-export const terminada = (r: Reunion, ahora: string) => r.estado === 'confirmada' && (r.inicio.slice(0, 10) < ahora.slice(0, 10) || (r.inicio.slice(0, 10) === ahora.slice(0, 10) && horaFin(r.inicio, r.duracion) <= ahora.slice(11, 16)))
+export const terminada = (r: Reunion, ahora: string): boolean =>
+  // Una propuesta que nadie cerró: cuando han pasado todas sus horas.
+  (r.estado === 'propuesta' && r.opciones.length > 0 && r.opciones.every((o) => o.inicio <= ahora)) ||
+  (r.estado === 'confirmada' && (r.inicio.slice(0, 10) < ahora.slice(0, 10) || (r.inicio.slice(0, 10) === ahora.slice(0, 10) && horaFin(r.inicio, r.duracion) <= ahora.slice(11, 16))))
 
 /** Las tres listas de al lado del calendario. */
 export function listas(reuniones: Reunion[], ahora: string) {

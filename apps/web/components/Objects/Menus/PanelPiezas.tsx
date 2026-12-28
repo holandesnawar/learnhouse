@@ -36,6 +36,7 @@ import {
   Gauge,
   GearSix,
   Globe,
+  Handshake,
   HandWaving,
   House,
   Kanban,
@@ -73,7 +74,8 @@ import { buscarPaginas, dondeEstoy, type Donde, type PaginaPanel, type SeccionId
 
 export const ICONO_SECCION: Record<SeccionId, React.ElementType> = {
   inicio: House,
-  ventas: Kanban,
+  ventas: Handshake,
+  marketing: Megaphone,
   alumnos: Student,
   clases: ChalkboardTeacher,
   equipo: UsersThree,
@@ -325,7 +327,7 @@ function usePersonas(q: string, puede: boolean) {
   return { personas: activo && t.toLowerCase().startsWith(res.q.toLowerCase()) && res.q ? res.lista : [], buscando: activo && res.q !== t }
 }
 
-export function BuscadorPanel({ secciones, dir, enMenu = false, sobreAzul = false }: { secciones: SeccionPanel[]; dir: (href: string) => string; enMenu?: boolean; sobreAzul?: boolean }) {
+export function BuscadorPanel({ secciones, dir, enMenu = false, sobreAzul = false, estrecho = false }: { secciones: SeccionPanel[]; dir: (href: string) => string; enMenu?: boolean; sobreAzul?: boolean; estrecho?: boolean }) {
   const [q, setQ] = useState('')
   const [abierto, setAbierto] = useState(false)
   const [elegido, setElegido] = useState(0)
@@ -355,7 +357,7 @@ export function BuscadorPanel({ secciones, dir, enMenu = false, sobreAzul = fals
       className={
         enMenu
           ? 'mt-2 rounded-[14px] overflow-hidden bg-white'
-          : 'absolute left-0 right-0 top-[calc(100%+6px)] rounded-xl border border-[#E1E6F1] bg-white shadow-[0_12px_32px_rgba(11,16,51,0.12)] py-1.5'
+          : `absolute right-0 ${estrecho ? 'w-[340px]' : 'left-0'} top-[calc(100%+6px)] rounded-xl border border-[#E1E6F1] bg-white shadow-[0_12px_32px_rgba(11,16,51,0.12)] py-1.5`
       }
     >
       {hallados.map(({ pagina, seccion }, i) => (
@@ -397,7 +399,7 @@ export function BuscadorPanel({ secciones, dir, enMenu = false, sobreAzul = fals
     </div>
   ) : null
   return (
-    <div ref={caja} className={`relative ${enMenu ? '' : 'w-full max-w-[420px]'}`}>
+    <div ref={caja} className={`relative ${enMenu ? '' : estrecho ? 'w-full max-w-[220px]' : 'w-full max-w-[420px]'}`}>
       <label
         className={`flex items-center gap-2 h-10 px-3 rounded-[10px] border transition-colors ${
           claro ? 'bg-[#F5F7FB] border-[#E6EAF3] text-[#5B6382] focus-within:border-[#0b2da0] focus-within:bg-white' : 'bg-white/[0.12] border-white/15 text-white/85 focus-within:border-white/50'

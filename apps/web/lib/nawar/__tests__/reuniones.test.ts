@@ -29,6 +29,8 @@ describe('el calendario del equipo', () => {
     expect([l.teToca, l.propuestas, l.proximas].map((x) => x.map((y) => y.id))).toEqual([[2], [3], []])
     expect(terminada(r({}), '2027-01-05T18:29')).toBe(false)
     expect(terminada(r({}), '2027-01-05T18:30')).toBe(true)
+    const p = r({ estado: 'propuesta', inicio: '', opciones: [op('1', '2027-01-05T09:00')] })
+    expect([terminada(p, '2027-01-05T08:00'), terminada(p, '2027-01-05T09:00')]).toEqual([false, true])
   })
   test('«Entrar» sale 15 minutos antes, si hay enlace', () => {
     const x = r({ lugar: 'https://meet.google.com/a' })
