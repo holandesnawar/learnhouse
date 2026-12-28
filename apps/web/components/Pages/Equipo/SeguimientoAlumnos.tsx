@@ -29,25 +29,30 @@ import {
   type NotaSeguimiento,
 } from '@services/equipo/equipo'
 import { rangoSemana } from './TemaSemana'
+import SeguimientoMesa from './SeguimientoMesa'
+import { useMediaQuery } from 'usehooks-ts'
+import { usePanelNuevo } from '@/lib/nawar/panelNuevo'
 
 const ESTADOS: { id: EstadoSeguimiento; nombre: string; color: string }[] = [
   { id: 'bien', nombre: 'Va bien', color: '#16A34A' },
   { id: 'regular', nombre: 'Regular', color: '#D4A017' },
   { id: 'atencion', nombre: 'Necesita atención', color: '#C8322B' },
 ]
-const colorEstado = (e: EstadoSeguimiento) => ESTADOS.find((x) => x.id === e)?.color || '#C5CBD8'
-const nombreEstado = (e: EstadoSeguimiento) => ESTADOS.find((x) => x.id === e)?.nombre || ''
+export type CamposNota = Pick<NotaSeguimiento, 'estado' | 'como_va' | 'necesita' | 'preocupa'>
+export type FiltroSeguimiento = 'todos' | 'atencion' | 'regular' | 'bien' | 'sin'
+export const colorEstado = (e: EstadoSeguimiento) => ESTADOS.find((x) => x.id === e)?.color || '#C5CBD8'
+export const nombreEstado = (e: EstadoSeguimiento) => ESTADOS.find((x) => x.id === e)?.nombre || ''
 const ORDEN: Record<string, number> = { atencion: 0, regular: 1, bien: 2, '': 3 }
-type Soy = { id: number; admin: boolean; monitor: boolean; nombre?: string }
+export type Soy = { id: number; admin: boolean; monitor: boolean; nombre?: string }
 /** El estado de esa semana: el peor de todas sus notas (dirección y monitores). */
-const peorEstado = (notas: NotaSeguimiento[]): EstadoSeguimiento =>
+export const peorEstado = (notas: NotaSeguimiento[]): EstadoSeguimiento =>
   notas.reduce<EstadoSeguimiento>((peor, n) => (ORDEN[n.estado || ''] < ORDEN[peor] ? n.estado : peor), '')
-const esMia = (n: NotaSeguimiento, soy: Soy) => (soy.admin ? !n.tipo : n.tipo === 'monitor' && n.por_id === soy.id)
+export const esMia = (n: NotaSeguimiento, soy: Soy) => (soy.admin ? !n.tipo : n.tipo === 'monitor' && n.por_id === soy.id)
 /** La dirección primero; luego las de los monitores, la más vieja antes. */
-const enOrden = (notas: NotaSeguimiento[]) =>
+export const enOrden = (notas: NotaSeguimiento[]) =>
   [...notas].sort((a, b) => (a.tipo ? 1 : 0) - (b.tipo ? 1 : 0) || String(a.creado_at || '').localeCompare(String(b.creado_at || '')))
 
-function NotaConQuien({ nota }: { nota: NotaSeguimiento }) {
+export function NotaConQuien({ nota }: { nota: NotaSeguimiento }) {
   return (
     <div>
       {nota.tipo === 'monitor' ? (
@@ -58,13 +63,13 @@ function NotaConQuien({ nota }: { nota: NotaSeguimiento }) {
   )
 }
 
-const masSemanas = (lunes: string, n: number) => {
+export const masSemanas = (lunes: string, n: number) => {
   const [a, m, d] = lunes.split('-').map(Number)
   return new Date(Date.UTC(a, m - 1, d + 7 * n)).toISOString().slice(0, 10)
 }
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic']
-const diaCorto = (iso: string) => {
+export const diaCorto = (iso: string) => {
   const [a, m, d] = (iso || '').slice(0, 10).split('-').map(Number)
   return a && m && d ? `${d} ${MESES[m - 1]}` : ''
 }
@@ -101,7 +106,7 @@ function Lineas({ nota }: { nota: NotaSeguimiento }) {
   )
 }
 
-function Editor({
+export function Editor({
   nota,
   onGuardar,
   onCerrar,
@@ -266,7 +271,9 @@ export default function SeguimientoAlumnos({ orgId, token }: { orgId: number; to
   const [semana, setSemana] = useState('')
   const [buscar, setBuscar] = useState('')
   const [grupo, setGrupo] = useState('')
-  const [filtro, setFiltro] = useState<'todos' | 'atencion' | 'sin'>('todos')
+  const [filtro, setFiltro] = useState<FiltroSeguimiento>('todos')
+  const panelNuevo = usePanelNuevo()
+  const ancho = useMediaQuery('(min-width: 768px)')
 
   useEffect(() => {
     if (!orgId || !token) return
@@ -291,11 +298,12 @@ export default function SeguimientoAlumnos({ orgId, token }: { orgId: number; to
   const notasDe = (id: number) => datos.notas[String(id)] || []
   const deLaSemana = (id: number) => notasDe(id).filter((n) => n.semana === semana)
   const estadoDe = (id: number) => peorEstado(deLaSemana(id))
+  const pasa = (id: number, f: FiltroSeguimiento) => (f === 'todos' ? true : f === 'sin' ? !deLaSemana(id).length : estadoDe(id) === f)
   const q = buscar.trim().toLowerCase()
   const lista = datos.alumnos
     .filter((a) => coincide(q, a.nombre))
     .filter((a) => !grupo || a.grupos.includes(grupo))
-    .filter((a) => (filtro === 'atencion' ? estadoDe(a.user_id) === 'atencion' : filtro === 'sin' ? !deLaSemana(a.user_id).length : true))
+    .filter((a) => pasa(a.user_id, filtro))
     .sort((a, b) => ORDEN[estadoDe(a.user_id)] - ORDEN[estadoDe(b.user_id)] || a.nombre.localeCompare(b.nombre))
   const conNota = datos.alumnos.filter((a) => deLaSemana(a.user_id).length).length
   const atencion = datos.alumnos.filter((a) => estadoDe(a.user_id) === 'atencion').length
@@ -316,12 +324,35 @@ export default function SeguimientoAlumnos({ orgId, token }: { orgId: number; to
     }
   }
 
+  if (panelNuevo && ancho) {
+    const cuenta = (f: FiltroSeguimiento) => datos.alumnos.filter((a) => pasa(a.user_id, f)).length
+    return (
+      <SeguimientoMesa
+        lista={lista}
+        cuentas={{ todos: cuenta('todos'), atencion: cuenta('atencion'), regular: cuenta('regular'), bien: cuenta('bien'), sin: cuenta('sin') }}
+        notasDe={notasDe}
+        semana={semana}
+        esta={datos.esta_semana}
+        onSemana={setSemana}
+        filtro={filtro}
+        onFiltro={setFiltro}
+        buscar={buscar}
+        onBuscar={setBuscar}
+        grupos={grupos}
+        grupo={grupo}
+        onGrupo={setGrupo}
+        soy={soy}
+        onGuardar={guardar}
+      />
+    )
+  }
+
   const pill = (activo: boolean) =>
     `h-8 rounded-full border px-3 text-[13px] font-semibold ${activo ? 'border-[#0B1033] bg-[#0B1033] text-white' : 'border-[#DDE3EF] bg-white text-[#5B6382] hover:text-[#0B1033]'}`
 
   return (
     <div>
-      <p className="text-[13.5px] text-[#5B6382]">
+      <p className="pz-explica text-[13.5px] text-[#5B6382]">
         {soy.admin
           ? 'Tus notas internas de cada alumno, semana a semana, y las que añade el monitor. Solo las ven los administradores y el monitor; los alumnos nunca.'
           : 'Las notas del equipo sobre cada alumno, semana a semana: cómo va, qué necesita y qué le preocupa. Añade la tuya en cada alumno: sale con tu nombre y la fecha. Son internas: los alumnos no las ven.'}

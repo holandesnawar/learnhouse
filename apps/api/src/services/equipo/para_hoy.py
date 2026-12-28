@@ -80,7 +80,7 @@ ORDEN = list(MOTIVOS)
 # formación» · {seguir} = la clase en la que se quedó · {modulo} · {enlace}.
 
 MENSAJES: dict[str, str] = {
-    "bienvenida": "¡Holaa {nombre}! 👋 {soy}. Me encargo de acompañarte para que no te quedes con ninguna duda.\n\n¿Has podido entrar bien en la escuela? Lo mejor es empezar por la primera lección y venir a la próxima clase en directo, aunque solo sea a escuchar.\n\nCualquier cosa, me escribes por aquí 😊",
+    "bienvenida": "¡Holaa {nombre}! 👋 {soy}. Te escribo para planear tu reunión de bienvenida: son 30 minutos, te enseño la escuela y te explico cómo funciona todo.\n\n¿Qué día y a qué hora te viene bien esta semana?\n\nMientras tanto, ¿has podido entrar bien en la escuela? Cualquier cosa, me escribes por aquí 😊",
     "sin-entrar-1": "¡Hola {nombre}! {soy}. Hace unos días que no te veo por la escuela y quería saber cómo estás 🙂\n\nTe quedaste en {seguir}. Con 15 minutos hoy ya vuelves a coger el ritmo.\n\n¿Te has atascado con algo o es cuestión de tiempo?",
     "sin-entrar-2": "¡Hola {nombre}! Te acabo de llamar para ver cómo vas, sin prisa ninguna 🙂\n\n¿Qué día de esta semana te viene bien que hablemos 10 minutos? Miramos juntos cómo seguir.",
     "sin-avanzar": "¡Hola {nombre}! {soy}. Veo que entras a la escuela, ¡muy bien! Pero hace un par de semanas que no terminas ninguna lección.\n\nTe quedaste en {seguir}. ¿Hay algo que se te esté haciendo cuesta arriba? Dime qué es y te ayudo.",
@@ -112,7 +112,7 @@ PASOS: dict[str, list[tuple[str, str, list[str]]]] = {
         ("whatsapp", "acceso", ["Pregúntale si le llegó el correo.", "En su ficha, «No puede entrar» te da el enlace para crear la contraseña."]),
         ("llamada", "acceso", ["Llámale y entrad juntos por teléfono."]),
     ],
-    "bienvenida": [("whatsapp", "bienvenida", ["Preséntate el primer o segundo día.", "Dile cuál es su próxima clase en directo."])],
+    "bienvenida": [("whatsapp", "bienvenida", ["Escríbele el mismo día o al siguiente: ya sabe que le vas a escribir.", "Poned día y hora para su reunión de bienvenida.", "Dile cuál es su próxima clase en directo."])],
     "check-in": [
         ("whatsapp", "check-in", ["Propón una llamada de 10 minutos.", "Pregunta tres cosas: qué le está funcionando, qué le cuesta y para qué quiere el neerlandés este mes.", "Al acabar, apunta lo que te ha dicho."]),
         ("llamada", "check-in", ["No contestó al mensaje: llámale directamente."]),

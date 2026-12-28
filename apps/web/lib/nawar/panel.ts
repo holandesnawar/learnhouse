@@ -31,6 +31,8 @@ export type PaginaPanel = {
   claves?: string
   /** Páginas hermanas que van juntas en una pestaña (salen debajo, en pequeño). */
   sub?: PaginaPanel[]
+  /** El título del grupo en el lateral del Panel nuevo ('' = sin título). */
+  grupo?: string
 }
 export type SeccionId = 'inicio' | 'ventas' | 'marketing' | 'alumnos' | 'clases' | 'equipo' | 'dinero' | 'ajustes'
 export type SeccionPanel = { id: SeccionId; label: string; paginas: PaginaPanel[] }
@@ -262,47 +264,89 @@ export function barraAdmin(secciones: SeccionPanel[]): { titulo: string; filas: 
 
 /**
  * El Panel nuevo (28/12/2026, EN PRUEBAS: administradores y lista de pruebas).
- * Usuario: «todo en un lateral casi infinito no me gusta… Nextcloud lo tenía
- * arriba… el lateral para subsecciones y no para secciones generales… que hable
- * por sí solo». Las secciones van ARRIBA, con icono y nombre, y el lateral lleva
- * solo las páginas de la sección abierta (ocho como mucho). Dentro de un cuaderno
- * de Procesos, del chat o de los Tableros, el lateral pasa a ser el suyo
- * (`lib/nawar/lateral.ts`).
+ * Usuario: «todo en un lateral casi infinito no me gusta… el lateral para
+ * subsecciones y no para secciones generales». Las secciones van aparte (arriba en
+ * el diseño A, en el carril azul en el B: `PanelNuevo.tsx`) y el lateral lleva las
+ * páginas de la sección abierta.
  *
- * Son las MISMAS páginas y direcciones que `seccionesDe`, recolocadas: aquí solo
- * se dice en qué sección va cada una. Lo único nuevo es Dinero, que pasa a tres
- * páginas (Resumen, Cobros y Gastos); Clientes, Pagos a plazos y Facturas siguen
- * en su dirección y encienden Cobros.
+ * La misma tarde: «hay muchas secciones que quitaste… ¿dónde están?». Estaban
+ * juntas de dos en dos o de cuatro en cuatro (Comunidad, Usuarios, Cobros…). Ahora
+ * CADA página tiene su fila, en grupos con título. **No volver a juntarlas.**
+ *
+ * Son las MISMAS páginas y direcciones que `seccionesDe`, recolocadas. «Clientes»
+ * abre `cobros`, que es la lista de clientes con sus plazos y su comisión.
  */
-type Sitio = string | { id: string; label?: string; juntas?: string[] }
-const PANEL_NUEVO: { id: SeccionId; label: string; paginas: Sitio[] }[] = [
-  { id: 'inicio', label: 'Inicio', paginas: ['hoy', 'numeros', 'kpis', 'vision'] },
-  { id: 'ventas', label: 'Ventas', paginas: ['matriculas', 'llamadas', 'contactos', 'grabaciones-llamadas', 'tareas-ventas', { id: 'material', label: 'Material de venta', juntas: ['guion', 'enfoque', 'recursos-venta'] }] },
-  { id: 'marketing', label: 'Marketing', paginas: ['planificador', { id: 'estudio', label: 'Ideas' }, 'anuncios', 'campanas', 'reto', 'web'] },
+type Sitio = string | [id: string, label: string]
+const PANEL_NUEVO: { id: SeccionId; label: string; grupos: [titulo: string, paginas: Sitio[]][] }[] = [
+  { id: 'inicio', label: 'Inicio', grupos: [['', ['hoy', 'numeros', 'kpis', 'vision']]] },
+  {
+    id: 'ventas',
+    label: 'Ventas',
+    grupos: [
+      ['Personas', ['matriculas', 'llamadas', 'contactos']],
+      ['Equipo de venta', ['grabaciones-llamadas', 'tareas-ventas']],
+      ['Material', ['guion', 'enfoque', 'recursos-venta']],
+    ],
+  },
+  {
+    id: 'marketing',
+    label: 'Marketing',
+    grupos: [
+      ['Preparar', ['planificador', ['estudio', 'Ideas'], 'reto']],
+      ['Medir', ['anuncios', 'campanas', 'web']],
+    ],
+  },
   {
     id: 'alumnos',
     label: 'Alumnos',
-    paginas: [
-      'para-hoy',
-      { id: 'progreso', label: 'Progreso', juntas: ['progreso-alumnos', 'seguimiento', 'camino'] },
-      { id: 'tareas', label: 'Tareas', juntas: ['tareas-semana', 'retos'] },
-      'notas',
-      'consultas',
-      'mensajes',
-      { id: 'comunidad', label: 'Comunidad', juntas: ['canales', 'puntos', 'resenas', 'reportes'] },
-      { id: 'cuentas', label: 'Usuarios', juntas: ['usuarios', 'grupos'] },
+    grupos: [
+      ['Cada día', ['para-hoy', ['tareas-semana', 'Tareas'], 'retos', 'consultas', 'mensajes']],
+      ['Cómo van', ['progreso-alumnos', 'seguimiento', 'camino', 'notas']],
+      ['Comunidad', ['canales', 'puntos', 'resenas', 'reportes']],
+      ['Cuentas', ['usuarios', 'grupos']],
     ],
   },
-  { id: 'clases', label: 'Clases', paginas: ['calendario', 'temas', 'presentaciones', 'grabaciones', 'dadas', { id: 'organizar', label: 'Grupos' }, 'cursos', 'fallos'] },
-  { id: 'equipo', label: 'Equipo', paginas: ['reuniones', 'chat', 'tareas-equipo', 'tableros', 'procesos', 'equipo-hoy'] },
-  { id: 'dinero', label: 'Dinero', paginas: ['dinero-resumen', 'cobros', 'gastos-mes'] },
-  { id: 'ajustes', label: 'Ajustes', paginas: ['escuela', 'correos', 'novedades', 'automatizaciones', 'estado', 'actualizaciones', 'auditoria'] },
+  {
+    id: 'clases',
+    label: 'Clases',
+    grupos: [
+      ['Preparar', ['calendario', 'temas', 'presentaciones', ['organizar', 'Grupos']]],
+      ['Ya dadas', ['grabaciones', 'dadas']],
+      ['Formación', ['cursos', 'fallos']],
+    ],
+  },
+  {
+    id: 'equipo',
+    label: 'Equipo',
+    grupos: [
+      ['Hablar', [['chat', 'Chat del equipo'], 'reuniones']],
+      ['Trabajo', ['equipo-hoy', 'tareas-equipo', 'tableros']],
+      ['Cómo se hace', ['procesos']],
+    ],
+  },
+  {
+    id: 'dinero',
+    label: 'Dinero',
+    grupos: [
+      ['', ['dinero-resumen']],
+      ['Entra', ['cobros', 'plazos', 'facturas']],
+      ['Sale', ['gastos-mes']],
+    ],
+  },
+  {
+    id: 'ajustes',
+    label: 'Ajustes',
+    grupos: [
+      ['Escuela', ['escuela', 'correos', 'novedades', 'automatizaciones']],
+      ['Técnico', ['estado', 'actualizaciones', 'auditoria']],
+    ],
+  },
 ]
 /** Las páginas que solo existen en el Panel nuevo. */
 const DEL_NUEVO: PaginaPanel[] = [
   p('dinero-resumen', 'Resumen', dash('dinero'), 'dinero margen vendido cobrado gastado queda mes'),
   p('gastos-mes', 'Gastos', dash('gastos-mes'), 'margen fijos facturas empresa gestor csv proveedor', { tambien: [dash('gastos')] }),
-  p('cobros', 'Cobros', dash('cobros'), 'clientes pagos plazos cuotas facturas comisiones deben señal stripe', { tambien: [dash('clientes'), dash('plazos'), dash('facturas')] }),
+  p('cobros', 'Clientes', dash('cobros'), 'cobros ventas pagos comisiones closer deben señal', { tambien: [dash('clientes')] }),
 ]
 
 export function seccionesNuevas(q: QuienEntra): SeccionPanel[] {
@@ -310,18 +354,16 @@ export function seccionesNuevas(q: QuienEntra): SeccionPanel[] {
   // Los profes y el monitor ya tienen pocas páginas: las suyas, en este orden.
   if (!q.admin) return (['inicio', 'clases', 'alumnos', 'equipo'] as SeccionId[]).flatMap((id) => antes.filter((s) => s.id === id))
   const todas = new Map([...antes.flatMap(hojas), ...DEL_NUEVO].map((h) => [h.id, h]))
-  return PANEL_NUEVO.map(({ id, label, paginas }) => ({
+  return PANEL_NUEVO.map(({ id, label, grupos }) => ({
     id,
     label,
-    paginas: paginas.flatMap((x): PaginaPanel[] => {
-      const sitio = typeof x === 'string' ? { id: x } : x
-      if ('juntas' in sitio && sitio.juntas) {
-        const g = grupo(sitio.id, sitio.label || '', sitio.juntas.map((j) => todas.get(j)))
-        return g.map((pg) => ({ ...pg, label: sitio.label || pg.label }))
-      }
-      const pg = todas.get(sitio.id)
-      return pg ? [{ ...pg, label: ('label' in sitio && sitio.label) || pg.label }] : []
-    }),
+    paginas: grupos.flatMap(([grupo, sitios]) =>
+      sitios.flatMap((x): PaginaPanel[] => {
+        const [pid, nombre] = typeof x === 'string' ? [x, ''] : x
+        const pg = todas.get(pid)
+        return pg ? [{ ...pg, label: nombre || pg.label, grupo }] : []
+      }),
+    ),
   })).filter((s) => s.paginas.length)
 }
 

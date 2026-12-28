@@ -104,7 +104,7 @@ function Partes({ children }: { children: React.ReactNode[] }) {
   )
 }
 
-const MARCO = 'h-full w-full bg-white px-4 sm:px-9 lg:px-11 py-6 sm:py-8 pb-24 lg:pb-16'
+const MARCO = 'hoja-panel h-full w-full bg-white px-4 sm:px-9 lg:px-11 py-6 sm:py-8 pb-24 lg:pb-16'
 
 export default function NawarHome() {
   const session = useLHSession() as any

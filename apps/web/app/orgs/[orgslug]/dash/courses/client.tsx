@@ -429,7 +429,7 @@ function CoursesHome(params: CourseProps) {
 
   if (isCoursesLoading) {
     return (
-      <div className="h-full w-full bg-white pl-4 pr-4 sm:pl-10 sm:pr-10">
+      <div className="hoja-panel h-full w-full bg-white pl-4 pr-4 sm:pl-10 sm:pr-10">
         <div className="mb-6 pt-6 animate-pulse">
           <div className="h-4 bg-gray-200 rounded w-32 mb-6" />
           <div className="h-8 bg-gray-200 rounded w-48 mb-8" />
@@ -451,7 +451,7 @@ function CoursesHome(params: CourseProps) {
 
   return (
     <FeatureGate feature="courses" orgslug={orgslug} context="dashboard">
-    <div className="h-full w-full bg-white pl-4 pr-4 sm:pl-10 sm:pr-10">
+    <div className="hoja-panel h-full w-full bg-white pl-4 pr-4 sm:pl-10 sm:pr-10">
       <div className="mb-6 pt-6">
         <Breadcrumbs items={[
           { label: t('courses.courses'), href: '/dash/courses', icon: <BookCopy size={14} /> }

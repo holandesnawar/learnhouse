@@ -107,8 +107,14 @@ describe('el Panel nuevo (en pruebas)', () => {
   test('ninguna página del Panel de antes se queda sin sitio', () => {
     for (const h of ADMIN.flatMap(hojas)) expect(`${h.id}: ${estoy(NUEVO, h.href)}`).not.toBe(`${h.id}: null`)
   })
+  test('cada página tiene su fila: ninguna junta otras', () => {
+    expect(NUEVO.flatMap((s) => s.paginas).filter((x) => x.sub)).toEqual([])
+    // Lo que el usuario echó en falta el 28/12.
+    for (const id of ['canales', 'puntos', 'resenas', 'reportes', 'seguimiento', 'camino', 'grupos', 'plazos', 'facturas', 'guion', 'enfoque', 'recursos-venta']) expect(NUEVO.flatMap((s) => s.paginas).some((x) => x.id === id)).toBe(true)
+  })
   test('lo viejo de Dinero enciende lo nuevo', () => {
-    for (const t of ['clientes', 'plazos', 'facturas']) expect(estoy(NUEVO, `/dash/estadisticas?tab=${t}`)).toBe('dinero/cobros')
+    expect(estoy(NUEVO, '/dash/estadisticas?tab=clientes')).toBe('dinero/cobros')
+    for (const t of ['plazos', 'facturas']) expect(estoy(NUEVO, `/dash/estadisticas?tab=${t}`)).toBe(`dinero/${t}`)
     expect(estoy(NUEVO, '/dash/estadisticas?tab=gastos')).toBe('dinero/gastos-mes')
   })
 })

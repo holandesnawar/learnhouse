@@ -814,7 +814,7 @@ export default function KanbanPanel() {
         </div>
       </div>
 
-      <p className="text-[13px] text-[#6B7280] leading-relaxed max-w-3xl">
+      <p className="pz-explica text-[13px] text-[#6B7280] leading-relaxed max-w-3xl">
         {mesa === 'leads' ? (
           <>
             Lo que entra va a Nuevo, en rojo: llámale ya. Si en 48 horas nadie ha hablado con esa persona, pasa sola a Por llamar.
