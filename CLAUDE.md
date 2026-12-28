@@ -9343,6 +9343,7 @@ administradores y la lista de pruebas de Novedades con acceso al Panel (`puedeNu
   Enfoque editados en el panel mandan sobre los de fábrica.
 - **La reunión de bienvenida** es la primera de las tres tutorías: la planea Miguel, el monitor, y es el primer contacto
   tras pagar. **Avisarle el mismo día es responsabilidad del closer**, que le dice a la persona que esté pendiente del WhatsApp.
+  A un proceso retocado a mano no le llega el texto del código: `bienvenida_al_dia` le añadió solo ese trozo, una vez.
 - **Tres tutorías privadas** por alumno con el monitor: primera semana, semana 8 y final. Sin decidir con el usuario:
   el acceso (la web y las condiciones dicen 6 meses), el contrato de compromiso y separar el enlace de pago único.
 - En la app, el reto (`auth/primera-semana/armazon.tsx`) lleva su propia cabecera con una X: sin el menú de candados.

@@ -100,3 +100,30 @@ def test_la_llamada_se_pone_al_dia_y_las_clases_se_juntan(monkeypatch):
             assert await C.listar(1, db) == ["Clases y evaluación / Clases en directo / Vacía"]
 
     asyncio.run(prueba())
+
+
+def test_la_bienvenida_en_los_procesos_y_al_final_de_los_retocados():
+    from src.services.equipo import procesos_monitor as M, procesos_pagos as C
+    from src.services.equipo.procesos_auditoria_textos import PROCESOS as A
+
+    alta = next(p[3] for p in A if p[1] == "Alta de un alumno nuevo")
+    for texto in (P.PROCESOS[1][3], C.TEXTO, M.TEXTO, alta):
+        assert "reunión de bienvenida" in texto
+    assert set(P.BIENVENIDA) == {P.PROCESOS[1][1], C.TITULO, M.TITULO, "Alta de un alumno nuevo"}
+
+    async def prueba():
+        engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+        async with engine.begin() as conn:
+            await conn.run_sync(lambda c: SQLModel.metadata.create_all(c, tables=[t.__table__ for t in (Organization, OrganizationConfig, EquipoDocumento)]))
+        async with async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)() as db:
+            db.add(OrganizationConfig(org_id=1, config={}, creation_date="", update_date=""))
+            db.add(EquipoDocumento(org_id=1, titulo=P.PROCESOS[1][1], texto='{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Lo mío"}]}]}'))
+            db.add(EquipoDocumento(org_id=1, titulo=C.TITULO, texto="Ya habla de la reunión de bienvenida"))
+            db.add(EquipoDocumento(org_id=1, titulo="Otro", texto="nada"))
+            await db.commit()
+            assert await P.bienvenida_al_dia(db) == [1] and await P.bienvenida_al_dia(db) == []
+            uno, dos, tres = (await db.execute(select(EquipoDocumento).order_by(EquipoDocumento.id))).scalars().all()
+            assert uno.texto.startswith('{"type": "doc"') and "Lo mío" in uno.texto and "avisa a Miguel" in uno.texto
+            assert dos.texto == "Ya habla de la reunión de bienvenida" and tres.texto == "nada"
+
+    asyncio.run(prueba())

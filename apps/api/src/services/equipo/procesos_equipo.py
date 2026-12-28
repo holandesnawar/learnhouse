@@ -310,6 +310,66 @@ async def llamada_al_dia(db: AsyncSession) -> list[int]:
     return sorted(set(tocadas))
 
 
+#: La reunión de bienvenida (28/12/2026), para los procesos retocados en el panel: a esos
+#: no les llega el texto de aquí, así que se añade solo esto al final, una vez.
+MARCA_BIENVENIDA = "bienvenida-v1"
+_AVISO = """## Al cobrar: avisa a Miguel para la reunión de bienvenida
+**Es responsabilidad del closer que ha cobrado**, el mismo día. Miguel es el monitor de la formación y su primer contacto con nosotros después de pagar: le enseña la escuela y le explica cómo funciona todo.
+1. **Antes de colgar, díselo a la persona**: «Lo siguiente es tu reunión de bienvenida con Miguel. Nos ponemos en contacto contigo para planearla, así que estate pendiente del WhatsApp».
+2. **Pregúntale qué días y a qué horas le va bien.**
+3. **Al colgar, escribe a Miguel** con su nombre, su teléfono, para qué quiere el neerlandés y cuándo puede.
+"""
+BIENVENIDA = {
+    "La llamada de venta y el cierre": _AVISO,
+    "Cómo cobrar: qué forma de pago usar y qué ve la persona": _AVISO,
+    "Alta de un alumno nuevo": """## La reunión de bienvenida con Miguel
+La planea **Miguel**, el monitor, y es el primer contacto del alumno con nosotros: le enseña la escuela y le explica cómo funciona todo. El closer le avisa el día del pago. A los 3 o 4 días, mira que ya tienen fecha.
+""",
+    "Seguimiento de alumnos: el trabajo del monitor": """## La reunión de bienvenida
+Eres el primer contacto del alumno después de pagar. El closer te avisa ese día con su nombre, su teléfono y cuándo puede. Escríbele **ese día o al siguiente** y quedad esa misma semana: 30 minutos para conocerle, enseñarle la escuela y explicarle cómo funciona todo.
+""",
+}
+
+
+def con_bienvenida(titulo: str, texto: str) -> str | None:
+    """El proceso con la bienvenida al final, o None si ya habla de ella. Pura."""
+    from src.services.equipo.procesos_pagos import a_editor
+
+    trozo = BIENVENIDA.get((titulo or "").strip())
+    if not trozo or "reunión de bienvenida" in (texto or "").lower():
+        return None
+    try:
+        doc = json.loads(texto)
+        doc["content"] = [*(doc.get("content") or []), *a_editor(trozo, "")["content"]]
+        return json.dumps(doc, ensure_ascii=False)
+    except (ValueError, TypeError, AttributeError):
+        return (texto or "").rstrip() + "\n\n" + trozo
+
+
+async def bienvenida_al_dia(db: AsyncSession) -> list[int]:
+    """Una vez por escuela, y DESPUÉS de los que se ponen al día solos."""
+    from src.db.equipo import EquipoDocumento
+    from src.db.organization_config import OrganizationConfig
+
+    tocadas: list[int] = []
+    for fila in (await db.execute(select(OrganizationConfig))).scalars().all():
+        config = fila.config if isinstance(fila.config, dict) else {}
+        marcas = config.get(CLAVE) or []
+        if not isinstance(marcas, list) or MARCA_BIENVENIDA in marcas:
+            continue
+        for d in (await db.execute(select(EquipoDocumento).where(EquipoDocumento.org_id == fila.org_id))).scalars().all():
+            if texto := con_bienvenida(d.titulo, d.texto):
+                d.texto, d.cambiado_at = texto, datetime.now(timezone.utc).isoformat()
+                db.add(d)
+                logger.warning("Proceso «%s»: retocado a mano, con la bienvenida al final (escuela %s)", d.titulo, fila.org_id)
+        fila.config = {**config, CLAVE: marcas + [MARCA_BIENVENIDA]}
+        flag_modified(fila, "config")
+        db.add(fila)
+        await db.commit()
+        tocadas.append(fila.org_id)
+    return tocadas
+
+
 async def crear_si_toca(db: AsyncSession, marca: str = MARCA, procesos: list | None = None, preparar=None) -> list[int]:
     """Crea estos procesos en borrador, una vez por escuela (`marca`).
     `preparar(org_id, texto)`: el texto que se guarda (el de los pagos sube sus fotos)."""
