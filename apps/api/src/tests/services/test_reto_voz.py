@@ -79,7 +79,7 @@ def test_solo_se_ensena_lo_que_mejora():
 def test_los_ajustes_nacen_cerrados():
     assert A.leer(None) == {"abierto": False, "salida": A.SALIDA, "videos": {}, "correos_systeme": False}
     a = A.leer({"reto": {"abierto": "si", "salida": "mal", "videos": {"1": "https://youtu.be/abcdefghijk", "9": "x", "2": "https://malo.com/v"}}})
-    assert a == {"abierto": False, "salida": "", "videos": {"1": "https://youtu.be/abcdefghijk"}}
+    assert a == {"abierto": False, "salida": "", "videos": {"1": "https://youtu.be/abcdefghijk"}, "correos_systeme": False}
     assert A.reproductor("https://player.mediadelivery.net/play/675650/de687ced-1111-2222-3333-444455556666").startswith("https://iframe.mediadelivery.net/embed/675650/de687ced")
     assert A.reproductor("javascript:alert(1)") == ""
 
