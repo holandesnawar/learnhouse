@@ -14,6 +14,10 @@ y nadie le escribía. Decidido con el usuario:
 - La escuela solo PROPONE (`propuesta`, pura): lo que ha avanzado, las clases a las
   que fue, sus tareas y si sigue entrando.
 
+⚠️ **APAGADO hasta que el usuario lo encienda** (org_config `cierre_curso.activo`; «lo
+dejamos listo, pero sin salir nada fuera»): se mira y uno se manda la carta a sí mismo,
+pero no se guarda ninguna decisión, no se escribe a nadie y la tarea diaria no hace nada.
+
 Quien entró desde `INDEFINIDO_DESDE` compró con acceso indefinido a la plataforma:
 aunque termine aquí, no se le cierra. ⚠️ No quitar esa comprobación.
 
@@ -124,7 +128,7 @@ def carta(a: dict, decision: str, clases_hasta: str, hoy: str) -> dict:
         _certificado(a),
         f"Tus clases en directo {cuando}. La plataforma no: las lecciones, la comunidad y la app se quedan abiertas para ti, sin fecha de fin.",
         "Antes de cerrar me gustaría hablar contigo una última vez, unos 20 minutos: qué has conseguido, qué te falta y cómo seguir.\n[llamada]",
-        "Ahí te cuento también lo siguiente, Holandés Intermedio, del A1 al A2. Todavía no está abierto, y quienes habéis llegado hasta aquí vais primero.",
+        "Ahí te contamos también lo siguiente, Holandés Intermedio, del A1 al A2. Todavía no está abierto, y quienes habéis llegado hasta aquí vais primero.",
         "Un abrazo,\nRida",
     ]
     return {"asunto": f"{nombre}, has llegado al final" if nombre else "Has llegado al final", "texto": "\n\n".join(partes)}
@@ -147,25 +151,42 @@ async def _config(org_id: int, db: AsyncSession):
     return (await db.execute(select(OrganizationConfig).where(OrganizationConfig.org_id == org_id))).scalars().first()
 
 
-async def enlace_llamada(org_id: int, db: AsyncSession) -> str:
+async def _ajustes(org_id: int, db: AsyncSession) -> dict:
     c = await _config(org_id, db)
     v = (c.config or {}).get(CLAVE) if c is not None and isinstance(c.config, dict) else None
-    return str((v or {}).get("llamada") or "") if isinstance(v, dict) else ""
+    return v if isinstance(v, dict) else {}
 
 
-async def guardar_enlace(org_id: int, url: Any, db: AsyncSession) -> str:
+async def enlace_llamada(org_id: int, db: AsyncSession) -> str:
+    return str((await _ajustes(org_id, db)).get("llamada") or "")
+
+
+async def activo(org_id: int, db: AsyncSession) -> bool:
+    return (await _ajustes(org_id, db)).get("activo") is True
+
+
+async def _guardar_ajuste(org_id: int, clave: str, valor: Any, db: AsyncSession) -> None:
     from sqlalchemy.orm.attributes import flag_modified
 
-    limpio = str(url or "").strip()[:400]
-    if limpio and not limpio.startswith("https://"):
-        raise CierreError("El enlace tiene que empezar por https://")
     c = await _config(org_id, db)
     if c is None:
         raise CierreError("La escuela no tiene configuración", 404)
-    c.config = {**(c.config or {}), CLAVE: {"llamada": limpio}}
+    c.config = {**(c.config or {}), CLAVE: {**(await _ajustes(org_id, db)), clave: valor}}
     flag_modified(c, "config")
     db.add(c)
     await db.commit()
+
+
+async def encender(org_id: int, si: bool, db: AsyncSession) -> bool:
+    await _guardar_ajuste(org_id, "activo", bool(si), db)
+    return bool(si)
+
+
+async def guardar_enlace(org_id: int, url: Any, db: AsyncSession) -> str:
+    limpio = str(url or "").strip()[:400]
+    if limpio and not limpio.startswith("https://"):
+        raise CierreError("El enlace tiene que empezar por https://")
+    await _guardar_ajuste(org_id, "llamada", limpio, db)
     return limpio
 
 
@@ -254,7 +275,7 @@ async def pagina(org_id: int, db: AsyncSession, solo: Optional[int] = None) -> d
         d["cartas"] = {x: carta(d, x, d["clases_hasta"], hoy) for x in DECISIONES}
         alumnos.append(d)
     alumnos.sort(key=lambda x: (x["cierre"] is not None, x["termina"] or "9999", x["nombre"].lower()))
-    return {"hoy": hoy, "alumnos": alumnos, "llamada": await enlace_llamada(org_id, db), "sin_subir": sin_subir, "aviso": c.get("aviso") or ""}
+    return {"hoy": hoy, "alumnos": alumnos, "llamada": await enlace_llamada(org_id, db), "sin_subir": sin_subir, "activo": await activo(org_id, db), "aviso": c.get("aviso") or ""}
 
 
 async def _botones(org_id: int, certificado: str, texto: str, db: AsyncSession) -> list[tuple[str, str, str]]:
@@ -293,6 +314,8 @@ async def decidir(org_id: int, user_id: int, datos: dict, por: str, por_id: int,
     decision = str(datos.get("decision") or "")
     if decision not in DECISIONES:
         raise CierreError("Elige si sigue o termina")
+    if not await activo(org_id, db):
+        raise CierreError("El fin de curso está apagado: no se guarda ni se manda nada", 409)
     a = next((x for x in (await pagina(org_id, db, solo=int(user_id)))["alumnos"]), None)
     if a is None:
         raise CierreError("Este alumno todavía no está terminando", 404)
@@ -374,6 +397,8 @@ async def tarea_diaria(org_id: int, db: AsyncSession) -> dict:
     from src.services.panel.tandas import dia_nl, hoy_nl
 
     hoy, n = hoy_nl(), {"clases_cerradas": 0, "fuera": 0, "fallos": 0}
+    if not await activo(org_id, db):
+        return n
     pendientes = [(int(f.id), int(f.user_id)) for f in (await de_todos(db)).values() if f.org_id == org_id and not (f.cerradas_at and f.fuera_at)]
     pausas = await pausas_de(db)
     for fid, uid in pendientes:

@@ -9372,11 +9372,13 @@ diploma («met goed gevolg») a quien además aprueba el examen final. Quien no 
 - **`/verificar`** (`app/auth/verificar`, público por `proxy.ts`): la dirección y el código, impresos abajo a la izquierda, sin QR
   (lo quitó el usuario), llevan ahí. **No cambiar esa
   dirección**: va en papeles ya dados. `/certificates/<código>/verify` redirige. El diploma entrará como otro `documento`.
-- **El diploma**: solo la maqueta (`scripts/diploma/maqueta.html`). Se monta cuando exista el examen final.
+- **El diploma**: solo la maqueta (`scripts/diploma/maqueta.html`), con el título elegido, «Diploma taalniveau A1». Se monta cuando exista el examen final.
 
 ## Fin de curso: quién sigue y quién termina (28/12/2026)
 Panel → Alumnos → Fin de curso (`?tab=fin-curso`, solo administradores; `Panel/FinDeCurso.tsx`). Servidor
 `services/panel/cierre.py` (cabecera: LEERLA), tabla `cierre_alumno`, test `test_cierre.py`.
+- ⚠️ **Está APAGADO** (`cierre_curso.activo`; lo pidió el usuario: «lo dejamos listo, sin salir nada fuera»). Se mira y uno se manda la
+  carta; no se decide, no se escribe a nadie ni se cierra nada. **Encenderlo es cosa suya**, con el botón de la página.
 - **Las clases en directo son 16 semanas (4 meses), nunca 6 meses** («cuidado ahí»). Se cierran al día siguiente de su último
   día, con los interruptores de `acceso_persona`, y solo a quien ya tiene decisión.
 - **Decide la dirección, uno a uno**; la escuela solo propone. «A los que de verdad hayan hecho por aprender, no a todos»:
