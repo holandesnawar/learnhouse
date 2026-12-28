@@ -4,6 +4,8 @@ import logging
 
 from fastapi.responses import FileResponse
 from fastapi import File, UploadFile, APIRouter, Depends, HTTPException, Request
+from typing import Optional
+
 from pydantic import BaseModel
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -385,6 +387,58 @@ async def api_kpis(
     if (await rol_en_la_escuela(current_user.id, org_id, db_session)) == CLOSER_ROLE_ID:
         return para_el_closer(datos)
     return datos
+
+
+@router.get("/org/{org_id}/cuadro", summary="KPIs: de la agenda a la venta, ROAS, CAC, lo que deja una venta y de dónde vienen (administradores).")
+async def api_cuadro(
+    request: Request,
+    org_id: int,
+    periodo: str = "mes",
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.stats.cuadro import cuadro
+
+    await _admin_org(request, org_id, current_user, db_session)
+    return await cuadro(org_id, periodo, db_session)
+
+
+class AjustesKpis(BaseModel):
+    iva_pct: Optional[float] = None
+    cobro_pct: Optional[float] = None
+    clases: Optional[list[dict]] = None
+    objetivo: Optional[int] = None
+    objetivos: Optional[dict[str, int]] = None
+
+
+@router.put("/org/{org_id}/cuadro/ajustes", summary="IVA, cobro, coste de las clases y objetivo de los KPIs (administradores).")
+async def api_cuadro_ajustes(
+    request: Request,
+    org_id: int,
+    datos: AjustesKpis,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.stats.cuadro import guardar_ajustes
+
+    await _admin_org(request, org_id, current_user, db_session)
+    return {"ajustes": await guardar_ajustes(org_id, datos.model_dump(exclude_none=True), db_session)}
+
+
+@router.post("/org/{org_id}/meta-ads/leer", summary="Leer ahora el gasto de Meta (administradores).")
+async def api_meta_leer(
+    request: Request,
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.stats import meta_ads
+
+    await _admin_org(request, org_id, current_user, db_session)
+    hecho = await meta_ads.sincronizar(org_id, db_session)
+    if hecho.get("ok") is False:
+        raise HTTPException(status_code=502, detail=hecho.get("motivo") or "Meta no contesta ahora.")
+    return hecho
 
 
 @router.get(

@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    {"id": "2026-12-28m", "titulo": "KPIs y Seguimiento nuevos", "fecha": "2026-12-28"},
     {"id": "2026-12-28l", "titulo": "Los avisos que van para ti, en la app", "fecha": "2026-12-28"},
     {"id": "2026-12-28k", "titulo": "Reuniones: un calendario de verdad", "fecha": "2026-12-28"},
     {"id": "2026-12-28j", "titulo": "El Panel más rápido, con la barra más estrecha", "fecha": "2026-12-28"},
@@ -36,6 +37,10 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    { "id": "kpis-nuevos", "titulo": "KPIs: de la agenda a la venta, ROAS, CAC y lo que te queda", "que": "Cuánto vendes contra tu objetivo, dónde se caen las llamadas, qué deja una venta de 797 € y qué trae cada canal. Solo lo ve quien tiene el Panel nuevo.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-28m", "dia": "2026-12-28" },
+    { "id": "gasto-meta", "titulo": "El gasto de Meta, leído solo cada mañana", "que": "En cuanto pongas la clave (KPIs → Conectar). Ya no hay que teclearlo y sale también en Gastos, Anuncios y Campañas.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-28m", "dia": "2026-12-28" },
+    { "id": "una-formula-roas", "titulo": "ROAS y CAC, con la misma cuenta en todo el Panel", "que": "ROAS es lo vendido entre lo gastado en anuncios. CAC es anuncios y contenido entre alumnos nuevos. La comisión del closer va aparte.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-28m", "dia": "2026-12-28" },
+    { "id": "seguimiento-nuevo", "titulo": "Seguimiento: cómo va cada alumno y su próximo paso", "que": "La escuela dice quién necesita atención. Cada paso lleva persona y día y le sale en su Hoy. Las tres tutorías y toda la historia, en el mismo sitio.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-28m", "dia": "2026-12-28" },
     { "id": "avisos-equipo", "titulo": "Los mensajes de los alumnos y las menciones, al móvil", "que": "Cada mensaje al equipo Nawar, cada consulta, cada fallo avisado en un ejercicio, si te mencionan por tu nombre o si comentan algo tuyo. En Mi cuenta se apaga cada uno.", "donde": ["escuela", "app"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-28l", "dia": "2026-12-28" },
     { "id": "panel-barras", "titulo": "Panel: la barra azul más fina y la blanca con letra más grande", "que": "Entre las dos ocupan lo mismo que antes.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-28l", "dia": "2026-12-28" },
     {"id": "panel-rapido", "titulo": "El Panel cambia de página casi al momento", "que": "Al pasar de una página a otra ya no se piden decenas de cosas de más, y al volver a una que ya viste sale lo último mientras se pone al día.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28j"},

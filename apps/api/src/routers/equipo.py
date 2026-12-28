@@ -20,6 +20,7 @@ from src.routers.salas import _roles
 from src.security.auth import get_current_user
 from src.services.equipo import equipo as E
 from src.services.equipo import para_hoy as PH  # (registra la tabla seguimiento_contacto)
+from src.services.equipo import pasos as PA  # (registra la tabla seguimiento_paso)
 from src.services.equipo import seguimiento_alumnos as _seguimiento  # noqa: F401  (registra la tabla seguimiento_alumno)
 
 router = APIRouter()
@@ -358,6 +359,96 @@ async def api_seguimiento(
         "nombre": str(getattr(current_user, "first_name", "") or "").strip(),
     }
     return datos
+
+
+class PasoIn(BaseModel):
+    que: Optional[str] = ""
+    tipo: Optional[str] = ""
+    numero: Optional[int] = 0
+    motivo: Optional[str] = ""
+    quien_id: Optional[int] = None
+    dia: Optional[str] = None
+    hora: Optional[str] = None
+
+
+class PasoHechoIn(BaseModel):
+    resultado: Optional[str] = ""
+    nota: Optional[str] = ""
+
+
+@router.get("/org/{org_id}/seguimiento/mesa", summary="Cada alumno con cómo va, su próximo paso, sus tutorías y su historia (administradores y monitor).")
+async def api_seguimiento_mesa(
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    admin = await _ve_seguimiento(current_user, org_id, db_session)
+    nombre = str(getattr(current_user, "first_name", "") or "").strip()
+    datos = await PA.mesa(org_id, db_session, admin, nombre)
+    datos["soy"] = {"id": int(current_user.id), "admin": admin, "monitor": not admin, "nombre": nombre}
+    return datos
+
+
+@router.post("/org/{org_id}/seguimiento/{user_id}/pasos", summary="Poner el próximo paso o una tutoría a un alumno (administradores y monitor).")
+async def api_paso_crear(
+    org_id: int,
+    user_id: int,
+    datos: PasoIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _ve_seguimiento(current_user, org_id, db_session)
+    try:
+        return await PA.crear(org_id, user_id, datos.model_dump(), E.nombre_de(current_user), current_user.id, db_session)
+    except PA.PasoError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje)
+
+
+@router.put("/org/{org_id}/pasos/{paso_id}", summary="Cambiar el día, la hora o quién hace un paso (administradores y monitor).")
+async def api_paso_cambiar(
+    org_id: int,
+    paso_id: int,
+    datos: PasoIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _ve_seguimiento(current_user, org_id, db_session)
+    try:
+        return await PA.cambiar(org_id, paso_id, datos.model_dump(), db_session)
+    except PA.PasoError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje)
+
+
+@router.post("/org/{org_id}/pasos/{paso_id}/hecho", summary="Cerrar un paso con lo que pasó. Un profe, solo el suyo.")
+async def api_paso_hecho(
+    org_id: int,
+    paso_id: int,
+    datos: PasoHechoIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.equipo.monitores import es_monitor
+
+    manda = await _equipo(current_user, org_id, db_session) or await es_monitor(current_user.id, org_id, db_session)
+    try:
+        return await PA.hacer(org_id, paso_id, datos.model_dump(), E.nombre_de(current_user), current_user.id, manda, db_session)
+    except PA.PasoError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje)
+
+
+@router.delete("/org/{org_id}/pasos/{paso_id}", summary="Quitar un paso, hecho o no (administradores y monitor).")
+async def api_paso_quitar(
+    org_id: int,
+    paso_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await _ve_seguimiento(current_user, org_id, db_session)
+    try:
+        await PA.deshacer(org_id, paso_id, db_session)
+    except PA.PasoError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje)
+    return {"ok": True}
 
 
 class ContactoIn(BaseModel):

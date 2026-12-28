@@ -343,17 +343,18 @@ async def _ruta(org_id: int, n: VisionNodo, db: AsyncSession) -> str:
 
 
 async def _anuncios_por_utm(org_id: int, db: AsyncSession) -> dict[str, dict]:
-    from src.db.panel_negocio import AdCampaign
+    from src.services.stats.meta_ads import campanas as campanas_de_anuncios
 
     por: dict[str, dict] = {}
-    for c in (await db.execute(select(AdCampaign).where(AdCampaign.org_id == org_id))).scalars().all():
-        u = _clave(c.utm_campaign)
-        if not u or (c.gasto_cents or 0) <= 0:
+    for c in await campanas_de_anuncios(org_id, db):
+        u = _clave(c["utm_campaign"])
+        if not u or (c["gasto_cents"] or 0) <= 0:
             continue
-        a = por.setdefault(u, {"gasto_cents": 0, "fecha": c.inicio or (c.created_at or "")[:10], "nombres": []})
-        a["gasto_cents"] += int(c.gasto_cents)
-        a["fecha"] = min(a["fecha"] or "9999", c.inicio or (c.created_at or "")[:10] or "9999")
-        a["nombres"].append(c.nombre)
+        inicio = c["inicio"] or c.get("creada") or ""
+        a = por.setdefault(u, {"gasto_cents": 0, "fecha": inicio, "nombres": []})
+        a["gasto_cents"] += int(c["gasto_cents"])
+        a["fecha"] = min(a["fecha"] or "9999", inicio or "9999")
+        a["nombres"].append(c["nombre"])
     return por
 
 

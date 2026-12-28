@@ -1,0 +1,291 @@
+"""
+El gasto en anuncios, leído solo de Meta cada mañana (28/12/2026).
+
+El usuario: «mejores métricas, que vaya más fluido, automatizado… sí, puedes leer
+el gasto». Hasta hoy lo gastado se tecleaba en Anuncios.
+
+- Clave en Railway: `LEARNHOUSE_META_ADS_TOKEN` (usuario del sistema del Business
+  Manager con permiso `ads_read`: solo mirar) y, si hay más de una cuenta de
+  anuncios, `LEARNHOUSE_META_ADS_ACCOUNT` (los números de la cuenta). Sin clave no
+  hace nada y todo sigue como antes. NO es la clave de la API de conversiones.
+- La primera vez lee desde `PRIMER_DIA`; luego, cada mañana, los últimos 28 días
+  (Meta corrige lo de días pasados). Una fila por campaña y día en `meta_gasto`.
+- El `utm_campaign` de cada campaña sale de los parámetros de URL de sus anuncios:
+  así se une con sus leads sin apuntar nada.
+- **Que no cuente doble** (`sin_repetir`, pura): una campaña apuntada a mano en
+  Anuncios con el mismo utm deja de contar, manda lo de Meta. Una de Meta sin
+  apuntar cuenta desde `desde` (el mes en que se conectó); lo de antes puede estar
+  apuntado de otra forma en Gastos.
+- Toda página que quiera saber lo gastado en una campaña usa `campanas`, no
+  `AdCampaign` a pelo.
+
+La clave va en la cabecera, nunca en la dirección, y no se escribe en el registro.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+from datetime import date, datetime, timedelta, timezone
+from typing import Any, Iterable, Optional
+from urllib.parse import parse_qs
+
+import httpx
+from sqlmodel import delete, select
+from sqlmodel.ext.asyncio.session import AsyncSession
+
+from src.db.meta_gasto import MetaGasto
+
+logger = logging.getLogger(__name__)
+
+PRIMER_DIA = "2026-09-01"
+REPASO_DIAS = 28
+CLAVE = "meta_ads"  # org_config: {desde, leido_at, error, cuenta, moneda}
+
+
+def _token() -> str:
+    return (os.environ.get("LEARNHOUSE_META_ADS_TOKEN") or "").strip()
+
+
+def configurado() -> bool:
+    return bool(_token())
+
+
+def _base() -> str:
+    return (os.environ.get("LEARNHOUSE_META_ADS_URL") or "https://graph.facebook.com").rstrip("/") + "/" + (os.environ.get("LEARNHOUSE_META_ADS_VERSION") or "v26.0")
+
+
+class MetaError(Exception):
+    pass
+
+
+# ── Lógica pura (con test) ─────────────────────────────────────────────────
+
+
+def _clave(texto: Any) -> str:
+    return str(texto or "").strip().lower()
+
+
+def a_cents(texto: Any) -> int:
+    try:
+        return max(0, round(float(texto or 0) * 100))
+    except (TypeError, ValueError):
+        return 0
+
+
+def utm_de(parametros: str, campana: str = "") -> str:
+    """El utm_campaign de los parámetros de URL de un anuncio. `{{campaign.name}}`
+    es el nombre de la campaña; otra cosa entre llaves no se sabe."""
+    valor = (parse_qs((parametros or "").lstrip("?")).get("utm_campaign") or [""])[0].strip()
+    if "{{campaign.name}}" in valor:
+        valor = valor.replace("{{campaign.name}}", campana)
+    return "" if "{{" in valor else valor[:120]
+
+
+def sin_repetir(apuntadas: list[dict], filas: list[dict], desde: str) -> tuple[list[dict], list[dict]]:
+    """(las apuntadas a mano que siguen contando, las filas de Meta que cuentan)."""
+    de_meta = {_clave(f["utm"]) for f in filas if f.get("utm")}
+    a_mano = {_clave(a.get("utm_campaign")) for a in apuntadas} - {""}
+    cuentan = [f for f in filas if f["dia"] >= desde or _clave(f.get("utm")) in a_mano]
+    if not filas:
+        return apuntadas, []
+    quedan = [
+        a for a in apuntadas
+        if _clave(a.get("utm_campaign")) not in de_meta
+        and not (a.get("plataforma") == "meta" and (a.get("inicio") or "") >= desde)
+    ]
+    return quedan, cuentan
+
+
+def juntar(apuntadas: list[dict], filas: list[dict], desde: str) -> list[dict]:
+    """Las campañas de anuncios con su gasto de verdad: las apuntadas (con lo de
+    Meta si se sabe) y las que solo están en Meta (`de_meta`, sin id)."""
+    por: dict[str, dict] = {}
+    for f in filas:
+        k = _clave(f.get("utm")) or f"meta:{f['campana_id']}"
+        g = por.setdefault(k, {"gasto_cents": 0, "impresiones": 0, "clics": 0, "inicio": f["dia"], "fin": f["dia"], "nombre": f["campana"], "utm": f.get("utm") or "", "dias": {}})
+        for c in ("gasto_cents", "impresiones", "clics"):
+            g[c] += int(f.get(c) or 0)
+        g["inicio"], g["fin"] = min(g["inicio"], f["dia"]), max(g["fin"], f["dia"])
+        g["dias"][f["dia"]] = g["dias"].get(f["dia"], 0) + int(f.get("gasto_cents") or 0)
+    out = []
+    usadas: set[str] = set()
+    for a in apuntadas:
+        k = _clave(a.get("utm_campaign"))
+        g = por.get(k) if k else None
+        if g and k not in usadas:
+            usadas.add(k)
+            out.append({**a, "gasto_cents": g["gasto_cents"], "dias": g["dias"], "impresiones": g["impresiones"], "clics": g["clics"], "de_meta": True})
+        elif g:
+            out.append({**a, "gasto_cents": 0, "de_meta": True})  # dos apuntadas con el mismo utm
+        else:
+            out.append({**a, "de_meta": False})
+    for k, g in sorted(por.items(), key=lambda x: x[1]["inicio"], reverse=True):
+        if k in usadas or g["fin"] < desde or not g["gasto_cents"]:
+            continue
+        out.append(
+            {
+                "id": None, "nombre": g["nombre"] or "Campaña de Meta", "plataforma": "meta", "utm_campaign": g["utm"], "inicio": g["inicio"], "fin": "",
+                "gasto_cents": g["gasto_cents"], "notas": "", "dias": g["dias"], "impresiones": g["impresiones"], "clics": g["clics"], "de_meta": True,
+            }
+        )
+    return out
+
+
+def como_gastos(filas: Iterable[dict]) -> list[dict]:
+    """Una línea por campaña y mes, para Gastos."""
+    por: dict[tuple[str, str], dict] = {}
+    for f in filas:
+        g = por.setdefault((f["dia"][:7], f["campana_id"]), {"fecha": f["dia"], "nombre": f["campana"], "cents": 0})
+        g["fecha"] = min(g["fecha"], f["dia"])
+        g["cents"] += int(f["gasto_cents"] or 0)
+    return [
+        {
+            "id": None, "fecha": g["fecha"], "categoria": "publicidad", "concepto": f"Meta: {g['nombre']}", "importe_cents": g["cents"],
+            "nota": "Leído de Meta", "antiguo_id": None, "de_meta": True,
+        }
+        for g in por.values()
+        if g["cents"] > 0
+    ]
+
+
+# ── Hablar con Meta ────────────────────────────────────────────────────────
+
+
+async def _pedir(cliente: httpx.AsyncClient, ruta: str, **params) -> list[dict]:
+    """Todas las páginas de una lista. El cursor, y no `paging.next`, porque esa
+    dirección lleva la clave dentro."""
+    out: list[dict] = []
+    for _ in range(60):
+        r = await cliente.get(f"{_base()}/{ruta}", params=params, headers={"Authorization": f"Bearer {_token()}"})
+        datos = r.json() if r.headers.get("content-type", "").startswith(("application/json", "text/javascript")) else {}
+        if r.status_code != 200:
+            raise MetaError(str((datos.get("error") or {}).get("message") or f"Meta contestó {r.status_code}")[:300])
+        out.extend(datos.get("data") or [])
+        despues = ((datos.get("paging") or {}).get("cursors") or {}).get("after")
+        if not despues or not (datos.get("paging") or {}).get("next"):
+            break
+        params["after"] = despues
+    return out
+
+
+async def _cuenta(cliente: httpx.AsyncClient) -> str:
+    puesta = (os.environ.get("LEARNHOUSE_META_ADS_ACCOUNT") or "").strip().removeprefix("act_")
+    if puesta:
+        return f"act_{puesta}"
+    cuentas = await _pedir(cliente, "me/adaccounts", fields="account_id,name,currency", limit=50)
+    if len(cuentas) == 1:
+        return f"act_{cuentas[0]['account_id']}"
+    if not cuentas:
+        raise MetaError("Esa clave no ve ninguna cuenta de anuncios: hay que asignársela en el Business Manager.")
+    raise MetaError("Esa clave ve varias cuentas de anuncios: pon en Railway LEARNHOUSE_META_ADS_ACCOUNT con el número de la buena.")
+
+
+async def leer_de_meta(desde: str, hasta: str) -> tuple[list[dict], dict]:
+    async with httpx.AsyncClient(timeout=25.0) as cliente:
+        cuenta = await _cuenta(cliente)
+        filas = await _pedir(
+            cliente, f"{cuenta}/insights", level="campaign", time_increment=1, limit=500,
+            time_range=json.dumps({"since": desde, "until": hasta}),
+            fields="campaign_id,campaign_name,spend,impressions,clicks,account_currency",
+        )
+        utms: dict[str, str] = {}
+        nombres = {f.get("campaign_id"): f.get("campaign_name") or "" for f in filas}
+        try:
+            for a in await _pedir(cliente, f"{cuenta}/ads", fields="campaign_id,creative{url_tags}", limit=200):
+                cid = a.get("campaign_id")
+                utm = utm_de((a.get("creative") or {}).get("url_tags") or "", nombres.get(cid, ""))
+                if cid and utm:
+                    utms.setdefault(cid, utm)
+        except (MetaError, httpx.HTTPError) as exc:
+            logger.warning("Meta: el gasto se lee, pero no los enlaces de los anuncios (%s)", type(exc).__name__)
+    monedas = {f.get("account_currency") for f in filas if f.get("account_currency")}
+    return (
+        [
+            {
+                "dia": str(f.get("date_start") or "")[:10], "campana_id": str(f.get("campaign_id") or ""), "campana": str(f.get("campaign_name") or "")[:250],
+                "utm": utms.get(f.get("campaign_id") or "", ""), "gasto_cents": a_cents(f.get("spend")),
+                "impresiones": int(f.get("impressions") or 0), "clics": int(f.get("clicks") or 0),
+            }
+            for f in filas
+        ],
+        {"cuenta": cuenta, "moneda": next(iter(monedas), "")},
+    )
+
+
+# ── Guardar y leer ─────────────────────────────────────────────────────────
+
+
+async def _config(org_id: int, db: AsyncSession):
+    from src.db.organization_config import OrganizationConfig
+
+    return (await db.execute(select(OrganizationConfig).where(OrganizationConfig.org_id == org_id))).scalars().first()
+
+
+async def estado(org_id: int, db: AsyncSession) -> dict:
+    fila = await _config(org_id, db)
+    v = (fila.config or {}).get(CLAVE) if fila and isinstance(fila.config, dict) else None
+    v = v if isinstance(v, dict) else {}
+    return {"configurado": configurado(), "desde": v.get("desde") or "", "leido_at": v.get("leido_at") or "", "error": v.get("error") or "", "moneda": v.get("moneda") or ""}
+
+
+async def _apuntar(org_id: int, db: AsyncSession, **cambios) -> dict:
+    from sqlalchemy.orm.attributes import flag_modified
+
+    fila = await _config(org_id, db)
+    if fila is None:
+        return {}
+    antes = (fila.config or {}).get(CLAVE)
+    v = {**(antes if isinstance(antes, dict) else {}), **cambios}
+    fila.config = {**(fila.config or {}), CLAVE: v}
+    flag_modified(fila, "config")
+    db.add(fila)
+    await db.commit()
+    return v
+
+
+async def sincronizar(org_id: int, db: AsyncSession, hoy: Optional[date] = None) -> dict:
+    """Lee el gasto de Meta y lo guarda. Solo cifras en lo que devuelve."""
+    if not configurado():
+        return {"configurado": False}
+    hoy = hoy or datetime.now(timezone.utc).date()
+    antes = await estado(org_id, db)
+    inicio = PRIMER_DIA if not antes["leido_at"] else (hoy - timedelta(days=REPASO_DIAS)).isoformat()
+    try:
+        filas, info = await leer_de_meta(inicio, hoy.isoformat())
+    except (MetaError, httpx.HTTPError, ValueError) as exc:
+        motivo = str(exc) if isinstance(exc, MetaError) else "Meta no contesta ahora."
+        await _apuntar(org_id, db, error=motivo[:300])
+        return {"configurado": True, "ok": False, "motivo": motivo[:300]}
+    await db.execute(delete(MetaGasto).where(MetaGasto.org_id == org_id, MetaGasto.dia >= inicio))  # type: ignore[arg-type]
+    for f in filas:
+        if f["dia"] and f["campana_id"]:
+            db.add(MetaGasto(org_id=org_id, **f))
+    # Lo de hace más de un mes conserva el utm si ahora se sabe.
+    utms = {f["campana_id"]: f["utm"] for f in filas if f["utm"]}
+    for v in (await db.execute(select(MetaGasto).where(MetaGasto.org_id == org_id, MetaGasto.dia < inicio, MetaGasto.utm == ""))).scalars().all():
+        if utms.get(v.campana_id):
+            v.utm = utms[v.campana_id]
+            db.add(v)
+    await db.commit()
+    await _apuntar(
+        org_id, db, error="", leido_at=datetime.now(timezone.utc).isoformat(), desde=antes["desde"] or hoy.replace(day=1).isoformat(), moneda=info["moneda"],
+    )
+    return {"configurado": True, "ok": True, "filas": len(filas), "campanas": len({f["campana_id"] for f in filas}), "sin_utm": len({f["campana_id"] for f in filas if not f["utm"]})}
+
+
+async def filas_de(org_id: int, db: AsyncSession) -> tuple[list[dict], str]:
+    filas = [
+        {c: getattr(f, c) for c in ("dia", "campana_id", "campana", "utm", "gasto_cents", "impresiones", "clics")}
+        for f in (await db.execute(select(MetaGasto).where(MetaGasto.org_id == org_id).order_by(MetaGasto.dia))).scalars().all()  # type: ignore[arg-type]
+    ]
+    return filas, ((await estado(org_id, db))["desde"] if filas else "")
+
+
+async def campanas(org_id: int, db: AsyncSession) -> list[dict]:
+    """Las campañas de anuncios con su gasto, leído de Meta si se puede."""
+    from src.services.panel.ads import listar
+
+    filas, desde = await filas_de(org_id, db)
+    return juntar(await listar(org_id, db), filas, desde)

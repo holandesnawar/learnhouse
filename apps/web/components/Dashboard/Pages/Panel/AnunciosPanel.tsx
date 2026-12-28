@@ -150,6 +150,7 @@ function FilaCampana({
   const [editando, setEditando] = useState(false)
 
   async function quitar() {
+    if (c.id === null) return
     if (!(await confirmar(`¿Borrar la campaña «${c.nombre}»? La gente que trajo no se toca.`))) return
     const r = await borrarCampana(org?.id, c.id, accessToken)
     if (!r.ok) return toast.error(r.error || 'No se ha podido borrar')
@@ -164,7 +165,8 @@ function FilaCampana({
           <div className="min-w-0 flex-1">
             <p className="text-[14px] font-semibold text-gray-900 truncate">{c.nombre}</p>
             <p className="text-[11.5px] text-[#6B7280] truncate">
-              {plataformas[c.plataforma] || c.plataforma} · <span className="font-mono">{c.utm_campaign}</span>
+              {plataformas[c.plataforma] || c.plataforma} · {c.utm_campaign ? <span className="font-mono">{c.utm_campaign}</span> : 'sin utm_campaign en sus enlaces'}
+              {c.de_meta ? ' · gasto leído de Meta' : ''}
               {c.inicio ? ` · ${fechaCorta(c.inicio)}${c.fin ? ` – ${fechaCorta(c.fin)}` : ''}` : ''}
             </p>
           </div>
@@ -175,7 +177,7 @@ function FilaCampana({
           <Dato label="€ por lead" valor={c.coste_por_lead_cents !== null ? euros(c.coste_por_lead_cents) : '—'} />
           <Dato label="Matrículas" valor={String(c.matriculas)} />
           <Dato label="Ventas" valor={String(c.ventas)} fuerte />
-          <Dato label="Retorno" valor={c.retorno !== null ? `×${c.retorno.toLocaleString('es-ES')}` : '—'} />
+          <Dato label="ROAS" valor={c.retorno !== null ? c.retorno.toLocaleString('es-ES') : '—'} />
         </div>
       </button>
       {abierta ? (
@@ -186,7 +188,7 @@ function FilaCampana({
               inicial={{ ...c, gasto: c.gasto_cents / 100 }}
               onCancelar={() => setEditando(false)}
               onGuardar={async (d) => {
-                const r = await cambiarCampana(org?.id, c.id, d, accessToken)
+                const r = await cambiarCampana(org?.id, c.id as number, d, accessToken)
                 if (!r.ok) {
                   toast.error(r.error || 'No se ha podido guardar')
                   return false
@@ -206,12 +208,16 @@ function FilaCampana({
                   : 'Sin ventas todavía'}
                 {c.coste_por_venta_cents !== null ? ` · ${euros(c.coste_por_venta_cents)} por venta` : ''}
               </span>
-              <button onClick={() => setEditando(true)} className="ml-auto font-semibold text-[#025dc7] hover:underline">
-                Cambiar gasto o fechas
-              </button>
-              <button onClick={quitar} aria-label="Borrar campaña" className="text-gray-400 hover:text-red-600">
-                <Trash2 size={14} />
-              </button>
+              {c.id !== null ? (
+                <>
+                  <button onClick={() => setEditando(true)} className="ml-auto font-semibold text-[#025dc7] hover:underline">
+                    {c.de_meta ? 'Cambiar nombre o fechas' : 'Cambiar gasto o fechas'}
+                  </button>
+                  <button onClick={quitar} aria-label="Borrar campaña" className="text-gray-400 hover:text-red-600">
+                    <Trash2 size={14} />
+                  </button>
+                </>
+              ) : null}
             </div>
           )}
           {c.personas.length ? (
@@ -355,7 +361,7 @@ export default function AnunciosPanel() {
               : undefined
           }
         />
-        <Cifra rotulo="Retorno" valor={t.retorno !== null ? `×${t.retorno.toLocaleString('es-ES')}` : '—'} nota="Lo vendido por cada euro gastado" />
+        <Cifra rotulo="ROAS" valor={t.retorno !== null ? t.retorno.toLocaleString('es-ES') : '—'} nota="Lo vendido por cada euro gastado" />
       </Tira>
 
       <div className={CARD}>
@@ -367,7 +373,7 @@ export default function AnunciosPanel() {
 
       <div className="rounded-lg border border-[#E5E7EB] bg-white overflow-hidden">
         {datos.campanas.length ? (
-          datos.campanas.map((c) => <FilaCampana key={c.id} c={c} plataformas={datos.plataformas} onCambio={cargar} onAbrir={setAbierta} />)
+          datos.campanas.map((c) => <FilaCampana key={c.id ?? c.nombre} c={c} plataformas={datos.plataformas} onCambio={cargar} onAbrir={setAbierta} />)
         ) : (
           <p className="text-[13.5px] text-[#9CA3AF] py-10 text-center">Todavía no hay campañas apuntadas.</p>
         )}

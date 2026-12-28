@@ -13,7 +13,8 @@ Cómo se calcula cada cifra (decidido con el usuario el 17/10/2026)
 - Coste de la campaña = gasto en anuncios + otros gastos de ESA campaña (la
   clase gratis que hay que pagar al profe, el vídeo UGC…).
 - CAC = coste de la campaña ÷ alumnos que trajo.
-- ROAS = cobrado ÷ gasto en anuncios.
+- ROAS = VENDIDO ÷ gasto en anuncios (con plazos, el total del plan; desde el
+  28/12/2026, la misma cuenta que todo el Panel: `services/stats/formulas.py`).
 - Margen de la campaña = ingreso neto − coste de la campaña.
 - CAC máximo rentable = lo que deja cada alumno (ingreso neto por alumno): lo
   más que se puede gastar en traer a uno sin perder dinero. Sin ventas aún,
@@ -30,9 +31,11 @@ import math
 from datetime import date, datetime, timedelta
 from typing import Optional
 
+from src.services.stats.formulas import roas
+
 AJUSTES_POR_DEFECTO: dict = {
     # El precio de la formación al contado (se va subiendo: se cambia aquí).
-    "precio_cents": 43500,
+    "precio_cents": 79700,
     # El plan propio en plazos (ver services/payments/plazos.py: 3 pagos de
     # 165,67 € o 4 de 135 €). Aquí, el de 3.
     "plazos": {"cuotas": 3, "cuota_cents": 16567},
@@ -47,7 +50,7 @@ AJUSTES_POR_DEFECTO: dict = {
     "profe_desde": "",
     # El semáforo. Los de dinero, en euros. Orientativos: se cambian en Ajustes.
     "umbrales": {
-        "cac": {"verde": 100, "rojo": 150},
+        "cac": {"verde": 160, "rojo": 265},
         "coste_lead": {"verde": 10, "rojo": 20},
         "coste_agendada": {"verde": 30, "rojo": 60},
         "cpc": {"verde": 0.5, "rojo": 1.5},
@@ -229,7 +232,7 @@ def calcular_campana(entrada: dict, ajustes: dict, hoy: Optional[str] = None) ->
         "asistencia": _pct(presentadas, agendadas),
         "cierre": _pct(n, presentadas),
         "cac": _cents(_div(coste, n)) if coste else None,
-        "roas": round(dinero["ingresos_cents"] / gasto, 2) if gasto else None,
+        "roas": roas(sum(max(int(v.get("vendido_cents") or 0), int(v.get("importe_cents") or 0)) for v in ventas), gasto),
         "neto_por_alumno": neto_por_alumno,
         "margen": dinero["ingreso_neto_cents"] - coste,
         "cac_maximo": cac_maximo,

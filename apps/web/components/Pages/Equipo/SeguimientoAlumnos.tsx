@@ -29,8 +29,7 @@ import {
   type NotaSeguimiento,
 } from '@services/equipo/equipo'
 import { rangoSemana } from './TemaSemana'
-import SeguimientoMesa from './SeguimientoMesa'
-import { useMediaQuery } from 'usehooks-ts'
+import SeguimientoNuevo from './SeguimientoNuevo'
 import { usePanelNuevo } from '@/lib/nawar/panelNuevo'
 import { useRecordado } from '@/lib/nawar/recordado'
 
@@ -266,15 +265,18 @@ function FilaAlumno({
   )
 }
 
-export default function SeguimientoAlumnos({ orgId, token }: { orgId: number; token: string }) {
+/** Quien ve el Panel nuevo, la mesa nueva (`SeguimientoNuevo`); los demás, la lista. */
+export default function SeguimientoAlumnos(p: { orgId: number; token: string }) {
+  return usePanelNuevo() ? <SeguimientoNuevo {...p} /> : <Lista {...p} />
+}
+
+function Lista({ orgId, token }: { orgId: number; token: string }) {
   const [datos, setDatos] = useRecordado<DatosSeguimiento | null>('seguimiento', null)
   const [error, setError] = useState('')
   const [semana, setSemana] = useState(datos?.esta_semana || '')
   const [buscar, setBuscar] = useState('')
   const [grupo, setGrupo] = useState('')
   const [filtro, setFiltro] = useState<FiltroSeguimiento>('todos')
-  const panelNuevo = usePanelNuevo()
-  const ancho = useMediaQuery('(min-width: 768px)')
 
   useEffect(() => {
     if (!orgId || !token) return
@@ -323,29 +325,6 @@ export default function SeguimientoAlumnos({ orgId, token }: { orgId: number; to
       toast.error(e?.message || 'No se ha podido guardar')
       throw e
     }
-  }
-
-  if (panelNuevo && ancho) {
-    const cuenta = (f: FiltroSeguimiento) => datos.alumnos.filter((a) => pasa(a.user_id, f)).length
-    return (
-      <SeguimientoMesa
-        lista={lista}
-        cuentas={{ todos: cuenta('todos'), atencion: cuenta('atencion'), regular: cuenta('regular'), bien: cuenta('bien'), sin: cuenta('sin') }}
-        notasDe={notasDe}
-        semana={semana}
-        esta={datos.esta_semana}
-        onSemana={setSemana}
-        filtro={filtro}
-        onFiltro={setFiltro}
-        buscar={buscar}
-        onBuscar={setBuscar}
-        grupos={grupos}
-        grupo={grupo}
-        onGrupo={setGrupo}
-        soy={soy}
-        onGuardar={guardar}
-      />
-    )
   }
 
   const pill = (activo: boolean) =>

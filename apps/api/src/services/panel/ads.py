@@ -36,6 +36,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.panel_negocio import AdCampaign
+from src.services.stats.formulas import roas
 
 PLATAFORMAS = {"meta": "Meta (Instagram y Facebook)", "google": "Google", "tiktok": "TikTok", "youtube": "YouTube", "otro": "Otra"}
 
@@ -198,7 +199,7 @@ def metricas(
                 "coste_por_lead_cents": round(gasto / leads) if gasto and leads else None,
                 "coste_por_venta_cents": round(gasto / len(ventas)) if gasto and ventas else None,
                 # Por cada euro gastado, cuántos se vendieron.
-                "retorno": round(ingresos / gasto, 2) if gasto else None,
+                "retorno": roas(ingresos, gasto),
                 "personas": [
                     {"email": f["email"], "nombre": f.get("nombre", ""), "etapa": f.get("etapa", ""), "when": (f.get("primer_contacto") or {}).get("when", "")}
                     for f in sorted(gente, key=lambda f: (f.get("primer_contacto") or {}).get("when", ""), reverse=True)
@@ -226,7 +227,7 @@ def metricas(
             "vendido_cents": ingresos_total,
             "cobrado_cents": sum(f["cobrado_cents"] for f in filas),
             "por_cobrar_cents": sum(f["por_cobrar_cents"] for f in filas),
-            "retorno": round(ingresos_total / gasto_total, 2) if gasto_total else None,
+            "retorno": roas(ingresos_total, gasto_total),
         },
     }
 
@@ -241,6 +242,7 @@ def a_dict(c: AdCampaign) -> dict:
         "fin": c.fin,
         "gasto_cents": c.gasto_cents,
         "notas": c.notas,
+        "creada": (c.created_at or "")[:10],
     }
 
 
@@ -266,13 +268,17 @@ async def panel_ads(org_id: int, db_session: AsyncSession) -> dict:
     from src.services.stats.ventas import leer_ventas, por_email
 
     dinero = por_email(await leer_ventas(db_session, con_corte=False, con_excluidos=True))
+    # Lo gastado en Meta se lee solo (28/12/2026): `meta_ads.py`.
+    from src.services.stats import meta_ads as MA
+
     datos = metricas(
-        await listar(org_id, db_session),
+        [{k: v for k, v in c.items() if k != "dias"} for c in await MA.campanas(org_id, db_session)],
         fichas,
         {e: d["vendido_cents"] for e, d in dinero.items()},
         {e: d["cobrado_cents"] for e, d in dinero.items()},
     )
     datos["plataformas"] = PLATAFORMAS
+    datos["meta"] = await MA.estado(org_id, db_session)
     datos["anuncios"] = anuncios_vistos(fichas, await leer_nombres(org_id, db_session))
     return datos
 

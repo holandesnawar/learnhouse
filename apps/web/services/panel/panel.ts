@@ -842,7 +842,10 @@ export const getCamino = (orgId: number, t: string) =>
   }>(`panel/org/${orgId}/camino`, 'GET', null, t)
 
 export interface Campana {
-  id: number
+  /** Sin id: solo está en Meta, nadie la ha apuntado (28/12/2026). */
+  id: number | null
+  /** Lo gastado se lee solo de Meta. */
+  de_meta?: boolean
   nombre: string
   plataforma: string
   utm_campaign: string
