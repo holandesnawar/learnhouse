@@ -109,6 +109,7 @@ export const ICONO_PAGINA: Record<string, React.ElementType> = {
   guion: Briefcase,
   'para-hoy': HandWaving,
   'progreso-alumnos': ChartLineUp,
+  progreso: ChartLineUp,
   'tareas-semana': NotePencil,
   retos: Microphone,
   notas: Note,

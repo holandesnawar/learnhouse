@@ -42,7 +42,7 @@ export const BRAND = {
     mediano: '/nawar-icono-192.png',
     grande: '/nawar-icono-512.png',
   },
-  certificado: '/nawar-certificado-fondo.png',
+  certificado: '/nawar-certificado-finalizacion.png',
 } as const
 
 export type FondoLogo = 'claro' | 'oscuro'

@@ -10,6 +10,7 @@ import { useWindowSize } from 'usehooks-ts';
 import { useSearchParams } from 'next/navigation';
 import { useOrg } from '@components/Contexts/OrgContext';
 import { useLHSession } from '@components/Contexts/LHSessionContext';
+import { CURSO_FORMACION_UUID } from '@/lib/nawar/cursos';
 import { getUserCertificates } from '@services/courses/certifications';
 import CertificatePreview from '@components/Dashboard/Pages/Course/EditCourseCertification/CertificatePreview';
 import { downloadCertificatePdf, certificateFileName } from '@components/Pages/Certificate/downloadCertificatePdf';
@@ -101,7 +102,11 @@ const CourseEndView: React.FC<CourseEndViewProps> = ({
     return totalActivities > 0 && completedActivities === totalActivities;
   }, [trailData, course]);
 
-  const isCourseCompleted = cursoTerminadoDeVerdad || previsualizandoFin;
+  // La formación se termina con los 10 módulos superados, no con el 100 %: si ya
+  // tiene su certificado, ha terminado (`certificado_formacion.py`).
+  const esFormacion = courseUuid.replace('course_', '') === CURSO_FORMACION_UUID;
+  const isCourseCompleted =
+    Boolean(userCertificate) || (cursoTerminadoDeVerdad && !esFormacion) || previsualizandoFin;
 
   // En previsualización se inventa un certificado de muestra: sin él la
   // pantalla enseñaba "Sin certificado" y no se podía revisar justo lo que
@@ -131,11 +136,9 @@ const CourseEndView: React.FC<CourseEndViewProps> = ({
   // Fetch user certificate when course is completed
   useEffect(() => {
     const fetchUserCertificate = async () => {
-      // Se busca el certificado solo si el curso está terminado DE VERDAD. En
-      // previsualización no hay ninguno que buscar, y si se buscara la pantalla
-      // acabaría enseñando el aviso de "Sin certificado" — que además se pinta
-      // antes que el certificado, así que tapaba justo lo que se quería revisar.
-      if (!cursoTerminadoDeVerdad) return;
+      // En previsualización no hay ninguno que buscar, y el aviso de «Sin
+      // certificado» taparía el de muestra.
+      if (previsualizandoFin) return;
 
       if (!session?.data?.tokens?.access_token) {
         setCertificateError(t('auth.authenticate_to_contribute')); // Reusing an auth error key
@@ -170,7 +173,7 @@ const CourseEndView: React.FC<CourseEndViewProps> = ({
     };
 
     fetchUserCertificate();
-  }, [cursoTerminadoDeVerdad, courseUuid, session?.data?.tokens?.access_token, org?.id]);
+  }, [cursoTerminadoDeVerdad, previsualizandoFin, courseUuid, session?.data?.tokens?.access_token, org?.id]);
 
   // El PDF captura el MISMO certificado que se ve en pantalla (antes esta
   // pantalla reconstruía el diseño en HTML por su cuenta).
@@ -434,7 +437,9 @@ const CourseEndView: React.FC<CourseEndViewProps> = ({
           )}
           
           <p className="text-gray-500">
-            {t('courses.keep_going_description')}
+            {esFormacion
+              ? 'Tu certificado te llega cuando superes los 10 módulos: el 80 % de las clases de cada uno.'
+              : t('courses.keep_going_description')}
           </p>
 
           <div className="pt-6">

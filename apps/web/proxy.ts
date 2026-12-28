@@ -239,6 +239,7 @@ export default async function proxy(req: NextRequest) {
   const isPublicPath =
     ['/login', '/signup', '/reset', '/forgot', '/verify-email'].includes(pathname) ||
     pathname.startsWith('/auth/') ||
+    pathname === '/verificar' ||
     pathname === '/admin' || pathname.startsWith('/admin/') ||
     pathname === '/redirect_from_auth' ||
     pathname.startsWith('/health') ||
@@ -250,6 +251,15 @@ export default async function proxy(req: NextRequest) {
   // al Inicio (22/12/2026).
   if (/^\/(store|podcasts|playgrounds|boards|collections|copilot)(\/|$)/.test(pathname)) {
     return NextResponse.redirect(new URL('/', req.url))
+  }
+
+  // Comprobar un certificado (28/12/2026): sin cuenta. La dirección de antes,
+  // que va en correos ya enviados, lleva a la misma página.
+  const comprobar = pathname.match(/^\/certificates\/([^/]+)\/verify\/?$/)
+  if (comprobar) {
+    const destino = new URL('/verificar', req.url)
+    destino.searchParams.set('c', decodeURIComponent(comprobar[1]))
+    return NextResponse.redirect(destino)
   }
 
   const hasSession = !!(
@@ -360,11 +370,12 @@ export default async function proxy(req: NextRequest) {
   //     doesn't exist, so they 404. That's the bug that has been killing
   //     every new auth subpath we've tried to deploy.
   // -------------------------------------------------------------------------
-  if (pathname.startsWith('/auth/')) {
+  if (pathname.startsWith('/auth/') || pathname === '/verificar') {
+    const ruta = pathname === '/verificar' ? '/auth/verificar' : pathname
     const resolved = await resolveTenant(req, instance)
     const requestHeaders = tenantRequestHeaders(req, resolved, instance)
     const response = NextResponse.rewrite(
-      new URL(`${pathname}${search}`, req.url),
+      new URL(`${ruta}${search}`, req.url),
       { request: { headers: requestHeaders } },
     )
     setOrgCookies(response, resolved, instance)

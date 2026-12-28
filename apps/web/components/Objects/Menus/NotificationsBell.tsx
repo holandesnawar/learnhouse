@@ -123,7 +123,7 @@ export default function NotificationsBell(props: { orgslug: string; claro?: bool
 
   // Con los dos espacios (22/12/2026), cada campana enseña lo de su espacio y
   // abrirla no apaga la del otro.
-  const { activo: conEspacios, espacio } = useEspacio()
+  const { dos: conEspacios, espacio } = useEspacio()
   const deAqui = (n: { trabajo?: boolean }) => !conEspacios || !!n.trabajo === (espacio === 'trabajo')
   const items = (data?.items || []).filter((n) => !hidden.includes(n.id) && deAqui(n))
   const nuevo = useLoNuevo()

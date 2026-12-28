@@ -1,66 +1,41 @@
 import { CERT_H, CERT_W } from './NawarCertificateArt'
 
 /**
- * Descarga el certificado como PDF capturando EL MISMO nodo que se ve en
- * pantalla. Antes cada pantalla reconstruía el certificado en HTML aparte, así
- * que la vista previa y el PDF descargado eran dos diseños distintos y había
- * que mantener tres copias.
- *
- * El nodo se clona sin la escala de pantalla para capturarlo a tamaño real.
+ * El certificado en PDF: el fondo y, encima, el lienzo con lo de ese alumno, los
+ * MISMOS que se ven en pantalla. Se juntan aquí a mano. Hasta el 28/12/2026 se
+ * sacaba con html2canvas de una copia de la página, y una copia de un lienzo sale
+ * vacía: el PDF llegaba sin el nombre.
  */
 export async function downloadCertificatePdf(
   node: HTMLElement | null,
   fileName = 'Certificado-Holandes-Nawar.pdf'
 ): Promise<void> {
-  if (!node) throw new Error('Certificate node not available')
+  const fondo = node?.querySelector('img')
+  const suyo = node?.querySelector('canvas')
+  if (!fondo || !suyo) throw new Error('Certificate node not available')
+  await fondo.decode()
+  for (let i = 0; i < 50 && !suyo.dataset.listo; i++) await new Promise((r) => setTimeout(r, 100))
+  if (!suyo.dataset.listo) throw new Error('Certificate not drawn yet')
 
-  const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
-    import('html2canvas'),
-    import('jspdf'),
-  ])
+  const papel = document.createElement('canvas')
+  papel.width = CERT_W * 2
+  papel.height = CERT_H * 2
+  const ctx = papel.getContext('2d')
+  if (!ctx) throw new Error('No canvas')
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(0, 0, papel.width, papel.height)
+  ctx.drawImage(fondo, 0, 0, papel.width, papel.height)
+  ctx.drawImage(suyo, 0, 0)
 
-  const holder = document.createElement('div')
-  holder.style.cssText = `position:fixed;left:-10000px;top:0;width:${CERT_W}px;height:${CERT_H}px;background:#ffffff;z-index:-1;`
-
-  const clone = node.cloneNode(true) as HTMLElement
-  clone.style.transform = 'none'
-  clone.style.width = `${CERT_W}px`
-  clone.style.height = `${CERT_H}px`
-  holder.appendChild(clone)
-  document.body.appendChild(holder)
-
-  try {
-    const canvas = await html2canvas(clone, {
-      width: CERT_W,
-      height: CERT_H,
-      scale: 2, // 2x = nítido al imprimir
-      useCORS: true,
-      allowTaint: true,
-      backgroundColor: '#ffffff',
-      logging: false,
-    })
-
-    const pdf = new jsPDF('landscape', 'mm', 'a4')
-    const pageW = pdf.internal.pageSize.getWidth()
-    const pageH = pdf.internal.pageSize.getHeight()
-
-    // Encajar el lienzo dentro de la página respetando la proporción.
-    const ratio = Math.min(pageW / CERT_W, pageH / CERT_H)
-    const w = CERT_W * ratio
-    const h = CERT_H * ratio
-
-    pdf.addImage(
-      canvas.toDataURL('image/png'),
-      'PNG',
-      (pageW - w) / 2,
-      (pageH - h) / 2,
-      w,
-      h
-    )
-    pdf.save(fileName)
-  } finally {
-    holder.remove()
-  }
+  const { default: jsPDF } = await import('jspdf')
+  const pdf = new jsPDF('landscape', 'mm', 'a4')
+  const ancho = pdf.internal.pageSize.getWidth()
+  const alto = pdf.internal.pageSize.getHeight()
+  const ratio = Math.min(ancho / CERT_W, alto / CERT_H)
+  const w = CERT_W * ratio
+  const h = CERT_H * ratio
+  pdf.addImage(papel.toDataURL('image/jpeg', 0.95), 'JPEG', (ancho - w) / 2, (alto - h) / 2, w, h)
+  pdf.save(fileName)
 }
 
 /** Nombre de archivo legible a partir del título de la formación. */

@@ -491,6 +491,14 @@ async def check_course_completion_and_create_certificate(
     - The function is called from mark_activity_as_done_for_user which already has RBAC checks
     """
     
+    # La formación tiene su propia regla: los 10 módulos superados, no el 100 %.
+    from src.services.courses import certificado_formacion as CF
+
+    course = (await db_session.execute(select(Course).where(Course.id == course_id))).scalars().first()
+    formacion = CF.es_la_formacion(course)
+    if formacion and not (await CF.estado(user_id, course_id, db_session))[0]:
+        return False
+
     total_activities = (await db_session.execute(
         select(func.count(ChapterActivity.id)).where(ChapterActivity.course_id == course_id)
     )).scalar_one()
@@ -506,7 +514,7 @@ async def check_course_completion_and_create_certificate(
         )
     )).scalar_one()
 
-    if completed_count >= total_activities:
+    if formacion or completed_count >= total_activities:
         # All activities completed, check if certification exists for this course
         statement = select(Certifications).where(Certifications.course_id == course_id)
         certification = (await db_session.execute(statement)).scalars().first()

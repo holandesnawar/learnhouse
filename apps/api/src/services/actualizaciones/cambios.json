@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    { "id": "2026-12-28o", "titulo": "El equipo en una sola barra y el certificado nuevo", "fecha": "2026-12-28" },
     {"id": "2026-12-28n", "titulo": "Fuera el vídeo antiguo", "fecha": "2026-12-28"},
     {"id": "2026-12-28m", "titulo": "KPIs y Seguimiento nuevos", "fecha": "2026-12-28"},
     {"id": "2026-12-28l", "titulo": "Los avisos que van para ti, en la app", "fecha": "2026-12-28"},
@@ -38,6 +39,10 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    { "id": "equipo-una-barra", "titulo": "El equipo, con todo en la barra de la izquierda", "que": "Los profes y el monitor ya no cambian entre Panel y Escuela: clases, alumnos, tableros, tareas, reuniones y procesos salen en su barra, y debajo la escuela. Tu Panel no cambia.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-28o", "dia": "2026-12-28" },
+    { "id": "boton-cristal", "titulo": "El botón Panel / Escuela, en cristal", "que": "Transparente y en azul frío, sin el tono morado.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-28o", "dia": "2026-12-28" },
+    { "id": "certificado-finalizacion", "titulo": "El certificado nuevo, con los 10 módulos y su nombre en el PDF", "que": "Dice que ha terminado, no que ha aprobado: eso será el diploma. Sale solo al superar los 10 módulos (el 80 % de cada uno) y no antes de que estén todos subidos. El año se pone solo, «Oprichter» y «Academisch directeur» en neerlandés, y el PDF ya no sale sin el nombre. También en Mi progreso y en la web.", "donde": ["escuela", "web"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-28o", "dia": "2026-12-28" },
+    { "id": "verificar-certificado", "titulo": "Una página para comprobar si un certificado es nuestro", "que": "app.holandesnawar.com/verificar, sin cuenta: escribiendo el código impreso en el certificado sale a nombre de quién está y de qué día. En neerlandés, y en español con un toque. Lista para el diploma.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-28o", "dia": "2026-12-28" },
     { "id": "video-antiguo-fuera", "titulo": "El vídeo antiguo, fuera de toda la web", "que": "Quien llega a pedir plaza deja sus datos y pasa directo a las preguntas. En las fichas ya no se dice «no terminó el vídeo» de quien nunca lo tuvo. Vuelve cuando esté el nuevo.", "donde": ["web", "escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-28n", "dia": "2026-12-28" },
     { "id": "kpis-nuevos", "titulo": "KPIs: de la agenda a la venta, ROAS, CAC y lo que te queda", "que": "Cuánto vendes contra tu objetivo, dónde se caen las llamadas, qué deja una venta de 797 € y qué trae cada canal. Solo lo ve quien tiene el Panel nuevo.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-28m", "dia": "2026-12-28" },
     { "id": "gasto-meta", "titulo": "El gasto de Meta, leído solo cada mañana", "que": "En cuanto pongas la clave (KPIs → Conectar). Ya no hay que teclearlo y sale también en Gastos, Anuncios y Campañas.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-28m", "dia": "2026-12-28" },

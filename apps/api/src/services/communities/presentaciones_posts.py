@@ -151,6 +151,14 @@ async def pasar_si_toca() -> None:
                         )
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudieron poner los Werkboek")
+                # Que la formación tenga su certificado (28/12/2026).
+                try:
+                    from src.services.courses.certificado_formacion import asegurar_plantilla
+
+                    if await asegurar_plantilla(db):
+                        logger.warning("Certificado de la formación creado")
+                except Exception:  # noqa: BLE001
+                    logger.exception("No se pudo crear el certificado de la formación")
                 # El banco de temas de las clases en directo, una vez (25/12/2026).
                 try:
                     from src.services.temas.temas import sembrar_si_toca as sembrar_temas

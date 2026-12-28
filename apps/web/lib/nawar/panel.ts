@@ -45,8 +45,10 @@ export type QuienEntra = {
   tareas?: boolean
   /** Corrige los retos de la semana (en pruebas). */
   retos?: boolean
-  /** Al monitor, «Tableros» solo si le han compartido alguno. */
+  /** Al monitor, «Tableros». */
   tableros?: boolean
+  /** El chat del equipo (en pruebas: lo abre el servidor a cada uno). De serie, sí. */
+  chat?: boolean
 }
 
 const dash = (tab: string) => `/dash/estadisticas?tab=${tab}`
@@ -114,7 +116,7 @@ export function seccionesDe(q: QuienEntra): SeccionPanel[] {
       {
         id: 'equipo',
         label: 'Equipo',
-        paginas: [chat, reuniones, tareasEquipo, ...si(!monitor || q.tableros, tableros), procesos],
+        paginas: [...si(q.chat !== false, chat), reuniones, tareasEquipo, ...si(!monitor || q.tableros, tableros), procesos],
       },
     ]
   }

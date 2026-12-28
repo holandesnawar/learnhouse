@@ -42,10 +42,14 @@ MARCA_CARPETAS = "carpetas-v1"
 # (`procesos_auditoria_textos.py`). Los de antes, en `procesos_auditoria_v1.py`.
 # 24/12/2026: «textos-v3», los dos de corregir y evaluar con la rúbrica de 4
 # criterios. Un texto retocado a mano no se toca: se compara con el de antes.
-MARCA_TEXTOS = "textos-v3"
-HUELLAS_V2 = {
-    "Corregir tareas: plazo y criterios": "5f341259d67507db55c75b17ab444a5b9687d468ac6aa571195e2d4204bc4b1d",
-    "Evaluación y certificado": "9bf67c5771e076650c2778c184202325b0e94379c1456644d08b4cfd907c0aa8",
+# 28/12/2026: «textos-v4», el certificado sale con los 10 módulos superados.
+MARCA_TEXTOS = "textos-v4"
+HUELLAS = {
+    "Corregir tareas: plazo y criterios": {"5f341259d67507db55c75b17ab444a5b9687d468ac6aa571195e2d4204bc4b1d"},
+    "Evaluación y certificado": {
+        "9bf67c5771e076650c2778c184202325b0e94379c1456644d08b4cfd907c0aa8",
+        "c459a5f07322ed854049ef10d4964ba5880cd1a6c1f245d58fa0f6feb0c1eb3a",
+    },
 }
 CLAVE = "procesos_auditoria"
 AUTOR = "Holandés Nawar"
@@ -236,7 +240,7 @@ async def actualizar_textos(db: AsyncSession) -> list[int]:
                 continue
             resumen_v1, palabras_v1 = viejos[titulo]
             palabras = _solo_palabras(d.texto or "")
-            if palabras != palabras_v1 and hashlib.sha256(palabras.encode()).hexdigest() != HUELLAS_V2.get(titulo):
+            if palabras != palabras_v1 and hashlib.sha256(palabras.encode()).hexdigest() not in HUELLAS.get(titulo, set()):
                 continue
             resumen, texto = nuevos[titulo]
             d.texto = texto.strip() + "\n"

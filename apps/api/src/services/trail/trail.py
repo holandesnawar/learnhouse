@@ -348,13 +348,21 @@ async def add_activity_to_trail(
     # return value here because it only reports True when a new certificate
     # row is created — courses without a configured certification would never
     # fire this webhook otherwise. See that function's docstring for context.
-    course_was_completed = False
+    # La formación se termina con los 10 módulos superados, no con el 100 %
+    # (`certificado_formacion`). El certificado se mira en cada clase desde ahí,
+    # por si la primera vez no se pudo dar; el aviso de «terminado», solo una vez.
+    from src.services.courses import certificado_formacion as CF
+
+    course_was_completed = toca_certificado = False
     if is_new_completion and course and course.id:
-        course_was_completed = await is_course_fully_completed(user.id, course.id, db_session)
+        if CF.es_la_formacion(course):
+            toca_certificado, course_was_completed = await CF.estado(user.id, course.id, db_session, activity.id)
+        else:
+            course_was_completed = toca_certificado = await is_course_fully_completed(user.id, course.id, db_session)
 
     # Always run the certificate side effect when the course is complete,
     # regardless of whether a cert is configured (the function no-ops if none).
-    if course_was_completed and course and course.id:
+    if toca_certificado and course and course.id:
         try:
             await check_course_completion_and_create_certificate(
                 request, user.id, course.id, db_session

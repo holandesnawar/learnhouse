@@ -4,14 +4,16 @@
 import { useSyncExternalStore } from 'react'
 import type { Espacio } from './espacios'
 
-type Estado = { activo: boolean; espacio: Espacio }
-const NADA: Estado = { activo: false, espacio: 'escuela' }
+/** `activo`: las páginas del Panel están en su barra (todo el equipo). `dos`:
+ *  además cambia entre Panel y Escuela con el botón (solo administradores). */
+type Estado = { activo: boolean; dos: boolean; espacio: Espacio }
+const NADA: Estado = { activo: false, dos: false, espacio: 'escuela' }
 let estado: Estado = NADA
 const oyentes = new Set<() => void>()
 
 export function ponerEspacios(cambio: Partial<Estado>) {
   const n = { ...estado, ...cambio }
-  if (n.activo === estado.activo && n.espacio === estado.espacio) return
+  if (n.activo === estado.activo && n.dos === estado.dos && n.espacio === estado.espacio) return
   estado = n
   oyentes.forEach((f) => f())
 }

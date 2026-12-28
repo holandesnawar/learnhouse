@@ -58,7 +58,6 @@ import {
   Compass,
   UsersThree,
   Ranking,
-  Student,
   Books,
   ChartLineUp,
   Cards,
@@ -81,7 +80,6 @@ import {
   ChatsCircle,
   Kanban,
   Sparkle,
-  Path,
   Lightning,
   Microphone,
   Star,
@@ -120,6 +118,8 @@ type Item = {
   porQuery?: boolean
   /** Ya se sabe si está activa (las secciones del Panel: `dondeEstoy`). */
   on?: boolean
+  /** Fila baja, para las barras con muchas páginas. */
+  compacta?: boolean
   /** Página del Panel que se puede poner en Favoritos con la estrella. */
   favorita?: PaginaPanel
 }
@@ -130,7 +130,7 @@ type Item = {
  * a otro se vuelve a montar: sin esto parpadeaba (barra azul → blanca, un
  * monitor con la barra de profe…). Solo se escribe en el navegador.
  */
-const memoria: { estilo?: 'azul' | 'blanca'; cerrada?: boolean; monitor?: boolean; tableros?: number; espacio?: Espacio; desliza?: number; nuevo?: boolean } = {}
+const memoria: { estilo?: 'azul' | 'blanca'; cerrada?: boolean; monitor?: boolean; tableros?: number; espacio?: Espacio; chat?: boolean; desliza?: number; nuevo?: boolean } = {}
 
 // `fallo`: la lista de ese bloque no se pudo cargar (16/11/2026). En vez de
 // esconder el bloque entero (parecía que la persona no tenía clases ni
@@ -175,6 +175,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   // ¿Es monitor? (grupo «Monitores», 08/11/2026): solo tiene la sala de
   // profes con su Spreekclub dentro. Lo dice el servidor.
   const [monitor, setMonitor] = useState(!!memoria.monitor)
+  const [chatMio, setChatMio] = useState(!!memoria.chat)
   const tokenSesion: string = session?.data?.tokens?.access_token || ''
   useEffect(() => {
     if (!autenticado || !isStaff || !org?.id || !tokenSesion) return
@@ -186,13 +187,9 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         memoria.monitor = !!d?.monitor
         setMonitor(!!d?.monitor)
         if (!d) return
-        // Los dos espacios (22/12/2026, en pruebas): lo decide el servidor. Se
-        // recuerda para que la próxima vez la barra salga ya bien.
-        ponerEspacios({ activo: isAdmin || !!d.espacios })
-        try {
-          if (d.espacios) localStorage.setItem('nawar.espacios.cuenta', String(session?.data?.user?.id || ''))
-          else localStorage.removeItem('nawar.espacios.cuenta')
-        } catch {}
+        // El chat del equipo (en pruebas) lo abre el servidor a cada uno.
+        memoria.chat = !!d.espacios
+        setChatMio(memoria.chat)
       })
       .catch(() => {})
     return () => {
@@ -200,18 +197,16 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     }
   }, [autenticado, isStaff, org?.id, tokenSesion])
   const isAdmin = autenticado && !!puedeEntrarAlPanel
-  // Un administrador tiene siempre el Panel: no hace falta esperar al servidor.
-  const { activo: espaciosDeCuenta, espacio: espacioGuardado } = useEspacio()
-  const conEspacios = isAdmin || espaciosDeCuenta
+  // Dos espacios, Panel y Escuela con su botón, solo el administrador. Los
+  // profes y el monitor (28/12/2026: «que siga ahí en la parte izquierda, sin
+  // cambiar de pestaña ni panel») llevan TODO en una sola barra.
+  const { espacio: espacioGuardado } = useEspacio()
+  const conEspacios = isAdmin
+  const enEquipo = autenticado && isStaff && !isAdmin
   const miId = String(session?.data?.user?.id || '')
   useEffect(() => {
-    if (!miId) return
-    let guardada = ''
-    try {
-      guardada = localStorage.getItem('nawar.espacios.cuenta') || ''
-    } catch {}
-    ponerEspacios({ activo: isAdmin || (isStaff && guardada === miId) })
-  }, [miId, isStaff, isAdmin])
+    ponerEspacios({ activo: isAdmin || enEquipo, dos: isAdmin })
+  }, [enEquipo, isAdmin])
   // Tableros compartidos con esta persona (11/12/2026): a quien no es profe
   // (closer, alumno, monitor) le sale «Tableros» si alguien le compartió uno.
   const [tablerosMios, setTablerosMios] = useState(memoria.tableros || 0)
@@ -323,12 +318,14 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   }
 
   // Los dos espacios: cada página es de uno (lib/nawar/espacios.ts) y lo que
-  // vale en los dos (Mensajes, una clase) se queda en el que estaba. Al entrar
-  // en la escuela por el Inicio, el profe empieza en el Panel.
+  // vale en los dos (Mensajes, una clase) se queda en el que estaba.
   const enrutador = useRouter()
   // Lo que dice la página gana a lo recordado (y así no parpadea al entrar).
   const espacio: Espacio = espacioDeRuta(actual) || espacioGuardado
   useEffect(() => {
+    // Con una sola barra, el espacio solo dice si la página es de trabajo (el
+    // fondo blanco). El Inicio del equipo es la sala de profesores.
+    if (enEquipo) ponerEspacios({ espacio: actual === '/' ? 'trabajo' : espacioDeRuta(actual) || 'escuela' })
     if (!conEspacios) return
     let guardado: string | null = null
     let primera = false
@@ -337,10 +334,10 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       primera = !sessionStorage.getItem('nawar.espacio.entrada')
       sessionStorage.setItem('nawar.espacio.entrada', '1')
     } catch {}
-    const deInicio = espacioAlEntrar(guardado, isStaff && !isAdmin)
+    const deInicio = espacioAlEntrar(guardado, false)
     if (primera && actual === '/' && deInicio === 'trabajo') {
       ponerEspacios({ espacio: 'trabajo' })
-      enrutador.replace(isAdmin ? '/dash' : ruta('/equipo'))
+      enrutador.replace('/dash')
       return
     }
     // Al recargar en una página que vale en los dos (Mensajes), donde lo dejó.
@@ -351,15 +348,17 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       localStorage.setItem('nawar.espacio', e)
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conEspacios, actual, isAdmin])
+  }, [conEspacios, enEquipo, actual])
   const enTrabajo = conEspacios && espacio === 'trabajo'
+  // Las páginas del Panel están en la barra (la del administrador o la del equipo).
+  const conPaginas = enTrabajo || enEquipo
   // Las pestañas del Panel solo cambian el `?tab=` / `?vista=` de la misma
   // página y Next no avisa: se mira cada poco.
   useEffect(() => {
-    if (!enTrabajo) return
+    if (!conPaginas) return
     const t = window.setInterval(() => setBusqueda(window.location.search), 250)
     return () => window.clearInterval(t)
-  }, [enTrabajo])
+  }, [conPaginas])
 
   const sinLeerDe = (uuid: string) => (sinLeer || []).find((r) => r.community_uuid === uuid)
   const tieneClases = (enDirecto || []).length > 0 || isStaff
@@ -385,7 +384,6 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   // La barra según quién entra (08/11/2026: «para admin, profe y closer
   // también debería ser más fácil»). Alumno: su camino. Profe: dar clase.
   // Closer: ventas. Administrador: organizar la escuela y todas las clases.
-  const esProfe = autenticado && isStaff && !isAdmin
   const esCloser = autenticado && isCloser && !isAdmin && !isStaff
   const conEtiqueta = (c: { uuid: string; nombre: string }) => {
     const et = ajustesDirecto(org?.config?.config, c.uuid).etiqueta
@@ -436,7 +434,6 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   // Las tareas semanales con rúbrica (24/12/2026): el equipo, cuando está
   // encendida; los administradores, siempre (para prepararla).
   const rubrica = useRubrica(isStaff)
-  const itemTareasAlumnos: Item[] = rubrica?.puede?.preparar ? [{ key: 'tareas-alumnos', href: '/equipo/tareas', label: 'Tareas de los alumnos', icon: <NotePencil size={20} weight="fill" /> }] : []
   const itemReto: Item[] = accesoReto?.alumno ? [{ key: 'reto', href: '/reto', label: 'Tu reto', icon: <Microphone size={20} weight="fill" /> }] : []
   const itemRepaso: Item[] = enPruebas ? [{ key: 'repaso', href: '/repaso', label: 'Repaso diario', icon: <Lightning size={20} weight="fill" /> }] : []
   const verLogros = puntosVisibles
@@ -559,39 +556,75 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     return () => ponerPanelNuevo(false)
   }, [panelNuevo])
   const secciones = React.useMemo(
-    () => (panelNuevo ? seccionesNuevas : seccionesDe)({ admin: isAdmin, monitor, tareas: conTareas, retos: conRetos, tableros: tablerosMios > 0 }),
-    [panelNuevo, isAdmin, monitor, conTareas, conRetos, tablerosMios],
+    () => (panelNuevo ? seccionesNuevas : seccionesDe)({ admin: isAdmin, monitor, tareas: conTareas, retos: conRetos, tableros: enEquipo || tablerosMios > 0, chat: isAdmin || chatMio }),
+    [panelNuevo, isAdmin, monitor, conTareas, conRetos, tablerosMios, enEquipo, chatMio],
   )
   // El panel de /dash no lleva el nombre de la escuela en la dirección.
   const dir = (href: string) => (href.startsWith('/dash') ? href : ruta(href))
-  const donde = enTrabajo ? dondeEstoy(secciones, actual, busqueda) : null
-  const seccionActual = donde?.seccion.id || (enTrabajo ? seccionDeRuta(actual) : null)
+  const donde = conPaginas ? dondeEstoy(secciones, actual, busqueda) : null
+  const seccionActual = donde?.seccion.id || (conPaginas ? seccionDeRuta(actual) : null)
   const { favoritos, alternar: alternarFavorito } = useFavoritos(secciones)
   // El administrador ve cada página en la barra, en bloques (`barraAdmin`); los
   // profes, una fila por sección y las páginas en pestañas arriba.
   const filasAdmin = React.useMemo(() => (isAdmin && !panelNuevo ? barraAdmin(secciones) : []), [isAdmin, panelNuevo, secciones])
   const filaActual = donde ? filasAdmin.flatMap((b) => b.filas).find((f) => f.pagina.id === donde.hoja.id || f.juntas.includes(donde.hoja.id)) : undefined
+  const marcados: Bloque[] = favoritos.length
+    ? [
+        {
+          titulo: 'Favoritos',
+          clave: 'panel:Favoritos',
+          items: favoritos.map((f) => ({
+            key: `fav-${f.hoja.href}`,
+            href: f.hoja.href,
+            label: nombreConSeccion(f),
+            icon: <Star size={18} weight="fill" />,
+            fuera: f.hoja.href.startsWith('/dash'),
+            // Su fila ya sale encendida en su sitio: aquí no se repite.
+            on: false,
+            favorita: f.hoja,
+          })),
+        },
+      ]
+    : []
+  /**
+   * La barra de los profes y el monitor (28/12/2026): su trabajo entero (cada
+   * página en su fila, sin pestañas ni botón de Panel) y, debajo, la escuela.
+   * Las páginas salen de `seccionesDe` (lib/nawar/panel.ts).
+   */
+  const barraEquipo = (): Bloque[] => {
+    const de = (id: string, titulo?: string): Bloque => ({
+      titulo,
+      clave: titulo ? `panel:${titulo}` : undefined,
+      items: (secciones.find((x) => x.id === id)?.paginas || []).map((pg) => {
+        const Icono = ICONO_PAGINA[pg.id] || CaretRight
+        const on = donde ? donde.hoja.id === pg.id : pg.id === 'hoy' && actual === '/'
+        return { key: `pg-${pg.id}`, href: pg.href, label: pg.label, icon: <Icono size={18} weight="fill" />, badge: pg.id === 'chat' ? sinLeerChat : 0, on, favorita: id === 'inicio' ? undefined : pg, compacta: true }
+      }),
+    })
+    const baja = (it: Item): Item => ({ ...it, compacta: true })
+    return [
+      de('inicio'),
+      ...marcados,
+      de('clases', 'Clases'),
+      de('alumnos', 'Alumnos'),
+      de('equipo', 'Equipo'),
+      {
+        titulo: 'Escuela',
+        fallo: falloClases,
+        items: [
+          { key: 'bienvenida', href: '/empieza-aqui', label: 'Bienvenida', icon: <Compass size={18} weight="fill" /> },
+          { ...verFormacion, label: 'Lecciones', icon: <Books size={18} weight="fill" /> },
+          ...itemsClases,
+          { key: 'recursos', href: '/recursos', label: 'Recursos', icon: <FolderSimple size={18} weight="fill" /> },
+          ...(verLogros ? [{ key: 'logros', href: '/logros', label: loNuevo ? 'Mis puntos' : 'Logros', icon: <Trophy size={18} weight="fill" /> }, ...itemClasificacion] : []),
+        ].map(baja),
+      },
+      { titulo: 'Comunidad', items: [...canalesInicio, ...canalesComunidad].map(itemCanal).map(baja), fallo: falloCanales },
+    ].filter((b) => b.items.length || b.fallo)
+  }
   const bloquesPanel = (): Bloque[] => {
-    const marcados: Bloque[] = favoritos.length
-      ? [
-          {
-            titulo: 'Favoritos',
-            clave: 'panel:Favoritos',
-            items: favoritos.map((f) => ({
-              key: `fav-${f.hoja.href}`,
-              href: f.hoja.href,
-              label: nombreConSeccion(f),
-              icon: <Star size={18} weight="fill" />,
-              fuera: f.hoja.href.startsWith('/dash'),
-              // Su fila ya sale encendida en su sitio: aquí no se repite.
-              on: false,
-              favorita: isAdmin ? f.hoja : undefined,
-            })),
-          },
-        ]
-      : []
     // En el móvil, el menú del Panel nuevo son las secciones; sus páginas, arriba.
-    if (!isAdmin || panelNuevo) return [...barraPanel(), ...marcados]
+    if (panelNuevo) return [...barraPanel(), ...marcados]
     const [arribaDelTodo, ...resto] = filasAdmin.map((b) => ({
       titulo: b.titulo || undefined,
       clave: b.titulo ? `panel:${b.titulo}` : undefined,
@@ -630,7 +663,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   // Con tantas filas, la barra se queda donde estaba al pasar de /dash a la
   // escuela (son dos marcos y se vuelve a montar) y la página abierta siempre
   // está a la vista.
-  const barraLarga = enTrabajo && isAdmin && !panelNuevo
+  const barraLarga = (enTrabajo && !panelNuevo) || enEquipo
   useEffect(() => {
     if (!barraLarga) return
     document.querySelectorAll<HTMLElement>('[data-barra]').forEach((el) => {
@@ -650,76 +683,10 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       .filter((b) => b.items.length || b.fallo)
 
   let bloques: Bloque[]
-  if (conEspacios) {
+  if (enEquipo) {
+    bloques = barraEquipo()
+  } else if (conEspacios) {
     bloques = enTrabajo ? bloquesPanel() : barraEscuela()
-  } else if (esProfe) {
-    // Profes y monitores (08/11/2026, segunda vuelta: "quita que vean tantos
-    // links en la barra, solo Sala de profesores y ahí dentro ya ir tocando").
-    // Su Inicio ES la sala. El monitor (grupo «Monitores») solo la sala y
-    // los mensajes: solo tiene el Spreekclub.
-    const sala: Bloque = {
-      items: [
-        { key: 'inicio', href: '/', label: 'Sala de profesores', icon: <ChalkboardTeacher size={20} weight="fill" /> },
-        // Los tableros de producción (19/11/2026): el profe ve y trabaja sus
-        // tarjetas (entregables, enlaces). El monitor, no: solo el Spreekclub.
-        ...(monitor ? [] : [{ key: 'tableros', href: '/tableros', label: 'Tableros', icon: <Kanban size={20} weight="fill" /> }, ...itemTareasAlumnos]),
-      ],
-    }
-    const ayuda: Bloque = { titulo: 'Ayuda', items: [{ key: 'mensajes', href: '/mensajes', label: 'Mensajes', icon: <ChatCircleDots size={20} weight="fill" /> }] }
-    // El monitor (10/11/2026, "no puede ver nada… no es así el monitor"):
-    // como un profe, más su Spreekclub a la vista.
-    const susClases: Bloque[] =
-      monitor && (itemsClases.length || falloClases) ? [{ titulo: 'Mis clases', items: itemsClases, fallo: falloClases }] : []
-    if (monitor) {
-      // Logros (04/12/2026): el monitor también, si el servidor dice que los ve
-      // (está en «Lo ven en pruebas»). Antes su barra no lo llevaba.
-      bloques = [
-        sala,
-        ...susClases,
-        // Las notas de seguimiento de cada alumno (06/12/2026: "que le salga en
-        // la barra lateral Alumnos y vea lo de seguimientos"). Solo leerlas:
-        // nada de la ficha general del alumno.
-        // Su panel (09/12/2026, "un panel para el monitor: sala de profesores,
-        // tareas y una página de alumnos con seguimiento, progreso y camino de
-        // 16 semanas… nada que haga una acción con peso"): todo dentro de la
-        // sala de profesores, solo para mirar (y sus notas de seguimiento).
-        { titulo: 'Mi panel', items: [{ key: 'tareas-equipo', href: '/equipo?vista=tareas', label: 'Tareas', icon: <Kanban size={20} weight="fill" />, porQuery: true }, ...itemTablerosCompartidos] },
-        {
-          titulo: 'Alumnos',
-          items: [
-            ...itemTareasAlumnos,
-            { key: 'seguimiento', href: '/equipo?vista=alumnos', label: 'Seguimiento', icon: <Student size={20} weight="fill" />, porQuery: true },
-            { key: 'progreso-alumnos', href: '/equipo?vista=alumnos&ver=progreso', label: 'Progreso', icon: <ChartLineUp size={20} weight="fill" />, porQuery: true },
-            { key: 'camino-alumnos', href: '/equipo?vista=alumnos&ver=camino', label: 'Camino de 16 semanas', icon: <Path size={20} weight="fill" />, porQuery: true },
-          ],
-        },
-        { titulo: 'Formación', items: [verFormacion, ...(verLogros ? [{ key: 'logros', href: '/logros', label: loNuevo ? 'Mis puntos' : 'Logros', icon: <Trophy size={20} weight="fill" /> }, ...itemClasificacion] : [])] },
-        ...comunidad,
-        ayuda,
-      ]
-    } else {
-      // El profe (16/11/2026, una profe: "lo prefiero como lo estaba viendo
-      // antes… así veo quién hace clase cuándo y con qué material"): la barra
-      // del alumno, con la sala de profesores como Inicio y sin Mi progreso ni
-      // Mis notas. Todas las clases en directo, con su grupo (rood / blauw).
-      const [, ...resto] = barraAlumno()
-      bloques = [
-        sala,
-        ...resto.map((b) =>
-          b.titulo === 'Formación'
-            ? { ...b, items: b.items.filter((i) => i.key !== 'progreso' && i.key !== 'notas') }
-            : b.titulo === 'Ayuda' || b.titulo === 'Mi espacio'
-              ? {
-                  ...b,
-                  items: [
-                    ...b.items.filter((i) => i.key !== 'consultas' && i.key !== 'progreso' && i.key !== 'notas'),
-                    { key: 'responder', href: '/responder-consultas', label: 'Responder consultas', icon: <Question size={20} weight="fill" /> },
-                  ],
-                }
-              : b
-        ),
-      ]
-    }
   } else if (esCloser) {
     // El closer ve la escuela ENTERA como un alumno (11/11/2026, usuario:
     // "que los closers vean todo como un alumno, pero al inicio lo de Panel
@@ -740,7 +707,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   // Las secciones de arriba: lo mismo que la barra, en grande.
   // En el Panel, sus secciones (son las pestañas de abajo de la app; en el
   // ordenador, arriba va el buscador).
-  const DE_LA_APP = isAdmin ? ['inicio', 'ventas', 'alumnos', 'clases'] : ['inicio', 'alumnos', 'clases', 'equipo']
+  const DE_LA_APP = ['inicio', 'ventas', 'alumnos', 'clases']
   const arriba: Item[] = enTrabajo ? secciones.filter((x) => DE_LA_APP.includes(x.id)).map((x) => ({ key: `panel-${x.id}`, href: x.paginas[0].href, label: x.label, on: seccionActual === x.id })) : [
     { key: 'inicio', href: '/', label: 'Inicio' },
     { key: 'formacion', href: `/course/${FORMACION_UUID}`, label: 'Formación' },
@@ -776,7 +743,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         // Siempre la lista salvo con UNA sola clase ya cargada (19/12/2026:
         // «a veces me deja elegir y otras me abre la de conversación»).
         href: it.key === 'clases' && itemsClases.length !== 1 ? '/clases' : it.href,
-        label: esProfe && !conEspacios && it.key === 'inicio' ? 'Sala' : it.label,
+        label: enEquipo && it.key === 'inicio' ? 'Sala' : it.label,
         Icono: ICONO_PESTANA[it.key],
         on: !abierta && arribaActivo(it),
         punto: it.key === 'comunidad' ? hayComunidadNueva : it.key === 'clases' ? hayClaseNueva : it.key === 'panel-equipo' ? sinLeerChat > 0 : false,
@@ -864,7 +831,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     '/communities',
     '/equipo',
     // Las páginas con pestañas arriba son raíces; un chat abierto, no.
-    ...(enTrabajo ? secciones.flatMap(hojas).map((h) => h.href).filter((h) => h !== '/mensajes' && h !== '/equipo/chat') : []),
+    ...(conPaginas ? secciones.flatMap(hojas).map((h) => h.href).filter((h) => h !== '/mensajes' && h !== '/equipo/chat') : []),
     ...arriba.map((it) => it.href),
     ...(enDirecto || []).map((c: any) => `/course/${String(c.uuid).replace(/^course_/, '')}`),
   ]
@@ -1081,10 +1048,10 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     return (
       <Link
         // En el Panel son muchas filas: la página se pide al acercarse (NavegarAlMomento).
-        prefetch={enTrabajo || it.fuera ? false : undefined}
+        prefetch={conPaginas || it.fuera ? false : undefined}
         href={it.fuera ? it.href : ruta(it.href)}
         aria-current={on ? 'page' : undefined}
-        className={`${filaCls(on)}${it.soloMovil ? ' md:hidden' : ''}${it.favorita ? ' !h-[34px] !text-[14.5px]' : ''}`}
+        className={`${filaCls(on)}${it.soloMovil ? ' md:hidden' : ''}${it.favorita || it.compacta ? ' !h-[34px] !text-[14.5px]' : ''}`}
         style={filaStyle(on)}
         data-visita={it.key}
       >
@@ -1124,7 +1091,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const nuevosEn = (e: Espacio) => (avisosQ.data?.items || []).filter((n) => n.is_new && !!n.trabajo === (e === 'trabajo')).length
   const CambiarEspacio = ({ sobreAzul = false }: { sobreAzul?: boolean }) =>
     conEspacios ? (
-      <div role="group" aria-label="Panel o Escuela" className={`grid grid-cols-2 gap-1 p-1 rounded-xl ${sobreAzul ? 'bg-white/[0.14]' : 'bg-[#0B1033]/[0.07]'}`}>
+      <div role="group" aria-label="Panel o Escuela" className={`cristal-espacios${sobreAzul ? ' sobre-azul' : ''} grid grid-cols-2 gap-1 p-1 rounded-[14px]`}>
         {(['trabajo', 'escuela'] as const).map((e) => {
           const on = espacio === e
           const n = on ? 0 : nuevosEn(e)
@@ -1139,8 +1106,8 @@ export const OrgSidebar = (props: { orgslug: string }) => {
                 ponerEspacios({ espacio: e })
               }}
               aria-current={on ? 'true' : undefined}
-              className={`h-9 px-3 rounded-[9px] flex items-center justify-center gap-1.5 text-[14px] font-semibold transition-colors ${
-                on ? 'bg-white text-[#0b2da0]' : sobreAzul ? 'text-white/85 hover:text-white' : 'text-[#5B6382] hover:text-[#0B1033]'
+              className={`h-9 px-3 rounded-[10px] flex items-center justify-center gap-1.5 text-[14px] font-semibold transition-colors ${
+                on ? `elegido ${sobreAzul ? 'text-white' : 'text-[#0b2da0]'}` : sobreAzul ? 'text-white/85 hover:text-white' : 'text-[#5B6382] hover:text-[#0B1033]'
               }`}
             >
               {e === 'trabajo' ? 'Panel' : 'Escuela'}
@@ -1168,7 +1135,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       {conEspacios ? <div className={`shrink-0 px-3 ${conLogo ? 'pt-1' : 'pt-4'}`}>{CambiarEspacio({ sobreAzul: azul })}</div> : null}
       {enTrabajo && !conLogo ? <div className="md:hidden shrink-0 px-3 pt-3"><BuscadorPanel secciones={secciones} dir={dir} enMenu sobreAzul={azul} /></div> : null}
       <nav
-        data-barra={enTrabajo ? '' : undefined}
+        data-barra={conPaginas ? '' : undefined}
         onScroll={barraLarga ? (e) => (memoria.desliza = e.currentTarget.scrollTop) : undefined}
         className={`${azul ? 'lh-scroll-light' : ''} flex-1 overflow-y-auto px-3 ${conLogo && !conEspacios ? 'pt-2' : 'pt-5'} pb-5 ${barraLarga ? 'space-y-5' : 'space-y-6'}`}
         // Al bajar, lo que pasa por debajo de «Panel / Escuela» se desvanece en vez
@@ -1256,7 +1223,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
                   return (
                     <Link
                       key={it.key}
-                      prefetch={enTrabajo || it.fuera ? false : undefined}
+                      prefetch={conPaginas || it.fuera ? false : undefined}
                       href={it.fuera ? it.href : ruta(it.href)}
                       onClick={() => vibrar()}
                       className={`flex items-center gap-3.5 pl-4 min-h-[50px]${it.soloMovil ? ' md:hidden' : ''}`}
@@ -1357,7 +1324,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               avisos={{ chat: sinLeerChat }}
               favorita={favoritos.some((f) => f.hoja.href === donde.hoja.href)}
               onFavorita={() => alternarFavorito(donde.hoja)}
-              enLaBarra={panelNuevo ? { juntas: !!donde.pagina.sub } : isAdmin ? { juntas: !!filaActual?.juntas.length } : null}
+              enLaBarra={panelNuevo ? { juntas: !!donde.pagina.sub } : { juntas: !!filaActual?.juntas.length }}
               soloEscritorio={/^\/(mensajes|equipo\/chat)(\/|$)/.test(actual)}
             />,
             hueco,

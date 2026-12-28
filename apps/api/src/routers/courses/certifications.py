@@ -1,5 +1,5 @@
 from typing import List
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from sqlmodel.ext.asyncio.session import AsyncSession
 from src.core.events.database import get_db_session
@@ -47,6 +47,21 @@ async def api_create_certification(
     return await create_certification(
         request, certification_object, current_user, db_session
     )
+
+
+@router.get(
+    "/verificar/{codigo}",
+    summary="Comprobar si un certificado es nuestro",
+    description="Público, sin cuenta: a nombre de quién está, qué es y de qué día.",
+    responses={200: {"description": "Es nuestro."}, 404: {"description": "No hay ninguno con ese código."}},
+)
+async def api_verificar(codigo: str, db_session: AsyncSession = Depends(get_db_session)) -> dict:
+    from src.services.courses.certificado_formacion import comprobar
+
+    datos = await comprobar(codigo, db_session)
+    if not datos:
+        raise HTTPException(status_code=404, detail="No hay ningún certificado con ese código")
+    return datos
 
 
 @router.get(
