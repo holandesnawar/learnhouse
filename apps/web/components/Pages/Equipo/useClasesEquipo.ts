@@ -81,6 +81,7 @@ export default function useClasesEquipo(org: any, token: string, haceFalta = tru
               tema: s.tema || '',
               fecha: s.fecha || '',
               hora: String(recuadro.schedule || '').trim(),
+              dura: String(recuadro.duration || '').trim(),
               profe: String(recuadro.teacher || '').trim(),
               presentaciones: cl.filter((x) => x.tipo === 'presentacion'),
               grabaciones: cl.filter((x) => x.tipo === 'grabacion'),

@@ -2,92 +2,60 @@
 /**
  * Reuniones del equipo (28/12/2026). Usuario: «que la plataforma sea mejor para
  * trabajar en equipo: un calendario estilo meetings internos, propuestas de
- * reuniones, llegando por mail la hora propuesta, estilo Nextcloud».
+ * reuniones, llegando por mail la hora propuesta, estilo Nextcloud»; y de la
+ * primera versión (solo el mes): «un poco cutre».
  *
- * A la izquierda, lo que me toca contestar, las propuestas y las próximas; a la
- * derecha, el mes, con las clases en directo si se quieren ver. En el móvil, el
- * mes en pequeño y debajo el día elegido. `?r=<id>` abre una (campana y correos).
+ * Arriba, lo que me toca contestar. Debajo, la semana con sus horas (o el mes),
+ * con las clases en directo si se quieren ver, y al lado las próximas y un mes
+ * pequeño para saltar. En el móvil, el mes en pequeño y el día elegido.
+ * `?r=<id>` abre una (campana y correos).
  *
  * Sale en Panel → Equipo → Reuniones y en el panel del closer. Servidor:
  * apps/api/src/services/equipo/reuniones.py.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
 import { CaretLeft, CaretRight, Plus } from '@phosphor-icons/react'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import NoCargo from '@components/Objects/NoCargo'
-import { ahoraNL, cuandoEs, cuantosFaltan, diaLargo, eventosDeReuniones, listas, mesDe, nombreMes, porDia, semanasDelMes, seEntraYa, sumaMeses, type EventoEquipo } from '@/lib/nawar/reuniones'
+import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
+import { ahoraNL, cuandoEs, cuantosFaltan, diaCercano, eventosDeReuniones, horaDe, horaFin, listas, mesDe, nombreMes, nombreSemana, porDia, semanaDe, seEntraYa, sumaDias, sumaMeses, type EventoEquipo } from '@/lib/nawar/reuniones'
 import { getReuniones, type DatosReuniones, type Reunion } from '@services/reuniones/reuniones'
 import FichaReunion from './FichaReunion'
 import NuevaReunion from './NuevaReunion'
+import SemanaHoras from './SemanaHoras'
+import MesReuniones, { Evento, MesMini } from './MesReuniones'
+import { Caras, fotoDe } from './piezas'
 import { POPPINS } from '../estilo'
 import { useRecordado } from '@/lib/nawar/recordado'
 
 const CLAVE_CLASES = 'nawar.reuniones.clases'
-const DIAS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']
-const FLECHA = 'inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#0B1033] hover:text-[#0b2da0]'
-
-function Evento({ e, onAbrir }: { e: EventoEquipo; onAbrir: (r: Reunion) => void }) {
-  const clase =
-    e.tipo === 'reunion'
-      ? 'bg-[#0b2da0] text-white'
-      : e.tipo === 'propuesta'
-        ? 'border border-dashed border-[#0b2da0] text-[#0b2da0]'
-        : 'text-[#1F2440] hover:text-[#0b2da0]'
-  const dentro = (
-    <>
-      {e.tipo === 'clase' ? <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: e.color }} /> : null}
-      <span className="truncate">
-        {e.hora ? <b className="mr-1 font-semibold tabular-nums">{e.hora}</b> : null}
-        {e.titulo}
-      </span>
-    </>
-  )
-  const comun = `flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-[3px] text-left text-[12.5px] leading-snug ${clase}`
-  const titulo = [e.hora, e.titulo, e.detalle].filter(Boolean).join(' · ')
-  return e.href ? (
-    <Link href={e.href} title={titulo} className={comun} onClick={(ev) => ev.stopPropagation()}>
-      {dentro}
-    </Link>
-  ) : (
-    <button
-      type="button"
-      title={titulo}
-      className={comun}
-      onClick={(ev) => {
-        ev.stopPropagation()
-        if (e.reunion) onAbrir(e.reunion)
-      }}
-    >
-      {dentro}
-    </button>
-  )
+const CLAVE_VISTA = 'nawar.reuniones.vista'
+const FLECHA = 'inline-flex h-9 w-8 items-center justify-center text-[#0B1033] hover:text-[#0b2da0]'
+const TITULO = 'text-[15px] font-semibold text-[#0B1033]'
+const TARJETA = 'rounded-2xl border border-[#E1E6F1] bg-white'
+const guardar = (k: string, v: string) => {
+  try {
+    localStorage.setItem(k, v)
+  } catch {}
 }
-
-function Bloque({ titulo, children }: { titulo: string; children: React.ReactNode }) {
-  return (
-    <section>
-      <h2 className="mb-1 text-[14px] font-semibold text-[#0B1033]">{titulo}</h2>
-      <ul className="divide-y divide-[#EEF1F7]">{children}</ul>
-    </section>
-  )
+const leer = (k: string) => {
+  try {
+    return localStorage.getItem(k)
+  } catch {
+    return null
+  }
 }
+const pila = (n: string) => n.split(' ')[0]
 
-function Fila({ r, detalle, entrar, onAbrir }: { r: Reunion; detalle: React.ReactNode; entrar?: boolean; onAbrir: () => void }) {
-  return (
-    <li className="flex items-center gap-2 py-2.5">
-      <button onClick={onAbrir} className="group min-w-0 flex-1 text-left">
-        <span className="block truncate text-[15px] font-semibold text-[#0B1033] group-hover:text-[#0b2da0]">{r.titulo}</span>
-        <span className="block text-[13px] leading-snug text-[#3B4262] first-letter:uppercase">{detalle}</span>
-      </button>
-      {entrar ? (
-        <a href={r.lugar} target="_blank" rel="noreferrer" className="shrink-0 rounded-lg bg-[#0b2da0] px-3 py-1.5 text-[13px] font-semibold text-white">
-          Entrar
-        </a>
-      ) : null}
-    </li>
-  )
+/** En qué va una propuesta que no espera por mí. */
+function comoVa(r: Reunion): string {
+  const f = cuantosFaltan(r)
+  const otra = r.personas.find((p) => p.propone)
+  if (otra) return `${pila(otra.nombre)} propone otra hora`
+  if (f) return `Han contestado ${r.personas.length - f} de ${r.personas.length}`
+  if (!r.puedo) return 'Han contestado todos'
+  return r.opciones.length === 1 ? 'Han contestado todos y alguien no puede' : 'Han contestado todos: elige la hora'
 }
 
 export default function Reuniones({ clases = [], tieneClases = false }: { clases?: EventoEquipo[]; tieneClases?: boolean }) {
@@ -98,18 +66,11 @@ export default function Reuniones({ clases = [], tieneClases = false }: { clases
   const [error, setError] = useState('')
   const [ahora, setAhora] = useState(ahoraNL())
   const hoy = ahora.slice(0, 10)
-  const [mes, setMes] = useState(mesDe(hoy))
   const [dia, setDia] = useState(hoy)
+  const [vista, setVista] = useState<'semana' | 'mes'>(() => (leer(CLAVE_VISTA) === 'mes' ? 'mes' : 'semana'))
   const [abierta, setAbierta] = useState<number | null>(() => (typeof window === 'undefined' ? null : Number(new URLSearchParams(window.location.search).get('r')) || null))
-  const [ventana, setVentana] = useState<{ dia?: string; editar?: Reunion } | null>(null)
-  const [entero, setEntero] = useState('')
-  const [verClases, setVerClases] = useState(() => {
-    try {
-      return localStorage.getItem(CLAVE_CLASES) !== '0'
-    } catch {
-      return true
-    }
-  })
+  const [ventana, setVentana] = useState<{ dia?: string; hora?: string; editar?: Reunion } | null>(null)
+  const [verClases, setVerClases] = useState(() => leer(CLAVE_CLASES) !== '0')
 
   const cargar = useCallback(() => {
     if (!org?.id || !token) return
@@ -130,6 +91,15 @@ export default function Reuniones({ clases = [], tieneClases = false }: { clases
     }, 60000)
     return () => clearInterval(t)
   }, [cargar])
+  // Un aviso tocado con esta página ya abierta solo cambia la dirección.
+  useEffect(() => {
+    const mirar = () => {
+      const r = Number(new URLSearchParams(window.location.search).get('r'))
+      if (r) setAbierta(r)
+    }
+    window.addEventListener('nawar-vista', mirar)
+    return () => window.removeEventListener('nawar-vista', mirar)
+  }, [])
 
   const reuniones = useMemo(() => datos?.reuniones || [], [datos])
   const dias = useMemo(() => porDia([...eventosDeReuniones(reuniones), ...(verClases ? clases : [])]), [reuniones, clases, verClases])
@@ -137,160 +107,207 @@ export default function Reuniones({ clases = [], tieneClases = false }: { clases
   const una = reuniones.find((r) => r.id === abierta)
   const poner = (r: Reunion) => setDatos((d) => (d ? { ...d, reuniones: d.reuniones.some((x) => x.id === r.id) ? d.reuniones.map((x) => (x.id === r.id ? r : x)) : [...d.reuniones, r] } : d))
   const abrir = (r: Reunion) => setAbierta(r.id)
-  const irAlDia = (d: string) => {
-    setDia(d)
-    setMes(mesDe(d))
+  const mes = mesDe(dia)
+  const semana = semanaDe(dia)
+  const equipo = datos?.equipo || []
+  const elegirVista = (v: 'semana' | 'mes') => {
+    setVista(v)
+    guardar(CLAVE_VISTA, v)
+  }
+  const mover = (n: number) => {
+    if (vista === 'semana') return setDia(sumaDias(dia, 7 * n))
+    moverMes(n)
+  }
+  const moverMes = (n: number) => {
+    const m = sumaMeses(mes, n)
+    setDia(m === mesDe(hoy) ? hoy : `${m}-01`)
   }
 
   if (error && !datos) return <NoCargo texto="No se han podido cargar las reuniones" onReintentar={cargar} />
   const delDia = dias[dia] || []
+  const proximas = l.proximas.slice(0, 8)
+  const fechas = [...new Set(proximas.map((r) => r.inicio.slice(0, 10)))]
 
   return (
-    <div className="grid items-start gap-x-10 gap-y-7 lg:grid-cols-[270px_minmax(0,1fr)]">
-      <aside className="space-y-6">
-        <button onClick={() => setVentana({})} disabled={!datos} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#0b2da0] px-5 text-[15px] font-semibold text-white disabled:opacity-60">
-          <Plus size={17} weight="bold" /> Nueva reunión
-        </button>
-        {l.teToca.length ? (
-          <Bloque titulo="Falta tu respuesta">
-            {l.teToca.map((r) => (
-              <Fila key={r.id} r={r} onAbrir={() => abrir(r)} entrar={seEntraYa(r, ahora)} detalle={r.estado === 'propuesta' ? (r.opciones.length === 1 ? `${r.creado_por.split(' ')[0]} propone el ${cuandoEs(r.opciones[0].inicio, r.duracion)}` : `${r.creado_por.split(' ')[0]} propone ${r.opciones.length} horas`) : `¿Vienes? ${cuandoEs(r.inicio, r.duracion)}`} />
-            ))}
-          </Bloque>
-        ) : null}
-        {l.propuestas.length ? (
-          <Bloque titulo="Esperando respuesta">
-            {l.propuestas.map((r) => {
-              const f = cuantosFaltan(r)
-              return <Fila key={r.id} r={r} onAbrir={() => abrir(r)} detalle={r.personas.some((p) => p.propone) ? `${r.personas.find((p) => p.propone)!.nombre.split(' ')[0]} propone otra hora` : f ? `Han contestado ${r.personas.length - f} de ${r.personas.length}` : r.puedo ? r.opciones.length === 1 ? 'Han contestado todos y alguien no puede' : 'Han contestado todos: elige la hora' : 'Han contestado todos'} />
-            })}
-          </Bloque>
-        ) : null}
-        {l.proximas.length || !l.teToca.length ? (
-        <Bloque titulo="Próximas">
-          {l.proximas.slice(0, 6).map((r) => (
-            <Fila key={r.id} r={r} onAbrir={() => abrir(r)} entrar={seEntraYa(r, ahora)} detalle={r.inicio.startsWith(hoy) ? `Hoy a las ${r.inicio.slice(11, 16)}` : cuandoEs(r.inicio, r.duracion)} />
-          ))}
-          {datos && !l.proximas.length ? <li className="py-2 text-[14px] text-[#3B4262]">No hay ninguna.</li> : null}
-        </Bloque>
-        ) : null}
-      </aside>
-
-      <div className="min-w-0">
-        <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-2">
-          <h2 className="mr-1 text-[20px] font-bold text-[#0B1033] first-letter:uppercase" style={POPPINS}>
-            {nombreMes(mes)}
-          </h2>
-          <button onClick={() => setMes(sumaMeses(mes, -1))} aria-label="Mes anterior" className={FLECHA}>
-            <CaretLeft size={18} weight="bold" />
-          </button>
-          <button onClick={() => setMes(sumaMeses(mes, 1))} aria-label="Mes siguiente" className={FLECHA}>
-            <CaretRight size={18} weight="bold" />
-          </button>
-          <button onClick={() => irAlDia(hoy)} className="h-9 rounded-lg border border-[#DDE3EF] px-3.5 text-[14px] font-semibold text-[#0B1033] hover:border-[#0b2da0] hover:text-[#0b2da0]">
-            Hoy
-          </button>
-          {tieneClases ? (
-            <label className="ml-auto flex cursor-pointer select-none items-center gap-2 text-[14px] text-[#0B1033]">
-              <input
-                type="checkbox"
-                checked={verClases}
-                className="h-4 w-4 accent-[#0b2da0]"
-                onChange={(e) => {
-                  setVerClases(e.target.checked)
-                  try {
-                    localStorage.setItem(CLAVE_CLASES, e.target.checked ? '1' : '0')
-                  } catch {}
-                }}
-              />
-              Ver también las clases
-            </label>
-          ) : null}
-        </div>
-
-        <div className="overflow-hidden rounded-2xl border border-[#E4E8F2] bg-white">
-          <div className="grid grid-cols-7 border-b border-[#E4E8F2]">
-            {DIAS.map((d) => (
-              <span key={d} className="py-2 text-center text-[12.5px] font-semibold text-[#3B4262]">
-                {d}
+    <div className="@container space-y-5">
+      {l.teToca.length ? (
+        <section className={`${TARJETA} divide-y divide-[#EEF1F7] px-4 sm:px-5`} aria-label="Falta tu respuesta">
+          {l.teToca.map((r) => (
+            <div key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2.5 py-3.5">
+              <AvatarPersona nombre={r.creado_por} src={fotoDe(equipo, r.creado_por_id)} size={38} />
+              <button onClick={() => abrir(r)} className="group min-w-0 flex-1 basis-[220px] text-left">
+                <span className="block text-[15.5px] font-semibold leading-snug text-[#0B1033] group-hover:text-[#0b2da0]">{r.titulo}</span>
+                <span className="block text-[14px] leading-snug text-[#3B4262]">
+                  {r.estado === 'confirmada' ? `¿Vienes el ${cuandoEs(r.inicio, r.duracion)}?` : r.opciones.length === 1 ? `${pila(r.creado_por)} propone el ${cuandoEs(r.opciones[0].inicio, r.duracion)}` : `${pila(r.creado_por)} propone ${r.opciones.length} horas`}
+                </span>
+              </button>
+              <span className="flex items-center gap-3">
+                {seEntraYa(r, ahora) ? (
+                  <a href={r.lugar} target="_blank" rel="noreferrer" className="text-[14px] font-semibold text-[#0b2da0]">
+                    Entrar
+                  </a>
+                ) : null}
+                <button onClick={() => abrir(r)} className="h-10 rounded-lg bg-[#0b2da0] px-4 text-[14px] font-semibold text-white">
+                  Contestar
+                </button>
               </span>
-            ))}
-          </div>
-          {semanasDelMes(mes).map((s, i) => (
-            <div key={s[0]} className={`grid grid-cols-7 ${i ? 'border-t border-[#EEF1F7]' : ''}`}>
-              {s.map((d, j) => {
-                const ev = dias[d] || []
-                const fuera = mesDe(d) !== mes
-                const todos = entero === d
-                const caben = ev.length > 3 && !todos ? 2 : ev.length
-                return (
-                  <div
-                    key={d}
-                    onClick={() => {
-                      setDia(d)
-                      if (window.innerWidth >= 768 && d >= hoy) setVentana({ dia: d })
-                    }}
-                    className={`group min-w-0 cursor-pointer px-1 pb-1.5 pt-1.5 md:min-h-[106px] md:px-1.5 ${j ? 'border-l border-[#EEF1F7]' : ''} ${fuera ? 'bg-[#FAFBFD]' : ''}`}
-                  >
-                    <span className="flex items-center justify-center md:justify-between">
-                      <button
-                        type="button"
-                        aria-label={diaLargo(d)}
-                        aria-pressed={dia === d}
-                        className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-[14px] tabular-nums md:h-7 md:w-7 md:text-[13px] ${d === hoy ? 'bg-[#0b2da0] font-semibold text-white' : dia === d ? 'font-semibold text-[#0b2da0] max-md:ring-2 max-md:ring-[#0b2da0]' : fuera ? 'text-[#8A91AD]' : 'text-[#0B1033]'}`}
-                      >
-                        {Number(d.slice(8))}
-                      </button>
-                      {d >= hoy ? <Plus size={14} weight="bold" className="hidden text-[#0b2da0] opacity-0 group-hover:opacity-100 md:block" aria-hidden /> : null}
-                    </span>
-                    <span className="mt-1 hidden flex-col gap-1 md:flex">
-                      {ev.slice(0, caben).map((e) => (
-                        <Evento key={e.id} e={e} onAbrir={abrir} />
-                      ))}
-                      {ev.length > caben ? (
-                        <button
-                          type="button"
-                          onClick={(x) => {
-                            x.stopPropagation()
-                            setEntero(d)
-                          }}
-                          className="px-1.5 text-left text-[12.5px] font-semibold text-[#0b2da0]"
-                        >
-                          {ev.length - caben} más
-                        </button>
-                      ) : null}
-                    </span>
-                    <span className="mt-1 flex h-1.5 justify-center gap-0.5 md:hidden">
-                      {ev.slice(0, 3).map((e) => (
-                        <span key={e.id} className="h-1.5 w-1.5 rounded-full" style={{ background: e.tipo === 'clase' ? e.color : e.tipo === 'reunion' ? '#0b2da0' : '#8CA2E6' }} />
-                      ))}
-                    </span>
-                  </div>
-                )
-              })}
             </div>
           ))}
-        </div>
+        </section>
+      ) : null}
 
-        <div className="mt-4 md:hidden">
-          <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-[15px] font-semibold text-[#0B1033] first-letter:uppercase">{dia === hoy ? 'Hoy' : diaLargo(dia)}</h3>
-            {dia >= hoy ? (
-              <button onClick={() => setVentana({ dia })} className="text-[14px] font-semibold text-[#0b2da0]">
-                Añadir
+      <div className="grid items-start gap-6 @5xl:grid-cols-[minmax(0,1fr)_264px]">
+        <div className="min-w-0">
+          <div className="mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-2.5">
+            <span className="-ml-1.5 flex items-center">
+              <button onClick={() => mover(-1)} aria-label={vista === 'semana' ? 'Semana anterior' : 'Mes anterior'} className={`${FLECHA} max-md:hidden`}>
+                <CaretLeft size={18} weight="bold" />
+              </button>
+              <button onClick={() => mover(1)} aria-label={vista === 'semana' ? 'Semana siguiente' : 'Mes siguiente'} className={`${FLECHA} max-md:hidden`}>
+                <CaretRight size={18} weight="bold" />
+              </button>
+              <button onClick={() => moverMes(-1)} aria-label="Mes anterior" className={`${FLECHA} md:hidden`}>
+                <CaretLeft size={18} weight="bold" />
+              </button>
+              <button onClick={() => moverMes(1)} aria-label="Mes siguiente" className={`${FLECHA} md:hidden`}>
+                <CaretRight size={18} weight="bold" />
+              </button>
+            </span>
+            <h2 className="text-[20px] font-semibold text-[#0B1033]" style={POPPINS}>
+              <span className="hidden md:inline">{vista === 'semana' ? nombreSemana(semana) : nombreMes(mes).replace(/^./, (c) => c.toUpperCase())}</span>
+              <span className="md:hidden">{nombreMes(mes).replace(/^./, (c) => c.toUpperCase())}</span>
+            </h2>
+            {dia !== hoy ? (
+              <button onClick={() => setDia(hoy)} className="text-[14px] font-semibold text-[#0b2da0]">
+                Hoy
               </button>
             ) : null}
+            <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-2">
+              {tieneClases ? (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={verClases}
+                  onClick={() => {
+                    guardar(CLAVE_CLASES, verClases ? '0' : '1')
+                    setVerClases(!verClases)
+                  }}
+                  className="inline-flex h-9 items-center gap-2 text-[14px] text-[#0B1033]"
+                >
+                  <span className={`relative h-5 w-9 rounded-full transition-colors ${verClases ? 'bg-[#0b2da0]' : 'bg-[#C9D0E0]'}`}>
+                    <span className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${verClases ? 'translate-x-4' : ''}`} />
+                  </span>
+                  Clases
+                </button>
+              ) : null}
+              <span className="hidden rounded-lg border border-[#DDE3EF] bg-white p-0.5 md:inline-flex">
+                {(['semana', 'mes'] as const).map((v) => (
+                  <button key={v} type="button" aria-pressed={vista === v} onClick={() => elegirVista(v)} className={`h-8 rounded-md px-3.5 text-[14px] font-semibold ${vista === v ? 'bg-[#0b2da0] text-white' : 'text-[#0B1033] hover:text-[#0b2da0]'}`}>
+                    {v === 'semana' ? 'Semana' : 'Mes'}
+                  </button>
+                ))}
+              </span>
+              <button onClick={() => setVentana({})} disabled={!datos} className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#0b2da0] px-4 text-[14.5px] font-semibold text-white disabled:opacity-60">
+                <Plus size={16} weight="bold" /> Nueva reunión
+              </button>
+            </span>
           </div>
-          {delDia.length ? (
-            <div className="space-y-1.5 [&>*]:!py-2 [&>*]:!px-3 [&>*]:!text-[14.5px]">
-              {delDia.map((e) => (
-                <Evento key={e.id} e={e} onAbrir={abrir} />
-              ))}
+
+          <div className="hidden md:block">
+            {vista === 'semana' ? (
+              <SemanaHoras semana={semana} dias={dias} ahora={ahora} equipo={equipo} onAbrir={abrir} onHueco={(d, hora) => setVentana({ dia: d, hora })} />
+            ) : (
+              <MesReuniones mes={mes} dias={dias} hoy={hoy} onAbrir={abrir} onDia={(d) => setVentana({ dia: d })} />
+            )}
+          </div>
+
+          <div className="md:hidden">
+            <div className={`${TARJETA} px-2 pb-2 pt-3`}>
+              <MesMini mes={mes} dias={dias} hoy={hoy} dia={dia} onDia={setDia} />
             </div>
-          ) : (
-            <p className="text-[14px] text-[#3B4262]">No hay nada ese día.</p>
-          )}
+            <div className="mb-2 mt-5 flex items-center justify-between">
+              <h3 className={`${TITULO} first-letter:uppercase`}>{diaCercano(dia, hoy)}</h3>
+              {dia >= hoy ? (
+                <button onClick={() => setVentana({ dia })} className="text-[14px] font-semibold text-[#0b2da0]">
+                  Añadir
+                </button>
+              ) : null}
+            </div>
+            {delDia.length ? (
+              <div className="space-y-2 [&>*]:!px-3.5 [&>*]:!py-2.5 [&>*]:!text-[15px]">
+                {delDia.map((e) => (
+                  <Evento key={e.id} e={e} onAbrir={abrir} />
+                ))}
+              </div>
+            ) : (
+              <p className="text-[14.5px] text-[#3B4262]">No hay nada ese día.</p>
+            )}
+          </div>
         </div>
+
+        <aside className="grid gap-6 @2xl:grid-cols-2 @5xl:sticky @5xl:top-20 @5xl:grid-cols-1">
+          {vista === 'semana' ? (
+            <div className={`${TARJETA} hidden px-3 pb-2.5 pt-3 md:block`}>
+              <div className="mb-2 flex items-center justify-between pl-1.5">
+                <span className={TITULO}>{nombreMes(mes).replace(/^./, (c) => c.toUpperCase())}</span>
+                <span className="flex">
+                  <button onClick={() => moverMes(-1)} aria-label="Mes anterior" className={`${FLECHA} !h-7 !w-7`}>
+                    <CaretLeft size={15} weight="bold" />
+                  </button>
+                  <button onClick={() => moverMes(1)} aria-label="Mes siguiente" className={`${FLECHA} !h-7 !w-7`}>
+                    <CaretRight size={15} weight="bold" />
+                  </button>
+                </span>
+              </div>
+              <MesMini mes={mes} dias={dias} hoy={hoy} dia={dia} semana={semana} onDia={setDia} />
+            </div>
+          ) : null}
+
+          <div className="space-y-6">
+            <section>
+              <h3 className={TITULO}>Próximas</h3>
+              {fechas.map((f) => (
+                <div key={f} className="mt-3">
+                  <p className="text-[13.5px] text-[#3B4262] first-letter:uppercase">{diaCercano(f, hoy)}</p>
+                  {proximas
+                    .filter((r) => r.inicio.startsWith(f))
+                    .map((r) => (
+                      <div key={r.id} className="mt-1.5 flex items-center gap-3">
+                        <button onClick={() => abrir(r)} className="group min-w-0 flex-1 border-l-[3px] border-[#0b2da0] pl-3 text-left">
+                          <span className="block text-[15px] font-semibold leading-snug text-[#0B1033] group-hover:text-[#0b2da0]">{r.titulo}</span>
+                          <span className="block text-[13.5px] tabular-nums text-[#3B4262]">
+                            {horaDe(r.inicio)} a {horaFin(r.inicio, r.duracion)}
+                          </span>
+                        </button>
+                        {seEntraYa(r, ahora) ? (
+                          <a href={r.lugar} target="_blank" rel="noreferrer" className="shrink-0 rounded-lg bg-[#0b2da0] px-3 py-1.5 text-[13.5px] font-semibold text-white">
+                            Entrar
+                          </a>
+                        ) : (
+                          <Caras r={r} equipo={equipo} max={3} />
+                        )}
+                      </div>
+                    ))}
+                </div>
+              ))}
+              {datos && !fechas.length ? <p className="mt-1.5 text-[14px] text-[#3B4262]">Ninguna confirmada.</p> : null}
+            </section>
+            {l.propuestas.length ? (
+              <section>
+                <h3 className={TITULO}>Esperando respuesta</h3>
+                {l.propuestas.map((r) => (
+                  <button key={r.id} onClick={() => abrir(r)} className="group mt-2.5 flex w-full items-center gap-3 text-left">
+                    <span className="min-w-0 flex-1 border-l-[3px] border-dashed border-[#0b2da0] pl-3">
+                      <span className="block text-[15px] font-semibold leading-snug text-[#0B1033] group-hover:text-[#0b2da0]">{r.titulo}</span>
+                      <span className="block text-[13.5px] leading-snug text-[#3B4262]">{comoVa(r)}</span>
+                    </span>
+                    <Caras r={r} equipo={equipo} max={3} />
+                  </button>
+                ))}
+              </section>
+            ) : null}
+          </div>
+        </aside>
       </div>
 
       {una ? (
@@ -303,7 +320,7 @@ export default function Reuniones({ clases = [], tieneClases = false }: { clases
           onCambio={(r) => {
             poner(r)
             // Al elegir la hora, el calendario se va a ese día.
-            if (r.estado === 'confirmada' && una.estado === 'propuesta') irAlDia(r.inicio.slice(0, 10))
+            if (r.estado === 'confirmada' && una.estado === 'propuesta') setDia(r.inicio.slice(0, 10))
           }}
           onEditar={() => setVentana({ editar: una })}
           onCancelada={() => {
@@ -321,13 +338,14 @@ export default function Reuniones({ clases = [], tieneClases = false }: { clases
           yo={datos.yo.id}
           lugarHabitual={datos.lugar_habitual}
           dia={ventana.dia}
+          hora={ventana.hora}
           editar={ventana.editar}
           onCerrar={() => setVentana(null)}
           onHecho={(r) => {
             poner(r)
             setVentana(null)
             setAbierta(r.id)
-            irAlDia((r.inicio || r.opciones[0]?.inicio || hoy).slice(0, 10))
+            setDia((r.inicio || r.opciones[0]?.inicio || hoy).slice(0, 10))
           }}
         />
       ) : null}

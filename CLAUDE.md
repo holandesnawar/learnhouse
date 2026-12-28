@@ -9292,6 +9292,8 @@ propuestas de reuniones llegando por mail la hora propuesta… procesos en cuade
   con `reunion.ics`; se contesta sin entrar en `/auth/reunion?r=…` (enlace firmado; abrirlo NO contesta). La crea
   cualquiera del equipo; la cambia quien la organiza o la dirección. Un recordatorio cada 2 h como mucho. Las horas,
   siempre de Países Bajos y guardadas sin zona. No crea la sala de Meet: se pega el enlace.
+  La pantalla (rehecha el mismo día: solo con el mes era «cutre») es la semana con horas o el mes; las clases salen con
+  la «Duración» de su recuadro. Las cuentas, en `lib/nawar/reuniones.ts` (`repartir`: lo que se pisa, lado a lado).
 - `send_email(adjuntos=…)` ya sabe adjuntar archivos.
 - **Procesos**: un cuaderno es la carpeta de primer nivel de `seccion` (no hay tabla ni se movió nada). Tapas y
   portadas en `Pages/Equipo/Cuadernos.tsx` (el color y el icono salen del NOMBRE, iguales para todos); el proceso

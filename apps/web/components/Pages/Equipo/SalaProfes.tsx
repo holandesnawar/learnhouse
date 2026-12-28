@@ -50,6 +50,7 @@ import ManualEquipo from './ManualEquipo'
 import TareasEquipo from './TareasEquipo'
 import TemasClase from './Temas/TemasClase'
 import Reuniones from './Reuniones/Reuniones'
+import { minutosDe } from '@/lib/nawar/reuniones'
 import LoQueToca from './LoQueToca'
 import QuienVeEspacios from './QuienVeEspacios'
 import { POPPINS } from './estilo'
@@ -250,7 +251,7 @@ export default function SalaProfes() {
             tieneClases
             clases={(semanas || [])
               .filter((s) => !s.suelta && s.fecha)
-              .map((s) => ({ id: s.key, tipo: 'clase' as const, fecha: s.fecha, hora: horaClase(s.hora), titulo: s.curso, detalle: s.tema, color: s.color, href: ruta(`/course/${s.courseUuid.replace(/^course_/, '')}`) }))}
+              .map((s) => ({ id: s.key, tipo: 'clase' as const, fecha: s.fecha, hora: horaClase(s.hora), duracion: minutosDe(s.dura || ''), titulo: s.curso, detalle: s.tema, color: s.color, href: ruta(`/course/${s.courseUuid.replace(/^course_/, '')}`) }))}
           />
         ) : vista === 'calendario' ? (
           <CalendarioEquipo
