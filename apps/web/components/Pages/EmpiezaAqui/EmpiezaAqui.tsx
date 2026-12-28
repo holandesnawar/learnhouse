@@ -23,6 +23,7 @@ import { getDiscussions, type DiscussionWithAuthor } from '@services/communities
 import { CURSO_FORMACION_UUID } from '@/lib/nawar/cursos'
 import { esCanalDePresentarse, esCanalEsencial } from '@/lib/nawar/empiezaAqui'
 import { VentanaInstalar, usePromptInstalar } from '@components/PWA/InstallAppPrompt'
+import Portada from '@components/Pages/Espacios/Portada'
 import { VentanaPlan, usePlan } from '@components/Pages/Plan/PlanEstudio'
 import { VentanaVideoBienvenida, useBienvenida } from '@components/Pages/Home/VideoBienvenida'
 
@@ -149,16 +150,16 @@ export default function EmpiezaAqui({ orgslug }: { orgslug: string }) {
 
   return (
     <div className="max-w-[1040px] mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-6">
-      <section className="rounded-2xl bg-[#0b2da0] text-white px-5 sm:px-8 py-7 sm:py-9 relative overflow-hidden">
-        <div aria-hidden className="absolute inset-0 opacity-60" style={{ backgroundImage: 'radial-gradient(circle 420px at 100% 0%, rgba(77,163,255,0.35), transparent 70%), radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px)', backgroundSize: 'auto, 26px 26px' }} />
-        <div className="relative">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#9CC9FF]">Empieza aquí</p>
-          <h1 className="mt-2 text-[26px] sm:text-[32px] font-bold leading-tight" style={POPPINS}>
-            {nombre ? `Bienvenida a la escuela, ${nombre}` : 'Bienvenida a la escuela'}
-          </h1>
-          <p className="mt-2 text-[15px] text-white/90 max-w-[560px]">{pasos.length === 5 ? 'Cinco' : 'Seis'} pasos para arrancar con buen pie. Hazlos a tu ritmo: esta página te espera aquí.</p>
-        </div>
-      </section>
+      {/* Con «Editar portada», como Recursos y los canales (28/12/2026). El nombre y
+          el número de pasos los pone la página: guardados, serían los de quien edita. */}
+      <Portada
+        clave="bienvenida"
+        etiqueta="Empieza aquí"
+        titulo="Bienvenida a la escuela, {nombre}"
+        subtitulo="Seis pasos para arrancar con buen pie. Hazlos a tu ritmo: esta página te espera aquí."
+        ayudaTitulo="{nombre} se cambia por el nombre de cada alumno."
+        rellenar={(t) => (nombre ? t.replaceAll('{nombre}', nombre) : t.replace(/,?\s*\{nombre\}/g, '')).replace(/^Seis pasos/, pasos.length === 5 ? 'Cinco pasos' : 'Seis pasos')}
+      />
 
       <section className={`${TARJETA} divide-y divide-[#EEF1F7]`}>
         {/* El progreso y el botón, fuera del azul (08/11: «no se ve que hay un botón»). */}
