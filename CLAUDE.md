@@ -9333,6 +9333,14 @@ subsecciones». **En pruebas**: lo ven los administradores y la lista de pruebas
   todos, o con «Confirmar ya». Quien no puede propone otra hora (`respuestas[clave].propone`) y quien organiza la pasa ahí
   con un botón: vuelve a salir como propuesta. Los botones del correo abren la página; ninguno contesta solo.
 
+## Procesos tras la reunión con el closer, y el reto en la app (28/12/2026)
+- «La llamada de venta», «Cobros a plazos» y «Seguimiento de alumnos» llegan solos a quien no los haya retocado
+  (`procesos_equipo.al_dia`, con las huellas de lo publicado antes: al cambiar un texto, añadir la suya). El Guion y el
+  Enfoque editados en el panel mandan sobre los de fábrica.
+- **Tres tutorías privadas** por alumno con el monitor: primera semana, semana 8 y final. Sin decidir con el usuario:
+  el acceso (la web y las condiciones dicen 6 meses), el contrato de compromiso y separar el enlace de pago único.
+- En la app, el reto (`auth/primera-semana/armazon.tsx`) lleva su propia cabecera con una X: sin el menú de candados.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.

@@ -30,7 +30,12 @@ logger = logging.getLogger(__name__)
 MARCA = "monitor-v1"
 CARPETA = "Alumnos / Alta y acompañamiento"
 TITULO = "Seguimiento de alumnos: el trabajo del monitor"
-RESUMEN = "Cada semana: a quién escribir, qué mensaje mandar por WhatsApp y dónde apuntarlo."
+RESUMEN = "Cada semana: a quién escribir, qué mensaje mandar por WhatsApp, las tres tutorías y dónde apuntarlo."
+
+#: La letra de lo publicado antes (`procesos_equipo.al_dia`). ⚠️ Al cambiar el texto, añadir la de ahora.
+HUELLAS = {
+    "035a0082ceb8a47a", "1d205ace9d7f379a", "63593d02811e49b0", "8205d260300f1f40",
+}
 
 TEXTO = """## En corto
 - **Quién**: el monitor.
@@ -71,11 +76,35 @@ Cuando te conteste (o si no contesta), pulsa **Añadir mi nota** en su fila:
 
 Tu nota sale con tu nombre y la fecha. La dirección la lee.
 
-### 6. La llamada de tutoría
-Si quiere tutoría:
-1. Quedad por WhatsApp en un día y una hora.
-2. Llamada de 15 minutos por WhatsApp o Google Meet: cómo va, qué le cuesta, qué hará esta semana.
-3. Apunta en tu nota qué se dijo y qué ha quedado en hacer.
+### 6. Las tres tutorías
+Cada alumno nuevo tiene **tres tutorías privadas** contigo en sus 16 semanas. Van por WhatsApp o Google Meet.
+
+| Cuándo | Cuánto | Para qué |
+| **La primera semana** | 30 minutos | Conocerle, ver su nivel y enseñarle la escuela |
+| **En la semana 8** | 15 o 20 minutos | Ver cómo va y ajustar su ritmo |
+| **Al final, en la semana 16** | 30 minutos | Repasar lo aprendido y ver qué hace después |
+
+**Para hoy** te avisa: el alumno sale como «Alumno nuevo», después con la llamada de la semana 8 y al final de su camino.
+
+**La primera**
+1. Escríbele en los dos primeros días con «Presentarme» y quedad esa misma semana. El closer ya le ha dicho que le vas a escribir.
+2. Pregúntale para qué quiere el neerlandés y qué días va a estudiar.
+3. Que se presente en neerlandés, como le salga: es lo que después vas a comparar.
+4. Que comparta pantalla: la primera lección, sus clases en directo, Consultas y los avisos del móvil.
+5. Mándale la prueba escrita de nivel. [POR COMPLETAR: enlace de la prueba]
+
+**La de mitad de camino**
+1. Qué ha conseguido ya y qué le cuesta.
+2. Si va atrasado, un plan corto: qué días y qué lecciones, dos semanas como mucho.
+3. No tiene que ser justo en la semana 8. Si ves que se descuelga antes, adelántala.
+
+**La del final**
+1. Que se presente otra vez, para que oiga la diferencia con el primer día.
+2. La prueba final escrita, corregida con la rúbrica. [POR COMPLETAR: enlace de la prueba]
+3. Explícale qué recibe: el **certificado** es por completar la formación y el **diploma**, por aprobar la evaluación final.
+4. Pregúntale qué quiere hacer después y si nos dejaría un testimonio.
+
+Además de las tres, si alguien se queda atrás, propónle otra de 15 minutos. Después de cada una, apunta en tu nota qué se dijo y en qué habéis quedado.
 
 ### 7. Lo que pasas a la dirección
 Escribe a la dirección por **Mensajes** el mismo día si el alumno habla de:
@@ -128,6 +157,7 @@ Si te apetece, compártelo en el canal de Victorias de la comunidad, que anima m
 ## Está bien hecho cuando
 - Cada lunes has mirado la lista y escrito a los que necesitaban atención y a los nuevos.
 - Cada alumno al que has escrito tiene tu nota de esa semana.
+- Cada alumno nuevo ha tenido su primera tutoría en los siete primeros días.
 - Nadie lleva dos semanas en «Necesita atención» sin que tú o la dirección le hayáis escrito.
 - Lo de pagos, pausas, quejas o dejarlo ha llegado a la dirección el mismo día.
 """
@@ -178,4 +208,6 @@ async def crear_si_toca(db: AsyncSession) -> list[int]:
         await db.commit()
         logger.warning("Proceso del monitor: %s (escuela %s)", "ya estaba" if ya else "creado en borrador", org_id)
         tocadas.append(org_id)
-    return tocadas
+    from src.services.equipo.procesos_equipo import al_dia
+
+    return sorted({*tocadas, *await al_dia(db, TITULO, RESUMEN, TEXTO, HUELLAS)})

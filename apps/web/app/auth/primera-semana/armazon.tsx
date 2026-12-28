@@ -20,6 +20,7 @@ import { ArrowRight, Check, ChevronDown, Lock, Menu, X } from 'lucide-react'
 import { getAPIUrl } from '@services/config/config'
 import { FONDO_MARCA } from '@/lib/nawar/marca'
 import { BRAND } from '@/lib/brand'
+import { barraEstado, useEsApp } from '@/lib/nawar/app'
 
 export interface Escuela {
   formacion: { nombre: string; clases: number; modulos: { nombre: string; total: number; clases: string[] }[] }
@@ -107,6 +108,12 @@ export default function Armazon({
   children: React.ReactNode
 }) {
   const [abierta, setAbierta] = useState(false)
+  // En la app (28/12/2026) quien lo abre ya está dentro de la escuela: arriba, solo
+  // «salir» y el título, debajo de la hora. El menú con candados es para invitados.
+  const enApp = useEsApp()
+  useEffect(() => {
+    if (enApp) barraEstado(true)
+  }, [enApp])
   const ir = (s: Seccion) => {
     onSeccion(s)
     setAbierta(false)
@@ -214,7 +221,7 @@ export default function Armazon({
   )
 
   return (
-    <div className="min-h-screen bg-[#F4F7FD] text-[#0a1656]">
+    <div className={`min-h-screen text-[#0a1656] ${seccion === 'semana' ? 'bg-white' : 'bg-[#F4F7FD]'}`}>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[260px] lg:block">{barra}</aside>
       {abierta ? (
         <div className="fixed inset-0 z-50 lg:hidden">
@@ -224,10 +231,19 @@ export default function Armazon({
       ) : null}
 
       <div className="lg:pl-[260px]">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-4 border-b border-[#E2E8F4] bg-white px-4 sm:px-6">
-          <button onClick={() => setAbierta(true)} className="-ml-1 p-1.5 text-[#0a1656] lg:hidden" aria-label="Abrir el menú">
-            <Menu size={22} />
-          </button>
+        <header className="cabecera-app sticky top-0 z-20 flex h-14 items-center gap-4 border-b border-[#E2E8F4] bg-white px-4 sm:px-6">
+          {enApp ? (
+            <>
+              <a href="/" className="-ml-2 p-2 text-[#0a1656]" aria-label="Salir del reto">
+                <X size={22} />
+              </a>
+              <p className="min-w-0 flex-1 truncate text-center text-[16px] font-semibold">Reto de 7 días</p>
+            </>
+          ) : (
+            <button onClick={() => setAbierta(true)} className="-ml-1 p-1.5 text-[#0a1656] lg:hidden" aria-label="Abrir el menú">
+              <Menu size={22} />
+            </button>
+          )}
           <nav className="hidden flex-1 items-center justify-center gap-7 md:flex">
             <Arriba s="semana" candado={false}>
               Inicio
@@ -237,7 +253,7 @@ export default function Armazon({
             <Arriba s="comunidad">Comunidad</Arriba>
           </nav>
           <div className="ml-auto flex items-center gap-3 md:ml-0">
-            {onLlamada ? (
+            {onLlamada && !enApp ? (
               <button onClick={onLlamada} className="rounded-lg bg-[#0b2da0] px-3.5 py-2 text-[13.5px] font-semibold text-white">
                 Reservar mi llamada
               </button>
