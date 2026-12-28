@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    {"id": "2026-12-28g", "titulo": "El reto de 7 días, listo para la campaña", "fecha": "2026-12-28"},
     {"id": "2026-12-28f", "titulo": "Procesos al día y el reto bien colocado en la app", "fecha": "2026-12-28"},
     {"id": "2026-12-28e", "titulo": "El banner de Bienvenida se puede cambiar", "fecha": "2026-12-28"},
     {"id": "2026-12-28d", "titulo": "Panel nuevo en pruebas y reuniones con propuesta", "fecha": "2026-12-28"},
@@ -37,6 +38,8 @@
     {"id": "rubrica-pruebas", "titulo": "La rúbrica, para probarla ya", "que": "La tarea de la semana con su rúbrica la ven solo la dirección y las cuentas de prueba hasta que se encienda.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28c"},
     {"id": "reuniones-equipo", "titulo": "Reuniones del equipo", "que": "Calendario con las reuniones: propones una o varias horas, a cada uno le llega un correo para decir cuáles le van, eliges la definitiva y les llega la confirmación para su calendario. También se puede invitar a alguien de fuera.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28b"},
     {"id": "procesos-cuadernos", "titulo": "Procesos en cuadernos", "que": "Cada área es un cuaderno con su color. Dentro, sus procesos a la izquierda y el que lees a la derecha, con índice y con el anterior y el siguiente.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28b"},
+    {"id": "reto-pagina-web", "titulo": "El reto de 7 días tiene su página en la web", "que": "holandesnawar.com/reto: se apuntan con nombre, correo y WhatsApp, y las preguntas las contestan dentro. Mientras el reto esté cerrado, la página dice que abre muy pronto.", "donde": ["web", "escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-28g", "dia": "2026-12-28"},
+    {"id": "reto-entrar-correo", "titulo": "Volver al reto con el correo", "que": "Quien pierde su enlace entra con su correo y las cuatro últimas cifras de su WhatsApp.", "donde": ["escuela", "app"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-28g", "dia": "2026-12-28"},
     {"id": "reto-cabecera-app", "titulo": "El reto de 7 días, bien colocado en la app", "que": "La cabecera ya no se mete debajo de la hora, y hay una X para volver a la escuela.", "donde": ["escuela", "app"], "tipo": "arreglo", "estado": "publicado", "version": "2026-12-28f", "dia": "2026-12-28"},
     {"id": "procesos-llamada-closer", "titulo": "Procesos de ventas, cobros y monitor, con lo hablado en la reunión", "que": "Qué hacer antes de colgar, qué hacer si alguien devuelve un cobro, pausar por escrito y las tres tutorías. También el Guion y el Enfoque.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-28f", "dia": "2026-12-28"},
     {"id": "banner-bienvenida", "titulo": "El banner de «Bienvenida» se puede cambiar", "que": "Con «Editar portada», como en Recursos y en los canales. El nombre del alumno se sigue poniendo solo.", "donde": ["escuela"], "tipo": "arreglo", "estado": "publicado", "version": "2026-12-28e", "dia": "2026-12-28"},

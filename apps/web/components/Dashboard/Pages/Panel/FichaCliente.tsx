@@ -106,7 +106,7 @@ export function BloqueReto({ reto }: { reto: NonNullable<Ficha['reto']> }) {
     ...(reto.meta ? [{ t: 'Qué haría si ya hablara', v: reto.meta }] : []),
     { t: 'Dónde vive', v: [reto.vive, reto.tiempo?.toLowerCase(), reto.origen ? `de ${reto.origen}` : ''].filter(Boolean).join(' · ') },
     { t: 'Empezó', v: fechaCorta(reto.empezo) + (reto.ultimo ? ` · último día hecho el ${fechaCorta(reto.ultimo)}` : '') },
-  ]
+  ].filter((f) => f.v) // Quien se apuntó en la web y aún no ha contestado las preguntas.
   return (
     <Bloque icono={<Tag size={15} />} titulo="Reto de 7 días">
       <Estado tono={reto.caliente ? 'verde' : reto.hechos ? 'azul' : 'gris'} className="!text-[13px] !text-gray-900">

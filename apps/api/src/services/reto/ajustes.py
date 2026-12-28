@@ -1,11 +1,14 @@
 """
 Los ajustes del reto de 7 días (26/12/2026). Sin tabla: org_config `reto` =
-{"abierto": bool, "salida": "AAAA-MM-DD", "videos": {"1": enlace…}}.
+{"abierto": bool, "salida": "AAAA-MM-DD", "videos": {"1": enlace…}, "correos_systeme": bool}.
 
 ⚠️ **Nace cerrado**: solo se apuntan los administradores, la lista de pruebas
 (Novedades → «Quién ve lo nuevo ahora») y el grupo «Testers». Quien ya tenía su
 enlace personal sigue entrando. Abrirlo a todos es un botón del Panel (Ventas →
 Reto de 7 días).
+
+`correos_systeme`: True = los correos del reto los manda systeme.io (su flujo «Reto
+7 días») y la escuela deja de mandar el suyo. Encenderlo A LA VEZ que ese flujo.
 
 `salida`: el día en que empieza para todos los que se apunten antes. Pasado ese
 día, cada uno empieza cuando se apunta. A quien está en pruebas no le afecta.
@@ -50,7 +53,7 @@ def leer(cfg: Any) -> dict:
         salida = ""
     v = d.get("videos") if isinstance(d.get("videos"), dict) else {}
     videos = {str(n): str(v[str(n)]).strip()[:400] for n in range(1, 8) if reproductor(v.get(str(n)))}
-    return {"abierto": d.get("abierto") is True, "salida": salida, "videos": videos}
+    return {"abierto": d.get("abierto") is True, "salida": salida, "videos": videos, "correos_systeme": d.get("correos_systeme") is True}
 
 
 async def _fila(db: AsyncSession, org_id: int = 0):
@@ -70,7 +73,7 @@ async def ajustes(db: AsyncSession) -> dict:
         return leer(None)
 
 
-async def guardar(org_id: int, db: AsyncSession, abierto: Optional[bool] = None, salida: Optional[str] = None, videos: Optional[dict] = None) -> dict:
+async def guardar(org_id: int, db: AsyncSession, abierto: Optional[bool] = None, salida: Optional[str] = None, videos: Optional[dict] = None, correos_systeme: Optional[bool] = None) -> dict:
     from sqlalchemy.orm.attributes import flag_modified
 
     fila = await _fila(db, org_id)
@@ -80,6 +83,8 @@ async def guardar(org_id: int, db: AsyncSession, abierto: Optional[bool] = None,
     nuevo = leer(cfg)
     if abierto is not None:
         nuevo["abierto"] = bool(abierto)
+    if correos_systeme is not None:
+        nuevo["correos_systeme"] = bool(correos_systeme)
     if salida is not None:
         nuevo["salida"] = salida
     for n, enlace in (videos or {}).items():

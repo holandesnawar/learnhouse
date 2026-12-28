@@ -120,6 +120,45 @@ async def test_apuntarse_avanzar_y_la_ficha(db, _sin_correo, monkeypatch):
     assert json.loads(ev[0].extra)["respuestas"]["motivo"] == "medico"
 
 
+async def test_apuntarse_en_la_web_y_contestar_despues(db, _sin_correo, monkeypatch):
+    """28/12/2026: la web manda nombre, correo y WhatsApp; las preguntas, después."""
+    monkeypatch.setattr(R, "hoy_nl", lambda: "2027-01-05")
+    puestas, correos = [], []
+    monkeypatch.setattr("src.services.crm.systeme.etiquetar_sin_esperar", lambda e, n, t: puestas.append((e, t)))
+    monkeypatch.setattr(R, "_mandar_enlace", lambda *a: correos.append(a[0]))
+    datos = {"nombre": "Ana García", "email": "ana+reto@ejemplo.com", "telefono": "+31 6 1234 5678", "recorrido": "reto"}
+    r = await R.empezar(datos, db, salida="2027-01-11", correos_systeme=True)
+    assert r["nuevo"] and puestas == [("ana+reto@ejemplo.com", "Reto 7 días")]
+    # Con los correos en systeme.io, la escuela no manda el suyo.
+    assert correos == []
+    plan = await R.leer(r["token"], db)
+    assert plan["sin_preguntas"] and plan["empieza"] == "2027-01-11"
+    # Al closer no se le inventan respuestas.
+    f = await R.para_la_ficha("ana+reto@ejemplo.com", db)
+    assert f["sin_preguntas"] and f["motivo"] == f["trabajo"] == f["nivel"] == f["vive"] == ""
+
+    plan = await R.contestar(r["token"], ANA, db)
+    assert not plan["sin_preguntas"]
+    # Apuntarse otra vez en la web no borra lo contestado ni repite nada.
+    otra = await R.empezar(datos, db, correos_systeme=True)
+    assert not otra["nuevo"] and len(puestas) == 1
+    assert (await R.para_la_ficha("ana+reto@ejemplo.com", db))["motivo"] == "El médico y la farmacia"
+    # Con el correo de otra persona y otro teléfono no se entra en su reto.
+    with pytest.raises(R.RetoError) as exc:
+        await R.empezar({**datos, "telefono": "+34 600 111 222"}, db)
+    assert exc.value.status == 409
+
+    # Volver a entrar desde el botón de un correo (el «+» llega como espacio).
+    assert R.email_de(await R.recuperar("Ana reto@ejemplo.com", "5678", db)) == "ana+reto@ejemplo.com"
+    for correo, final in (("ana+reto@ejemplo.com", "0000"), ("ana+reto@ejemplo.com", ""), ("nadie@ejemplo.com", "5678")):
+        with pytest.raises(R.RetoError):
+            await R.recuperar(correo, final, db)
+
+    # Una prueba (reto cerrado) no pone etiqueta y sí recibe su enlace.
+    await R.empezar({**datos, "email": "prueba@ejemplo.com"}, db, prueba=True, correos_systeme=True)
+    assert len(puestas) == 1 and correos == ["prueba@ejemplo.com"]
+
+
 async def test_lo_que_no_vale(db, _sin_correo):
     for malo in ({"nombre": "", "email": "a@b.co", "telefono": "+31612345678"}, {"nombre": "Ana", "email": "mal", "telefono": "+31612345678"}, {"nombre": "Ana", "email": "a@b.co", "telefono": "12"}):
         with pytest.raises(R.RetoError):

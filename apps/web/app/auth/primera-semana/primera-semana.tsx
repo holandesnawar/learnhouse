@@ -8,6 +8,9 @@
  * - Sin enlace personal: las preguntas de Rida (`RetoVoz/Preguntas`).
  * - Con enlace (`?t=…`, o el que guarda el navegador): primero se graba su voz
  *   de hoy y luego sus siete días, cada uno a pantalla completa (`DiaPasos`).
+ *   Quien se apuntó en holandesnawar.com/reto contesta antes las preguntas.
+ * - Desde un correo de systeme.io (`?correo=…`): su reto si este navegador lo
+ *   recuerda; si no, el final de su WhatsApp (`RetoVoz/Volver`).
  *
  * ⚠️ Mientras está cerrado (Panel → Ventas → Reto de 7 días) solo se apunta
  * quien está en pruebas. El contenido lo arma el servidor: de un día cerrado no
@@ -20,6 +23,7 @@ import { Check, LockSimple, Play } from '@phosphor-icons/react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { BOTON, BOTON_2, Ondas, POPPINS, Rida, base, callar, diaLargo, pedir, sonar, useSuena, type Plan } from '@components/Pages/RetoVoz/comun'
 import Preguntas from '@components/Pages/RetoVoz/Preguntas'
+import Volver from '@components/Pages/RetoVoz/Volver'
 import DiaPasos, { Cierre } from '@components/Pages/RetoVoz/DiaPasos'
 import { Comparacion, GrabarTexto } from '@components/Pages/RetoVoz/AntesDespues'
 import Armazon, { PaginaConCandado, useEscuela, type Seccion } from './armazon'
@@ -38,6 +42,7 @@ export default function PrimeraSemana() {
   const [error, setError] = useState('')
   const [abierto, setAbierto] = useState(0)
   const [seccion, setSeccion] = useState<Seccion>('semana')
+  const [volver, setVolver] = useState(false)
   // Lo que tiene candado sale de la escuela de verdad (nombres y cifras).
   const escuela = useEscuela()
 
@@ -48,6 +53,7 @@ export default function PrimeraSemana() {
     } catch {}
     // `?nuevo=1`: empezar otra vez aunque el navegador recuerde un reto (para probarlo).
     setToken(params.get('t') || (params.get('nuevo') ? '' : guardado) || null)
+    setVolver(params.has('correo'))
     setListo(true)
   }, [params])
   useEffect(() => {
@@ -121,15 +127,27 @@ export default function PrimeraSemana() {
       ) : (
         <div className="min-h-[calc(100dvh-3.5rem)] bg-white">
           {token ? (
-            plan ? (
+            plan?.sin_preguntas ? (
+              <Preguntas utm={params} salida={plan.empieza} token={token} nombre={plan.nombre} onListo={entrar} onPlan={setPlan} />
+            ) : plan ? (
               <MiReto token={token} sesion={sesion} plan={plan} error={error} onPlan={setPlan} onDia={setAbierto} onLlamada={llamar} />
             ) : error ? (
               <Aviso texto={error} boton="Volver a empezar" onClick={salir} />
             ) : (
               <div data-cargando="" className="h-40" />
             )
+          ) : volver ? (
+            <Volver correo={params.get('correo') || ''} onListo={entrar} onNuevo={estado.abierto || estado.prueba ? () => setVolver(false) : undefined} />
           ) : estado.abierto || estado.prueba ? (
-            <Preguntas utm={params} salida={estado.abierto ? estado.salida : ''} onListo={entrar} />
+            <>
+              <Preguntas utm={params} salida={estado.abierto ? estado.salida : ''} onListo={entrar} />
+              <p className="px-5 pb-12 text-center text-[14.5px] text-[#3D4560]">
+                ¿Ya te apuntaste?{' '}
+                <button type="button" onClick={() => setVolver(true)} className="font-semibold text-[#0b2da0]">
+                  Entrar en mi reto
+                </button>
+              </p>
+            </>
           ) : (
             <Aviso texto="El reto de 7 días abre muy pronto. Síguenos en Instagram y te avisamos." />
           )}
@@ -254,7 +272,7 @@ function MiReto({ token, sesion, plan, error, onPlan, onDia, onLlamada }: { toke
           Grabar mi voz de hoy
         </button>
       ) : null}
-      <p className="mt-10 text-[13.5px] leading-relaxed text-[#5A6480]">Guarda esta página: es tu enlace personal, y también lo tienes en tu correo. ¿Dudas? info@holandesnawar.com</p>
+      <p className="mt-10 text-[13.5px] leading-relaxed text-[#5A6480]">Guarda esta página: es tu enlace personal. Si la pierdes, entra con tu correo. ¿Dudas? info@holandesnawar.com</p>
     </div>
   )
 }

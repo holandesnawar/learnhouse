@@ -15,10 +15,12 @@ import { pedir } from '@components/Pages/RetoVoz/comun'
 import { useTramos } from './useTramos'
 import { BOTON, BOTON_PRINCIPAL, Cifra, Estado, Seccion, SUB, TABLA, TD, TH, Tira } from './ui'
 
-type Persona = { email: string; nombre: string; telefono: string; empezo: string; hechos: number; de: number; ultimo: string; motivo: string; bloqueo: string; meta: string; caliente: boolean; pulso_llamada: boolean; se_grabo: string[]; prueba: boolean }
-type Datos = { ajustes: { abierto: boolean; salida: string; videos: Record<string, string> }; guiones: Record<string, { titulo: string; texto: string }>; personas: Persona[] }
+type Persona = { email: string; nombre: string; telefono: string; empezo: string; hechos: number; de: number; ultimo: string; motivo: string; bloqueo: string; meta: string; caliente: boolean; pulso_llamada: boolean; se_grabo: string[]; prueba: boolean; sin_preguntas: boolean }
+type Datos = { ajustes: { abierto: boolean; salida: string; correos_systeme: boolean; videos: Record<string, string> }; guiones: Record<string, { titulo: string; texto: string }>; personas: Persona[] }
 const CAMPO = 'h-9 w-full rounded-lg border border-[#E6E8EE] bg-white px-3 text-[14px] outline-none focus:border-[#1D0084]'
 const RUTA = '/auth/primera-semana'
+/** La página de la campaña: ahí se apunta la gente, y Meta puede medirlo. */
+const WEB = 'https://www.holandesnawar.com/reto'
 const corta = (iso: string) => (iso ? new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' }).format(new Date(iso)) : '')
 
 export default function RetoPanel() {
@@ -75,7 +77,7 @@ export default function RetoPanel() {
             type="button"
             className={BOTON}
             onClick={() => {
-              navigator.clipboard?.writeText(`${window.location.origin}${RUTA}`)
+              navigator.clipboard?.writeText(WEB)
               toast.success('Enlace copiado')
             }}
           >
@@ -98,7 +100,7 @@ export default function RetoPanel() {
       </div>
 
       <Tira>
-        <Cifra rotulo="Lo han empezado" valor={reales.length} />
+        <Cifra rotulo="Se han apuntado" valor={reales.length} />
         <Cifra rotulo="Grabaron su voz el día 1" valor={reales.filter((p) => p.se_grabo.includes('inicio')).length} />
         <Cifra rotulo="Han acabado los 7 días" valor={reales.filter((p) => p.hechos >= p.de).length} />
         <Cifra rotulo="Llamar primero" valor={reales.filter((p) => p.caliente).length} />
@@ -106,6 +108,23 @@ export default function RetoPanel() {
 
       <Seccion titulo="Día de salida" nota="Quien se apunte antes, empieza ese día. Después, cada uno empieza cuando se apunta. Vacío = empiezan al momento.">
         <input type="date" defaultValue={a.salida} key={a.salida} onBlur={(e) => e.target.value !== a.salida && void guardar({ salida: e.target.value }, 'Guardado')} className={`${CAMPO} max-w-[200px]`} />
+      </Seccion>
+
+      <Seccion titulo="Correos" nota="Pásalos a systeme.io a la vez que activas allí el flujo «Reto 7 días». Desde ese momento la escuela deja de mandar el suyo.">
+        <div className="flex flex-wrap items-center gap-3">
+          <Estado tono={a.correos_systeme ? 'verde' : 'gris'}>{a.correos_systeme ? 'Los manda systeme.io' : 'La escuela manda uno solo, con el enlace'}</Estado>
+          <button
+            type="button"
+            disabled={ocupado}
+            className={BOTON}
+            onClick={async () => {
+              if (!a.correos_systeme && !(await confirmar('¿Está ya activado en systeme.io el flujo «Reto 7 días»? Si no, quien se apunte no recibirá ningún correo.', { boton: 'Sí, está activado' }))) return
+              void guardar({ correos_systeme: !a.correos_systeme }, 'Guardado')
+            }}
+          >
+            {a.correos_systeme ? 'Que lo mande la escuela' : 'Pasarlos a systeme.io'}
+          </button>
+        </div>
       </Seccion>
 
       <Seccion titulo="Tus vídeos" nota={`${puestos} de 7 puestos. Mientras no haya vídeo, sale tu mensaje escrito. Pega el enlace de Bunny, YouTube o Vimeo.`}>
@@ -159,7 +178,7 @@ export default function RetoPanel() {
                       </Estado>
                       {p.pulso_llamada ? <span className={SUB}>pidió la llamada</span> : null}
                     </td>
-                    <td className={TD}>{p.motivo}</td>
+                    <td className={TD}>{p.motivo || (p.sin_preguntas ? 'Aún no ha contestado' : '—')}</td>
                     <td className={TD}>{p.bloqueo || '—'}</td>
                     <td className={`${TD} max-w-[280px]`}>{p.meta || '—'}</td>
                   </tr>

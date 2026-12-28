@@ -12438,7 +12438,14 @@ con IA al enviar el audio… solo para testers y admin».
 - Con 5 días hechos, o si pide la llamada, entra sola en Matrículas (`reto-caliente`). La
   llamada no se ofrece hasta el día 3.
 - `/auth/primera-semana?nuevo=1` empieza de cero. Tests `test_reto.py`, `test_reto_voz.py`.
-- Sin hacer: los correos de cada día (desde systeme.io) y «instala la app» cuando esté en
+- **La campaña (28/12/2026)**: la gente se apunta en **holandesnawar.com/reto** (nawar-web, `src/pages/reto.astro`), solo
+  con nombre, correo y WhatsApp, y contesta las preguntas ya dentro (`sin_preguntas`, `contestar`). Meta: `LeadReto`, no
+  «Lead». Al apuntarse, etiqueta «Reto 7 días» en systeme.io. Sus correos no pueden llevar el enlace personal: el botón
+  trae `?correo=…` y, si ese navegador no lo recuerda, se piden 4 cifras del WhatsApp (`recuperar`, `RetoVoz/Volver.tsx`).
+  Los correos están escritos allí SIN ACTIVAR: al activar el flujo «Reto 7 días», pulsar a la vez «Pasarlos a systeme.io»
+  en el Panel (`correos_systeme`). ⚠️ El plan deja 10 automatizaciones activas y ya hay 10: apagar antes la regla de «Black
+  Friday - lista».
+- Sin hacer: «instala la app» cuando esté en
   las tiendas. Sin probar con ElevenLabs y Claude de verdad ni en un iPhone.
 
 ## Entrar, crear cuenta y pagar, con la marca nueva (26/12/2026)

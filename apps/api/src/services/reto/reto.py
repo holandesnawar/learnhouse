@@ -35,8 +35,14 @@ cambiar una frase, pasarla por la skill `dutch-content-checker` o por un profe.
 Las frases con barra («de moeder / de vader») llevan `practica: False`: no
 entran en los ejercicios.
 
-Por decidir con el usuario (10/11): los correos de cada día (hoy solo sale el
-del enlace), la etiqueta de systeme.io y si quien se apunta entra en Matrículas.
+Desde el 28/12/2026 (campaña de año nuevo) la gente se apunta en la web,
+holandesnawar.com/reto, solo con nombre, correo y WhatsApp: así Meta puede medirlo
+y no se pierde a quien se va a media pregunta. Llega aquí con su enlace y contesta
+las preguntas después (`contestar`; mientras, `sin_preguntas`).
+- Al apuntarse, etiqueta «Reto 7 días» en systeme.io, que es quien manda los correos.
+- systeme.io no puede llevar el enlace personal: sus botones traen el correo
+  (`?correo=…`) y, si ese navegador no recuerda el reto, se pide el final del
+  WhatsApp (`recuperar`).
 """
 
 from __future__ import annotations
@@ -58,6 +64,8 @@ logger = logging.getLogger(__name__)
 
 TIPO = "reto"
 DIAS = 7
+#: La etiqueta de systeme.io que arranca los correos del reto.
+ETIQUETA = "Reto 7 días"
 #: Cuánto vale el enlace personal.
 DIAS_ENLACE = 120
 _CORREO_OK = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -534,6 +542,12 @@ def _ahora() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _mismo_final(uno: str, otro: str) -> bool:
+    """¿Acaban igual? Las cuatro últimas cifras, sin mirar el prefijo. Pura."""
+    a, b = (re.sub(r"\D", "", x or "")[-4:] for x in (uno, otro))
+    return len(b) == 4 and a == b
+
+
 async def _la_fila(email: str, db: AsyncSession) -> Optional[RetoSemana]:
     return (await db.execute(select(RetoSemana).where(RetoSemana.email == email).order_by(RetoSemana.id).limit(1))).scalars().first()  # type: ignore[arg-type]
 
@@ -567,15 +581,18 @@ def vista(fila: RetoSemana, todo: bool = False, hoy: Optional[str] = None, video
         # Se apuntó antes de la salida: aún no ha empezado.
         "empieza": fila.inicio if fila.inicio > hoy and not todo else "",
         "meta": limpiar_respuestas(respuestas)["meta"],
+        # Se apuntó en la web y aún no ha contestado las preguntas.
+        "sin_preguntas": not respuestas,
         "voz": para_la_vista(fila, respuestas),
     }
 
 
-async def empezar(datos: dict, db: AsyncSession, prueba: bool = False, salida: str = "") -> dict:
+async def empezar(datos: dict, db: AsyncSession, prueba: bool = False, salida: str = "", correos_systeme: bool = False) -> dict:
     """Apuntarse al reto. El mismo correo otra vez no empieza de cero: se le
     devuelve su plan (con las respuestas nuevas solo si aún no ha hecho nada).
     `prueba`: con el reto cerrado; no deja rastro en Contactos ni en Matrículas.
-    `salida`: el día en que arranca para todos; si ya pasó, empieza hoy."""
+    `salida`: el día en que arranca para todos; si ya pasó, empieza hoy.
+    Desde la web llega sin `respuestas`: las contesta después (`contestar`)."""
     email = str(datos.get("email") or "").strip().lower()[:255]
     nombre = re.sub(r"\s+", " ", str(datos.get("nombre") or "")).strip()[:120]
     if not nombre:
@@ -585,14 +602,20 @@ async def empezar(datos: dict, db: AsyncSession, prueba: bool = False, salida: s
     telefono = _telefono(datos.get("telefono"))
     if len(re.sub(r"\D", "", telefono)) < 6:
         raise RetoError("Escribe tu WhatsApp con el prefijo del país")
-    respuestas = limpiar_respuestas(datos.get("respuestas"))
+    # Sin contestar aún (viene de la web) se guarda vacío, no con lo de serie.
+    respuestas = limpiar_respuestas(datos["respuestas"]) if datos.get("respuestas") else {}
 
     fila = await _la_fila(email, db)
     nuevo = fila is None
     if fila is None:
         fila = RetoSemana(email=email, inicio=hoy_nl() if prueba else max(hoy_nl(), salida), prueba=prueba, created_at=_ahora())
+    elif not prueba and not _mismo_final(fila.telefono, telefono):
+        # Con solo el correo de otra persona no se entra en su reto (lleva su voz).
+        raise RetoError("Con ese correo ya te apuntaste, pero con otro WhatsApp. Escribe el mismo número o escríbenos a info@holandesnawar.com.", 409)
     if nuevo or prueba or not leer_hechos(fila.hechos):
-        fila.respuestas = json.dumps(respuestas, ensure_ascii=False)
+        # Volver a apuntarse en la web no borra lo que ya contestó.
+        if nuevo or respuestas:
+            fila.respuestas = json.dumps(respuestas, ensure_ascii=False)
         fila.nombre = nombre
     fila.telefono = telefono or fila.telefono
     fila.updated_at = _ahora()
@@ -604,8 +627,38 @@ async def empezar(datos: dict, db: AsyncSession, prueba: bool = False, salida: s
     if nuevo:
         if not prueba:
             await _a_la_ficha(TIPO, email, nombre, telefono, datos, respuestas, db)
-        await en_hilo(_mandar_enlace, email, nombre, token)
+            from src.services.crm.systeme import etiquetar_sin_esperar
+
+            etiquetar_sin_esperar(email, nombre, ETIQUETA)
+        # Con los correos en systeme.io, el suyo ya lleva el botón para entrar.
+        if prueba or not correos_systeme:
+            await en_hilo(_mandar_enlace, email, nombre, token)
     return {"ok": True, "nuevo": nuevo, "token": token}
+
+
+async def contestar(token: str, respuestas: Any, db: AsyncSession, todo: bool = False) -> dict:
+    """Las preguntas, de quien se apuntó en la web. Una vez empezado, su plan no cambia."""
+    email = email_de(token)
+    fila = await _la_fila(email, db) if email else None
+    if fila is None:
+        raise RetoError("Este enlace ya no vale.", 404)
+    if fila.respuestas in ("", "{}") or not leer_hechos(fila.hechos):
+        fila.respuestas = json.dumps(limpiar_respuestas(respuestas), ensure_ascii=False)
+        fila.updated_at = _ahora()
+        db.add(fila)
+        await db.commit()
+        await db.refresh(fila)
+    return vista(fila, todo, videos=await _videos(db))
+
+
+async def recuperar(email: str, final: str, db: AsyncSession) -> str:
+    """Su enlace, con el correo y las cuatro últimas cifras de su WhatsApp. El
+    mismo mensaje si el correo no está: no se dice quién se ha apuntado."""
+    # El «+» de un correo llega como espacio en los enlaces de systeme.io.
+    fila = await _la_fila((email or "").strip().replace(" ", "+").lower(), db)
+    if fila is None or not _mismo_final(fila.telefono, final):
+        raise RetoError("No coincide. Revisa el correo y las cuatro últimas cifras del WhatsApp con el que te apuntaste.")
+    return token_de(fila.email)
 
 
 async def _a_la_ficha(tipo: str, email: str, nombre: str, telefono: str, datos: dict, respuestas: dict, db: AsyncSession) -> None:
@@ -740,9 +793,12 @@ def resumen(fila: RetoSemana, hoy: Optional[str] = None) -> dict:
     from src.services.reto.voz import leer_voces
 
     try:
-        r = limpiar_respuestas(json.loads(fila.respuestas or "{}"))
+        crudas = json.loads(fila.respuestas or "{}")
     except (ValueError, TypeError):
-        r = limpiar_respuestas({})
+        crudas = {}
+    r = limpiar_respuestas(crudas)
+    # Sin contestar, lo de serie no es suyo: se deja en blanco.
+    si = bool(crudas)
     hechos = leer_hechos(fila.hechos)
     ultimo = max(hechos.values()) if hechos else ""
     origen_es = next((es for i, es, _nl in ORIGENES if i == r["origen"]), "")
@@ -753,10 +809,11 @@ def resumen(fila: RetoSemana, hoy: Optional[str] = None) -> dict:
         "de": DIAS,
         "dias": sorted(hechos),
         "ultimo": ultimo,
-        "motivo": _MOTIVOS.get(r["motivo"], ""),
-        "trabajo": _TRABAJO[r["trabajo"]][0],
-        "nivel": _NIVELES.get(r["nivel"], ""),
-        "vive": f"{vive}{' · ' + r['ciudad'] if r['ciudad'] else ''}",
+        "sin_preguntas": not si,
+        "motivo": _MOTIVOS.get(r["motivo"], "") if si else "",
+        "trabajo": _TRABAJO[r["trabajo"]][0] if si else "",
+        "nivel": _NIVELES.get(r["nivel"], "") if si else "",
+        "vive": f"{vive}{' · ' + r['ciudad'] if r['ciudad'] else ''}" if si else "",
         "origen": origen_es if r["origen"] != "otro" else "",
         "pulso_llamada": bool(fila.llamada_at),
         # A quién se llama primero: quien ha hecho cinco o más, o pidió la llamada.

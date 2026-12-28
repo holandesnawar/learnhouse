@@ -48,6 +48,7 @@ class AjustesIn(BaseModel):
     abierto: Optional[bool] = None
     salida: Optional[str] = None
     videos: Optional[dict] = None
+    correos_systeme: Optional[bool] = None
 
 
 class EmpezarIn(BaseModel):
@@ -69,6 +70,15 @@ class EmpezarIn(BaseModel):
 
 class DiaIn(BaseModel):
     dia: int
+
+
+class RespuestasIn(BaseModel):
+    respuestas: dict = {}
+
+
+class RecuperarIn(BaseModel):
+    email: str = ""
+    final: str = ""
 
 
 @router.get("/opciones", summary="Las preguntas del reto (público).")
@@ -114,7 +124,7 @@ async def api_empezar(
         if not prueba:
             raise HTTPException(status_code=403, detail="El reto todavía no está abierto. Vuelve pronto.")
     try:
-        return await R.empezar(cuerpo, db_session, prueba=prueba, salida=ajuste["salida"])
+        return await R.empezar(cuerpo, db_session, prueba=prueba, salida=ajuste["salida"], correos_systeme=ajuste["correos_systeme"])
     except R.RetoError as exc:
         raise _error(exc)
 
@@ -140,6 +150,35 @@ async def api_hecho(
 ):
     try:
         return await R.terminar_dia(token, body.dia, db_session, todo=await _en_pruebas(current_user, db_session))
+    except R.RetoError as exc:
+        raise _error(exc)
+
+
+@router.post("/plan/{token}/respuestas", summary="Las preguntas, de quien se apuntó en la web.")
+async def api_respuestas(
+    token: str,
+    body: RespuestasIn,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    try:
+        return await R.contestar(token, body.respuestas, db_session, todo=await _en_pruebas(current_user, db_session))
+    except R.RetoError as exc:
+        raise _error(exc)
+
+
+@router.post("/recuperar", summary="Volver a entrar con el correo y el final del WhatsApp (público).")
+async def api_recuperar(request: Request, body: RecuperarIn, db_session: AsyncSession = Depends(get_db_session)):
+    import hashlib
+
+    # Cuatro cifras se adivinan probando: pocos intentos por persona y por IP.
+    quien = hashlib.sha256(body.email.strip().replace(" ", "+").lower().encode()).hexdigest()[:20]
+    for clave, maximo in ((f"reto-recuperar:{quien}", 6), (f"reto-recuperar-ip:{get_client_ip(request)}", 20)):
+        permitido, _n, _espera = check_rate_limit(key=clave, max_attempts=maximo, window_seconds=3600)
+        if not permitido:
+            raise HTTPException(status_code=429, detail="Demasiados intentos. Prueba dentro de una hora o escríbenos a info@holandesnawar.com.")
+    try:
+        return {"token": await R.recuperar(body.email, body.final, db_session)}
     except R.RetoError as exc:
         raise _error(exc)
 
