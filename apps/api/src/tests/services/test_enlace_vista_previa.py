@@ -38,9 +38,9 @@ async def test_el_robot_no_crea_nada():
 
     with patch.object(E, "verificar", verificar):
         r = await R.api_pagar_enlace("tok", cuotas=None, db_session=None, user_agent="WhatsApp/2.24")
-        assert r.status_code == 200 and "Pago de la Formación Nawar" in r.body.decode()
+        assert r.status_code == 200 and "Pago de la Formación Holandés Nawar Principiante" in r.body.decode()
         r = await R.api_pagar_reserva("tok", db_session=None, user_agent="facebookexternalhit/1.1")
-        assert r.status_code == 200 and "Pago de la Formación Nawar" in r.body.decode()
+        assert r.status_code == 200 and "Pago de la Formación Holandés Nawar Principiante" in r.body.decode()
     assert llamado == []
 
 
