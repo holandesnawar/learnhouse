@@ -864,12 +864,13 @@ export interface AlumnoCierre {
   cierre: null | { decision: DecisionCierre; clases_hasta: string; cerradas: boolean; correo_at: string; fuera: boolean; por: string; at: string; indefinido: boolean }
 }
 export const getCierre = (orgId: number, t: string) =>
-  pedir<{ hoy: string; alumnos: AlumnoCierre[]; llamada: string; sin_subir: number[]; aviso: string }>(`panel/org/${orgId}/cierre`, 'GET', null, t)
+  pedir<{ hoy: string; alumnos: AlumnoCierre[]; llamada: string; sin_subir: number[]; activo: boolean; aviso: string }>(`panel/org/${orgId}/cierre`, 'GET', null, t)
 export const decidirCierre = (orgId: number, userId: number, d: { decision: DecisionCierre; clases_hasta: string; correo: boolean; paso: boolean; asunto: string; texto: string }, t: string) =>
   pedir<{ aviso: string }>(`panel/org/${orgId}/cierre/${userId}`, 'PUT', d, t)
 export const probarCierre = (orgId: number, userId: number, d: { asunto: string; texto: string }, t: string) =>
   pedir<{ ok: boolean }>(`panel/org/${orgId}/cierre/${userId}/prueba`, 'POST', d, t)
 export const deshacerCierre = (orgId: number, userId: number, t: string) => pedir<{ ok: boolean }>(`panel/org/${orgId}/cierre/${userId}`, 'DELETE', null, t)
+export const encenderCierre = (orgId: number, activo: boolean, t: string) => pedir<{ activo: boolean }>(`panel/org/${orgId}/cierre/activo`, 'PUT', { activo }, t)
 export const guardarEnlaceCierre = (orgId: number, llamada: string, t: string) => pedir<{ llamada: string }>(`panel/org/${orgId}/cierre/enlace`, 'PUT', { llamada }, t)
 
 export interface Campana {

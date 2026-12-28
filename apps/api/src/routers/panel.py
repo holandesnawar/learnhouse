@@ -1015,6 +1015,10 @@ class CierreEnlaceIn(BaseModel):
     llamada: str = ""
 
 
+class CierreActivoIn(BaseModel):
+    activo: bool = False
+
+
 async def _admin_cierre(request, org_id, current_user, db_session) -> None:
     await exigir_acceso(request, org_id, current_user, "contactos", db_session)
     if not await _es_admin(current_user, org_id, db_session):
@@ -1040,6 +1044,19 @@ async def api_cierre_enlace(
     await _admin_cierre(request, org_id, current_user, db_session)
     try:
         return {"llamada": await cierre.guardar_enlace(org_id, body.llamada, db_session)}
+    except cierre.CierreError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje) from exc
+
+
+@router.put("/org/{org_id}/cierre/activo", summary="Encender o apagar el fin de curso.")
+async def api_cierre_activo(
+    request: Request, org_id: int, body: CierreActivoIn, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.panel import cierre
+
+    await _admin_cierre(request, org_id, current_user, db_session)
+    try:
+        return {"activo": await cierre.encender(org_id, body.activo, db_session)}
     except cierre.CierreError as exc:
         raise HTTPException(status_code=exc.status, detail=exc.mensaje) from exc
 

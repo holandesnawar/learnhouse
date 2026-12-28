@@ -4,6 +4,7 @@
  * Panel → Alumnos → Fin de curso (28/12/2026), solo administradores: quién termina
  * sus 16 semanas y qué se hace con cada uno. «Sigue» (su certificado, la última
  * llamada y el siguiente nivel) o «Termina aquí» (un correo corto y nada más).
+ * ⚠️ Nace APAGADO (`activo`): se mira y uno se manda la carta, nada más.
  * La escuela propone; decide una persona, y nada se manda ni se cierra solo.
  * Lo de dentro: apps/api/src/services/panel/cierre.py.
  */
@@ -15,7 +16,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { confirmar } from '@/lib/nawar/confirmar'
 import { useRecordado } from '@/lib/nawar/recordado'
-import { decidirCierre, deshacerCierre, getCierre, guardarEnlaceCierre, probarCierre, type AlumnoCierre, type DecisionCierre } from '@services/panel/panel'
+import { decidirCierre, deshacerCierre, encenderCierre, getCierre, guardarEnlaceCierre, probarCierre, type AlumnoCierre, type DecisionCierre } from '@services/panel/panel'
 import { FichaDeAlumno } from './Ficha'
 import { useTramos } from './useTramos'
 import { BOTON, BOTON_PRINCIPAL, BOTON_TEXTO, CifraFiltro, ENLACE, Estado, Segmentado, TARJETA, Tira, type Tono } from './ui'
@@ -38,7 +39,7 @@ function senales(a: AlumnoCierre): string {
   return [`${a.avance} % de la formación`, `${a.directo} ${a.directo === 1 ? 'clase' : 'clases'} en directo`, `${a.tareas} ${a.tareas === 1 ? 'tarea' : 'tareas'}`, entro].join(' · ')
 }
 
-function Decidir({ a, hoy, orgId, token, alGuardar }: { a: AlumnoCierre; hoy: string; orgId: number; token: string; alGuardar: () => void }) {
+function Decidir({ a, hoy, activo, orgId, token, alGuardar }: { a: AlumnoCierre; hoy: string; activo: boolean; orgId: number; token: string; alGuardar: () => void }) {
   const [decision, setDecision] = useState<DecisionCierre | ''>(a.propuesta === 'mirar' ? '' : a.propuesta)
   const [hasta, setHasta] = useState(a.clases_hasta)
   const [carta, setCarta] = useState(decision ? a.cartas[decision] : { asunto: '', texto: '' })
@@ -93,9 +94,11 @@ function Decidir({ a, hoy, orgId, token, alGuardar }: { a: AlumnoCierre; hoy: st
             Su último día de clases en directo
             <input type="date" value={hasta} min={hoy} onChange={(e) => { const f = e.target.value; if (f) { setHasta(f); setCarta((c) => ({ ...c, texto: conFecha(c.texto, f) })) } }} className={`${CAMPO} mt-1 h-10 max-w-[200px] block`} />
           </label>
-          <label className="flex items-center gap-2.5 text-[14px] text-[#0B1020]">
-            <input type="checkbox" checked={correo} onChange={(e) => setCorreo(e.target.checked)} className="w-4 h-4 accent-[#1D0084]" /> Mandarle este correo
-          </label>
+          {activo ? (
+            <label className="flex items-center gap-2.5 text-[14px] text-[#0B1020]">
+              <input type="checkbox" checked={correo} onChange={(e) => setCorreo(e.target.checked)} className="w-4 h-4 accent-[#1D0084]" /> Mandarle este correo
+            </label>
+          ) : null}
           {correo ? (
             <div className="space-y-2.5">
               <input value={carta.asunto} onChange={(e) => setCarta({ ...carta, asunto: e.target.value })} aria-label="Asunto" className={`${CAMPO} h-10 font-semibold`} />
@@ -103,15 +106,17 @@ function Decidir({ a, hoy, orgId, token, alGuardar }: { a: AlumnoCierre; hoy: st
               <p className="text-[13px] text-[#6B7384]">Donde pone [certificado] o [llamada] sale su botón. Si borras esa línea, el botón no sale.</p>
             </div>
           ) : null}
-          {decision === 'sigue' ? (
+          {activo && decision === 'sigue' ? (
             <label className="flex items-center gap-2.5 text-[14px] text-[#0B1020]">
               <input type="checkbox" checked={paso} onChange={(e) => setPaso(e.target.checked)} className="w-4 h-4 accent-[#1D0084]" /> Apuntarme su última llamada en Seguimiento
             </label>
           ) : null}
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={guardar} disabled={!!ocupado} className={`${BOTON_PRINCIPAL} !h-10`}>
-              {ocupado === 'guardar' ? <Loader2 size={15} className="animate-spin" /> : null}{correo ? 'Guardar y mandar' : 'Guardar'}
-            </button>
+            {activo ? (
+              <button type="button" onClick={guardar} disabled={!!ocupado} className={`${BOTON_PRINCIPAL} !h-10`}>
+                {ocupado === 'guardar' ? <Loader2 size={15} className="animate-spin" /> : null}{correo ? 'Guardar y mandar' : 'Guardar'}
+              </button>
+            ) : null}
             {correo ? <button type="button" onClick={prueba} disabled={!!ocupado} className={`${BOTON} !h-10`}>{ocupado === 'prueba' ? <Loader2 size={15} className="animate-spin" /> : null}Mandármelo a mí</button> : null}
           </div>
         </>
@@ -157,6 +162,16 @@ export default function FinDeCurso() {
     if (r.ok) cargar()
     else toast.error(r.error || 'No se ha podido deshacer')
   }
+  const encender = async (si: boolean) => {
+    const ok = await confirmar(
+      si ? 'Podrás decidir quién sigue y quién termina. No sale nada hasta que decidas con cada alumno.' : 'No se guardarán decisiones, no saldrá ningún correo y no se cerrará ninguna clase más.',
+      { boton: si ? 'Encender' : 'Apagar' },
+    )
+    if (!ok) return
+    const r = await encenderCierre(org.id, si, token)
+    if (r.ok) cargar()
+    else toast.error(r.error || 'No se ha podido cambiar')
+  }
   const guardarEnlace = async () => {
     const r = await guardarEnlaceCierre(org.id, enlace || '', token)
     if (!r.ok) return void toast.error(r.error || 'No se ha podido guardar')
@@ -166,6 +181,14 @@ export default function FinDeCurso() {
 
   return (
     <div className="space-y-5 max-w-[980px]">
+      {!datos.activo ? (
+        <div className={`${TARJETA} px-4 sm:px-5 py-4 flex flex-wrap items-center gap-x-4 gap-y-3`}>
+          <p className="flex-1 min-w-[240px] text-[14.5px] leading-relaxed text-[#0B1020]">
+            <span className="font-semibold">Apagado.</span> Puedes mirarlo y mandarte los correos a ti. A los alumnos no les llega nada ni se les cierra nada.
+          </p>
+          <button type="button" onClick={() => encender(true)} className={BOTON}>Encender</button>
+        </div>
+      ) : null}
       <Tira>
         <CifraFiltro rotulo="Por decidir" valor={de('decidir').length} nota="Desde la semana 14" activo={ver === 'decidir'} onClick={() => setVer('decidir')} />
         <CifraFiltro rotulo="Siguen" valor={de('sigue').length} nota="Última llamada y siguiente nivel" activo={ver === 'sigue'} onClick={() => setVer('sigue')} />
@@ -206,7 +229,7 @@ export default function FinDeCurso() {
                     </div>
                   )}
                 </div>
-                {on && !c ? <Decidir a={a} hoy={datos.hoy} orgId={org.id} token={token} alGuardar={() => { setAbierto(null); cargar() }} /> : null}
+                {on && !c ? <Decidir a={a} hoy={datos.hoy} activo={datos.activo} orgId={org.id} token={token} alGuardar={() => { setAbierto(null); cargar() }} /> : null}
               </article>
             )
           })}
@@ -227,7 +250,7 @@ export default function FinDeCurso() {
             <button type="button" onClick={() => setEnlace(null)} className={`${BOTON_TEXTO} !h-10`}>Cancelar</button>
           </div>
         ) : null}
-        <p className="mt-2 text-[13px] text-[#6B7384]">Las clases en directo se cuentan desde el 27 de octubre de 2026. A quien no decidas nada no se le cierra ni se le escribe.</p>
+        <p className="mt-2 text-[13px] text-[#6B7384]">Las clases en directo se cuentan desde el 27 de octubre de 2026. A quien no decidas nada no se le cierra ni se le escribe.{datos.activo ? <> <button type="button" onClick={() => encender(false)} className={ENLACE}>Apagar el fin de curso</button></> : null}</p>
       </div>
       {ficha ? <FichaDeAlumno userId={ficha.user_id} nombre={ficha.nombre} onClose={() => setFicha(null)} /> : null}
     </div>

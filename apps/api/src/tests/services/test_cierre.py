@@ -64,6 +64,7 @@ async def _ve(db, org, uid):
 async def escuela(db, org):
     await _montar(db, org)
     await _entro_hace(db, 21, 115)
+    await C.encender(org.id, True, db)
     AP.olvidar()
     acceso_cerrado.olvidar()
     yield db, org
@@ -121,3 +122,19 @@ async def test_quien_no_esta_terminando_no_se_puede_cerrar(escuela):
     db, org = escuela
     with pytest.raises(C.CierreError):
         await C.decidir(org.id, 22, {"decision": "termina"}, "Rida", 1, db)
+
+
+async def test_apagado_no_sale_ni_se_cierra_nada(escuela):
+    db, org = escuela
+    await C.guardar_enlace(org.id, "https://calendly.com/x", db)
+    assert await C.activo(org.id, db)  # guardar el enlace no lo apaga
+    await C.encender(org.id, False, db)
+    assert (await C.pagina(org.id, db))["activo"] is False and await C.enlace_llamada(org.id, db)
+    with patch("src.services.users.emails.send_cierre_curso_email") as correo:
+        with pytest.raises(C.CierreError):
+            await C.decidir(org.id, 21, {"decision": "sigue", "correo": True, "asunto": "a", "texto": "b"}, "Rida", 1, db)
+    correo.assert_not_called()
+    db.add(CierreAlumno(org_id=org.id, user_id=21, decision="termina", clases_hasta="2020-01-01", por="", at=""))
+    await db.commit()
+    assert await C.tarea_diaria(org.id, db) == {"clases_cerradas": 0, "fuera": 0, "fallos": 0}
+    assert await _ve(db, org, 21) == {"Masterclass"}
