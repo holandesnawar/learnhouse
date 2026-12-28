@@ -5,7 +5,7 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { getCertificateByUuid } from '@services/courses/certifications'
 import CertificatePreview from '@components/Dashboard/Pages/Course/EditCourseCertification/CertificatePreview'
 import { downloadCertificatePdf, certificateFileName } from './downloadCertificatePdf'
-import { getUriWithOrg } from '@services/config/config'
+import { urlVerificar, verificarParaLeer } from '@/lib/nawar/verificar'
 import { Download, ShieldCheck, Loader2 } from 'lucide-react'
 
 /**
@@ -40,7 +40,7 @@ export default function MyCertificatePage(props: { orgslug: string; uuid: string
     }
   }, [props.uuid, org?.id])
 
-  const verifyUrl = getUriWithOrg(props.orgslug, `/certificates/${props.uuid}/verify`)
+  const verifyUrl = urlVerificar(props.uuid)
 
   const download = async () => {
     setDownloading(true)
@@ -141,10 +141,12 @@ export default function MyCertificatePage(props: { orgslug: string; uuid: string
           Código de verificación
         </p>
         <p className="mt-1.5 text-[13px] text-[#0a1656]/80 leading-relaxed">
-          Cada certificado lleva un código único. Sirve para que una empresa o
-          una escuela compruebe que es de verdad: al abrir el enlace (o escanear
-          el QR del propio certificado) sale una página con tu nombre y la fecha.
-          Nadie puede fabricarse uno por su cuenta.
+          Con el QR de tu certificado, o escribiendo este código en{' '}
+          <a href={verifyUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0b2da0] underline underline-offset-2">
+            {verificarParaLeer()}
+          </a>
+          , una empresa o una escuela comprueba que es de verdad. No necesita
+          cuenta: ve tu nombre, el curso y el día en que lo terminaste.
         </p>
         <code className="block mt-2 text-[12px] break-all text-[#0b2da0]">
           {data.certificate_user?.user_certification_uuid}

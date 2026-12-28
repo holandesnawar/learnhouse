@@ -4,7 +4,10 @@ import { TusInsignias } from '@components/Pages/Insignias/Insignias'
 import { SeccionPuntos } from '@components/Pages/Puntos/TusPuntos'
 import { useMemo, useState, type CSSProperties } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Check, ChevronDown, RotateCcw } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { useLHSession } from '@components/Contexts/LHSessionContext'
+import { getUserCertificates } from '@services/courses/certifications'
+import { ArrowRight, Award, Check, ChevronDown, RotateCcw } from 'lucide-react'
 import { getUriWithOrg } from '@services/config/config'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useStudentInsights } from '@/hooks/queries/useStudentInsights'
@@ -130,6 +133,18 @@ export default function MiProgreso({ orgslug }: { orgslug: string }) {
     [modules]
   )
 
+  // Su certificado, si ya lo tiene (28/12/2026): después del correo, se encuentra aquí.
+  const token = (useLHSession() as any)?.data?.tokens?.access_token as string | undefined
+  const { data: certificado } = useQuery({
+    queryKey: ['mi-certificado', courseUuid],
+    queryFn: async () => {
+      const r: any = await getUserCertificates(`course_${courseUuid}`, org.id, token!)
+      return (r?.success && r.data?.[0]?.certificate_user?.user_certification_uuid) || null
+    },
+    enabled: Boolean(courseUuid && org?.id && token),
+    staleTime: 60_000,
+  })
+
   const racha = insights?.progress?.current_streak ?? 0
 
   return (
@@ -160,6 +175,19 @@ export default function MiProgreso({ orgslug }: { orgslug: string }) {
         </div>
       ) : (
         <div className="mt-6 space-y-6">
+          {certificado ? (
+            <Link
+              href={getUriWithOrg(orgslug, `/certificates/${certificado}`)}
+              className="flex items-center gap-4 rounded-2xl border border-[#E4E8F2] bg-white p-5 text-[#0B1033] hover:text-[#0b2da0]"
+            >
+              <Award size={26} strokeWidth={1.8} className="flex-none text-[#0b2da0]" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[16px] font-semibold">Tu certificado ya está listo</span>
+                <span className="block text-[14px] text-[#2B3154]">Míralo y descárgalo en PDF.</span>
+              </span>
+              <ArrowRight size={18} className="flex-none" />
+            </Link>
+          ) : null}
           {/* Dónde vas */}
           <section className="rounded-2xl border border-[#E4E8F2] bg-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-7">
             <Anillo pct={totals.pct} />

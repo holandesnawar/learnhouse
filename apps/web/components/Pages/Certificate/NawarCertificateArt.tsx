@@ -1,15 +1,17 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
+import QRCode from 'qrcode'
 import { BRAND } from '@/lib/brand'
+import { urlVerificar, verificarParaLeer } from '@/lib/nawar/verificar'
 
 /**
  * Certificado Holandés Nawar.
  *
- * El diseño (olas azules, logo, marca de agua, firmas y todo el texto en
- * neerlandés) vive en una imagen de fondo — `BRAND.certificado`, un PNG
- * de 4000×2828 hecho en Canva (el logo y la marca de agua son los nuevos desde
- * el 22/12/2026, puestos encima de aquel diseño: lo demás no se movió). Aquí encima solo se ponen las dos cosas que
- * cambian en cada alumno: **su nombre** y **la fecha** en que terminó.
+ * Es el certificado de FINALIZACIÓN: dice que ha terminado («heeft afgerond»), no
+ * que ha aprobado («met goed gevolg» es para el diploma, cuando exista). El
+ * diseño del usuario (28/12/2026) vive en una imagen de fondo, `BRAND.certificado`,
+ * que saca `scripts/generar-certificado.cjs`. Encima va lo que cambia en cada
+ * alumno: el año, su nombre, la fecha y, abajo, el QR y el código para comprobarlo.
  *
  * Por qué la imagen está en `public/` de la propia web y no en el CDN: el PDF
  * se genera en el navegador del alumno capturando este nodo, y el navegador se
@@ -26,46 +28,11 @@ export const CERT_H = 1414
 
 const FONDO_URL = BRAND.certificado
 
-/** El color del nombre.
- *
- * En negro y no en el degradado azul: es el mismo tono con el que están
- * escritos el título y el párrafo del fondo, así que el nombre deja de parecer
- * un añadido y pasa a formar parte del documento. Gana en seriedad, que es
- * justo lo que se le pide a un certificado.
- *
- * Si algún día se quiere recuperar el degradado, basta con devolverle dos
- * colores distintos: el dibujado ya lo contempla.
- */
-const TINTA_CENTRO = '#111111'
-const TINTA_BORDE = '#111111'
-
-// Coordenadas medidas sobre el propio PNG, no a ojo:
-//   subtítulo "Dit certificaat verklaart dat:"  acaba en y=410
-//   línea divisoria con destellos               de y=687 a y=734
-//   párrafo "De cursus…"                        de y=800 a y=892
-//   firmas                                      a partir de y=958
-const NOMBRE_TAM = 140          // Poppins bold; hay sitio de sobra sobre la línea
-const NOMBRE_BASE_Y = 638       // dónde apoya el nombre, justo encima de la línea
-const NOMBRE_ANCHO_MAX = 1500   // más allá se encoge, para que nunca toque los bordes
-
-// La fecha CONTINÚA la frase del fondo; no va debajo.
-//
-// El diseño lo tiene previsto, y se ve midiendo el PNG: el subtítulo y la
-// primera línea del párrafo están centrados en el papel (x≈2008 de 4000), pero
-// la segunda —la que acaba en "op"— está desplazada 215 px a la IZQUIERDA. Ese
-// hueco de 429 px que queda a su derecha es el sitio de la fecha: puesta ahí,
-// la frase entera queda centrada.
-// El cuerpo sale de medir el propio párrafo: sus ascendentes miden 58 px en el
-// PNG de 4000, o sea 29 en el lienzo de 2000, que en Poppins corresponde a un
-// cuerpo de ~39 px. Con 41 se notaba más grande que la frase.
-const FECHA_TAM = 39
-const FECHA_X = 1253            // "op" acaba en 1240,5; +12,5 px de espacio
-const FECHA_BASE_Y = 883.5      // la línea de base del párrafo, medida en el PNG
-// De la línea de base a la esquina superior de la caja de texto. El 0,85 es la
-// métrica de Poppins con `line-height` igual al cuerpo, y el +1,5 es la
-// corrección que hizo falta al medir el resultado ya renderizado: con la cuenta
-// teórica a secas la fecha quedaba un pelo por encima de la frase.
-const FECHA_TOP_Y = FECHA_BASE_Y - FECHA_TAM * 0.85 + 1.5
+const NOMBRE_TAM = 140 // Poppins bold; hay sitio de sobra sobre la línea
+const NOMBRE_BASE_Y = 638 // dónde apoya el nombre, justo encima de la línea
+const NOMBRE_ANCHO_MAX = 1500 // más allá se encoge, para que nunca toque los bordes
+const NEGRO = '#120a10'
+const QR = 132
 
 export interface NawarCertificateArtProps {
   studentName?: string
@@ -81,92 +48,100 @@ export interface NawarCertificateArtProps {
   innerRef?: React.RefObject<HTMLDivElement | null>
 }
 
+/** La familia real la pone next/font con un nombre generado: se lee de su variable. */
+const familia = (variable: string, reserva: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(variable).trim() || reserva
+
 /**
- * Pinta el nombre en un `<canvas>`.
- *
- * Podría ser un `<div>` con `background-clip:text`, que es como se hace
- * normalmente un texto con degradado — pero html2canvas, que es quien genera
- * el PDF, no sabe recortar un fondo contra las letras: saldría un rectángulo
- * de color macizo tapando el nombre. Y en SVG el problema es otro: al
- * serializarlo se pierde la tipografía de la página y el nombre saldría en una
- * letra cualquiera.
- *
- * Un canvas no tiene ninguno de los dos problemas: html2canvas copia su mapa
- * de bits tal cual, así que lo que se ve en pantalla es exactamente lo que
- * acaba en el PDF, degradado incluido.
+ * Todo lo que cambia en cada alumno, dibujado en UN lienzo encima del fondo. En un
+ * lienzo y no en texto de la página porque el PDF es una foto de esto
+ * (`downloadCertificatePdf`): así lo que se ve es exactamente lo que se descarga.
  */
-function NombreEnCanvas({ nombre }: { nombre: string }) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const [listo, setListo] = useState(false)
-  // Se vuelve a dibujar cuando las tipografías terminan de cargar: el primer
-  // pintado puede caer en la letra de reserva y se quedaría así para siempre.
-  const [fuentesListas, setFuentesListas] = useState(false)
+function LoSuyo({ nombre, fecha, codigo }: { nombre: string; fecha: string; codigo: string }) {
+  const ref = useRef<HTMLCanvasElement | null>(null)
+
   useEffect(() => {
     let vivo = true
-    document.fonts?.ready.then(() => vivo && setFuentesListas(true))
+    const pintar = async () => {
+      const poppins = `${familia('--font-poppins', 'Poppins')}, sans-serif`
+      const inter = `${familia('--font-inter', 'Inter')}, sans-serif`
+      // Un lienzo no espera a las letras: si no están, se queda la de reserva.
+      await Promise.all(
+        [`700 40px ${poppins}`, `600 40px ${poppins}`, `500 40px ${inter}`, `400 40px ${inter}`].map((f) =>
+          document.fonts.load(f, 'Añ0').catch(() => [])
+        )
+      )
+      const qr = codigo
+        ? await QRCode.toCanvas(document.createElement('canvas'), urlVerificar(codigo), {
+            width: QR * 4,
+            margin: 0,
+            errorCorrectionLevel: 'M',
+            color: { dark: '#160070', light: '#ffffff00' },
+          }).catch(() => null)
+        : null
+      const lienzo = ref.current
+      const ctx = vivo ? lienzo?.getContext('2d') : null
+      if (!lienzo || !ctx) return
+
+      ctx.setTransform(2, 0, 0, 2, 0, 0)
+      ctx.clearRect(0, 0, CERT_W, CERT_H)
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'alphabetic'
+      const medio = CERT_W / 2
+      const texto = (t: string, letra: string, y: number, color = NEGRO) => {
+        ctx.font = letra
+        ctx.fillStyle = color
+        ctx.fillText(t, medio, y)
+      }
+
+      // El año, en su pastilla («28 april 2027» → 2027).
+      const anio = /\b(20\d\d)\b/.exec(fecha)?.[1]
+      if (anio) {
+        const azul = ctx.createLinearGradient(medio - 90, 0, medio + 90, 0)
+        azul.addColorStop(0, '#160082')
+        azul.addColorStop(0.5, '#0060c9')
+        azul.addColorStop(1, '#160082')
+        ctx.fillStyle = azul
+        ctx.beginPath()
+        ctx.arc(medio - 63.5, 248.5, 26.5, Math.PI / 2, -Math.PI / 2)
+        ctx.arc(medio + 63.5, 248.5, 26.5, -Math.PI / 2, Math.PI / 2)
+        ctx.fill()
+        ctx.font = `600 27px ${poppins}`
+        ctx.fillStyle = '#ffffff'
+        const cifra = 21
+        ;[...anio].forEach((c, i) => ctx.fillText(c, medio + (i - 1.5) * cifra, 258))
+      }
+
+      if (nombre) {
+        ctx.font = `700 ${NOMBRE_TAM}px ${poppins}`
+        const ancho = ctx.measureText(nombre).width
+        // Un nombre muy largo se encoge en vez de salirse del papel.
+        const tam = ancho > NOMBRE_ANCHO_MAX ? Math.floor(NOMBRE_TAM * (NOMBRE_ANCHO_MAX / ancho)) : NOMBRE_TAM
+        texto(nombre, `700 ${tam}px ${poppins}`, NOMBRE_BASE_Y)
+      }
+
+      if (fecha) texto(`heeft afgerond op ${fecha}`, `500 40px ${inter}`, 904)
+
+      // Con esto, cualquiera comprueba que es nuestro (/verificar).
+      if (codigo) {
+        if (qr) ctx.drawImage(qr as unknown as HTMLCanvasElement, medio - QR / 2, 1062, QR, QR)
+        texto(`Echtheid controleren: ${verificarParaLeer()}`, `500 21px ${inter}`, 1232)
+        texto(codigo, `400 21px ${inter}`, 1262)
+      }
+      lienzo.dataset.listo = '1'
+    }
+    pintar()
     return () => {
       vivo = false
     }
-  }, [])
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas || !nombre) return
-
-    const alto = Math.round(NOMBRE_TAM * 1.6)
-    // Se dibuja al doble de resolución para que no se vea pixelado al ampliar
-    // ni al imprimir; el tamaño en pantalla lo fija el CSS.
-    const escala = 2
-    canvas.width = CERT_W * escala
-    canvas.height = alto * escala
-
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    ctx.scale(escala, escala)
-
-    // La familia real la pone next/font con un nombre generado, así que se lee
-    // de la variable CSS en vez de escribir "Poppins" a pelo.
-    const familia =
-      getComputedStyle(document.documentElement)
-        .getPropertyValue('--font-poppins')
-        .trim() || 'Poppins'
-
-    let tam = NOMBRE_TAM
-    ctx.font = `700 ${tam}px ${familia}, sans-serif`
-    const ancho = ctx.measureText(nombre).width
-    if (ancho > NOMBRE_ANCHO_MAX) {
-      // Nombres muy largos: se encogen en vez de salirse del papel.
-      tam = Math.floor(tam * (NOMBRE_ANCHO_MAX / ancho))
-      ctx.font = `700 ${tam}px ${familia}, sans-serif`
-    }
-
-    const cx = CERT_W / 2
-    const cy = alto * 0.62
-    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, CERT_W * 0.34)
-    grad.addColorStop(0, TINTA_CENTRO)
-    grad.addColorStop(0.5, TINTA_CENTRO)
-    grad.addColorStop(1, TINTA_BORDE)
-
-    ctx.clearRect(0, 0, CERT_W, alto)
-    ctx.fillStyle = grad
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'alphabetic'
-    ctx.fillText(nombre, cx, cy)
-    setListo(true)
-  }, [nombre, fuentesListas])
+  }, [nombre, fecha, codigo])
 
   return (
     <canvas
-      ref={canvasRef}
-      style={{
-        position: 'absolute',
-        left: 0,
-        top: `${NOMBRE_BASE_Y - NOMBRE_TAM}px`,
-        width: `${CERT_W}px`,
-        height: `${Math.round(NOMBRE_TAM * 1.6)}px`,
-        opacity: listo ? 1 : 0,
-        transition: 'opacity .15s',
-      }}
+      ref={ref}
+      width={CERT_W * 2}
+      height={CERT_H * 2}
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
     />
   )
 }
@@ -179,7 +154,6 @@ const NawarCertificateArt: React.FC<NawarCertificateArtProps> = ({
 }) => {
   const contenedorRef = useRef<HTMLDivElement | null>(null)
   const [escala, setEscala] = useState(1)
-
   // El lienzo es fijo (2000×1414) y se encoge con transform para caber en su
   // hueco. Así lo que se ve y lo que se captura son el mismo nodo, y no hay
   // dos diseños que mantener.
@@ -219,46 +193,7 @@ const NawarCertificateArt: React.FC<NawarCertificateArtProps> = ({
           }}
         />
 
-        {studentName ? <NombreEnCanvas nombre={studentName} /> : null}
-
-        {awardedDate ? (
-          <div
-            style={{
-              position: 'absolute',
-              left: `${FECHA_X}px`,
-              top: `${FECHA_TOP_Y}px`,
-              lineHeight: `${FECHA_TAM}px`,
-              fontFamily: 'var(--font-poppins), Poppins, sans-serif',
-              fontWeight: 700,
-              fontSize: `${FECHA_TAM}px`,
-              color: '#111111',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {awardedDate}
-          </div>
-        ) : null}
-
-        {/* El código de verificación, discreto y abajo: es lo que permite a un
-            tercero comprobar que el certificado es auténtico, y el correo que
-            avisa al alumno lo menciona. */}
-        {certificateId ? (
-          <div
-            style={{
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              bottom: '96px',
-              textAlign: 'center',
-              fontFamily: 'var(--font-inter), Inter, sans-serif',
-              fontSize: '15px',
-              letterSpacing: '0.04em',
-              color: 'rgba(17,17,17,0.42)',
-            }}
-          >
-            {certificateId}
-          </div>
-        ) : null}
+        <LoSuyo nombre={studentName || ''} fecha={awardedDate || ''} codigo={certificateId || ''} />
       </div>
     </div>
   )

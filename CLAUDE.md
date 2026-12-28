@@ -9361,6 +9361,19 @@ administradores y la lista de pruebas de Novedades con acceso al Panel (`puedeNu
   el acceso (la web y las condiciones dicen 6 meses), el contrato de compromiso y separar el enlace de pago único.
 - En la app, el reto (`auth/primera-semana/armazon.tsx`) lleva su propia cabecera con una X: sin el menú de candados.
 
+## Certificado de finalización, comprobarlo y el diploma (28/12/2026)
+Decidido con el usuario: **terminar no es aprobar**. Certificado («heeft afgerond») a quien supera los 10 módulos;
+diploma («met goed gevolg») a quien además aprueba el examen final. Quien no completa la formación, ninguno.
+- **La regla**: `services/courses/certificado_formacion.py` (cabecera: LEERLA), con la misma del 80 % de las insignias.
+  Mientras no estén los 10 módulos subidos no sale a nadie. Los demás cursos siguen con el 100 %.
+- **El dibujo**: fondo `nawar-certificado-finalizacion.png` (`scripts/generar-certificado.cjs`) y, encima, UN lienzo con lo de
+  cada alumno (`NawarCertificateArt.tsx`). El PDF junta esos dos, sin html2canvas: antes salía sin el nombre. La web
+  enseña el mismo (`certificado-fin-*.webp`): si cambia uno, el otro.
+- **`/verificar`** (`app/auth/verificar`, público por `proxy.ts`): el QR y el código impresos llevan ahí. **No cambiar esa
+  dirección**: va en papeles ya dados. `/certificates/<código>/verify` redirige. El diploma entrará como otro `documento`.
+- **El diploma**: solo la maqueta (`scripts/diploma/maqueta.html`). Se monta cuando exista el examen final. La escuela sigue
+  sin cerrar el acceso a los 6 meses.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.

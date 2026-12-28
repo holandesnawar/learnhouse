@@ -79,6 +79,8 @@
 .ac .ac-cuentas div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--raya); font-size: 17px; line-height: 25px; }
 .ac .ac-cuentas div:last-child { border-bottom: 1px solid var(--raya); }
 .ac .ac-cuentas dd { margin: 0; font-weight: 600; text-align: right; }
+.ac .ac-datos dt { flex: none; }
+.ac .ac-datos dd { min-width: 0; overflow-wrap: anywhere; }
 .ac .ac-cuentas dd.dia::first-letter { text-transform: uppercase; }
 
 @media (max-width: 900px) {
