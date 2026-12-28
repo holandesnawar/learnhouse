@@ -13,7 +13,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
-import { Books, BookOpenText, CaretDown, CaretRight, CheckSquare, PencilSimpleLine, X, Check } from '@phosphor-icons/react'
+import { Books, BookOpenText, CalendarDots, CaretDown, CaretRight, CheckSquare, PencilSimpleLine, X, Check } from '@phosphor-icons/react'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
 import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import { mediaSrc } from '@services/messages/direct'
@@ -49,6 +49,15 @@ function Fila({ icono, titulo, detalle, href, onClick, children }: { icono: Reac
 function Lista({ d, ruta, abrirProceso }: { d: TrabajoHoy; ruta: (p: string) => string; abrirProceso: (id: number) => void }) {
   return (
     <ul className="divide-y divide-[#EEF1F7]">
+      {(d.reuniones || []).map((r) => (
+        <Fila
+          key={`r${r.id}`}
+          icono={<CalendarDots size={22} />}
+          titulo={r.titulo}
+          href={ruta(`/equipo?vista=reuniones&r=${r.id}`)}
+          detalle={r.elegir ? 'Reunión · ya han contestado todos: elige la hora' : r.me_toca ? (r.cuando ? `Reunión · ${r.cuando} · di si vas` : `${r.de} propone una reunión: di qué horas te van`) : `Reunión · ${r.cuando}`}
+        />
+      ))}
       {d.modulos.map((m) => {
         const pct = m.total ? Math.round((m.hechas / m.total) * 100) : 0
         return (
@@ -120,7 +129,7 @@ function Lista({ d, ruta, abrirProceso }: { d: TrabajoHoy; ruta: (p: string) => 
   )
 }
 
-const vacio = (d: TrabajoHoy) => !d.modulos.length && !d.tareas.length && !d.procesos.length && !(d.corregir || []).length
+const vacio = (d: TrabajoHoy) => !(d.reuniones || []).length && !d.modulos.length && !d.tareas.length && !d.procesos.length && !(d.corregir || []).length
 
 type Que = 'modulo' | 'proceso'
 

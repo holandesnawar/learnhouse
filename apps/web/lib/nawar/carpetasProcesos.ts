@@ -145,3 +145,8 @@ export function nombreDe(ruta: string): string {
 export function padreDe(ruta: string): string {
   return unirRuta(rutaDe(ruta).slice(0, -1))
 }
+
+/** El cuaderno de un proceso: su carpeta de primer nivel (28/12/2026). */
+export function cuadernoDe(seccion?: string | null): string {
+  return rutaDe(seccion)[0] || SIN_CARPETA
+}

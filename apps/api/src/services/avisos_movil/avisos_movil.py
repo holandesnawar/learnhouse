@@ -496,6 +496,12 @@ TIPOS: dict[str, dict] = {
         "descripcion": "Los mensajes de tus compañeros: siempre si te escriben o te mencionan; los demás de un canal, como mucho uno cada 10 minutos.",
         "ejemplo": ("Paul en Clases", "¿Alguien puede dar la clase del jueves?", "/equipo/chat"),
     },
+    "reunion": {
+        # 28/12/2026: services/equipo/reuniones.py.
+        "para": "equipo", "personal": True, "nombre": "Reuniones",
+        "descripcion": "Cuando te proponen una reunión, se confirma, cambia o se cancela, y 15 minutos antes de empezar.",
+        "ejemplo": ("Rida propone una reunión", "Preparar enero: di qué horas te van", "/equipo?vista=reuniones"),
+    },
     "para-hoy": {
         # 24/12/2026: services/equipo/para_hoy.py. A los monitores y administradores.
         "para": "equipo", "personal": True, "nombre": "A quién escribir hoy",
@@ -1262,6 +1268,16 @@ async def vuelta(db_session: AsyncSession, ahora: Optional[datetime] = None) -> 
         try:
             salida["papeletas"] = await recordar_papeletas(org_id, db_session, ahora)
         except Exception:  # noqa: BLE001 — que no pare lo demás
+            try:
+                await db_session.rollback()
+            except Exception:  # noqa: BLE001
+                pass
+        # Las reuniones del equipo que empiezan ya (28/12/2026).
+        try:
+            from src.services.equipo.reuniones import avisar_las_que_empiezan
+
+            salida["reuniones"] = await avisar_las_que_empiezan(org_id, db_session, ahora)
+        except Exception:  # noqa: BLE001
             try:
                 await db_session.rollback()
             except Exception:  # noqa: BLE001

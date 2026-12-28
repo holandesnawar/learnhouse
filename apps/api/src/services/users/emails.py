@@ -1791,6 +1791,66 @@ _NEWS_TAG_STYLES = {
 }
 
 
+def send_reunion_email(email: EmailStr, datos: dict, ics: str = "", preview: bool = False):
+    """Las reuniones del equipo (28/12/2026, `services/equipo/reuniones.py`).
+    `datos["que"]`: propuesta · mas-horas · recordatorio · confirmada · cambio ·
+    cancelada · listos (a quien la creó: ya han contestado todos)."""
+    que = datos.get("que") or ""
+    titulo = html.escape(datos.get("titulo") or "Reunión")
+    de = html.escape((datos.get("de") or "").strip()) or "El equipo"
+    cuando = html.escape(datos.get("cuando") or "")
+    lugar = (datos.get("lugar") or "").strip()
+    url = html.escape(datos.get("url") or f"{ACADEMY_URL}/equipo?vista=reuniones")
+    votar = que in ("propuesta", "mas-horas", "recordatorio") and bool(datos.get("opciones"))
+    cabecera, asunto = {
+        "propuesta": (f"{de} propone una reunión", f"¿Qué horas te van? {datos.get('titulo')}"),
+        "mas-horas": ("Han cambiado las horas propuestas", f"Horas nuevas: {datos.get('titulo')}"),
+        "confirmada": ("Reunión confirmada", f"Confirmada: {datos.get('titulo')} · {datos.get('cuando')}"),
+        "cambio": ("Ha cambiado una reunión", f"Ha cambiado: {datos.get('titulo')} · {datos.get('cuando')}"),
+        "cancelada": ("Reunión cancelada", f"Cancelada: {datos.get('titulo')}"),
+        "listos": ("Ya han contestado todos", f"Elige la hora: {datos.get('titulo')}"),
+        "recordatorio": (
+            ("Falta tu respuesta", f"Falta tu respuesta: {datos.get('titulo')}") if votar
+            else ("¿Vienes a la reunión?", f"¿Vienes? {datos.get('titulo')} · {datos.get('cuando')}")
+        ),
+    }.get(que, ("Reunión del equipo", str(datos.get("titulo") or "Reunión")))
+    p = STYLES["p"]
+    trozos = [f'<h1 style="{STYLES["h1"]}">{cabecera}</h1>', f'<p style="{p}"><strong>{titulo}</strong>']
+    if cuando and que != "listos":
+        trozos.append(f"<br>{cuando}")
+    if lugar and que != "cancelada":
+        corto = html.escape(lugar.replace("https://", "").replace("http://", ""))
+        trozos.append(f'<br><a href="{html.escape(lugar)}" style="color: #025dc7;">{corto}</a>' if lugar.startswith("http") else f"<br>{html.escape(lugar)}")
+    trozos.append("</p>")
+    if datos.get("notas") and que in ("propuesta", "confirmada"):
+        trozos.append(f'<p style="{p}">{html.escape(datos["notas"]).replace(chr(10), "<br>")}</p>')
+    if votar:
+        horas = "".join(f'<li style="margin: 0 0 6px 0;">{html.escape(o)}</li>' for o in datos["opciones"])
+        trozos.append(f'<p style="{p} margin-bottom: 8px;">Horas propuestas (de Países Bajos):</p><ul style="margin: 0 0 22px 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: #1f2430;">{horas}</ul>')
+        boton = "Decir qué horas me van"
+    elif que == "listos":
+        mejor = html.escape(datos.get("mejor") or "")
+        trozos.append(f'<p style="{p}">{f"La hora que mejor les va: <strong>{mejor}</strong>. " if mejor else ""}Elígela y les llega a todos la confirmación.</p>')
+        boton = "Elegir la hora"
+    elif que == "cancelada":
+        trozos.append(f'<p style="{p}">La ha cancelado {de}. No tienes que hacer nada.</p>')
+        boton = ""
+    else:
+        boton = "Decir si voy"
+    if boton:
+        trozos.append(f'<a href="{url}" class="brand-btn" style="{STYLES["button"]}">{boton}</a>')
+    if datos.get("google") and que in ("confirmada", "cambio"):
+        trozos.append(f'<p style="margin: 18px 0 0 0; font-size: 13px;"><a href="{html.escape(datos["google"])}" style="color: #025dc7; font-weight: 600;">Añadir a Google Calendar</a></p>')
+    return send_email(
+        to=email,
+        subject=asunto.strip(" ·")[:180],
+        body=_email_layout(title=cabecera, body_content="".join(trozos), footer_note="Te llega porque te han invitado a una reunión del equipo de Holandés Nawar."),
+        dry_run=preview,
+        reply_to="info@holandesnawar.com",
+        adjuntos=[{"nombre": "reunion.ics", "tipo": f"text/calendar; charset=utf-8; method={'CANCEL' if que == 'cancelada' else 'PUBLISH'}", "texto": ics}] if ics else None,
+    )
+
+
 def sanitize_news_html(raw: str) -> str:
     """
     Deja pasar solo las etiquetas de la lista y les mete el estilo en línea.

@@ -325,6 +325,7 @@ export type TrabajoHoy = {
   procesos: { id: number; titulo: string; cambiado: boolean }[]
   /** Solo en lo de quien mira. */
   corregir?: { que: 'tareas' | 'retos'; n: number; url: string }[]
+  reuniones?: { id: number; titulo: string; de: string; me_toca: boolean; elegir: boolean; cuando: string }[]
 }
 export type HoyEquipo = { yo: TrabajoHoy; /** Solo administradores. */ equipo?: (Miembro & TrabajoHoy)[] }
 

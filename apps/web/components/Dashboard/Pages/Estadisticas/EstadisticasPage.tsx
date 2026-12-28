@@ -12,6 +12,7 @@ import GuionPanel from './GuionPanel'
 import EstudioPanel from '../Panel/EstudioPanel'
 import PlanificadorPanel from '../Panel/Planificador/PlanificadorPanel'
 import ProcesosPanel from '../Panel/ProcesosPanel'
+import Reuniones from '@components/Pages/Equipo/Reuniones/Reuniones'
 import ResenasPanel from '../Panel/ResenasPanel'
 import PuntosPanel from '../Panel/PuntosPanel'
 import RetoPanel from '../Panel/RetoPanel'
@@ -165,7 +166,8 @@ const SECCIONES: Record<string, { titulo: string; icono: React.ReactNode; que: s
   auditoria: { titulo: 'Auditoría', icono: <ShieldCheck {...ICONO} />, que: 'La cuenta con la que un auditor externo (ARP) ve la escuela como un alumno: todo abierto y sin poder escribir.' },
   reportes: { titulo: 'Reportes', icono: <Flag {...ICONO} />, que: 'Lo que alguien ha reportado en la comunidad, en Consultas o en Mensajes. Revísalo el mismo día: quítalo de la escuela o descártalo.' },
   fallos: { titulo: 'Fallos avisados', icono: <Flag {...ICONO} />, que: 'Lo que los alumnos avisan con «¿Ves un fallo? Avísanos» de cada ejercicio, agrupado por ejercicio y listo para copiar.' },
-  procesos: { titulo: 'Procesos del equipo', icono: <BookOpenCheck {...ICONO} />, que: 'Cómo se hace cada cosa en la escuela, por áreas: cada proceso con sus pasos, asignado a quien lo tiene que hacer y con quién lo ha leído.' },
+  procesos: { titulo: 'Procesos', icono: <BookOpenCheck {...ICONO} />, que: 'Cómo hacemos cada cosa, paso a paso.' },
+  reuniones: { titulo: 'Reuniones', icono: <CalendarRange {...ICONO} />, que: 'Propón horas, que cada uno diga cuáles le van y quedad. Les llega por correo.' },
   planificador: { titulo: 'Planificador', icono: <CalendarRange {...ICONO} />, que: 'Tus campañas y tu contenido, día a día: déjalo todo preparado y, cuando llegue la fecha, solo hay que subirlo.' },
   estudio: { titulo: 'Estudio', icono: <Lightbulb {...ICONO} />, que: 'Tu pizarra para apuntar deprisa, el banco de ideas de contenido y los prompts ya preparados para Claude.' },
   profes: { titulo: 'Clases de los profes', icono: <Presentation {...ICONO} />, que: 'Las próximas clases con su presentación, lo que falta preparar y los recursos. Lo mismo que ven los profes en la escuela.' },
@@ -184,7 +186,7 @@ const PAQUETES: { tabs: string[]; titulo: string; que: string; nombres?: Record<
 ]
 /** Lo que puede abrir un closer de esta página (el resto le devuelve a Matrículas). */
 export function closerPuede(tab: string, veNumeros: boolean): boolean {
-  if (['contactos', 'llamadas', 'grabaciones', 'guion', 'enfoque', 'recursos', 'paginas', 'matriculas', 'tareas', 'kpis', 'estudio', 'procesos'].includes(tab)) return true
+  if (['contactos', 'llamadas', 'grabaciones', 'guion', 'enfoque', 'recursos', 'paginas', 'matriculas', 'tareas', 'kpis', 'estudio', 'procesos', 'reuniones'].includes(tab)) return true
   return tab === 'numeros' && veNumeros
 }
 const paqueteDe = (t: string) => PAQUETES.find((p) => p.tabs.includes(t))
@@ -306,7 +308,7 @@ export default function EstadisticasPage() {
   // ?tab= va a Matrículas, no a Números, o saltaría de una a otra sin parar.
   const esCloserRef = React.useRef(false)
   esCloserRef.current = isCloser
-  const [tab, setTab] = useState<'numeros' | 'contactos' | 'llamadas' | 'grabaciones' | 'facturas' | 'gastos' | 'guion' | 'paginas' | 'utm' | 'matriculas' | 'tareas' | 'clientes' | 'anuncios' | 'para-hoy' | 'tareas-semana' | 'progreso' | 'recursos' | 'vision' | 'kpis' | 'plazos' | 'tandas' | 'fallos' | 'enfoque' | 'camino' | 'notas' | 'seguimiento' | 'correos' | 'profes' | 'planificador' | 'estudio' | 'procesos' | 'resenas' | 'puntos' | 'reto' | 'estado' | 'campanas' | 'auditoria' | 'actualizaciones' | 'soporte' | 'reportes'>('numeros')
+  const [tab, setTab] = useState<'numeros' | 'contactos' | 'llamadas' | 'grabaciones' | 'facturas' | 'gastos' | 'guion' | 'paginas' | 'utm' | 'matriculas' | 'tareas' | 'clientes' | 'anuncios' | 'para-hoy' | 'tareas-semana' | 'progreso' | 'recursos' | 'vision' | 'kpis' | 'plazos' | 'tandas' | 'fallos' | 'enfoque' | 'camino' | 'notas' | 'seguimiento' | 'correos' | 'profes' | 'planificador' | 'estudio' | 'procesos' | 'reuniones' | 'resenas' | 'puntos' | 'reto' | 'estado' | 'campanas' | 'auditoria' | 'actualizaciones' | 'soporte' | 'reportes'>('numeros')
   // El closer arranca en Matrículas, que es lo suyo. Contactos también lo ve
   // desde el 03/11 (del 08/10 al 03/11 era solo del administrador).
   useEffect(() => {
@@ -318,7 +320,7 @@ export default function EstadisticasPage() {
   useEffect(() => {
     const leer = () => {
       const pedida = new URLSearchParams(window.location.search).get('tab')
-      if (pedida === 'numeros' || pedida === 'contactos' || pedida === 'llamadas' || pedida === 'grabaciones' || pedida === 'facturas' || pedida === 'gastos' || pedida === 'guion' || pedida === 'paginas' || pedida === 'utm' || pedida === 'matriculas' || pedida === 'tareas' || pedida === 'clientes' || pedida === 'anuncios' || pedida === 'progreso' || pedida === 'para-hoy' || pedida === 'tareas-semana' || pedida === 'recursos' || pedida === 'vision' || pedida === 'kpis' || pedida === 'plazos' || pedida === 'tandas' || pedida === 'fallos' || pedida === 'enfoque' || pedida === 'camino' || pedida === 'notas' || pedida === 'seguimiento' || pedida === 'correos' || pedida === 'profes' || pedida === 'planificador' || pedida === 'estudio' || pedida === 'procesos' || pedida === 'resenas' || pedida === 'puntos' || pedida === 'reto' || pedida === 'estado' || pedida === 'campanas' || pedida === 'auditoria' || pedida === 'actualizaciones' || pedida === 'soporte' || pedida === 'reportes') setTab(pedida)
+      if (pedida === 'numeros' || pedida === 'contactos' || pedida === 'llamadas' || pedida === 'grabaciones' || pedida === 'facturas' || pedida === 'gastos' || pedida === 'guion' || pedida === 'paginas' || pedida === 'utm' || pedida === 'matriculas' || pedida === 'tareas' || pedida === 'clientes' || pedida === 'anuncios' || pedida === 'progreso' || pedida === 'para-hoy' || pedida === 'tareas-semana' || pedida === 'recursos' || pedida === 'vision' || pedida === 'kpis' || pedida === 'plazos' || pedida === 'tandas' || pedida === 'fallos' || pedida === 'enfoque' || pedida === 'camino' || pedida === 'notas' || pedida === 'seguimiento' || pedida === 'correos' || pedida === 'profes' || pedida === 'planificador' || pedida === 'estudio' || pedida === 'procesos' || pedida === 'reuniones' || pedida === 'resenas' || pedida === 'puntos' || pedida === 'reto' || pedida === 'estado' || pedida === 'campanas' || pedida === 'auditoria' || pedida === 'actualizaciones' || pedida === 'soporte' || pedida === 'reportes') setTab(pedida)
       // Sin ?tab= (el enlace «Estadísticas» de la barra) = los números.
       else if (!pedida) setTab(esCloserRef.current ? 'matriculas' : 'numeros')
     }
@@ -490,6 +492,8 @@ export default function EstadisticasPage() {
         <PlanificadorPanel key={vuelta} />
       ) : tab === 'estudio' ? (
         <EstudioPanel key={vuelta} />
+      ) : tab === 'reuniones' ? (
+        <Reuniones key={vuelta} />
       ) : tab === 'procesos' ? (
         <ProcesosPanel key={vuelta} />
       ) : tab === 'reto' ? (

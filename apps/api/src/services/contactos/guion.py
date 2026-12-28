@@ -53,13 +53,13 @@ GUION_DE_FABRICA = """## Antes de llamar
 - Conéctalo con lo que te ha contado: "Me dijiste que [su motivo]; esto está pensado justo para eso."
 
 ## 4. Precio
-- "La inversión es de 597 €, IVA incluido. Lo puedes pagar de una vez con iDEAL o tarjeta, o con Klarna a plazos sin recargo."
-- Solo si Klarna no le vale o no le funciona: nuestro plan a plazos, 3 pagos de 230 € (690 €). Entra con el primer pago (botón «A plazos» de su ficha).
+- "La inversión es de 597 €, IVA incluido. Lo puedes pagar de una vez con iDEAL o tarjeta, o repartirlo en varios pagos sin recargo."
+- Solo si no se lo aprueban con in3, Scalapay ni Klarna: nuestro plan a plazos, 3 pagos de 230 € (690 €). Entra con el primer pago (en su ficha, «Cobrar» → «Plazos con nosotros»).
 - Garantía de 15 días: si no es para él, escribe a soporte@holandesnawar.com y se le devuelve el 100 %.
 - Después del precio, calla y deja que conteste.
 
 ## 5. Dudas de siempre
-- "Es caro": "¿Comparado con qué? Una academia presencial sale a más al mes. Y con Klarna lo puedes pagar a plazos sin recargo."
+- "Es caro": "¿Comparado con qué? Una academia presencial sale a más al mes. Y lo puedes repartir en varios pagos sin recargo."
 - "No tengo tiempo": "Son 20-30 minutos al día, cuando a ti te venga: las lecciones están abiertas a cualquier hora. ¿Cuánto tiempo pierdes ahora por no entender?"
 - "Lo tengo que pensar": "Claro. ¿Qué es lo que te hace dudar exactamente?" Resuélvelo. Si aún quiere pensarlo, pon fecha para volver a llamar.
 - "Lo tengo que hablar con mi pareja": "Perfecto. ¿Qué crees que te va a preguntar?" Queda en una hora concreta para volver a hablar.
@@ -103,8 +103,8 @@ ENFOQUE_DE_FABRICA = """## Qué ha cambiado (desde el 26/10/2026)
 - 6 meses de acceso y certificado al terminar.
 
 ## Precio
-- 597 €, IVA incluido. De una vez con iDEAL o tarjeta, o con Klarna a plazos sin recargo.
-- Si Klarna no le vale o no le funciona: nuestro plan a plazos, 3 pagos de 230 € (690 €). Entra con el primer pago. Botón «A plazos» de su ficha.
+- 597 €, IVA incluido. De una vez con iDEAL o tarjeta, o repartido con in3, Scalapay o Klarna, sin recargo.
+- Si no se lo aprueban: nuestro plan a plazos, 3 pagos de 230 € (690 €). Entra con el primer pago. En su ficha, «Cobrar» → «Plazos con nosotros».
 - Si en la llamada no le funciona el pago, puede reservar su plaza con una señal de 50 € («Cobrar una señal» en su ficha). Con la señal no entra todavía: entra al pagar el resto.
 - Garantía de 15 días: si no es para él, escribe a soporte@holandesnawar.com y se le devuelve el 100 %.
 
@@ -146,10 +146,10 @@ El mismo día que paga: le llega un correo para crear su contraseña y entra en 
 16 semanas y 10 módulos, con 6 meses de acceso. Con 20-30 minutos al día va a buen ritmo.
 
 ### ¿Cuánto cuesta? ¿Se puede pagar a plazos?
-597 €, IVA incluido, de una vez o con Klarna a plazos sin recargo. Si Klarna no le vale, nuestro plan a plazos: 3 pagos de 230 € (690 €).
+597 €, IVA incluido, de una vez o repartido con in3, Scalapay o Klarna, sin recargo. Si no se lo aprueban, nuestro plan a plazos: 3 pagos de 230 € (690 €).
 
 ### ¿Por qué a plazos sale más caro?
-Pagando de una vez o con Klarna son 597 €. Nuestro plan a plazos es para quien no puede usar Klarna, y por eso cuesta algo más.
+Pagando de una vez o con in3, Scalapay o Klarna son 597 €. Nuestro plan a plazos es para quien no puede usar ninguna, y por eso cuesta algo más.
 
 ### ¿Y si no me gusta?
 Tiene 15 días de garantía: si no es para él, se le devuelve el 100 %.

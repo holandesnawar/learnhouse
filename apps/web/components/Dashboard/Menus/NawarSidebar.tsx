@@ -65,6 +65,7 @@ import {
   X,
   Lightbulb,
   BookOpenText,
+  CalendarDots,
 } from '@phosphor-icons/react'
 
 export type Item = {
@@ -106,6 +107,14 @@ const PROCESOS: Item = {
   claves: 'sop manual instrucciones procedimientos como se hace equipo asignar',
 }
 
+/** Las reuniones del equipo (28/12/2026), también para los closers. */
+const REUNIONES: Item = {
+  href: '/dash/estadisticas?tab=reuniones',
+  label: 'Reuniones',
+  icon: I(CalendarDots),
+  claves: 'meeting calendario equipo proponer hora videollamada',
+}
+
 /**
  * Cada bloque, UNA entrada con sus pestañas arriba (25/11/2026, usuario:
  * «tengo toda la barra llena y tengo que ir siempre buscando lo que quiero…
@@ -136,7 +145,7 @@ export function gruposDelCloser(veNumeros: boolean): Grupo[] {
     numeros.push({ href: '/dash/estadisticas?tab=numeros', label: 'Números', icon: I(ChartBar), claves: 'ventas embudo resumen' })
   }
   return [
-    { titulo: '', items: [INICIO, PROCESOS] },
+    { titulo: '', items: [INICIO, REUNIONES, PROCESOS] },
     { titulo: 'Vender', items: [VENTAS, { ...ESTUDIO, label: 'Apuntes de ventas' }] },
     { titulo: 'Números', items: numeros },
     // El closer no entra en /dash/webs: ve solo las páginas de la web, en Estadísticas.

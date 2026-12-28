@@ -211,7 +211,7 @@ def get_base_url_from_request(request: Request) -> str:
     return f"{request.url.scheme}://{request.url.netloc}"
 
 
-def send_email(to: EmailStr, subject: str, body: str, dry_run: bool = False, reply_to: str = ""):
+def send_email(to: EmailStr, subject: str, body: str, dry_run: bool = False, reply_to: str = "", adjuntos: Optional[list[dict]] = None):
     """Con dry_run=True no envía nada: devuelve el HTML ya montado.
 
     Es lo que permite previsualizar en el panel cualquier correo automático
@@ -220,6 +220,9 @@ def send_email(to: EmailStr, subject: str, body: str, dry_run: bool = False, rep
     `reply_to`: a dónde va la respuesta si la persona contesta (sin él, al
     noreply del remitente, que nadie lee). Lo usa el correo de Rida al
     reservar una llamada (`services/contactos/correo_reserva.py`).
+
+    `adjuntos`: [{"nombre", "tipo", "texto"}], archivos de texto (el evento de
+    calendario de una reunión del equipo).
     """
     from fastapi import HTTPException
 
@@ -248,9 +251,9 @@ def send_email(to: EmailStr, subject: str, body: str, dry_run: bool = False, rep
 
     try:
         if mailing.email_provider == "smtp":
-            resultado = _send_email_smtp(sender, to_addr, subject, body, mailing, reply_to)
+            resultado = _send_email_smtp(sender, to_addr, subject, body, mailing, reply_to, adjuntos)
         else:
-            resultado = _send_email_resend(sender, to_addr, subject, body, mailing, reply_to)
+            resultado = _send_email_resend(sender, to_addr, subject, body, mailing, reply_to, adjuntos)
     except Exception:
         _apuntar_correo(to_addr, subject, ok=False)
         raise
@@ -334,7 +337,7 @@ def _apuntar_correo(to: str, subject: str, ok: bool, proveedor_id: str = "") -> 
         bucle.create_task(_guardar())
 
 
-def _send_email_resend(sender: str, to: str, subject: str, body: str, mailing, reply_to: str = ""):
+def _send_email_resend(sender: str, to: str, subject: str, body: str, mailing, reply_to: str = "", adjuntos: Optional[list[dict]] = None):
     from fastapi import HTTPException
     resend.api_key = mailing.resend_api_key
     datos = {
@@ -345,6 +348,12 @@ def _send_email_resend(sender: str, to: str, subject: str, body: str, mailing, r
     }
     if reply_to:
         datos["reply_to"] = [reply_to]
+    if adjuntos:
+        import base64
+
+        datos["attachments"] = [
+            {"filename": a["nombre"], "content": base64.b64encode(a["texto"].encode()).decode(), "content_type": a["tipo"]} for a in adjuntos
+        ]
     try:
         return resend.Emails.send(datos)
     except Exception as e:
@@ -355,9 +364,9 @@ def _send_email_resend(sender: str, to: str, subject: str, body: str, mailing, r
 _SMTP_TIMEOUT = 15
 
 
-def _send_email_smtp(sender: str, to: str, subject: str, body: str, mailing, reply_to: str = ""):
+def _send_email_smtp(sender: str, to: str, subject: str, body: str, mailing, reply_to: str = "", adjuntos: Optional[list[dict]] = None):
     from fastapi import HTTPException
-    msg = MIMEMultipart("alternative")
+    msg = MIMEMultipart("mixed" if adjuntos else "alternative")
     from email.utils import formataddr, parseaddr
 
     nombre, direccion = parseaddr(sender)
@@ -367,6 +376,10 @@ def _send_email_smtp(sender: str, to: str, subject: str, body: str, mailing, rep
     if reply_to:
         msg["Reply-To"] = reply_to
     msg.attach(MIMEText(body, "html"))
+    for a in adjuntos or []:
+        parte = MIMEText(a["texto"], a["tipo"].split(";")[0].split("/")[-1], "utf-8")
+        parte.add_header("Content-Disposition", "attachment", filename=a["nombre"])
+        msg.attach(parte)
 
     server = None
     try:

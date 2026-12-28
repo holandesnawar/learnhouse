@@ -37,7 +37,7 @@ def test_fotos_y_precios():
     from src.services.payments.plazos import PLAZOS_PANEL
 
     fotos = P.fotos_de(P.TEXTO)
-    assert len(fotos) == 8 and all((P.CARPETA_FOTOS / f"{f}.webp").exists() for f in fotos)
+    assert len(fotos) == 9 and all((P.CARPETA_FOTOS / f"{f}.webp").exists() for f in fotos)
     assert "—" not in P.TEXTO and "## Paso a paso" in P.TEXTO and "## Está bien hecho cuando" in P.TEXTO
     precio = precio_panel_cents() // 100
     assert f"4 de {precio / 4:.2f} €".replace(".", ",") in P.TEXTO
@@ -72,7 +72,7 @@ def test_se_crea_una_vez_en_borrador(monkeypatch):
             assert doc.visible == "asignados" and doc.titulo == P.TITULO
             assert "/content/orgs/org_x/procesos/5-in3-plan-" in doc.texto
             assert json.loads(doc.texto)["type"] == "doc"
-            assert len(subidas) == 8 and all(s[0] == "procesos" and s[1] == "org_x" and s[3] for s in subidas)
+            assert len(subidas) == 9 and all(s[0] == "procesos" and s[1] == "org_x" and s[3] for s in subidas)
 
 
             # Con un texto nuevo se pone al día solo... hasta que alguien lo cambia.
@@ -84,5 +84,12 @@ def test_se_crea_una_vez_en_borrador(monkeypatch):
             await db.commit()
             assert await P.crear_si_toca(db) == []
             assert doc.texto == "retocado en el panel"
+
+            # Asignarlo cambia la fecha pero no la letra: el texto nuevo llega igual.
+            monkeypatch.setattr(P, "HUELLAS", {P.huella(json.dumps(P.a_editor("## Uno de **antes**", "/x/")))})
+            doc.texto = json.dumps(P.a_editor("## Uno de antes", "/y/"))
+            await db.commit()
+            assert await P.crear_si_toca(db) == [org.id]
+            assert "Un «sí» sin pagar" in doc.texto
 
     asyncio.run(prueba())

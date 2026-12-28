@@ -20,6 +20,8 @@
  *   con quién la dio; cada una abre su ficha (12/11/2026).
  * - **Tareas** (03/12/2026, `TareasEquipo`): las tarjetas de los Tableros de
  *   cada uno en Por hacer · En marcha · Hecho (vídeos de YouTube, encargos…).
+ * - **Reuniones** (28/12/2026, `Reuniones/`): el calendario del equipo y las
+ *   propuestas de hora.
  * - **Manual**: los SOP (no al monitor).
  *
  * El monitor (grupo «Monitores», `services/equipo/monitores.py`) solo tiene el
@@ -47,18 +49,20 @@ import PresentacionesEquipo from './PresentacionesEquipo'
 import ManualEquipo from './ManualEquipo'
 import TareasEquipo from './TareasEquipo'
 import TemasClase from './Temas/TemasClase'
+import Reuniones from './Reuniones/Reuniones'
 import LoQueToca from './LoQueToca'
 import QuienVeEspacios from './QuienVeEspacios'
 import { POPPINS } from './estilo'
 import { useEspacio } from '@/lib/nawar/espacioStore'
 import { esDe } from '@/lib/nawar/clasesProfes'
-import { agendaEquipo, cuando } from '@/lib/nawar/salaProfes'
+import { agendaEquipo, cuando, horaDe as horaClase } from '@/lib/nawar/salaProfes'
 
-type Vista = 'clases' | 'tareas' | 'calendario' | 'temas' | 'presentaciones' | 'archivo' | 'manual' | 'alumnos'
+type Vista = 'clases' | 'reuniones' | 'tareas' | 'calendario' | 'temas' | 'presentaciones' | 'archivo' | 'manual' | 'alumnos'
 
 /** En el Panel, una línea debajo del título de cada parte. */
 const QUE_ES: Record<Vista, string> = {
   clases: '',
+  reuniones: 'Propón horas, que cada uno diga cuáles le van y quedad. Les llega por correo.',
   tareas: 'Lo que no es dar clase: vídeos, encargos y lo que os vais pasando.',
   calendario: 'Todas las clases de las próximas semanas y quién da cada una.',
   temas: 'Un tema por semana para todas las clases: los que vienen, los que se han visto y los que faltan.',
@@ -94,6 +98,7 @@ export default function SalaProfes() {
   const nombres = Array.from(new Set(miembros.map((m) => (m.nombre || '').trim().split(/\s+/)[0]).filter(Boolean)))
   const vistas: { id: Vista; titulo: string }[] = [
     { id: 'clases', titulo: 'Inicio' },
+    { id: 'reuniones', titulo: 'Reuniones' },
     // Las tareas que no son dar clase (03/12/2026): vídeos de YouTube, encargos…
     { id: 'tareas', titulo: 'Tareas' },
     { id: 'calendario', titulo: 'Calendario' },
@@ -237,6 +242,13 @@ export default function SalaProfes() {
             nombres={nombres}
           />
           </>
+        ) : vista === 'reuniones' ? (
+          <Reuniones
+            tieneClases
+            clases={(semanas || [])
+              .filter((s) => !s.suelta && s.fecha)
+              .map((s) => ({ id: s.key, tipo: 'clase' as const, fecha: s.fecha, hora: horaClase(s.hora), titulo: s.curso, detalle: s.tema, color: s.color, href: ruta(`/course/${s.courseUuid.replace(/^course_/, '')}`) }))}
+          />
         ) : vista === 'calendario' ? (
           <CalendarioEquipo
             clases={clases}
@@ -274,7 +286,7 @@ export default function SalaProfes() {
         ) : vista === 'alumnos' ? (
           <AlumnosMonitor orgId={org?.id} token={token} />
         ) : (
-          <ManualEquipo key={docAbrir ?? 'm'} orgId={org?.id} token={token} manual={manual} setManual={setManual} admin={yo.admin} abrir={docAbrir} miembros={todoElEquipo} />
+          <ManualEquipo key={docAbrir ?? 'm'} orgId={org?.id} token={token} manual={manual} setManual={setManual} admin={yo.admin} abrir={docAbrir} miembros={todoElEquipo} cargando={!cargado} />
         )}
       </div>
 

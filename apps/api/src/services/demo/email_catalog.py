@@ -97,6 +97,16 @@ _CATALOG: Dict[str, Dict] = {
             preview=True,
         ),
     },
+    "reunion_equipo": {
+        "name": "Reunión del equipo",
+        "when": "Cuando alguien del equipo propone horas para una reunión. Al confirmarla, cambiarla o cancelarla les llega otro, con el evento para su calendario.",
+        "build": lambda to, name: E.send_reunion_email(
+            to,
+            {"que": "propuesta", "titulo": "Preparar enero", "de": "Rida Nawar", "notas": "Repasamos las clases de enero y quién da cada una.",
+             "lugar": "https://meet.google.com/abc-defg-hij", "opciones": ["martes 5 de enero, de 18:00 a 18:30", "miércoles 6 de enero, de 10:00 a 10:30"]},
+            preview=True,
+        ),
+    },
     "acceso_cerrado": {
         "name": "Acceso cerrado a mano",
         "when": "Cuando un administrador pulsa «Parar acceso» en la ficha del alumno y marca «Avisarle por correo».",

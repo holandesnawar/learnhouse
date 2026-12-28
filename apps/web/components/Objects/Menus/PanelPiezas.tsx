@@ -63,6 +63,7 @@ import {
   Student,
   Trophy,
   UserCircle,
+  CalendarPlus,
   UsersThree,
   Wallet,
   Warning,
@@ -82,6 +83,7 @@ export const ICONO_SECCION: Record<SeccionId, React.ElementType> = {
 
 /** El icono de cada página, para la barra del administrador (`barraAdmin`). */
 export const ICONO_PAGINA: Record<string, React.ElementType> = {
+  reuniones: CalendarPlus,
   hoy: House,
   planificador: CalendarDots,
   estudio: Lightbulb,

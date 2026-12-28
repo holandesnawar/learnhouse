@@ -9282,6 +9282,24 @@ importe» es ahora cambiar esa cifra. Los plazos propios, siempre los últimos: 
 - Los nombres de los botones salen en los procesos: `procesos_pagos.py` (con capturas) y, para los ya guardados,
   `rutas_panel.CAMBIOS` subiendo su `MARCA`.
 
+## Reuniones del equipo, Procesos en cuadernos y WhatsApp en la ficha (28/12/2026)
+Usuario, con capturas de Nextcloud: «mejor para trabajar en equipo, un calendario estilo meetings internos,
+propuestas de reuniones llegando por mail la hora propuesta… procesos en cuadernos, más fácil de tragar».
+- **Reuniones** (Panel → Equipo → Reuniones, `/equipo?vista=reuniones`; el closer, `?tab=reuniones`).
+  `services/equipo/reuniones.py` (cabecera: LEERLA), tabla `reunion_equipo`, test `test_reuniones.py`. Una hora =
+  confirmada al crearla; varias = cada uno dice «Sí / Si hace falta / No» y quien organiza elige. Todo por correo
+  con `reunion.ics`; se contesta sin entrar en `/auth/reunion?r=…` (enlace firmado; abrirlo NO contesta). La crea
+  cualquiera del equipo; la cambia quien la organiza o la dirección. Un recordatorio cada 2 h como mucho. Las horas,
+  siempre de Países Bajos y guardadas sin zona. No crea la sala de Meet: se pega el enlace.
+- `send_email(adjuntos=…)` ya sabe adjuntar archivos.
+- **Procesos**: un cuaderno es la carpeta de primer nivel de `seccion` (no hay tabla ni se movió nada). Tapas y
+  portadas en `Pages/Equipo/Cuadernos.tsx` (el color y el icono salen del NOMBRE, iguales para todos); el proceso
+  abierto y las carpetas, en `ManualEquipo.tsx`. El sitio va en la dirección (`cuaderno`, `pagina`; `doc` y `p`
+  siguen valiendo). Donde esta ficha diga «la lista de carpetas», es la columna de dentro de un cuaderno.
+- **WhatsApp en la ficha del lead**: `GRUPOS_FICHA` en `plantillasLlamada.ts` (cuatro antes y cuatro después).
+- **«Cómo cobrar»** (`procesos_pagos.py`) es EL proceso de cobro. Un texto nuevo del código llega solo mientras
+  nadie haya editado el suyo (`HUELLAS`: añadir la de antes al cambiarlo). Los días 1, 3 y 7 son propuesta.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.
