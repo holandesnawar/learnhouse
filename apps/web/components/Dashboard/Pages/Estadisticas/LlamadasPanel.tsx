@@ -79,6 +79,7 @@ import { BOTON, BOTON_PELIGRO, BOTON_PRINCIPAL, ENLACE, Estado, META, Meta, Pleg
 import { numeroWhatsApp } from '@/lib/nawar/telefono'
 import { MENSAJE_SIN_CONFIRMAR, plazoPasado } from '@/lib/nawar/confirmarLlamada'
 import { PASOS_WHATSAPP, enlaceWhatsApp, estadoPasos, mensajeRecordatorio, porEnviar } from '@/lib/nawar/recordatorioLlamada'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 // ── Fechas ────────────────────────────────────────────────────────────────
 
@@ -159,19 +160,19 @@ export default function LlamadasPanel() {
   const accessToken = session?.data?.tokens?.access_token
   const { isAdmin } = useAdminStatus()
 
-  const [llamadas, setLlamadas] = useState<Llamada[] | null>(null)
+  const [llamadas, setLlamadas] = useRecordado<Llamada[] | null>('llamadas', null)
   const [fallo, setFallo] = useState(false)
   const [abierta, setAbierta] = useState<number | null>(null)
   const [guardando, setGuardando] = useState<number | null>(null)
   const [verAtendidas, setVerAtendidas] = useState(false)
-  const [agenda, setAgenda] = useState<Agenda | null>(null)
+  const [agenda, setAgenda] = useRecordado<Agenda | null>('agenda', null)
   const [cargandoAgenda, setCargandoAgenda] = useState(false)
   const [cita, setCita] = useState<Cita | null>(null)
   const [ficha, setFicha] = useState<string | null>(null)
   // `cambiar` (31/10): la misma ventana, para cambiarle la hora a una llamada que ya existe.
   const [nueva, setNueva] = useState<{ dia?: Date; inicial?: { nombre?: string; email?: string; telefono?: string }; cambiar?: Cita } | null>(null)
-  const [recordatorios, setRecordatorios] = useState<Record<string, VolverALlamar>>({})
-  const [notas, setNotas] = useState<NotasPorEmail>({})
+  const [recordatorios, setRecordatorios] = useRecordado<Record<string, VolverALlamar>>('llamadas-recordatorios', {})
+  const [notas, setNotas] = useRecordado<NotasPorEmail>('llamadas-notas', {})
   const llamarDe = (email: string) => recordatorios[(email || '').toLowerCase()]
   const cambioFecha = (email: string, v: VolverALlamar | null) =>
     setRecordatorios((prev) => {

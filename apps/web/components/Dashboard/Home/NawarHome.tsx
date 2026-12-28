@@ -65,6 +65,7 @@ import {
 } from '@components/Dashboard/Pages/Panel/ui'
 import { COLOR_COLUMNA } from '@/lib/nawar/coloresTablero'
 import { colorCloser } from '@/lib/nawar/colorCloser'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const PERIODOS: { id: PeriodoInicio; label: string }[] = [
   { id: 'semana', label: 'Esta semana' },
@@ -114,9 +115,9 @@ export default function NawarHome() {
   const [abierta, setAbierta] = useState<string | null>(null)
 
   // Las tareas: las ven los dos (cada uno, las suyas).
-  const [tareas, setTareas] = useState<Tarea[] | null>(null)
+  const [tareas, setTareas] = useRecordado<Tarea[] | null>('inicio-tareas', null)
   const [yo, setYo] = useState(0)
-  const [balance, setBalance] = useState<BalanceTareas | null>(null)
+  const [balance, setBalance] = useRecordado<BalanceTareas | null>('inicio-balance', null)
   function leerTareas() {
     if (!org?.id || !token) return
     getTareas(org.id, token, { pendientes: true }).then((r) => {
@@ -205,16 +206,16 @@ function InicioAdmin({
   const org = useOrg() as any
   const token = session?.data?.tokens?.access_token
   const equipo = useEquipo()
-  const [periodo, setPeriodo] = useState<PeriodoInicio>('semana')
-  const [datos, setDatos] = useState<InicioPanel | null | 'error'>(null)
-  const [cargando, setCargando] = useState(false)
-
-  useEffect(() => {
+  const [periodo, setPeriodo] = useState<PeriodoInicio>(() => {
     try {
       const g = localStorage.getItem('nawar.inicio.periodo')
-      if (g === 'semana' || g === '30' || g === 'mes') setPeriodo(g)
+      if (g === 'semana' || g === '30' || g === 'mes') return g
     } catch {}
-  }, [])
+    return 'semana'
+  })
+  const [datos, setDatos] = useRecordado<InicioPanel | null | 'error'>('inicio', null)
+  const [cargando, setCargando] = useState(false)
+
   useEffect(() => {
     if (!org?.id || !token) return
     let vivo = true
@@ -476,8 +477,8 @@ function InicioCloser({
   const session = useLHSession() as any
   const org = useOrg() as any
   const token = session?.data?.tokens?.access_token
-  const [tablero, setTablero] = useState<Tablero | null>(null)
-  const [contactos, setContactos] = useState<Contacto[] | null>(null)
+  const [tablero, setTablero] = useRecordado<Tablero | null>('inicio-tablero', null)
+  const [contactos, setContactos] = useRecordado<Contacto[] | null>('inicio-contactos', null)
 
   useEffect(() => {
     if (!org?.id || !token) return

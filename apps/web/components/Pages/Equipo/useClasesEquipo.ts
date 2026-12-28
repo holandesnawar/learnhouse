@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react'
 import { getClasesEnDirecto, getPorCorregir, getSemanas, type Semana } from '@services/tareas/tareas'
 import { ajustesDirecto, colorDeEtiqueta, CURSO_CLASE_SEMANAL_UUID } from '@/lib/nawar/cursos'
 import type { SemanaEquipo } from '@/lib/nawar/salaProfes'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const PALETA = ['#0b2da0', '#7C3AED', '#0E9F8E', '#DB2777', '#4da3ff', '#1D0084']
 const POR_ETIQUETA: Record<string, string> = { rojo: '#DC2626', azul: '#2563EB', verde: '#16A34A', amarillo: '#CA8A04', morado: '#7C3AED' }
@@ -26,8 +27,8 @@ export function hoyNL(): string {
 export default function useClasesEquipo(org: any, token: string, haceFalta = true) {
   const configRef = useRef(org?.config?.config)
   configRef.current = org?.config?.config
-  const [clases, setClases] = useState<ClaseEquipo[]>([])
-  const [semanas, setSemanas] = useState<SemanaEquipo[] | null>(null)
+  const [clases, setClases] = useRecordado<ClaseEquipo[]>('sala-clases', [])
+  const [semanas, setSemanas] = useRecordado<SemanaEquipo[] | null>('sala-semanas', null)
   const [hoy, setHoy] = useState(hoyNL())
   const [error, setError] = useState('')
   const [vuelta, setVuelta] = useState(0)

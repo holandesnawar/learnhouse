@@ -37,6 +37,7 @@ import { CURSO_CLASE_SEMANAL_UUID } from '@/lib/nawar/cursos'
 import { Check, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { BOTON, BOTON_PRINCIPAL, ENLACE, Estado, META, Seccion, TARJETA } from './ui'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const manana = () => {
   const d = new Date(Date.now() + 24 * 3600 * 1000)
@@ -84,7 +85,7 @@ export default function TandasPanel() {
   const org = useOrg() as any
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
-  const [datos, setDatos] = useState<Tandas | null>(null)
+  const [datos, setDatos] = useRecordado<Tandas | null>('tandas', null)
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
   const [beta, setBeta] = useState(false)

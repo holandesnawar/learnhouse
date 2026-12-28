@@ -11,15 +11,16 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import ManualEquipo from '@components/Pages/Equipo/ManualEquipo'
 import { getProcesos, type DocManual, type Miembro } from '@services/equipo/equipo'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 export default function ProcesosPanel() {
   const org = useOrg() as any
   const session = useLHSession() as any
   const token: string = session?.data?.tokens?.access_token || ''
-  const [procesos, setProcesos] = useState<DocManual[]>([])
-  const [miembros, setMiembros] = useState<Miembro[]>([])
-  const [admin, setAdmin] = useState(false)
-  const [cargado, setCargado] = useState(false)
+  const [procesos, setProcesos] = useRecordado<DocManual[]>('procesos', [])
+  const [miembros, setMiembros] = useRecordado<Miembro[]>('procesos-miembros', [])
+  const [admin, setAdmin] = useRecordado('procesos-admin', false)
+  const [cargado, setCargado] = useRecordado('procesos-cargado', false)
   const [error, setError] = useState('')
   const [abrir] = useState<number | null>(() => {
     if (typeof window === 'undefined') return null

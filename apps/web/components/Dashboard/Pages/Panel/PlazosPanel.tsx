@@ -38,6 +38,7 @@ import toast from 'react-hot-toast'
 import FichaCliente from './Ficha'
 import { confirmar } from '@/lib/nawar/confirmar'
 import { BOTON, BOTON_PRINCIPAL, Cifra, ENLACE, Estado, META, Meta, Plegable, ROJO, Seccion, TARJETA, Tira, type Tono } from './ui'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const TONO: Record<string, Tono> = { fallido: 'rojo', activo: 'azul', completado: 'verde', cancelado: 'gris' }
 
@@ -868,8 +869,8 @@ export default function PlazosPanel() {
   const org = useOrg() as any
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
-  const [datos, setDatos] = useState<ListaPlazos | null>(null)
-  const [reservas, setReservas] = useState<Reserva[]>([])
+  const [datos, setDatos] = useRecordado<ListaPlazos | null>('plazos', null)
+  const [reservas, setReservas] = useRecordado<Reserva[]>('plazos-reservas', [])
   const [error, setError] = useState('')
   const [comprobando, setComprobando] = useState(false)
   const [abierta, setAbierta] = useState<string | null>(null)

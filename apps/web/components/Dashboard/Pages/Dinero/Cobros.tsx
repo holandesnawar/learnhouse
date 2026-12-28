@@ -24,6 +24,7 @@ import PlazasReservadas from '../Panel/PlazasReservadas'
 import { FilaPlan, necesitaAlgo, queLePasa, ReglaPausa } from '../Panel/PlazosPanel'
 import { BOTON, BOTON_PRINCIPAL, ENLACE, Estado, filtro, Plegable, Seccion, type Tono } from '../Panel/ui'
 import { useTramos } from '../Panel/useTramos'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 type Ver = 'todos' | 'debe' | 'plazos' | 'pagado' | 'comision'
 type FilaCobro = { c: Cliente; plan: PlanEnLista | null }
@@ -94,10 +95,10 @@ function Comision({ c, pcts, onCambio }: { c: Cliente; pcts: number[]; onCambio:
 export default function Cobros() {
   const org = useOrg() as any
   const token = (useLHSession() as any)?.data?.tokens?.access_token
-  const [clientes, setClientes] = useState<Cliente[] | null>(null)
-  const [closers, setClosers] = useState<ComisionesCloser[]>([])
-  const [pcts, setPcts] = useState<number[]>([10, 15, 18])
-  const [plazos, setPlazos] = useState<ListaPlazos | null>(null)
+  const [clientes, setClientes] = useRecordado<Cliente[] | null>('cobros', null)
+  const [closers, setClosers] = useRecordado<ComisionesCloser[]>('cobros-closers', [])
+  const [pcts, setPcts] = useRecordado<number[]>('cobros-pcts', [10, 15, 18])
+  const [plazos, setPlazos] = useRecordado<ListaPlazos | null>('cobros-plazos', null)
   const [error, setError] = useState('')
   const [ver, setVer] = useState<Ver>('todos')
   const [q, setQ] = useState('')

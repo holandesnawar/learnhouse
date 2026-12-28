@@ -73,6 +73,7 @@ import { useHuecoLateral } from '@/lib/nawar/lateral'
 import { POPPINS } from '@components/Pages/Equipo/estilo'
 import CompartirTablero from './Compartir'
 import { useSearchParams } from 'next/navigation'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const hoyNL = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' })
 
@@ -541,7 +542,7 @@ export default function TablerosPage() {
   const { isStaff, loading } = useAdminStatus() as any
   const orgId: number = org?.id
 
-  const [todo, setTodo] = useState<Todo | null>(null)
+  const [todo, setTodo] = useRecordado<Todo | null>('tableros', null)
   const [error, setError] = useState('')
   const [vista, setVista] = useState<Vista>({ tipo: 'nada' })
   const [tablero, setTablero] = useState<VistaTablero | null>(null)

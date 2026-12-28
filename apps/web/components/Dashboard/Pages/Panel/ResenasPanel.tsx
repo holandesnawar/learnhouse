@@ -41,6 +41,7 @@ import {
   type ResenasPanelDatos,
 } from '@services/resenas/resenas'
 import { BOTON, BOTON_PELIGRO, BOTON_PRINCIPAL, Estado, META, Meta, TARJETA, filtro, type Tono } from './ui'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 type Filtro = 'todas' | 'grabada' | 'invitada' | 'aprobada' | 'descartada' | 'regalo'
 
@@ -574,7 +575,7 @@ export default function ResenasPanel() {
   const org = useOrg() as any
   const session = useLHSession() as any
   const token: string = session?.data?.tokens?.access_token || ''
-  const [datos, setDatos] = useState<ResenasPanelDatos | null>(null)
+  const [datos, setDatos] = useRecordado<ResenasPanelDatos | null>('resenas', null)
   const [error, setError] = useState('')
   const [ver, setVer] = useState<Filtro>('todas')
   const [invitando, setInvitando] = useState(false)

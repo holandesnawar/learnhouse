@@ -14,6 +14,7 @@ import { hoyISO } from '@services/stats/contactos'
 import FichaCliente from './Ficha'
 import { COLOR_TIPO, FilaTarea, MedidorSemana, TareaForm, useEquipo } from './Tareas'
 import { Loader2 } from 'lucide-react'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 type Vista = 'mias' | 'equipo' | 'hechas'
 type FiltroTipo = 'todas' | 'flotar' | 'mover' | 'sin'
@@ -35,13 +36,13 @@ export default function TareasPanel() {
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
   const equipo = useEquipo()
-  const [tareas, setTareas] = useState<Tarea[] | null>(null)
-  const [esAdmin, setEsAdmin] = useState(false)
-  const [yo, setYo] = useState<number>(0)
+  const [tareas, setTareas] = useRecordado<Tarea[] | null>('tareas', null)
+  const [esAdmin, setEsAdmin] = useRecordado('tareas-admin', false)
+  const [yo, setYo] = useRecordado<number>('tareas-yo', 0)
   const [vista, setVista] = useState<Vista>('mias')
   const [persona, setPersona] = useState<number>(0)
   const [abierta, setAbierta] = useState<string | null>(null)
-  const [balance, setBalance] = useState<BalanceTareas | null>(null)
+  const [balance, setBalance] = useRecordado<BalanceTareas | null>('tareas-balance', null)
   const [tipo, setTipo] = useState<FiltroTipo>('todas')
 
   const cargar = useCallback(async () => {

@@ -21,6 +21,7 @@ import { asignarModulo, cambiarDoc, getHoy, type DocManual, type HoyEquipo, type
 import { getTodo, type Todo } from '@services/produccion/produccion'
 import { NuevaTarea } from './TareasEquipo'
 import { POPPINS } from './estilo'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const TARJETA = 'rounded-2xl border border-[#E4E8F2] bg-white'
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
@@ -274,7 +275,7 @@ export default function LoQueToca({
   /** La próxima clase de una persona («lunes 28 dic · 19:00»), o ''. */
   proximaDe: (nombre: string) => string
 }) {
-  const [d, setD] = useState<HoyEquipo | null>(null)
+  const [d, setD] = useRecordado<HoyEquipo | null>('hoy-equipo', null)
   const [fallo, setFallo] = useState(false)
   const [abierta, setAbierta] = useState(0)
   const [asignar, setAsignar] = useState(0)

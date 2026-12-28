@@ -7,6 +7,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { navegar } from '@/lib/nawar/navegar'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -259,6 +260,7 @@ export function TiraPanel({
             return (
               <Link
                 key={pg.id}
+                prefetch={false}
                 href={dir(pg.href)}
                 aria-current={on ? 'page' : undefined}
                 className={`shrink-0 h-12 flex items-center gap-1.5 text-[14.5px] whitespace-nowrap border-b-2 transition-colors ${
@@ -293,6 +295,7 @@ export function TiraPanel({
             return (
               <Link
                 key={h.id}
+                prefetch={false}
                 href={dir(h.href)}
                 aria-current={on ? 'page' : undefined}
                 className={`shrink-0 h-8 px-3.5 rounded-full border text-[13.5px] font-medium flex items-center whitespace-nowrap transition-colors ${
@@ -374,6 +377,7 @@ export function BuscadorPanel({ secciones, dir, enMenu = false, sobreAzul = fals
       {hallados.map(({ pagina, seccion }, i) => (
         <Link
           key={pagina.href}
+          prefetch={false}
           href={dir(pagina.href)}
           onClick={limpiar}
           onMouseEnter={() => setElegido(i)}
@@ -430,7 +434,7 @@ export function BuscadorPanel({ secciones, dir, enMenu = false, sobreAzul = fals
             if (e.key === 'ArrowDown') (e.preventDefault(), setElegido((n) => Math.min(n + 1, total - 1)))
             if (e.key === 'ArrowUp') (e.preventDefault(), setElegido((n) => Math.max(n - 1, 0)))
             if (e.key === 'Enter' && hallados[elegido]) {
-              router.push(dir(hallados[elegido].pagina.href))
+              navegar(router, dir(hallados[elegido].pagina.href))
               limpiar()
               ;(e.target as HTMLInputElement).blur()
             } else if (e.key === 'Enter' && personas[elegido - hallados.length]) {

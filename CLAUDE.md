@@ -9321,15 +9321,21 @@ propuestas de reuniones llegando por mail la hora propuesta… procesos en cuade
 Usuario: «todo en un lateral casi infinito que me haga buscar no me gusta… Nextcloud lo tenía arriba… el lateral para
 subsecciones» y, de la primera versión: «mediocre… hay muchas secciones que quitaste». **En pruebas**: lo ven los
 administradores y la lista de pruebas de Novedades con acceso al Panel (`puedeNuevo` en `OrgSidebar`); los demás, la barra de siempre.
-- **Dos diseños a la vez, A y B, con un botón abajo del lateral** (`lib/nawar/panelNuevo.ts`; de serie, B): A, las secciones
-  en una barra azul arriba; B, en una columna azul a la izquierda. **Cuando elija, borrar el otro y el botón.**
+- **El diseño** (lo eligió entre dos): las secciones en una columna azul a la izquierda y, al lado, un lateral blanco estrecho
+  (`--lat` en `globals.css`: 200 px; 236 si dentro va una lista con títulos largos, `lateral-propio`). Sin botón para volver al de antes.
 - **El mapa** es `PANEL_NUEVO` en `lib/nawar/panel.ts` (el de antes, `seccionesDe`, sigue): **una página nueva hay que
   ponerla en los dos** (`panel.test.ts` falla si no). **Cada página, su propia fila: no volver a juntarlas.** Piezas en
   `Objects/Menus/PanelNuevo.tsx`. En el móvil, el menú de siempre con las páginas como pestañas.
 - **El estilo** (fondo gris, tarjetas blancas) cuelga de `html.panel-nuevo` al final de `globals.css`: actúa sobre las marcas
   `pz-…` que ponen las piezas de `ui.tsx` y sobre `.hoja-panel` (el marco de cada página). Una página nueva del Panel: esas piezas y esa clase.
 - **Una página puede meter su lista en el lateral** con `<EnLateral>` (`lib/nawar/lateral.ts`): el índice de un cuaderno,
-  los canales del chat, los tableros. No poner otra columna al lado del lateral.
+  los canales del chat, los tableros. No poner otra columna al lado del lateral. Un solo botón para volver (`atras`).
+  En un cuaderno, solo los títulos, enteros: ni cortados ni con los apartados de dentro (lo pidió).
+- **Que vaya rápido** («3 segundos entre cada página»). Cada cambio de página volvía a precargar de 20 a 47 páginas y lo de
+  verdad iba a la cola. Ahora `lib/nawar/navegar.ts` (cabecera: LEERLA) y `Menus/NavegarAlMomento.tsx`: cambiar de `?tab=` o
+  `?vista=` no va al servidor, y otra página se pide al poner el ratón encima. **Una fila nueva de la barra del Panel lleva
+  `prefetch={false}`; navegar por código, con `navegar(router, …)`; y la lista principal de una pantalla nueva, con
+  `useRecordado` (`lib/nawar/recordado.ts`) en vez de `useState`**, para que al volver salga lo último mientras se pone al día.
 - **Dinero** (`Dashboard/Pages/Dinero/`): Resumen (`services/stats/dinero.py`: lo cobrado con plazos cuenta en el mes de
   CADA pago), Cobros (una fila por alumno: plazos, comisión, ficha; reutiliza `FilaPlan`) y Gastos (por mes, cada uno con
   su factura; el papel de un fijo no suma). Mismas tablas y rutas de antes; Clientes, Plazos, Facturas y Gastos siguen.

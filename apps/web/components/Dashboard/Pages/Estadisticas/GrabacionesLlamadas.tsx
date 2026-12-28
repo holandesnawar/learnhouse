@@ -31,6 +31,7 @@ import { colorCloser } from '@lib/nawar/colorCloser'
 import { useReparto, PildoraCloser } from '../Panel/Reparto'
 import Ficha from '../Panel/Ficha'
 import { BOTON, BOTON_PRINCIPAL, BOTON_TEXTO, Cifra, ENLACE, Estado, Segmentado, Tira, type Tono } from '../Panel/ui'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const TONO: Record<string, Tono> = { pagado: 'verde', compra: 'azul', piensa: 'ambar', 'mas-adelante': 'ambar', 'no-encaja': 'gris' }
 
@@ -62,14 +63,14 @@ export default function GrabacionesLlamadas() {
   const accessToken = session?.data?.tokens?.access_token
   const reparto = useReparto()
   const { isAdmin } = useAdminStatus()
-  const [datos, setDatos] = useState<{
+  const [datos, setDatos] = useRecordado<{
     llamadas: LlamadaGrabada[]
     sin_apuntar: LlamadaGrabada[]
     aviso: string
     yo?: number
     preguntas?: PreguntaLlamada[]
     objeciones?: Objecion[]
-  } | null>(null)
+  } | null>('grabaciones', null)
   // Las notas abiertas (13/12/2026). `?cita=` (la campana) abre esa.
   const [abiertas, setAbiertas] = useState<Set<string>>(new Set())
   const [irA, setIrA] = useState('')

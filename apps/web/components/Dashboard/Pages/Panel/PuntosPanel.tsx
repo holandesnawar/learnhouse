@@ -20,6 +20,7 @@ import {
   type PanelPuntos,
 } from '@services/puntos/puntos'
 import { BOTON, BOTON_PRINCIPAL, BOTON_TEXTO, Cifra, Seccion, Tira } from './ui'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const CAMPO = 'h-9 w-full rounded-lg border border-[#E6E8EE] bg-white px-3 text-[14px] outline-none focus:border-[#1D0084]'
 
@@ -27,7 +28,7 @@ export default function PuntosPanel() {
   const session = useLHSession() as any
   const org = useOrg() as any
   const token = session?.data?.tokens?.access_token
-  const [datos, setDatos] = useState<PanelPuntos | null>(null)
+  const [datos, setDatos] = useRecordado<PanelPuntos | null>('puntos', null)
   const [error, setError] = useState('')
   const [q, setQ] = useState('')
   const [buscar, setBuscar] = useState('')

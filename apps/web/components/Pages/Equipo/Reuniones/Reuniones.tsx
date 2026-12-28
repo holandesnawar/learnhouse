@@ -22,6 +22,7 @@ import { getReuniones, type DatosReuniones, type Reunion } from '@services/reuni
 import FichaReunion from './FichaReunion'
 import NuevaReunion from './NuevaReunion'
 import { POPPINS } from '../estilo'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const CLAVE_CLASES = 'nawar.reuniones.clases'
 const DIAS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']
@@ -93,7 +94,7 @@ export default function Reuniones({ clases = [], tieneClases = false }: { clases
   const org = useOrg() as any
   const session = useLHSession() as any
   const token: string = session?.data?.tokens?.access_token || ''
-  const [datos, setDatos] = useState<DatosReuniones | null>(null)
+  const [datos, setDatos] = useRecordado<DatosReuniones | null>('reuniones', null)
   const [error, setError] = useState('')
   const [ahora, setAhora] = useState(ahoraNL())
   const hoy = ahora.slice(0, 10)

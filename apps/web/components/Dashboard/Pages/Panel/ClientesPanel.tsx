@@ -40,6 +40,7 @@ import { aCaja, comisionCents, leerEuros, pctQueCuadra, textoPct } from '@lib/na
 import ComisionPct from './ComisionPct'
 import toast from 'react-hot-toast'
 import { Loader2, Search } from 'lucide-react'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 /** Cómo paga, en dos líneas: «3 plazos» + «pago 1 de 3 · próximo 20 dic». */
 function formaDePago(c: Cliente): { texto: string; detalle: string; aviso: boolean } {
@@ -70,7 +71,7 @@ export default function ClientesPanel() {
   const org = useOrg() as any
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
-  const [datos, setDatos] = useState<{
+  const [datos, setDatos] = useRecordado<{
     clientes: Cliente[]
     total_cents: number
     vendido_cents?: number
@@ -79,7 +80,7 @@ export default function ClientesPanel() {
     n: number
     comisiones?: ComisionesCloser[]
     porcentajes_comision?: number[]
-  } | null>(null)
+  } | null>('clientes', null)
   const [error, setError] = useState('')
   const [q, setQ] = useState('')
   const [abierta, setAbierta] = useState<string | null>(null)

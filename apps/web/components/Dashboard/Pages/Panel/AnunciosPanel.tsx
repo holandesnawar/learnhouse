@@ -30,6 +30,7 @@ import { ChevronDown, ChevronRight, Loader2, Megaphone, Plus, Trash2 } from 'luc
 import toast from 'react-hot-toast'
 import { Cifra, Tira } from './ui'
 import { confirmar } from '@lib/nawar/confirmar'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const CARD = 'rounded-lg border border-[#E5E7EB] bg-white p-3.5 sm:p-5'
 const INPUT =
@@ -299,7 +300,7 @@ export default function AnunciosPanel() {
   const org = useOrg() as any
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
-  const [datos, setDatos] = useState<PanelAds | null>(null)
+  const [datos, setDatos] = useRecordado<PanelAds | null>('anuncios', null)
   const [error, setError] = useState('')
   const [nueva, setNueva] = useState<Partial<CampanaNueva> | null>(null)
   const [abierta, setAbierta] = useState<string | null>(null)

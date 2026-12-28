@@ -17,6 +17,7 @@ import { mesCorto, mesDe, moverMes, nombreMes } from '@/lib/nawar/meses'
 import { necesitaAlgo } from '../Panel/PlazosPanel'
 import { Cifra, ROJO, Seccion, Tira, VERDE } from '../Panel/ui'
 import Mes from './Mes'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const COBRADO = '#2a10a8'
 const GASTOS = '#8cb4f5'
@@ -50,10 +51,10 @@ function Barras({ meses, mes, onMes }: { meses: MesDinero[]; mes: string; onMes:
 export default function ResumenDinero() {
   const org = useOrg() as any
   const token = (useLHSession() as any)?.data?.tokens?.access_token
-  const [datos, setDatos] = useState<PanelDinero | null>(null)
+  const [datos, setDatos] = useRecordado<PanelDinero | null>('dinero', null)
   const [fallo, setFallo] = useState(false)
-  const [planes, setPlanes] = useState<PlanEnLista[]>([])
-  const [clientes, setClientes] = useState<Cliente[]>([])
+  const [planes, setPlanes] = useRecordado<PlanEnLista[]>('dinero-planes', [])
+  const [clientes, setClientes] = useRecordado<Cliente[]>('dinero-clientes', [])
   const [mes, setMes] = useState(() => mesDe(new Date()))
   useEffect(() => {
     if (!org?.id || !token) return

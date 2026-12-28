@@ -32,6 +32,7 @@ import { rangoSemana } from './TemaSemana'
 import SeguimientoMesa from './SeguimientoMesa'
 import { useMediaQuery } from 'usehooks-ts'
 import { usePanelNuevo } from '@/lib/nawar/panelNuevo'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const ESTADOS: { id: EstadoSeguimiento; nombre: string; color: string }[] = [
   { id: 'bien', nombre: 'Va bien', color: '#16A34A' },
@@ -266,9 +267,9 @@ function FilaAlumno({
 }
 
 export default function SeguimientoAlumnos({ orgId, token }: { orgId: number; token: string }) {
-  const [datos, setDatos] = useState<DatosSeguimiento | null>(null)
+  const [datos, setDatos] = useRecordado<DatosSeguimiento | null>('seguimiento', null)
   const [error, setError] = useState('')
-  const [semana, setSemana] = useState('')
+  const [semana, setSemana] = useState(datos?.esta_semana || '')
   const [buscar, setBuscar] = useState('')
   const [grupo, setGrupo] = useState('')
   const [filtro, setFiltro] = useState<FiltroSeguimiento>('todos')

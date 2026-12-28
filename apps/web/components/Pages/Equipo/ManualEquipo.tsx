@@ -24,7 +24,6 @@ import {
   ListChecks,
   ChevronRight,
   Folder,
-  FileText,
   FolderPlus,
   FolderInput,
   MoreHorizontal,
@@ -630,22 +629,17 @@ function FilaProceso({
   nivel,
   onElegir,
   acciones,
-  indice,
 }: {
   d: DocManual
   activo: boolean
   nivel: number
   onElegir: (id: number) => void
   acciones?: AccionesCarpeta
-  /** Los títulos de la página abierta, debajo de su nombre. */
-  indice?: React.ReactNode
 }) {
   return (
-    <>
     <button
       onClick={() => onElegir(d.id)}
       aria-current={activo ? 'page' : undefined}
-      title={d.titulo}
       draggable={!!acciones}
       onDragStart={(e) => {
         if (!acciones) return
@@ -661,11 +655,9 @@ function FilaProceso({
           : 'text-[#1F2440] hover:text-[#0b2da0]'
       }`}
     >
-      <FileText
-        size={16}
-        className={`shrink-0 ${activo ? 'text-[#0b2da0]' : 'text-[#9AA2BC]'}`}
-      />
-      <span className="flex-1 min-w-0 line-clamp-2">{d.titulo}</span>
+      {/* El título entero, sin cortar y sin los apartados de dentro: «solo título
+          y listo» (28/12/2026). */}
+      <span className="flex-1 min-w-0">{d.titulo}</span>
       {d.visible === 'asignados' ? (
         <Lock size={13} className="shrink-0 text-[#8A91AD]" />
       ) : null}
@@ -679,8 +671,6 @@ function FilaProceso({
         <Check size={14} strokeWidth={3} className="shrink-0 text-[#16A34A]" />
       ) : null}
     </button>
-    {activo && indice ? <div style={{ marginLeft: nivel * 16 }}>{indice}</div> : null}
-    </>
   )
 }
 
@@ -694,7 +684,7 @@ function MenuCarpeta({ c, acciones, aLaVista }: { c: Carpeta<DocManual>; accione
   const abrir = () => {
     const r = ref.current?.getBoundingClientRect()
     if (r) {
-      const left = Math.min(Math.max(8, r.right - 240), window.innerWidth - 248)
+      const left = Math.max(8, Math.min(r.left, window.innerWidth - 248))
       setSitio(r.bottom + 230 > window.innerHeight ? { left, bottom: window.innerHeight - r.top + 4 } : { left, top: r.bottom + 4 })
     }
     setAbierto((v) => !v)
@@ -767,10 +757,8 @@ function ArbolCarpetas({
   elegida,
   onElegir,
   acciones,
-  indice,
 }: {
   carpetas: Carpeta<DocManual>[]
-  indice?: React.ReactNode
   cerradas: Set<string>
   onAlternar: (ruta: string) => void
   elegida: number | null
@@ -850,7 +838,6 @@ function ArbolCarpetas({
                     nivel={c.nivel}
                     onElegir={onElegir}
                     acciones={acciones}
-                    indice={indice}
                   />
                 ))}
                 <ArbolCarpetas
@@ -860,7 +847,6 @@ function ArbolCarpetas({
                   elegida={elegida}
                   onElegir={onElegir}
                   acciones={acciones}
-                  indice={indice}
                 />
                 {!c.docs.length && !c.carpetas.length ? (
                   <p
@@ -1016,6 +1002,8 @@ export default function ManualEquipo({
   // Dónde estás: la entrada, un cuaderno o una página suya. Va en la dirección,
   // así el botón de atrás vuelve al cuaderno y un enlace abre lo mismo.
   const [sitio, setSitio] = useState<Sitio>(() => (abrir ? { cuaderno: null, pagina: abrir } : leerSitio()))
+  const sitioRef = useRef(sitio)
+  sitioRef.current = sitio
   const elegida = sitio.pagina
   const doc = manual.find((d) => d.id === elegida) || null
   const cuaderno = doc ? cuadernoDe(doc.seccion) : sitio.cuaderno
@@ -1075,7 +1063,19 @@ export default function ManualEquipo({
       setEditando(null)
     }
     window.addEventListener('popstate', atras)
-    return () => window.removeEventListener('popstate', atras)
+    // Un enlace de la barra o de la campana, sin volver a montar la página
+    // (lib/nawar/navegar.ts). La sala también avisa al cambiar de pestaña.
+    const alCambiar = () => {
+      const x = leerSitio()
+      if (x.pagina !== sitioRef.current.pagina || (!x.pagina && x.cuaderno !== sitioRef.current.cuaderno)) atras()
+    }
+    window.addEventListener('nawar-vista', alCambiar)
+    // Al llegar de otra página, en el primer pintado la dirección era la de antes.
+    alCambiar()
+    return () => {
+      window.removeEventListener('popstate', atras)
+      window.removeEventListener('nawar-vista', alCambiar)
+    }
   }, [])
   const secciones = useMemo(
     () => todasLasCarpetas([...vacias, ...manual.map((d) => d.seccion)]),
@@ -1378,9 +1378,11 @@ export default function ManualEquipo({
   // su lateral (28/12/2026, lib/nawar/lateral.ts).
   const indiceCuaderno = (
     <>
-      <button onClick={() => ir(null)} className="mb-4 inline-flex items-center gap-1 text-[14px] font-semibold text-[#0b2da0]">
-        <ChevronLeft size={16} /> Cuadernos
-      </button>
+      {hueco ? null : (
+        <button onClick={() => ir(null)} className="mb-4 inline-flex items-center gap-1 text-[14px] font-semibold text-[#0b2da0]">
+          <ChevronLeft size={16} /> Cuadernos
+        </button>
+      )}
       {buscador}
       {buscar.trim() ? (
         <div className="mt-3">
@@ -1397,9 +1399,9 @@ export default function ManualEquipo({
           {actual ? (
             <>
               {actual.docs.map((d) => (
-                <FilaProceso key={d.id} d={d} activo={d.id === elegida} nivel={0} onElegir={elegir} acciones={admin ? acciones : undefined} indice={indice} />
+                <FilaProceso key={d.id} d={d} activo={d.id === elegida} nivel={0} onElegir={elegir} acciones={admin ? acciones : undefined} />
               ))}
-              <ArbolCarpetas carpetas={actual.carpetas} cerradas={cerradas} onAlternar={alternar} elegida={elegida} onElegir={elegir} acciones={admin ? acciones : undefined} indice={indice} />
+              <ArbolCarpetas carpetas={actual.carpetas} cerradas={cerradas} onAlternar={alternar} elegida={elegida} onElegir={elegir} acciones={admin ? acciones : undefined} />
               {admin ? (
                 <button onClick={() => nuevo(esOtros(actual) ? '' : actual.ruta)} className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-2 text-[14px] font-semibold text-[#0b2da0]">
                   <Plus size={15} /> Nuevo proceso
@@ -1466,9 +1468,10 @@ export default function ManualEquipo({
         <div className={`grid items-start gap-x-12 ${hueco ? '' : 'lg:grid-cols-[270px_minmax(0,1fr)]'}`}>
           <EnLateral
             titulo="Procesos"
+            atras={{ label: 'Cuadernos', volver: () => ir(null) }}
             fuera={<aside className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:pr-1">{indiceCuaderno}</aside>}
           >
-            <div className="px-4 pb-6 pt-1">{indiceCuaderno}</div>
+            <div className="px-3 pb-6 pt-1">{indiceCuaderno}</div>
           </EnLateral>
 
           {doc ? (
@@ -1477,10 +1480,15 @@ export default function ManualEquipo({
                 <ChevronLeft size={16} /> {cuaderno}
               </button>
               <p className="hidden flex-wrap items-center gap-1 text-[13.5px] font-semibold lg:flex" style={{ color: tapa.color }}>
+                <button onClick={() => ir(null)} className="hover:underline">
+                  Cuadernos
+                </button>
                 {(rutaDe(doc.seccion).length ? rutaDe(doc.seccion) : ['Otros']).map((p, i) => (
                   <React.Fragment key={i}>
-                    {i ? <ChevronRight size={13} /> : null}
-                    <span>{p}</span>
+                    <ChevronRight size={13} />
+                    <button onClick={() => ir(cuaderno)} className="hover:underline">
+                      {p}
+                    </button>
                   </React.Fragment>
                 ))}
               </p>

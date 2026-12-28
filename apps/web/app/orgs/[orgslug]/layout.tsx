@@ -8,6 +8,7 @@ import Footer from '@components/Footer/Footer'
 import LlamadaFlotante from '@components/Objects/LlamadaFlotante/LlamadaFlotante'
 import AvisosEnLaApp from '@components/Objects/App/AvisosEnLaApp'
 import NativoApp from '@components/Objects/App/NativoApp'
+import NavegarAlMomento from '@components/Objects/Menus/NavegarAlMomento'
 import RecordarCuenta from '@components/Objects/App/RecordarCuenta'
 import { getOrganizationContextInfo } from '@services/organizations/orgs'
 import { iconosEscuela } from '@/lib/brand'
@@ -43,6 +44,7 @@ export default async function RootLayout(props: {
         {props.children}
         {/* La clase sigue en una esquina al salir de la sala (10/12/2026). */}
         <LlamadaFlotante />
+        <NavegarAlMomento />
         <AvisosEnLaApp />
         <NativoApp />
         <RecordarCuenta />

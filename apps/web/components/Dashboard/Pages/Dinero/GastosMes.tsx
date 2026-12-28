@@ -36,6 +36,7 @@ import { csv } from '../Estadisticas/FacturasEmpresaPanel'
 import { BOTON, BOTON_PRINCIPAL, ENLACE, Seccion } from '../Panel/ui'
 import { MenuMas, Opcion } from '../Panel/FichaPiezas'
 import Mes from './Mes'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const CAMPO =
   'w-full h-10 rounded-lg border border-[#E6E8EE] bg-white px-3 text-[14.5px] text-[#0B1020] placeholder:text-[#6B7384] outline-none focus:border-[#0B1020]'
@@ -195,7 +196,7 @@ function NuevoGasto({ datos, mes, onCerrar, onHecho }: { datos: PanelGastos; mes
 export default function GastosMes() {
   const org = useOrg() as any
   const token = (useLHSession() as any)?.data?.tokens?.access_token
-  const [datos, setDatos] = useState<PanelGastos | null>(null)
+  const [datos, setDatos] = useRecordado<PanelGastos | null>('gastos-mes', null)
   const [fallo, setFallo] = useState(false)
   const [mes, setMes] = useState(() => mesDe(new Date()))
   const [nuevo, setNuevo] = useState(false)
