@@ -532,8 +532,10 @@ def nombre_modulo(texto: str) -> str:
     return f"el módulo {int(m.group(1))}" + (f" ({m.group(2).strip()})" if m.group(2).strip() else "")
 
 
-async def leer(org_id: int, db: AsyncSession, admin: bool, yo: str = "", solo: Optional[int] = None) -> dict:
-    """Todos los alumnos con su recomendación y su contexto. `solo`: uno."""
+async def leer(org_id: int, db: AsyncSession, admin: bool, yo: str = "", solo: Optional[int] = None, semanas_n: int = SEMANAS) -> dict:
+    """Todos los alumnos con su recomendación y su contexto. `solo`: uno.
+    `semanas_n`: cuántas semanas (Seguimiento enseña seis, `pasos.py`)."""
+    from src.services.equipo.pasos import como_va
     from src.db.student_progress import StudentVisitDay
     from src.db.trail_steps import TrailStep
     from src.services.equipo import seguimiento_alumnos as SA
@@ -546,7 +548,7 @@ async def leer(org_id: int, db: AsyncSession, admin: bool, yo: str = "", solo: O
     hoy_txt = hoy_nl()
     hoy = date.fromisoformat(hoy_txt)
     este_lunes = lunes_de(hoy)
-    lunes = [este_lunes - timedelta(weeks=i) for i in range(SEMANAS)]
+    lunes = [este_lunes - timedelta(weeks=i) for i in range(semanas_n)]
     desde = lunes[-1].isoformat()
 
     filas = (await listar_alumnos(org_id, db, solo=solo))["alumnos"]
@@ -664,6 +666,8 @@ async def leer(org_id: int, db: AsyncSession, admin: bool, yo: str = "", solo: O
                 "semana": camino["semana"],
                 "camino": camino["estado"],
                 "pct": a["pct"],
+                "modulo": nombre_modulo(str(donde.get("modulo") or "")).removeprefix("el ").split(" (")[0].capitalize(),
+                "como_va": como_va(s, [n for n in sus_notas if n["semana"] == este_lunes.isoformat()], hoy),
                 "seguir": s["seguir"],
                 "objetivo": (a.get("plan") or {}).get("objetivo") or "",
                 "objetivo_texto": (a.get("plan") or {}).get("texto") or "",
@@ -672,7 +676,7 @@ async def leer(org_id: int, db: AsyncSession, admin: bool, yo: str = "", solo: O
                 "semanas": semanas,
                 "tareas_sin": seguidas,
                 "contactos": list(reversed(suyos))[:12],
-                "notas": sus_notas[:3],
+                "notas": sus_notas[: 3 if semanas_n == SEMANAS else 16],
             }
         )
     prioridad = {"alta": 0, "media": 1, "buena": 2}

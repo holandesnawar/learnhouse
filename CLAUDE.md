@@ -12507,3 +12507,21 @@ octubre ninguna etiqueta nueva que ponía el código («Admisión - …», «Lla
   `/zz-marca-q7x3k9`, la página está ahora en su dirección de verdad.
 - Los PDF de `presentaciones_leccion/` y los cuadernos llevan el logo nuevo. Una presentación nueva: pasarla ya con el logo nuevo.
 - El mapa de páginas para los closers (`mapaWeb.ts`) está al día con la web nueva.
+
+## KPIs y Seguimiento nuevos, y una sola fórmula de ROAS y CAC (28/12/2026)
+Usuario: «¿cómo calculamos nuestro ROAS y el CAC?… me falta claridad en números… Seguimiento está guay pero
+simple, me faltan opciones». Los ve quien tiene el Panel nuevo; los demás, las páginas de antes.
+- **`services/stats/formulas.py` manda** (cabecera: LEERLA): ROAS = lo VENDIDO entre lo gastado en anuncios; CAC =
+  publicidad y contenido entre alumnos nuevos, **sin la comisión del closer** (va en «qué deja una venta»). Donde esta
+  ficha diga otra cuenta (Visión, Campañas), es de antes. Una cifra nueva de estas sale de ahí.
+- **KPIs** (`services/stats/cuadro.py`, `Panel/KpisNuevos.tsx`): el embudo va por PERSONA. «Objetivo y costes»
+  (org_config `kpis`) guarda lo que dijo el usuario: IVA 21 %, Spreek Club 50 € × 2 y clases 75 € × 2 a la semana. El
+  3 % de cobro y las 20 ventas al mes son propuesta nuestra. Los KPIs de antes, abajo, en «Más detalle».
+- **Gasto de Meta** (`services/stats/meta_ads.py`, cabecera: LEERLA; tabla `meta_gasto`): se lee en la tarea de cada
+  mañana con `LEARNHOUSE_META_ADS_TOKEN` (solo `ads_read`). Sin clave no hace nada. Para listar campañas,
+  `meta_ads.campanas()`, que junta lo leído y lo apuntado a mano sin contarlo dos veces; no `AdCampaign` a pelo.
+- **Seguimiento** (`services/equipo/pasos.py`, cabecera: LEERLA; tabla `seguimiento_paso`; `Equipo/SeguimientoNuevo.tsx`):
+  el estado lo calcula la escuela; el próximo paso lleva persona y día y le sale a esa persona en Hoy; tres tutorías;
+  la historia junta notas, WhatsApp, llamadas y pasos. Sin dinero (lo ve el monitor) y nada se manda solo.
+- Python 3.14 no avisa al arrancar de un tipo sin importar en un modelo: da 500 al guardar.
+  `test_every_request_body_is_fully_defined` lo caza.

@@ -12,12 +12,13 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlmodel import func, select
+from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.school_expense import SchoolExpense, SchoolRecurringExpense
 from src.db.user_organizations import UserOrganization
 from src.security.rbac.constants import STUDENT_ROLE_ID
+from src.services.stats.formulas import cac, captacion
 from src.services.stats.periods import month_label
 
 CATEGORIAS = {
@@ -52,8 +53,8 @@ def resumen_gastos(
     alumnos: cuántos alumnos hay ahora (para el coste por alumno al mes).
 
     Devuelve los totales y una fila por mes (el más reciente primero), cada una
-    con ingresos, gastos por categoría, margen, coste por matrícula (solo la
-    publicidad entre las ventas: es lo que cuesta TRAER a alguien) y coste por
+    con ingresos, gastos por categoría, margen, coste por matrícula (el CAC de
+    `formulas.py`: anuncios y contenido entre las ventas) y coste por
     alumno (todo el gasto del mes entre los alumnos).
     """
     meses: dict[str, dict] = {}
@@ -90,14 +91,14 @@ def resumen_gastos(
     filas = []
     for clave in sorted(meses, reverse=True):
         m = meses[clave]
-        publicidad = m["por_categoria"]["publicidad"]
+        captar = captacion(m["por_categoria"])
         filas.append(
             {
                 "mes": clave,
                 "label": month_label(clave),
                 **m,
                 "margen_cents": m["ingresos_cents"] - m["gastos_cents"],
-                "coste_por_matricula_cents": round(publicidad / m["ventas"]) if m["ventas"] and publicidad else None,
+                "coste_por_matricula_cents": cac(captar, m["ventas"]) if captar else None,
                 "coste_por_alumno_cents": round(m["gastos_cents"] / alumnos) if alumnos and m["gastos_cents"] else None,
             }
         )
@@ -105,7 +106,7 @@ def resumen_gastos(
     ingresos = sum(f["ingresos_cents"] for f in filas)
     total_gastos = sum(f["gastos_cents"] for f in filas)
     total_ventas = sum(f["ventas"] for f in filas)
-    publicidad_total = sum(f["por_categoria"]["publicidad"] for f in filas)
+    captar_total = sum(captacion(f["por_categoria"]) for f in filas)
     por_categoria = {c: sum(f["por_categoria"][c] for f in filas) for c in CATEGORIAS}
     return {
         "total": {
@@ -117,7 +118,7 @@ def resumen_gastos(
             "margen_cents": ingresos - total_gastos,
             "margen_pct": _pct(ingresos - total_gastos, ingresos),
             "por_categoria": por_categoria,
-            "coste_por_matricula_cents": round(publicidad_total / total_ventas) if total_ventas and publicidad_total else None,
+            "coste_por_matricula_cents": cac(captar_total, total_ventas) if captar_total else None,
         },
         "meses": filas,
         "alumnos": alumnos,
@@ -155,36 +156,14 @@ def fijo_activo(f: dict, mes: str) -> bool:
     return bool(desde) and desde <= mes and (not hasta or hasta >= mes)
 
 
-async def panel_gastos(org_id: int, db_session: AsyncSession) -> dict:
-    from src.services.payments.payments import _desde_cuando
-
-    desde = _desde_cuando()
-    from src.services.contactos.metricas import ids_excluidos
-    from src.services.stats.ventas import leer_ventas
-
-    # Mismo corte y mismos excluidos que las ventas y las plazas (`ventas.py`).
-    ventas = [(v["fecha"], v["cobrado_cents"], v["vendido_cents"]) for v in await leer_ventas(db_session)]
-
+async def leer_gastos(org_id: int, db_session: AsyncSession) -> tuple[list[dict], list[dict]]:
+    """(todo lo gastado, los gastos fijos): lo apuntado, los anuncios (los de Meta,
+    leídos solos: `meta_ads.py`) y lo de Visión, sin repetir nada."""
     filas = (
         await db_session.execute(
             select(SchoolExpense).where(SchoolExpense.org_id == org_id).order_by(SchoolExpense.fecha.desc(), SchoolExpense.id.desc())  # type: ignore[attr-defined]
         )
     ).scalars().all()
-    fuera_ids = await ids_excluidos(db_session)
-    alumnos = len(
-        [
-            u
-            for u in (
-                await db_session.execute(
-                    select(UserOrganization.user_id).where(
-                        UserOrganization.org_id == org_id, UserOrganization.role_id == STUDENT_ROLE_ID
-                    )
-                )
-            ).scalars().all()
-            if u not in fuera_ids
-        ]
-    )
-
     # Lo que se apuntaba antes en Estadísticas → "Lo que escribes tú" (gasto
     # del mes para captar y coste de entregar). Esa pantalla ya no lo pide:
     # un solo sitio para los gastos. Lo antiguo se enseña aquí y cuenta igual,
@@ -228,21 +207,25 @@ async def panel_gastos(org_id: int, db_session: AsyncSession) -> dict:
     ]
     # Lo gastado en anuncios se apunta en Anuncios y cuenta aquí solo, como
     # publicidad del mes en que empezó la campaña: así no se teclea dos veces.
-    from src.db.panel_negocio import AdCampaign
+    from src.services.panel.ads import listar
+    from src.services.stats import meta_ads as MA
 
-    for c in (await db_session.execute(select(AdCampaign).where(AdCampaign.org_id == org_id))).scalars().all():
-        if (c.gasto_cents or 0) <= 0:
+    de_meta, meta_desde = await MA.filas_de(org_id, db_session)
+    a_mano, de_meta = MA.sin_repetir(await listar(org_id, db_session), de_meta, meta_desde)
+    lista.extend(MA.como_gastos(de_meta))
+    for c in a_mano:
+        if (c["gasto_cents"] or 0) <= 0:
             continue
         lista.append(
             {
                 "id": None,
-                "fecha": c.inicio or (c.created_at or "")[:10],
+                "fecha": c["inicio"] or c["creada"],
                 "categoria": "publicidad",
-                "concepto": f"Anuncio: {c.nombre}",
-                "importe_cents": int(c.gasto_cents),
+                "concepto": f"Anuncio: {c['nombre']}",
+                "importe_cents": int(c["gasto_cents"]),
                 "nota": "Se cambia en Anuncios",
                 "antiguo_id": None,
-                "anuncio_id": c.id,
+                "anuncio_id": c["id"],
             }
         )
     # Lo apuntado en las campañas de Visión (17/10/2026), igual: se cambia allí.
@@ -275,6 +258,36 @@ async def panel_gastos(org_id: int, db_session: AsyncSession) -> dict:
     ]
     for f in fijos:
         f["activo"] = fijo_activo(f, mes_actual)
+    return lista, fijos
+
+
+async def panel_gastos(org_id: int, db_session: AsyncSession) -> dict:
+    from src.services.payments.payments import _desde_cuando
+
+    desde = _desde_cuando()
+    from src.services.contactos.metricas import ids_excluidos
+    from src.services.stats.ventas import leer_ventas
+
+    # Mismo corte y mismos excluidos que las ventas y las plazas (`ventas.py`).
+    ventas = [(v["fecha"], v["cobrado_cents"], v["vendido_cents"]) for v in await leer_ventas(db_session)]
+
+    fuera_ids = await ids_excluidos(db_session)
+    alumnos = len(
+        [
+            u
+            for u in (
+                await db_session.execute(
+                    select(UserOrganization.user_id).where(
+                        UserOrganization.org_id == org_id, UserOrganization.role_id == STUDENT_ROLE_ID
+                    )
+                )
+            ).scalars().all()
+            if u not in fuera_ids
+        ]
+    )
+
+    lista, fijos = await leer_gastos(org_id, db_session)
+    mes_actual = datetime.now(timezone.utc).strftime("%Y-%m")
 
     # La factura de un gasto fijo no suma: el fijo ya cuenta solo cada mes.
     datos = resumen_gastos(

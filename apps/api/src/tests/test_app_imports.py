@@ -74,3 +74,13 @@ def test_the_paths_the_school_lives_on_are_registered(needle):
     if not paths:
         pytest.skip("Esta versión de FastAPI no deja leer las rutas incluidas")
     assert any(needle in p for p in paths), f"No hay ninguna ruta con «{needle}»"
+
+
+def test_every_request_body_is_fully_defined():
+    """Un tipo sin importar en un modelo ya no rompe al arrancar (Python 3.14 lee las
+    anotaciones tarde): rompe con un 500 la primera vez que alguien guarda."""
+    from fastapi import FastAPI
+
+    app = FastAPI()
+    app.include_router(_import_router())
+    assert app.openapi()["paths"]

@@ -698,6 +698,8 @@ def _dias(desde: str, hasta: str) -> list[str]:
 def _gasto_en(campana: dict, desde: str, hasta: str, hoy: str) -> int:
     """Lo gastado en una campaña de Panel → Anuncios dentro de estas fechas,
     repartido por igual entre sus días (lo apuntado es el total)."""
+    if campana.get("dias"):  # leído de Meta: se sabe el de cada día
+        return sum(c for d, c in campana["dias"].items() if desde <= d <= hasta)
     total = int(campana.get("gasto_cents") or 0)
     inicio = campana.get("inicio") or ""
     if not total:
@@ -1065,7 +1067,6 @@ def _fecha(texto: str, defecto: str) -> str:
 
 async def analitica(org_id: int, params: dict, db_session: AsyncSession) -> dict:
     from src.db.contact_seguimiento import CallOutcome
-    from src.db.panel_negocio import AdCampaign
     from src.db.web_visita import WebVisita
     from src.services.contactos.agenda import agenda
     from src.services.contactos.contactos import (
@@ -1076,6 +1077,7 @@ async def analitica(org_id: int, params: dict, db_session: AsyncSession) -> dict
     )
     from src.services.contactos.metricas import emails_excluidos
     from src.services.panel.ads import leer_nombres
+    from src.services.stats.meta_ads import campanas as campanas_de_anuncios
     from src.services.payments.solicitudes import _NOMBRES
 
     hoy = datetime.now(ZONA).date()
@@ -1143,8 +1145,8 @@ async def analitica(org_id: int, params: dict, db_session: AsyncSession) -> dict
     except Exception:  # noqa: BLE001
         ahora_n = None
     campanas = [
-        {"nombre": c.nombre, "utm_campaign": c.utm_campaign, "inicio": c.inicio, "fin": c.fin, "gasto_cents": c.gasto_cents}
-        for c in (await db_session.execute(select(AdCampaign).where(AdCampaign.org_id == org_id))).scalars().all()
+        {k: c.get(k) for k in ("nombre", "utm_campaign", "inicio", "fin", "gasto_cents", "dias")}
+        for c in await campanas_de_anuncios(org_id, db_session)
     ]
     primera = (await db_session.execute(select(WebVisita.dia).order_by(WebVisita.dia).limit(1))).first()
     visitas_desde = (primera[0] if primera else "") or ""

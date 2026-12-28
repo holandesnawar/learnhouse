@@ -22,7 +22,9 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { getKpis, type Kpis, type PasoEmbudoWeb } from '@services/stats/kpis'
 import { euros } from '@services/stats/school'
 import { Loader2 } from 'lucide-react'
-import { Cifra, ENLACE, META, Seccion, TABLA, TD, TD_NUM, TH, TH_NUM, Tira, filtro } from './ui'
+import useAdminStatus from '@components/Hooks/useAdminStatus'
+import KpisNuevos from './KpisNuevos'
+import { Cifra, ENLACE, META, Plegable, Seccion, TABLA, TD, TD_NUM, TH, TH_NUM, Tira, filtro } from './ui'
 
 const PERIODOS = [7, 14, 30, 90]
 
@@ -100,7 +102,22 @@ const SERIES = [
   { clave: 'visitas', nombre: 'Visitas a la web' },
 ] as const
 
+/** Los administradores ven el cuadro nuevo (28/12/2026) y, plegado, lo de antes; el
+ *  closer, lo de siempre (el servidor no le manda el dinero). */
 export default function KpisPanel() {
+  const { isAdmin } = useAdminStatus()
+  if (!isAdmin) return <KpisDetalle />
+  return (
+    <div className="space-y-5">
+      <KpisNuevos />
+      <Plegable titulo="Más detalle" resumen="Las visitas de la web, el día a día y cada closer" recordarComo="kpis-detalle">
+        <KpisDetalle />
+      </Plegable>
+    </div>
+  )
+}
+
+function KpisDetalle() {
   const org = useOrg() as any
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token

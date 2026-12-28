@@ -135,7 +135,7 @@ const BTN = `${BOTON_PRINCIPAL} h-9 px-4 text-[13.5px]`
 const ICONO = { size: 20 }
 const SECCIONES: Record<string, { titulo: string; icono: React.ReactNode; que: string }> = {
   numeros: { titulo: 'Estadísticas', icono: <BarChart3 {...ICONO} />, que: 'Lo vendido y lo cobrado, el embudo del pago y la asistencia a la clase en vivo.' },
-  kpis: { titulo: 'KPIs', icono: <Gauge {...ICONO} />, que: 'Cuánta gente entra, ve el vídeo, reserva, se presenta a la llamada y paga.' },
+  kpis: { titulo: 'KPIs', icono: <Gauge {...ICONO} />, que: 'Cuánto vendes, cuánto cuesta traer a cada alumno y dónde se pierden las ventas.' },
   vision: { titulo: 'Visión', icono: <Telescope {...ICONO} />, que: 'El mapa del negocio, el tablero de trabajo y las cuentas de cada campaña.' },
   anuncios: { titulo: 'Anuncios', icono: <Megaphone {...ICONO} />, que: 'Qué trae cada campaña y cuánto cuesta cada lead y cada venta.' },
   matriculas: { titulo: 'Matrículas', icono: <KanbanSquare {...ICONO} />, que: 'Cada persona interesada, de Nuevo a Alumno. Arrastra la tarjeta para moverla.' },
@@ -158,7 +158,7 @@ const SECCIONES: Record<string, { titulo: string; icono: React.ReactNode; que: s
   'para-hoy': { titulo: 'Para hoy', icono: <ClipboardCheck {...ICONO} />, que: 'A quién escribir hoy, por qué y qué hacer, con el mensaje ya escrito. El monitor ve la misma lista, sin los pagos.' },
   'tareas-semana': { titulo: 'Tareas', icono: <PencilLine {...ICONO} />, que: 'La tarea de cada semana, lo que hay por corregir con la rúbrica y cómo va cada alumno en los 12 estándares A1.' },
   progreso: { titulo: 'Progreso de los alumnos', icono: <GraduationCap {...ICONO} />, que: 'Por dónde va cada alumno y cuándo entró por última vez.' },
-  notas: { titulo: 'Seguimiento', icono: <NotebookPen {...ICONO} />, que: 'Tus notas internas semana a semana: cómo ves a cada alumno, qué necesita y qué le preocupa. El monitor las lee y añade la suya.' },
+  notas: { titulo: 'Seguimiento', icono: <NotebookPen {...ICONO} />, que: 'Cómo va cada alumno, qué toca hacer con él, quién y qué día.' },
   seguimiento: { titulo: 'Seguimiento semanal', icono: <ClipboardCheck {...ICONO} />, que: 'Cada semana de las clases: quién va al día y qué hay por corregir.' },
   camino: { titulo: 'Camino de 16 semanas', icono: <Route {...ICONO} />, que: 'Las 16 semanas de cada alumno y las clases en directo a las que fue.' },
   tandas: { titulo: 'Quién ve qué', icono: <Tags {...ICONO} />, que: 'En qué grupo está cada alumno y quién ve cada clase y canal. Los nuevos entran solos en «Programa nuevo»: aquí solo hay que mirar si alguien espera grupo o si algo se ve donde no debe.' },

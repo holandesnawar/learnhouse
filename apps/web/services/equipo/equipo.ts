@@ -204,6 +204,64 @@ export const guardarNotaSeguimiento = (
   token: string
 ) => pedir<{ nota: NotaSeguimiento | null }>(`${base()}/org/${orgId}/seguimiento/${userId}/${semana}`, token, 'PUT', datos)
 
+// ── Seguimiento nuevo (28/12/2026): cómo va cada uno, su próximo paso, sus
+// tutorías y su historia. apps/api/src/services/equipo/pasos.py ──
+export type EstadoComoVa = 'atencion' | 'regular' | 'bien' | 'nuevo' | 'pausa' | 'terminado'
+export type PasoAlumno = {
+  id: number
+  user_id: number
+  tipo: '' | 'tutoria'
+  numero: number
+  que: string
+  motivo: string
+  quien_id: number
+  quien: string
+  dia: string
+  hora: string
+  vencido: boolean
+}
+export type SemanaMesa = {
+  lunes: string
+  hechas: number
+  directo: { posibles: number; fue: number }
+  tareas: { tema: string; limite: string; estado: string }[]
+  frase: string
+  antes_de_entrar: boolean
+  total: number
+}
+export type AlumnoMesa = AlumnoSeguimiento & {
+  alta: string
+  ultima_entrada: string
+  semana: number
+  camino: string
+  modulo: string
+  seguir: string
+  objetivo: string
+  objetivo_texto: string
+  problema: string
+  como_va: { estado: EstadoComoVa; por_que: string }
+  /** La más nueva, primero. */
+  semanas: SemanaMesa[]
+  pasos: PasoAlumno[]
+  sugerido: { que: string; por_que: string; motivo: string } | null
+  tutorias: { numero: number; nombre: string; hecha: string }[]
+  notas: NotaSeguimiento[]
+  historia: { at: string; dia: string; titulo: string; texto: string; por: string; estado?: EstadoSeguimiento; tutoria?: number }[]
+}
+export type MesaSeguimiento = {
+  hoy: string
+  alumnos: AlumnoMesa[]
+  gente: { id: number; nombre: string; rol: string }[]
+  tutorias_mes: { hechas: number; puestas: number }
+  soy: { id: number; admin: boolean; monitor: boolean; nombre: string }
+}
+export type DatosPaso = { que?: string; tipo?: string; motivo?: string; quien_id?: number; dia?: string; hora?: string }
+export const getMesaSeguimiento = (orgId: number, token: string) => pedir<MesaSeguimiento>(`${base()}/org/${orgId}/seguimiento/mesa`, token)
+export const ponerPaso = (orgId: number, userId: number, datos: DatosPaso, token: string) => pedir<PasoAlumno>(`${base()}/org/${orgId}/seguimiento/${userId}/pasos`, token, 'POST', datos)
+export const cambiarPaso = (orgId: number, id: number, datos: DatosPaso, token: string) => pedir<PasoAlumno>(`${base()}/org/${orgId}/pasos/${id}`, token, 'PUT', datos)
+export const cerrarPaso = (orgId: number, id: number, datos: { resultado: string; nota: string }, token: string) => pedir<PasoAlumno>(`${base()}/org/${orgId}/pasos/${id}/hecho`, token, 'POST', datos)
+export const quitarPaso = (orgId: number, id: number, token: string) => pedir<{ ok: boolean }>(`${base()}/org/${orgId}/pasos/${id}`, token, 'DELETE')
+
 // ── Alumnos para el monitor (09/12/2026): Progreso y Camino, solo mirar ──
 // El servidor solo manda lo que puede ver (sin correo, teléfono ni dinero):
 // apps/api/src/services/equipo/alumnos_monitor.py
@@ -326,6 +384,8 @@ export type TrabajoHoy = {
   /** Solo en lo de quien mira. */
   corregir?: { que: 'tareas' | 'retos'; n: number; url: string }[]
   reuniones?: { id: number; titulo: string; de: string; me_toca: boolean; elegir: boolean; cuando: string }[]
+  /** Lo que tiene puesto con alumnos en Seguimiento. */
+  pasos?: { id: number; user_id: number; alumno: string; que: string; dia: string; hora: string; vencido: boolean; es_hoy: boolean }[]
 }
 export type HoyEquipo = { yo: TrabajoHoy; /** Solo administradores. */ equipo?: (Miembro & TrabajoHoy)[] }
 

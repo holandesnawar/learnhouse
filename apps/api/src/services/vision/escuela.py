@@ -98,6 +98,7 @@ def agrupar(
                 "metodo": "plazos" if em in con_plan else "unico",
                 "con_llamada": em in agendada,
                 **({"pct_closer": v["pct_closer"]} if v.get("pct_closer") else {}),
+                **({"vendido_cents": int(v["vendido_cents"])} if v.get("vendido_cents") else {}),
             }
         )
     ventas_de: dict[str, list[dict]] = defaultdict(list)
@@ -164,13 +165,17 @@ async def numeros_de_la_escuela(org_id: int, db_session: AsyncSession) -> dict:
         for r in (await db_session.execute(select(CallOutcome))).scalars().all()
     ]
 
+    # Lo vendido (con plazos, el total del plan), para el ROAS: `stats/formulas.py`.
+    from src.services.stats.ventas import leer_ventas
+
+    vendido = {v["email"]: v["vendido_cents"] for v in await leer_ventas(db_session)}
     desde = _desde_cuando()
     ventas = []
     for r in (await db_session.execute(select(Enrollment).where(Enrollment.status == "paid"))).scalars().all():
         em = _clave(r.email)
         if em in fuera or (desde and (r.paid_at or "") < desde):
             continue
-        ventas.append({"email": em, "importe_cents": int(r.amount_cents or 0), "fecha": r.paid_at or r.updated_at or r.created_at or ""})
+        ventas.append({"email": em, "importe_cents": int(r.amount_cents or 0), "vendido_cents": vendido.get(em, 0), "fecha": r.paid_at or r.updated_at or r.created_at or ""})
 
     # El % de comisión puesto a mano en cada venta (Panel → Clientes, 24/11/2026).
     try:

@@ -35,6 +35,7 @@ from statistics import median
 from typing import Any, Optional
 
 from src.services.stats.analitica import BLACK_FRIDAY, campana_de, dia_nl
+from src.services.stats.formulas import cac, captacion, roas
 
 TIPOS = {
     "lead-magnet": "Lead magnet (ebook, guía, reto)",
@@ -307,7 +308,7 @@ def cierre(
                     "proveedor": "Meta" if "meta" in (a.get("plataforma") or "meta").lower() else a.get("plataforma") or "",
                     "fecha": a.get("inicio") or "",
                     "importe_cents": int(a["gasto_cents"]),
-                    "nota": "Se cambia en Panel → Anuncios",
+                    "nota": "Leído de Meta" if a.get("de_meta") else "Se cambia en Panel → Anuncios",
                     "origen": "anuncios",
                 }
             )
@@ -378,8 +379,9 @@ def cierre(
         "coste_por_ebook_cents": _div(gasto_total, ebook_n) if ebook_n else None,
         "coste_por_reserva_cents": _div(gasto_total, reservaron),
         "coste_por_llamada_hecha_cents": _div(gasto_total, vinieron),
-        "cac_cents": _div(gasto_total, pagaron),
-        "roas": round(ingresos_vendidos / anuncios_cents, 2) if anuncios_cents else None,
+        # La cuenta de toda la escuela (`formulas.py`): la comisión del closer no va en el CAC.
+        "cac_cents": cac(captacion(por_cat), pagaron),
+        "roas": roas(ingresos_vendidos, anuncios_cents),
         "retorno": round(ingresos_vendidos / gasto_total, 2) if gasto_total else None,
         "ebook_cubre_anuncios_pct": _pct(ebook_cents, anuncios_cents) if anuncios_cents and ebook_n else None,
         "ticket_medio_cents": tot["ticket_medio_cents"],
@@ -672,7 +674,6 @@ async def cierre_de(org_id: int, campana_id: int, db_session, todas: bool = Fals
 
     from src.db.campana import Campana
     from src.db.contact_seguimiento import CallOutcome
-    from src.db.panel_negocio import AdCampaign
     from src.db.school_expense import SchoolExpense
     from src.services.contactos.agenda import agenda
     from src.services.contactos.contactos import _emails_con_cuenta, _todos_los_eventos, emails_que_pagaron, fusionar_contactos
@@ -717,9 +718,11 @@ async def cierre_de(org_id: int, campana_id: int, db_session, todas: bool = Fals
     ]
     anuncios = []
     if campana["utm"]:
-        for a in (await db_session.execute(select(AdCampaign).where(AdCampaign.org_id == org_id))).scalars().all():
-            if campana_de(a.utm_campaign or "") == campana["utm"]:
-                anuncios.append({"nombre": a.nombre, "gasto_cents": int(a.gasto_cents or 0), "inicio": a.inicio, "plataforma": getattr(a, "plataforma", "") or ""})
+        from src.services.stats.meta_ads import campanas as campanas_de_anuncios
+
+        for a in await campanas_de_anuncios(org_id, db_session):
+            if campana_de(a["utm_campaign"] or "") == campana["utm"]:
+                anuncios.append({k: a[k] for k in ("nombre", "gasto_cents", "inicio", "plataforma", "de_meta")})
 
     # La comisión de cada venta, como en Clientes.
     comisiones: dict[str, dict] = {}

@@ -179,7 +179,7 @@ export default function CampanaDetalle({
             fuerte
           />
           <Cifra rotulo="Margen" valor={valorDe('margen', f, m)} semaforo={s.margen} pie="Ingreso neto − coste" fuerte />
-          <Cifra rotulo="ROAS" valor={valorDe('roas', f, m)} semaforo={s.roas} pie="Cobrado ÷ anuncios" fuerte />
+          <Cifra rotulo="ROAS" valor={valorDe('roas', f, m)} semaforo={s.roas} pie="Vendido ÷ anuncios" fuerte />
           <Cifra rotulo="Neto por alumno" valor={valorDe('neto_por_alumno', f, m)} pie="Lo que deja cada venta" fuerte />
           <Cifra rotulo="CTR" valor={valorDe('ctr', f, m)} semaforo={s.ctr} />
           <Cifra rotulo="Coste por clic" valor={valorDe('cpc', f, m)} semaforo={s.cpc} />

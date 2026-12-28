@@ -13,14 +13,17 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
-import { Books, BookOpenText, CalendarDots, CaretDown, CaretRight, CheckSquare, PencilSimpleLine, X, Check } from '@phosphor-icons/react'
+import { Books, BookOpenText, CalendarDots, CaretDown, CaretRight, CheckSquare, PencilSimpleLine, UserCircle, X, Check } from '@phosphor-icons/react'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
 import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import { mediaSrc } from '@services/messages/direct'
-import { asignarModulo, cambiarDoc, getHoy, type DocManual, type HoyEquipo, type Miembro, type TrabajoHoy } from '@services/equipo/equipo'
+import { asignarModulo, cambiarDoc, cerrarPaso, getHoy, type DocManual, type HoyEquipo, type Miembro, type TrabajoHoy } from '@services/equipo/equipo'
 import { getTodo, type Todo } from '@services/produccion/produccion'
 import { NuevaTarea } from './TareasEquipo'
 import { POPPINS } from './estilo'
+import { FormHecho } from './PasoAlumno'
+import { useOrg } from '@components/Contexts/OrgContext'
+import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useRecordado } from '@/lib/nawar/recordado'
 
 const TARJETA = 'rounded-2xl border border-[#E4E8F2] bg-white'
@@ -47,6 +50,35 @@ function Fila({ icono, titulo, detalle, href, onClick, children }: { icono: Reac
   return <li>{href ? <Link href={href} className={clase}>{dentro}</Link> : <button type="button" onClick={onClick} className={clase}>{dentro}</button>}</li>
 }
 
+/** Un paso con un alumno (de Seguimiento): se cierra aquí mismo, con lo que pasó. */
+function PasoDeHoy({ p }: { p: NonNullable<TrabajoHoy['pasos']>[number] }) {
+  const org = useOrg() as any
+  const token = (useLHSession() as any)?.data?.tokens?.access_token as string
+  const [abierto, setAbierto] = useState(false)
+  const [hecho, setHecho] = useState(false)
+  if (hecho) return null
+  return (
+    <li>
+      <div className="flex items-start gap-3.5 px-4 sm:px-5 py-3.5">
+        <span className="mt-0.5 shrink-0 text-[#0b2da0]"><UserCircle size={22} /></span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[15.5px] font-semibold leading-snug text-[#0B1033]">{p.que} · {p.alumno}</p>
+          <p className={`mt-0.5 text-[13.5px] ${p.vencido ? 'font-semibold text-[#B4413C]' : 'text-[#3B4262]'}`}>
+            {p.vencido ? `Era para el ${dia(p.dia)}` : p.es_hoy ? 'Hoy' : `Para el ${dia(p.dia)}`}{p.hora ? ` · ${p.hora}` : ''}
+          </p>
+          {abierto ? (
+            <FormHecho
+              onCerrar={() => setAbierto(false)}
+              onGuardar={(r) => cerrarPaso(org.id, p.id, r, token).then(() => setHecho(true)).catch((e) => toast.error(e?.message || 'No se ha podido guardar'))}
+            />
+          ) : null}
+        </div>
+        {!abierto ? <button type="button" onClick={() => setAbierto(true)} className="shrink-0 text-[14px] font-semibold text-[#0b2da0]">Hecho</button> : null}
+      </div>
+    </li>
+  )
+}
+
 function Lista({ d, ruta, abrirProceso }: { d: TrabajoHoy; ruta: (p: string) => string; abrirProceso: (id: number) => void }) {
   return (
     <ul className="divide-y divide-[#EEF1F7]">
@@ -58,6 +90,9 @@ function Lista({ d, ruta, abrirProceso }: { d: TrabajoHoy; ruta: (p: string) => 
           href={ruta(`/equipo?vista=reuniones&r=${r.id}`)}
           detalle={r.elegir ? 'Reunión · ya han contestado todos: elige la hora' : r.me_toca ? (r.cuando ? `Reunión · ${r.cuando} · di si vas` : `${r.de} propone una reunión: di qué horas te van`) : `Reunión · ${r.cuando}`}
         />
+      ))}
+      {(d.pasos || []).map((p) => (
+        <PasoDeHoy key={`s${p.id}`} p={p} />
       ))}
       {d.modulos.map((m) => {
         const pct = m.total ? Math.round((m.hechas / m.total) * 100) : 0
@@ -130,7 +165,7 @@ function Lista({ d, ruta, abrirProceso }: { d: TrabajoHoy; ruta: (p: string) => 
   )
 }
 
-const vacio = (d: TrabajoHoy) => !(d.reuniones || []).length && !d.modulos.length && !d.tareas.length && !d.procesos.length && !(d.corregir || []).length
+const vacio = (d: TrabajoHoy) => !(d.pasos || []).length && !(d.reuniones || []).length && !d.modulos.length && !d.tareas.length && !d.procesos.length && !(d.corregir || []).length
 
 type Que = 'modulo' | 'proceso'
 

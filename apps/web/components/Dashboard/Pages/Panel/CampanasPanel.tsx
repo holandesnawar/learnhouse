@@ -398,8 +398,8 @@ function CierreCampana({
           {$.ebook_n ? <Cifra pequena rotulo="Por ebook" valor={eur(k.coste_por_ebook_cents)} nota={`${$.ebook_n} ebooks`} /> : null}
           <Cifra pequena rotulo="Por llamada reservada" valor={eur(k.coste_por_reserva_cents)} />
           <Cifra pequena rotulo="Por llamada hecha" valor={eur(k.coste_por_llamada_hecha_cents)} />
-          <Cifra pequena rotulo="Por venta (CAC)" valor={eur(k.cac_cents)} />
-          <Cifra pequena rotulo="Retorno" valor={k.retorno ? `${k.retorno.toLocaleString('es-ES')}×` : '—'} nota={k.roas ? `Sobre anuncios: ${k.roas.toLocaleString('es-ES')}×` : 'Vendido ÷ gastado'} />
+          <Cifra pequena rotulo="CAC" valor={eur(k.cac_cents)} nota="Anuncios y vídeos por venta" />
+          <Cifra pequena rotulo="ROAS" valor={k.roas ? k.roas.toLocaleString('es-ES') : '—'} nota={k.retorno ? `Contando todo lo gastado: ${k.retorno.toLocaleString('es-ES')}` : 'Vendido por euro en anuncios'} />
         </Tira>
         <Tira>
           <Cifra pequena rotulo="Ticket medio" valor={eur(k.ticket_medio_cents)} />

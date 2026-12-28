@@ -328,7 +328,7 @@ export function TablaCifras({
   const bajar = () =>
     descargarCSV(
       csv,
-      [primera, 'Visitas', 'Leads', 'Visita a lead %', 'Reservaron', 'Vinieron', 'Pagaron', 'Vendido €', 'Cobrado €', 'Gasto €', 'Retorno'],
+      [primera, 'Visitas', 'Leads', 'Visita a lead %', 'Reservaron', 'Vinieron', 'Pagaron', 'Vendido €', 'Cobrado €', 'Gasto €', 'ROAS'],
       filas.map((f) => [
         f.nombre,
         f.visitas ?? '',
@@ -364,7 +364,7 @@ export function TablaCifras({
                 <>
                   <th className={TH_NUM}>Gasto</th>
                   <th className={TH_NUM}>€ / lead</th>
-                  <th className={TH_NUM}>Retorno</th>
+                  <th className={TH_NUM}>ROAS</th>
                 </>
               ) : null}
             </tr>
@@ -383,7 +383,7 @@ export function TablaCifras({
                     <span className="block truncate font-medium">{f.nombre}</span>
                     {f.gasto_cents && !algunGasto ? (
                       <span className={SUB}>
-                        gasto {euroCorto(f.gasto_cents)} · retorno {coma(f.retorno, '×')}
+                        gasto {euroCorto(f.gasto_cents)} · ROAS {coma(f.retorno, '')}
                       </span>
                     ) : null}
                   </td>
@@ -413,7 +413,7 @@ export function TablaCifras({
                     <>
                       <td className={TD_NUM}>{f.gasto_cents ? euros(f.gasto_cents) : '—'}</td>
                       <td className={TD_NUM}>{f.coste_lead_cents ? euros(f.coste_lead_cents) : '—'}</td>
-                      <td className={TD_NUM}>{coma(f.retorno, '×')}</td>
+                      <td className={TD_NUM}>{coma(f.retorno, '')}</td>
                     </>
                   ) : null}
                 </tr>

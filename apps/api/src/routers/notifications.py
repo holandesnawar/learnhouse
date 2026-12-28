@@ -224,6 +224,17 @@ async def tarea_diaria(org_id: int, db_session: AsyncSession) -> dict:
         await _soltar_transaccion(db_session)
         resultado["plazos"] = {"error": type(e).__name__}
 
+    # Lo gastado en Meta ayer (28/12/2026). Sin su clave no hace nada.
+    try:
+        from src.services.stats.meta_ads import sincronizar as _meta
+
+        meta = await _meta(org_id, db_session)
+        resultado["meta_ads"] = {k: v for k, v in meta.items() if k != "motivo"}
+    except Exception as e:  # noqa: BLE001
+        logger.exception("La lectura del gasto de Meta falló")
+        await _soltar_transaccion(db_session)
+        resultado["meta_ads"] = {"error": type(e).__name__}
+
     # Las grabaciones viejas del reto de 7 días (26/12/2026).
     try:
         from src.services.reto.voz import limpiar_viejas

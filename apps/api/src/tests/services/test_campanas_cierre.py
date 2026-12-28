@@ -75,7 +75,7 @@ def test_cierre_completo():
     assert d["en_caja_cents"] == 23300 - 45000
     assert d["resultado_final_cents"] == 60000 - 53955
     k = r["kpis"]
-    assert k["cac_cents"] == 53955
+    assert k["cac_cents"] == 45000  # sin la comisión del closer (28/12)
     assert k["pct_asistencia"] == 50.0
     etapas = {g["clave"]: g for g in r["grupos"]}
     assert etapas["no-encaja"]["personas"][0]["detalle"] == "Sin capacidad de inversión"

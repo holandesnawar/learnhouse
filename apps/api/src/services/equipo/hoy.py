@@ -18,6 +18,7 @@ enseñaba las clases. Aquí se junta, sin tabla nueva:
 - **Procesos por leer**: los asignados que aún no ha leído o que han cambiado.
 - **Reuniones** (28/12): las que esperan su respuesta, las que puede cerrar ya y las
   de los próximos 7 días.
+- **Pasos con alumnos** (28/12): los que tiene puestos en Seguimiento (`pasos.py`).
 - **Por corregir**: tareas semanales y retos que esperan a un profe.
 
 Las clases las pone la pantalla (ya las tiene leídas). El administrador recibe
@@ -173,6 +174,16 @@ async def _reuniones(org_id: int, user_id: int, db: AsyncSession) -> list[dict]:
         return []
 
 
+async def _pasos(org_id: int, user_id: int, db: AsyncSession) -> list[dict]:
+    from src.services.equipo import pasos
+
+    try:
+        return await pasos.de_una_persona(org_id, user_id, db)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Hoy: no se han podido leer los pasos con alumnos. %s", exc)
+        return []
+
+
 async def resumen(org_id: int, user_id: int, admin: bool, monitor: bool, db: AsyncSession) -> dict:
     from src.services.equipo import procesos as P
     from src.services.equipo.equipo import miembros
@@ -181,7 +192,7 @@ async def resumen(org_id: int, user_id: int, admin: bool, monitor: bool, db: Asy
     trabajo = await _trabajo(org_id, [user_id, *[m["id"] for m in gente if m["id"] != user_id]], db)
     filas = await P._filas(org_id, db)
     salida: dict = {
-        "yo": {**trabajo[user_id], "procesos": procesos_por_leer(filas, user_id), "corregir": await _por_corregir(org_id, user_id, monitor, db), "reuniones": await _reuniones(org_id, user_id, db)}
+        "yo": {**trabajo[user_id], "procesos": procesos_por_leer(filas, user_id), "corregir": await _por_corregir(org_id, user_id, monitor, db), "reuniones": await _reuniones(org_id, user_id, db), "pasos": await _pasos(org_id, user_id, db)}
     }
     if admin:
         salida["equipo"] = [{**m, **trabajo[m["id"]], "procesos": procesos_por_leer(filas, m["id"])} for m in gente if m["id"] != user_id]
