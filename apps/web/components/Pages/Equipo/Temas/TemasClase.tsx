@@ -21,6 +21,7 @@ import { crearTema, getTemas, ponerEnLasClases, ponerSemanas, proponerTemas, uni
 import { POPPINS } from '../estilo'
 import { rangoSemana } from '../TemaSemana'
 import FichaTema from './FichaTema'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 type Parte = 'plan' | 'banco' | 'visto'
 const AZUL = 'inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#0b2da0] text-white text-[13.5px] font-semibold hover:bg-[#0a2690] disabled:opacity-60'
@@ -53,7 +54,7 @@ function Elegir({ temas, valor, onChange, vacio, nuevo }: { temas: Tema[]; valor
 }
 
 export default function TemasClase({ orgId, token, yo, abrir, ruta }: { orgId: number; token: string; yo: number; abrir?: number | null; ruta: (p: string) => string }) {
-  const [datos, setDatos] = useState<PaginaTemas | null>(null)
+  const [datos, setDatos] = useRecordado<PaginaTemas | null>('temas', null)
   const [error, setError] = useState('')
   const [parte, setParte] = useState<Parte>('plan')
   const [abierto, setAbierto] = useState<number | 'nuevo' | null>(abrir || null)

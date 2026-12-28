@@ -32,6 +32,7 @@ import {
   type Todo,
 } from '@services/produccion/produccion'
 import { POPPINS } from './estilo'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const COLUMNAS: { id: EstadoTarea; titulo: string; punto: string; vacia: string }[] = [
   { id: 'por_hacer', titulo: 'Por hacer', punto: '#8A93A3', vacia: 'Nada pendiente.' },
@@ -331,7 +332,7 @@ export default function TareasEquipo({
 }) {
   const todo = useFicha(orgId, token)
   const [todas, setTodas] = useState(false)
-  const [datos, setDatos] = useState<ListaTareas | null>(null)
+  const [datos, setDatos] = useRecordado<ListaTareas | null>('tareas-equipo', null)
   const [error, setError] = useState('')
   const [ficha, setFicha] = useState<number | null>(abrir || null)
   const [nueva, setNueva] = useState(false)

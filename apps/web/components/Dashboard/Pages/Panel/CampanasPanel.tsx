@@ -48,6 +48,7 @@ import {
   Tira,
   VERDE,
 } from './ui'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const CAMPO = 'w-full rounded-lg border border-[#E6E8EE] bg-white px-3 py-2 text-[14px] text-[#0B1020] outline-none focus:border-[#1D0084]'
 
@@ -62,7 +63,7 @@ export default function CampanasPanel() {
   const session = useLHSession() as any
   const org = useOrg() as any
   const token = session?.data?.tokens?.access_token
-  const [lista, setLista] = useState<ListaCampanas | null>(null)
+  const [lista, setLista] = useRecordado<ListaCampanas | null>('campanas', null)
   const [elegida, setElegida] = useState<number | null>(null)
   const [editando, setEditando] = useState<Partial<Campana> | null>(null)
   const [error, setError] = useState('')

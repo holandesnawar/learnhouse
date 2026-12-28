@@ -19,6 +19,7 @@ import { mediaSrc } from '@services/messages/direct'
 import { encenderAvisoHoy, getParaHoy, type AlumnoHoy, type DatosHoy } from '@services/equipo/equipo'
 import { bandejaDe, haceDias, type Bandeja } from '@/lib/nawar/paraHoy'
 import { LoQueSabemos, QueHacer, SusSemanas } from './ParaHoyCaso'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const COLOR = { alta: '#C8322B', media: '#D4A017', buena: '#16A34A' } as const
 const GRUPO = { alta: 'Primero', media: 'Después', buena: 'Dar una alegría' } as const
@@ -60,7 +61,7 @@ export default function ParaHoy({
   /** Junto al nombre (panel: «Ver su ficha»). */
   cabecera?: (a: AlumnoHoy) => React.ReactNode
 }) {
-  const [datos, setDatos] = useState<DatosHoy | null>(null)
+  const [datos, setDatos] = useRecordado<DatosHoy | null>('para-hoy', null)
   const [error, setError] = useState('')
   const [bandeja, setBandeja] = useState<Bandeja>('hoy')
   const [quien, setQuien] = useState<'todos' | 'direccion' | 'monitor'>('todos')

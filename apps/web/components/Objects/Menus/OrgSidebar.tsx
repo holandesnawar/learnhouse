@@ -92,8 +92,8 @@ import {
 import { espacioAlEntrar, espacioDeRuta, inicioDe, type Espacio } from '@/lib/nawar/espacios'
 import { barraAdmin, dondeEstoy, hojas, seccionDeRuta, seccionesDe, seccionesNuevas, type PaginaPanel } from '@/lib/nawar/panel'
 import { BuscadorPanel, ICONO_PAGINA, ICONO_SECCION, nombreConSeccion, TiraPanel, useFavoritos } from '@components/Objects/Menus/PanelPiezas'
-import { BarraAlta, BarraFina, Carril, LateralPanel, useConLateral } from '@components/Objects/Menus/PanelNuevo'
-import { disenoGuardado, guardarDiseno, ponerPanelNuevo, type Diseno } from '@/lib/nawar/panelNuevo'
+import { BarraFina, Carril, LateralPanel, useConLateral } from '@components/Objects/Menus/PanelNuevo'
+import { ponerPanelNuevo } from '@/lib/nawar/panelNuevo'
 import { ponerEspacios, useEspacio } from '@/lib/nawar/espacioStore'
 
 import { FONDO_MARCA, ACTIVO_SOBRE_MARCA } from '@/lib/nawar/marca'
@@ -536,14 +536,11 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const conRetos = !!accesoReto?.equipo
   // El Panel nuevo (28/12/2026, en pruebas: administradores y la lista): las
   // secciones arriba y el lateral solo con las páginas de la abierta. Lo pintan
-  // `PanelNuevo.tsx`. Se recuerda para no enseñar un instante la
-  // barra de antes, y se puede volver a ella.
+  // `PanelNuevo.tsx`. Se recuerda para no enseñar un instante la barra de antes.
   const estadoNuevo = useLoNuevoEstado()
   const [recordado, setRecordado] = useState(!!memoria.nuevo)
-  const [deAntes, setDeAntes] = useState(false)
   useEffect(() => {
     try {
-      setDeAntes(localStorage.getItem('nawar.panel.antes') === 'si')
       setRecordado(!!miId && localStorage.getItem('nawar.panel.nuevo') === miId)
     } catch {}
   }, [miId])
@@ -556,20 +553,11 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     } catch {}
   }, [estadoNuevo, miId])
   const puedeNuevo = conEspacios && (estadoNuevo ? !!estadoNuevo.pruebas : recordado)
-  const panelNuevo = enTrabajo && puedeNuevo && !deAntes
-  // Los dos diseños que está comparando (A y B).
-  const [diseno, setDiseno] = useState<Diseno>('b')
-  useEffect(() => setDiseno(disenoGuardado()), [])
+  const panelNuevo = enTrabajo && puedeNuevo
   useIsomorphicLayoutEffect(() => {
-    ponerPanelNuevo(panelNuevo ? diseno : '')
-    return () => ponerPanelNuevo('')
-  }, [panelNuevo, diseno])
-  const cambiarPanel = (antes: boolean) => {
-    setDeAntes(antes)
-    try {
-      localStorage.setItem('nawar.panel.antes', antes ? 'si' : 'no')
-    } catch {}
-  }
+    ponerPanelNuevo(panelNuevo)
+    return () => ponerPanelNuevo(false)
+  }, [panelNuevo])
   const secciones = React.useMemo(
     () => (panelNuevo ? seccionesNuevas : seccionesDe)({ admin: isAdmin, monitor, tareas: conTareas, retos: conRetos, tableros: tablerosMios > 0 }),
     [panelNuevo, isAdmin, monitor, conTareas, conRetos, tablerosMios],
@@ -1092,6 +1080,8 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     const marcada = it.favorita ? favoritos.some((f) => f.hoja.href === it.favorita!.href) : false
     return (
       <Link
+        // En el Panel son muchas filas: la página se pide al acercarse (NavegarAlMomento).
+        prefetch={enTrabajo || it.fuera ? false : undefined}
         href={it.fuera ? it.href : ruta(it.href)}
         aria-current={on ? 'page' : undefined}
         className={`${filaCls(on)}${it.soloMovil ? ' md:hidden' : ''}${it.favorita ? ' !h-[34px] !text-[14.5px]' : ''}`}
@@ -1141,6 +1131,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           return (
             <Link
               key={e}
+              prefetch={false}
               href={dir(inicioDe(e, isAdmin))}
               onClick={() => {
                 vibrar()
@@ -1217,11 +1208,6 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             </div>
           )
         })}
-        {enTrabajo && puedeNuevo && deAntes ? (
-          <button type="button" onClick={() => cambiarPanel(false)} className={`px-3 text-left text-[14px] font-semibold ${azul ? 'text-white' : 'text-[#0b2da0]'}`}>
-            Probar el Panel nuevo
-          </button>
-        ) : null}
       </nav>
     </div>
   )
@@ -1270,6 +1256,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
                   return (
                     <Link
                       key={it.key}
+                      prefetch={enTrabajo || it.fuera ? false : undefined}
                       href={it.fuera ? it.href : ruta(it.href)}
                       onClick={() => vibrar()}
                       className={`flex items-center gap-3.5 pl-4 min-h-[50px]${it.soloMovil ? ' md:hidden' : ''}`}
@@ -1480,13 +1467,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       </header>
 
       {/* Franja de arriba en el ordenador: blanca al lado de la barra azul, o azul de lado a lado con la barra blanca. */}
-      {panelNuevo && diseno === 'a' ? (
-        <BarraAlta {...marcoNuevo} logo={logoSobreAzul}>
-          <MessagesBell orgslug={orgslug} />
-          <NotificationsBell orgslug={orgslug} />
-          <MenuPerfil />
-        </BarraAlta>
-      ) : panelNuevo ? (
+      {panelNuevo ? (
         <BarraFina {...marcoNuevo} conLateral={conLateral}>
           <MessagesBell orgslug={orgslug} claro />
           <NotificationsBell orgslug={orgslug} claro />
@@ -1543,7 +1524,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       )}
 
       {/* La barra del ordenador (nada si está cerrada). */}
-      {panelNuevo && diseno === 'b' ? <Carril {...marcoNuevo} n={nEscuela(org, 'oscuro')} /> : null}
+      {panelNuevo ? <Carril {...marcoNuevo} n={nEscuela(org, 'oscuro')} /> : null}
       {cerrada ? null : panelNuevo ? (
         conLateral ? (
           <LateralPanel
@@ -1551,13 +1532,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             donde={donde}
             dir={dir}
             avisos={{ chat: sinLeerChat }}
-            diseno={diseno}
-            onDiseno={(d) => {
-              setDiseno(d)
-              guardarDiseno(d)
-            }}
             onBarra={alternarBarra}
-            onVolverAntes={() => cambiarPanel(true)}
           />
         ) : null
       ) : azul ? (
@@ -1643,7 +1618,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
                 <Link
                   key={p.key}
                   href={dir(p.href!)}
-                  prefetch
+                  prefetch={enTrabajo ? false : true}
                   onClick={(e) => {
                     vibrar()
                     // En la pestaña en la que ya estás: sube arriba del todo,

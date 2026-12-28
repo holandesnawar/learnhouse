@@ -81,6 +81,7 @@ import {
   origenDe,
   type OrigenId,
 } from '@lib/nawar/origenContacto'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const POPPINS = { fontFamily: 'var(--font-poppins), system-ui, sans-serif' }
 
@@ -638,8 +639,8 @@ export default function ContactosPanel() {
   const { isCloser, isAdmin } = useAdminStatus()
 
   const [q, setQ] = useState('')
-  const [datos, setDatos] = useState<{ total: number; mostrados: number; contactos: Contacto[] } | null>(null)
-  const [cargando, setCargando] = useState(true)
+  const [datos, setDatos] = useRecordado<{ total: number; mostrados: number; contactos: Contacto[] } | null>('contactos', null)
+  const [cargando, setCargando] = useState(!datos)
   const [abierto, setAbierto] = useState<string | null>(null)
   const [etapa, setEtapa] = useState<EtapaContacto | null>(null)
   const [origenFiltro, setOrigenFiltro] = useState<OrigenId | null>(null)
@@ -673,12 +674,11 @@ export default function ContactosPanel() {
     } catch {}
   }, [])
 
-  const [resumen, setResumen] = useState<ResumenSeguimiento>({ recordatorios: {}, notas_por_email: {}, ultimas_notas: [] })
+  const [resumen, setResumen] = useRecordado<ResumenSeguimiento>('contactos-resumen', { recordatorios: {}, notas_por_email: {}, ultimas_notas: [] })
   const recordatorios = resumen.recordatorios
 
   const cargar = useCallback(async () => {
     if (!org?.id || !accessToken) return
-    setCargando(true)
     const [lista, res] = await Promise.all([getContactos(org.id, '', accessToken), getResumenSeguimiento(org.id, accessToken)])
     setDatos(lista)
     setResumen(res)

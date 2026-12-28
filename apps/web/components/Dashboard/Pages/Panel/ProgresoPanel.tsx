@@ -47,6 +47,7 @@ import {
   modulo,
 } from './AlumnoPiezas'
 import { CifraFiltro, Tira, BOTON, BOTON_PRINCIPAL, Estado, TARJETA, filtro, type Tono } from './ui'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 type Filtro = 'todos' | 'activo' | 'enfriando' | 'descolgado' | 'sin-empezar'
 type Orden = 'entrada' | 'avance' | 'nombre'
@@ -460,7 +461,7 @@ export default function ProgresoPanel() {
   const org = useOrg() as any
   const session = useLHSession() as any
   const token = session?.data?.tokens?.access_token
-  const [alumnos, setAlumnos] = useState<AlumnoProgreso[] | null>(null)
+  const [alumnos, setAlumnos] = useRecordado<AlumnoProgreso[] | null>('progreso', null)
   const [error, setError] = useState('')
   const [buscar, setBuscar] = useState('')
   const [ver, setVer] = useState<Filtro>('todos')

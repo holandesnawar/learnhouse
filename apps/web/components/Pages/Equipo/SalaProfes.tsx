@@ -32,7 +32,7 @@
  */
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
@@ -56,6 +56,8 @@ import { POPPINS } from './estilo'
 import { useEspacio } from '@/lib/nawar/espacioStore'
 import { esDe } from '@/lib/nawar/clasesProfes'
 import { agendaEquipo, cuando, horaDe as horaClase } from '@/lib/nawar/salaProfes'
+import { cambiarVista } from '@/lib/nawar/navegar'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 type Vista = 'clases' | 'reuniones' | 'tareas' | 'calendario' | 'temas' | 'presentaciones' | 'archivo' | 'manual' | 'alumnos'
 
@@ -77,16 +79,15 @@ export default function SalaProfes() {
   const session = useLHSession() as any
   const token: string = session?.data?.tokens?.access_token || ''
   const orgslug: string = org?.slug || ''
-  const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
 
-  const [miembros, setMiembros] = useState<Miembro[]>([])
-  const [todoElEquipo, setTodoElEquipo] = useState<Miembro[]>([])
-  const [manual, setManual] = useState<DocManual[]>([])
-  const [yo, setYo] = useState<{ id: number; admin: boolean; monitor?: boolean }>({ id: 0, admin: false })
-  const [cargado, setCargado] = useState(false)
-  const [temas, setTemas] = useState<TemasSala | null>(null)
+  const [miembros, setMiembros] = useRecordado<Miembro[]>('sala-miembros', [])
+  const [todoElEquipo, setTodoElEquipo] = useRecordado<Miembro[]>('sala-equipo', [])
+  const [manual, setManual] = useRecordado<DocManual[]>('sala-manual', [])
+  const [yo, setYo] = useRecordado<{ id: number; admin: boolean; monitor?: boolean }>('sala-yo', { id: 0, admin: false })
+  const [cargado, setCargado] = useRecordado('sala-cargado', false)
+  const [temas, setTemas] = useRecordado<TemasSala | null>('sala-temas', null)
   const [error, setError] = useState('')
   // `?doc=` lo pone el aviso de la campana («Te han asignado un proceso»).
   const [docAbrir, setDocAbrir] = useState<number | null>(() => Number(params?.get('doc')) || null)
@@ -141,8 +142,10 @@ export default function SalaProfes() {
     const q = new URLSearchParams(params?.toString() || '')
     if (v === 'clases') q.delete('vista')
     else q.set('vista', v)
+    for (const k of ['doc', 'p', 'pagina', 'cuaderno']) q.delete(k)
+    if (doc) q.set('doc', String(doc))
     const s = q.toString()
-    router.replace(`${pathname}${s ? `?${s}` : ''}`, { scroll: false })
+    cambiarVista(`${pathname}${s ? `?${s}` : ''}`, { sustituir: true, arriba: false })
   }
 
   // En el Panel (24/12/2026) las pestañas las pone la sección, encima de la

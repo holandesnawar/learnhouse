@@ -78,6 +78,7 @@ import toast from 'react-hot-toast'
 import { BOTON, filtro } from './ui'
 import { BotonesReparto, CorreosCalendly, EtiquetaCloser, nombreCorto, useReparto, type Reparto } from './Reparto'
 import { colorCloser } from '@lib/nawar/colorCloser'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 // Un color por columna, solo en el punto junto al nombre y en tonos apagados.
 // Primero eran tres azules seguidos ("hay más colores, no solo azul") y luego
@@ -413,7 +414,7 @@ export default function KanbanPanel() {
   const org = useOrg() as any
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
-  const [datos, setDatos] = useState<Tablero | null>(null)
+  const [datos, setDatos] = useRecordado<Tablero | null>('tablero', null)
   const [error, setError] = useState('')
   const [q, setQ] = useState('')
   const [canal, setCanal] = useState<string>('')

@@ -316,6 +316,9 @@ export default function EstadisticasPage() {
   const esCloserRef = React.useRef(false)
   esCloserRef.current = isCloser
   const [tab, setTab] = useState<'numeros' | 'contactos' | 'llamadas' | 'grabaciones' | 'facturas' | 'gastos' | 'guion' | 'paginas' | 'utm' | 'matriculas' | 'tareas' | 'clientes' | 'anuncios' | 'para-hoy' | 'tareas-semana' | 'progreso' | 'recursos' | 'vision' | 'kpis' | 'plazos' | 'tandas' | 'fallos' | 'enfoque' | 'camino' | 'notas' | 'seguimiento' | 'correos' | 'profes' | 'planificador' | 'estudio' | 'procesos' | 'reuniones' | 'resenas' | 'puntos' | 'reto' | 'estado' | 'campanas' | 'dinero' | 'cobros' | 'gastos-mes' | 'auditoria' | 'actualizaciones' | 'soporte' | 'reportes'>('numeros')
+  // Hasta leer la dirección no se sabe qué pestaña es (al llegar de otra página,
+  // en el primer pintado aún es la de antes): mientras, ni se pinta ni se pide nada.
+  const [leido, setLeido] = useState(false)
   // El closer arranca en Matrículas, que es lo suyo. Contactos también lo ve
   // desde el 03/11 (del 08/10 al 03/11 era solo del administrador).
   useEffect(() => {
@@ -327,17 +330,20 @@ export default function EstadisticasPage() {
   useEffect(() => {
     const leer = () => {
       const pedida = new URLSearchParams(window.location.search).get('tab')
-      if (pedida === 'numeros' || pedida === 'contactos' || pedida === 'llamadas' || pedida === 'grabaciones' || pedida === 'facturas' || pedida === 'gastos' || pedida === 'guion' || pedida === 'paginas' || pedida === 'utm' || pedida === 'matriculas' || pedida === 'tareas' || pedida === 'clientes' || pedida === 'anuncios' || pedida === 'progreso' || pedida === 'para-hoy' || pedida === 'tareas-semana' || pedida === 'recursos' || pedida === 'vision' || pedida === 'kpis' || pedida === 'plazos' || pedida === 'tandas' || pedida === 'fallos' || pedida === 'enfoque' || pedida === 'camino' || pedida === 'notas' || pedida === 'seguimiento' || pedida === 'correos' || pedida === 'profes' || pedida === 'planificador' || pedida === 'estudio' || pedida === 'procesos' || pedida === 'reuniones' || pedida === 'resenas' || pedida === 'puntos' || pedida === 'reto' || pedida === 'estado' || pedida === 'campanas' || pedida === 'dinero' || pedida === 'cobros' || pedida === 'gastos-mes' || pedida === 'auditoria' || pedida === 'actualizaciones' || pedida === 'soporte' || pedida === 'reportes') setTab(pedida)
+      if (pedida && (pedida in SECCIONES || pedida === 'utm')) setTab(pedida as typeof tab)
       // Sin ?tab= (el enlace «Estadísticas» de la barra) = los números.
       else if (!pedida) setTab(esCloserRef.current ? 'matriculas' : 'numeros')
+      setLeido(true)
     }
     leer()
     window.addEventListener('popstate', leer)
-    // La barra lateral cambia el ?tab= con un Link de Next, que no dispara
-    // popstate ni vuelve a montar la página: se mira cada poco, como hace la
-    // propia barra para saber qué entrada marcar.
+    // La barra cambia el ?tab= sin volver a montar la página y avisa
+    // (`lib/nawar/navegar.ts`). El reloj queda para lo que cambie la dirección
+    // sin avisar.
+    window.addEventListener('nawar-vista', leer)
     const id = window.setInterval(leer, 400)
     return () => {
+      window.removeEventListener('nawar-vista', leer)
       window.removeEventListener('popstate', leer)
       window.clearInterval(id)
     }
@@ -364,7 +370,7 @@ export default function EstadisticasPage() {
     if (!org?.id || !accessToken) return
     // Solo en la pestaña que los enseña: hasta el 25/12/2026 cada sección del
     // panel pedía además todos los contactos y las estadísticas para nada.
-    if (tab !== 'numeros') return
+    if (tab !== 'numeros' || !leido) return
     // Al closer sin Números no se le piden: darían 403.
     if (isCloser && closerVeNumeros !== true) {
       setLoaded(true)
@@ -374,7 +380,7 @@ export default function EstadisticasPage() {
     setStats(data)
     setNumerosLeads(nl)
     setLoaded(true)
-  }, [org?.id, accessToken, isCloser, closerVeNumeros, tab])
+  }, [org?.id, accessToken, isCloser, closerVeNumeros, tab, leido])
 
   useEffect(() => {
     load()
@@ -393,6 +399,7 @@ export default function EstadisticasPage() {
   const sales = stats?.sales
   const salesRows = period === 'month' ? sales?.by_month ?? [] : sales?.by_quarter ?? []
 
+  if (!leido) return null
   return (
     // Mismo marco que el resto del panel (Avisos, Cursos): sin esto el
     // contenido se pegaba a los bordes de la pantalla en el móvil. El hueco

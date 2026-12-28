@@ -3067,9 +3067,10 @@ html.entrada-sale .entrada-web { opacity: 0; pointer-events: none; transition: o
 /* ── El Panel nuevo (28/12/2026, en pruebas) ──────────────────────────────────
    Solo con `html.panel-nuevo`, que pone OrgSidebar (`lib/nawar/panelNuevo.ts`):
    a los closers y a quien sigue con la barra de antes no les cambia nada.
-   `--cab` es el alto de su barra de arriba (la de siempre mide 3.5rem). */
-html.panel-nuevo { --cab: 4rem; --panel-lienzo: #f4f6fb; }
-html.panel-a { --cab: 5.25rem; }
+   `--cab` es el alto de su barra de arriba (la de siempre mide 3.5rem) y `--lat`, el
+   ancho del lateral: más cuando dentro va una lista con títulos largos. */
+html.panel-nuevo { --cab: 4rem; --lat: 200px; --panel-lienzo: #f4f6fb; }
+html.panel-nuevo.lateral-propio { --lat: 236px; }
 @media (min-width: 768px) {
   html.panel-nuevo { --editor-barra-top: var(--cab); }
   html.panel-nuevo .contenido-app { padding-top: var(--cab); }

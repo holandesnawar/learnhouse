@@ -57,7 +57,7 @@ export default function CabeceraPagina({
                 {p.label}
               </button>
             ) : (
-              <Link key={p.href} href={p.href} className={clase(p.activa)}>
+              <Link key={p.href} prefetch={false} href={p.href} className={clase(p.activa)}>
                 {p.label}
               </Link>
             )

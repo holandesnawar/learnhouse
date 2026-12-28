@@ -27,6 +27,7 @@ import FichaPieza, { type Borrador } from './FichaPieza'
 import { VentanaCampana, VentanaSemanas } from './Campana'
 import { Lista, Mes } from './Vistas'
 import { alArrastrar, IconoFormato, TIPO_ARRASTRE } from './piezas'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 const recordar = (clave: string, valor: string) => {
   try {
@@ -39,10 +40,10 @@ export default function PlanificadorPanel() {
   const session = useLHSession() as any
   const token: string = session?.data?.tokens?.access_token || ''
   const orgId: number = org?.id
-  const [datos, setDatos] = useState<PlanDatos | null>(null)
+  const [datos, setDatos] = useRecordado<PlanDatos | null>('planificador', null)
   const [error, setError] = useState('')
   const [vista, setVista] = useState<'mes' | 'lista'>('mes')
-  const [mes, setMes] = useState('')
+  const [mes, setMes] = useState(datos?.hoy.slice(0, 7) || '')
   const [campana, setCampana] = useState(0)
   const [conClases, setConClases] = useState(true)
   const [abierta, setAbierta] = useState<number | Borrador | null>(null)

@@ -19,6 +19,7 @@ import { ArrowDown, ArrowUp, Loader2, Search } from 'lucide-react'
 import { getCamino, type AlumnoCamino, type EstadoCamino } from '@services/panel/panel'
 import { FichaDeAlumno as FichaAlumno } from './Ficha'
 import { CifraFiltro, Tira, Estado, TARJETA, filtro, type Tono } from './ui'
+import { useRecordado } from '@/lib/nawar/recordado'
 
 type Filtro = 'todos' | 'en-curso' | 'ultimas' | 'terminado'
 type Columna = 'nombre' | 'entro' | 'semana' | 'clases' | 'termina'
@@ -92,7 +93,7 @@ export default function CaminoPanel() {
   const org = useOrg() as any
   const session = useLHSession() as any
   const token = session?.data?.tokens?.access_token
-  const [datos, setDatos] = useState<Awaited<ReturnType<typeof getCamino>>['datos'] | null>(null)
+  const [datos, setDatos] = useRecordado<Awaited<ReturnType<typeof getCamino>>['datos'] | null>('camino', null)
   const [error, setError] = useState('')
   const [buscar, setBuscar] = useState('')
   const [ver, setVer] = useState<Filtro>('todos')

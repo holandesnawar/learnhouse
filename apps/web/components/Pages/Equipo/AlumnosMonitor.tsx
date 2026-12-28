@@ -23,7 +23,7 @@
 import { coincide } from '@/lib/nawar/buscar'
 import React, { useEffect, useMemo, useState } from 'react'
 import { useTramos } from '@components/Dashboard/Pages/Panel/useTramos'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { ChevronDown, Search } from 'lucide-react'
 import AvatarPersona from '@components/Objects/Persona/AvatarPersona'
 import { mediaSrc } from '@services/messages/direct'
@@ -37,6 +37,7 @@ import { textoBienvenida } from '@/lib/nawar/bienvenida'
 import { Barra, ModulosPorAvance, cuando, diaCorto, modulo } from '@components/Dashboard/Pages/Panel/AlumnoPiezas'
 import SeguimientoAlumnos from './SeguimientoAlumnos'
 import ParaHoy from './ParaHoy'
+import { cambiarVista } from '@/lib/nawar/navegar'
 import { useEspacio } from '@/lib/nawar/espacioStore'
 
 type Ver = 'hoy' | 'notas' | 'progreso' | 'camino'
@@ -494,7 +495,6 @@ function Camino({ orgId, token }: { orgId: number; token: string }) {
 // ── La página ──────────────────────────────────────────────────────────────
 
 export default function AlumnosMonitor({ orgId, token }: { orgId: number; token: string }) {
-  const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
   const pedida = (params?.get('ver') || 'hoy') as Ver
@@ -504,8 +504,7 @@ export default function AlumnosMonitor({ orgId, token }: { orgId: number; token:
     const q = new URLSearchParams(params?.toString() || '')
     if (v === 'hoy') q.delete('ver')
     else q.set('ver', v)
-    router.replace(`${pathname}?${q.toString()}`, { scroll: false })
-    window.dispatchEvent(new Event('nawar-vista'))
+    cambiarVista(`${pathname}?${q.toString()}`, { sustituir: true, arriba: false })
   }
 
   const { activo: enPanel } = useEspacio()
