@@ -3068,8 +3068,8 @@ html.entrada-sale .entrada-web { opacity: 0; pointer-events: none; transition: o
    Solo con `html.panel-nuevo`, que pone OrgSidebar (`lib/nawar/panelNuevo.ts`):
    a los closers y a quien sigue con la barra de antes no les cambia nada.
    `--cab` es el alto de su barra de arriba (la de siempre mide 3.5rem) y `--lat`, el
-   ancho del lateral: más cuando dentro va una lista con títulos largos. */
-html.panel-nuevo { --cab: 4rem; --lat: 200px; --panel-lienzo: #f4f6fb; }
+   ancho del lateral (y `--carril`, el de la franja azul): más cuando dentro va una lista con títulos largos. */
+html.panel-nuevo { --cab: 4rem; --carril: 76px; --lat: 214px; --panel-lienzo: #f4f6fb; }
 html.panel-nuevo.lateral-propio { --lat: 236px; }
 @media (min-width: 768px) {
   html.panel-nuevo { --editor-barra-top: var(--cab); }

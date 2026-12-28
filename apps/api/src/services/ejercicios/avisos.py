@@ -162,6 +162,16 @@ async def avisar(org_id: int, user: Any, datos: dict, db_session: AsyncSession) 
     fila.updated_at = ahora
     db_session.add(fila)
     await db_session.commit()
+    # Al móvil de los administradores (28/12/2026), además de la campana.
+    try:
+        from src.services.avisos_movil.avisos_movil import avisar_admins_sin_esperar
+
+        avisar_admins_sin_esperar(
+            "Fallo avisado en un ejercicio", comentario[:160] or MOTIVOS[motivo], "/dash/estadisticas?tab=fallos",
+            clave=f"soporte:fallo:{fila.id}:{ahora}",
+        )
+    except Exception:  # noqa: BLE001
+        pass
     return {"ok": True}
 
 

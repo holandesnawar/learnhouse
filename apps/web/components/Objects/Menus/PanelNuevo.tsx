@@ -8,7 +8,8 @@
  * El azul es el de la escuela (`FONDO_MARCA`), que es el que pidió.
  * Dentro de un cuaderno, del chat o de un tablero, el lateral es el de esa página
  * (`lib/nawar/lateral.ts`), con UN solo botón para volver.
- * El alto de la barra es `--cab` y el ancho del lateral, `--lat` (globals.css).
+ * El alto de la barra es `--cab`, el ancho del carril `--carril` y el del lateral, `--lat`
+ * (globals.css).
  * Los enlaces no se precargan solos: ver `NavegarAlMomento`.
  */
 import React, { useEffect, useLayoutEffect, useState } from 'react'
@@ -70,7 +71,7 @@ function Secciones({ secciones, actual, dir, sinLeerChat, clase }: Omit<Marco, '
         return (
           <Link key={s.id} prefetch={false} href={dir(s.paginas[0].href)} aria-current={on ? 'true' : undefined} className={`flex flex-col items-center justify-center gap-[5px] leading-none rounded-xl transition-colors ${clase(on)}`}>
             <span className="relative">
-              <Icono size={24} weight={on ? 'fill' : 'regular'} />
+              <Icono size={21} weight={on ? 'fill' : 'regular'} />
               {s.id === 'equipo' && sinLeerChat ? <span className="absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full bg-[#ff5b52] border-2 border-[#0a3bb0]" /> : null}
             </span>
             {s.label}
@@ -83,12 +84,12 @@ function Secciones({ secciones, actual, dir, sinLeerChat, clase }: Omit<Marco, '
 
 /** El carril azul de la izquierda. */
 export function Carril({ secciones, actual, dir, inicio, sinLeerChat, n }: Marco & { n: string }) {
-  const clase = (on: boolean) => `w-[76px] h-[62px] shrink-0 text-[12px] ${on ? 'bg-white/[0.18] font-semibold text-white' : 'font-medium text-white/90 hover:text-white'}`
+  const clase = (on: boolean) => `w-[66px] h-[54px] shrink-0 text-[11px] ${on ? 'bg-white/[0.18] font-semibold text-white' : 'font-medium text-white/90 hover:text-white'}`
   const pinta = (lista: SeccionPanel[]) => <Secciones secciones={lista} actual={actual} dir={dir} sinLeerChat={sinLeerChat} clase={clase} />
   return (
-    <aside className="hidden md:flex flex-col items-center w-[92px] shrink-0 sticky top-0 -mt-[var(--cab)] h-[100dvh] py-3.5 gap-1 overflow-y-auto sin-barra text-white" style={FONDO_CARRIL}>
+    <aside className="hidden md:flex flex-col items-center w-[var(--carril)] shrink-0 sticky top-0 -mt-[var(--cab)] h-[100dvh] py-3.5 gap-1 overflow-y-auto sin-barra text-white" style={FONDO_CARRIL}>
       <Link prefetch={false} href={inicio} aria-label="Inicio del Panel" className="shrink-0 mb-3">
-        <img src={n} alt="Holandés Nawar" className="h-10 w-auto" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
+        <img src={n} alt="Holandés Nawar" className="h-[34px] w-auto" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
       </Link>
       <nav aria-label="Secciones" className="contents">
         {pinta(secciones.filter((s) => s.id !== 'ajustes'))}
@@ -102,7 +103,7 @@ export function Carril({ secciones, actual, dir, inicio, sinLeerChat, n }: Marco
 /** La barra blanca de arriba, a la derecha del lateral. */
 export function BarraFina({ secciones, dir, escuela, cerrada, conLateral, onBarra, children }: Pick<Cabecera, 'secciones' | 'dir' | 'escuela' | 'cerrada' | 'onBarra' | 'children'> & { conLateral: boolean }) {
   return (
-    <header className={`cabecera-app hidden md:flex fixed top-0 right-0 h-[var(--cab)] items-center gap-3 pr-5 bg-white border-b border-[#e3e6f0] ${conLateral ? 'left-[calc(92px+var(--lat))] pl-6' : 'left-[92px] pl-4'}`} style={{ zIndex: 'var(--z-nav)' }}>
+    <header className={`cabecera-app hidden md:flex fixed top-0 right-0 h-[var(--cab)] items-center gap-3 pr-5 bg-white border-b border-[#e3e6f0] ${conLateral ? 'left-[calc(var(--carril)+var(--lat))] pl-6' : 'left-[var(--carril)] pl-4'}`} style={{ zIndex: 'var(--z-nav)' }}>
       {cerrada ? <BotonLateral cerrada onBarra={onBarra} className="text-[#5a6184] hover:text-[#0e1330]" /> : null}
       <div className="flex-1 min-w-0">
         <BuscadorPanel secciones={secciones} dir={dir} />
@@ -191,11 +192,11 @@ export function LateralPanel({
         <nav aria-label={seccion.label} className="flex-1 min-h-0 overflow-y-auto px-2 pb-4 pt-0.5">
           {enGrupos(seccion.paginas).map((g, i) => (
             <div key={g.titulo || i} className="mb-[18px]">
-              {g.titulo ? <p className="px-2.5 pb-1.5 text-[12px] font-semibold text-[#5a6184]">{g.titulo}</p> : null}
+              {g.titulo ? <p className="px-2.5 pb-1.5 text-[13px] font-semibold text-[#5a6184]">{g.titulo}</p> : null}
               {g.paginas.map((pg) => {
                 const on = pg.id === pagina
                 const Icono = ICONO_PAGINA[pg.id] || CaretRight
-                const cls = `w-full flex items-center gap-[9px] h-9 px-2.5 rounded-lg text-left text-[13.5px] transition-colors ${on ? 'bg-[#eaf0ff] font-semibold text-[#1d0084]' : 'font-medium text-[#2b3152] hover:text-[#1546d6]'}`
+                const cls = `w-full flex items-center gap-2 h-9 pl-2.5 pr-1 rounded-lg text-left text-[14.5px] transition-colors ${on ? 'bg-[#eaf0ff] font-semibold text-[#1d0084]' : 'font-medium text-[#2b3152] hover:text-[#1546d6]'}`
                 const dentro = (
                   <>
                     <Icono size={18} weight={on ? 'fill' : 'regular'} className={`shrink-0 ${on ? 'text-[#1546d6]' : 'text-[#7b83a8]'}`} />

@@ -508,6 +508,19 @@ TIPOS: dict[str, dict] = {
         "descripcion": "De lunes a viernes a las 9:00, los alumnos a los que toca escribir o llamar ese día.",
         "ejemplo": ("Hoy te toca escribir a 4 alumnos", "Ana, Luis y 2 más", "/equipo?vista=alumnos"),
     },
+    "mensaje-alumno": {
+        # 28/12/2026: lo que un alumno escribe en Mensajes. Al «equipo Nawar», a
+        # los administradores; a una persona concreta, a esa persona.
+        "para": "equipo", "personal": True, "nombre": "Mensajes de los alumnos",
+        "descripcion": "Cuando un alumno te escribe en Mensajes, a ti o al equipo Nawar.",
+        "ejemplo": ("Ana López", "Hola, ¿a qué hora es la Masterclass de esta semana?", "/mensajes"),
+    },
+    "mencion": {
+        # 28/12/2026: services/communities/avisar_movil.py.
+        "para": "equipo", "personal": True, "nombre": "Te mencionan o comentan lo tuyo",
+        "descripcion": "Cuando alguien te menciona por tu nombre en la comunidad o comenta una publicación tuya.",
+        "ejemplo": ("Ana te ha mencionado en Victorias", "@Rida hoy he hecho mi primera llamada en neerlandés", "/communities"),
+    },
     "llamada": {
         "para": "admin", "personal": True, "nombre": "Llamada reservada",
         "descripcion": "Cada llamada que se reserva en Calendly o en la web.",
@@ -519,9 +532,9 @@ TIPOS: dict[str, dict] = {
         "ejemplo": ("🆕 Matrícula nueva", "Ana López · proceso de admisión", "/dash/estadisticas?tab=matriculas"),
     },
     "soporte": {
-        "para": "admin", "personal": True, "nombre": "Solicitud de ayuda",
-        "descripcion": "Cada solicitud de ayuda nueva de un alumno (y cada vez que contesta).",
-        "ejemplo": ("🛟 Solicitud de ayuda: no puedo entrar", "Ana López · desde ayer no me deja entrar…", "/dash/estadisticas?tab=soporte"),
+        "para": "admin", "personal": True, "nombre": "Consultas y fallos avisados",
+        "descripcion": "Cada consulta nueva, del tablón o privada, cada vez que el alumno contesta, y cuando avisa de un fallo en un ejercicio.",
+        "ejemplo": ("💬 Consulta nueva: ¿cuándo se usa het?", "Ana López · No entiendo la diferencia entre de y het…", "/dash/consultas"),
     },
     "pago": {
         "para": "admin", "personal": True, "nombre": "Pago recibido",
@@ -898,7 +911,7 @@ def _en_segundo_plano(corrutina) -> None:
 
 def _tipo_de_clave(clave: str) -> str:
     pref = (clave or "").split(":", 1)[0]
-    return pref if pref in ("llamada", "matricula", "pago", "soporte") else ""
+    return pref if pref in ("llamada", "matricula", "pago", "soporte", "mensaje-alumno") else ""
 
 
 async def avisar_admins(aviso: dict, db_session: AsyncSession, clave: str = "") -> dict:

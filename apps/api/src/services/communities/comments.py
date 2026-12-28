@@ -88,6 +88,11 @@ async def create_comment(
     await db_session.commit()
     await db_session.refresh(comment)
 
+    # Si la publicación es de alguien del equipo, también a su móvil (28/12/2026).
+    from src.services.communities import avisar_movil
+
+    avisar_movil.sin_esperar(avisar_movil.del_comentario, comment.id or 0)
+
     # Get author info
     author_statement = select(User).where(User.id == comment.author_id)
     author = (await db_session.execute(author_statement)).scalars().first()
