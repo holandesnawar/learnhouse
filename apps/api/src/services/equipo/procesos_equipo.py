@@ -22,6 +22,7 @@ texto también aquí (y en el proceso ya creado, desde Procesos).
 
 from __future__ import annotations
 
+import json
 import logging
 from datetime import datetime, timezone
 
@@ -39,10 +40,16 @@ MARCA = "equipo-v1"
 #: pasada por el editor): si el proceso guardado es una de estas, nadie lo ha retocado
 #: y le llega solo el texto de ahora. ⚠️ Al cambiarlo, añadir aquí la de antes.
 HUELLAS_LLAMADA = {
-    "1a7bd01b22492855", "0aa4e86013616e3c", "0a0888704ea08683", "28e85ad497162482", "0faaedd3da16788e",
-    "2370017d3a31034d", "e97214b1f6bd8f93", "924a35fea13e69ce", "75626350b3de7570",
-    "44fe99304e870b47", "6a149187e91923b7", "76dc71912ccf5ba6", "83fcba58f304b5c0", "85ddb9aed500b19f",
-    "890d9c7ed9077d2b", "c84c07ca3147618e", "f516fbabf902b860", "fe517d646084b483",
+    "0a0888704ea08683", "0aa4e86013616e3c", "0faaedd3da16788e", "15f48259fbc8266e", "1a7bd01b22492855", "2370017d3a31034d",
+    "28e85ad497162482", "44fe99304e870b47", "6383a2d38a615f22", "6a149187e91923b7", "75626350b3de7570", "76dc71912ccf5ba6",
+    "83fcba58f304b5c0", "85ddb9aed500b19f", "890d9c7ed9077d2b", "924a35fea13e69ce", "93e464574cfc1748", "a2fcbb0b088427b2",
+    "b222657ef78fad42", "b855c1671618d2db", "c84c07ca3147618e", "e97214b1f6bd8f93", "f264f89150244b44", "f516fbabf902b860",
+    "f9ac967e460c874f", "fe517d646084b483",
+}
+
+#: Lo mismo, de «Cobros a plazos y pagos que no entran».
+HUELLAS_COBROS = {
+    "48d83f669b0c57aa", "751b22fc6472c680",
 }
 
 LEAD_A_LLAMADA = """## En corto
@@ -111,6 +118,7 @@ LLAMADA_Y_CIERRE = """## En corto
 ### 1. Prepárala (15 minutos antes)
 - Llamadas → toca la cita → **Detalle de la llamada**. Lee la **Cualificación** (sus respuestas), de dónde viene y las notas.
 - Comprueba que está **confirmada** y que le llegó el WhatsApp con el enlace. Si no, mándaselo ahora.
+- Pídele que **se conecte desde el ordenador** y que tenga el móvil a mano. Si luego paga, ve mejor la página en grande y en el móvil confirma con su banco.
 - Ten a mano el **Guion** y el **Enfoque** (Panel → Ventas → Material): ahí están la oferta y las respuestas a las dudas de siempre.
 
 ### 2. Entra a la hora
@@ -121,15 +129,25 @@ LLAMADA_Y_CIERRE = """## En corto
 Sigue el guion. En corto:
 1. **Su situación**: qué hace aquí, para qué necesita el neerlandés, qué ha probado antes.
 2. **Lo que le frena**: qué le pasa hoy por no hablarlo (el médico, el trabajo, depender de otros).
-3. **La formación**: cómo es una semana (lecciones, ejercicios, clases en directo, consultas) y cómo le resuelve lo que te ha contado.
-4. **El precio**: **797 €, IVA incluido**. Lo dices y te callas.
-5. **La decisión**: pregúntale si quiere empezar.
+3. **La formación**: cómo es una semana (lecciones, ejercicios, clases en directo, consultas) y cómo le resuelve lo que te ha contado. Cuéntale que tendrá **tres tutorías privadas**: al empezar, a mitad y al final.
+4. **Si encaja**: es una llamada de admisión de verdad. Pregúntale qué días y a qué hora va a estudiar. Si no puede sacar 20 o 30 minutos al día, díselo con sinceridad: es mejor que empiece más adelante.
+5. **El precio**: **797 €, IVA incluido**. Lo dices y te callas.
+6. **La decisión**: pregúntale si quiere empezar.
 No ofrezcas descuentos ni condiciones que dirección no haya dado.
 
-### 4. Si dice que sí: abre «Cómo cobrar»
-Que pague en la llamada, contigo al lado. **Aquí termina este proceso y empieza «Cómo cobrar»**: qué forma de pago ofrecer y en qué orden, qué ve en su móvil y qué hacer si no se lo aprueban. Está en este mismo cuaderno. Cuando haya pagado, o si hoy no puede, vuelve aquí y sigue en el paso 5.
+> **Si te pide ver más casos de alumnos**: enséñale los que hay y dile la verdad, que la escuela es joven y por eso cada alumno tiene tanto seguimiento. No hables de casos que no tenemos ni digas que los hay pero no quieren salir. Tampoco digas que la formación está certificada hasta que dirección te avise.
 
-### 5. Apunta qué pasó (el mismo día, sin falta)
+### 4. Si dice que sí: abre «Cómo cobrar»
+Que pague en la llamada, contigo al lado. **Aquí termina este proceso y empieza «Cómo cobrar»**: qué forma de pago ofrecer y en qué orden, qué ve en su móvil y qué hacer si no se lo aprueban. Está en este mismo cuaderno. Cuando haya pagado, o si hoy no puede, vuelve aquí.
+
+### 5. Antes de colgar, si ha pagado
+1. **Que entre contigo**: abre el correo, crea su contraseña y ve la escuela por dentro.
+2. **Qué espera ella de nosotros y nosotros de ella**: «Nosotros te acompañamos cada semana. Lo que te pedimos es que le dediques 20 o 30 minutos al día y que vengas a las clases en directo».
+3. **Si paga a plazos con nosotros**: repite cuánto y qué día se le cobra cada mes.
+4. **La primera tutoría**: «Esta semana te escribe Miguel para vuestra primera tutoría. Vais a ver tu nivel y cómo funciona todo».
+5. **Que empiece hoy**: que haga la primera lección antes de acostarse.
+
+### 6. Apunta qué pasó (el mismo día, sin falta)
 En la cita, **«Rellenar resultado»** (el «¿Qué pasó?»):
 - **Pagó**: no hace falta mover nada, pasa sola a Ganada.
 - **Va a pagar** o **Lo piensa**: va a **Seguimiento**. Pon fecha de **volver a llamar**.
@@ -137,17 +155,18 @@ En la cita, **«Rellenar resultado»** (el «¿Qué pasó?»):
 - **No vino**: va a **No show**. Te pregunta si quieres agendar otra: si sí, hazlo ahí mismo.
 Escribe una nota corta: qué le frena, qué ha quedado en hacer y cuándo. Los botones rápidos «Va a pagar» y «Lo piensa» ayudan.
 
-### 6. Deja la grabación y tu nota en Grabaciones
+### 7. Deja la grabación y tu nota en Grabaciones
 Panel → Ventas → **Grabaciones**:
 - Las llamadas de Zoom aparecen solas con su enlace. Las de Google Meet: pega el enlace de la grabación.
 - Pulsa **«Dejar una nota»** y contesta las preguntas (qué objeciones salieron, por qué no se cerró, qué harías distinto). Sirve para que el equipo aprenda de cada llamada.
 
-### 7. El seguimiento de los días siguientes
+### 8. El seguimiento de los días siguientes
 - En Ventas, mira cada día **Seguimiento** y llama en la fecha que pusiste. Los mensajes ya escritos están en su ficha, en «WhatsApp».
 - A quien ya dijo que sí y está en **Por pagar**, síguelo como dice «Cómo cobrar», en «Si no paga en la llamada».
 - **Propuesta**: a quien dijo «lo pienso», como mucho tres contactos en una semana. Después, Perdida con su nota.
 
 ## Si pasa esto
+- **Un alumno tuyo quiere dejarlo o no paga**: dirección te puede pedir que le llames, porque fuiste tú quien habló con él. Está en «Cobros a plazos y pagos que no entran».
 - **Pagó y dice que no le ha llegado nada**: avisa a dirección (proceso «Alta de un alumno nuevo»).
 - **Quiere hablarlo con su pareja**: propón una segunda llamada corta con los dos y agéndala antes de colgar.
 - **Te pide algo que no está en la oferta**: no lo prometas en la llamada. Dile que lo consultas y contéstale el mismo día.
@@ -160,6 +179,7 @@ La marca dirección en Panel → Dinero → Clientes, venta a venta. Si la perso
 - Cada llamada pasada tiene su «¿Qué pasó?» y su nota el mismo día.
 - Cada persona en Seguimiento o Por pagar tiene fecha de volver a llamar.
 - Cada llamada tiene su grabación en Grabaciones.
+- Quien ha pagado ha entrado en la escuela antes de colgar y sabe que Miguel le va a escribir.
 """
 
 COBROS = """## En corto
@@ -196,7 +216,15 @@ En el paso 2 de cada plan ves qué correos le han llegado, el día y si llegaron
 Pasa cuando fallan todos los reintentos: el plan sale en rojo («Stripe lo cortó») y los pagos que faltan ya no se cobran solos.
 - **«Cobrar lo que falta»**: «Solo el pago N» o «Todo de una vez». Crea un enlace para pagar y se lo mandas tú.
 
-### 6. Si pasan los 14 días del último aviso sin pagar
+### 6. Si ha devuelto el cobro en su banco
+Un cobro por domiciliación se puede devolver desde la app del banco durante 8 semanas, sin dar motivos. Cuando pasa, Stripe cobra un gasto a la escuela y puede cortar el plan: los siguientes ya no se cobran solos.
+1. **No lo discutas por chat.** Por escrito solo hay quejas. Propónle una videollamada de 15 minutos, mejor con el closer que le vendió.
+2. En la llamada, por este orden: qué ha pasado, cómo va con las clases, qué necesita para seguir y, al final, el pago.
+3. Si sigue: **«Cobrar lo que falta»** y que pague el pago devuelto en la llamada. Los que vengan después, también con enlace: no se vuelve a poner el cobro automático.
+4. Si no contesta en una semana, sigue el camino de siempre: los correos y, después, el paso 7.
+5. Apúntalo en su ficha: qué dijo y en qué habéis quedado.
+
+### 7. Si pasan los 14 días del último aviso sin pagar
 1. En su ficha (Progreso → su nombre) → Acceso → **«Parar acceso»**. Pon el motivo y elige si avisarle por correo. Deja de ver la formación y las clases. La comunidad y los mensajes siguen abiertos.
 2. Decide si pasarlo a una empresa de cobros (incassobureau). La escuela no lo hace sola: dales la factura y los correos enviados (están en el plan).
 3. Si paga después: **«Volver a abrir el acceso»**.
@@ -205,11 +233,13 @@ Pasa cuando fallan todos los reintentos: el plan sale en rojo («Stripe lo cort�
 - **Pide más tiempo y se lo das**: apúntalo en su ficha y marca **«No pausar a esta persona»** en el plan. Así no le llegan los recordatorios del día 3 ni el último aviso hasta que lo quites.
 - **Se va y le devolvemos el dinero**: la devolución se hace en Stripe (proceso «Devoluciones, desistimiento y garantía»). Después, en el plan, **«Cerrar el plan»** (motivo y «También en Stripe») y, en su ficha, **«Parar acceso»**. Un plan cerrado no vuelve a salir en «Deben un pago» ni recibe correos.
 - **Le salen dos enlaces para el mismo pago**: la escuela anula sola la factura repetida. Pásale solo el que sale en «Qué hacer».
-- **Ha pausado la formación**: los plazos se siguen cobrando igual.
+- **Quiere pausar la formación**: se puede, pero los plazos se siguen cobrando igual. **Díselo por escrito antes de poner la pausa**: «Te pauso las clases hasta el [día]. Los pagos siguen el mismo día de cada mes, y tu acceso se alarga lo que dure la pausa». Espera a que te conteste que sí y copia su respuesta en la ficha.
+- **Se queja de algo que no estaba en lo que compró**: explícale con calma qué incluye y qué es un extra. Si se pone difícil, videollamada, no chat.
 
 ## Está bien hecho cuando
 - Nadie lleva más de 3 semanas en «Deben un pago» sin una decisión apuntada (pagó, más tiempo, acceso parado o plan cerrado).
 - Cada caso tiene una nota en su ficha.
+- Nadie tiene la formación en pausa sin haber dicho por escrito que sabe que los pagos siguen.
 """
 
 # (carpeta, título, resumen, texto)
@@ -235,25 +265,35 @@ PROCESOS: list[tuple[str, str, str, str]] = [
 ]
 
 
-async def llamada_al_dia(db: AsyncSession) -> list[int]:
-    """El texto nuevo de la llamada de venta (28/12/2026: solo la llamada; para cobrar
-    manda a «Cómo cobrar») a quien no lo haya cambiado en el panel."""
+async def al_dia(db: AsyncSession, titulo: str, resumen: str, texto: str, huellas: set[str]) -> list[int]:
+    """El texto de ahora de un proceso, a quien no lo haya cambiado en el panel. Se
+    guarda como lo guarda el editor: así salen las tablas y las citas."""
     from src.db.equipo import EquipoDocumento
-    from src.services.equipo.procesos_pagos import huella
+    from src.services.equipo.procesos_pagos import a_editor, huella
 
-    carpeta, titulo, resumen, texto = PROCESOS[1]
+    nuevo = json.dumps(a_editor(texto, ""), ensure_ascii=False)
     tocadas: list[int] = []
     suyos = select(EquipoDocumento).where(EquipoDocumento.titulo == titulo, EquipoDocumento.creado_por == AUTOR)
     for doc in (await db.execute(suyos)).scalars().all():
-        if huella(doc.texto) not in HUELLAS_LLAMADA:
+        if doc.texto == nuevo or (huella(doc.texto) not in huellas and huella(doc.texto) != huella(texto)):
             continue
-        doc.texto, doc.resumen = texto.strip() + "\n", resumen
-        doc.cambiado_at = datetime.now(timezone.utc).isoformat()
+        cambia = huella(doc.texto) != huella(nuevo)
+        doc.texto, doc.resumen = nuevo, resumen
+        if cambia:  # a quien lo tiene asignado le vuelve a tocar leerlo
+            doc.cambiado_at = datetime.now(timezone.utc).isoformat()
         db.add(doc)
         await db.commit()
-        logger.warning("Proceso de la llamada de venta: puesto al día (escuela %s)", doc.org_id)
+        logger.warning("Proceso «%s»: puesto al día (escuela %s)", titulo, doc.org_id)
         tocadas.append(doc.org_id)
     return tocadas
+
+
+async def llamada_al_dia(db: AsyncSession) -> list[int]:
+    """La llamada de venta y los cobros a plazos, con lo hablado con el closer (28/12/2026)."""
+    tocadas = []
+    for (_, titulo, resumen, texto), huellas in ((PROCESOS[1], HUELLAS_LLAMADA), (PROCESOS[2], HUELLAS_COBROS)):
+        tocadas += await al_dia(db, titulo, resumen, texto, huellas)
+    return sorted(set(tocadas))
 
 
 async def crear_si_toca(db: AsyncSession, marca: str = MARCA, procesos: list | None = None, preparar=None) -> list[int]:

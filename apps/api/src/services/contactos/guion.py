@@ -29,7 +29,8 @@ from src.db.organization_config import OrganizationConfig
 GUION_DE_FABRICA = """## Antes de llamar
 - Abre su ficha: lee sus respuestas (nivel, para qué lo quiere, horas, dinero) y tus notas de la última vez.
 - Mira si ya vio el precio. Si no, no lo sueltes al principio: primero su caso.
-- Ten a mano el botón "Crear su enlace de pago": si dice que sí, se lo mandas en la misma llamada.
+- Ten a mano «Cobrar», en su ficha: si dice que sí, le mandas el enlace en la misma llamada.
+- Pídele que se conecte desde el ordenador y que tenga el móvil a mano.
 
 ## 1. Abrir (2 min)
 - "Hola [nombre], soy [tu nombre] de Holandés Nawar. Rellenaste el formulario para hablar de tu neerlandés, ¿te pillo bien? Son unos 20-30 minutos."
@@ -44,10 +45,11 @@ GUION_DE_FABRICA = """## Antes de llamar
 - Apunta lo que diga en las notas: es lo que usarás al presentar.
 
 ## 3. Presentar la formación (5 min, con SUS palabras)
-- Formación A0 → A1: 16 semanas, 10 módulos, más de 15 h de vídeo explicado desde el español.
+- Formación «Holandés Principiante»: 16 semanas, 10 módulos, más de 15 h de vídeo explicado desde el español. No digas «A0 a A1»: quien ya sabe algo se echa atrás.
 - Lecciones y ejercicios paso a paso en la escuela, con su progreso.
 - En directo cada semana (desde el 26/10): una masterclass con un profesor y dos spreekuren para practicar hablando con otros alumnos. Lo explica todo la pestaña «Enfoque».
 - Comunidad privada de alumnos y dudas con el equipo.
+- Tres tutorías privadas: la primera semana, a mitad y al final.
 - 6 meses de acceso y certificado al terminar.
 - Con 20-30 minutos al día llega a presentarse, pedir cita y hacer la compra en neerlandés.
 - Conéctalo con lo que te ha contado: "Me dijiste que [su motivo]; esto está pensado justo para eso."
@@ -67,7 +69,9 @@ GUION_DE_FABRICA = """## Antes de llamar
 - "Tengo miedo de no seguir el ritmo": "Hay semanas de repaso entre módulos y tienes 6 meses de acceso. Y la garantía de 15 días."
 
 ## 6. Cerrar
+- Antes de cobrar, que se comprometa: "Para que funcione te pedimos 20 o 30 minutos al día y que vengas a las clases. ¿Qué días lo harías?" Si no los tiene, es mejor que empiece más adelante.
 - "¿Te parece bien que te mande ahora el enlace para apuntarte?" Crea su enlace de pago y mándaselo por WhatsApp mientras seguís hablando.
+- Cuando pague: "Esta semana te escribe Miguel para tu primera tutoría: vais a ver tu nivel y cómo funciona la escuela."
 - Quédate en la llamada hasta que pague si puede; si no, queda en una hora concreta.
 - Si no es el momento: pon la fecha de "volver a llamar" y una nota con el motivo.
 
@@ -89,16 +93,17 @@ ENFOQUE_DE_FABRICA = """## Qué ha cambiado (desde el 26/10/2026)
 
 ## Cómo es una semana del alumno
 - Sus lecciones y ejercicios en la escuela: 20-30 minutos al día, cuando le venga bien.
-- 1 masterclass en directo con un profesor. [POR COMPLETAR: día, hora y duración]
+- 1 masterclass en directo con un profesor, los miércoles, de 1 hora. Queda grabada. [POR COMPLETAR: a qué hora]
 - 2 spreekuren (el Spreek Club), lunes y viernes de 18:00 a 21:00, para hablar en neerlandés con otros alumnos. De 18:00 a 19:00 hay un profe nativo que explica lo básico del tema y corrige; después se sigue practicando con el monitor. Puede ir solo a la primera hora.
 - Dudas por consultas y la comunidad de alumnos, cuando quiera.
 
 ## Qué incluye
-- Formación A0 → A1: 16 semanas, 10 módulos, más de 15 h de vídeo explicado desde el español.
+- Formación «Holandés Principiante»: 16 semanas, 10 módulos, más de 15 h de vídeo explicado desde el español.
 - Lecciones y ejercicios paso a paso en la escuela, con su progreso.
 - Empieza el día que paga, sin esperar a una convocatoria. Los módulos 1 y 2 están abiertos desde el primer día y los siguientes se le abren según termina los anteriores (como mucho uno por semana, para que no se agobie).
 - 1 masterclass en directo a la semana.
 - 2 spreekuren a la semana para practicar hablando.
+- Tres tutorías privadas de seguimiento con Miguel, el monitor: la primera semana, a mitad y al final.
 - Consultas con el equipo y comunidad privada de alumnos.
 - 6 meses de acceso y certificado al terminar.
 
@@ -122,7 +127,7 @@ ENFOQUE_DE_FABRICA = """## Qué ha cambiado (desde el 26/10/2026)
 ## Preguntas que te van a hacer
 
 ### ¿Qué es la masterclass?
-Una clase en directo cada semana con un profesor de la escuela. [POR COMPLETAR: qué se trabaja en ella (el tema del módulo, dudas…), día, hora y duración]
+Una clase en directo cada semana con un profesor de la escuela. Es los miércoles, dura 1 hora y cada semana trae algo nuevo, con un objetivo concreto. [POR COMPLETAR: a qué hora]
 
 ### ¿Qué son los spreekuren?
 Es el Spreek Club: lunes y viernes de 18:00 a 21:00, para practicar hablando con otros alumnos. La primera hora la abre un profe nativo con el monitor: explican lo básico para hablar del tema y corrigen. Las otras dos se practica con el monitor. Se puede ir solo un rato.
@@ -134,7 +139,7 @@ No hace falta saber hablar: son para practicar lo que va aprendiendo, a su nivel
 Hay más práctica de hablar que eso: dos veces por semana habla en los spreekuren, y además tiene la masterclass para aprender con el profesor.
 
 ### ¿Y si no puedo ir en directo?
-Las lecciones y los ejercicios están abiertos a cualquier hora. [POR COMPLETAR: si la masterclass queda grabada y dónde se ve]. Los spreekuren son para hablar en directo.
+Las lecciones y los ejercicios están abiertos a cualquier hora. La masterclass queda grabada y se ve en la escuela, en su semana. Los spreekuren no se graban: son para hablar en directo.
 
 ### ¿Quién da las clases?
 La masterclass, un profesor de la escuela. En los spreekuren, la primera hora la da un profe nativo y las otras dos las lleva el monitor, que no es profe: guía la práctica. No digas que las tres horas son con profe.
@@ -155,7 +160,13 @@ No. Son 797 € de cualquier forma. Con nosotros, el primer pago es más alto qu
 Tiene 15 días de garantía: si no es para él, se le devuelve el 100 %.
 
 ### ¿Hay certificado?
-Sí, al terminar la formación.
+Sí. Quien completa la formación recibe su certificado. Quien además aprueba la evaluación final recibe un diploma: no es lo mismo terminar que aprobar. No es un título oficial del A1, y no digas que la formación está certificada hasta que dirección te avise.
+
+### ¿Qué son las tutorías?
+Tres llamadas privadas con Miguel, el monitor, en las 16 semanas. En la primera ve su nivel y le enseña la escuela, la segunda es a mitad de camino y la tercera, al final. Si se queda atrás antes, le escribe él. No son clases particulares.
+
+### Ya sé algo de neerlandés, ¿es para mí?
+Si aún no se defiende hablando, sí: es la formación para principiantes, y con lo que ya sabe irá más rápido. Si ya se defiende, la siguiente es «Holandés Intermedio»: pásalo a **Más adelante** con el nivel puesto.
 
 ### ¿Puedo preguntar mis dudas?
 Sí: por consultas al equipo y en la comunidad de alumnos.

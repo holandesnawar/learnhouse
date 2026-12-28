@@ -62,6 +62,14 @@ def test_la_llamada_manda_a_como_cobrar_y_no_lo_repite():
     assert not [x for x in ("in3", "Scalapay", "Klarna", "señal", "597") if x in texto]
 
 
+def test_lo_hablado_con_el_closer_esta_en_los_procesos():
+    llamada, cobros = P.PROCESOS[1][3], P.PROCESOS[2][3]
+    assert "tres tutorías" in llamada and "desde el ordenador" in llamada
+    assert "devuelto el cobro" in cobros and "por escrito antes de poner la pausa" in cobros
+    from src.services.equipo import procesos_monitor as M
+    assert "Las tres tutorías" in M.TEXTO and len(M.HUELLAS) >= 4
+
+
 def test_la_llamada_se_pone_al_dia_y_las_clases_se_juntan(monkeypatch):
     from src.services.equipo import carpetas_procesos as C
     from src.services.equipo.procesos_pagos import huella
@@ -78,6 +86,11 @@ def test_la_llamada_se_pone_al_dia_y_las_clases_se_juntan(monkeypatch):
             db.add(EquipoDocumento(org_id=2, titulo=titulo, creado_por=P.AUTOR, texto="retocada", seccion="Ventas / Llamadas"))
             db.add(EquipoDocumento(org_id=1, titulo="Antes de la clase", texto="", seccion="Cada semana de clase"))
             db.add(EquipoDocumento(org_id=1, titulo="Spreek Club", texto="", seccion="Clases y evaluación / Clases en directo"))
+            await db.commit()
+            assert await P.llamada_al_dia(db) == [1] and await P.llamada_al_dia(db) == []
+            # Los cobros, igual; y se guardan como los guarda el editor.
+            monkeypatch.setattr(P, "HUELLAS_COBROS", {huella("cobros de antes")})
+            db.add(EquipoDocumento(org_id=1, titulo=P.PROCESOS[2][1], creado_por=P.AUTOR, texto="Cobros de antes", seccion="x"))
             await db.commit()
             assert await P.llamada_al_dia(db) == [1] and await P.llamada_al_dia(db) == []
             assert await C.juntar_clases(db) == [1] and await C.juntar_clases(db) == []
