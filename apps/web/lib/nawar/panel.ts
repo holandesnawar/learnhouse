@@ -163,6 +163,7 @@ export function seccionesDe(q: QuienEntra): SeccionPanel[] {
           p('progreso-alumnos', 'Progreso', dash('progreso'), 'progreso recordatorio ultima vez', { tambien: ['/equipo?vista=alumnos&ver=progreso'] }),
           p('seguimiento', 'Semana a semana', dash('seguimiento'), 'asistencia quien vino check-in', { tambien: ['/seguimiento'] }),
           p('camino', 'Camino de 16 semanas', dash('camino'), 'cuando termina', { tambien: ['/equipo?vista=alumnos&ver=camino'] }),
+          p('fin-curso', 'Fin de curso', dash('fin-curso'), 'terminan 16 semanas cierre ultima llamada certificado siguiente nivel correo final'),
         ]),
         p('notas', 'Seguimiento', dash('notas'), 'notas internas como lo veo monitor', { tambien: ['/equipo?vista=alumnos&ver=notas'] }),
         ...grupo('preguntas', 'Consultas', [
@@ -241,7 +242,7 @@ const BARRA_ADMIN: { titulo: string; ids: (string | { id: string; label: string;
   { titulo: 'Ventas', ids: ['matriculas', 'llamadas', 'grabaciones-llamadas', 'contactos', 'reto', 'tareas-ventas', { id: 'guion', label: 'Material de venta', juntas: ['enfoque', 'recursos-venta'] }] },
   {
     titulo: 'Alumnos',
-    ids: ['para-hoy', { id: 'progreso-alumnos', label: 'Progreso', juntas: ['seguimiento', 'camino'] }, { id: 'tareas-semana', label: 'Tarea semanal' }, 'retos', 'notas', 'consultas', 'mensajes', 'usuarios', 'grupos'],
+    ids: ['para-hoy', { id: 'progreso-alumnos', label: 'Progreso', juntas: ['seguimiento', 'camino'] }, { id: 'tareas-semana', label: 'Tarea semanal' }, 'retos', 'notas', 'fin-curso', 'consultas', 'mensajes', 'usuarios', 'grupos'],
   },
   { titulo: 'Clases', ids: ['calendario', 'temas', 'presentaciones', 'grabaciones', 'dadas', 'organizar', 'cursos', 'fallos'] },
   { titulo: 'Equipo', ids: [{ id: 'chat', label: 'Chat del equipo' }, 'reuniones', 'equipo-hoy', 'tareas-equipo', 'tableros', 'procesos'] },
@@ -303,7 +304,7 @@ const PANEL_NUEVO: { id: SeccionId; label: string; grupos: [titulo: string, pagi
     label: 'Alumnos',
     grupos: [
       ['Cada día', ['para-hoy', ['tareas-semana', 'Tareas'], 'retos', 'consultas', 'mensajes']],
-      ['Cómo van', ['progreso-alumnos', 'seguimiento', 'camino', 'notas']],
+      ['Cómo van', ['progreso-alumnos', 'seguimiento', 'camino', 'notas', 'fin-curso']],
       ['Comunidad', ['canales', 'puntos', 'resenas', 'reportes']],
       ['Cuentas', ['usuarios', 'grupos']],
     ],

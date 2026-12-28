@@ -175,7 +175,7 @@ def candidatos(s: dict, hoy: date) -> list[tuple[str, str]]:
     terminado = s.get("camino") == "terminado"
     if terminado:
         fin = dias_desde(s.get("termina"), hoy)
-        if fin is not None and fin <= 14:
+        if fin is not None and fin <= 14 and s.get("cierre") != "termina":
             out.append(("final", "Ha terminado sus 16 semanas."))
         return out
     if sin is None:
@@ -202,7 +202,7 @@ def candidatos(s: dict, hoy: date) -> list[tuple[str, str]]:
         out.append(("sin-clases", f"No ha venido a ninguna de las {d['posibles']} clases en directo de estas dos semanas."))
     if int(s.get("tareas_seguidas_sin") or 0) >= 2:
         out.append(("sin-tarea", f"Lleva {s['tareas_seguidas_sin']} tareas seguidas sin entregar."))
-    if s.get("camino") == "ultimas":
+    if s.get("camino") == "ultimas" and s.get("cierre") != "termina":
         out.append(("final", f"Va por la semana {s.get('semana')} de 16."))
     if s.get("modulo_nuevo"):
         out.append(("felicitar", f"Acaba de superar {s['modulo_nuevo']}."))
@@ -578,6 +578,9 @@ async def leer(org_id: int, db: AsyncSession, admin: bool, yo: str = "", solo: O
             if int(aid) not in suyas or f < suyas[int(aid)]:
                 suyas[int(aid)] = f
 
+    from src.services.panel.cierre import de_todos as _cierres
+
+    cierres = {u: c.decision for u, c in (await _cierres(db)).items()}
     directos = await _directos(org_id, desde, hoy_txt, db)
     tareas = await _tareas(org_id, ids, hoy_txt, db)
     hitos = {c["user_id"]: c["hito"] for c in (await T.checkins(org_id, db))["toca"]}
@@ -633,6 +636,8 @@ async def leer(org_id: int, db: AsyncSession, admin: bool, yo: str = "", solo: O
             "ultima_entrada": a["ultima_entrada"],
             "pausa": (a.get("pausa") or {}).get("estado") or "",
             "camino": camino["estado"],
+            # Quien la dirección ha decidido que termina aquí ya no se persigue.
+            "cierre": cierres.get(uid, ""),
             "semana": camino["semana"],
             "termina": camino["termina"],
             "hito": hitos.get(uid),

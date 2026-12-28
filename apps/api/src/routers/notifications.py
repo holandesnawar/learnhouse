@@ -224,6 +224,17 @@ async def tarea_diaria(org_id: int, db_session: AsyncSession) -> dict:
         await _soltar_transaccion(db_session)
         resultado["plazos"] = {"error": type(e).__name__}
 
+    # Fin de curso (28/12/2026): las clases de quien ya pasó su último día, solo si
+    # la dirección ya ha decidido qué hace con él (services/panel/cierre.py).
+    try:
+        from src.services.panel.cierre import tarea_diaria as _cierre
+
+        resultado["fin_de_curso"] = await _cierre(org_id, db_session)
+    except Exception as e:  # noqa: BLE001
+        logger.exception("El fin de curso falló")
+        await _soltar_transaccion(db_session)
+        resultado["fin_de_curso"] = {"error": type(e).__name__}
+
     # Lo gastado en Meta ayer (28/12/2026). Sin su clave no hace nada.
     try:
         from src.services.stats.meta_ads import sincronizar as _meta

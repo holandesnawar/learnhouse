@@ -9372,8 +9372,18 @@ diploma («met goed gevolg») a quien además aprueba el examen final. Quien no 
 - **`/verificar`** (`app/auth/verificar`, público por `proxy.ts`): la dirección y el código, impresos abajo a la izquierda, sin QR
   (lo quitó el usuario), llevan ahí. **No cambiar esa
   dirección**: va en papeles ya dados. `/certificates/<código>/verify` redirige. El diploma entrará como otro `documento`.
-- **El diploma**: solo la maqueta (`scripts/diploma/maqueta.html`). Se monta cuando exista el examen final. La escuela sigue
-  sin cerrar el acceso a los 6 meses.
+- **El diploma**: solo la maqueta (`scripts/diploma/maqueta.html`). Se monta cuando exista el examen final.
+
+## Fin de curso: quién sigue y quién termina (28/12/2026)
+Panel → Alumnos → Fin de curso (`?tab=fin-curso`, solo administradores; `Panel/FinDeCurso.tsx`). Servidor
+`services/panel/cierre.py` (cabecera: LEERLA), tabla `cierre_alumno`, test `test_cierre.py`.
+- **Las clases en directo son 16 semanas (4 meses), nunca 6 meses** («cuidado ahí»). Se cierran al día siguiente de su último
+  día, con los interruptores de `acceso_persona`, y solo a quien ya tiene decisión.
+- **Decide la dirección, uno a uno**; la escuela solo propone. «A los que de verdad hayan hecho por aprender, no a todos»:
+  quien sigue recibe la carta de Rida (certificado, última llamada, Intermedio) y conserva la plataforma sin fecha de fin; quien
+  termina, un correo corto sin llamada ni venta, y a los 6 meses se le cierran las lecciones solas.
+- **Acceso indefinido a la plataforma**: la web lo dice SOLO en la página de los anuncios (`PaginaFormacion.astro`, `anuncio`).
+  A quien entró desde `INDEFINIDO_DESDE` no se le cierra nunca, aunque termine.
 
 ## El equipo, en una sola barra (28/12/2026)
 Usuario: «para panel de equipo, no el mío, que siga ahí en la parte izquierda, sin cambiar de pestaña ni panel». Los

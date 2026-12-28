@@ -1636,6 +1636,24 @@ def send_acceso_cerrado_email(
     )
 
 
+def send_cierre_curso_email(
+    email: EmailStr,
+    asunto: str,
+    texto: str,
+    botones: Optional[list] = None,
+    preview: bool = False,
+):
+    """AL ALUMNO que termina sus 16 semanas (28/12/2026, services/panel/cierre.py).
+    Una carta de Rida que la dirección lee y manda a mano: nunca sale sola."""
+    return send_email(
+        dry_run=preview,
+        to=email,
+        subject=asunto,
+        body=_carta_layout(title=html.escape(asunto), body_content="".join(_carta_con_botones(texto, botones))),
+        reply_to=SUPPORT_EMAIL,
+    )
+
+
 def send_acceso_en_pausa_email(
     email: EmailStr,
     datos: dict,

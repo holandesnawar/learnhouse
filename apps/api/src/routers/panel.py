@@ -999,6 +999,89 @@ async def api_camino(
     return await camino(org_id, db_session)
 
 
+# ── Fin de curso (28/12/2026, services/panel/cierre.py). Solo administradores.
+
+
+class CierreIn(BaseModel):
+    decision: str = ""
+    clases_hasta: str = ""
+    correo: bool = False
+    paso: bool = False
+    asunto: str = ""
+    texto: str = ""
+
+
+class CierreEnlaceIn(BaseModel):
+    llamada: str = ""
+
+
+async def _admin_cierre(request, org_id, current_user, db_session) -> None:
+    await exigir_acceso(request, org_id, current_user, "contactos", db_session)
+    if not await _es_admin(current_user, org_id, db_session):
+        raise HTTPException(status_code=403, detail="Solo administradores")
+
+
+@router.get("/org/{org_id}/cierre", summary="Quién termina sus 16 semanas, lo que propone la escuela y su carta.")
+async def api_cierre(
+    request: Request, org_id: int, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.panel import cierre
+
+    await _admin_cierre(request, org_id, current_user, db_session)
+    return await cierre.pagina(org_id, db_session)
+
+
+@router.put("/org/{org_id}/cierre/enlace", summary="El enlace para planear la última llamada.")
+async def api_cierre_enlace(
+    request: Request, org_id: int, body: CierreEnlaceIn, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.panel import cierre
+
+    await _admin_cierre(request, org_id, current_user, db_session)
+    try:
+        return {"llamada": await cierre.guardar_enlace(org_id, body.llamada, db_session)}
+    except cierre.CierreError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje) from exc
+
+
+@router.post("/org/{org_id}/cierre/{user_id}/prueba", summary="Mandarse a uno mismo la carta de fin de curso.")
+async def api_cierre_prueba(
+    request: Request, org_id: int, user_id: int, body: CierreIn, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.panel import cierre
+
+    await _admin_cierre(request, org_id, current_user, db_session)
+    try:
+        await cierre.probar(org_id, user_id, current_user.email, body.asunto, body.texto, db_session)
+    except cierre.CierreError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje) from exc
+    return {"ok": True}
+
+
+@router.put("/org/{org_id}/cierre/{user_id}", summary="Decidir si un alumno que termina sigue o acaba aquí.")
+async def api_cierre_decidir(
+    request: Request, org_id: int, user_id: int, body: CierreIn, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.panel import cierre
+
+    await _admin_cierre(request, org_id, current_user, db_session)
+    try:
+        return await cierre.decidir(org_id, user_id, body.model_dump(), _nombre(current_user), int(current_user.id), db_session)
+    except cierre.CierreError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.mensaje) from exc
+
+
+@router.delete("/org/{org_id}/cierre/{user_id}", summary="Deshacer la decisión y volver a abrirle sus clases.")
+async def api_cierre_deshacer(
+    request: Request, org_id: int, user_id: int, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.panel import cierre
+
+    await _admin_cierre(request, org_id, current_user, db_session)
+    await cierre.deshacer(org_id, user_id, _nombre(current_user), db_session)
+    return {"ok": True}
+
+
 # ── Abrir un módulo a mano a un alumno que va por avance (Progreso).
 
 

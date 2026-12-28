@@ -841,6 +841,37 @@ export const getCamino = (orgId: number, t: string) =>
     aviso: string
   }>(`panel/org/${orgId}/camino`, 'GET', null, t)
 
+// ── Fin de curso (28/12/2026) ──
+export type DecisionCierre = 'sigue' | 'termina'
+export interface AlumnoCierre {
+  user_id: number
+  nombre: string
+  email: string
+  entro: string
+  semana: number
+  termina: string
+  acceso_hasta: string
+  avance: number
+  directo: number
+  tareas: number
+  dias_sin_entrar: number | null
+  certificado: string
+  /** Compró con acceso indefinido a la plataforma. */
+  indefinido: boolean
+  propuesta: DecisionCierre | 'mirar'
+  clases_hasta: string
+  cartas: Record<DecisionCierre, { asunto: string; texto: string }>
+  cierre: null | { decision: DecisionCierre; clases_hasta: string; cerradas: boolean; correo_at: string; fuera: boolean; por: string; at: string; indefinido: boolean }
+}
+export const getCierre = (orgId: number, t: string) =>
+  pedir<{ hoy: string; alumnos: AlumnoCierre[]; llamada: string; sin_subir: number[]; aviso: string }>(`panel/org/${orgId}/cierre`, 'GET', null, t)
+export const decidirCierre = (orgId: number, userId: number, d: { decision: DecisionCierre; clases_hasta: string; correo: boolean; paso: boolean; asunto: string; texto: string }, t: string) =>
+  pedir<{ aviso: string }>(`panel/org/${orgId}/cierre/${userId}`, 'PUT', d, t)
+export const probarCierre = (orgId: number, userId: number, d: { asunto: string; texto: string }, t: string) =>
+  pedir<{ ok: boolean }>(`panel/org/${orgId}/cierre/${userId}/prueba`, 'POST', d, t)
+export const deshacerCierre = (orgId: number, userId: number, t: string) => pedir<{ ok: boolean }>(`panel/org/${orgId}/cierre/${userId}`, 'DELETE', null, t)
+export const guardarEnlaceCierre = (orgId: number, llamada: string, t: string) => pedir<{ llamada: string }>(`panel/org/${orgId}/cierre/enlace`, 'PUT', { llamada }, t)
+
 export interface Campana {
   /** Sin id: solo está en Meta, nadie la ha apuntado (28/12/2026). */
   id: number | null

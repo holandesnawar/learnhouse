@@ -29,6 +29,7 @@ import FacturasDosPartes from './FacturasDosPartes'
 import ClientesPanel from '../Panel/ClientesPanel'
 import ProgresoPanel from '../Panel/ProgresoPanel'
 import CaminoPanel from '../Panel/CaminoPanel'
+import FinDeCurso from '../Panel/FinDeCurso'
 import SeguimientoPanel from '../Panel/SeguimientoPanel'
 import SeguimientoAlumnos from '@components/Pages/Equipo/SeguimientoAlumnos'
 import ParaHoyPanel from '../Panel/ParaHoyPanel'
@@ -161,6 +162,7 @@ const SECCIONES: Record<string, { titulo: string; icono: React.ReactNode; que: s
   notas: { titulo: 'Seguimiento', icono: <NotebookPen {...ICONO} />, que: 'Cómo va cada alumno, qué toca hacer con él, quién y qué día.' },
   seguimiento: { titulo: 'Seguimiento semanal', icono: <ClipboardCheck {...ICONO} />, que: 'Cada semana de las clases: quién va al día y qué hay por corregir.' },
   camino: { titulo: 'Camino de 16 semanas', icono: <Route {...ICONO} />, que: 'Las 16 semanas de cada alumno y las clases en directo a las que fue.' },
+  'fin-curso': { titulo: 'Fin de curso', icono: <GraduationCap {...ICONO} />, que: 'Quién termina sus 16 semanas y qué hacer con cada uno: su correo, sus clases y la última llamada.' },
   tandas: { titulo: 'Quién ve qué', icono: <Tags {...ICONO} />, que: 'En qué grupo está cada alumno y quién ve cada clase y canal. Los nuevos entran solos en «Programa nuevo»: aquí solo hay que mirar si alguien espera grupo o si algo se ve donde no debe.' },
   paginas: { titulo: 'Páginas de la web', icono: <Globe {...ICONO} />, que: 'Las páginas de la web y lo que ya sabe quien llega desde cada una.' },
   correos: { titulo: 'Correos', icono: <Mails {...ICONO} />, que: 'Quién está en cada campaña y a quién le ha llegado cada correo.' },
@@ -315,7 +317,7 @@ export default function EstadisticasPage() {
   // ?tab= va a Matrículas, no a Números, o saltaría de una a otra sin parar.
   const esCloserRef = React.useRef(false)
   esCloserRef.current = isCloser
-  const [tab, setTab] = useState<'numeros' | 'contactos' | 'llamadas' | 'grabaciones' | 'facturas' | 'gastos' | 'guion' | 'paginas' | 'utm' | 'matriculas' | 'tareas' | 'clientes' | 'anuncios' | 'para-hoy' | 'tareas-semana' | 'progreso' | 'recursos' | 'vision' | 'kpis' | 'plazos' | 'tandas' | 'fallos' | 'enfoque' | 'camino' | 'notas' | 'seguimiento' | 'correos' | 'profes' | 'planificador' | 'estudio' | 'procesos' | 'reuniones' | 'resenas' | 'puntos' | 'reto' | 'estado' | 'campanas' | 'dinero' | 'cobros' | 'gastos-mes' | 'auditoria' | 'actualizaciones' | 'soporte' | 'reportes'>('numeros')
+  const [tab, setTab] = useState<'numeros' | 'contactos' | 'llamadas' | 'grabaciones' | 'facturas' | 'gastos' | 'guion' | 'paginas' | 'utm' | 'matriculas' | 'tareas' | 'clientes' | 'anuncios' | 'para-hoy' | 'tareas-semana' | 'progreso' | 'recursos' | 'vision' | 'kpis' | 'plazos' | 'tandas' | 'fallos' | 'enfoque' | 'camino' | 'fin-curso' | 'notas' | 'seguimiento' | 'correos' | 'profes' | 'planificador' | 'estudio' | 'procesos' | 'reuniones' | 'resenas' | 'puntos' | 'reto' | 'estado' | 'campanas' | 'dinero' | 'cobros' | 'gastos-mes' | 'auditoria' | 'actualizaciones' | 'soporte' | 'reportes'>('numeros')
   // Hasta leer la dirección no se sabe qué pestaña es (al llegar de otra página,
   // en el primer pintado aún es la de antes): mientras, ni se pinta ni se pide nada.
   const [leido, setLeido] = useState(false)
@@ -494,6 +496,8 @@ export default function EstadisticasPage() {
         <TareasSemanaPanel key={vuelta} />
       ) : tab === 'progreso' ? (
         <ProgresoPanel key={vuelta} />
+      ) : tab === 'fin-curso' ? (
+        <FinDeCurso key={vuelta} />
       ) : tab === 'camino' ? (
         <CaminoPanel key={vuelta} />
       ) : tab === 'seguimiento' ? (
