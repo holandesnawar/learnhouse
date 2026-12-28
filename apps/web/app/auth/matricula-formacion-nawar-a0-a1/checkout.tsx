@@ -13,6 +13,7 @@ import {
 } from '@stripe/react-stripe-js'
 import { Check, ChevronDown, ShieldCheck } from 'lucide-react'
 import { getSchoolUrl } from '@services/config/config'
+import { repartir } from '@/lib/nawar/plazosNuestros'
 import { BRAND } from '@/lib/brand'
 import { AvisoAcceso, BotonEnviar, BotonIr } from '@components/Auth/MarcoAcceso'
 import '@components/Auth/acceso.css'
@@ -415,9 +416,8 @@ function DesglosePlazos({
   // céntimos que sobran van en las primeras cuotas (165,67 · 165,67 · 165,66),
   // igual que `reparto` en plazos.py.
   const total = totalCents > 0 ? totalCents : cuotas * cuotaCents
-  const base = Math.floor(total / cuotas)
-  const resto = total - base * cuotas
-  const siguientes = Array.from({ length: cuotas }, (_, i) => (i < resto ? base + 1 : base)).slice(1)
+  // El primero puede ser más alto que los demás (28/12/2026): lo que queda, a partes iguales.
+  const siguientes = repartir(total - cuotaCents, cuotas - 1)
   const iguales = siguientes.every((c) => c === siguientes[0])
   return (
     <div className="pg-dinero">

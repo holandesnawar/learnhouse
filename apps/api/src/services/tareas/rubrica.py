@@ -16,8 +16,12 @@ Todo esto va APARTE de lo que ya había, para no romper nada:
 - El enunciado, la entrega y la corrección de siempre no cambian.
 
 **Interruptor** (org_config `rubrica` = {activo, desde}), APAGADO de serie:
-- Apagado: solo los administradores ven y usan las partes nuevas (para
-  prepararlas y probarlas). Profes y alumnos ven la escuela como siempre.
+- Apagado: la preparan y corrigen solo los administradores, y como alumno la
+  ven solo ellos y la lista de pruebas de Novedades (`la_ve_como_alumno`,
+  28/12/2026: «que me la enseñe solo a mí y a mi cuenta de test»). Una tarea
+  escrita solo con la rúbrica (`es_de_rubrica`) NO existe para nadie más:
+  profes y alumnos ven esa semana sin tarea. Las tareas de antes, con su
+  enunciado escrito a mano, siguen igual para todos.
 - Encendido: todo el equipo prepara y corrige con la rúbrica, y el alumno ve
   la tarea con sus cinco partes, «Así se corrige» y su nota.
 Se enciende en Panel → Alumnos → Tareas (`pagina.py`), pensado para el 1 de enero.
@@ -279,6 +283,27 @@ def puede_ver(cfg: dict, equipo: bool, admin: bool) -> dict:
         "preparar": admin or (activo and equipo),
         "alumno": activo,
     }
+
+
+def es_de_rubrica(semana: Any) -> bool:
+    """¿La tarea de esa semana salió solo de la rúbrica? Su enunciado lo escribió
+    la escuela con las cinco partes. Con la rúbrica apagada es una prueba: los
+    alumnos de verdad no la ven. Pura."""
+    tarea = leer_tarea(getattr(semana, "rubrica", ""))
+    return bool(tarea) and (getattr(semana, "enunciado", "") or "").strip() == texto_de(tarea)
+
+
+async def encendida(org_id: int, db_session: AsyncSession) -> bool:
+    return (await config(org_id, db_session))["activo"]
+
+
+async def la_ve_como_alumno(user_id: int, org_id: int, db_session: AsyncSession) -> bool:
+    """Encendida, todos; apagada, los administradores y la lista de pruebas."""
+    if await encendida(org_id, db_session):
+        return True
+    from src.services.novedades.novedades import en_pruebas
+
+    return await en_pruebas(user_id, org_id, db_session)
 
 
 async def _fila(org_id: int, db_session: AsyncSession) -> Optional[OrganizationConfig]:

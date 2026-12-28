@@ -244,7 +244,7 @@ async def api_pagar_enlace(
             if datos.get("pv") == 3:
                 # A medida (22/10/2026): el equipo fijó el total y el número
                 # de pagos; la persona va directa a la caja.
-                medida = a_medida(datos.get("pt"), datos.get("pn"))
+                medida = a_medida(datos.get("pt"), datos.get("pn"), datos.get("p1"))
                 if medida is None:
                     raise HTTPException(status_code=400, detail="Este enlace a plazos no está bien hecho")
                 resultado = await abrir_plazos(pedido, str(datos.get("a") or ""), db_session, medida=medida)

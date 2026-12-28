@@ -411,13 +411,17 @@ async def _tareas(org_id: int, ids: list[int], hoy: str, db: AsyncSession) -> di
     primero. Solo las de clases que le tocan y de después de que entrara."""
     from src.db.tareas import TareaSemana
     from src.services.panel.tandas import dia_nl
+    from src.services.tareas import rubrica as R
     from src.services.tareas import tareas as T
 
+    # Apagada, las tareas de la rúbrica son una prueba: no le faltan a nadie.
+    con_rubrica = await R.encendida(org_id, db)
     filas = [
         T._semana_dict(s)
         for s in (
             await db.execute(select(TareaSemana).where(TareaSemana.org_id == org_id, TareaSemana.enunciado != "").order_by(TareaSemana.fecha.desc()).limit(40))  # type: ignore[attr-defined]
         ).scalars().all()
+        if con_rubrica or not R.es_de_rubrica(s)
     ]
     filas = [s for s in filas if s["tiene_tarea"] and s["limite"] and s["limite"] < hoy]
     entregas = {(e.tarea_id, e.user_id): e for e in await T._entregas([s["id"] for s in filas], db, ids)} if filas else {}

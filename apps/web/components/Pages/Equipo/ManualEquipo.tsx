@@ -817,12 +817,7 @@ function ArbolCarpetas({
               {acciones && !otros ? <MenuCarpeta c={c} acciones={acciones} /> : null}
             </div>
             {abierta ? (
-              <div className="relative">
-                <span
-                  aria-hidden
-                  className="absolute top-0 bottom-1 w-px bg-[#E6E9F2]"
-                  style={{ left: 8 + sangria(c.nivel) }}
-                />
+              <div>
                 {c.docs.map((d) => (
                   <FilaProceso
                     key={d.id}
@@ -1342,7 +1337,7 @@ export default function ManualEquipo({
 
   const indice =
     doc && titulosDe(doc.texto).length > 1 ? (
-      <ul className="mb-2 ml-[17px] border-l border-[#DDE3EF]">
+      <ul className="mb-2 ml-3">
         {titulosDe(doc.texto).map((t, i) => (
           <li key={i}>
             <button onClick={() => irAlTitulo(hoja.current, t)} className="w-full py-1 pl-4 pr-2 text-left text-[13.5px] leading-snug text-[#3B4262] transition-colors hover:text-[#0b2da0]">

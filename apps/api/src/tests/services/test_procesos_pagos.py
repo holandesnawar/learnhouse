@@ -39,11 +39,22 @@ def test_fotos_y_precios():
     fotos = P.fotos_de(P.TEXTO)
     assert len(fotos) == 9 and all((P.CARPETA_FOTOS / f"{f}.webp").exists() for f in fotos)
     assert "—" not in P.TEXTO and "## Paso a paso" in P.TEXTO and "## Está bien hecho cuando" in P.TEXTO
-    precio = precio_panel_cents() // 100
-    assert f"4 de {precio / 4:.2f} €".replace(".", ",") in P.TEXTO
-    cuotas, total = PLAZOS_PANEL[0], PLAZOS_PANEL[1]
-    assert f"{precio} € hoy" in P.TEXTO and f"{precio // 3} € hoy, {precio // 3} € en 30 días" in P.TEXTO
-    assert f"{cuotas} pagos de {total // 100 // cuotas} € ({total // 100} €)" in P.TEXTO
+    from src.services.payments.plazos import reparto
+
+    def eur(c):
+        return f"{c / 100:.2f}".replace(".", ",").replace(",00", "")
+
+    precio = precio_panel_cents()
+    assert f"**{eur(precio)} €, IVA incluido**" in P.TEXTO and "597" not in P.TEXTO and "690" not in P.TEXTO
+    assert f"{eur(reparto(precio, 3)[0])} € hoy" in P.TEXTO and f"4 de {eur(reparto(precio, 4)[0])} €" in P.TEXTO
+    # Con nosotros: la tabla es la que cobra el plan, y el de serie es la primera fila.
+    assert PLAZOS_PANEL == (4, precio, 30000)
+    for hoy in (30000, 35000, 40000):
+        fila = " | ".join([f"{eur(hoy)} €"] + [f"{eur(round((precio - hoy) / n))} € al mes" for n in (3, 4)])
+        assert f"| {fila} |" in P.TEXTO
+    # El orden que pidió la dirección.
+    sitios = [P.TEXTO.index(f"| **{i}** | **{x}** |") for i, x in enumerate(("in3", "Scalapay", "Klarna", "Con nosotros"), 1)]
+    assert sitios == sorted(sitios)
 
 
 def test_se_crea_una_vez_en_borrador(monkeypatch):

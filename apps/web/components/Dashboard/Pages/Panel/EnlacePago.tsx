@@ -13,16 +13,17 @@
  * Una sola cifra arriba y debajo cómo paga (28/12/2026, "¿por qué con Klarna o
  * Scalapay no me deja elegir la cifra?… lo de financiar con nosotros, más
  * escondido: la prioridad es con otros"):
- *  1. «Pago único, Klarna o Scalapay»: con 597 € va la caja de siempre
+ *  1. «Pago único, Klarna o Scalapay»: con 797 € va la caja de siempre
  *     (`precio_panel_cents` en payments.py); con otra cifra, la reserva de plaza
  *     con el total = lo que se cobra. La página es la misma, con las mismas
  *     formas de pago, y al pagar entra igual.
  *  2. «in3 o Riverty», por Mollie: sale lo que esté activo allí para esa cifra
  *     (services/payments/mollie.py). Con una clave de pruebas, solo a los
  *     administradores.
- *  3. «Plazos con nosotros», plegado y en gris: el plan propio, de 2 a 6 pagos
- *     (`a_medida` en plazos.py). De serie, 3 de 230 € (`PLAZOS_PANEL`). Si un mes
- *     no paga, el riesgo es de la escuela: por eso va el último.
+ *  3. «Plazos con nosotros», plegado y en gris: el plan propio. El closer pone
+ *     cuánto paga hoy y en cuántos pagos lo demás. De serie, 300 € hoy y tres
+ *     pagos más (`PLAZOS_PANEL`): si un mes no paga, el riesgo es de la escuela;
+ *     por eso va el último y con un primer pago más alto.
  */
 
 import { aCentimos } from '@/lib/nawar/importe'
@@ -34,35 +35,20 @@ import { crearEnlacePago, crearEnlaceReserva, getPrecioReserva, type Condiciones
 import { ChevronDown, Copy, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { BOTON, BOTON_PRINCIPAL, META } from './ui'
+import { euros, repartir, textoPlan } from '@/lib/nawar/plazosNuestros'
 import { numeroWhatsApp } from '@/lib/nawar/telefono'
 
 /** El pago único, para el rótulo del botón. El que cobra de verdad es
  *  `precio_panel_cents` en apps/api/src/services/payments/payments.py, y
  *  después de crear el enlace se enseña el que devuelve el servidor. */
-const PRECIO_UNICO_CENTS = 59700
-/** El plan propio de serie: `PLAZOS_PANEL` en plazos.py. */
-const PLAZOS_CENTS = 69000
-const PLAZOS_PAGOS = 3
+const PRECIO_UNICO_CENTS = 79700
+/** El plan propio de serie, `PLAZOS_PANEL` en plazos.py: hoy 300 € y tres pagos más. */
+const PLAZOS_CENTS = 79700
+const PLAZOS_HOY_CENTS = 30000
+const PLAZOS_DESPUES = 3
 
-/** Las cuotas de un total, como `reparto` en plazos.py: los céntimos que
- *  sobran van en las primeras (497 € → 165,67 · 165,67 · 165,66). */
-function repartoPlazos(total: number, n: number): number[] {
-  const base = Math.floor(total / n)
-  const resto = total - base * n
-  return Array.from({ length: n }, (_, i) => (i < resto ? base + 1 : base))
-}
-
-const euros = (c: number) => `${(c / 100).toLocaleString('es-ES', { maximumFractionDigits: 2 })} €`
-
-/** «3 pagos de 165,67 € (497 €) o 4 de 135 € (540 €)». */
-function textoOpciones(opciones: CondicionesPlazos[]): string {
-  return opciones
-    .map((o, i) => `${o.cuotas}${i === 0 ? ' pagos' : ''} de ${euros(repartoPlazos(o.total_cents, o.cuotas)[0])} (${euros(o.total_cents)})`)
-    .join(' o ')
-}
-
-/** Los pagos que admite el plan propio (`CUOTAS_A_MEDIDA` en plazos.py). */
-const PAGOS_NUESTROS = [2, 3, 4, 5, 6]
+/** Los pagos que quedan después del de hoy (`CUOTAS_A_MEDIDA` en plazos.py: de 2 a 6 en total). */
+const DESPUES = [1, 2, 3, 4, 5]
 
 type Hecho = {
   url: string
@@ -83,7 +69,8 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
   const [cifra, setCifra] = useState(String(PRECIO_UNICO_CENTS / 100))
   const [nuestroAbierto, setNuestroAbierto] = useState(false)
   const [cifraNuestra, setCifraNuestra] = useState(String(PLAZOS_CENTS / 100))
-  const [pagos, setPagos] = useState(PLAZOS_PAGOS)
+  const [cifraHoy, setCifraHoy] = useState(String(PLAZOS_HOY_CENTS / 100))
+  const [despues, setDespues] = useState(PLAZOS_DESPUES)
 
   const { data: mollie } = useQuery({
     queryKey: ['pagos', 'mollie', org?.id],
@@ -101,7 +88,10 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
   const cents = aCentimos(cifra)
   const cifraVale = Number.isFinite(cents) && cents >= 50
   const centsNuestros = aCentimos(cifraNuestra)
-  const nuestraVale = Number.isFinite(centsNuestros) && centsNuestros >= 50 * pagos
+  const centsHoy = aCentimos(cifraHoy)
+  const nuestraVale =
+    Number.isFinite(centsNuestros) && Number.isFinite(centsHoy) && centsHoy >= 50 && centsNuestros - centsHoy >= 50 * despues
+  const planNuestro = nuestraVale ? repartir(centsNuestros, despues + 1, centsHoy) : []
 
   const activosMollie = mollie?.metodos || []
   const cabenMollie = activosMollie.filter((m) => cifraVale && cents >= (m.min_cents || 0) && (!m.max_cents || cents <= m.max_cents))
@@ -113,7 +103,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
 
   /** Pago único, Klarna o Scalapay, por la cifra que se haya puesto. */
   async function crearUnico() {
-    if (!cifraVale) return fallo('Pon un importe en euros, por ejemplo 597')
+    if (!cifraVale) return fallo('Pon un importe en euros, por ejemplo 797')
     setCreando('unico')
     if (cents === PRECIO_UNICO_CENTS) {
       const r = await crearEnlacePago(org?.id, { ...persona, plan: '' }, accessToken)
@@ -129,7 +119,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
   }
 
   async function crearMollie() {
-    if (!cifraVale) return fallo('Pon un importe en euros, por ejemplo 597')
+    if (!cifraVale) return fallo('Pon un importe en euros, por ejemplo 797')
     setCreando('mollie')
     const r = await crearEnlaceReserva(org?.id, { ...persona, importe_cents: cents, total_cents: cents, metodo: 'mollie' }, accessToken)
     setCreando('')
@@ -138,9 +128,9 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
   }
 
   async function crearNuestro() {
-    if (!nuestraVale) return fallo('Pon un importe en euros, por ejemplo 690')
+    if (!nuestraVale) return fallo('Lo de hoy tiene que ser menos que el total')
     setCreando('plazos')
-    const r = await crearEnlacePago(org?.id, { ...persona, plan: 'plazos', total_cents: centsNuestros, cuotas: pagos }, accessToken)
+    const r = await crearEnlacePago(org?.id, { ...persona, plan: 'plazos', total_cents: centsNuestros, cuotas: despues + 1, primero_cents: centsHoy }, accessToken)
     setCreando('')
     if (!r.url) return fallo(r.error)
     setHecho({ url: r.url, dias: r.dias || 0, tipo: 'plazos', importe: centsNuestros, opciones: r.opciones || [], yaAlumna: !!r.ya_alumna })
@@ -198,6 +188,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
         </div>
 
         <button
+          type="button"
           onClick={abrirNuestro}
           aria-expanded={nuestroAbierto}
           className="mt-2.5 inline-flex items-center gap-1 text-[12.5px] text-[#6B7384] hover:text-[#0B1020]"
@@ -206,29 +197,36 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
           <ChevronDown size={13} className={nuestroAbierto ? 'rotate-180' : ''} />
         </button>
         {nuestroAbierto ? (
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <CajaEuros valor={cifraNuestra} cambiar={setCifraNuestra} etiqueta="Total a plazos con nosotros, en euros" foco />
-            <select
-              value={pagos}
-              onChange={(e) => setPagos(Number(e.target.value))}
-              aria-label="En cuántos pagos"
-              className="h-9 rounded-md border border-[#D3D8E2] bg-white px-2 text-[14px] text-[#0B1020]"
-            >
-              {PAGOS_NUESTROS.map((n) => (
-                <option key={n} value={n}>
-                  En {n} pagos
-                </option>
-              ))}
-            </select>
-            <button onClick={crearNuestro} disabled={!!creando || !email || !nuestraVale} className={`${BOTON} disabled:opacity-50`}>
-              {creando === 'plazos' ? <Loader2 size={13} className="animate-spin" /> : null}
-              Crear enlace
-            </button>
-            <p className={`${META} w-full`}>
-              {nuestraVale
-                ? `${textoOpciones([{ cuotas: pagos, total_cents: centsNuestros } as CondicionesPlazos])}: el primero hoy y los demás cada mes, solos. `
-                : ''}
-              Si un mes no paga, lo reclamamos nosotros.
+          <div className="mt-2 rounded-[10px] border border-[#E6E8EE] bg-white px-3.5 py-3">
+            <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+              <Campo titulo="Total">
+                <CajaEuros valor={cifraNuestra} cambiar={setCifraNuestra} etiqueta="Total a plazos con nosotros, en euros" />
+              </Campo>
+              <Campo titulo="Paga hoy">
+                <CajaEuros valor={cifraHoy} cambiar={setCifraHoy} etiqueta="Lo que paga hoy, en euros" foco />
+              </Campo>
+              <Campo titulo="Lo demás">
+                <select
+                  value={despues}
+                  onChange={(e) => setDespues(Number(e.target.value))}
+                  aria-label="En cuántos pagos lo demás"
+                  className="h-9 rounded-md border border-[#D3D8E2] bg-white px-2 text-[14px] text-[#0B1020]"
+                >
+                  {DESPUES.map((n) => (
+                    <option key={n} value={n}>
+                      {n === 1 ? 'En 1 mes' : `En ${n} meses`}
+                    </option>
+                  ))}
+                </select>
+              </Campo>
+              <button onClick={crearNuestro} disabled={!!creando || !email || !nuestraVale} className={`${BOTON} disabled:opacity-50`}>
+                {creando === 'plazos' ? <Loader2 size={13} className="animate-spin" /> : null}
+                Crear enlace
+              </button>
+            </div>
+            <p className={`${META} mt-2.5`}>
+              {nuestraVale ? `${textoPlan(planNuestro)}, uno cada mes. ` : 'Lo de hoy tiene que ser menos que el total. '}
+              Que hoy pague lo máximo que pueda y lo demás en los menos meses posibles: si un mes no paga, lo reclamamos nosotros.
             </p>
           </div>
         ) : null}
@@ -239,7 +237,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
   const { url, dias, tipo, importe, opciones, yaAlumna } = hecho
   const queEs =
     tipo === 'plazos'
-      ? `a plazos: ${textoOpciones(opciones)}`
+      ? `a plazos: ${textoPlan(planDe(opciones))}`
       : tipo === 'mollie'
         ? `de ${euros(importe)} para financiar: en la página se elige cómo y, si lo aprueban, entra hoy`
         : `de ${euros(importe)}: de una vez o en varias con Klarna o Scalapay`
@@ -247,7 +245,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
   const textoWa = encodeURIComponent(
     `Hola${nombre ? ` ${nombre}` : ''}, aquí tienes tu enlace para apuntarte a la formación${
       tipo === 'plazos'
-        ? ` a plazos (${textoOpciones(opciones)}: el primero hoy y los demás cada mes)`
+        ? ` a plazos (${textoPlan(planDe(opciones))}: lo demás se cobra solo cada mes)`
         : tipo === 'mollie'
           ? ` (${euros(importe)}: entras hoy y pagas después o en varias veces; lo eliges en la página)`
           : ` (${euros(importe)}; en la página puedes pagarlo de una vez, o en 3 o 4 veces con Klarna o Scalapay)`
@@ -282,6 +280,21 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
         Crear otro enlace
       </button>
     </div>
+  )
+}
+
+/** El plan que devuelve el servidor, pago a pago. */
+function planDe(opciones: CondicionesPlazos[]): number[] {
+  const o = opciones[0]
+  return o ? o.pagos || repartir(o.total_cents, o.cuotas) : []
+}
+
+function Campo({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  return (
+    <label className="flex flex-col gap-1">
+      <span className="text-[13px] font-medium text-[#0B1020]">{titulo}</span>
+      {children}
+    </label>
   )
 }
 

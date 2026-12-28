@@ -495,6 +495,8 @@ export interface PlanPagos {
   estado_nombre: string
   cuotas: number
   cuota_cents: number
+  /** Lo que cuesta cada pago, en orden: el primero puede ser más alto. */
+  partes?: number[]
   total_cents: number
   cuotas_pagadas: number
   pagado_cents: number
@@ -531,6 +533,8 @@ export interface CondicionesPlazos {
   ultima_cents?: number
   total_cents: number
   moneda: string
+  /** Lo que cuesta cada pago, en orden: el primero puede ser más alto. */
+  pagos?: number[]
 }
 
 /** Pregunta a Stripe cómo va un plan (cobros hechos, fallos, próximo cobro). */
@@ -564,6 +568,8 @@ export async function crearEnlacePago(
      *  total, la persona elige 3 o 4 pagos al abrirlo. */
     total_cents?: number
     cuotas?: number
+    /** El primer pago, si es más alto que los demás. */
+    primero_cents?: number
   },
   accessToken: string
 ): Promise<{

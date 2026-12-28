@@ -43,6 +43,13 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 logger = logging.getLogger(__name__)
 
+
+def _lo_que_cuesta(plan, numero: int) -> int:
+    """El importe de ese pago: el primero puede ser más alto que los demás."""
+    from src.services.payments.plazos import importe_de_pago
+
+    return importe_de_pago(plan, numero)
+
 #: (paso, días desde el primer intento)
 PASOS = ((2, 3), (3, 7))
 
@@ -139,7 +146,7 @@ async def recordar_cobros(db_session: AsyncSession, hoy: Optional[date] = None) 
                 "nombre": f"{plan.first_name} {plan.last_name}".strip(),
                 "numero": int(plan.cuotas_pagadas or 0) + 1,
                 "cuotas": int(plan.cuotas or 0),
-                "importe_cents": imp["cents"] or int(plan.cuota_cents or 0),
+                "importe_cents": imp["cents"] or _lo_que_cuesta(plan, int(plan.cuotas_pagadas or 0) + 1),
                 "pagar_url": imp["url"],
                 "pausa_el": p.get("pausa_el") if regla.get("activa") else "",
             })
@@ -196,12 +203,12 @@ def para_el_correo(plan: Any) -> dict:
         if v.get("url") and numero in n:
             return {"url": v["url"], "cents": int(v.get("c") or 0), "numero": n[0], "factura": imp["factura"]}
     if imp["factura"] and imp["url"]:
-        return {"url": imp["url"], "cents": imp["cents"] or int(plan.cuota_cents or 0), "numero": numero, "factura": imp["factura"]}
+        return {"url": imp["url"], "cents": imp["cents"] or _lo_que_cuesta(plan, int(plan.cuotas_pagadas or 0) + 1), "numero": numero, "factura": imp["factura"]}
     for v in extras:
         if v.get("url"):
             n = [int(x) for x in (v.get("n") or []) if str(x).isdigit()]
             return {"url": v["url"], "cents": int(v.get("c") or 0), "numero": n[0] if n else numero, "factura": ""}
-    return {"url": "", "cents": imp["cents"] or int(plan.cuota_cents or 0), "numero": numero, "factura": imp["factura"]}
+    return {"url": "", "cents": imp["cents"] or _lo_que_cuesta(plan, int(plan.cuotas_pagadas or 0) + 1), "numero": numero, "factura": imp["factura"]}
 
 
 async def mandar_a_mano(plan_id: int, paso: int, db_session: AsyncSession, a_mi: str = "") -> dict:

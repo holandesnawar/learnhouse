@@ -1034,8 +1034,8 @@ class PedidoEnlace(BaseModel):
     first_name: str
     last_name: str = ""
     phone: str = ""
-    # "" = pago único (o Klarna), 597 € desde el 01/11/2026; "plazos" = el
-    # plan propio: 3 pagos de 230 € (`PLAZOS_PANEL` en plazos.py).
+    # "" = pago único (o Klarna), 797 € desde el 28/12/2026; "plazos" = el
+    # plan propio (`PLAZOS_PANEL` en plazos.py).
     plan: str = ""
     # Con plan "plazos": un total y un número de pagos a medida («Otro
     # importe» a plazos, 22/10/2026). Sin total, los de `PLAZOS_PANEL`. (Del
@@ -1043,6 +1043,8 @@ class PedidoEnlace(BaseModel):
     # 20/10 el total también venía aquí.)
     total_cents: int = 0
     cuotas: int = 0
+    # El primer pago, si es más alto que los demás (28/12/2026). 0 = todos iguales.
+    primero_cents: int = 0
 
 
 @router.post(
@@ -1070,14 +1072,14 @@ async def api_enlace_pago(
         raise HTTPException(status_code=400, detail="Hacen falta el nombre y un correo válido")
     medida = None
     if data.plan == "plazos" and not data.total_cents:
-        # El botón «A plazos» (01/11/2026): 3 pagos de 230 €, sin elegir.
+        # El de serie, sin elegir nada.
         from src.services.payments.plazos import PLAZOS_PANEL
 
         medida = PLAZOS_PANEL
     elif data.plan == "plazos" and data.total_cents:
         from src.services.payments.plazos import TOTAL_A_MEDIDA_MAX, a_medida
 
-        medida = a_medida(data.total_cents, data.cuotas or 3)
+        medida = a_medida(data.total_cents, data.cuotas or 3, data.primero_cents)
         if medida is not None:
             # Un closer no baja de 100 € en total (16/11; ver reservas.py).
             from src.services.payments.reservas import minimo_para_closer
@@ -1086,7 +1088,7 @@ async def api_enlace_pago(
         if medida is None:
             raise HTTPException(
                 status_code=400,
-                detail=f"A plazos: de 2 a 6 pagos, al menos 0,50 € cada uno y como mucho {TOTAL_A_MEDIDA_MAX // 100} € en total",
+                detail=f"A plazos: de 2 a 6 pagos, un primer pago más bajo que el total y como mucho {TOTAL_A_MEDIDA_MAX // 100} € en total",
             )
     secreto = get_learnhouse_config().security_config.auth_jwt_secret_key
     # Se apunta en su ficha quién le creó el enlace: si luego llega al pago,
@@ -1103,7 +1105,7 @@ async def api_enlace_pago(
                 extra={
                     "autor": _nombre(current_user),
                     **(
-                        {"plan": "plazos", **({"cuotas": medida[0], "total_cents": medida[1]} if medida else {})}
+                        {"plan": "plazos", **({"cuotas": medida[0], "total_cents": medida[1], **({"primero_cents": medida[2]} if len(medida) > 2 else {})} if medida else {})}
                         if data.plan == "plazos"
                         else {"precio_cents": precio_panel_cents()}
                     ),
@@ -1120,11 +1122,13 @@ async def api_enlace_pago(
 
         # `pv: 3` = a medida: total y número de pagos fijados aquí (22/10).
         datos.update({"pl": "plazos", "pv": 3, "pt": medida[1], "pn": medida[0], "a": _nombre(current_user)[:60]})
-        respuesta["opciones"] = [condiciones_de(medida[0], medida[1])]
+        if len(medida) > 2:
+            datos["p1"] = medida[2]  # el primer pago, más alto que los demás
+        respuesta["opciones"] = [condiciones_de(*medida)]
         respuesta["a_medida"] = bool(data.total_cents)
     else:
-        # El precio va firmado y es el que se cobra al abrirlo: 597 € desde el
-        # 01/11/2026 (el del panel; la caja de la web sigue en 435 €). Un enlace
+        # El precio va firmado y es el que se cobra al abrirlo: 797 € desde el
+        # 28/12/2026 (los de antes siguen cobrando los 597 € que llevan). Un enlace
         # sin él es de antes del 20/10 y respeta el de entonces (397 €).
         datos["pu"] = precio_panel_cents()
         respuesta["precio_cents"] = datos["pu"]

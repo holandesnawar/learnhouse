@@ -7,7 +7,8 @@ capturas en el doc".
 
 28/12/2026, "el proceso de venta definitivo sobre los pagos": es EL proceso de
 cobrar, del «sí» al primer día. Los demás de ventas no repiten las formas de pago:
-mandan aquí.
+mandan aquí. Ese mismo día pidió el orden de las formas de pago (in3, Scalapay,
+Klarna y, al final, con nosotros con un primer pago más alto) y el precio de 797 €.
 
 Se crea UNA vez al arrancar (marca `pagos-v1`), en borrador, como los demás de
 `procesos_equipo.py`. Mientras nadie cambie su TEXTO en el panel, uno nuevo aquí
@@ -46,57 +47,85 @@ TITULO = "Cómo cobrar: qué forma de pago usar y qué ve la persona"
 RESUMEN = "Del «sí» al primer día: qué forma de pago ofrecer y en qué orden, qué ve en su móvil, qué hacer si no se lo aprueban o si no paga ese día."
 
 #: Lo que se ha publicado antes: un proceso con esta letra no lo ha retocado nadie.
-HUELLAS = {"8c19a1d8c8019424", "2d62d0597760c094", "f81e6adcee0912db"}
+HUELLAS = {"8c19a1d8c8019424", "2d62d0597760c094", "f81e6adcee0912db", "27747031bd4f3a90"}
 
 TEXTO = """## En corto
 - **Quién**: el closer que lleva la llamada.
 - **Cuándo**: en cuanto la persona dice que sí. Lo mejor es que pague en la llamada, contigo al lado.
 - **Para qué**: que nadie que quiere entrar se quede fuera por la forma de pagar.
 - **Dónde**: en su ficha, en el bloque **«Cobrar»**. También en la cita, en Ventas → Llamadas.
+- **Lo de la llamada**: cómo prepararla, llevarla y apuntarla está en «La llamada de venta y el cierre». Aquí, solo cobrar.
 - **Regla de oro**: tú creas el enlace y la acompañas. Sus códigos, sus claves y su banco los pone siempre ella.
 
 ## De principio a fin
-1. Dices el precio: **597 €, IVA incluido**. Te callas y dejas que conteste.
+1. Dices el precio: **797 €, IVA incluido**. Te callas y dejas que conteste.
 2. Te dice que sí y le preguntas cómo prefiere pagar.
-3. Creas el enlace y se lo mandas **sin colgar**.
-4. Paga contigo al lado. Si no se lo aprueban, pasas a la siguiente forma.
-5. Abre el correo de su contraseña y entra en la escuela. Entonces cuelgas.
-6. Apuntas en su ficha cómo ha pagado. Si hoy no ha pagado, le pones fecha.
+3. Si lo quiere en varias veces, vas por orden: **in3, Scalapay, Klarna** y, si no se lo aprueba nadie, **con nosotros**.
+4. Creas el enlace y se lo mandas **sin colgar**.
+5. Paga contigo al lado. Si no se lo aprueban, pasas a la siguiente forma.
+6. Abre el correo de su contraseña y entra en la escuela. Entonces cuelgas.
+7. Apuntas en su ficha cómo ha pagado. Si hoy no ha pagado, le pones fecha.
 
 ## Qué preguntarle
-Con dos preguntas sabes qué enlace crear:
 1. «¿Prefieres pagarlo de una vez o en varias?»
-2. Si es en varias: «¿Vives en Países Bajos? ¿Con qué banco pagas?»
+2. Si es en varias: «¿Con qué banco pagas?». Su banco te dice por dónde empezar.
 
-Y se lo dices así: «Son 597 €. Lo puedes pagar hoy entero o repartirlo en tres pagos sin intereses. Te mando el enlace y lo hacemos juntos ahora, son unos minutos».
+Y se lo dices así: «Son 797 €. Lo puedes pagar hoy entero o repartirlo en tres pagos sin intereses. Te mando el enlace y lo hacemos juntos ahora, son unos minutos».
 
-No empieces tú por los plazos con nosotros ni por la señal. Son para cuando lo demás no ha podido ser.
+Si lo paga de una vez, no le des más vueltas: enlace de **«Pago único, Klarna o Scalapay»** y paga 797 € con tarjeta, iDEAL o Bancontact.
 
-## Cuál usar
-| Lo que te dice | Lo que usas | Lo que paga | En qué enlace está |
-| «Lo pago ya» | **Tarjeta, iDEAL o Bancontact** | 597 € hoy | Pago único, Klarna o Scalapay |
-| «Prefiero en 3 veces», vive en Países Bajos y tiene banco neerlandés | **in3** | 199 € hoy, 199 € en 30 días y 199 € en 60 días | in3 o Riverty |
-| Quiere plazos y no puede con in3, o los quiere más pequeños | **Scalapay**, con su tarjeta | 3 pagos de 199 € o 4 de 149,25 € | Pago único, Klarna o Scalapay |
-| «Este mes no puedo, el que viene sí» | **Riverty** | 0 € hoy y 597 € en 30 días | in3 o Riverty |
-| «Siempre pago con Klarna» | **Klarna** | En 30 días o en 3 pagos, según lo que le ofrezca | Pago único, Klarna o Scalapay |
-| No se lo aprueba nadie | **Plazos con nosotros** | 3 pagos de 230 € (690 €) | Plazos con nosotros |
-| «Hoy solo puedo dejar algo» | **Cobrar una señal** | 50 € hoy; entra cuando pague el resto | Cobrar una señal |
+## Si lo quiere en varias veces, en este orden
+| Orden | Con qué | Para quién | Lo que paga |
+| **1** | **in3** | Vive en Países Bajos y tiene un banco holandés de toda la vida | 265,67 € hoy y lo mismo a los 30 y a los 60 días |
+| **2** | **Scalapay** | No tiene banco holandés, o in3 le ha dicho que no | 3 pagos de 265,67 € o 4 de 199,25 € |
+| **3** | **Klarna** | Scalapay tampoco le ha funcionado | En 30 días o en 3 pagos, según lo que le ofrezca |
+| **4** | **Con nosotros** | No se lo ha aprobado nadie | Hoy lo máximo que pueda, de 300 a 400 €, y el resto en 3 meses |
 
-> **Para pagar en varias veces, por este orden: in3, Scalapay y, si no, nuestros plazos.** Con in3 y Scalapay paga 597 €, no 690 €, y la escuela cobra todo de una vez. Antes de crear el enlace, pregúntale con qué banco paga: así sabes por cuál empezar.
+> **No te saltes el orden.** Con in3, Scalapay y Klarna la escuela cobra todo y, si un mes no paga, es cosa de ellos. Con nosotros, el riesgo es nuestro: por eso va siempre al final.
 
-## Qué cambia entre financiar y nuestros plazos
-- **in3, Scalapay, Klarna y Riverty**: ellos deciden si lo aprueban y nos pagan el total. Lo que la persona deba después se lo debe a ellos, no a la escuela.
-- **Plazos con nosotros**: no lo aprueba nadie, basta con que pase su primer pago. Los siguientes los cobra la escuela cada mes y, si falla uno, lo reclamamos nosotros.
-- El precio es el mismo si paga de una vez o si financia. En Países Bajos no se puede cobrar un recargo por usar estas formas de pago.
+### 1. in3, solo con un banco holandés
+Pregúntale con qué banco paga. Le vale si es uno de estos: **ING, Rabobank, ABN AMRO, ASN, SNS o RegioBank**.
+- **Tiene uno de esos**: enlace de **«in3 o Riverty»**.
+- **Tiene solo un banco del móvil o de otro país** (Revolut, N26, Wise, bunq, un banco español…): no lo intentes con in3, pasa directamente a Scalapay.
+
+### 2. Scalapay
+Enlace de **«Pago único, Klarna o Scalapay»**. Solo pide una tarjeta, y elige pagar en **3 o en 4 veces**. Si no puede en 3, que pruebe en 4.
+
+### 3. Klarna
+Está en el mismo enlace que Scalapay, no hace falta crear otro. Que vuelva atrás y elija Klarna.
+
+### 4. Con nosotros: primero, cuánto puede pagar hoy
+Aquí nadie comprueba si podrá pagar: si un mes falla, lo tenemos que reclamar nosotros. Por eso **el primer pago va más alto que los demás**, y cuánto lo decides tú en la llamada.
+
+Pregúntaselo así: «No pasa nada, lo podemos hacer directamente con nosotros, sin ninguna financiera. Como no hay ninguna de por medio, el primer pago es un poco más alto y el resto te queda más cómodo. ¿Cuánto es lo máximo que puedes pagar hoy sin ir justo?».
+
+- Busca que hoy pague **entre 300 y 400 €**.
+- **Si no tiene trabajo o está pasando un momento difícil, sube el primer pago**: hay más riesgo de que los siguientes no lleguen.
+- Lo demás, **en los menos meses posibles**. No le preguntes «¿en 3 o en 4 meses?». Dile: «El resto lo dejamos en 3 meses». Solo si te dice que no puede, le ofreces 4.
+
+| Paga hoy | El resto en 3 meses | Si no puede, en 4 meses |
+| 300 € | 165,67 € al mes | 124,25 € al mes |
+| 350 € | 149 € al mes | 111,75 € al mes |
+| 400 € | 132,33 € al mes | 99,25 € al mes |
+
+El total es siempre **797 €**: con nosotros no paga más.
+
+En su ficha: **«Cobrar»** → **«¿No se lo aprueban? Plazos con nosotros»**. Pon lo que paga hoy, en cuántos meses el resto y pulsa **«Crear enlace»**. Entra en la escuela con el primer pago y los demás se cobran solos cada mes.
+
+Antes de que pague, que quede claro: «Hoy pagas 300 €. Después se te cobran 165,67 € al mes durante 3 meses, el mismo día que hoy».
+
+## Otros dos casos
+- **«Este mes no puedo nada, el que viene sí»**: **Riverty**, en el enlace de «in3 o Riverty». Hoy paga 0 € y tiene 30 días para pagar los 797 €.
+- **«Hoy solo puedo dejar algo pequeño»**: **«Cobrar una señal»**. Guarda su plaza, pero no entra hasta pagar el resto. Está explicado más abajo.
 
 ## Paso a paso, en la llamada
 
 ### 1. Crea el enlace
-En su ficha, en **«Cobrar»**, pon **cuánto paga** (sale 597 € puesto; cámbialo solo si dirección ha dado otro precio) y pulsa **«Crear enlace»** en la que toque:
+En su ficha, en **«Cobrar»**, pon **cuánto paga** (sale 797 € puesto; cámbialo solo si dirección ha dado otro precio) y pulsa **«Crear enlace»** en la que toque:
 - **«Pago único, Klarna o Scalapay»**: tarjeta, iDEAL, Bancontact, Klarna y Scalapay, todo en la misma página.
 - **«in3 o Riverty»**: salen solo las que están activas y valen para esa cifra.
 
-Nuestro plan de 3 pagos está debajo, en **«¿No se lo aprueban? Plazos con nosotros»**. Es lo último que se ofrece: si un mes no paga, lo tenemos que reclamar nosotros.
+Los plazos con nosotros están debajo, en **«¿No se lo aprueban? Plazos con nosotros»**.
 
 ![1-crear-enlace]
 
@@ -134,7 +163,7 @@ Si ya lo ha usado antes, pone su número de móvil y va directa a su plan (paso 
 6. Marca la casilla de las condiciones y pulsa el botón de iDEAL. Paga **el primero** en su banco.
 
 ### El paso del banco, el que más frena
-Valen **ING, Rabobank, ABN AMRO, ASN, SNS, RegioBank y bunq**. También la app **itsme**, si ya la tiene.
+Los que usamos: **ING, Rabobank, ABN AMRO, ASN, SNS y RegioBank**. En la lista salen también bunq y la app itsme, pero con un banco solo del móvil no lo intentes: ve a Scalapay.
 
 ![4-in3-banco]
 
@@ -142,7 +171,7 @@ Valen **ING, Rabobank, ABN AMRO, ASN, SNS, RegioBank y bunq**. También la app *
 - La casilla «I agree to receive updates, offers & promotions» es publicidad de in3. Puede dejarla sin marcar.
 
 ### El plan
-En la captura el importe es el de una prueba. Con 597 € salen 3 pagos de 199 €.
+En la captura el importe es el de una prueba. Con 797 € salen 3 pagos de unos 265,67 €.
 
 ![5-in3-plan]
 
@@ -161,7 +190,7 @@ Dile también:
 El límite lo pone in3 y cambia con cada persona. En nuestra prueba, alguien nuevo y sin historial tuvo 1.000 €: de sobra para la formación. Es solo una prueba, así que no se lo prometas.
 
 ## Qué ve con Scalapay
-Está en el enlace de **pago único**. Es la mejor salida para quien no tiene banco neerlandés: va con una tarjeta Visa o Mastercard, de crédito o de débito.
+Está en el enlace de **pago único**. Es la segunda opción, y la primera para quien no tiene banco holandés: va con una tarjeta Visa o Mastercard, de crédito o de débito.
 1. En nuestra página elige **Scalapay** y pasa a la suya. Puede pedirle antes su móvil y algún dato para saber quién es.
 2. Elige pagar en **3 o en 4 veces**. Ve las fechas y cuánto paga cada una.
 3. Escribe los datos de su tarjeta y paga la primera parte. Las demás se cobran en esa misma tarjeta, una al mes.
@@ -181,7 +210,7 @@ En la captura el importe es el de una prueba. Suele salir en neerlandés:
 Dile también que tenga dinero en la tarjeta cada mes, el mismo día: si un cobro no pasa, Scalapay le puede cobrar gastos.
 
 ## Qué ve con Klarna
-También está en el enlace de **pago único**.
+También está en el enlace de **pago único**. Es la tercera opción.
 1. Pone su **número de móvil** y le llega un **código por SMS**. Si ya tiene la app de Klarna, puede confirmarlo ahí.
 2. Klarna le enseña las opciones que tiene ella: pagar en 30 días o en 3 pagos. No a todo el mundo le salen las mismas.
 3. Elige una y confirma.
@@ -189,7 +218,7 @@ También está en el enlace de **pago único**.
 ## Qué ve con Riverty
 1. Confirma sus datos en la página de Riverty.
 2. Riverty le dice al momento si está aprobado.
-3. Hoy no paga nada. Tiene **30 días** para pagar los 597 € en **un solo pago**, y Riverty le escribe por correo con lo que debe.
+3. Hoy no paga nada. Tiene **30 días** para pagar los 797 € en **un solo pago**, y Riverty le escribe por correo con lo que debe.
 
 No le digas que con Riverty se paga en 3 veces: su web lo anuncia, pero con nosotros es solo a 30 días. Para 3 veces, in3 o Scalapay.
 
@@ -200,7 +229,7 @@ Es la señal: guarda su plaza, pero **todavía no entra en la escuela**.
 3. Quedad en un día para el resto y ponlo en **«Volver a llamar»**.
 4. Ese día, pulsa **«Enlace por lo que falta»**. Al completarlo entra en la escuela.
 
-> **El resto se cobra siempre con «Enlace por lo que falta».** El enlace de 597 € no descuenta la señal: pagaría de más.
+> **El resto se cobra siempre con «Enlace por lo que falta».** El enlace de 797 € no descuenta la señal: pagaría de más.
 
 ## Si no paga en la llamada
 Un «sí» sin pagar se enfría en un día. Antes de colgar, pregúntale qué falta y qué día lo hace. Luego:
@@ -222,8 +251,8 @@ El enlace vale 14 días. Si ha caducado, crea otro: el viejo no cobra nada.
 
 ## Si pasa esto
 - **No se lo aprueban**: con in3 o Riverty vuelve a nuestra página y ve el aviso de abajo. Lo deciden ellos y nosotros no podemos cambiarlo. Dile: «No pasa nada, es una comprobación automática. Probamos con otra».
-- **Quiere cambiar de in3 a Scalapay**: en la misma página pulsa «Prefiero pagar con tarjeta, iDEAL, Klarna o Scalapay». No hace falta otro enlace.
-- **Le dicen que no en dos**: no pruebes una tercera. Pasa a **«Plazos con nosotros»**.
+- **Pasar de in3 a Scalapay**: en la misma página pulsa «Prefiero pagar con tarjeta, iDEAL, Klarna o Scalapay». No hace falta otro enlace.
+- **Le dicen que no en las tres**: pasa a **«Con nosotros»** y pregúntale cuánto puede pagar hoy.
 - **Quiere saber por qué no**: solo se lo pueden decir ellos. El servicio de atención de in3 (payin3.eu) se lo explica por teléfono, WhatsApp o correo.
 - **No le sale in3 en la lista**: mira que haya elegido Países Bajos y que el importe esté entre 50 € y 5.000 €.
 - **Su banco no sale al confirmar quién es**: no puede usar in3. Que vuelva atrás y pague con Scalapay.
@@ -241,6 +270,8 @@ El enlace vale 14 días. Si ha caducado, crea otro: el viejo no cobra nada.
 - Rellenar la financiación con los datos de otra persona. Tiene que ser quien vaya a pagar.
 - Decirle «seguro que te lo aprueban». No lo sabemos.
 - Mandar el enlace y colgar. La mayoría de los fallos se arreglan en dos minutos si estás ahí.
+- Ofrecer los plazos con nosotros antes de probar las otras tres.
+- Preguntar «¿en 3 o en 4 meses?». Primero 3; si no puede, 4.
 - Decir que es gratis sin más. Es sin intereses **si paga a tiempo**.
 
 ## Está bien hecho cuando

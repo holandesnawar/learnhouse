@@ -35,6 +35,16 @@ logger = logging.getLogger(__name__)
 
 MARCA = "equipo-v1"
 
+#: La letra de «La llamada de venta y el cierre» que se ha publicado antes (tal cual y
+#: pasada por el editor): si el proceso guardado es una de estas, nadie lo ha retocado
+#: y le llega solo el texto de ahora. ⚠️ Al cambiarlo, añadir aquí la de antes.
+HUELLAS_LLAMADA = {
+    "1a7bd01b22492855", "0aa4e86013616e3c", "0a0888704ea08683", "28e85ad497162482", "0faaedd3da16788e",
+    "2370017d3a31034d", "e97214b1f6bd8f93", "924a35fea13e69ce", "75626350b3de7570",
+    "44fe99304e870b47", "6a149187e91923b7", "76dc71912ccf5ba6", "83fcba58f304b5c0", "85ddb9aed500b19f",
+    "890d9c7ed9077d2b", "c84c07ca3147618e", "f516fbabf902b860", "fe517d646084b483",
+}
+
 LEAD_A_LLAMADA = """## En corto
 - **Quién**: el closer que hace de setter (hoy, quien recibe las llamadas de la web). Dirección mira el tablero cada día.
 - **Cuándo**: cada día laborable, dos veces: por la mañana y a media tarde.
@@ -112,16 +122,12 @@ Sigue el guion. En corto:
 1. **Su situación**: qué hace aquí, para qué necesita el neerlandés, qué ha probado antes.
 2. **Lo que le frena**: qué le pasa hoy por no hablarlo (el médico, el trabajo, depender de otros).
 3. **La formación**: cómo es una semana (lecciones, ejercicios, clases en directo, consultas) y cómo le resuelve lo que te ha contado.
-4. **El precio**: **597 €**, en un pago o repartido con in3, Scalapay o Klarna. Nuestros plazos (3 pagos de 230 €), solo si no se lo aprueban.
+4. **El precio**: **797 €, IVA incluido**. Lo dices y te callas.
 5. **La decisión**: pregúntale si quiere empezar.
 No ofrezcas descuentos ni condiciones que dirección no haya dado.
 
-### 4. Si dice que sí: que pague en la llamada
-- En la cita (o en su ficha), **«Cobrar»**: pon cuánto paga y crea el enlace de «Pago único, Klarna o Scalapay» o el de «in3 o Riverty».
-- Mándaselo por WhatsApp **sin colgar** y quédate con ella mientras paga. Si algo falla, lo resolvéis juntos.
-- **Si su tarjeta no pasa**: prueba Klarna, Scalapay o in3 y, si no se lo aprueban, «Plazos con nosotros». Si hoy no puede pagar nada más, **«Cobrar una señal»** (en su ficha) para guardarle la plaza, y luego «Enlace por lo que falta».
-- Precio especial pactado con dirección: **«Cuánto paga»**: cambia ahí la cifra antes de crear el enlace.
-Al pagar, la escuela le da de alta sola (cuenta, correo para crear la contraseña y factura). Todo lo de cobrar, paso a paso y con capturas, está en el proceso «Cómo cobrar».
+### 4. Si dice que sí: abre «Cómo cobrar»
+Que pague en la llamada, contigo al lado. **Aquí termina este proceso y empieza «Cómo cobrar»**: qué forma de pago ofrecer y en qué orden, qué ve en su móvil y qué hacer si no se lo aprueban. Está en este mismo cuaderno. Cuando haya pagado, o si hoy no puede, vuelve aquí y sigue en el paso 5.
 
 ### 5. Apunta qué pasó (el mismo día, sin falta)
 En la cita, **«Rellenar resultado»** (el «¿Qué pasó?»):
@@ -137,9 +143,9 @@ Panel → Ventas → **Grabaciones**:
 - Pulsa **«Dejar una nota»** y contesta las preguntas (qué objeciones salieron, por qué no se cerró, qué harías distinto). Sirve para que el equipo aprenda de cada llamada.
 
 ### 7. El seguimiento de los días siguientes
-- En Ventas, mira cada día **Seguimiento** y **Por pagar**. Llama en la fecha que pusiste. Los mensajes ya escritos están en su ficha, en «WhatsApp».
+- En Ventas, mira cada día **Seguimiento** y llama en la fecha que pusiste. Los mensajes ya escritos están en su ficha, en «WhatsApp».
+- A quien ya dijo que sí y está en **Por pagar**, síguelo como dice «Cómo cobrar», en «Si no paga en la llamada».
 - **Propuesta**: a quien dijo «lo pienso», como mucho tres contactos en una semana. Después, Perdida con su nota.
-- El enlace de pago dura 14 días. Si caduca, crea otro.
 
 ## Si pasa esto
 - **Pagó y dice que no le ha llegado nada**: avisa a dirección (proceso «Alta de un alumno nuevo»).
@@ -217,7 +223,7 @@ PROCESOS: list[tuple[str, str, str, str]] = [
     (
         "Ventas / Llamadas",
         "La llamada de venta y el cierre",
-        "Prepararla, hacerla, cobrar en la llamada y apuntar qué pasó el mismo día.",
+        "Prepararla, llevarla y apuntar qué pasó el mismo día. Para cobrar, «Cómo cobrar».",
         LLAMADA_Y_CIERRE,
     ),
     (
@@ -227,6 +233,27 @@ PROCESOS: list[tuple[str, str, str, str]] = [
         COBROS,
     ),
 ]
+
+
+async def llamada_al_dia(db: AsyncSession) -> list[int]:
+    """El texto nuevo de la llamada de venta (28/12/2026: solo la llamada; para cobrar
+    manda a «Cómo cobrar») a quien no lo haya cambiado en el panel."""
+    from src.db.equipo import EquipoDocumento
+    from src.services.equipo.procesos_pagos import huella
+
+    carpeta, titulo, resumen, texto = PROCESOS[1]
+    tocadas: list[int] = []
+    suyos = select(EquipoDocumento).where(EquipoDocumento.titulo == titulo, EquipoDocumento.creado_por == AUTOR)
+    for doc in (await db.execute(suyos)).scalars().all():
+        if huella(doc.texto) not in HUELLAS_LLAMADA:
+            continue
+        doc.texto, doc.resumen = texto.strip() + "\n", resumen
+        doc.cambiado_at = datetime.now(timezone.utc).isoformat()
+        db.add(doc)
+        await db.commit()
+        logger.warning("Proceso de la llamada de venta: puesto al día (escuela %s)", doc.org_id)
+        tocadas.append(doc.org_id)
+    return tocadas
 
 
 async def crear_si_toca(db: AsyncSession, marca: str = MARCA, procesos: list | None = None, preparar=None) -> list[int]:

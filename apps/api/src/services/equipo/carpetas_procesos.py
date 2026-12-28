@@ -169,3 +169,43 @@ async def borrar(org_id: int, ruta: str, db_session: AsyncSession) -> list[str]:
     await _escribir(fila, org_id, [x for x in _guardadas(fila) if not dentro_de(x, r)], db_session)
     await db_session.commit()
     return await listar(org_id, db_session)
+
+
+# ── juntar dos cuadernos, una vez (28/12/2026) ─────────────────────────────
+
+MARCA_CLASES = "clases-juntas-v1"
+#: El usuario: "prefiero que esté como todo junto: clases, preparación de clases y
+#: evaluación, y que ahí esté el Spreek Club". Eran dos cuadernos con el mismo icono.
+JUNTAR = {
+    "Cada semana de clase": "Clases y evaluación / Clases en directo",
+    "Cada semana en clase": "Clases y evaluación / Clases en directo",
+    "Clases": "Clases y evaluación / Clases en directo",
+    "Spreek Club": "Clases y evaluación / Spreek Club",
+    "Spreekclub": "Clases y evaluación / Spreek Club",
+    "Spreken Club": "Clases y evaluación / Spreek Club",
+}
+
+
+async def juntar_clases(db: AsyncSession) -> list[int]:
+    from src.services.equipo.procesos_auditoria import CLAVE as MARCAS
+
+    tocadas: list[int] = []
+    for fila in (await db.execute(select(OrganizationConfig))).scalars().all():
+        config = fila.config if isinstance(fila.config, dict) else {}
+        marcas = config.get(MARCAS) or []
+        if not isinstance(marcas, list) or MARCA_CLASES in marcas:
+            continue
+        rutas = _guardadas(fila)
+        for vieja, nueva in JUNTAR.items():
+            for d in await _docs(fila.org_id, db):
+                if dentro_de(d.seccion, vieja):
+                    d.seccion = cambiar_prefijo(d.seccion, vieja, nueva)[:MAX]
+                    db.add(d)
+            rutas = [cambiar_prefijo(r, vieja, nueva) if dentro_de(r, vieja) else r for r in rutas]
+        await _escribir(fila, fila.org_id, rutas, db)
+        fila.config = {**fila.config, MARCAS: marcas + [MARCA_CLASES]}
+        flag_modified(fila, "config")
+        db.add(fila)
+        await db.commit()
+        tocadas.append(fila.org_id)
+    return tocadas

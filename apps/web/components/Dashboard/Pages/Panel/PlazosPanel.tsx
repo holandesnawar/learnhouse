@@ -48,6 +48,8 @@ const fecha = (iso: string) =>
 
 /** La cuota que toca en el pago `n` (1, 2…): los céntimos que sobran van en las primeras. */
 function cuotaDel(plan: PlanEnLista, n: number): number {
+  // El primero puede ser más alto que los demás (28/12/2026).
+  if (plan.partes?.length) return plan.partes[Math.min(n, plan.partes.length) - 1]
   const base = Math.floor(plan.total_cents / plan.cuotas)
   const resto = plan.total_cents - base * plan.cuotas
   return n <= resto ? base + 1 : base

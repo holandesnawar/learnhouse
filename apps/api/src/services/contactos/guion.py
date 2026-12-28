@@ -53,8 +53,8 @@ GUION_DE_FABRICA = """## Antes de llamar
 - Conéctalo con lo que te ha contado: "Me dijiste que [su motivo]; esto está pensado justo para eso."
 
 ## 4. Precio
-- "La inversión es de 597 €, IVA incluido. Lo puedes pagar de una vez con iDEAL o tarjeta, o repartirlo en varios pagos sin recargo."
-- Solo si no se lo aprueban con in3, Scalapay ni Klarna: nuestro plan a plazos, 3 pagos de 230 € (690 €). Entra con el primer pago (en su ficha, «Cobrar» → «Plazos con nosotros»).
+- "La inversión es de 797 €, IVA incluido. Lo puedes pagar de una vez con iDEAL o tarjeta, o repartirlo en varios pagos sin recargo."
+- En varias veces, por este orden: in3 (con un banco holandés), Scalapay y Klarna. Si no se lo aprueba nadie, con nosotros: hoy de 300 a 400 € y el resto en 3 meses. Todo está en el proceso «Cómo cobrar».
 - Garantía de 15 días: si no es para él, escribe a soporte@holandesnawar.com y se le devuelve el 100 %.
 - Después del precio, calla y deja que conteste.
 
@@ -84,7 +84,7 @@ ENFOQUE_DE_FABRICA = """## Qué ha cambiado (desde el 26/10/2026)
 - Quien se matricula desde el 26/10 entra en el programa nuevo: cada semana, una masterclass en directo y dos spreekuren para practicar hablando.
 - Ya NO se vende la «clase semanal de conversación». Esa clase sigue, pero solo para los alumnos de la primera convocatoria (la beta).
 - La formación es la misma: lecciones, ejercicios, módulos, consultas, comunidad y certificado. Cambia solo la parte en directo.
-- El precio: 597 € (ver «Precio»).
+- El precio: 797 € (ver «Precio»).
 - Por qué (para ti, no para la llamada): la masterclass la pueden seguir muchos alumnos a la vez, y para hablar están los spreekuren. Así podemos atender a más gente sin que las clases se llenen.
 
 ## Cómo es una semana del alumno
@@ -103,8 +103,8 @@ ENFOQUE_DE_FABRICA = """## Qué ha cambiado (desde el 26/10/2026)
 - 6 meses de acceso y certificado al terminar.
 
 ## Precio
-- 597 €, IVA incluido. De una vez con iDEAL o tarjeta, o repartido con in3, Scalapay o Klarna, sin recargo.
-- Si no se lo aprueban: nuestro plan a plazos, 3 pagos de 230 € (690 €). Entra con el primer pago. En su ficha, «Cobrar» → «Plazos con nosotros».
+- 797 €, IVA incluido. De una vez con iDEAL o tarjeta, o repartido con in3, Scalapay o Klarna, sin recargo.
+- Si no se lo aprueban: con nosotros, hoy de 300 a 400 € y el resto en 3 meses, 797 € en total. Entra con el primer pago. En su ficha, «Cobrar» → «Plazos con nosotros».
 - Si en la llamada no le funciona el pago, puede reservar su plaza con una señal de 50 € («Cobrar una señal» en su ficha). Con la señal no entra todavía: entra al pagar el resto.
 - Garantía de 15 días: si no es para él, escribe a soporte@holandesnawar.com y se le devuelve el 100 %.
 
@@ -146,10 +146,10 @@ El mismo día que paga: le llega un correo para crear su contraseña y entra en 
 16 semanas y 10 módulos, con 6 meses de acceso. Con 20-30 minutos al día va a buen ritmo.
 
 ### ¿Cuánto cuesta? ¿Se puede pagar a plazos?
-597 €, IVA incluido, de una vez o repartido con in3, Scalapay o Klarna, sin recargo. Si no se lo aprueban, nuestro plan a plazos: 3 pagos de 230 € (690 €).
+797 €, IVA incluido, de una vez o repartido con in3, Scalapay o Klarna, sin recargo. Si no se lo aprueban, con nosotros: hoy de 300 a 400 € y el resto en 3 meses.
 
-### ¿Por qué a plazos sale más caro?
-Pagando de una vez o con in3, Scalapay o Klarna son 597 €. Nuestro plan a plazos es para quien no puede usar ninguna, y por eso cuesta algo más.
+### ¿Sale más caro a plazos?
+No. Son 797 € de cualquier forma. Con nosotros, el primer pago es más alto que los demás.
 
 ### ¿Y si no me gusta?
 Tiene 15 días de garantía: si no es para él, se le devuelve el 100 %.

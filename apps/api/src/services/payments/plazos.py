@@ -121,24 +121,32 @@ def cuota_cents() -> int:
 #: (20/10/2026). 4 × 135 € justos; 497 en 3, con los céntimos en las primeras.
 OPCIONES: dict[int, int] = {3: 49700, 4: 54000}
 
-#: Los plazos del botón «A plazos» del panel desde el 01/11/2026 ("3 meses
-#: 690"): 3 pagos de 230 €, sin elegir nada (va como un plan a medida, `pv: 3`).
+#: Los plazos con nosotros, de serie, desde el 28/12/2026: hoy 300 € y 3 pagos
+#: más, 797 € en total (pagos, total, primer pago). El usuario: "la última opción
+#: es financiar con nosotros… lo mejor es hacer el primer plazo un poco más alto".
+#: Va como un plan a medida (`pv: 3`). Del 01/11 al 28/12 eran 3 de 230 € (690 €).
 #: `OPCIONES` se queda para los enlaces de antes, que siguen ofreciendo 3 o 4.
-PLAZOS_PANEL: tuple[int, int] = (3, 69000)
+PLAZOS_PANEL: tuple[int, int, int] = (4, 79700, 30000)
 
 #: A medida: cuántos pagos se pueden poner y el total más alto, en céntimos.
 CUOTAS_A_MEDIDA = range(2, 7)
 TOTAL_A_MEDIDA_MAX = 300000
 
 
-def a_medida(total: Any, n: Any) -> Optional[tuple[int, int]]:
-    """(pagos, total) si el plan a medida vale; None si no. Función pura."""
+def a_medida(total: Any, n: Any, primero: Any = 0) -> Optional[tuple[int, ...]]:
+    """(pagos, total) si el plan a medida vale, o (pagos, total, primer pago) si
+    el primero es distinto; None si no vale. Función pura."""
     try:
-        total, n = int(total or 0), int(n or 0)
+        total, n, primero = int(total or 0), int(n or 0), int(primero or 0)
     except (TypeError, ValueError):
         return None
     if n not in CUOTAS_A_MEDIDA or total < 50 * n or total > TOTAL_A_MEDIDA_MAX:
         return None
+    if primero:
+        # Lo que quede tiene que dar para los demás pagos (Stripe: 0,50 € cada uno).
+        if primero < 50 or total - primero < 50 * (n - 1):
+            return None
+        return n, total, primero
     return n, total
 
 
@@ -147,9 +155,9 @@ def a_medida(total: Any, n: Any) -> Optional[tuple[int, int]]:
 TOTAL_ALTO_CENTS = 49700
 
 
-def condiciones_de(n: int, total: int) -> dict:
-    lista = reparto(total, n)
-    return {"cuotas": n, "cuota_cents": lista[0], "ultima_cents": lista[-1], "total_cents": total, "moneda": "eur"}
+def condiciones_de(n: int, total: int, primero: int = 0) -> dict:
+    lista = reparto(total, n, primero)
+    return {"cuotas": n, "cuota_cents": lista[0], "ultima_cents": lista[-1], "total_cents": total, "moneda": "eur", "pagos": lista}
 
 
 def opciones() -> list[dict]:
@@ -173,10 +181,13 @@ def total_valido(total: Any = None) -> int:
     return pedido if pedido in totales() else cuotas() * cuota_cents()
 
 
-def reparto(total_cents: int, n: int) -> list[int]:
+def reparto(total_cents: int, n: int, primero: int = 0) -> list[int]:
     """Las cuotas de un total: iguales si se divide; si no, los céntimos que
-    sobran van en las primeras (497 € en 3 → 16567, 16567, 16566)."""
+    sobran van en las primeras (497 € en 3 → 16567, 16567, 16566). Con `primero`,
+    ese es el primer pago y lo demás se reparte igual entre los otros."""
     n = max(1, int(n or 1))
+    if primero and n > 1 and 0 < int(primero) < int(total_cents or 0):
+        return [int(primero)] + reparto(int(total_cents) - int(primero), n - 1)
     base, resto = divmod(max(0, int(total_cents or 0)), n)
     return [base + 1] * resto + [base] * (n - resto)
 
@@ -201,6 +212,13 @@ def condiciones(total_cents: Any = None) -> dict:
 def total_del_plan(plan: PlanPagos) -> int:
     """El total de un plan; los de antes del 19/10 no lo guardaban."""
     return int(plan.total_cents or 0) or int(plan.cuotas or 0) * int(plan.cuota_cents or 0)
+
+
+def partes_de(plan: PlanPagos) -> list[int]:
+    """Lo que cuesta cada pago de un plan, en orden."""
+    return reparto(total_del_plan(plan), int(plan.cuotas or 0), int(getattr(plan, "primero_cents", 0) or 0)) or [
+        int(plan.cuota_cents or 0)
+    ]
 
 
 # ── lectura de objetos de Stripe (dict del webhook o StripeObject) ─────────
@@ -364,6 +382,8 @@ def resumen(plan: PlanPagos) -> dict:
         "estado_nombre": NOMBRE_ESTADO.get(plan.estado, plan.estado),
         "cuotas": plan.cuotas,
         "cuota_cents": plan.cuota_cents,
+        # Lo que cuesta cada pago: el primero puede ser más alto.
+        "partes": partes_de(plan),
         "total_cents": total,
         "cuotas_pagadas": plan.cuotas_pagadas,
         "pagado_cents": plan.pagado_cents,
@@ -660,11 +680,11 @@ async def abrir_plazos(
     db_session: AsyncSession,
     total_cents: Any = None,
     n_cuotas: Any = None,
-    medida: Optional[tuple[int, int]] = None,
+    medida: Optional[tuple[int, ...]] = None,
 ) -> dict:
     """Guarda la matrícula y abre la caja de pago en modo suscripción. Devuelve
     lo mismo que `enroll_and_checkout_session` (con `payment_url`). `medida`:
-    (pagos, total) fijados por el equipo (`a_medida`). Si no, `n_cuotas` es lo
+    (pagos, total[, primer pago]) fijados por el equipo (`a_medida`). Si no, `n_cuotas` es lo
     que eligió la persona (`OPCIONES`); sin él, un enlace de antes del 20/10:
     3 pagos con el total firmado en el enlace (`total_valido`)."""
     import stripe
@@ -687,13 +707,16 @@ async def abrir_plazos(
         elegido = int(n_cuotas or 0)
     except (TypeError, ValueError):
         elegido = 0
+    primero = 0
     if medida:
-        n, total = medida
+        n, total, *otro = medida
+        primero = otro[0] if otro else 0
     elif elegido in OPCIONES:
         n, total = elegido, OPCIONES[elegido]
     else:
         n, total = cuotas(), total_valido(total_cents)
-    cuota = reparto(total, n)[0]
+    cuotas_plan = reparto(total, n, primero)
+    cuota = cuotas_plan[0]
     try:
         precio = await asyncio.to_thread(precio_plazos, cuota)
     except HTTPException:
@@ -739,6 +762,7 @@ async def abrir_plazos(
         "plan": "plazos",
         "cuotas": str(n),
         "total_cents": str(total),
+        "primero_cents": str(primero),
         "enrollment_id": str(fila.id or ""),
         "autor": (autor or "")[:60],
     }
@@ -821,7 +845,7 @@ def asegurar_final(plan: PlanPagos) -> str:
     ]
     # Un tramo por importe: con 497 € en 3, dos meses a 165,67 (el precio con
     # el que se pagó el primero) y uno a 165,66. Con cuotas iguales, uno solo.
-    partes = tramos(reparto(total_del_plan(plan), int(plan.cuotas or 3))) or [(int(plan.cuota_cents or 0), int(plan.cuotas or 3))]
+    partes = tramos(partes_de(plan))
     nuevas = [
         {
             "items": items,
@@ -911,6 +935,7 @@ async def registrar_primer_pago(obj: dict, enrollment, db_session: AsyncSession)
             cuota_cents=int(obj.get("amount_total") or 0) or cuota_cents(),
             # Los enlaces de antes del 19/10 no lo llevan: cuotas × cuota.
             total_cents=int(meta.get("total_cents") or 0),
+            primero_cents=int(meta.get("primero_cents") or 0),
             currency=(obj.get("currency") or "eur").lower(),
             creado_por=str(meta.get("autor") or "")[:120],
             created_at=_ahora(),
@@ -1184,7 +1209,7 @@ async def apuntar_pago_fuera(plan_id: int, nota: str, por: str, db_session: Asyn
             status_code=409,
             detail="Tiene un enlace de «Cobrar lo que falta» sin pagar: anúlalo antes de apuntar un pago por otro sitio.",
         )
-    partes = reparto(total_del_plan(plan), int(plan.cuotas or 0)) or [int(plan.cuota_cents or 0)]
+    partes = partes_de(plan)
     cents = imp["cents"] or partes[min(numero, len(partes)) - 1]
     aviso = ""
     if imp["factura"]:
@@ -1325,7 +1350,7 @@ def pagos_sin_factura(plan: PlanPagos) -> list[int]:
 
 
 def importe_de_pago(plan: PlanPagos, numero: int) -> int:
-    partes = reparto(total_del_plan(plan), int(plan.cuotas or 0)) or [int(plan.cuota_cents or 0)]
+    partes = partes_de(plan)
     return int(partes[min(max(numero, 1), len(partes)) - 1])
 
 
