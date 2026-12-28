@@ -42,33 +42,34 @@ RESUMEN = "Qué enlace crear según lo que te diga, qué ve en su móvil con in3
 TEXTO = """## En corto
 - **Quién**: el closer que lleva la llamada.
 - **Cuándo**: en cuanto la persona dice que sí. Lo mejor es que pague en la llamada, contigo al lado.
-- **Dónde**: en su ficha, **«Enlace de pago»**. También en la cita, en Ventas → Llamadas.
+- **Dónde**: en su ficha, en el bloque **«Cobrar»**. También en la cita, en Ventas → Llamadas.
 - **Regla de oro**: tú creas el enlace y la acompañas. Sus códigos, sus claves y su banco los pone siempre ella.
 
 ## Cuál usar
 | Lo que te dice | Lo que usas | Lo que paga | En qué enlace está |
-| «Lo pago ya» | **Tarjeta, iDEAL o Bancontact** | 597 € hoy | Pago único |
-| «Prefiero en 3 veces», vive en Países Bajos y tiene banco neerlandés | **in3** | 199 € hoy, 199 € en 30 días y 199 € en 60 días | Financiar |
-| Quiere plazos y no puede con in3, o los quiere más pequeños | **Scalapay**, con su tarjeta | 3 pagos de 199 € o 4 de 149,25 € | Pago único |
-| «Este mes no puedo, el que viene sí» | **Riverty** | 0 € hoy y 597 € en 30 días | Financiar |
-| «Siempre pago con Klarna» | **Klarna** | En 30 días o en 3 pagos, según lo que le ofrezca | Pago único |
-| No se lo aprueba nadie | **A plazos · 3 meses** (nuestro plan) | 3 pagos de 230 € (690 €) | A plazos |
+| «Lo pago ya» | **Tarjeta, iDEAL o Bancontact** | 597 € hoy | Pago único, Klarna o Scalapay |
+| «Prefiero en 3 veces», vive en Países Bajos y tiene banco neerlandés | **in3** | 199 € hoy, 199 € en 30 días y 199 € en 60 días | in3 o Riverty |
+| Quiere plazos y no puede con in3, o los quiere más pequeños | **Scalapay**, con su tarjeta | 3 pagos de 199 € o 4 de 149,25 € | Pago único, Klarna o Scalapay |
+| «Este mes no puedo, el que viene sí» | **Riverty** | 0 € hoy y 597 € en 30 días | in3 o Riverty |
+| «Siempre pago con Klarna» | **Klarna** | En 30 días o en 3 pagos, según lo que le ofrezca | Pago único, Klarna o Scalapay |
+| No se lo aprueba nadie | **Plazos con nosotros** | 3 pagos de 230 € (690 €) | Plazos con nosotros |
 | «Hoy solo puedo dejar algo» | **Cobrar una señal** | 50 € hoy; entra cuando pague el resto | Cobrar una señal |
 
 > **Para pagar en varias veces, por este orden: in3, Scalapay y, si no, nuestros plazos.** Con in3 y Scalapay paga 597 €, no 690 €, y la escuela cobra todo de una vez. Antes de crear el enlace, pregúntale con qué banco paga: así sabes por cuál empezar.
 
 ## Qué cambia entre financiar y nuestros plazos
 - **in3, Scalapay, Klarna y Riverty**: ellos deciden si lo aprueban y nos pagan el total. Lo que la persona deba después se lo debe a ellos, no a la escuela.
-- **A plazos · 3 meses**: no lo aprueba nadie, basta con que pase su primer pago. Los siguientes los cobra la escuela cada mes y, si falla uno, lo reclamamos nosotros.
+- **Plazos con nosotros**: no lo aprueba nadie, basta con que pase su primer pago. Los siguientes los cobra la escuela cada mes y, si falla uno, lo reclamamos nosotros.
 - El precio es el mismo si paga de una vez o si financia. En Países Bajos no se puede cobrar un recargo por usar estas formas de pago.
 
 ## Paso a paso
 
 ### 1. Crea el enlace
-En su ficha, **«Enlace de pago»**:
-- **«Pago único, Klarna o Scalapay · 597 €»**: tarjeta, iDEAL, Bancontact, Klarna y Scalapay, todo en la misma página.
-- **«A plazos · 3 meses»**: nuestro plan de 3 pagos.
-- **«Financiar con…»**: in3 y Riverty. Pon el importe y pulsa **«Crear enlace para financiar»**. En ese botón salen solo las que están activas.
+En su ficha, en **«Cobrar»**, pon **cuánto paga** (sale 597 € puesto; cámbialo solo si dirección ha dado otro precio) y pulsa **«Crear enlace»** en la que toque:
+- **«Pago único, Klarna o Scalapay»**: tarjeta, iDEAL, Bancontact, Klarna y Scalapay, todo en la misma página.
+- **«in3 o Riverty»**: salen solo las que están activas y valen para esa cifra.
+
+Nuestro plan de 3 pagos está debajo, en **«¿No se lo aprueban? Plazos con nosotros»**. Es lo último que se ofrece: si un mes no paga, lo tenemos que reclamar nosotros.
 
 ![1-crear-enlace]
 
@@ -78,7 +79,7 @@ Pulsa **«Mandar por WhatsApp»** o **«Copiar»**. El enlace lleva sus datos pu
 ![2-mandar-enlace]
 
 ### 3. Elige cómo pagar
-Las dos páginas de pago son casi iguales: a un lado la formación con el precio, al otro cómo pagar. En la de pago único elige y paga ahí mismo. En la de **«Financiar con…»** elige in3 o Riverty y escribe su dirección. Ayúdale con esto:
+Las dos páginas de pago son casi iguales: a un lado la formación con el precio, al otro cómo pagar. En la de pago único elige y paga ahí mismo. En la de **«in3 o Riverty»** elige in3 o Riverty y escribe su dirección. Ayúdale con esto:
 - **Nombre y apellidos** como en su documento, sin apodos.
 - **La dirección donde vive de verdad.** El código postal de Países Bajos son 4 números y 2 letras.
 - **El país** cambia las opciones: in3 solo sale con Países Bajos.
@@ -165,7 +166,7 @@ No le digas que con Riverty se paga en 3 veces: su web lo anuncia, pero con noso
 ## Si pasa esto
 - **No se lo aprueban**: con in3 o Riverty vuelve a nuestra página y ve el aviso de abajo. Lo deciden ellos y nosotros no podemos cambiarlo. Dile: «No pasa nada, es una comprobación automática. Probamos con otra».
 - **Quiere cambiar de in3 a Scalapay**: en la misma página pulsa «Prefiero pagar con tarjeta, iDEAL, Klarna o Scalapay». No hace falta otro enlace.
-- **Le dicen que no en dos**: no pruebes una tercera. Pasa a **«A plazos · 3 meses»**.
+- **Le dicen que no en dos**: no pruebes una tercera. Pasa a **«Plazos con nosotros»**.
 - **Quiere saber por qué no**: solo se lo pueden decir ellos. El servicio de atención de in3 (payin3.eu) se lo explica por teléfono, WhatsApp o correo.
 - **No le sale in3 en la lista**: mira que haya elegido Países Bajos y que el importe esté entre 50 € y 5.000 €.
 - **Su banco no sale al confirmar quién es**: no puede usar in3. Que vuelva atrás y pague con Scalapay.

@@ -283,7 +283,7 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
         <VolverALlamarBoton email={ficha.email} volver={v} onFecha={fechaCambiada} etiqueta="Cambiar fecha" clase={BOTON_TEXTO} />
       </Paso>
     )
-  } else if (ficha.reserva?.estado === 'abierta') {
+  } else if (ficha.reserva?.estado === 'abierta' && ficha.reserva.pagado_cents > 0) {
     paso = (
       <Paso
         color="#C28A1A"

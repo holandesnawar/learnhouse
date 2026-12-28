@@ -433,7 +433,7 @@ export default function FichaAlumno({
         ) : null}
       </Paso>
     )
-  } else if (ficha?.reserva?.estado === 'abierta') {
+  } else if (ficha?.reserva?.estado === 'abierta' && ficha.reserva.pagado_cents > 0) {
     aviso = <Paso color="#C28A1A" titulo={`Le faltan ${euros(ficha.reserva.pendiente_cents)} de su plaza`} detalle={`Ha pagado ${euros(ficha.reserva.pagado_cents)} de ${euros(ficha.reserva.total_cents)}.`} />
   }
 

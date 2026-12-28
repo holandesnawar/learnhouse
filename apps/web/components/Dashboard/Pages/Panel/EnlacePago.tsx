@@ -10,26 +10,19 @@
  * y otras no"): antes solo existía en la lista de solicitudes de Llamadas, y
  * no en la cita del calendario ni en la ficha.
  *
- * Precios (20/10/2026; desde el 01/11/2026, los del panel): dos botones
- * claros, uno por forma de pago, que crean el enlace al pulsarlos.
- *  - «Pago único, Klarna o Scalapay · 597 €»: la caja de siempre, con todo dentro. La
- *    caja de la web sigue en 435 €: este precio es solo el de los enlaces del
- *    panel (`precio_panel_cents` en payments.py).
- *  - «A plazos · 3 meses»: el plan de pagos propio, 3 pagos de 230 € (690 €),
- *    sin elegir nada; con el primero entra en la escuela y al último se acaba
- *    solo (`PLAZOS_PANEL` en apps/api/src/services/payments/plazos.py). Del
- *    20/10 al 01/11 la persona elegía 3 (497 €) o 4 pagos (540 €).
- *  - «Otro importe», pequeño y en gris a propósito ("que se vea menos, así el
- *    closer no se lía"): un pago único a otro precio, p. ej. 397 € para quien
- *    ya lo tenía prometido. Va por la reserva de plaza con el total = lo que
- *    se cobra, así que al pagar entra en la escuela como con el pago normal.
- *    O a plazos (22/10/2026, "poner 435 y que salga a plazos"): el total y de
- *    2 a 6 pagos los pone el equipo y la persona va directa a la caja, sin
- *    elegir nada. Es el mismo plan propio (`a_medida` en plazos.py).
- *  - «Financiar con Mollie» (24/12/2026): Riverty (30 días), in3 (3 pagos)…
- *    con el importe que se ponga. Se ofrece lo que esté activo en Mollie y la
- *    persona elige (services/payments/mollie.py). Solo sale si la clave de
- *    Mollie está puesta; con una de pruebas, solo a los administradores.
+ * Una sola cifra arriba y debajo cómo paga (28/12/2026, "¿por qué con Klarna o
+ * Scalapay no me deja elegir la cifra?… lo de financiar con nosotros, más
+ * escondido: la prioridad es con otros"):
+ *  1. «Pago único, Klarna o Scalapay»: con 597 € va la caja de siempre
+ *     (`precio_panel_cents` en payments.py); con otra cifra, la reserva de plaza
+ *     con el total = lo que se cobra. La página es la misma, con las mismas
+ *     formas de pago, y al pagar entra igual.
+ *  2. «in3 o Riverty», por Mollie: sale lo que esté activo allí para esa cifra
+ *     (services/payments/mollie.py). Con una clave de pruebas, solo a los
+ *     administradores.
+ *  3. «Plazos con nosotros», plegado y en gris: el plan propio, de 2 a 6 pagos
+ *     (`a_medida` en plazos.py). De serie, 3 de 230 € (`PLAZOS_PANEL`). Si un mes
+ *     no paga, el riesgo es de la escuela: por eso va el último.
  */
 
 import { aCentimos } from '@/lib/nawar/importe'
@@ -38,7 +31,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useQuery } from '@tanstack/react-query'
 import { crearEnlacePago, crearEnlaceReserva, getPrecioReserva, type CondicionesPlazos } from '@services/stats/contactos'
-import { CalendarClock, Clock, Copy, CreditCard, Loader2 } from 'lucide-react'
+import { ChevronDown, Copy, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { BOTON, BOTON_PRINCIPAL, META } from './ui'
 import { numeroWhatsApp } from '@/lib/nawar/telefono'
@@ -47,6 +40,9 @@ import { numeroWhatsApp } from '@/lib/nawar/telefono'
  *  `precio_panel_cents` en apps/api/src/services/payments/payments.py, y
  *  después de crear el enlace se enseña el que devuelve el servidor. */
 const PRECIO_UNICO_CENTS = 59700
+/** El plan propio de serie: `PLAZOS_PANEL` en plazos.py. */
+const PLAZOS_CENTS = 69000
+const PLAZOS_PAGOS = 3
 
 /** Las cuotas de un total, como `reparto` en plazos.py: los céntimos que
  *  sobran van en las primeras (497 € → 165,67 · 165,67 · 165,66). */
@@ -65,14 +61,13 @@ function textoOpciones(opciones: CondicionesPlazos[]): string {
     .join(' o ')
 }
 
-/** «Otro importe»: en cuántos pagos. 1 = pago único; de 2 a 6, a plazos
- *  (los límites de `a_medida` en plazos.py). */
-const PAGOS_A_MEDIDA = [1, 2, 3, 4, 5, 6]
+/** Los pagos que admite el plan propio (`CUOTAS_A_MEDIDA` en plazos.py). */
+const PAGOS_NUESTROS = [2, 3, 4, 5, 6]
 
 type Hecho = {
   url: string
   dias: number
-  tipo: 'unico' | 'plazos' | 'otro' | 'medida' | 'mollie'
+  tipo: 'unico' | 'plazos' | 'mollie'
   importe: number
   opciones: CondicionesPlazos[]
   /** Ya es alumna: se avisa (no se bloquea). */
@@ -84,13 +79,11 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
   const [hecho, setHecho] = useState<Hecho | null>(null)
-  const [creando, setCreando] = useState<'' | 'unico' | 'plazos' | 'otro' | 'mollie'>('')
-  const [otroAbierto, setOtroAbierto] = useState(false)
-  const [otro, setOtro] = useState('397')
-  const [pagosOtro, setPagosOtro] = useState(1)
-
-  const [mollieAbierto, setMollieAbierto] = useState(false)
-  const [importeMollie, setImporteMollie] = useState(String(PRECIO_UNICO_CENTS / 100))
+  const [creando, setCreando] = useState<'' | 'unico' | 'plazos' | 'mollie'>('')
+  const [cifra, setCifra] = useState(String(PRECIO_UNICO_CENTS / 100))
+  const [nuestroAbierto, setNuestroAbierto] = useState(false)
+  const [cifraNuestra, setCifraNuestra] = useState(String(PLAZOS_CENTS / 100))
+  const [pagos, setPagos] = useState(PLAZOS_PAGOS)
 
   const { data: mollie } = useQuery({
     queryKey: ['pagos', 'mollie', org?.id],
@@ -105,188 +98,158 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
   // Sin nombre, la parte del correo antes de la @: el backend pide uno.
   const persona = { email, first_name: nombre || email.split('@')[0] || email, last_name: apellidos, phone: telefono || '' }
 
-  async function crear(plan: '' | 'plazos') {
-    setCreando(plan || 'unico')
-    const r = await crearEnlacePago(org?.id, { ...persona, plan }, accessToken)
-    setCreando('')
-    if (!r.url) {
-      toast.error(r.error || 'No se ha podido crear el enlace')
-      return
-    }
-    setHecho({
-      url: r.url,
-      dias: r.dias || 0,
-      tipo: plan === 'plazos' ? 'plazos' : 'unico',
-      importe: r.precio_cents || PRECIO_UNICO_CENTS,
-      opciones: r.opciones || [],
-      yaAlumna: !!r.ya_alumna,
-    })
-  }
+  const cents = aCentimos(cifra)
+  const cifraVale = Number.isFinite(cents) && cents >= 50
+  const centsNuestros = aCentimos(cifraNuestra)
+  const nuestraVale = Number.isFinite(centsNuestros) && centsNuestros >= 50 * pagos
 
-  const centsMollie = aCentimos(importeMollie)
   const activosMollie = mollie?.metodos || []
+  const cabenMollie = activosMollie.filter((m) => cifraVale && cents >= (m.min_cents || 0) && (!m.max_cents || cents <= m.max_cents))
+  const nombresMollie = activosMollie.map((m) => m.nombre).join(' o ') || 'Financiación de Mollie'
 
-  async function crearMollie() {
-    if (!Number.isFinite(centsMollie) || centsMollie < 500) {
-      toast.error('Pon un importe en euros, por ejemplo 597')
-      return
-    }
-    setCreando('mollie')
-    const r = await crearEnlaceReserva(org?.id, { ...persona, importe_cents: centsMollie, total_cents: centsMollie, metodo: 'mollie' }, accessToken)
-    setCreando('')
-    if (!r.ok || !r.datos?.url) {
-      toast.error(r.error || 'No se ha podido crear el enlace')
-      return
-    }
-    setHecho({ url: r.datos.url, dias: r.datos.dias || 0, tipo: 'mollie', importe: r.datos.importe_cents, opciones: [] })
-    setMollieAbierto(false)
+  function fallo(texto?: string) {
+    toast.error(texto || 'No se ha podido crear el enlace')
   }
 
-  const centsOtro = aCentimos(otro)
-
-  async function crearOtro() {
-    const cents = centsOtro
-    if (!Number.isFinite(cents) || cents < 50 * pagosOtro) {
-      toast.error('Pon un importe en euros, por ejemplo 397')
-      return
-    }
-    setCreando('otro')
-    if (pagosOtro > 1) {
-      const r = await crearEnlacePago(org?.id, { ...persona, plan: 'plazos', total_cents: cents, cuotas: pagosOtro }, accessToken)
+  /** Pago único, Klarna o Scalapay, por la cifra que se haya puesto. */
+  async function crearUnico() {
+    if (!cifraVale) return fallo('Pon un importe en euros, por ejemplo 597')
+    setCreando('unico')
+    if (cents === PRECIO_UNICO_CENTS) {
+      const r = await crearEnlacePago(org?.id, { ...persona, plan: '' }, accessToken)
       setCreando('')
-      if (!r.url) {
-        toast.error(r.error || 'No se ha podido crear el enlace')
-        return
-      }
-      setHecho({ url: r.url, dias: r.dias || 0, tipo: 'medida', importe: cents, opciones: r.opciones || [], yaAlumna: !!r.ya_alumna })
-      setOtroAbierto(false)
+      if (!r.url) return fallo(r.error)
+      setHecho({ url: r.url, dias: r.dias || 0, tipo: 'unico', importe: r.precio_cents || cents, opciones: [], yaAlumna: !!r.ya_alumna })
       return
     }
     const r = await crearEnlaceReserva(org?.id, { ...persona, importe_cents: cents, total_cents: cents }, accessToken)
     setCreando('')
-    if (!r.ok || !r.datos?.url) {
-      toast.error(r.error || 'No se ha podido crear el enlace')
-      return
-    }
-    setHecho({ url: r.datos.url, dias: r.datos.dias || 0, tipo: 'otro', importe: r.datos.importe_cents, opciones: [] })
-    setOtroAbierto(false)
+    if (!r.ok || !r.datos?.url) return fallo(r.error)
+    setHecho({ url: r.datos.url, dias: r.datos.dias || 0, tipo: 'unico', importe: r.datos.importe_cents, opciones: [] })
+  }
+
+  async function crearMollie() {
+    if (!cifraVale) return fallo('Pon un importe en euros, por ejemplo 597')
+    setCreando('mollie')
+    const r = await crearEnlaceReserva(org?.id, { ...persona, importe_cents: cents, total_cents: cents, metodo: 'mollie' }, accessToken)
+    setCreando('')
+    if (!r.ok || !r.datos?.url) return fallo(r.error)
+    setHecho({ url: r.datos.url, dias: r.datos.dias || 0, tipo: 'mollie', importe: r.datos.importe_cents, opciones: [] })
+  }
+
+  async function crearNuestro() {
+    if (!nuestraVale) return fallo('Pon un importe en euros, por ejemplo 690')
+    setCreando('plazos')
+    const r = await crearEnlacePago(org?.id, { ...persona, plan: 'plazos', total_cents: centsNuestros, cuotas: pagos }, accessToken)
+    setCreando('')
+    if (!r.url) return fallo(r.error)
+    setHecho({ url: r.url, dias: r.dias || 0, tipo: 'plazos', importe: centsNuestros, opciones: r.opciones || [], yaAlumna: !!r.ya_alumna })
+  }
+
+  function abrirNuestro() {
+    // Con otra cifra arriba, el plan sale por esa misma; con la de siempre, por
+    // lo que cuesta nuestro plan.
+    if (!nuestroAbierto) setCifraNuestra(cifraVale && cents !== PRECIO_UNICO_CENTS ? cifra : String(PLAZOS_CENTS / 100))
+    setNuestroAbierto((v) => !v)
   }
 
   if (!hecho) {
     return (
-      <div className="space-y-1.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button onClick={() => crear('')} disabled={!!creando || !email} className={`${BOTON_PRINCIPAL} disabled:opacity-50`}>
-            {creando === 'unico' ? <Loader2 size={13} className="animate-spin" /> : <CreditCard size={13} />}
-            Pago único, Klarna o Scalapay · {euros(PRECIO_UNICO_CENTS)}
-          </button>
-          <button onClick={() => crear('plazos')} disabled={!!creando || !email} className={`${BOTON} disabled:opacity-50`}>
-            {creando === 'plazos' ? <Loader2 size={13} className="animate-spin" /> : <CalendarClock size={13} />}
-            A plazos · 3 meses
-          </button>
-          {mollie?.activo ? (
-            <button onClick={() => setMollieAbierto((v) => !v)} disabled={!!creando || !email} aria-expanded={mollieAbierto} className={`${BOTON} disabled:opacity-50`}>
-              <Clock size={13} />
-              Financiar con {activosMollie.length ? activosMollie.map((m) => m.nombre).join(', ') : 'Mollie'}
-              {mollie.pruebas ? ' (pruebas)' : ''}
+      <div className="w-full max-w-[560px]">
+        <label className="flex items-center gap-3">
+          <span className="text-[13.5px] font-medium text-[#0B1020]">Cuánto paga</span>
+          <CajaEuros valor={cifra} cambiar={setCifra} etiqueta="Cuánto paga, en euros" />
+        </label>
+        <div className="mt-3 divide-y divide-[#E6E8EE] rounded-[10px] border border-[#E6E8EE] bg-white">
+          <Opcion
+            titulo="Pago único, Klarna o Scalapay"
+            texto="De una vez con tarjeta o iDEAL, o en varias veces con Klarna o Scalapay. Lo elige en la página."
+          >
+            <button onClick={crearUnico} disabled={!!creando || !email || !cifraVale} className={`${BOTON_PRINCIPAL} disabled:opacity-50`}>
+              {creando === 'unico' ? <Loader2 size={13} className="animate-spin" /> : null}
+              Crear enlace
             </button>
+          </Opcion>
+          {mollie?.activo ? (
+            <Opcion
+              titulo={`${nombresMollie}${mollie.pruebas ? ' (pruebas)' : ''}`}
+              texto={
+                mollie.metodos === null
+                  ? 'Mollie no contesta ahora mismo, así que no se ve qué hay activo.'
+                  : !activosMollie.length
+                    ? 'En Mollie no hay ninguna financiación activa todavía.'
+                    : cifraVale && !cabenMollie.length
+                      ? `Con ${euros(cents)} no se puede: ${activosMollie.map((m) => `${m.nombre}, de ${euros(m.min_cents)} a ${euros(m.max_cents || 0)}`).join(' · ')}.`
+                      : cifraVale && cabenMollie.length < activosMollie.length
+                        ? `Con ${euros(cents)} solo sale ${cabenMollie.map((m) => m.nombre).join(' y ')}.`
+                        : textoMollie(activosMollie.map((m) => m.nombre))
+              }
+            >
+              <button
+                onClick={crearMollie}
+                disabled={!!creando || !email || !cifraVale || (mollie.metodos !== null && !cabenMollie.length)}
+                className={`${BOTON} disabled:opacity-50`}
+              >
+                {creando === 'mollie' ? <Loader2 size={13} className="animate-spin" /> : null}
+                Crear enlace
+              </button>
+            </Opcion>
           ) : null}
         </div>
-        {mollieAbierto && mollie?.activo ? (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <label className="inline-flex items-center gap-1 h-8 rounded-md border border-[#D1D5DB] px-2 bg-white">
-              <input
-                value={importeMollie}
-                onChange={(e) => setImporteMollie(e.target.value)}
-                inputMode="decimal"
-                aria-label="Importe a financiar en euros"
-                autoFocus
-                className="w-16 text-[13px] font-medium tabular-nums text-gray-900 outline-none"
-              />
-              <span className="text-[12.5px] text-gray-500">€</span>
-            </label>
-            <button onClick={crearMollie} disabled={!!creando || !email} className={`${BOTON_PRINCIPAL} disabled:opacity-50`}>
-              {creando === 'mollie' ? <Loader2 size={13} className="animate-spin" /> : null}
-              Crear enlace para financiar
-            </button>
-            <button onClick={() => setMollieAbierto(false)} className="text-[12px] text-gray-500 hover:text-gray-900 px-1">
-              Cancelar
-            </button>
-            <p className={`${META} w-full`}>
-              {mollie.metodos === null
-                ? 'Mollie no contesta ahora mismo, así que no se ve qué hay activo.'
-                : activosMollie.length
-                  ? `Activo en Mollie: ${activosMollie.map((m) => `${m.nombre}${m.max_cents ? ` (${euros(m.min_cents)} a ${euros(m.max_cents)})` : ''}`).join(' · ')}. La persona elige en la página, según el país donde vive.`
-                  : 'En Mollie no hay ninguna financiación activa todavía.'}
-            </p>
-          </div>
-        ) : null}
-        {otroAbierto ? (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <label className="inline-flex items-center gap-1 h-8 rounded-md border border-[#D1D5DB] px-2 bg-white">
-              <input
-                value={otro}
-                onChange={(e) => setOtro(e.target.value)}
-                inputMode="decimal"
-                aria-label="Importe en euros"
-                autoFocus
-                className="w-16 text-[13px] font-medium tabular-nums text-gray-900 outline-none"
-              />
-              <span className="text-[12.5px] text-gray-500">€</span>
-            </label>
+
+        <button
+          onClick={abrirNuestro}
+          aria-expanded={nuestroAbierto}
+          className="mt-2.5 inline-flex items-center gap-1 text-[12.5px] text-[#6B7384] hover:text-[#0B1020]"
+        >
+          ¿No se lo aprueban? Plazos con nosotros
+          <ChevronDown size={13} className={nuestroAbierto ? 'rotate-180' : ''} />
+        </button>
+        {nuestroAbierto ? (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <CajaEuros valor={cifraNuestra} cambiar={setCifraNuestra} etiqueta="Total a plazos con nosotros, en euros" foco />
             <select
-              value={pagosOtro}
-              onChange={(e) => setPagosOtro(Number(e.target.value))}
+              value={pagos}
+              onChange={(e) => setPagos(Number(e.target.value))}
               aria-label="En cuántos pagos"
-              className="h-8 rounded-md border border-[#D1D5DB] bg-white px-2 text-[13px] text-gray-900"
+              className="h-9 rounded-md border border-[#D3D8E2] bg-white px-2 text-[14px] text-[#0B1020]"
             >
-              {PAGOS_A_MEDIDA.map((n) => (
+              {PAGOS_NUESTROS.map((n) => (
                 <option key={n} value={n}>
-                  {n === 1 ? 'En 1 pago' : `En ${n} plazos`}
+                  En {n} pagos
                 </option>
               ))}
             </select>
-            <button onClick={crearOtro} disabled={!!creando || !email} className={`${BOTON} disabled:opacity-50`}>
-              {creando === 'otro' ? <Loader2 size={13} className="animate-spin" /> : null}
-              {pagosOtro > 1 ? 'Crear enlace a plazos' : 'Crear enlace de pago único'}
+            <button onClick={crearNuestro} disabled={!!creando || !email || !nuestraVale} className={`${BOTON} disabled:opacity-50`}>
+              {creando === 'plazos' ? <Loader2 size={13} className="animate-spin" /> : null}
+              Crear enlace
             </button>
-            <button onClick={() => setOtroAbierto(false)} className="text-[12px] text-gray-500 hover:text-gray-900 px-1">
-              Cancelar
-            </button>
-            {pagosOtro > 1 && Number.isFinite(centsOtro) && centsOtro >= 50 * pagosOtro ? (
-              <p className={`${META} w-full`}>
-                {textoOpciones([{ cuotas: pagosOtro, total_cents: centsOtro } as CondicionesPlazos])}: el primero al
-                pagar y los demás cada mes, solos.
-              </p>
-            ) : null}
+            <p className={`${META} w-full`}>
+              {nuestraVale
+                ? `${textoOpciones([{ cuotas: pagos, total_cents: centsNuestros } as CondicionesPlazos])}: el primero hoy y los demás cada mes, solos. `
+                : ''}
+              Si un mes no paga, lo reclamamos nosotros.
+            </p>
           </div>
-        ) : (
-          <button onClick={() => setOtroAbierto(true)} className="text-[12px] text-gray-400 hover:text-gray-700 underline underline-offset-2">
-            Otro importe
-          </button>
-        )}
+        ) : null}
       </div>
     )
   }
 
   const { url, dias, tipo, importe, opciones, yaAlumna } = hecho
   const queEs =
-    tipo === 'plazos' || tipo === 'medida'
+    tipo === 'plazos'
       ? `a plazos: ${textoOpciones(opciones)}`
       : tipo === 'mollie'
         ? `de ${euros(importe)} para financiar: en la página se elige cómo y, si lo aprueban, entra hoy`
-      : tipo === 'otro'
-        ? `de ${euros(importe)} en un solo pago`
         : `de ${euros(importe)}: de una vez o en varias con Klarna o Scalapay`
   const num = numeroWhatsApp(telefono)
   const textoWa = encodeURIComponent(
     `Hola${nombre ? ` ${nombre}` : ''}, aquí tienes tu enlace para apuntarte a la formación${
-      tipo === 'plazos' || tipo === 'medida'
+      tipo === 'plazos'
         ? ` a plazos (${textoOpciones(opciones)}: el primero hoy y los demás cada mes)`
         : tipo === 'mollie'
           ? ` (${euros(importe)}: entras hoy y pagas después o en varias veces; lo eliges en la página)`
-        : tipo === 'otro'
-          ? ` (${euros(importe)})`
           : ` (${euros(importe)}; en la página puedes pagarlo de una vez, o en 3 o 4 veces con Klarna o Scalapay)`
     }: ${url}`
   )
@@ -300,7 +263,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
       ) : null}
       <p className={META}>
         Enlace <strong className="text-gray-900 font-semibold">{queEs}</strong>, con sus datos puestos. Vale {dias} días.{' '}
-        {tipo === 'plazos' || tipo === 'medida'
+        {tipo === 'plazos'
           ? 'Con el primer pago entra en la escuela; los otros se cobran solos cada mes y al último se acaba.'
           : 'Al pagar se le crea la cuenta y le llega la factura.'}
       </p>
@@ -320,4 +283,44 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
       </button>
     </div>
   )
+}
+
+/** Una forma de pagar: qué es, qué ve la persona y su botón. */
+function Opcion({ titulo, texto, children }: { titulo: string; texto: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 px-3.5 py-3">
+      <div className="min-w-[200px] flex-1">
+        <p className="text-[14px] font-semibold text-[#0B1020]">{titulo}</p>
+        <p className={`${META} mt-0.5`}>{texto}</p>
+      </div>
+      {children}
+    </div>
+  )
+}
+
+function CajaEuros({ valor, cambiar, etiqueta, foco }: { valor: string; cambiar: (v: string) => void; etiqueta: string; foco?: boolean }) {
+  return (
+    <span className="inline-flex h-9 items-center gap-1 rounded-md border border-[#D3D8E2] bg-white px-2.5 focus-within:border-[#0B1020]">
+      <input
+        value={valor}
+        onChange={(e) => cambiar(e.target.value)}
+        onFocus={(e) => e.currentTarget.select()}
+        inputMode="decimal"
+        aria-label={etiqueta}
+        autoFocus={foco}
+        className="w-16 bg-transparent text-[15px] font-semibold tabular-nums text-[#0B1020] outline-none"
+      />
+      <span className="text-[13.5px] text-[#6B7384]">€</span>
+    </span>
+  )
+}
+
+/** Lo que hace cada una, solo de las que están activas. */
+function textoMollie(nombres: string[]): string {
+  const hay = (n: string) => nombres.some((x) => x.toLowerCase().includes(n))
+  const trozos = [
+    hay('in3') ? 'in3: 3 pagos, para quien vive en Países Bajos' : '',
+    hay('riverty') ? 'Riverty: paga todo a los 30 días' : '',
+  ].filter(Boolean)
+  return `${trozos.join('. ') || 'Elige cómo en la página'}. Si se lo aprueban, entra hoy.`
 }
