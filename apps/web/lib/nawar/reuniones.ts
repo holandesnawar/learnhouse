@@ -11,6 +11,8 @@ export type EventoEquipo = {
   tipo: 'reunion' | 'propuesta' | 'clase'
   fecha: string
   hora: string
+  /** Cuánto dura, en minutos (la semana la pinta con su alto). */
+  duracion?: number
   titulo: string
   detalle?: string
   color?: string
@@ -64,8 +66,8 @@ export function ahoraNL(d = new Date()): string {
 export function eventosDeReuniones(reuniones: Reunion[]): EventoEquipo[] {
   return reuniones.flatMap((r): EventoEquipo[] =>
     r.estado === 'confirmada'
-      ? [{ id: `r${r.id}`, tipo: 'reunion', fecha: r.inicio.slice(0, 10), hora: horaDe(r.inicio), titulo: r.titulo, reunion: r }]
-      : r.opciones.map((o) => ({ id: `r${r.id}-${o.id}`, tipo: 'propuesta', fecha: o.inicio.slice(0, 10), hora: horaDe(o.inicio), titulo: r.titulo, reunion: r }))
+      ? [{ id: `r${r.id}`, tipo: 'reunion', fecha: r.inicio.slice(0, 10), hora: horaDe(r.inicio), duracion: r.duracion, titulo: r.titulo, reunion: r }]
+      : r.opciones.map((o) => ({ id: `r${r.id}-${o.id}`, tipo: 'propuesta', fecha: o.inicio.slice(0, 10), hora: horaDe(o.inicio), duracion: r.duracion, titulo: r.titulo, reunion: r }))
   )
 }
 
@@ -100,4 +102,71 @@ export function seEntraYa(r: Reunion, ahora: string): boolean {
   const min = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5))
   const falta = min(horaDe(r.inicio)) - min(ahora.slice(11, 16))
   return falta <= 15 && falta > -r.duracion
+}
+
+// --- La semana con sus horas (28/12/2026) -----------------------------------
+
+/** Los siete días (de lunes a domingo) de la semana de ese día. */
+export function semanaDe(dia: string): string[] {
+  const lunes = sumaDias(dia, -((utc(dia).getUTCDay() + 6) % 7))
+  return Array.from({ length: 7 }, (_, i) => sumaDias(lunes, i))
+}
+
+/** «28 dic – 3 ene 2027». */
+export function nombreSemana(dias: string[]): string {
+  const [a, b] = [dias[0], dias[dias.length - 1]]
+  const mes = (d: string) => MESES[Number(d.slice(5, 7)) - 1].slice(0, 3)
+  return `${Number(a.slice(8))}${mesDe(a) === mesDe(b) ? '' : ` ${mes(a)}`} – ${Number(b.slice(8))} ${mes(b)} ${b.slice(0, 4)}`
+}
+
+/** «Hoy», «Mañana» o «jueves 7 de enero». */
+export const diaCercano = (d: string, hoy: string) => (d === hoy ? 'Hoy' : d === sumaDias(hoy, 1) ? 'Mañana' : diaLargo(d))
+
+export const aMinutos = (hora: string) => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3, 5))
+export const deMinutos = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+
+/** La duración escrita en una clase («60 min», «3 h», «1,5 horas»), en minutos. Sin nada, una hora. */
+export function minutosDe(texto: string): number {
+  const m = /(\d+(?:[.,]\d+)?)\s*(h|min|m)?/i.exec(texto || '')
+  if (!m) return 60
+  const n = Number(m[1].replace(',', '.'))
+  const min = m[2]?.toLowerCase() === 'h' || (!m[2] && n < 10) ? n * 60 : n
+  return min >= 5 && min <= 720 ? Math.round(min) : 60
+}
+
+export type Colocado = { e: EventoEquipo; desde: number; hasta: number; col: number; cols: number }
+/** Lo más corto que se pinta: con menos no se lee. */
+const MINIMO = 30
+
+/** Los eventos de un día con su sitio: los que se pisan van uno al lado del otro. */
+export function repartir(eventos: EventoEquipo[]): Colocado[] {
+  const puestos = eventos
+    .filter((e) => e.hora)
+    .map((e) => {
+      const desde = aMinutos(e.hora)
+      return { e, desde, hasta: Math.min(1440, desde + Math.max(MINIMO, e.duracion || 60)), col: 0, cols: 1 }
+    })
+    .sort((a, b) => a.desde - b.desde || b.hasta - a.hasta)
+  let grupo: Colocado[] = []
+  let fin = -1
+  const cerrar = () => {
+    const cols = Math.max(1, ...grupo.map((x) => x.col + 1))
+    for (const x of grupo) x.cols = cols
+    grupo = []
+  }
+  for (const x of puestos) {
+    if (x.desde >= fin) cerrar()
+    const ocupadas = new Set(grupo.filter((y) => y.hasta > x.desde).map((y) => y.col))
+    while (ocupadas.has(x.col)) x.col++
+    fin = grupo.length ? Math.max(fin, x.hasta) : x.hasta
+    grupo.push(x)
+  }
+  cerrar()
+  return puestos
+}
+
+/** De qué hora a qué hora se enseña la semana: de 8 a 20, y más si hay algo fuera. */
+export function franjaHoras(eventos: EventoEquipo[]): [number, number] {
+  const r = repartir(eventos)
+  return [Math.min(8, ...r.map((x) => Math.floor(x.desde / 60))), Math.max(20, ...r.map((x) => Math.ceil(x.hasta / 60)))]
 }

@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    {"id": "2026-12-28k", "titulo": "Reuniones: un calendario de verdad", "fecha": "2026-12-28"},
     {"id": "2026-12-28j", "titulo": "El Panel más rápido, con la barra más estrecha", "fecha": "2026-12-28"},
     {"id": "2026-12-28i", "titulo": "El Panel en dos diseños para elegir y la bienvenida con Miguel", "fecha": "2026-12-28"},
     {"id": "2026-12-28h", "titulo": "La campaña del reto en el Planificador", "fecha": "2026-12-28"},
@@ -35,6 +36,7 @@
   ],
   "cambios": [
     {"id": "panel-rapido", "titulo": "El Panel cambia de página casi al momento", "que": "Al pasar de una página a otra ya no se piden decenas de cosas de más, y al volver a una que ya viste sale lo último mientras se pone al día.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28j"},
+    {"id": "reuniones-semana", "titulo": "Reuniones: la semana con sus horas", "que": "El calendario se ve por semanas, con cada reunión en su hora y su alto, o por meses. Pulsas un hueco y propones la reunión a esa hora. Arriba, lo que te falta contestar; al lado, las próximas con las caras de quien va.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28k"},
     {"id": "panel-diseno-b", "titulo": "El Panel se queda con el diseño B", "que": "Las secciones en la columna azul y la barra blanca más estrecha. Se quitan el diseño A y el botón para cambiar.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28j"},
     {"id": "procesos-lateral", "titulo": "Procesos: títulos enteros y volver atrás bien", "que": "En la barra de un cuaderno salen solo los títulos, enteros y sin los apartados de dentro. Un solo botón para volver y la ruta de arriba se puede tocar.", "donde": ["escuela"], "tipo": "arreglo", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28j"},
     {"id": "precio-797", "titulo": "La formación, a 797 €", "que": "El botón de cobrar y los textos de venta pasan a 797 €. Los enlaces ya mandados siguen cobrando lo que decían.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28c"},

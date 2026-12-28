@@ -27,6 +27,7 @@ export default function NuevaReunion({
   yo,
   lugarHabitual,
   dia,
+  hora,
   editar,
   onCerrar,
   onHecho,
@@ -38,6 +39,8 @@ export default function NuevaReunion({
   lugarHabitual: string
   /** El día que se tocó en el calendario. */
   dia?: string
+  /** Y la hora, si se tocó en la semana. */
+  hora?: string
   editar?: Reunion
   onCerrar: () => void
   onHecho: (r: Reunion) => void
@@ -50,7 +53,7 @@ export default function NuevaReunion({
     const de = (i: string) => ({ fecha: i.slice(0, 10), hora: horaDe(i) })
     if (editar?.estado === 'confirmada') return [de(editar.inicio)]
     if (editar) return editar.opciones.map((o) => de(o.inicio))
-    return [{ fecha: dia || '', hora: '' }]
+    return [{ fecha: dia || '', hora: hora || '' }]
   })
   const [gente, setGente] = useState<number[]>(editar ? editar.personas.map((p) => p.user_id).filter(Boolean) : [])
   const [correos, setCorreos] = useState(editar ? editar.personas.filter((p) => !p.user_id).map((p) => p.email).join(', ') : '')

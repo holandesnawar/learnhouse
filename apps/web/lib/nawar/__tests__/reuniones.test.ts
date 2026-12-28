@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import type { Reunion } from '@services/reuniones/reuniones'
-import { ahoraNL, cuandoEs, eventosDeReuniones, listas, porDia, seEntraYa, semanasDelMes, sumaMeses, terminada } from '../reuniones'
+import { ahoraNL, cuandoEs, diaCercano, eventosDeReuniones, franjaHoras, listas, minutosDe, nombreSemana, porDia, repartir, seEntraYa, semanaDe, semanasDelMes, sumaMeses, terminada, type EventoEquipo } from '../reuniones'
 
 const r = (x: Partial<Reunion>): Reunion => ({ id: 1, titulo: 'Enero', notas: '', lugar: '', duracion: 30, estado: 'confirmada', inicio: '2027-01-05T18:00', opciones: [], personas: [], creado_por: '', creado_por_id: 1, created_at: '', puedo: false, mia: false, mi_clave: '', me_toca: false, google: '', ...x })
 const op = (id: string, inicio: string) => ({ id, inicio, si: 0, quizas: 0, no: 0, mejor: false })
@@ -36,5 +36,23 @@ describe('el calendario del equipo', () => {
     const x = r({ lugar: 'https://meet.google.com/a' })
     expect(['17:44', '17:45', '18:29', '18:30'].map((h) => seEntraYa(x, `2027-01-05T${h}`))).toEqual([false, true, true, false])
     expect(seEntraYa(r({ lugar: 'La oficina' }), '2027-01-05T18:00')).toBe(false)
+  })
+  test('la semana, de lunes a domingo, y su nombre', () => {
+    const s = semanaDe('2027-01-03')
+    expect([s[0], s[6]]).toEqual(['2026-12-28', '2027-01-03'])
+    expect(semanaDe('2026-12-28')[0]).toBe('2026-12-28')
+    expect(nombreSemana(s)).toBe('28 dic – 3 ene 2027')
+    expect(nombreSemana(semanaDe('2027-01-05'))).toBe('4 – 10 ene 2027')
+    expect(['2026-12-28', '2026-12-29', '2026-12-30'].map((d) => diaCercano(d, '2026-12-28'))).toEqual(['Hoy', 'Mañana', 'miércoles 30 de diciembre'])
+  })
+  test('lo que se pisa va uno al lado del otro; lo demás, a todo lo ancho', () => {
+    const e = (id: string, hora: string, duracion: number): EventoEquipo => ({ id, tipo: 'reunion', fecha: '2027-01-05', hora, duracion, titulo: id })
+    const x = repartir([e('c', '11:00', 30), e('a', '09:00', 60), e('b', '09:30', 60), e('d', '10:15', 15)])
+    expect(x.map((y) => [y.e.id, y.col, y.cols])).toEqual([['a', 0, 2], ['b', 1, 2], ['d', 0, 2], ['c', 0, 1]])
+    expect(franjaHoras([e('a', '09:00', 60)])).toEqual([8, 20])
+    expect(franjaHoras([e('a', '07:30', 60), e('b', '18:00', 180)])).toEqual([7, 21])
+  })
+  test('la duración escrita en una clase', () => {
+    expect(['60 min', '3 h', '1,5 horas', '', '90', '2'].map(minutosDe)).toEqual([60, 180, 90, 60, 90, 120])
   })
 })

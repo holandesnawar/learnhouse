@@ -24,6 +24,8 @@ export type SemanaEquipo = {
   tema: string
   fecha: string
   hora: string
+  /** Lo escrito en «Duración» del recuadro («60 min»). */
+  dura?: string
   profe: string
   presentaciones: { activity_uuid: string; nombre: string }[]
   /** `video`: si la escuela sabe reproducirla, se abre en su propia página (23/11/2026). */
