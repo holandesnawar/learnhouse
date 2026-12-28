@@ -5,9 +5,15 @@ Pedido del usuario: "un proceso para closers con los métodos de pago, cómo son
 cuándo usar cuál, qué ve el user por si hay que ayudarlo en llamada, con
 capturas en el doc".
 
+28/12/2026, "el proceso de venta definitivo sobre los pagos": es EL proceso de
+cobrar, del «sí» al primer día. Los demás de ventas no repiten las formas de pago:
+mandan aquí.
+
 Se crea UNA vez al arrancar (marca `pagos-v1`), en borrador, como los demás de
-`procesos_equipo.py`. Mientras nadie lo cambie en el panel, un texto nuevo aquí
-llega solo; en cuanto se toca, manda lo de allí. Lleva fotos, así que el texto se guarda ya como JSON del
+`procesos_equipo.py`. Mientras nadie cambie su TEXTO en el panel, uno nuevo aquí
+llega solo (asignarlo o moverlo de carpeta no es cambiarlo: se compara la letra,
+`HUELLAS`); en cuanto se retoca, manda lo de allí. ⚠️ Al publicar otro texto, añadir
+a `HUELLAS` la huella del que había. Lleva fotos, así que el texto se guarda ya como JSON del
 editor: `a_editor` pasa el formato sencillo (`## `, `- `, `1. `, `> `, tablas
 con `|` y `![foto]`) a piezas de Tiptap. Las fotos viven en `procesos_pagos/` y
 se copian a `content/orgs/<uuid>/procesos/`, que /content sirve a cualquiera con
@@ -37,13 +43,34 @@ MARCA = "pagos-v1"
 CARPETA_FOTOS = Path(__file__).parent / "procesos_pagos"
 CARPETA = "Ventas / Llamadas"
 TITULO = "Cómo cobrar: qué forma de pago usar y qué ve la persona"
-RESUMEN = "Qué enlace crear según lo que te diga, qué ve en su móvil con in3, Scalapay, Klarna o Riverty y qué hacer si no se lo aprueban."
+RESUMEN = "Del «sí» al primer día: qué forma de pago ofrecer y en qué orden, qué ve en su móvil, qué hacer si no se lo aprueban o si no paga ese día."
+
+#: Lo que se ha publicado antes: un proceso con esta letra no lo ha retocado nadie.
+HUELLAS = {"8c19a1d8c8019424", "2d62d0597760c094", "f81e6adcee0912db"}
 
 TEXTO = """## En corto
 - **Quién**: el closer que lleva la llamada.
 - **Cuándo**: en cuanto la persona dice que sí. Lo mejor es que pague en la llamada, contigo al lado.
+- **Para qué**: que nadie que quiere entrar se quede fuera por la forma de pagar.
 - **Dónde**: en su ficha, en el bloque **«Cobrar»**. También en la cita, en Ventas → Llamadas.
 - **Regla de oro**: tú creas el enlace y la acompañas. Sus códigos, sus claves y su banco los pone siempre ella.
+
+## De principio a fin
+1. Dices el precio: **597 €, IVA incluido**. Te callas y dejas que conteste.
+2. Te dice que sí y le preguntas cómo prefiere pagar.
+3. Creas el enlace y se lo mandas **sin colgar**.
+4. Paga contigo al lado. Si no se lo aprueban, pasas a la siguiente forma.
+5. Abre el correo de su contraseña y entra en la escuela. Entonces cuelgas.
+6. Apuntas en su ficha cómo ha pagado. Si hoy no ha pagado, le pones fecha.
+
+## Qué preguntarle
+Con dos preguntas sabes qué enlace crear:
+1. «¿Prefieres pagarlo de una vez o en varias?»
+2. Si es en varias: «¿Vives en Países Bajos? ¿Con qué banco pagas?»
+
+Y se lo dices así: «Son 597 €. Lo puedes pagar hoy entero o repartirlo en tres pagos sin intereses. Te mando el enlace y lo hacemos juntos ahora, son unos minutos».
+
+No empieces tú por los plazos con nosotros ni por la señal. Son para cuando lo demás no ha podido ser.
 
 ## Cuál usar
 | Lo que te dice | Lo que usas | Lo que paga | En qué enlace está |
@@ -62,7 +89,7 @@ TEXTO = """## En corto
 - **Plazos con nosotros**: no lo aprueba nadie, basta con que pase su primer pago. Los siguientes los cobra la escuela cada mes y, si falla uno, lo reclamamos nosotros.
 - El precio es el mismo si paga de una vez o si financia. En Países Bajos no se puede cobrar un recargo por usar estas formas de pago.
 
-## Paso a paso
+## Paso a paso, en la llamada
 
 ### 1. Crea el enlace
 En su ficha, en **«Cobrar»**, pon **cuánto paga** (sale 597 € puesto; cámbialo solo si dirección ha dado otro precio) y pulsa **«Crear enlace»** en la que toque:
@@ -92,7 +119,10 @@ Las dos páginas de pago son casi iguales: a un lado la formación con el precio
 Ahí ya no estamos nosotros. Abajo tienes qué ve en cada una.
 
 ### 5. Comprueba que ha entrado
-Al terminar vuelve a la escuela y ve «¡Bienvenid@ a Holandés Nawar!». En unos minutos le llega el correo para crear su contraseña. **No cuelgues hasta que lo haya abierto**: si no lo ve, que mire en Spam y en Promociones.
+Al terminar vuelve a la escuela y ve «¡Bienvenid@ a Holandés Nawar!». En unos minutos le llega el correo para crear su contraseña. **No cuelgues hasta que lo haya abierto**: si no lo ve, que mire en Spam y en Promociones. Su tarjeta pasa sola a **Ganada**.
+
+### 6. Apúntalo
+En su ficha, en **Notas**: con qué ha pagado y, si alguna le dijo que no, cuál. Si ha pagado con nuestros plazos, escribe también que sabe qué día se le cobra cada mes.
 
 ## Qué ve con in3
 Si ya lo ha usado antes, pone su número de móvil y va directa a su plan (paso 5). La primera vez son unos minutos más:
@@ -163,6 +193,33 @@ También está en el enlace de **pago único**.
 
 No le digas que con Riverty se paga en 3 veces: su web lo anuncia, pero con nosotros es solo a 30 días. Para 3 veces, in3 o Scalapay.
 
+## Si hoy solo puede dejar algo
+Es la señal: guarda su plaza, pero **todavía no entra en la escuela**.
+1. En **«Cobrar»**, pulsa **«Cobrar una señal»**. Salen 50 € puestos.
+2. Mándale el enlace y que la pague contigo en la llamada.
+3. Quedad en un día para el resto y ponlo en **«Volver a llamar»**.
+4. Ese día, pulsa **«Enlace por lo que falta»**. Al completarlo entra en la escuela.
+
+> **El resto se cobra siempre con «Enlace por lo que falta».** El enlace de 597 € no descuenta la señal: pagaría de más.
+
+## Si no paga en la llamada
+Un «sí» sin pagar se enfría en un día. Antes de colgar, pregúntale qué falta y qué día lo hace. Luego:
+1. En la cita, **«Rellenar resultado»** → **«Va a pagar»**, con una nota de lo que falta.
+2. En su ficha, cambia la etapa a **Por pagar** y pon fecha en **«Volver a llamar»**: mañana.
+3. Escríbele desde su ficha. En **«WhatsApp»** tienes los mensajes ya escritos, en «Después de la llamada».
+
+![9-mensajes]
+
+**Propuesta** de cuándo escribirle:
+| Cuándo | Qué haces | Mensaje |
+| Al día siguiente | La llamas. Si no contesta, le escribes | «Tiene el enlace de pago y no ha pagado» o «Se lo está pensando» |
+| A los 3 días | La llamas otra vez y le ofreces otra forma de pago | Lo que hayáis hablado, con tus palabras |
+| A los 7 días | Le escribes por última vez | «Último mensaje» |
+
+Si después del último no contesta, pásala a **Descartado** con una nota de por qué. Si te dice que quiere empezar en otro mes, a **Más adelante**, con la fecha para volver a llamarla.
+
+El enlace vale 14 días. Si ha caducado, crea otro: el viejo no cobra nada.
+
 ## Si pasa esto
 - **No se lo aprueban**: con in3 o Riverty vuelve a nuestra página y ve el aviso de abajo. Lo deciden ellos y nosotros no podemos cambiarlo. Dile: «No pasa nada, es una comprobación automática. Probamos con otra».
 - **Quiere cambiar de in3 a Scalapay**: en la misma página pulsa «Prefiero pagar con tarjeta, iDEAL, Klarna o Scalapay». No hace falta otro enlace.
@@ -171,6 +228,9 @@ No le digas que con Riverty se paga en 3 veces: su web lo anuncia, pero con noso
 - **No le sale in3 en la lista**: mira que haya elegido Países Bajos y que el importe esté entre 50 € y 5.000 €.
 - **Su banco no sale al confirmar quién es**: no puede usar in3. Que vuelva atrás y pague con Scalapay.
 - **No le llega el código por SMS**: que revise el número con su prefijo (+31, +32…), espere un minuto y pida otro.
+- **Le falla la tarjeta**: suele ser el límite de su banco. Que lo suba en su app o que pague con iDEAL, en el mismo enlace.
+- **Ha pagado y no le llega el correo**: mira en su ficha si sale el pago. Si sale y no lo encuentra en Spam, avisa a dirección, que le da otro enlace para entrar.
+- **Pide un descuento**: no lo decides tú. Dile que lo preguntas y contéstale el mismo día.
 - **Cierra la página sin querer**: que abra otra vez el mismo enlace.
 - **Quiere que le devolvamos el dinero**: no lo gestiones tú. Pásalo a dirección el mismo día.
 
@@ -180,12 +240,14 @@ No le digas que con Riverty se paga en 3 veces: su web lo anuncia, pero con noso
 - Pedirle el código del SMS, la clave del banco o una foto de su tarjeta. Si comparte pantalla, que la quite antes de entrar en su banco.
 - Rellenar la financiación con los datos de otra persona. Tiene que ser quien vaya a pagar.
 - Decirle «seguro que te lo aprueban». No lo sabemos.
+- Mandar el enlace y colgar. La mayoría de los fallos se arreglan en dos minutos si estás ahí.
 - Decir que es gratis sin más. Es sin intereses **si paga a tiempo**.
 
 ## Está bien hecho cuando
 - La persona sabe cuánto paga, qué días y a quién, antes de pulsar el botón.
 - Ha abierto el correo de la contraseña antes de colgar.
 - En su ficha hay una nota con la forma de pago que ha elegido y, si le dijeron que no, con cuál.
+- Nadie se queda en **Por pagar** sin fecha de volver a llamar.
 """
 
 
@@ -247,6 +309,22 @@ def a_editor(texto: str, base: str, nombres: dict | None = None) -> dict:
     return {"type": "doc", "content": piezas}
 
 
+def huella(texto: str) -> str:
+    """La letra de un proceso, sin formato ni fotos: igual si solo se abrió y se
+    guardó en el editor, si se asignó o si cambió de carpeta. Pura."""
+
+    def letras(n) -> str:
+        if isinstance(n, dict):
+            return str(n.get("text") or "") + "".join(letras(h) for h in n.get("content") or [])
+        return ""
+
+    try:
+        texto = letras(json.loads(texto))
+    except (ValueError, TypeError):
+        texto = texto or ""
+    return hashlib.sha256(re.sub(r"\W+", "", texto).lower().encode()).hexdigest()[:16]
+
+
 def fotos_de(texto: str) -> list[str]:
     return re.findall(r"^!\[([\w-]+)\]$", texto, flags=re.M)
 
@@ -294,13 +372,12 @@ async def crear_si_toca(db: AsyncSession) -> list[int]:
         return texto
 
     tocadas = await crear(db, MARCA, [(CARPETA, TITULO, RESUMEN, TEXTO)], preparar=con_fotos)
-    # `editar_doc` cambia siempre `updated_at`: iguales = nadie lo ha tocado.
-    sin_tocar = select(EquipoDocumento).where(
-        EquipoDocumento.titulo == TITULO,
-        EquipoDocumento.creado_por == AUTOR,
-        EquipoDocumento.updated_at == EquipoDocumento.created_at,
-    )
-    for doc in (await db.execute(sin_tocar)).scalars().all():
+    suyos = select(EquipoDocumento).where(EquipoDocumento.titulo == TITULO, EquipoDocumento.creado_por == AUTOR)
+    for doc in (await db.execute(suyos)).scalars().all():
+        # `editar_doc` cambia siempre `updated_at`: iguales = nadie lo ha tocado. Y si
+        # solo se asignó, la letra sigue siendo la de uno de los nuestros.
+        if doc.updated_at != doc.created_at and huella(doc.texto) not in HUELLAS:
+            continue
         org_uuid, texto = await texto_de(doc.org_id)
         if doc.texto == texto and doc.resumen == RESUMEN:
             continue

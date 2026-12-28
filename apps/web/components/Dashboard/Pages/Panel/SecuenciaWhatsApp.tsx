@@ -26,7 +26,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import { Check, ChevronDown, Copy, Eye, FileText, Loader2, MessageCircle, Pencil, Upload, Video, X } from 'lucide-react'
-import { GRUPOS_WHATSAPP, type PlantillaLlamada } from '@/lib/nawar/plantillasLlamada'
+import { GRUPOS_FICHA, GRUPOS_WHATSAPP, type PlantillaLlamada } from '@/lib/nawar/plantillasLlamada'
 import toast from 'react-hot-toast'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -444,8 +444,13 @@ export function SiguienteWhatsApp({ cita, onCambio }: { cita: CitaWhatsApp; onCa
  * mensajes ya escritos, por momentos (`plantillasLlamada.ts`). Los tres de
  * siempre se apuntan como enviados («¿Has enviado…?»); los demás solo abren
  * WhatsApp con el texto.
+ *
+ * `enFicha` (28/12): el de la cabecera de la ficha del lead. Ocho mensajes, de
+ * antes y de después de la llamada, y «Abrir el chat sin mensaje». Sin una
+ * llamada por venir (`cita.id` vacío), los tres de siempre salen apagados: dicen
+ * un día y una hora que no hay.
  */
-export function MenuWhatsApp({ cita, onCambio }: { cita: CitaWhatsApp; onCambio: (w: EnviadosWhatsApp) => void }) {
+export function MenuWhatsApp({ cita, onCambio, enFicha = false }: { cita: CitaWhatsApp; onCambio: (w: EnviadosWhatsApp) => void; enFicha?: boolean }) {
   const { mensajes, texto, falta, apuntar, ocupado, numero, pendiente, abierto, noEnviado } = useMandar(cita, onCambio)
   const { session } = useAcceso()
   const yo = session?.data?.user?.first_name || ''
@@ -479,6 +484,7 @@ export function MenuWhatsApp({ cita, onCambio }: { cita: CitaWhatsApp; onCambio:
   }
   function motivo(p: PlantillaLlamada) {
     if (p.porConfigurar) return p.porConfigurar
+    if (p.paso && !cita.id) return 'No tiene ninguna llamada por venir'
     if (p.paso) return falta(p.paso)
     if ((p.texto || '').includes('{pdf}') && !mensajes?.pdf) return 'Falta el PDF del método: súbelo en «Mensajes».'
     return ''
@@ -492,7 +498,7 @@ export function MenuWhatsApp({ cita, onCambio }: { cita: CitaWhatsApp; onCambio:
       </button>
       {abiertoMenu ? (
         <div className="absolute left-0 top-full mt-1.5 z-20 w-[300px] max-h-[60vh] overflow-y-auto rounded-lg border border-[#E5E7EB] bg-white py-1.5 shadow-[0_8px_30px_rgba(16,24,40,0.12)]">
-          {GRUPOS_WHATSAPP.map((g) => (
+          {(enFicha ? GRUPOS_FICHA : GRUPOS_WHATSAPP).map((g) => (
             <div key={g.id} className="py-1">
               <p className="px-3 pt-1.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-gray-400">{g.titulo}</p>
               {g.plantillas.map((p) => {
@@ -502,7 +508,7 @@ export function MenuWhatsApp({ cita, onCambio }: { cita: CitaWhatsApp; onCambio:
                   return (
                     <div key={p.id} className="px-3 py-1.5 flex items-center gap-2 text-[13.5px] text-gray-400 cursor-not-allowed" title={no}>
                       <span className="flex-1 truncate">{p.nombre}</span>
-                      <span className="text-[11px]">{p.porConfigurar ? 'Por configurar' : 'No se puede'}</span>
+                      <span className="text-[11px]">{p.porConfigurar ? 'Por configurar' : p.paso && !cita.id ? 'Sin llamada' : 'No se puede'}</span>
                     </div>
                   )
                 return (
@@ -530,6 +536,17 @@ export function MenuWhatsApp({ cita, onCambio }: { cita: CitaWhatsApp; onCambio:
             </div>
           ))}
           <div className="border-t border-[#F3F4F6] mt-1 pt-1.5 px-3 pb-1">
+            {enFicha ? (
+              <a
+                href={`https://wa.me/${numero}`}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setAbiertoMenu(false)}
+                className="block py-1.5 text-[13.5px] text-gray-800 hover:text-[#025dc7]"
+              >
+                Abrir el chat sin mensaje
+              </a>
+            ) : null}
             <button
               onClick={() => {
                 setAbiertoMenu(false)

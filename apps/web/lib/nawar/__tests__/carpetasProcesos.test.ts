@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { arbol, limpiarCarpeta, rutaDe, rutasHasta, todasLasCarpetas } from '../carpetasProcesos'
+import { arbol, cuadernoDe, limpiarCarpeta, rutaDe, rutasHasta, todasLasCarpetas } from '../carpetasProcesos'
 
 describe('carpetas de Procesos', () => {
   test('la ruta se lee y se limpia', () => {
@@ -55,4 +55,9 @@ test('dentro, nombre y padre de una ruta', () => {
   expect(nombreDe('Alumnos / Consultas')).toBe('Consultas')
   expect(padreDe('Alumnos / Consultas')).toBe('Alumnos')
   expect(padreDe('Alumnos')).toBe('')
+})
+
+test('el cuaderno de un proceso es su carpeta de primer nivel', () => {
+  expect(cuadernoDe('Ventas / Llamadas')).toBe('Ventas')
+  expect(cuadernoDe('')).toBe('Otros')
 })

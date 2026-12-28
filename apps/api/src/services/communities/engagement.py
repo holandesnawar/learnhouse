@@ -1204,6 +1204,13 @@ async def _procesos_items(user_id: int, org_ids: List[int], db_session: AsyncSes
     return await avisos(user_id, org_ids, db_session)
 
 
+async def _reunion_items(user_id: int, org_ids: List[int], db_session: AsyncSession) -> List[dict]:
+    """Las reuniones del equipo (28/12/2026, services/equipo/reuniones.py). También al closer."""
+    from src.services.equipo.reuniones import avisos
+
+    return await avisos(user_id, org_ids, db_session)
+
+
 async def _tareas_equipo_items(user_id: int, org_ids: List[int], db_session: AsyncSession) -> List[dict]:
     """«Te han asignado una tarea» (03/12/2026): las tarjetas de los Tableros
     que alguien le asigna, para la sala de profes (produccion/tableros.py)."""
@@ -1300,6 +1307,7 @@ async def list_notifications(
         _insignia_items(user_id, db_session),
         _nivel_items(user_id, org_ids, db_session),
         _procesos_items(user_id, org_ids, db_session),
+        _reunion_items(user_id, org_ids, db_session),
         _tareas_equipo_items(user_id, org_ids, db_session),
         _notas_llamada_items(user_id, db_session),
         _novedad_items(user_id, org_ids, db_session),

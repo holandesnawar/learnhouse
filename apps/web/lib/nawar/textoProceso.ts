@@ -70,7 +70,7 @@ export function textoPlano(texto: string): string {
   return partes.join('').replace(/\s+/g, ' ').trim()
 }
 
-/** Los títulos del proceso, para el índice de la derecha. */
+/** Los títulos del proceso, para el índice de la página abierta. */
 export function titulosDe(texto: string): string[] {
   if (!esJson(texto)) return bloquesDeTexto(texto).filter((b) => b.tipo === 'h2').map((b) => ('texto' in b ? b.texto.replace(/\*\*/g, '') : ''))
   try {
@@ -82,4 +82,9 @@ export function titulosDe(texto: string): string[] {
   } catch {
     return []
   }
+}
+
+/** Cuánto se tarda en leerlo, en minutos. */
+export function minutosDe(texto: string): number {
+  return Math.max(1, Math.round(textoPlano(texto).split(/\s+/).filter(Boolean).length / 200))
 }

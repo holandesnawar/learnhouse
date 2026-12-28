@@ -165,12 +165,12 @@ def es_robot_de_vista_previa(user_agent: Optional[str]) -> bool:
 
 _PAGINA_VISTA_PREVIA = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pago de la Formación Nawar</title>
-<meta property="og:title" content="Pago de la Formación Nawar">
-<meta property="og:description" content="Tu enlace personal para matricularte en la Formación Nawar A0-A1.">
+<title>Pago de la Formación Holandés Nawar Principiante</title>
+<meta property="og:title" content="Pago de la Formación Holandés Nawar Principiante">
+<meta property="og:description" content="Tu enlace personal para matricularte en la Formación Holandés Nawar Principiante.">
 <meta property="og:site_name" content="Holandés Nawar">
 <meta name="robots" content="noindex"></head>
-<body><h1>Pago de la Formación Nawar</h1></body></html>"""
+<body><h1>Pago de la Formación Holandés Nawar Principiante</h1></body></html>"""
 
 
 # Quien ya pagó la formación y abre otra vez un enlace de pago (16/11): no se

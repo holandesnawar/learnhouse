@@ -68,6 +68,7 @@ Lo que cuida
 
 from __future__ import annotations
 import asyncio
+from src.services.payments.nombre import NOMBRE_FORMACION, producto_al_dia
 from src.services.email.utils import en_hilo
 
 import json
@@ -616,7 +617,10 @@ def precio_plazos(cuota: Optional[int] = None) -> str:
 
     def buscar() -> str:
         encontrados = _lista(stripe.Price.list(lookup_keys=[clave], active=True, limit=1))
-        return _id(encontrados[0]) if encontrados else ""
+        if not encontrados:
+            return ""
+        producto_al_dia(_id(_v(encontrados[0], "product")))
+        return _id(encontrados[0])
 
     precio = buscar()
     if not precio:
@@ -624,6 +628,7 @@ def precio_plazos(cuota: Optional[int] = None) -> str:
         producto = _id(_v(base, "product"))
         if not producto:
             raise HTTPException(status_code=500, detail="El precio de la formación en Stripe no tiene producto")
+        producto_al_dia(producto)
         euros = f"{cuota / 100:.2f}".replace(".", ",").replace(",00", "")
         try:
             precio = _id(
@@ -747,7 +752,7 @@ async def abrir_plazos(
         metadata=metadatos,
         subscription_data={
             "metadata": metadatos,
-            "description": f"Formación Nawar A0-A1 · {n} pagos, {euros} € en total (se acaba sola al pago {n})",
+            "description": f"{NOMBRE_FORMACION} · {n} pagos, {euros} € en total (se acaba sola al pago {n})",
         },
     )
     # Tarjeta, iDEAL y Bancontact (los dos últimos dejan una domiciliación SEPA
@@ -1346,7 +1351,7 @@ def _crear_factura_suelta(plan: PlanPagos, numeros: list[int]) -> Any:
         days_until_due=14,
         auto_advance=False,
         currency=moneda,
-        description=f"Formación Nawar A0-A1 · {que} de {total}",
+        description=f"{NOMBRE_FORMACION} · {que} de {total}",
         metadata={"plan_pagos_id": str(plan.id), "pagos": ",".join(str(n) for n in numeros)},
     )
     try:
@@ -1365,7 +1370,7 @@ def _crear_factura_suelta(plan: PlanPagos, numeros: list[int]) -> Any:
                 invoice=_id(inv),
                 amount=importe_de_pago(plan, n),
                 currency=moneda,
-                description=f"Formación Nawar A0-A1 · pago {n} de {total}",
+                description=f"{NOMBRE_FORMACION} · pago {n} de {total}",
             )
         return stripe.Invoice.finalize_invoice(_id(inv), auto_advance=False)
     except Exception:

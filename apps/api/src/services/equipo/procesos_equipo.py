@@ -105,14 +105,14 @@ LLAMADA_Y_CIERRE = """## En corto
 
 ### 2. Entra a la hora
 - Entra 2 minutos antes con el botón de la cita (Google Meet o Zoom).
-- **Si a los 5 minutos no ha entrado**: un WhatsApp («Te estamos esperando en la llamada, aquí tienes el enlace: …»). Espera 10 minutos en total.
+- **Si a los 5 minutos no ha entrado**: un WhatsApp (desde su ficha, «WhatsApp» → «El enlace para entrar»). Espera 10 minutos en total.
 
 ### 3. La llamada
 Sigue el guion. En corto:
 1. **Su situación**: qué hace aquí, para qué necesita el neerlandés, qué ha probado antes.
 2. **Lo que le frena**: qué le pasa hoy por no hablarlo (el médico, el trabajo, depender de otros).
 3. **La formación**: cómo es una semana (lecciones, ejercicios, clases en directo, consultas) y cómo le resuelve lo que te ha contado.
-4. **El precio**: **597 €** en un pago (o con Klarna) o **3 pagos de 230 €**.
+4. **El precio**: **597 €**, en un pago o repartido con in3, Scalapay o Klarna. Nuestros plazos (3 pagos de 230 €), solo si no se lo aprueban.
 5. **La decisión**: pregúntale si quiere empezar.
 No ofrezcas descuentos ni condiciones que dirección no haya dado.
 
@@ -121,7 +121,7 @@ No ofrezcas descuentos ni condiciones que dirección no haya dado.
 - Mándaselo por WhatsApp **sin colgar** y quédate con ella mientras paga. Si algo falla, lo resolvéis juntos.
 - **Si su tarjeta no pasa**: prueba Klarna, Scalapay o in3 y, si no se lo aprueban, «Plazos con nosotros». Si hoy no puede pagar nada más, **«Cobrar una señal»** (en su ficha) para guardarle la plaza, y luego «Enlace por lo que falta».
 - Precio especial pactado con dirección: **«Cuánto paga»**: cambia ahí la cifra antes de crear el enlace.
-Al pagar, la escuela le da de alta sola: cuenta, correo para crear la contraseña y factura.
+Al pagar, la escuela le da de alta sola (cuenta, correo para crear la contraseña y factura). Todo lo de cobrar, paso a paso y con capturas, está en el proceso «Cómo cobrar».
 
 ### 5. Apunta qué pasó (el mismo día, sin falta)
 En la cita, **«Rellenar resultado»** (el «¿Qué pasó?»):
@@ -137,7 +137,7 @@ Panel → Ventas → **Grabaciones**:
 - Pulsa **«Dejar una nota»** y contesta las preguntas (qué objeciones salieron, por qué no se cerró, qué harías distinto). Sirve para que el equipo aprenda de cada llamada.
 
 ### 7. El seguimiento de los días siguientes
-- En Ventas, mira cada día **Seguimiento** y **Por pagar**. Llama en la fecha que pusiste.
+- En Ventas, mira cada día **Seguimiento** y **Por pagar**. Llama en la fecha que pusiste. Los mensajes ya escritos están en su ficha, en «WhatsApp».
 - **Propuesta**: a quien dijo «lo pienso», como mucho tres contactos en una semana. Después, Perdida con su nota.
 - El enlace de pago dura 14 días. Si caduca, crea otro.
 

@@ -237,7 +237,7 @@ async def test_abrir_el_enlace_cierra_la_sesion_vieja_y_recorta_el_importe(db, o
     assert creadas[0]["line_items"][0]["price_data"]["unit_amount"] == 39700
     # Sin nada pagado, es un pago único: la caja normal, sin desglose.
     assert "tipo=" not in url and "tot=" not in url
-    assert creadas[0]["line_items"][0]["price_data"]["product_data"]["name"] == "Formación Nawar A0-A1"
+    assert creadas[0]["line_items"][0]["price_data"]["product_data"]["name"] == "Formación Holandés Nawar Principiante"
     pagos = (await db.execute(select(ReservaPago).where(ReservaPago.reserva_id == r.id))).scalars().all()
     assert sorted(p.estado for p in pagos) == ["caducado", "pendiente"]
 

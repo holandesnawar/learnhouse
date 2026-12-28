@@ -71,6 +71,7 @@ export function seccionesDe(q: QuienEntra): SeccionPanel[] {
   const tareasEquipo = p('tareas-equipo', 'Tareas', '/equipo?vista=tareas', 'tareas del equipo encargos youtube videos pendiente')
   const tableros = p('tableros', 'Tableros', '/tableros', 'trello deck nextcloud modulos produccion formacion a1 a2 tarjetas')
   const temas = p('temas', 'Temas de clase', '/equipo?vista=temas', 'tema de la semana spreek club masterclass conversatieles vistos banco')
+  const reuniones = p('reuniones', 'Reuniones', '/equipo?vista=reuniones', 'meeting calendario del equipo proponer hora cita videollamada google meet', { tambien: [dash('reuniones')] })
   const procesos = p('procesos', 'Procesos', '/equipo?vista=manual', 'sop manual instrucciones procedimientos como se hace', { tambien: [dash('procesos')] })
 
   if (!admin) {
@@ -111,7 +112,7 @@ export function seccionesDe(q: QuienEntra): SeccionPanel[] {
       {
         id: 'equipo',
         label: 'Equipo',
-        paginas: [chat, tareasEquipo, ...si(!monitor || q.tableros, tableros), procesos],
+        paginas: [chat, reuniones, tareasEquipo, ...si(!monitor || q.tableros, tableros), procesos],
       },
     ]
   }
@@ -193,7 +194,7 @@ export function seccionesDe(q: QuienEntra): SeccionPanel[] {
     {
       id: 'equipo',
       label: 'Equipo',
-      paginas: [p('equipo-hoy', 'Quién tiene qué', '/equipo', 'sala de profesores asignar modulo tema de la semana'), chat, tareasEquipo, tableros, procesos],
+      paginas: [p('equipo-hoy', 'Quién tiene qué', '/equipo', 'sala de profesores asignar modulo tema de la semana'), chat, reuniones, tareasEquipo, tableros, procesos],
     },
     {
       id: 'dinero',
@@ -239,7 +240,7 @@ const BARRA_ADMIN: { titulo: string; ids: (string | { id: string; label: string;
     ids: ['para-hoy', { id: 'progreso-alumnos', label: 'Progreso', juntas: ['seguimiento', 'camino'] }, { id: 'tareas-semana', label: 'Tarea semanal' }, 'retos', 'notas', 'consultas', 'mensajes', 'usuarios', 'grupos'],
   },
   { titulo: 'Clases', ids: ['calendario', 'temas', 'presentaciones', 'grabaciones', 'dadas', 'organizar', 'cursos', 'fallos'] },
-  { titulo: 'Equipo', ids: [{ id: 'chat', label: 'Chat del equipo' }, 'equipo-hoy', 'tareas-equipo', 'tableros', 'procesos'] },
+  { titulo: 'Equipo', ids: [{ id: 'chat', label: 'Chat del equipo' }, 'reuniones', 'equipo-hoy', 'tareas-equipo', 'tableros', 'procesos'] },
   { titulo: 'Números', ids: ['numeros', 'kpis', 'vision', 'anuncios', 'web'] },
   { titulo: 'Dinero', ids: ['clientes', 'plazos', 'facturas', 'gastos', 'campanas'] },
   { titulo: 'Comunidad', ids: ['canales', 'puntos', 'resenas', 'reportes'] },

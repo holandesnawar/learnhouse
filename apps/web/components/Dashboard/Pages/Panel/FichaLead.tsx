@@ -14,7 +14,8 @@
  *
  * Desde el 24/12/2026, TODO EN UNA PÁGINA, sin pestañas (propuesta de una
  * closer: había que ir cambiando de sección en plena llamada):
- * - Cabecera: WhatsApp, Agendar llamada y «⋯» (llamar, correo, editar, mandar
+ * - Cabecera: WhatsApp (menú con los mensajes de antes y después de la
+ *   llamada, `MenuWhatsApp enFicha`), Agendar llamada y «⋯» (llamar, correo, editar, mandar
  *   a Llamadas, borrar o quitar de los números).
  * - Izquierda, lo que se hace: el siguiente paso, las notas con «Volver a
  *   llamar», los seguimientos, sus llamadas, las tareas y lo que ha pasado;
@@ -27,7 +28,7 @@
 import React, { useRef, useState } from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
-import { CalendarPlus, ChevronDown, CreditCard, MessageCircle } from 'lucide-react'
+import { CalendarPlus, ChevronDown, CreditCard } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { confirmar } from '@lib/nawar/confirmar'
 import { numeroWhatsApp } from '@/lib/nawar/telefono'
@@ -40,7 +41,7 @@ import EnlacePago from './EnlacePago'
 import IntentosContacto from './IntentosContacto'
 import NuevaLlamada from './NuevaLlamada'
 import ReservaPlaza from './ReservaPlaza'
-import SecuenciaWhatsApp from './SecuenciaWhatsApp'
+import SecuenciaWhatsApp, { MenuWhatsApp } from './SecuenciaWhatsApp'
 import { BloqueBlackFriday, BloqueReto } from './FichaCliente'
 import { aQuienRepartir, nombreCorto, useReparto } from './Reparto'
 import { quitarPersona } from './quitarPersona'
@@ -212,6 +213,8 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
 
   // ── El siguiente paso ────────────────────────────────────────────────────
   const proxima = [...(ficha.llamadas || [])].filter(citaPorVenir).sort((a, b) => a.inicio.localeCompare(b.inicio))[0]
+  const cambiarWhatsapp = (w: Cita['whatsapp']) =>
+    setFicha({ ...ficha, llamadas: (ficha.llamadas || []).map((x) => (x.id === proxima?.id ? { ...x, whatsapp: w } : x)) })
   const sinApuntar = (ficha.llamadas || []).find((c) => c.estado !== 'cancelada' && !c.resultado && new Date(c.fin || c.inicio).getTime() < Date.now())
   const v = ficha.volver_a_llamar
   const hoy = hoyISO()
@@ -234,7 +237,7 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
           <SecuenciaWhatsApp
             conMeet={false}
             cita={{ ...proxima, nombre: ficha.nombre || proxima.nombre, telefono: proxima.telefono || ficha.telefono }}
-            onCambio={(w) => setFicha({ ...ficha, llamadas: (ficha.llamadas || []).map((x) => (x.id === proxima.id ? { ...x, whatsapp: w } : x)) })}
+            onCambio={cambiarWhatsapp}
           />
         }
       >
@@ -363,9 +366,15 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
   const acciones = (
     <>
       {tel ? (
-        <a href={`https://wa.me/${tel}`} target="_blank" rel="noreferrer" className={BOTON}>
-          <MessageCircle size={14} /> WhatsApp
-        </a>
+        <MenuWhatsApp
+          enFicha
+          cita={{
+            ...(proxima || { id: '', email: ficha.email, inicio: '' }),
+            nombre: ficha.nombre || proxima?.nombre || '',
+            telefono: ficha.telefono || proxima?.telefono || '',
+          }}
+          onCambio={cambiarWhatsapp}
+        />
       ) : null}
       <button onClick={() => (falta ? setEditando(true) : setAgendar(true))} className={BOTON}>
         <CalendarPlus size={14} /> Agendar<span className="max-sm:hidden"> llamada</span>

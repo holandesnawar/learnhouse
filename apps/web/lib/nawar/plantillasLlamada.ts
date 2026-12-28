@@ -10,6 +10,11 @@
  * algo que aún no tenemos (los testimonios) llevan `porConfigurar`: salen en
  * el menú, apagados.
  *
+ * 28/12/2026: el botón «WhatsApp» de la ficha del LEAD abre también un menú, con
+ * ocho de estos (`GRUPOS_FICHA`): cuatro para antes de la llamada y cuatro para
+ * después. Los de después no hablan de la cita ni dicen un precio, así valen
+ * también si se habló con esa persona por teléfono. Son los mismos en los dos menús.
+ *
  * Los huecos son los de `mensajeRecordatorio` (recordatorioLlamada.ts):
  * {nombre}, {yo}, {dia}, {hora}, {falta}, {enlace}, {plataforma}, {pdf}, {confirmar}.
  */
@@ -30,6 +35,42 @@ export interface GrupoPlantillas {
   id: string
   titulo: string
   plantillas: PlantillaLlamada[]
+}
+
+/** Después de la llamada (28/12). */
+const DESPUES: GrupoPlantillas = {
+  id: 'despues',
+  titulo: 'Después de la llamada',
+  plantillas: [
+    {
+      id: 'no-vino',
+      nombre: 'No ha venido a la llamada',
+      texto:
+        'Hola {nombre}, te he esperado en nuestra llamada y no hemos podido hablar. ¿Va todo bien?\n\n' +
+        'Si te surgió algo, no pasa nada. Dime qué día y a qué hora te viene bien y te guardo otro hueco.\n\n{yo}',
+    },
+    {
+      id: 'lo-piensa',
+      nombre: 'Se lo está pensando',
+      texto:
+        'Hola {nombre}, soy {yo}. Gracias por el rato de la llamada, me ha gustado conocerte.\n\n' +
+        '¿Cómo lo ves? Si te ha quedado alguna duda, escríbemela por aquí y te contesto. Y si lo quieres hablar con alguien de casa, hacemos otra llamada corta los tres.',
+    },
+    {
+      id: 'enlace-sin-usar',
+      nombre: 'Tiene el enlace de pago y no ha pagado',
+      texto:
+        'Hola {nombre}, ¿pudiste abrir el enlace de pago que te mandé?\n\n' +
+        'Si te ha dado algún problema o prefieres pagar de otra forma, dímelo. Te llamo y lo hacemos juntos, son unos minutos.\n\n{yo}',
+    },
+    {
+      id: 'ultimo',
+      nombre: 'Último mensaje',
+      texto:
+        'Hola {nombre}, te escribí hace unos días y no quiero molestarte más. Si ahora no es buen momento, lo entiendo perfectamente.\n\n' +
+        'Cuando quieras retomarlo, contéstame a este mensaje y seguimos donde lo dejamos. ¡Un saludo!\n\n{yo}',
+    },
+  ],
 }
 
 export const GRUPOS_WHATSAPP: GrupoPlantillas[] = [
@@ -101,6 +142,29 @@ export const GRUPOS_WHATSAPP: GrupoPlantillas[] = [
       },
     ],
   },
+  DESPUES,
+]
+
+/** El menú de la ficha del lead: lo justo para antes y después de la llamada. */
+export const GRUPOS_FICHA: GrupoPlantillas[] = [
+  {
+    id: 'antes',
+    titulo: 'Antes de la llamada',
+    plantillas: [
+      {
+        id: 'sin-llamada',
+        nombre: 'Primer mensaje, aún sin llamada',
+        texto:
+          'Hola {nombre}, soy {yo}, de Holandés Nawar 😊\n\n' +
+          'He visto que te interesa aprender neerlandés con nosotros. ¿Qué día te viene bien que hablemos? ' +
+          'Es una llamada de unos 30 minutos y sin compromiso: nos cuentas tu situación y vemos si te podemos ayudar.',
+      },
+      { id: 'saludo', nombre: 'Saludo y confirmar la llamada', paso: 'presentacion' },
+      { id: 'nutricion', nombre: 'El método en PDF', paso: 'recurso' },
+      { id: 'horas-antes', nombre: 'El enlace para entrar', paso: 'enlace' },
+    ],
+  },
+  DESPUES,
 ]
 
 /** Todas, en una lista. */
