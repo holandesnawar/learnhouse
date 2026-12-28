@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    { "id": "2026-12-28p", "titulo": "Fin de curso", "fecha": "2026-12-28" },
     { "id": "2026-12-28o", "titulo": "El equipo en una sola barra y el certificado nuevo", "fecha": "2026-12-28" },
     {"id": "2026-12-28n", "titulo": "Fuera el vídeo antiguo", "fecha": "2026-12-28"},
     {"id": "2026-12-28m", "titulo": "KPIs y Seguimiento nuevos", "fecha": "2026-12-28"},
@@ -39,6 +40,8 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    { "id": "fin-de-curso", "titulo": "Fin de curso: decides quién sigue y quién termina", "que": "Alumnos → Fin de curso. Desde la semana 14 sale cada alumno con lo que ha trabajado. Si sigue, le llega tu correo con su certificado y la última llamada, y la plataforma se le queda abierta. Si termina, un correo corto. En los dos casos sus clases en directo se cierran al acabar las 16 semanas. Nada sale sin que tú lo decidas.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-28p", "dia": "2026-12-28" },
+    { "id": "anuncios-acceso-indefinido", "titulo": "Acceso indefinido a la plataforma, solo en la página de los anuncios", "que": "Con las clases en directo de 16 semanas dichas al lado. La página de la web no cambia.", "donde": ["web"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-28p", "dia": "2026-12-28" },
     { "id": "equipo-una-barra", "titulo": "El equipo, con todo en la barra de la izquierda", "que": "Los profes y el monitor ya no cambian entre Panel y Escuela: clases, alumnos, tableros, tareas, reuniones y procesos salen en su barra, y debajo la escuela. Tu Panel no cambia.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-28o", "dia": "2026-12-28" },
     { "id": "boton-cristal", "titulo": "El botón Panel / Escuela, en cristal", "que": "Transparente y en azul frío, sin el tono morado.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-28o", "dia": "2026-12-28" },
     { "id": "certificado-finalizacion", "titulo": "El certificado nuevo, con los 10 módulos y su nombre en el PDF", "que": "Dice que ha terminado, no que ha aprobado: eso será el diploma. Sale solo al superar los 10 módulos (el 80 % de cada uno) y no antes de que estén todos subidos. El año se pone solo, «Oprichter» y «Academisch directeur» en neerlandés, y el PDF ya no sale sin el nombre. También en Mi progreso y en la web.", "donde": ["escuela", "web"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-28o", "dia": "2026-12-28" },

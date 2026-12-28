@@ -107,6 +107,15 @@ _CATALOG: Dict[str, Dict] = {
             preview=True,
         ),
     },
+    "fin_de_curso": {
+        "name": "Fin de curso (sigue con nosotros)",
+        "when": "Nunca sale solo: lo manda un administrador en Alumnos → Fin de curso, tras leerlo y retocarlo.",
+        "build": lambda to, name: E.send_cierre_curso_email(
+            to,
+            **_carta_de_cierre(name),
+            preview=True,
+        ),
+    },
     "acceso_cerrado": {
         "name": "Acceso cerrado a mano",
         "when": "Cuando un administrador pulsa «Parar acceso» en la ficha del alumno y marca «Avisarle por correo».",
@@ -217,6 +226,16 @@ _CATALOG: Dict[str, Dict] = {
         "build": lambda to, name: _correo_reserva(to, name),
     },
 }
+
+
+def _carta_de_cierre(name: str) -> dict:
+    from src.services.panel.cierre import carta
+
+    c = carta(
+        {"nombre": name, "entro": "2026-09-08", "hechas": 312, "directo": 21, "certificado": "AB-20270428-1a2b"},
+        "sigue", "2027-04-28", "2027-04-20",
+    )
+    return {**c, "botones": [("certificado", "Ver mi certificado", "https://app.holandesnawar.com/verificar"), ("llamada", "Planear mi última llamada", "https://app.holandesnawar.com/mensajes")]}
 
 
 def _correo_reserva(to: str, name: str):
