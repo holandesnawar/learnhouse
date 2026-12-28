@@ -12,6 +12,7 @@ Flow:
 
 from __future__ import annotations
 import asyncio
+from src.services.payments.nombre import NOMBRE_FORMACION, producto_al_dia
 from src.services.email.utils import en_hilo
 
 import json
@@ -200,7 +201,11 @@ def precio_en_stripe(clave: str, cents: int, *, mensual: bool = False, nombre: s
     def buscar() -> str:
         res = stripe.Price.list(lookup_keys=[clave], active=True, limit=1)
         datos = res.get("data") if hasattr(res, "get") else getattr(res, "data", None)
-        return _ident(list(datos or [])[0]) if datos else ""
+        if not datos:
+            return ""
+        encontrado = list(datos)[0]
+        producto_al_dia(getattr(encontrado, "product", ""))
+        return _ident(encontrado)
 
     precio = buscar()
     if not precio:
@@ -208,6 +213,7 @@ def precio_en_stripe(clave: str, cents: int, *, mensual: bool = False, nombre: s
         producto = _ident(base.get("product") if hasattr(base, "get") else getattr(base, "product", ""))
         if not producto:
             raise HTTPException(status_code=500, detail="El precio de la formación en Stripe no tiene producto")
+        producto_al_dia(producto)
         moneda = (base.get("currency") if hasattr(base, "get") else getattr(base, "currency", "eur")) or "eur"
         try:
             precio = _ident(
@@ -441,7 +447,7 @@ async def create_formacion_checkout_session() -> str:
             invoice_creation={
                 "enabled": True,
                 "invoice_data": {
-                    "description": "Formación Nawar A0-A1",
+                    "description": NOMBRE_FORMACION,
                     "footer": "Gracias por unirte a Holandés Nawar.",
                     "metadata": {"product": "formacion-a0-a1"},
                 },
@@ -506,7 +512,7 @@ async def enroll_and_checkout(
             invoice_creation={
                 "enabled": True,
                 "invoice_data": {
-                    "description": "Formación Nawar A0-A1",
+                    "description": NOMBRE_FORMACION,
                     "footer": "Gracias por unirte a Holandés Nawar.",
                     "metadata": {"product": "formacion-a0-a1"},
                 },
@@ -814,7 +820,7 @@ async def enroll_and_checkout_session(data, db_session: AsyncSession, precio_id:
             invoice_creation={
                 "enabled": True,
                 "invoice_data": {
-                    "description": "Formación Nawar A0-A1",
+                    "description": NOMBRE_FORMACION,
                     "footer": "Gracias por unirte a Holandés Nawar.",
                     "metadata": {"product": "formacion-a0-a1"},
                 },
@@ -964,7 +970,7 @@ async def enroll_and_payment_intent(data, db_session: AsyncSession) -> dict:
             currency=currency,
             customer=customer.id,
             receipt_email=email,
-            description="Formación Nawar A0-A1",
+            description=NOMBRE_FORMACION,
             payment_method_types=["card", "ideal", "klarna", "bancontact"],
             metadata={
                 "product": "formacion-a0-a1",
@@ -1336,7 +1342,7 @@ async def reintentar_factura(enrollment_id: int, db_session: AsyncSession) -> di
         customer_id=e.stripe_customer_id,
         amount=int(e.amount_cents or 0),
         currency=(e.currency or "eur").lower(),
-        description="Formación Nawar A0-A1",
+        description=NOMBRE_FORMACION,
     )
 
 
@@ -2039,7 +2045,7 @@ async def _handle_payment_intent(obj: dict, db_session: AsyncSession) -> dict:
             customer_id=customer_id,
             amount=amount,
             currency=currency,
-            description="Formación Nawar A0-A1",
+            description=NOMBRE_FORMACION,
         )
 
     # Y lo que el admin haya montado para "cuando alguien paga". Se traga sus

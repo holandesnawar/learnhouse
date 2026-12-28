@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    {"id": "2026-12-28b", "titulo": "Reuniones, cuadernos, WhatsApp en la ficha y cobro", "fecha": "2026-12-28"},
     {"id": "2026-12-28", "titulo": "Cobrar: una cifra y cómo paga", "fecha": "2026-12-28"},
     {"id": "2026-12-27j", "titulo": "Dos flashcards y un cuaderno en su sitio", "fecha": "2026-12-27"},
     {"id": "2026-12-27i", "titulo": "Los cuadernos de los módulos 1 a 5 con el logo nuevo", "fecha": "2026-12-27"},
@@ -25,10 +26,11 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
-    {"id": "reuniones-equipo", "titulo": "Reuniones del equipo", "que": "Calendario con las reuniones: propones una o varias horas, a cada uno le llega un correo para decir cuáles le van, eliges la definitiva y les llega la confirmación para su calendario. También se puede invitar a alguien de fuera.", "donde": ["escuela"], "tipo": "nuevo", "estado": "listo", "dia": "2026-12-28"},
-    {"id": "procesos-cuadernos", "titulo": "Procesos en cuadernos", "que": "Cada área es un cuaderno con su color. Dentro, sus procesos a la izquierda y el que lees a la derecha, con índice y con el anterior y el siguiente.", "donde": ["escuela"], "tipo": "mejora", "estado": "listo", "dia": "2026-12-28"},
-    {"id": "whatsapp-ficha", "titulo": "WhatsApp en la ficha del lead, con ocho mensajes", "que": "Cuatro para antes de la llamada y cuatro para después, ya escritos con su nombre.", "donde": ["escuela"], "tipo": "nuevo", "estado": "listo", "dia": "2026-12-28"},
-    {"id": "proceso-cobrar", "titulo": "El proceso definitivo de cobro", "que": "«Cómo cobrar» explica de principio a fin qué ofrecer, en qué orden y qué hacer si no paga en la llamada.", "donde": ["escuela"], "tipo": "mejora", "estado": "listo", "dia": "2026-12-28"},
+    {"id": "reuniones-equipo", "titulo": "Reuniones del equipo", "que": "Calendario con las reuniones: propones una o varias horas, a cada uno le llega un correo para decir cuáles le van, eliges la definitiva y les llega la confirmación para su calendario. También se puede invitar a alguien de fuera.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28b"},
+    {"id": "procesos-cuadernos", "titulo": "Procesos en cuadernos", "que": "Cada área es un cuaderno con su color. Dentro, sus procesos a la izquierda y el que lees a la derecha, con índice y con el anterior y el siguiente.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28b"},
+    {"id": "whatsapp-ficha", "titulo": "WhatsApp en la ficha del lead, con ocho mensajes", "que": "Cuatro para antes de la llamada y cuatro para después, ya escritos con su nombre.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28b"},
+    {"id": "proceso-cobrar", "titulo": "El proceso definitivo de cobro", "que": "«Cómo cobrar» explica de principio a fin qué ofrecer, en qué orden y qué hacer si no paga en la llamada.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28b"},
+    {"id": "nombre-en-pago", "titulo": "La página de pago, con el nombre nuevo", "que": "Dice «Formación Holandés Nawar Principiante» y «De cero a defenderte en tu día a día», sin A0-A1. También en Stripe, en Mollie y en la factura.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28b"},
     {"id": "cobrar-una-cifra", "titulo": "Cobrar: pones la cifra y eliges cómo paga", "que": "La cifra vale también para Klarna, Scalapay, in3 y Riverty. Los plazos con nosotros quedan plegados debajo. Un enlace creado y sin pagar ya no sale como «Plaza reservada».", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28"},
     {"id": "flashcards-mal-enlazadas", "titulo": "Dos flashcards que abrían otra lección", "que": "Las 2.2 del módulo 3 enseñaban las de la lección 3, y las 5.2 del módulo 5, las de la lección 2. Y el cuaderno de la lección 5 del módulo 5 pasa al final de su lección.", "donde": ["escuela"], "tipo": "arreglo", "estado": "publicado", "dia": "2026-12-27", "version": "2026-12-27j"},
     {"id": "cuadernos-logo-nuevo", "titulo": "Los cuadernos de los módulos 1 a 5 con el logo nuevo", "que": "Los 34 cuadernos (Werkboek) nuevos, cada uno al final de su lección. Donde ya había uno se cambia solo el PDF; donde no había, como en el módulo 5, se crea.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "dia": "2026-12-27", "version": "2026-12-27i"},

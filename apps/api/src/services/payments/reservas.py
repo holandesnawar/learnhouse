@@ -44,6 +44,7 @@ from datetime import datetime, timezone
 from typing import Optional
 from urllib.parse import quote
 
+from src.services.payments.nombre import NOMBRE_FORMACION
 from fastapi import HTTPException
 from sqlalchemy import update
 from sqlmodel import func, select
@@ -492,10 +493,10 @@ async def abrir_pago(token: str, db_session: AsyncSession) -> str:
     await db_session.refresh(pago)
 
     concepto = {
-        "senal": "Señal · reserva de plaza · Formación Nawar A0-A1",
-        "parcial": "Pago a cuenta · Formación Nawar A0-A1",
-        "resto": "Pago restante · Formación Nawar A0-A1",
-        "unico": "Formación Nawar A0-A1",
+        "senal": f"Señal · reserva de plaza · {NOMBRE_FORMACION}",
+        "parcial": f"Pago a cuenta · {NOMBRE_FORMACION}",
+        "resto": f"Pago restante · {NOMBRE_FORMACION}",
+        "unico": NOMBRE_FORMACION,
     }[tipo]
     metadatos = {
         "product": reserva.product or "formacion-a0-a1",

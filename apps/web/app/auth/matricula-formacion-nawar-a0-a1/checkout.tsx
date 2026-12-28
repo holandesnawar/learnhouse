@@ -24,8 +24,8 @@ import '@components/Auth/acceso.css'
 
 // Lo que se compra. La portada no va: llevaba el logo antiguo y empujaba el pago
 // hacia abajo en el móvil.
-const COURSE_TITLE = 'Formación Nawar A0-A1'
-const COURSE_SUBTITLE = 'De cero al A1 en holandés'
+const COURSE_TITLE = 'Formación Holandés Nawar Principiante'
+const COURSE_SUBTITLE = 'De cero a defenderte en tu día a día'
 // El orden importa: primero lo que el comprador viene a comprar (aprender), y
 // al final lo que remata. "Acceso de por vida" se quitó (sept 2026): no es un
 // beneficio, es una condición del producto, y ocupaba el primer sitio —el que

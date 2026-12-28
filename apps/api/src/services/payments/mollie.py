@@ -62,6 +62,7 @@ from typing import Any, Optional
 from urllib.parse import quote, urlencode
 
 import httpx
+from src.services.payments.nombre import NOMBRE_FORMACION
 from fastapi import HTTPException
 from sqlalchemy import update
 from sqlmodel import select
@@ -77,7 +78,7 @@ METODOS_DEL_ENLACE = ("mollie", "riverty")
 API = "https://api.mollie.com/v2"
 MINIMO_CENTS = 500
 MAXIMO_CENTS = 500_000
-CONCEPTO = "Formación Nawar A0-A1"
+CONCEPTO = NOMBRE_FORMACION
 TIPO_VUELTA = "riverty-vuelta"
 
 #: Las financiaciones para personas que puede ofrecer Mollie, en el orden en que

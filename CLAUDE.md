@@ -9297,6 +9297,8 @@ propuestas de reuniones llegando por mail la hora propuesta… procesos en cuade
   abierto y las carpetas, en `ManualEquipo.tsx`. El sitio va en la dirección (`cuaderno`, `pagina`; `doc` y `p`
   siguen valiendo). Donde esta ficha diga «la lista de carpetas», es la columna de dentro de un cuaderno.
 - **WhatsApp en la ficha del lead**: `GRUPOS_FICHA` en `plantillasLlamada.ts` (cuatro antes y cuatro después).
+- **Donde se paga, la formación se llama «Formación Holandés Nawar Principiante»**, sin A0-A1 (página, Stripe, Mollie y
+  factura): `services/payments/nombre.py`, que renombra también el producto en Stripe, y `COURSE_TITLE` en `checkout.tsx`.
 - **«Cómo cobrar»** (`procesos_pagos.py`) es EL proceso de cobro. Un texto nuevo del código llega solo mientras
   nadie haya editado el suyo (`HUELLAS`: añadir la de antes al cambiarlo). Los días 1, 3 y 7 son propuesta.
 

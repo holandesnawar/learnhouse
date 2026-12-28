@@ -4,7 +4,7 @@ import ElegirPlazos from './elegir'
 import Financiar from './financiar'
 
 export const metadata: Metadata = {
-  title: 'Matrícula — Formación Nawar A0-A1',
+  title: 'Matrícula — Formación Holandés Nawar Principiante',
   robots: { index: false, follow: false },
 }
 
