@@ -42,6 +42,18 @@ def test_si_se_empieza_tarde_lo_que_hay_que_hacer_pasa_a_hoy():
     assert "Reel · el problema que resuelve" not in titulos
 
 
+def test_la_plantilla_del_reto_trae_los_textos():
+    piezas = P.piezas_de_plantilla("reto", "2027-01-11", "2027-01-17", date(2026, 12, 29))
+    por = {p["titulo"]: p for p in piezas}
+    assert por["Anuncio 1 · Mis dos audios"]["fecha"] == "2027-01-04"
+    assert por["Historias · día 1"]["fecha"] == "2027-01-11"
+    assert all(p["texto"] and "{dia}" not in p["texto"] for p in piezas)
+    assert "Empezamos el lunes 11 de enero" in por["Historias · ¿te pasa esto?"]["texto"]
+    # Tres anuncios y seis reels, y lo que ya habría pasado se pone hoy.
+    assert sum(p["formato"] == "anuncio" for p in piezas) == 3 and sum(p["formato"] == "reel" for p in piezas) == 6
+    assert min(p["fecha"] for p in piezas) == "2026-12-29"
+
+
 def test_semanas_normales_con_el_tema_de_clase():
     piezas = P.piezas_de_semanas("2027-01-06", 2, {"2027-01-04": {"tema": "Los vecinos", "idea": "Cómo quejarte del ruido"}}, date(2027, 1, 5))
     assert ("2027-01-07", "Carrusel · Los vecinos: palabras y frases") in {(p["fecha"], p["titulo"]) for p in piezas}
@@ -125,3 +137,13 @@ async def test_el_calendario_entero(db, org):
     assert d["campanas"][0]["resumen"]["total"] == 0
     assert {f["id"] for f in d["formatos"]} == E._FORMATOS
     assert all(x["formato"] in E._FORMATOS for t in P.PLANTILLAS.values() for x in t["piezas"])
+
+
+def test_el_texto_del_reto_llega_entero_a_la_pieza():
+    from src.db.estudio import EstudioItem
+    from src.services.estudio import estudio as E
+
+    for p in P.piezas_de_plantilla("reto", "2027-01-11", "2027-01-17", date(2026, 12, 29)):
+        i = EstudioItem(org_id=1, tipo="idea", area="contenido")
+        E._aplicar(i, {**p, "estado": "idea", "campana_id": 1}, True)
+        assert i.texto == p["texto"].strip() and i.titulo == p["titulo"] and i.formato == p["formato"]

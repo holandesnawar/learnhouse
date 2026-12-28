@@ -12445,6 +12445,8 @@ con IA al enviar el audio… solo para testers y admin».
   Los correos están escritos allí SIN ACTIVAR: al activar el flujo «Reto 7 días», pulsar a la vez «Pasarlos a systeme.io»
   en el Panel (`correos_systeme`). ⚠️ El plan deja 10 automatizaciones activas y ya hay 10: apagar antes la regla de «Black
   Friday - lista».
+- El material (3 anuncios, 6 reels, historias, 2 correos a la lista y tareas), con los guiones escritos: plantilla «Reto de 7
+  días» del Planificador (`services/estudio/plantilla_reto.py`). En Inrō, «comenta RETO» (50766), creado SIN ACTIVAR.
 - Sin hacer: «instala la app» cuando esté en
   las tiendas. Sin probar con ElevenLabs y Claude de verdad ni en un iPhone.
 
