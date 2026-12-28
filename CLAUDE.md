@@ -9319,11 +9319,15 @@ propuestas de reuniones llegando por mail la hora propuesta… procesos en cuade
 
 ## El Panel nuevo, Dinero en tres páginas y reuniones con propuesta (28/12/2026)
 Usuario: «todo en un lateral casi infinito que me haga buscar no me gusta… Nextcloud lo tenía arriba… el lateral para
-subsecciones». **En pruebas**: lo ven los administradores y la lista de pruebas de Novedades con acceso al Panel
-(`puedeNuevo` en `OrgSidebar`); los demás, la barra de siempre. «Volver a la barra de antes», abajo del lateral.
-- **El mapa** es `seccionesNuevas` en `lib/nawar/panel.ts` (el de antes, `seccionesDe`, sigue): **una página nueva hay que
-  ponerla en los dos** (`panel.test.ts` falla si no). Piezas en `Objects/Menus/PanelNuevo.tsx`. En el móvil, el menú de
-  siempre con las secciones y las páginas como pestañas.
+subsecciones» y, de la primera versión: «mediocre… hay muchas secciones que quitaste». **En pruebas**: lo ven los
+administradores y la lista de pruebas de Novedades con acceso al Panel (`puedeNuevo` en `OrgSidebar`); los demás, la barra de siempre.
+- **Dos diseños a la vez, A y B, con un botón abajo del lateral** (`lib/nawar/panelNuevo.ts`; de serie, B): A, las secciones
+  en una barra azul arriba; B, en una columna azul a la izquierda. **Cuando elija, borrar el otro y el botón.**
+- **El mapa** es `PANEL_NUEVO` en `lib/nawar/panel.ts` (el de antes, `seccionesDe`, sigue): **una página nueva hay que
+  ponerla en los dos** (`panel.test.ts` falla si no). **Cada página, su propia fila: no volver a juntarlas.** Piezas en
+  `Objects/Menus/PanelNuevo.tsx`. En el móvil, el menú de siempre con las páginas como pestañas.
+- **El estilo** (fondo gris, tarjetas blancas) cuelga de `html.panel-nuevo` al final de `globals.css`: actúa sobre las marcas
+  `pz-…` que ponen las piezas de `ui.tsx` y sobre `.hoja-panel` (el marco de cada página). Una página nueva del Panel: esas piezas y esa clase.
 - **Una página puede meter su lista en el lateral** con `<EnLateral>` (`lib/nawar/lateral.ts`): el índice de un cuaderno,
   los canales del chat, los tableros. No poner otra columna al lado del lateral.
 - **Dinero** (`Dashboard/Pages/Dinero/`): Resumen (`services/stats/dinero.py`: lo cobrado con plazos cuenta en el mes de
@@ -9337,6 +9341,9 @@ subsecciones». **En pruebas**: lo ven los administradores y la lista de pruebas
 - «La llamada de venta», «Cobros a plazos» y «Seguimiento de alumnos» llegan solos a quien no los haya retocado
   (`procesos_equipo.al_dia`, con las huellas de lo publicado antes: al cambiar un texto, añadir la suya). El Guion y el
   Enfoque editados en el panel mandan sobre los de fábrica.
+- **La reunión de bienvenida** es la primera de las tres tutorías: la planea Miguel, el monitor, y es el primer contacto
+  tras pagar. **Avisarle el mismo día es responsabilidad del closer**, que le dice a la persona que esté pendiente del WhatsApp.
+  A un proceso retocado a mano no le llega el texto del código: `bienvenida_al_dia` le añadió solo ese trozo, una vez.
 - **Tres tutorías privadas** por alumno con el monitor: primera semana, semana 8 y final. Sin decidir con el usuario:
   el acceso (la web y las condiciones dicen 6 meses), el contrato de compromiso y separar el enlace de pago único.
 - En la app, el reto (`auth/primera-semana/armazon.tsx`) lleva su propia cabecera con una X: sin el menú de candados.
@@ -12445,6 +12452,8 @@ con IA al enviar el audio… solo para testers y admin».
   Los correos están escritos allí SIN ACTIVAR: al activar el flujo «Reto 7 días», pulsar a la vez «Pasarlos a systeme.io»
   en el Panel (`correos_systeme`). ⚠️ El plan deja 10 automatizaciones activas y ya hay 10: apagar antes la regla de «Black
   Friday - lista».
+- El material (3 anuncios, 6 reels, historias, 2 correos a la lista y tareas), con los guiones escritos: plantilla «Reto de 7
+  días» del Planificador (`services/estudio/plantilla_reto.py`). En Inrō, «comenta RETO» (50766), creado SIN ACTIVAR.
 - Sin hacer: «instala la app» cuando esté en
   las tiendas. Sin probar con ElevenLabs y Claude de verdad ni en un iPhone.
 

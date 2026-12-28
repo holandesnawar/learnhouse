@@ -110,7 +110,7 @@ export default function WorkflowsPage() {
   }
 
   return (
-    <div className="h-full w-full bg-white px-4 sm:px-9 py-6 sm:py-9 pb-10">
+    <div className="hoja-panel h-full w-full bg-white px-4 sm:px-9 py-6 sm:py-9 pb-10">
       <CabeceraPagina
         titulo="Automatizaciones"
         descripcion="Lo que la escuela hace sola, y lo que quieras añadirle tú."

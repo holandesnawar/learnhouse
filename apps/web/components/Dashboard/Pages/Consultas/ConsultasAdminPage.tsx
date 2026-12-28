@@ -217,7 +217,7 @@ export default function ConsultasAdminPage() {
   }
 
   return (
-    <div className="h-full w-full bg-[#f8f8f8] flex flex-col">
+    <div className="hoja-panel h-full w-full bg-[#f8f8f8] flex flex-col">
       {/* Cabecera */}
       <div className="px-4 sm:px-9 pt-6 sm:pt-8 pb-4 shrink-0">
         <div className="flex items-center justify-between gap-2">

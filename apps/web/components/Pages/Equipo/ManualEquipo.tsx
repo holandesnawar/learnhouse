@@ -10,6 +10,7 @@
  * a tocar. Sale en el panel (Procesos) y en la sala de profesores.
  * Servidor: apps/api/src/services/equipo/procesos.py.
  */
+import EnElCuerpo from '@components/Objects/EnElCuerpo'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Plus,
@@ -687,13 +688,32 @@ function FilaProceso({
 function MenuCarpeta({ c, acciones, aLaVista }: { c: Carpeta<DocManual>; acciones: AccionesCarpeta; aLaVista?: boolean }) {
   const [abierto, setAbierto] = useState(false)
   const ref = React.useRef<HTMLDivElement>(null)
+  const lista = React.useRef<HTMLDivElement>(null)
+  const [sitio, setSitio] = useState<React.CSSProperties>({})
+  // Cuelga del cuerpo de la página: dentro del lateral salía cortado.
+  const abrir = () => {
+    const r = ref.current?.getBoundingClientRect()
+    if (r) {
+      const left = Math.min(Math.max(8, r.right - 240), window.innerWidth - 248)
+      setSitio(r.bottom + 230 > window.innerHeight ? { left, bottom: window.innerHeight - r.top + 4 } : { left, top: r.bottom + 4 })
+    }
+    setAbierto((v) => !v)
+  }
   useEffect(() => {
     if (!abierto) return
     const fuera = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setAbierto(false)
+      const t = e.target as Node
+      if (!ref.current?.contains(t) && !lista.current?.contains(t)) setAbierto(false)
     }
+    const cerrar = () => setAbierto(false)
     document.addEventListener('mousedown', fuera)
-    return () => document.removeEventListener('mousedown', fuera)
+    window.addEventListener('scroll', cerrar, true)
+    window.addEventListener('resize', cerrar)
+    return () => {
+      document.removeEventListener('mousedown', fuera)
+      window.removeEventListener('scroll', cerrar, true)
+      window.removeEventListener('resize', cerrar)
+    }
   }, [abierto])
   const opcion = 'w-full text-left px-3 py-2 text-[14px] text-[#1F2440] hover:text-[#0b2da0] flex items-center gap-2.5'
   const hacer = (f: () => void) => () => {
@@ -703,7 +723,7 @@ function MenuCarpeta({ c, acciones, aLaVista }: { c: Carpeta<DocManual>; accione
   return (
     <div ref={ref} className="relative shrink-0">
       <button
-        onClick={() => setAbierto((v) => !v)}
+        onClick={abrir}
         title={`Opciones de «${c.nombre}»`}
         aria-label={`Opciones de ${c.nombre}`}
         className={`w-8 h-8 inline-flex items-center justify-center rounded-md text-[#8A91AD] hover:text-[#0b2da0] ${abierto || aLaVista ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100'}`}
@@ -711,7 +731,8 @@ function MenuCarpeta({ c, acciones, aLaVista }: { c: Carpeta<DocManual>; accione
         <MoreHorizontal size={17} />
       </button>
       {abierto ? (
-        <div className="absolute right-0 top-9 z-30 w-60 rounded-xl border border-[#E4E8F2] bg-white py-1.5 shadow-lg">
+        <EnElCuerpo>
+        <div ref={lista} style={sitio} className="fixed w-60 rounded-xl border border-[#E4E8F2] bg-white py-1.5 shadow-lg">
           <button className={opcion} onClick={hacer(() => acciones.nuevoEn(c.ruta))}>
             <Plus size={15} className="text-[#8A91AD]" /> Nuevo proceso aquí
           </button>
@@ -732,6 +753,7 @@ function MenuCarpeta({ c, acciones, aLaVista }: { c: Carpeta<DocManual>; accione
             <Trash2 size={15} /> {c.nivel ? 'Borrar la carpeta' : 'Borrar el cuaderno'}
           </button>
         </div>
+        </EnElCuerpo>
       ) : null}
     </div>
   )

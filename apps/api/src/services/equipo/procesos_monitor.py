@@ -35,6 +35,7 @@ RESUMEN = "Cada semana: a quién escribir, qué mensaje mandar por WhatsApp, las
 #: La letra de lo publicado antes (`procesos_equipo.al_dia`). ⚠️ Al cambiar el texto, añadir la de ahora.
 HUELLAS = {
     "035a0082ceb8a47a", "1d205ace9d7f379a", "63593d02811e49b0", "8205d260300f1f40",
+    "1cf8a966afc57222", "0355c6d43c0fcec1",
 }
 
 TEXTO = """## En corto
@@ -80,18 +81,21 @@ Tu nota sale con tu nombre y la fecha. La dirección la lee.
 Cada alumno nuevo tiene **tres tutorías privadas** contigo en sus 16 semanas. Van por WhatsApp o Google Meet.
 
 | Cuándo | Cuánto | Para qué |
-| **La primera semana** | 30 minutos | Conocerle, ver su nivel y enseñarle la escuela |
+| **La primera semana: la reunión de bienvenida** | 30 minutos | Conocerle, ver su nivel y enseñarle la escuela |
 | **En la semana 8** | 15 o 20 minutos | Ver cómo va y ajustar su ritmo |
 | **Al final, en la semana 16** | 30 minutos | Repasar lo aprendido y ver qué hace después |
 
 **Para hoy** te avisa: el alumno sale como «Alumno nuevo», después con la llamada de la semana 8 y al final de su camino.
 
-**La primera**
-1. Escríbele en los dos primeros días con «Presentarme» y quedad esa misma semana. El closer ya le ha dicho que le vas a escribir.
-2. Pregúntale para qué quiere el neerlandés y qué días va a estudiar.
-3. Que se presente en neerlandés, como le salga: es lo que después vas a comparar.
-4. Que comparta pantalla: la primera lección, sus clases en directo, Consultas y los avisos del móvil.
-5. Mándale la prueba escrita de nivel. [POR COMPLETAR: enlace de la prueba]
+**La primera: la reunión de bienvenida**
+Eres su primer contacto con nosotros después de pagar.
+1. **El closer te avisa** el día que paga, con su nombre, su teléfono, para qué quiere el neerlandés y qué días le van bien. Escríbele **ese día o al siguiente** y quedad esa misma semana. Ya sabe que le vas a escribir y está esperando tu mensaje. En **Para hoy** tienes el mensaje ya escrito.
+2. Si ves un alumno nuevo en **Para hoy** y nadie te ha avisado, escríbele igual y díselo al closer.
+3. Empieza por él: para qué quiere el neerlandés y qué días va a estudiar.
+4. Enséñale la escuela. Que comparta pantalla y lo haga él: la primera lección, sus clases en directo, Consultas y los avisos del móvil.
+5. Explícale cómo es una semana normal y dónde preguntar si se atasca.
+6. Que se presente en neerlandés, como le salga: es lo que después vas a comparar.
+7. Mándale la prueba escrita de nivel. [POR COMPLETAR: enlace de la prueba]
 
 **La de mitad de camino**
 1. Qué ha conseguido ya y qué le cuesta.
@@ -157,7 +161,7 @@ Si te apetece, compártelo en el canal de Victorias de la comunidad, que anima m
 ## Está bien hecho cuando
 - Cada lunes has mirado la lista y escrito a los que necesitaban atención y a los nuevos.
 - Cada alumno al que has escrito tiene tu nota de esa semana.
-- Cada alumno nuevo ha tenido su primera tutoría en los siete primeros días.
+- Cada alumno nuevo ha tenido su reunión de bienvenida en los siete primeros días.
 - Nadie lleva dos semanas en «Necesita atención» sin que tú o la dirección le hayáis escrito.
 - Lo de pagos, pausas, quejas o dejarlo ha llegado a la dirección el mismo día.
 """

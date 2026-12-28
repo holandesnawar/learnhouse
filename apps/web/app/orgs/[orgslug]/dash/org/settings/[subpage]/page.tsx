@@ -35,7 +35,7 @@ export default function AjustesEscuelaPage(props: { params: Promise<OrgParams> }
   const parte = PARTES.find((p) => p.id === subpage) ?? PARTES[0]
   const { Pagina } = parte
   return (
-    <div className="h-full w-full bg-white px-4 sm:px-9 py-6 sm:py-9 pb-10">
+    <div className="hoja-panel h-full w-full bg-white px-4 sm:px-9 py-6 sm:py-9 pb-10">
       <CabeceraPagina
         titulo="La escuela"
         descripcion={parte.que || undefined}

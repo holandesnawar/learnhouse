@@ -149,7 +149,7 @@ const SECCIONES: Record<string, { titulo: string; icono: React.ReactNode; que: s
   clientes: { titulo: 'Clientes', icono: <UserCheck {...ICONO} />, que: 'Quién ha pagado, cuánto, si sigue entrando y la comisión del closer.' },
   // Las tres del Panel nuevo (28/12/2026): el Resumen, Cobros y Gastos.
   dinero: { titulo: 'Resumen', icono: <Wallet {...ICONO} />, que: 'Lo que ha entrado, lo que ha salido y lo que queda, mes a mes.' },
-  cobros: { titulo: 'Cobros', icono: <UserCheck {...ICONO} />, que: 'Quién ha pagado, qué le falta por pagar y la comisión de cada venta.' },
+  cobros: { titulo: 'Clientes', icono: <UserCheck {...ICONO} />, que: 'Quién ha pagado, qué le falta por pagar y la comisión de cada venta.' },
   'gastos-mes': { titulo: 'Gastos', icono: <Receipt {...ICONO} />, que: 'Lo que gastas cada mes, con su factura.' },
   plazos: { titulo: 'Pagos a plazos', icono: <CalendarClock {...ICONO} />, que: 'Quién paga a plazos, en qué pago va y los cobros que fallan.' },
   facturas: { titulo: 'Facturas', icono: <Receipt {...ICONO} />, que: 'Las facturas de los alumnos (Stripe) y las de la empresa.' },
@@ -397,7 +397,7 @@ export default function EstadisticasPage() {
     // Mismo marco que el resto del panel (Avisos, Cursos): sin esto el
     // contenido se pegaba a los bordes de la pantalla en el móvil. El hueco
     // de abajo para la barra del navegador ya lo pone el layout del panel.
-    <div className="h-full w-full bg-white px-4 sm:px-9 py-6 sm:py-9 pb-10 space-y-5 sm:space-y-6">
+    <div className="hoja-panel h-full w-full bg-white px-4 sm:px-9 py-6 sm:py-9 pb-10 space-y-5 sm:space-y-6">
       {/* El título es el de la sección que se ha abierto en la barra, con una
           línea que dice para qué sirve (04/11/2026). Antes todo se llamaba
           "Estadísticas" con pestañas debajo que repetían la barra, y el closer

@@ -27,7 +27,7 @@ PROCESOS: list[tuple[str, str, str, str]] = [
         "Alta de un alumno nuevo",
         "Del pago a su primera semana: qué hace la escuela sola y qué miramos nosotros.",
         """## En corto
-- **Quién**: dirección. El closer que cerró la venta avisa si la persona le dice que no le ha llegado nada.
+- **Quién**: dirección. El closer que cerró la venta avisa a Miguel, el monitor, el mismo día que la persona paga.
 - **Cuándo**: el mismo día que paga y otra vez a los 3 o 4 días.
 - **Cuánto tarda**: 5 minutos por alumno.
 
@@ -50,7 +50,12 @@ PROCESOS: list[tuple[str, str, str, str]] = [
 - Si no lo encuentra: Progreso → abre su fila → «No puede entrar: darle un enlace para crear su contraseña» → «Solo copiar el enlace» → pégaselo en WhatsApp.
 - Si pagó con un correo equivocado: Progreso → abre su fila → «Cambiar el correo con el que entra». Su pago, su ficha y sus notas se pasan solos al correo nuevo.
 
-### 4. Su primera semana (a los 3 o 4 días)
+### 4. La reunión de bienvenida con Miguel
+- La planea **Miguel**, el monitor de la formación, y es el primer contacto del alumno con nosotros: le enseña la escuela y le explica cómo funciona todo.
+- **El closer** avisa a Miguel el día del pago y le dice a la persona que esté pendiente del WhatsApp para planearla (está en «Cómo cobrar», paso 6).
+- Mira a los 3 o 4 días que ya tienen fecha. Si no, pregúntale a Miguel.
+
+### 5. Su primera semana (a los 3 o 4 días)
 - Abre su ficha (Progreso → su nombre) y mira dos cosas: «Vídeo de bienvenida» (si lo ha visto) y «Su objetivo» (si rellenó «Tu plan»).
 - Si falta alguna, un WhatsApp corto: «¿Qué tal los primeros días? Empieza por el vídeo de bienvenida del Inicio y luego la lección 1, te lleva 20 minutos.»
 - Escribe su primera nota en Panel → Alumnos → Seguimiento: qué te contó en la llamada (para qué lo quiere, cuánto tiempo tiene) y cómo lo ves. La nota de la llamada del closer está en su ficha.
@@ -61,7 +66,7 @@ PROCESOS: list[tuple[str, str, str, str]] = [
 - **Es una cuenta del equipo o de prueba con rol de alumno**: en su ficha, «Sacar de los números».
 
 ## Está bien hecho cuando
-Ha entrado, está en «Programa nuevo» y tiene su primera nota en Seguimiento.
+Ha entrado, está en «Programa nuevo», ha tenido su reunión de bienvenida con Miguel y tiene su primera nota en Seguimiento.
 """,
     ),
     (

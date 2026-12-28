@@ -20,7 +20,8 @@ Cómo está hecho:
   su día. Es lo que se lee para la siguiente.
 - **Plantillas**: el plan de un lanzamiento, de una clase gratis o de unas
   semanas normales. Solo ponen el esqueleto (qué toca y qué día); los textos los
-  escribe el equipo. Nada inventado.
+  escribe el equipo. Nada inventado. La del reto de 7 días (28/12) sí los trae
+  (`plantilla_reto.py`).
 - **Repetir una campaña**: copia sus piezas a otra con los días corridos, sin
   marcar nada como publicado.
 - Además se VEN, sin poder tocarlos aquí, las clases en directo y las vacaciones:
@@ -43,6 +44,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.db.campana import Campana
 from src.db.estudio import EstudioItem
 from src.services.estudio import estudio as E
+from src.services.estudio.plantilla_reto import PLANTILLA as RETO
 
 CONTENT_DIR = Path("content")
 MAX_ARCHIVO_BYTES = 50 * 1024 * 1024
@@ -125,6 +127,7 @@ PLANTILLAS: dict[str, dict] = {
         ],
     },
 }
+PLANTILLAS["reto"] = RETO
 
 #: Una semana normal de contenido (0 = lunes).
 SEMANA_NORMAL = [
@@ -141,6 +144,15 @@ def _dia(texto: Any) -> Optional[date]:
         return date.fromisoformat(str(texto or "")[:10])
     except ValueError:
         return None
+
+
+_DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+_MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+
+
+def _en_letra(d: date) -> str:
+    """«el lunes 11 de enero». Pura."""
+    return f"el {_DIAS[d.weekday()]} {d.day} de {_MESES[d.month - 1]}"
 
 
 def piezas_de_plantilla(clave: str, inicio: str, fin: str = "", hoy: Optional[date] = None) -> list[dict]:
@@ -172,7 +184,10 @@ def piezas_de_plantilla(clave: str, inicio: str, fin: str = "", hoy: Optional[da
             if p["formato"] not in SIN_MATERIAL:
                 continue
             dia = hoy
-        salida.append({"fecha": dia.isoformat(), "hora": p["hora"], "formato": p["formato"], "titulo": p["titulo"], "objetivo": p["objetivo"]})
+        pieza = {"fecha": dia.isoformat(), "hora": p["hora"], "formato": p["formato"], "titulo": p["titulo"], "objetivo": p["objetivo"]}
+        if p.get("texto"):
+            pieza["texto"] = p["texto"].replace("{dia}", _en_letra(d0))
+        salida.append(pieza)
     return sorted(salida, key=lambda x: (x["fecha"], x["hora"] or "99"))
 
 

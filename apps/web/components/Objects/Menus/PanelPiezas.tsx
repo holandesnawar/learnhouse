@@ -69,6 +69,10 @@ import {
   Wallet,
   Warning,
   X,
+  ChartPieSlice,
+  FolderOpen,
+  Path,
+  Target,
 } from '@phosphor-icons/react'
 import { buscarPaginas, dondeEstoy, type Donde, type PaginaPanel, type SeccionId, type SeccionPanel } from '@/lib/nawar/panel'
 
@@ -87,6 +91,13 @@ export const ICONO_SECCION: Record<SeccionId, React.ElementType> = {
 export const ICONO_PAGINA: Record<string, React.ElementType> = {
   reuniones: CalendarPlus,
   hoy: House,
+  seguimiento: CalendarCheck,
+  camino: Path,
+  enfoque: Target,
+  'recursos-venta': FolderOpen,
+  'dinero-resumen': ChartPieSlice,
+  cobros: UserCircle,
+  'gastos-mes': Coins,
   planificador: CalendarDots,
   estudio: Lightbulb,
   matriculas: Kanban,

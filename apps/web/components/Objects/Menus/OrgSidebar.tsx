@@ -29,7 +29,8 @@ import { claveClase, novedadesPorClase } from '@/lib/nawar/novedadesClase'
 import { useUnreadCommunity } from '@/hooks/queries/useUnreadCommunity'
 import { useCursosEnDirecto } from '@/hooks/queries/useCursosEnDirecto'
 import { getAPIUrl, getUriWithOrg } from '@services/config/config'
-import { logoEscuela } from '@/lib/brand'
+import { logoEscuela, nEscuela } from '@/lib/brand'
+import { useIsomorphicLayoutEffect } from 'usehooks-ts'
 import { getCommunities, type Community } from '@services/communities/communities'
 import { splitChannelEmoji } from '@/lib/communities/channelEmoji'
 import { IconoCanal } from '@components/Objects/Communities/IconoCanal'
@@ -91,7 +92,8 @@ import {
 import { espacioAlEntrar, espacioDeRuta, inicioDe, type Espacio } from '@/lib/nawar/espacios'
 import { barraAdmin, dondeEstoy, hojas, seccionDeRuta, seccionesDe, seccionesNuevas, type PaginaPanel } from '@/lib/nawar/panel'
 import { BuscadorPanel, ICONO_PAGINA, ICONO_SECCION, nombreConSeccion, TiraPanel, useFavoritos } from '@components/Objects/Menus/PanelPiezas'
-import { CabeceraPanel, LateralPanel } from '@components/Objects/Menus/PanelNuevo'
+import { BarraAlta, BarraFina, Carril, LateralPanel, useConLateral } from '@components/Objects/Menus/PanelNuevo'
+import { disenoGuardado, guardarDiseno, ponerPanelNuevo, type Diseno } from '@/lib/nawar/panelNuevo'
 import { ponerEspacios, useEspacio } from '@/lib/nawar/espacioStore'
 
 import { FONDO_MARCA, ACTIVO_SOBRE_MARCA } from '@/lib/nawar/marca'
@@ -534,7 +536,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const conRetos = !!accesoReto?.equipo
   // El Panel nuevo (28/12/2026, en pruebas: administradores y la lista): las
   // secciones arriba y el lateral solo con las páginas de la abierta. Lo pintan
-  // CabeceraPanel y LateralPanel. Se recuerda para no enseñar un instante la
+  // `PanelNuevo.tsx`. Se recuerda para no enseñar un instante la
   // barra de antes, y se puede volver a ella.
   const estadoNuevo = useLoNuevoEstado()
   const [recordado, setRecordado] = useState(!!memoria.nuevo)
@@ -555,6 +557,13 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   }, [estadoNuevo, miId])
   const puedeNuevo = conEspacios && (estadoNuevo ? !!estadoNuevo.pruebas : recordado)
   const panelNuevo = enTrabajo && puedeNuevo && !deAntes
+  // Los dos diseños que está comparando (A y B).
+  const [diseno, setDiseno] = useState<Diseno>('b')
+  useEffect(() => setDiseno(disenoGuardado()), [])
+  useIsomorphicLayoutEffect(() => {
+    ponerPanelNuevo(panelNuevo ? diseno : '')
+    return () => ponerPanelNuevo('')
+  }, [panelNuevo, diseno])
   const cambiarPanel = (antes: boolean) => {
     setDeAntes(antes)
     try {
@@ -1325,6 +1334,27 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       )
     })
 
+  // Lo que comparten los dos diseños del Panel nuevo.
+  const seccionNueva = secciones.find((x) => x.id === seccionActual) || secciones[0]
+  const conLateral = useConLateral(seccionNueva, cerrada)
+  const marcoNuevo = {
+    secciones,
+    actual: seccionActual,
+    dir,
+    inicio: dir(secciones[0].paginas[0].href),
+    escuela: {
+      href: dir(inicioDe('escuela', isAdmin)),
+      nuevos: nuevosEn('escuela'),
+      onClick: () => {
+        memoria.espacio = 'escuela'
+        ponerEspacios({ espacio: 'escuela' })
+      },
+    },
+    sinLeerChat,
+    cerrada,
+    onBarra: alternarBarra,
+  }
+
   // Las pestañas de la sección, en el hueco que deja cada marco (la escuela y
   // /dash) encima de la página.
   const [hueco, setHueco] = useState<HTMLElement | null>(null)
@@ -1450,29 +1480,18 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       </header>
 
       {/* Franja de arriba en el ordenador: blanca al lado de la barra azul, o azul de lado a lado con la barra blanca. */}
-      {panelNuevo ? (
-        <CabeceraPanel
-          secciones={secciones}
-          actual={seccionActual}
-          dir={dir}
-          logo={logoSobreAzul}
-          inicio={dir(secciones[0].paginas[0].href)}
-          escuela={{
-            href: dir(inicioDe('escuela', isAdmin)),
-            nuevos: nuevosEn('escuela'),
-            onClick: () => {
-              memoria.espacio = 'escuela'
-              ponerEspacios({ espacio: 'escuela' })
-            },
-          }}
-          sinLeerChat={sinLeerChat}
-          cerrada={cerrada}
-          onBarra={alternarBarra}
-        >
+      {panelNuevo && diseno === 'a' ? (
+        <BarraAlta {...marcoNuevo} logo={logoSobreAzul}>
           <MessagesBell orgslug={orgslug} />
           <NotificationsBell orgslug={orgslug} />
           <MenuPerfil />
-        </CabeceraPanel>
+        </BarraAlta>
+      ) : panelNuevo ? (
+        <BarraFina {...marcoNuevo} conLateral={conLateral}>
+          <MessagesBell orgslug={orgslug} claro />
+          <NotificationsBell orgslug={orgslug} claro />
+          <MenuPerfil claro />
+        </BarraFina>
       ) : azul ? (
         <header
           className={`cabecera-app hidden md:flex fixed top-0 right-0 ${cerrada ? 'left-0 pl-2.5' : `left-[260px] ${enTrabajo ? 'pl-9' : 'pl-5'}`} h-14 items-center gap-3 pr-5 bg-white border-b border-[#E6EAF3]`}
@@ -1524,14 +1543,23 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       )}
 
       {/* La barra del ordenador (nada si está cerrada). */}
+      {panelNuevo && diseno === 'b' ? <Carril {...marcoNuevo} n={nEscuela(org, 'oscuro')} /> : null}
       {cerrada ? null : panelNuevo ? (
-        <LateralPanel
-          seccion={secciones.find((s) => s.id === seccionActual) || secciones[0]}
-          donde={donde}
-          dir={dir}
-          avisos={{ chat: sinLeerChat }}
-          onVolverAntes={() => cambiarPanel(true)}
-        />
+        conLateral ? (
+          <LateralPanel
+            seccion={seccionNueva}
+            donde={donde}
+            dir={dir}
+            avisos={{ chat: sinLeerChat }}
+            diseno={diseno}
+            onDiseno={(d) => {
+              setDiseno(d)
+              guardarDiseno(d)
+            }}
+            onBarra={alternarBarra}
+            onVolverAntes={() => cambiarPanel(true)}
+          />
+        ) : null
       ) : azul ? (
         <aside className="barra-app hidden md:flex flex-col w-[260px] shrink-0 sticky top-0 -mt-14 h-[100dvh] border-r border-white/10" style={FONDO_MARCA}>
           {Barra({ conLogo: true })}

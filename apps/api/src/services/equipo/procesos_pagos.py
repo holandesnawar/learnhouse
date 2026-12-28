@@ -47,7 +47,7 @@ TITULO = "Cómo cobrar: qué forma de pago usar y qué ve la persona"
 RESUMEN = "Del «sí» al primer día: qué forma de pago ofrecer y en qué orden, qué ve en su móvil, qué hacer si no se lo aprueban o si no paga ese día."
 
 #: Lo que se ha publicado antes: un proceso con esta letra no lo ha retocado nadie.
-HUELLAS = {"8c19a1d8c8019424", "2d62d0597760c094", "f81e6adcee0912db", "27747031bd4f3a90"}
+HUELLAS = {"8c19a1d8c8019424", "2d62d0597760c094", "f81e6adcee0912db", "27747031bd4f3a90", "c88983c9c9a0107b", "d4b033199ed99617"}
 
 TEXTO = """## En corto
 - **Quién**: el closer que lleva la llamada.
@@ -63,8 +63,10 @@ TEXTO = """## En corto
 3. Si lo quiere en varias veces, vas por orden: **in3, Scalapay, Klarna** y, si no se lo aprueba nadie, **con nosotros**.
 4. Creas el enlace y se lo mandas **sin colgar**.
 5. Paga contigo al lado. Si no se lo aprueban, pasas a la siguiente forma.
-6. Abre el correo de su contraseña y entra en la escuela. Entonces cuelgas.
-7. Apuntas en su ficha cómo ha pagado. Si hoy no ha pagado, le pones fecha.
+6. Abre el correo de su contraseña y entra en la escuela.
+7. Le dices que la vamos a llamar para su **reunión de bienvenida** y que esté pendiente del WhatsApp. Entonces cuelgas.
+8. **Avisas a Miguel** ese mismo día para que la planee.
+9. Apuntas en su ficha cómo ha pagado. Si hoy no ha pagado, le pones fecha.
 
 ## Qué preguntarle
 1. «¿Prefieres pagarlo de una vez o en varias?»
@@ -150,8 +152,19 @@ Ahí ya no estamos nosotros. Abajo tienes qué ve en cada una.
 ### 5. Comprueba que ha entrado
 Al terminar vuelve a la escuela y ve «¡Bienvenid@ a Holandés Nawar!». En unos minutos le llega el correo para crear su contraseña. **No cuelgues hasta que lo haya abierto**: si no lo ve, que mire en Spam y en Promociones. Su tarjeta pasa sola a **Ganada**.
 
-### 6. Apúntalo
-En su ficha, en **Notas**: con qué ha pagado y, si alguna le dijo que no, cuál. Si ha pagado con nuestros plazos, escribe también que sabe qué día se le cobra cada mes.
+### 6. Avisa a Miguel para la reunión de bienvenida
+**Es responsabilidad tuya, del closer que ha cobrado.** Miguel es el monitor de la formación y su primer contacto con nosotros después de pagar: le enseña la escuela, le explica cómo funciona todo y resuelve sus primeras dudas.
+
+1. **Díselo a la persona antes de colgar**: «Ya estás dentro. Lo siguiente es tu reunión de bienvenida con Miguel, el monitor de la formación: te enseña la escuela y te explica cómo funciona todo. Nos ponemos en contacto contigo para planearla, así que estate pendiente del WhatsApp y contéstanos en cuanto puedas».
+2. **Pregúntale qué días y a qué horas le va bien**, para que Miguel no empiece de cero.
+3. **Escribe a Miguel nada más colgar**, el mismo día. Cópialo y rellénalo:
+
+«Hola Miguel, tenemos alumno nuevo: [nombre], [teléfono]. Acaba de pagar y ya puede entrar en la escuela. Quiere el neerlandés para [para qué]. Le va bien [días y horas]. ¿Le escribes para planear su reunión de bienvenida?»
+
+Miguel le escribe y pone el día y la hora. Tú no tienes que agendarla, solo asegurarte de que Miguel lo sabe y de que la persona espera su mensaje.
+
+### 7. Apúntalo
+En su ficha, en **Notas**: con qué ha pagado y, si alguna le dijo que no, cuál. Si ha pagado con nuestros plazos, escribe también que sabe qué día se le cobra cada mes. Y una línea más: **«Miguel avisado»**, con la fecha.
 
 ## Qué ve con in3
 Si ya lo ha usado antes, pone su número de móvil y va directa a su plan (paso 5). La primera vez son unos minutos más:
@@ -259,6 +272,7 @@ El enlace vale 14 días. Si ha caducado, crea otro: el viejo no cobra nada.
 - **No le llega el código por SMS**: que revise el número con su prefijo (+31, +32…), espere un minuto y pida otro.
 - **Le falla la tarjeta**: suele ser el límite de su banco. Que lo suba en su app o que pague con iDEAL, en el mismo enlace.
 - **Ha pagado y no le llega el correo**: mira en su ficha si sale el pago. Si sale y no lo encuentra en Spam, avisa a dirección, que le da otro enlace para entrar.
+- **Ha pagado y nadie le ha escrito para la bienvenida**: pregúntale a Miguel ese mismo día si le llegó tu aviso.
 - **Pide un descuento**: no lo decides tú. Dile que lo preguntas y contéstale el mismo día.
 - **Cierra la página sin querer**: que abra otra vez el mismo enlace.
 - **Quiere que le devolvamos el dinero**: no lo gestiones tú. Pásalo a dirección el mismo día.
@@ -277,6 +291,7 @@ El enlace vale 14 días. Si ha caducado, crea otro: el viejo no cobra nada.
 ## Está bien hecho cuando
 - La persona sabe cuánto paga, qué días y a quién, antes de pulsar el botón.
 - Ha abierto el correo de la contraseña antes de colgar.
+- Sabe que la vamos a llamar para su reunión de bienvenida, y Miguel está avisado el mismo día.
 - En su ficha hay una nota con la forma de pago que ha elegido y, si le dijeron que no, con cuál.
 - Nadie se queda en **Por pagar** sin fecha de volver a llamar.
 """

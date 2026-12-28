@@ -3063,3 +3063,67 @@ html.entrada-sale .entrada-web { opacity: 0; pointer-events: none; transition: o
 @keyframes entrada-tope { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .entrada-web img { animation: none; } }
 @media print { html.entrada .entrada-web { display: none; } }
+
+/* ── El Panel nuevo (28/12/2026, en pruebas) ──────────────────────────────────
+   Solo con `html.panel-nuevo`, que pone OrgSidebar (`lib/nawar/panelNuevo.ts`):
+   a los closers y a quien sigue con la barra de antes no les cambia nada.
+   `--cab` es el alto de su barra de arriba (la de siempre mide 3.5rem). */
+html.panel-nuevo { --cab: 4rem; --panel-lienzo: #f4f6fb; }
+html.panel-a { --cab: 5.25rem; }
+@media (min-width: 768px) {
+  html.panel-nuevo { --editor-barra-top: var(--cab); }
+  html.panel-nuevo .contenido-app { padding-top: var(--cab); }
+  html.panel-nuevo .top-14 { top: var(--cab); }
+  html.panel-nuevo .h-\[calc\(100dvh-3\.5rem\)\] { height: calc(100dvh - var(--cab)); }
+  html.panel-nuevo .min-h-\[calc\(100dvh-3\.5rem\)\] { min-height: calc(100dvh - var(--cab)); }
+  html.panel-nuevo .contenido-panel .h-screen { height: calc(100dvh - var(--cab)); }
+}
+
+/* El aspecto de las páginas en el Panel nuevo: gris claro de fondo y lo de dentro
+   en tarjetas blancas. Las marcas `pz-…` las ponen las piezas de Panel/ui.tsx. */
+html.panel-nuevo .contenido-panel,
+html.panel-nuevo [data-platform-bg] { background-color: var(--panel-lienzo) !important; }
+html.panel-nuevo .hoja-panel { background-color: transparent; }
+html.panel-nuevo .pz-tarjeta { border-color: #e3e6f0; border-radius: 14px; }
+html.panel-nuevo .hoja-panel .pz-seccion,
+html.panel-nuevo .hoja-panel .pz-tira,
+html.panel-nuevo .hoja-panel .pz-tabla {
+  background: #fff;
+  border: 1px solid #e3e6f0;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(20, 25, 70, 0.04);
+}
+html.panel-nuevo .hoja-panel .pz-seccion { padding: 18px 20px; }
+html.panel-nuevo .hoja-panel .pz-tabla { border-collapse: separate; border-spacing: 0; }
+html.panel-nuevo .hoja-panel .pz-tabla :is(th, td):first-child { padding-left: 18px; }
+html.panel-nuevo .hoja-panel .pz-tabla :is(th, td):last-child { padding-right: 18px; }
+html.panel-nuevo .hoja-panel .pz-tabla tr:last-child td { border-bottom: 0; }
+html.panel-nuevo .hoja-panel .pz-tabla th { color: #5a6184; font-weight: 600; }
+@media (min-width: 1024px) {
+  html.panel-nuevo .hoja-panel .pz-tira > * { padding-left: 20px; }
+}
+@media (max-width: 1023px) {
+  html.panel-nuevo .hoja-panel .pz-tira > * { padding-left: 16px; }
+}
+/* Lo que ya va dentro de una tarjeta, una ventana o una ficha no lleva otra. */
+html.panel-nuevo .hoja-panel :is(.pz-seccion, .pz-tarjeta, .fixed, [role='dialog'], dialog) :is(.pz-seccion, .pz-tira, .pz-tabla) {
+  background: transparent;
+  border-width: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+html.panel-nuevo .hoja-panel :is(.pz-seccion, .pz-tarjeta, .fixed, [role='dialog'], dialog) .pz-seccion { padding: 0; }
+html.panel-nuevo .hoja-panel :is(.pz-seccion, .pz-tarjeta, .fixed, [role='dialog'], dialog) .pz-tabla :is(th, td):first-child { padding-left: 0; }
+html.panel-nuevo .hoja-panel :is(.pz-seccion, .pz-tarjeta, .fixed, [role='dialog'], dialog) .pz-tabla :is(th, td):last-child { padding-right: 0; }
+html.panel-nuevo .pz-pri { background: #1d0084; border-color: #1d0084; }
+html.panel-nuevo .pz-pri:hover { background: #2a10a8; border-color: #2a10a8; }
+html.panel-nuevo .pz-filtro.pz-on { background: #1d0084; border-color: #1d0084; }
+html.panel-nuevo .pz-seg { background: #e8ebf5; border-color: transparent; border-radius: 10px; padding: 3px; }
+html.panel-nuevo .pz-seg .pz-on { background: #fff; color: #0e1330; box-shadow: 0 1px 2px rgba(20, 25, 70, 0.14); }
+html.panel-nuevo .hoja-panel :is(.pz-seccion, .pz-tarjeta, .fixed, [role='dialog']) .pz-tira > *:first-child { padding-left: 0; }
+html.panel-nuevo .hoja-panel :is(.fixed, [role='dialog']) .pz-tira > *:not(:first-child) { padding-left: 14px; padding-right: 8px; }
+/* En la maqueta que eligió, el tablero empieza sin párrafo de instrucciones. */
+html.panel-nuevo .pz-explica { display: none; }
+
+/* Un solo color para lo elegido y los botones principales. */
+html.panel-nuevo .hoja-panel :is(button, a):not(.pz-seg *):is(.bg-\[\#0B1020\], .bg-\[\#0b2da0\]) { background-color: #1d0084; }

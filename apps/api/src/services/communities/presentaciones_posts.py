@@ -267,9 +267,9 @@ async def pasar_si_toca() -> None:
                 # La llamada de venta solo habla de la llamada, y las clases en un solo cuaderno (28/12/2026).
                 try:
                     from src.services.equipo.carpetas_procesos import juntar_clases
-                    from src.services.equipo.procesos_equipo import llamada_al_dia
+                    from src.services.equipo.procesos_equipo import bienvenida_al_dia, llamada_al_dia
 
-                    for org_id in [*await llamada_al_dia(db), *await juntar_clases(db)]:
+                    for org_id in [*await llamada_al_dia(db), *await juntar_clases(db), *await bienvenida_al_dia(db)]:
                         hechos.setdefault(org_id, [])
                 except Exception:  # noqa: BLE001
                     logger.exception("No se pudieron poner al día la llamada de venta y los cuadernos")

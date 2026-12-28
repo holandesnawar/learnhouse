@@ -33,6 +33,10 @@
  * - Botón principal casi negro; secundario, borde fino; terciario, solo texto.
  * - Inter para todo; Poppins solo en el título de la página.
  * La barra lateral azul no cambia.
+ *
+ * Las clases `pz-…` son marcas para el Panel nuevo (28/12/2026, en pruebas): su
+ * aspecto (tarjetas blancas sobre gris claro) está al final de globals.css, colgado
+ * de `html.panel-nuevo`. Sin esa clase no hacen nada.
  */
 
 import React from 'react'
@@ -52,26 +56,26 @@ export const ROJO = '#C8322B'
 export const AMBAR = '#9A6B12'
 
 /** Caja con borde: solo para objetos de verdad (una tarjeta, un aviso, una ventana). */
-export const TARJETA = 'rounded-[10px] border border-[#E6E8EE] bg-white'
+export const TARJETA = 'pz-tarjeta rounded-[10px] border border-[#E6E8EE] bg-white'
 export const META = 'text-[12.5px] text-[#6B7384]'
 const BASE_BOTON =
   'inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg text-[13px] font-medium whitespace-nowrap disabled:opacity-50 transition-colors'
 /** Secundario: blanco con borde fino. */
 export const BOTON = `${BASE_BOTON} border border-[#E6E8EE] bg-white text-[#0B1020] hover:bg-[#F7F8FA] hover:border-[#D3D8E2]`
 /** Principal: relleno casi negro. Uno por pantalla, como mucho dos. */
-export const BOTON_PRINCIPAL = `${BASE_BOTON} border border-[#0B1020] bg-[#0B1020] text-white hover:bg-[#232A3D] hover:border-[#232A3D]`
+export const BOTON_PRINCIPAL = `pz-pri ${BASE_BOTON} border border-[#0B1020] bg-[#0B1020] text-white hover:bg-[#232A3D] hover:border-[#232A3D]`
 /** Terciario: solo texto. */
 export const BOTON_TEXTO = `${BASE_BOTON} border border-transparent text-[#4B5565] hover:bg-[#F7F8FA] hover:text-[#0B1020]`
 export const BOTON_PELIGRO = `${BASE_BOTON} border border-[#F1C9C6] bg-white text-[#C8322B] hover:bg-[#FDF3F2]`
 export const ENLACE = 'text-[13px] font-medium text-[#1F3FD0] hover:underline'
 /** Filtro (Todos, WhatsApp…): blanco; el elegido, en casi negro. */
 export const filtro = (activo: boolean) =>
-  `shrink-0 h-8 px-3 rounded-lg text-[13px] font-medium border whitespace-nowrap transition-colors ${
-    activo ? 'bg-[#0B1020] border-[#0B1020] text-white' : 'bg-white border-[#E6E8EE] text-[#4B5565] hover:border-[#D3D8E2] hover:text-[#0B1020]'
+  `pz-filtro shrink-0 h-8 px-3 rounded-lg text-[13px] font-medium border whitespace-nowrap transition-colors ${
+    activo ? 'pz-on bg-[#0B1020] border-[#0B1020] text-white' : 'bg-white border-[#E6E8EE] text-[#4B5565] hover:border-[#D3D8E2] hover:text-[#0B1020]'
   }`
 
 /** Tablas limpias: sin marco, cabecera pequeña gris, filas con filete fino. */
-export const TABLA = 'w-full border-collapse text-[14px] text-[#0B1020]'
+export const TABLA = 'pz-tabla w-full border-collapse text-[14px] text-[#0B1020]'
 export const TH = 'text-left text-[12px] font-medium text-[#8A93A3] py-2 pr-4 border-b border-[#E6E8EE] whitespace-nowrap'
 export const TH_NUM = 'text-right text-[12px] font-medium text-[#8A93A3] py-2 pl-4 border-b border-[#E6E8EE] whitespace-nowrap'
 export const TD = 'py-[11px] pr-4 border-b border-[#F0F1F5] align-middle'
@@ -141,7 +145,7 @@ export function Seccion({
   children: React.ReactNode
 }) {
   return (
-    <section className={className}>
+    <section className={`pz-seccion ${className}`}>
       <div className={`flex items-baseline justify-between gap-3 ${filete ? 'pb-3 border-b border-[#E6E8EE] mb-1' : 'mb-3'}`}>
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold text-[#0B1020] tracking-[-0.005em]">{titulo}</h2>
@@ -179,7 +183,7 @@ export function Tira({ children, className = '' }: { children: React.ReactNode; 
   const n = React.Children.toArray(children).filter(Boolean).length
   return (
     <div
-      className={`grid grid-cols-2 ${COLS[Math.min(6, Math.max(2, n))]} border-y border-[#E6E8EE]
+      className={`pz-tira grid grid-cols-2 ${COLS[Math.min(6, Math.max(2, n))]} border-y border-[#E6E8EE]
         [&>*]:min-w-0 [&>*]:border-[#E6E8EE]
         max-lg:[&>*]:py-4 max-lg:[&>*]:pr-4
         max-lg:[&>*:nth-child(even)]:border-l max-lg:[&>*:nth-child(even)]:pl-4
@@ -329,7 +333,7 @@ export function Segmentado<T extends string>({
   className?: string
 }) {
   return (
-    <div className={`inline-flex rounded-lg border border-[#E6E8EE] bg-white p-0.5 ${className}`}>
+    <div className={`pz-seg inline-flex rounded-lg border border-[#E6E8EE] bg-white p-0.5 ${className}`}>
       {opciones.map((o) => (
         <button
           key={o.id}
@@ -337,7 +341,7 @@ export function Segmentado<T extends string>({
           onClick={() => onChange(o.id)}
           aria-pressed={valor === o.id}
           className={`h-7 px-3 rounded-md text-[13px] font-medium whitespace-nowrap transition-colors ${
-            valor === o.id ? 'bg-[#0B1020] text-white' : 'text-[#4B5565] hover:text-[#0B1020]'
+            valor === o.id ? 'pz-on bg-[#0B1020] text-white' : 'text-[#4B5565] hover:text-[#0B1020]'
           }`}
         >
           {o.label}
