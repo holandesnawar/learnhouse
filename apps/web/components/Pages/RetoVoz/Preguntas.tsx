@@ -3,11 +3,13 @@
  * El principio del reto: Rida pregunta y contesta a cada respuesta, como en un
  * chat. Lo que se cuenta aquí cambia los siete días (frases, conversación del
  * día 4 y lo que dice Rida), así que cada pregunta tiene que servir para algo.
+ * Quien se apuntó en la web (holandesnawar.com/reto) llega con su `token`: sus
+ * datos ya están y el último paso no sale.
  */
 import React, { useEffect, useState } from 'react'
 import { ArrowLeft, Check } from '@phosphor-icons/react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { BOTON, POPPINS, Rida, diaLargo, pedir } from './comun'
+import { BOTON, POPPINS, Rida, diaLargo, pedir, type Plan } from './comun'
 
 type Opcion = { id: string; nombre: string; detalle?: string; nl?: string }
 type Opciones = {
@@ -38,7 +40,8 @@ const PREGUNTA: Record<Paso, string> = {
   datos: '¿A dónde te mando el reto?',
 }
 
-export default function Preguntas({ utm, salida, onListo }: { utm: URLSearchParams; salida: string; onListo: (token: string) => void }) {
+type Props = { utm: URLSearchParams; salida: string; onListo: (token: string) => void; token?: string; nombre?: string; onPlan?: (plan: Plan) => void }
+export default function Preguntas({ utm, salida, onListo, token, nombre: suNombre, onPlan }: Props) {
   const session = useLHSession() as any
   const sesion: string = session?.data?.tokens?.access_token || ''
   const [op, setOp] = useState<Opciones | null>(null)
@@ -64,7 +67,8 @@ export default function Preguntas({ utm, salida, onListo }: { utm: URLSearchPara
     }
   }, [yo?.email, yo?.first_name, yo?.last_name])
 
-  const pasos = r.vive === 'fuera' ? PASOS.filter((x) => x !== 'tiempo') : PASOS
+  const pasosDe = (vive: string) => PASOS.filter((x) => (x !== 'tiempo' || vive !== 'fuera') && (x !== 'datos' || !token))
+  const pasos = pasosDe(r.vive)
   const n = pasos.indexOf(paso)
   const ir = (p: Paso) => {
     setError('')
@@ -75,10 +79,25 @@ export default function Preguntas({ utm, salida, onListo }: { utm: URLSearchPara
     const nuevo = { ...r, [campo]: valor }
     setR(nuevo)
     setDicho(op?.reacciones[campo]?.[valor] || '')
-    const lista = nuevo.vive === 'fuera' ? PASOS.filter((x) => x !== 'tiempo') : PASOS
+    const lista = pasosDe(nuevo.vive)
     const siguiente = lista[lista.indexOf(paso) + 1]
+    if (!siguiente) return void guardar(nuevo)
     if (siguiente === 'datos' && !telefono) setTelefono(nuevo.vive === 'be' ? '+32 ' : nuevo.vive === 'fuera' ? '+' : '+31 ')
     setTimeout(() => ir(siguiente), 140)
+  }
+
+  // Se apuntó en la web: con la última respuesta, su reto está listo.
+  async function guardar(respuestas: Respuestas) {
+    if (enviando) return
+    setEnviando(true)
+    setError('')
+    try {
+      onPlan?.(await pedir<Plan>(`/plan/${encodeURIComponent(token || '')}/respuestas`, { metodo: 'POST', sesion, cuerpo: { respuestas } }))
+      window.scrollTo(0, 0)
+    } catch (e: any) {
+      setError(e?.message || 'Algo no ha ido bien. Prueba otra vez.')
+    }
+    setEnviando(false)
   }
 
   async function enviar(e: React.FormEvent) {
@@ -148,7 +167,7 @@ export default function Preguntas({ utm, salida, onListo }: { utm: URLSearchPara
             </div>
           ) : null}
           <Rida>
-            {n === 0 ? <span className="mb-1 block">Hola, soy Rida. Te hago unas preguntas rápidas y te preparo tus siete días.</span> : dicho ? <span className="mb-1 block">{dicho}</span> : null}
+            {n === 0 ? <span className="mb-1 block">{token && suNombre ? `Ya estás dentro, ${suNombre}. Soy Rida.` : 'Hola, soy Rida.'} Te hago unas preguntas rápidas y te preparo tus siete días.</span> : dicho ? <span className="mb-1 block">{dicho}</span> : null}
             <b className="font-semibold">{PREGUNTA[paso]}</b>
           </Rida>
           <div className="mt-5">
@@ -187,7 +206,8 @@ export default function Preguntas({ utm, salida, onListo }: { utm: URLSearchPara
                     </button>
                   ))}
                 </div>
-                <button type="submit" className={`${BOTON} mt-5`}>{r.meta.trim() ? 'Seguir' : 'Prefiero no contestar'}</button>
+                {token && error ? <p className="mt-4 text-[14.5px] text-[#B91C1C]">{error}</p> : null}
+                <button type="submit" disabled={enviando} className={`${BOTON} mt-5`}>{enviando ? 'Preparando tus siete días…' : r.meta.trim() ? (token ? 'Preparar mi reto' : 'Seguir') : 'Prefiero no contestar'}</button>
               </form>
             ) : (
               <form onSubmit={enviar} className="space-y-3">

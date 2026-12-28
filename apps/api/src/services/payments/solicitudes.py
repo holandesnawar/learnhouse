@@ -128,6 +128,7 @@ _NOMBRES = {
     "gracias-bases": "la descarga de la guía de las bases",
     "guia-hebben": "la guía hebben/zijn",
     "gracias-hebben": "la descarga de la guía hebben/zijn",
+    "reto": "la página del reto de 7 días",
     "enlace-pago": "un enlace de pago que le mandó el equipo",
     # Black Friday 2026 (28/10): el ebook a 1 € (orgánico y anuncio), la
     # página de la formación de Black Friday y su formulario de llamada.

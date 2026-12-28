@@ -75,6 +75,7 @@ export type Plan = {
   hoy: string
   empieza: string
   meta: string
+  sin_preguntas?: boolean
   voz: Voz
 }
 export type Correccion = {

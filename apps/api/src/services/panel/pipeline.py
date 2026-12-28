@@ -185,6 +185,7 @@ _ORIGEN_WEB = {
     "vision": "Web · Nuestra visión",
     "blog": "Web · blog",
     "formacion-web": "Web · formación",
+    "reto": "Reto de 7 días",
     "landing": "Web · landing",
     "landing-precio": "Web · landing con precio",
     "matricula-pago": "Web · pago",
