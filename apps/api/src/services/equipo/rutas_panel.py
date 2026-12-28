@@ -6,7 +6,7 @@ Con «Trabajo» y el panel juntos cambiaron de sitio varias páginas (en pantall
 («Sala de profesores → Calendario», «Panel → Alumnos → Grupos»). `poner` cambia
 SOLO esos caminos, tal cual escritos: vale también para un proceso retocado a
 mano. `al_dia` lo pasa una vez por escuela por los que ya están guardados
-(marca `rutas-panel-v1`), sin que a nadie le vuelva a tocar leerlos.
+(marca `MARCA`: si se añade un cambio, subirla), sin que a nadie le vuelva a tocar leerlos.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from src.services.equipo.procesos_auditoria import CLAVE
 
 logger = logging.getLogger(__name__)
 
-MARCA = "rutas-panel-v1"
+MARCA = "rutas-panel-v2"
 
 #: En orden: lo más largo, antes. Ninguno deja nada que otro vuelva a cambiar.
 CAMBIOS = [
@@ -46,6 +46,13 @@ CAMBIOS = [
     ("Sala de profesores → Presentaciones", "Panel → Clases → Presentaciones"),
     ("Sala de profesores → Clases dadas", "Panel → Clases → Clases dadas"),
     ("Sala de profesores → ", "Panel → "),
+    # El bloque «Cobrar» de la ficha y la cita (28/12): una cifra y cómo paga. Los
+    # trozos van sueltos porque un proceso retocado parte el texto en la negrita.
+    ("«Crear enlace de pago»", "«Cobrar»"),
+    ("«Pago único, Klarna o Scalapay · 597 €» o «A plazos · 3 meses»", "pon cuánto paga y crea el enlace de «Pago único, Klarna o Scalapay» o el de «in3 o Riverty»"),
+    ("prueba Klarna o los plazos.", "prueba Klarna, Scalapay o in3 y, si no se lo aprueban, «Plazos con nosotros»."),
+    ("«Otro importe»", "«Cuánto paga»"),
+    (" (en 1 pago o a plazos)", ": cambia ahí la cifra antes de crear el enlace"),
 ]
 
 

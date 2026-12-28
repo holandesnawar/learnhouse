@@ -1393,7 +1393,7 @@ async def cobrar_lo_que_falta(plan_id: int, todas: bool, por: str, db_session: A
             detail="Este plan no está cortado: los pagos que faltan los sigue cobrando Stripe solo.",
         )
     if not plan.stripe_customer_id:
-        raise HTTPException(status_code=409, detail="Este plan no tiene cliente de Stripe: cóbralo con «Otro importe».")
+        raise HTTPException(status_code=409, detail="Este plan no tiene cliente de Stripe: cóbralo con un enlace de pago nuevo, desde su ficha.")
     # Primero, lo que dice Stripe ahora: si la suscripción ya tiene una factura
     # sin pagar de ese pago, no se crea otra para lo mismo (04/12/2026).
     await _sincronizar_en_blando(plan, db_session)

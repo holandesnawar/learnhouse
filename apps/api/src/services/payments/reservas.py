@@ -67,7 +67,7 @@ def minimo_para_closer(total_cents: int, es_admin: bool) -> None:
         raise HTTPException(
             status_code=400,
             detail=(
-                f"Un closer puede cobrar como mínimo {MINIMO_CLOSER_CENTS // 100} € con «Otro importe». "
+                f"Un closer puede cobrar como mínimo {MINIMO_CLOSER_CENTS // 100} €. "
                 "Para menos, pídeselo a un administrador."
             ),
         )

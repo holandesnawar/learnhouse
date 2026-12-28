@@ -117,10 +117,10 @@ Sigue el guion. En corto:
 No ofrezcas descuentos ni condiciones que dirección no haya dado.
 
 ### 4. Si dice que sí: que pague en la llamada
-- En la cita (o en su ficha), **«Crear enlace de pago»**: «Pago único, Klarna o Scalapay · 597 €» o «A plazos · 3 meses».
+- En la cita (o en su ficha), **«Cobrar»**: pon cuánto paga y crea el enlace de «Pago único, Klarna o Scalapay» o el de «in3 o Riverty».
 - Mándaselo por WhatsApp **sin colgar** y quédate con ella mientras paga. Si algo falla, lo resolvéis juntos.
-- **Si su tarjeta no pasa**: prueba Klarna o los plazos. Si hoy no puede pagar nada más, **«Cobrar una señal»** (en su ficha) para guardarle la plaza, y luego «Enlace por lo que falta».
-- Precio especial pactado con dirección: **«Otro importe»** (en 1 pago o a plazos).
+- **Si su tarjeta no pasa**: prueba Klarna, Scalapay o in3 y, si no se lo aprueban, «Plazos con nosotros». Si hoy no puede pagar nada más, **«Cobrar una señal»** (en su ficha) para guardarle la plaza, y luego «Enlace por lo que falta».
+- Precio especial pactado con dirección: **«Cuánto paga»**: cambia ahí la cifra antes de crear el enlace.
 Al pagar, la escuela le da de alta sola: cuenta, correo para crear la contraseña y factura.
 
 ### 5. Apunta qué pasó (el mismo día, sin falta)

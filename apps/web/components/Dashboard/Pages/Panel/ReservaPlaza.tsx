@@ -113,7 +113,7 @@ export default function ReservaPlaza({
   useEffect(() => {
     if (!formulario) return
     if (abierta) {
-      setImporte(String(abierta.pendiente_cents / 100).replace('.', ','))
+      setImporte(abierta.pagado_cents > 0 ? String(abierta.pendiente_cents / 100).replace('.', ',') : '50')
       return
     }
     setImporte('50')
@@ -185,8 +185,8 @@ export default function ReservaPlaza({
     const ok = await confirmar(
       abierta.pagado_cents > 0
         ? `¿Cancelar la reserva? Se libera su plaza y los enlaces que tenga dejan de valer. Ha pagado ${euros(abierta.pagado_cents)}: esto NO se lo devuelve; si hay que devolverlo, se hace en Stripe.`
-        : '¿Cancelar la reserva? Se libera la plaza y los enlaces que tenga dejan de valer.',
-      { boton: 'Cancelar la reserva', peligro: true }
+        : '¿Anular el enlace? Deja de valer y no se le cobra nada.',
+      { boton: abierta.pagado_cents > 0 ? 'Cancelar la reserva' : 'Anular el enlace', peligro: true }
     )
     if (!ok) return
     const r = await cancelarReserva(org?.id, abierta.id, accessToken)
@@ -240,24 +240,32 @@ export default function ReservaPlaza({
   }
 
   // ── reserva abierta ──
+  // Con un enlace a otra cifra también hay «reserva», aunque no sea una señal ni
+  // haya pagado nada: entonces no se habla de plaza ni de lo que falta (28/12).
+  const conPago = abierta.pagado_cents > 0
   const pct = abierta.total_cents ? Math.min(100, Math.round((abierta.pagado_cents * 100) / abierta.total_cents)) : 0
   return (
     <div className="w-full rounded-md border border-[#E5E7EB] px-3 py-3 space-y-3">
       <div className="flex items-baseline justify-between gap-2">
         <p className="text-[13px] font-semibold text-gray-900">
-          {abierta.pagado_cents > 0 ? 'Plaza reservada · sin acceso todavía' : 'Señal pendiente de pagar'}
+          {conPago ? 'Plaza reservada · sin acceso todavía' : 'Enlace creado, sin pagar'}
         </p>
         <p className="text-[12.5px] tabular-nums text-gray-700">
-          {euros(abierta.pagado_cents)} de {euros(abierta.total_cents)}
+          {conPago ? `${euros(abierta.pagado_cents)} de ` : 'Total: '}
+          {euros(abierta.total_cents)}
         </p>
       </div>
-      <div className="h-1.5 rounded-full bg-[#F3F4F6] overflow-hidden">
-        <div className="h-full rounded-full bg-gray-900" style={{ width: `${pct}%` }} />
-      </div>
-      <p className="text-[12.5px] text-gray-800">
-        Le falta: <strong className="font-semibold tabular-nums">{euros(abierta.pendiente_cents)}</strong>. Entra a la
-        escuela cuando lo pague todo.
-      </p>
+      {conPago ? (
+        <>
+          <div className="h-1.5 rounded-full bg-[#F3F4F6] overflow-hidden">
+            <div className="h-full rounded-full bg-gray-900" style={{ width: `${pct}%` }} />
+          </div>
+          <p className="text-[12.5px] text-gray-800">
+            Le falta: <strong className="font-semibold tabular-nums">{euros(abierta.pendiente_cents)}</strong>. Entra a
+            la escuela cuando lo pague todo.
+          </p>
+        </>
+      ) : null}
       {esAlumno ? (
         <p className="text-[12.5px] text-[#B91C1C]">
           Ya es alumno: pagó por otro camino. Revisa si hay que devolverle lo pagado aquí (en Stripe) y cancela la
@@ -293,7 +301,7 @@ export default function ReservaPlaza({
           <button onClick={() => setFormulario(false)} className={BOTON}>
             Cancelar
           </button>
-          <span className={`${META} w-full`}>Por defecto, todo lo que falta. Puedes poner menos si lo paga en partes.</span>
+          <span className={`${META} w-full`}>{conPago ? 'Por defecto, todo lo que falta. Puedes poner menos si lo paga en partes.' : 'La señal guarda su plaza. No entra hasta que pague el resto.'}</span>
         </div>
       ) : editandoTotal ? (
         <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-gray-700">
@@ -310,8 +318,14 @@ export default function ReservaPlaza({
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => setFormulario(true)} className={BOTON_PRINCIPAL}>
-            Enlace por lo que falta
+          <button onClick={() => setFormulario(true)} className={conPago ? BOTON_PRINCIPAL : BOTON}>
+            {conPago ? (
+              'Enlace por lo que falta'
+            ) : (
+              <>
+                <Lock size={13} /> Cobrar una señal
+              </>
+            )}
           </button>
           {isAdmin ? (
             <>
@@ -325,7 +339,7 @@ export default function ReservaPlaza({
                 Cambiar total
               </button>
               <button onClick={cancelar} className={BOTON_PELIGRO}>
-                <X size={13} /> Cancelar reserva
+                <X size={13} /> {conPago ? 'Cancelar reserva' : 'Anular el enlace'}
               </button>
             </>
           ) : null}

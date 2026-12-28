@@ -9272,6 +9272,16 @@ hecho se quedan) y donde no, lo crea al final. Para otra tanda: los PDF, sus lí
   en el módulo 3. `/api/v1/reto/escuela` (público) da en `formacion.cuadernos` qué PDF lleva cada lección (`puestos`),
   las que no están (`faltan`) y las partes que abren otra lección (`raras`).
 
+## «Cobrar»: una cifra y cómo paga (28/12/2026)
+`Panel/EnlacePago.tsx` (cabecera: LEERLA; ficha, cita y lista de Llamadas). Usuario: «¿por qué con Klarna no me
+deja elegir la cifra?… financiar con nosotros, más escondido». Arriba «Cuánto paga» y debajo, en este orden:
+«Pago único, Klarna o Scalapay», «in3 o Riverty» y, plegado, «Plazos con nosotros». Donde esta ficha diga «Otro
+importe» es ahora cambiar esa cifra. Los plazos propios, siempre los últimos: el riesgo es de la escuela.
+- Un enlace a otra cifra crea una `reserva_plaza` sin nada pagado: **no es una señal**. En pantalla, solo se habla
+  de «plaza reservada» si `pagado_cents > 0`.
+- Los nombres de los botones salen en los procesos: `procesos_pagos.py` (con capturas) y, para los ya guardados,
+  `rutas_panel.CAMBIOS` subiendo su `MARCA`.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.

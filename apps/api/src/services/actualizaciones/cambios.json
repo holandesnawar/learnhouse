@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    {"id": "2026-12-28", "titulo": "Cobrar: una cifra y cómo paga", "fecha": "2026-12-28"},
     {"id": "2026-12-27j", "titulo": "Dos flashcards y un cuaderno en su sitio", "fecha": "2026-12-27"},
     {"id": "2026-12-27i", "titulo": "Los cuadernos de los módulos 1 a 5 con el logo nuevo", "fecha": "2026-12-27"},
     {"id": "2026-12-27h", "titulo": "La formación solo se paga con vuestro enlace", "fecha": "2026-12-27"},
@@ -24,6 +25,7 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    {"id": "cobrar-una-cifra", "titulo": "Cobrar: pones la cifra y eliges cómo paga", "que": "La cifra vale también para Klarna, Scalapay, in3 y Riverty. Los plazos con nosotros quedan plegados debajo. Un enlace creado y sin pagar ya no sale como «Plaza reservada».", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "dia": "2026-12-28", "version": "2026-12-28"},
     {"id": "flashcards-mal-enlazadas", "titulo": "Dos flashcards que abrían otra lección", "que": "Las 2.2 del módulo 3 enseñaban las de la lección 3, y las 5.2 del módulo 5, las de la lección 2. Y el cuaderno de la lección 5 del módulo 5 pasa al final de su lección.", "donde": ["escuela"], "tipo": "arreglo", "estado": "publicado", "dia": "2026-12-27", "version": "2026-12-27j"},
     {"id": "cuadernos-logo-nuevo", "titulo": "Los cuadernos de los módulos 1 a 5 con el logo nuevo", "que": "Los 34 cuadernos (Werkboek) nuevos, cada uno al final de su lección. Donde ya había uno se cambia solo el PDF; donde no había, como en el módulo 5, se crea.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "dia": "2026-12-27", "version": "2026-12-27i"},
     {"id": "pago-solo-con-enlace", "titulo": "La formación solo se paga con vuestro enlace", "que": "En la caja, «Cambiar» llevaba a un formulario que cobraba 435 € a quien tenía un enlace de 597 €. Ahora dice «¿Un dato mal? Escríbenos», y los formularios que cobraban sin enlace quedan cerrados en la web y en la escuela.", "donde": ["escuela", "web"], "tipo": "arreglo", "estado": "publicado", "dia": "2026-12-27", "version": "2026-12-27h"},
