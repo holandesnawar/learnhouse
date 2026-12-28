@@ -9369,10 +9369,21 @@ diploma («met goed gevolg») a quien además aprueba el examen final. Quien no 
 - **El dibujo**: fondo `nawar-certificado-finalizacion.png` (`scripts/generar-certificado.cjs`) y, encima, UN lienzo con lo de
   cada alumno (`NawarCertificateArt.tsx`). El PDF junta esos dos, sin html2canvas: antes salía sin el nombre. La web
   enseña el mismo (`certificado-fin-*.webp`): si cambia uno, el otro.
-- **`/verificar`** (`app/auth/verificar`, público por `proxy.ts`): el QR y el código impresos llevan ahí. **No cambiar esa
+- **`/verificar`** (`app/auth/verificar`, público por `proxy.ts`): la dirección y el código, impresos abajo a la izquierda, sin QR
+  (lo quitó el usuario), llevan ahí. **No cambiar esa
   dirección**: va en papeles ya dados. `/certificates/<código>/verify` redirige. El diploma entrará como otro `documento`.
 - **El diploma**: solo la maqueta (`scripts/diploma/maqueta.html`). Se monta cuando exista el examen final. La escuela sigue
   sin cerrar el acceso a los 6 meses.
+
+## El equipo, en una sola barra (28/12/2026)
+Usuario: «para panel de equipo, no el mío, que siga ahí en la parte izquierda, sin cambiar de pestaña ni panel». Los
+profes y el monitor llevan TODO en la barra lateral (`barraEquipo` en `OrgSidebar.tsx`): Inicio, Clases, Alumnos y
+Equipo, cada página en su fila (salen de `seccionesDe`, `lib/nawar/panel.ts`), y debajo la escuela. Sin botón ni pestañas
+en el ordenador; en el móvil, además, las pestañas de siempre. El botón «Panel / Escuela» es solo del administrador y va
+en cristal (`.cristal-espacios`): un blanco translúcido sobre el azul de la marca sale lila, el tinte tiene que ser frío.
+- `useEspacio()`: `activo` = las páginas están en su barra (todo el equipo); `dos` = además cambia de espacio (admin).
+- «Quién entra al Panel» es ahora «Quién tiene el chat del equipo»: es lo único que sigue abriendo `espacios.py`.
+- El monitor ve también «Tableros» (los de todo el equipo y los que le compartan).
 
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con

@@ -1,5 +1,5 @@
 // El fondo del certificado de finalización (28/12/2026): el diseño del usuario,
-// sin lo que cambia en cada alumno (nombre, fecha, año, código y QR), que lo pone
+// sin lo que cambia en cada alumno (nombre, fecha, año y código), que lo pone
 // components/Pages/Certificate/NawarCertificateArt.tsx.
 //
 // Uso, desde apps/web:  NODE_PATH=$(npm root -g) node scripts/generar-certificado.cjs

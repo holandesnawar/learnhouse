@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * «¿Es nuestro?» (28/12/2026): la abre una empresa o una escuela con el QR del
+ * «¿Es nuestro?» (28/12/2026): la abre una empresa o una escuela con la dirección del
  * certificado, o escribiendo su código. Sin cuenta. Va en neerlandés, que es quien
  * lo comprueba, y se puede poner en español. Solo enseña el nombre, qué es, el
  * curso y el día (`services/courses/certificado_formacion.py::comprobar`).

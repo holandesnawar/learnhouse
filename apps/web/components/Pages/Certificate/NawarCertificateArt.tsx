@@ -1,8 +1,7 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
-import QRCode from 'qrcode'
 import { BRAND } from '@/lib/brand'
-import { urlVerificar, verificarParaLeer } from '@/lib/nawar/verificar'
+import { verificarParaLeer } from '@/lib/nawar/verificar'
 
 /**
  * Certificado Holandés Nawar.
@@ -11,7 +10,8 @@ import { urlVerificar, verificarParaLeer } from '@/lib/nawar/verificar'
  * que ha aprobado («met goed gevolg» es para el diploma, cuando exista). El
  * diseño del usuario (28/12/2026) vive en una imagen de fondo, `BRAND.certificado`,
  * que saca `scripts/generar-certificado.cjs`. Encima va lo que cambia en cada
- * alumno: el año, su nombre, la fecha y, abajo, el QR y el código para comprobarlo.
+ * alumno: el año, su nombre, la fecha y, abajo a la izquierda y en pequeño, la
+ * dirección y el código para comprobarlo (sin QR: lo quitó el usuario).
  *
  * Por qué la imagen está en `public/` de la propia web y no en el CDN: el PDF
  * se genera en el navegador del alumno capturando este nodo, y el navegador se
@@ -32,7 +32,6 @@ const NOMBRE_TAM = 140 // Poppins bold; hay sitio de sobra sobre la línea
 const NOMBRE_BASE_Y = 638 // dónde apoya el nombre, justo encima de la línea
 const NOMBRE_ANCHO_MAX = 1500 // más allá se encoge, para que nunca toque los bordes
 const NEGRO = '#120a10'
-const QR = 132
 
 export interface NawarCertificateArtProps {
   studentName?: string
@@ -71,14 +70,6 @@ function LoSuyo({ nombre, fecha, codigo }: { nombre: string; fecha: string; codi
           document.fonts.load(f, 'Añ0').catch(() => [])
         )
       )
-      const qr = codigo
-        ? await QRCode.toCanvas(document.createElement('canvas'), urlVerificar(codigo), {
-            width: QR * 4,
-            margin: 0,
-            errorCorrectionLevel: 'M',
-            color: { dark: '#160070', light: '#ffffff00' },
-          }).catch(() => null)
-        : null
       const lienzo = ref.current
       const ctx = vivo ? lienzo?.getContext('2d') : null
       if (!lienzo || !ctx) return
@@ -124,9 +115,10 @@ function LoSuyo({ nombre, fecha, codigo }: { nombre: string; fecha: string; codi
 
       // Con esto, cualquiera comprueba que es nuestro (/verificar).
       if (codigo) {
-        if (qr) ctx.drawImage(qr as unknown as HTMLCanvasElement, medio - QR / 2, 1062, QR, QR)
-        texto(`Echtheid controleren: ${verificarParaLeer()}`, `500 21px ${inter}`, 1232)
-        texto(codigo, `400 21px ${inter}`, 1262)
+        ctx.textAlign = 'left'
+        ctx.font = `500 21px ${inter}`
+        ctx.fillStyle = '#4b4a74'
+        ctx.fillText(`Controleren op: ${verificarParaLeer()}  ·  ${codigo}`, 131, 1338)
       }
       lienzo.dataset.listo = '1'
     }

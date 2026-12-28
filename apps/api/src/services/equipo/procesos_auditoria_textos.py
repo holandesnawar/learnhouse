@@ -401,7 +401,7 @@ La clase tiene presentación antes, grabación publicada después y sus dos lín
 
 ### 3. El certificado
 - Sale solo al superar los 10 módulos: el 80 % de las clases de cada uno. Le llega un correo.
-- Tiene su página, se descarga en PDF y lleva un código QR. Con él, cualquiera comprueba que es nuestro, sin cuenta, en **app.holandesnawar.com/verificar**.
+- Tiene su página, se descarga en PDF y lleva impreso su código. Con él, cualquiera comprueba que es nuestro, sin cuenta, en **app.holandesnawar.com/verificar**.
 - Dice que ha terminado, no que ha aprobado. Quien no completa la formación no lo recibe.
 - Es un certificado propio de Holandés Nawar, no un título oficial (así lo dicen las condiciones de contratación).
 

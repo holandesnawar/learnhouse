@@ -13,7 +13,7 @@ import { Download, ShieldCheck, Loader2 } from 'lucide-react'
  *
  * Es la página a la que lleva el correo de "tu certificado ya está listo": se
  * ve el certificado tal cual, se descarga en PDF con un botón, y debajo está el
- * código de verificación con su enlace público (el mismo del QR).
+ * código de verificación con su enlace público (el que lleva impreso).
  */
 export default function MyCertificatePage(props: { orgslug: string; uuid: string }) {
   const org = useOrg() as any
@@ -141,7 +141,7 @@ export default function MyCertificatePage(props: { orgslug: string; uuid: string
           Código de verificación
         </p>
         <p className="mt-1.5 text-[13px] text-[#0a1656]/80 leading-relaxed">
-          Con el QR de tu certificado, o escribiendo este código en{' '}
+          Escribiendo este código en{' '}
           <a href={verifyUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#0b2da0] underline underline-offset-2">
             {verificarParaLeer()}
           </a>

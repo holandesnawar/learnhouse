@@ -1,7 +1,7 @@
 /**
  * Comprobar si un certificado es nuestro (28/12/2026). La página es pública:
  * `/verificar`, que `proxy.ts` lleva a `app/auth/verificar`. Es la dirección que va
- * impresa en el certificado y dentro de su QR: **no cambiarla**.
+ * impresa en el certificado: **no cambiarla**.
  */
 import { getSchoolUrl } from '@services/config/config'
 
