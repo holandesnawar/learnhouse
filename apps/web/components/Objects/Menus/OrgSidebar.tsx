@@ -49,7 +49,7 @@ import { claveDeBloque, tipoDeClase } from '@/lib/nawar/visitaGuiada'
 import NotificationsBell from '@components/Objects/Menus/NotificationsBell'
 import MessagesBell from '@components/Objects/Menus/MessagesBell'
 import GuardadoBell from '@components/Objects/Menus/GuardadoBell'
-import { useLoNuevo, useEnPruebas } from '@services/novedades/novedades'
+import { useLoNuevo, useLoNuevoEstado, useEnPruebas } from '@services/novedades/novedades'
 import { useAccesoReto } from '@services/opdracht/opdracht'
 import { useRubrica } from '@components/Pages/Tareas/Rubrica'
 import {
@@ -89,8 +89,9 @@ import {
   FileText,
 } from '@phosphor-icons/react'
 import { espacioAlEntrar, espacioDeRuta, inicioDe, type Espacio } from '@/lib/nawar/espacios'
-import { barraAdmin, dondeEstoy, hojas, seccionDeRuta, seccionesDe, type PaginaPanel } from '@/lib/nawar/panel'
+import { barraAdmin, dondeEstoy, hojas, seccionDeRuta, seccionesDe, seccionesNuevas, type PaginaPanel } from '@/lib/nawar/panel'
 import { BuscadorPanel, ICONO_PAGINA, ICONO_SECCION, nombreConSeccion, TiraPanel, useFavoritos } from '@components/Objects/Menus/PanelPiezas'
+import { CabeceraPanel, LateralPanel } from '@components/Objects/Menus/PanelNuevo'
 import { ponerEspacios, useEspacio } from '@/lib/nawar/espacioStore'
 
 import { FONDO_MARCA, ACTIVO_SOBRE_MARCA } from '@/lib/nawar/marca'
@@ -127,7 +128,7 @@ type Item = {
  * a otro se vuelve a montar: sin esto parpadeaba (barra azul → blanca, un
  * monitor con la barra de profe…). Solo se escribe en el navegador.
  */
-const memoria: { estilo?: 'azul' | 'blanca'; cerrada?: boolean; monitor?: boolean; tableros?: number; espacio?: Espacio; desliza?: number } = {}
+const memoria: { estilo?: 'azul' | 'blanca'; cerrada?: boolean; monitor?: boolean; tableros?: number; espacio?: Espacio; desliza?: number; nuevo?: boolean } = {}
 
 // `fallo`: la lista de ese bloque no se pudo cargar (16/11/2026). En vez de
 // esconder el bloque entero (parecía que la persona no tenía clases ni
@@ -531,9 +532,38 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const sinLeerChat = (sinLeer || []).reduce((t, r) => t + (r.equipo ? r.unread || 0 : 0), 0)
   const conTareas = !!rubrica?.puede?.preparar || isAdmin
   const conRetos = !!accesoReto?.equipo
+  // El Panel nuevo (28/12/2026, en pruebas: administradores y la lista): las
+  // secciones arriba y el lateral solo con las páginas de la abierta. Lo pintan
+  // CabeceraPanel y LateralPanel. Se recuerda para no enseñar un instante la
+  // barra de antes, y se puede volver a ella.
+  const estadoNuevo = useLoNuevoEstado()
+  const [recordado, setRecordado] = useState(!!memoria.nuevo)
+  const [deAntes, setDeAntes] = useState(false)
+  useEffect(() => {
+    try {
+      setDeAntes(localStorage.getItem('nawar.panel.antes') === 'si')
+      setRecordado(!!miId && localStorage.getItem('nawar.panel.nuevo') === miId)
+    } catch {}
+  }, [miId])
+  useEffect(() => {
+    if (!estadoNuevo || !miId) return
+    memoria.nuevo = !!estadoNuevo.pruebas
+    try {
+      if (estadoNuevo.pruebas) localStorage.setItem('nawar.panel.nuevo', miId)
+      else localStorage.removeItem('nawar.panel.nuevo')
+    } catch {}
+  }, [estadoNuevo, miId])
+  const puedeNuevo = conEspacios && (estadoNuevo ? !!estadoNuevo.pruebas : recordado)
+  const panelNuevo = enTrabajo && puedeNuevo && !deAntes
+  const cambiarPanel = (antes: boolean) => {
+    setDeAntes(antes)
+    try {
+      localStorage.setItem('nawar.panel.antes', antes ? 'si' : 'no')
+    } catch {}
+  }
   const secciones = React.useMemo(
-    () => seccionesDe({ admin: isAdmin, monitor, tareas: conTareas, retos: conRetos, tableros: tablerosMios > 0 }),
-    [isAdmin, monitor, conTareas, conRetos, tablerosMios],
+    () => (panelNuevo ? seccionesNuevas : seccionesDe)({ admin: isAdmin, monitor, tareas: conTareas, retos: conRetos, tableros: tablerosMios > 0 }),
+    [panelNuevo, isAdmin, monitor, conTareas, conRetos, tablerosMios],
   )
   // El panel de /dash no lleva el nombre de la escuela en la dirección.
   const dir = (href: string) => (href.startsWith('/dash') ? href : ruta(href))
@@ -542,7 +572,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const { favoritos, alternar: alternarFavorito } = useFavoritos(secciones)
   // El administrador ve cada página en la barra, en bloques (`barraAdmin`); los
   // profes, una fila por sección y las páginas en pestañas arriba.
-  const filasAdmin = React.useMemo(() => (isAdmin ? barraAdmin(secciones) : []), [isAdmin, secciones])
+  const filasAdmin = React.useMemo(() => (isAdmin && !panelNuevo ? barraAdmin(secciones) : []), [isAdmin, panelNuevo, secciones])
   const filaActual = donde ? filasAdmin.flatMap((b) => b.filas).find((f) => f.pagina.id === donde.hoja.id || f.juntas.includes(donde.hoja.id)) : undefined
   const bloquesPanel = (): Bloque[] => {
     const marcados: Bloque[] = favoritos.length
@@ -563,7 +593,8 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           },
         ]
       : []
-    if (!isAdmin) return [...barraPanel(), ...marcados]
+    // En el móvil, el menú del Panel nuevo son las secciones; sus páginas, arriba.
+    if (!isAdmin || panelNuevo) return [...barraPanel(), ...marcados]
     const [arribaDelTodo, ...resto] = filasAdmin.map((b) => ({
       titulo: b.titulo || undefined,
       clave: b.titulo ? `panel:${b.titulo}` : undefined,
@@ -602,7 +633,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   // Con tantas filas, la barra se queda donde estaba al pasar de /dash a la
   // escuela (son dos marcos y se vuelve a montar) y la página abierta siempre
   // está a la vista.
-  const barraLarga = enTrabajo && isAdmin
+  const barraLarga = enTrabajo && isAdmin && !panelNuevo
   useEffect(() => {
     if (!barraLarga) return
     document.querySelectorAll<HTMLElement>('[data-barra]').forEach((el) => {
@@ -1177,6 +1208,11 @@ export const OrgSidebar = (props: { orgslug: string }) => {
             </div>
           )
         })}
+        {enTrabajo && puedeNuevo && deAntes ? (
+          <button type="button" onClick={() => cambiarPanel(false)} className={`px-3 text-left text-[14px] font-semibold ${azul ? 'text-white' : 'text-[#0b2da0]'}`}>
+            Probar el Panel nuevo
+          </button>
+        ) : null}
       </nav>
     </div>
   )
@@ -1304,7 +1340,7 @@ export const OrgSidebar = (props: { orgslug: string }) => {
               avisos={{ chat: sinLeerChat }}
               favorita={favoritos.some((f) => f.hoja.href === donde.hoja.href)}
               onFavorita={() => alternarFavorito(donde.hoja)}
-              enLaBarra={isAdmin ? { juntas: !!filaActual?.juntas.length } : null}
+              enLaBarra={panelNuevo ? { juntas: !!donde.pagina.sub } : isAdmin ? { juntas: !!filaActual?.juntas.length } : null}
               soloEscritorio={/^\/(mensajes|equipo\/chat)(\/|$)/.test(actual)}
             />,
             hueco,
@@ -1414,7 +1450,30 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       </header>
 
       {/* Franja de arriba en el ordenador: blanca al lado de la barra azul, o azul de lado a lado con la barra blanca. */}
-      {azul ? (
+      {panelNuevo ? (
+        <CabeceraPanel
+          secciones={secciones}
+          actual={seccionActual}
+          dir={dir}
+          logo={logoSobreAzul}
+          inicio={dir(secciones[0].paginas[0].href)}
+          escuela={{
+            href: dir(inicioDe('escuela', isAdmin)),
+            nuevos: nuevosEn('escuela'),
+            onClick: () => {
+              memoria.espacio = 'escuela'
+              ponerEspacios({ espacio: 'escuela' })
+            },
+          }}
+          sinLeerChat={sinLeerChat}
+          cerrada={cerrada}
+          onBarra={alternarBarra}
+        >
+          <MessagesBell orgslug={orgslug} />
+          <NotificationsBell orgslug={orgslug} />
+          <MenuPerfil />
+        </CabeceraPanel>
+      ) : azul ? (
         <header
           className={`cabecera-app hidden md:flex fixed top-0 right-0 ${cerrada ? 'left-0 pl-2.5' : `left-[260px] ${enTrabajo ? 'pl-9' : 'pl-5'}`} h-14 items-center gap-3 pr-5 bg-white border-b border-[#E6EAF3]`}
           style={{ zIndex: 'var(--z-nav)' }}
@@ -1465,7 +1524,15 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       )}
 
       {/* La barra del ordenador (nada si está cerrada). */}
-      {cerrada ? null : azul ? (
+      {cerrada ? null : panelNuevo ? (
+        <LateralPanel
+          seccion={secciones.find((s) => s.id === seccionActual) || secciones[0]}
+          donde={donde}
+          dir={dir}
+          avisos={{ chat: sinLeerChat }}
+          onVolverAntes={() => cambiarPanel(true)}
+        />
+      ) : azul ? (
         <aside className="barra-app hidden md:flex flex-col w-[260px] shrink-0 sticky top-0 -mt-14 h-[100dvh] border-r border-white/10" style={FONDO_MARCA}>
           {Barra({ conLogo: true })}
         </aside>

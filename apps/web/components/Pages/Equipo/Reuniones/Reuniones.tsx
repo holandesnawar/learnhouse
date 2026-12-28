@@ -153,15 +153,15 @@ export default function Reuniones({ clases = [], tieneClases = false }: { clases
         {l.teToca.length ? (
           <Bloque titulo="Falta tu respuesta">
             {l.teToca.map((r) => (
-              <Fila key={r.id} r={r} onAbrir={() => abrir(r)} entrar={seEntraYa(r, ahora)} detalle={r.estado === 'propuesta' ? `${r.creado_por.split(' ')[0]} propone ${r.opciones.length} horas` : `¿Vienes? ${cuandoEs(r.inicio, r.duracion)}`} />
+              <Fila key={r.id} r={r} onAbrir={() => abrir(r)} entrar={seEntraYa(r, ahora)} detalle={r.estado === 'propuesta' ? (r.opciones.length === 1 ? `${r.creado_por.split(' ')[0]} propone el ${cuandoEs(r.opciones[0].inicio, r.duracion)}` : `${r.creado_por.split(' ')[0]} propone ${r.opciones.length} horas`) : `¿Vienes? ${cuandoEs(r.inicio, r.duracion)}`} />
             ))}
           </Bloque>
         ) : null}
         {l.propuestas.length ? (
-          <Bloque titulo="Buscando hora">
+          <Bloque titulo="Esperando respuesta">
             {l.propuestas.map((r) => {
               const f = cuantosFaltan(r)
-              return <Fila key={r.id} r={r} onAbrir={() => abrir(r)} detalle={f ? `Han contestado ${r.personas.length - f} de ${r.personas.length}` : r.puedo ? 'Han contestado todos: elige la hora' : 'Han contestado todos'} />
+              return <Fila key={r.id} r={r} onAbrir={() => abrir(r)} detalle={r.personas.some((p) => p.propone) ? `${r.personas.find((p) => p.propone)!.nombre.split(' ')[0]} propone otra hora` : f ? `Han contestado ${r.personas.length - f} de ${r.personas.length}` : r.puedo ? r.opciones.length === 1 ? 'Han contestado todos y alguien no puede' : 'Han contestado todos: elige la hora' : 'Han contestado todos'} />
             })}
           </Bloque>
         ) : null}

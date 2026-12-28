@@ -78,6 +78,8 @@ def venta_de(matricula: dict, plan: Optional[dict] = None) -> dict:
             "cancelado": estado == "cancelado",
             "proximo_cobro": plan.get("proximo_cobro") or "",
             "fallo": plan.get("fallo") or "",
+            # Cada pago con su día, para saber qué entró cada mes (dinero.py).
+            "pagos": [{"fecha": p.get("fecha") or "", "importe_cents": int(p.get("importe_cents") or 0)} for p in plan.get("pagos") or []],
         }
     return {
         "id": matricula.get("id"),

@@ -74,6 +74,11 @@ def test_los_correos_dicen_lo_que_toca():
     base = {"titulo": "Preparar <enero>", "de": "Rida", "notas": "", "lugar": "https://meet.google.com/abc", "cuando": "martes 5 de enero, de 18:00 a 18:30", "opciones": [], "url": "https://x/auth/reunion?r=1", "google": "https://calendar.google.com/x", "mejor": ""}
     p = send_reunion_email("a@b.nl", {**base, "que": "propuesta", "cuando": "", "opciones": ["lunes 4", "martes 5"]}, preview=True)
     assert "Decir qué horas me van" in p["html"] and "martes 5" in p["html"] and "<enero>" not in p["html"]
+    u = send_reunion_email("a@b.nl", {**base, "que": "propuesta", "cuando": "", "opciones": ["jueves 7 de enero, de 18:00 a 18:30"]}, preview=True)
+    assert u["subject"] == "Rida te propone una reunión: jueves 7 de enero, de 18:00 a 18:30" and "Confirmada" not in u["html"]
+    assert all(x in u["html"] for x in ("Acepto", "No puedo", "Propongo otra hora", "r=1&amp;a=si", "r=1&amp;a=otra"))
+    o = send_reunion_email("a@b.nl", {**base, "que": "otra-hora", "quien": "Paul", "otra": "viernes 8", "opciones": ["jueves 7"]}, preview=True)
+    assert o["subject"] == "Paul propone otra hora: viernes 8" and "Acepto" not in o["html"]
     c = send_reunion_email("a@b.nl", {**base, "que": "confirmada"}, "BEGIN", preview=True)
     assert "Decir si voy" in c["html"] and "Google Calendar" in c["html"] and "18:00" in c["subject"]
     assert "No tienes que hacer nada" in send_reunion_email("a@b.nl", {**base, "que": "cancelada"}, preview=True)["html"]
@@ -112,7 +117,7 @@ def test_de_la_propuesta_a_la_reunion(monkeypatch):
             d = await R.contestar_por_enlace(enlace, {"2": "si"}, "", db)
             assert d["contestado"] and d["votos"] == {"1": "no", "2": "si"} and d["nombre"] == "Paul"
             assert R.a_dict(r, 3)["me_toca"] and R.a_dict(r, 3)["personas"][0]["email"] == "" and not R.a_dict(r, 2)["me_toca"]
-            assert [a["title"] for a in R.avisos_de([r], 3, "/x")] == ["Rida propone una reunión"] and R.avisos_de([r], 1, "/x") == []
+            assert [a["title"] for a in R.avisos_de([r], 3, "/x")] == ["Rida te propone una reunión"] and R.avisos_de([r], 1, "/x") == []
 
             await R.contestar(r.id, "u3", {"1": "si", "2": "quizas"}, "", db, 1)
             with pytest.raises(EquipoError):
@@ -141,9 +146,41 @@ def test_de_la_propuesta_a_la_reunion(monkeypatch):
             assert avisos[-1][0] == "cancelada" and (await R.listar(1, 1, True, db))["reuniones"] == []
             assert (await R.ver_por_enlace(enlace, db))["estado"] == "cancelada"
 
-            # Una sola hora: confirmada desde el principio.
-            r = await R.crear(1, {"titulo": "Ya", "personas": [2], "opciones": [horas[0]], "lugar": "https://meet.google.com/a"}, rida, db)
-            assert r.estado == "confirmada" and (await R.listar(1, 1, False, db))["lugar_habitual"].endswith("/a")
-            assert (await R.listar(1, 3, False, db))["reuniones"] == []
+            # Una sola hora: también es una propuesta. Se confirma sola al aceptar todos.
+            r = await R.crear(1, {"titulo": "Ya", "personas": [2, 3], "opciones": [horas[0]], "lugar": "https://meet.google.com/a"}, rida, db)
+            assert r.estado == "propuesta" and r.inicio == "" and avisos[-1] == ("propuesta", None)
+            assert (await R.listar(1, 1, False, db))["lugar_habitual"].endswith("/a")
+            assert "te propone una reunión" in R.avisos_de([r], 2, "/x")[0]["title"] and "10:00" in R.avisos_de([r], 2, "/x")[0]["excerpt"]
+            await R.contestar(r.id, "u2", {"1": "si"}, "", db, 1)
+            assert avisos[-1] == ("propuesta", None)
+            r = await R.contestar(r.id, "u3", {"1": "si"}, "", db, 1)
+            assert r.estado == "confirmada" and r.inicio == horas[0] and avisos[-2:] == [("confirmada", None), ("aceptada", None)]
+            assert all(p["va"] == "si" for p in R.a_dict(r, 1)["personas"])
+
+            # Otra hora: le llega a quien la creó, la pasa ahí y vuelve a ser una propuesta.
+            r = await R.crear(1, {"titulo": "Otra", "personas": [2, 3], "opciones": [horas[0]]}, rida, db)
+            enlace = R.token_de(r.id, "u2", "s")
+            for mala in ("mañana", "2020-01-01T10:00", horas[0]):
+                with pytest.raises(EquipoError):
+                    await R.contestar_por_enlace(enlace, None, "", db, mala)
+            d = await R.contestar_por_enlace(enlace, None, "", db, horas[1])
+            assert d["propone"] == horas[1] and d["contestado"] and avisos[-1] == ("otra-hora", ["u2"])
+            assert R.avisos_de([r], 1, "/x")[0]["title"] == "Paul Plaat propone otra hora"
+            assert "18:00" in R.datos_del_correo(r, "otra-hora", "", quien="u2")["otra"]
+            r = await R.cambiar(1, r.id, {"opciones": [horas[1]]}, 1, False, db)
+            assert r.estado == "propuesta" and avisos[-1] == ("mas-horas", ["u3", "u2"])
+            assert not R.a_dict(r, 2)["me_toca"] and R.a_dict(r, 3)["me_toca"] and not any(p["propone"] for p in R.a_dict(r, 1)["personas"])
+            r = await R.contestar(r.id, "u3", {json.loads(r.opciones)[0]["id"]: "no"}, "", db, 1)
+            assert r.estado == "propuesta" and avisos[-1] == ("listos", None)
+            assert R.datos_del_correo(r, "listos", "")["no_pueden"] == ["Luna Zegers"]
+            # «Confirmar ya», aunque uno no pueda.
+            r = await R.confirmar(1, r.id, json.loads(r.opciones)[0]["id"], 1, False, db)
+            assert r.estado == "confirmada" and avisos[-1] == ("confirmada", None)
+
+            # Con una sola persona, pasarla a la hora que propuso ya la confirma.
+            r = await R.crear(1, {"titulo": "Dos", "personas": [2], "opciones": [horas[0]]}, rida, db)
+            await R.contestar(r.id, "u2", None, "", db, 1, horas[1])
+            r = await R.cambiar(1, r.id, {"opciones": [horas[1]]}, 1, False, db)
+            assert r.estado == "confirmada" and r.inicio == horas[1] and avisos[-1] == ("confirmada", None)
 
     asyncio.run(prueba())

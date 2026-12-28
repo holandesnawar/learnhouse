@@ -46,6 +46,8 @@ class ReunionIn(BaseModel):
 class Respuesta(BaseModel):
     votos: Optional[dict[str, str]] = None
     va: str = ""
+    #: Otra hora, si ninguna le va: «2027-01-05T18:00».
+    propone: str = ""
 
 
 class RespuestaEnlace(Respuesta):
@@ -68,7 +70,7 @@ async def api_listar(org_id: int, current_user: PublicUser = Depends(get_current
     }
 
 
-@router.post("/org/{org_id}", summary="Crear una reunión: con una hora queda confirmada; con varias, se vota.")
+@router.post("/org/{org_id}", summary="Proponer una reunión, con una hora o con varias.")
 async def api_crear(org_id: int, body: ReunionIn, current_user: PublicUser = Depends(get_current_user), db: AsyncSession = Depends(get_db_session)):
     admin = await _yo(current_user, org_id, db)
     try:
@@ -108,7 +110,7 @@ async def api_recordar(org_id: int, r_id: int, current_user: PublicUser = Depend
 async def api_contestar(org_id: int, r_id: int, body: Respuesta, current_user: PublicUser = Depends(get_current_user), db: AsyncSession = Depends(get_db_session)):
     admin = await _yo(current_user, org_id, db)
     try:
-        return R.a_dict(await R.contestar(r_id, f"u{current_user.id}", body.votos, body.va, db, org_id), current_user.id, admin)
+        return R.a_dict(await R.contestar(r_id, f"u{current_user.id}", body.votos, body.va, db, org_id, body.propone), current_user.id, admin)
     except EquipoError as exc:
         raise _error(exc)
 
@@ -140,7 +142,7 @@ async def api_enlace_contestar(request: Request, body: RespuestaEnlace, db: Asyn
 
     _con_tope(request, "reunion-contestar", 60)
     try:
-        return await R.contestar_por_enlace(body.r[:600], body.votos, body.va, db)
+        return await R.contestar_por_enlace(body.r[:600], body.votos, body.va, db, body.propone)
     except EquipoError as exc:
         raise _error(exc)
 

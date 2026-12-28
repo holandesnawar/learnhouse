@@ -9,8 +9,8 @@ import { confirmar } from '@/lib/nawar/confirmar'
 import { cuandoEs, cuantosFaltan, diaLargo, horaDe, horaFin, terminada } from '@/lib/nawar/reuniones'
 import { mediaSrc } from '@services/messages/direct'
 import type { Miembro } from '@services/equipo/equipo'
-import { cancelarReunion, contestarReunion, elegirHora, recordarReunion, type PersonaReunion, type Reunion, type Voto } from '@services/reuniones/reuniones'
-import HorasVoto from './HorasVoto'
+import { cancelarReunion, cambiarReunion, contestarReunion, elegirHora, recordarReunion, type PersonaReunion, type Reunion, type Voto } from '@services/reuniones/reuniones'
+import ContestarPropuesta from './ContestarPropuesta'
 import { POPPINS } from '../estilo'
 
 const SECUNDARIO = 'inline-flex h-10 items-center gap-2 rounded-lg border border-[#DDE3EF] px-4 text-[14px] font-semibold text-[#0B1033] transition-colors hover:border-[#0b2da0] hover:text-[#0b2da0] disabled:opacity-50'
@@ -49,6 +49,9 @@ export default function FichaReunion({
   const pasada = terminada(r, ahora)
   const yo = r.personas.find((p) => p.clave === r.mi_clave)
   const votando = r.estado === 'propuesta'
+  // Con una sola hora no se vota: se acepta o no.
+  const una = votando && r.opciones.length === 1 ? r.opciones[0] : null
+  const otras = r.personas.filter((p) => p.propone)
 
   async function hacer(que: string, f: () => Promise<Reunion | void>, bien?: string) {
     setOcupado(que)
@@ -64,6 +67,8 @@ export default function FichaReunion({
 
   const estadoDe = (p: PersonaReunion) => {
     if (!p.contestado) return p.correo && !p.correo.ok ? { t: 'No le ha llegado el correo', c: '#B4413C' } : { t: 'Sin contestar', c: '#8A6A2A' }
+    if (p.propone) return { t: 'Propone otra hora', c: '#8A6A2A' }
+    if (una) return p.votos[una.id] === 'si' ? { t: 'Acepta', c: '#16A34A' } : { t: 'No puede', c: '#B4413C' }
     if (votando) return { t: 'Ha contestado', c: '#16A34A' }
     return p.va === 'si' ? { t: 'Viene', c: '#16A34A' } : { t: 'No puede', c: '#B4413C' }
   }
@@ -74,11 +79,11 @@ export default function FichaReunion({
         <div className="flex h-full w-full max-w-[560px] flex-col bg-white" style={{ paddingTop: 'var(--sa-top, 0px)' }} onClick={(e) => e.stopPropagation()}>
           <div className="flex items-start gap-3 px-5 pt-5 sm:px-7">
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-semibold text-[#0b2da0]">{votando ? 'Buscando hora' : pasada ? 'Ya ha pasado' : 'Reunión confirmada'}</p>
+              <p className="text-[13px] font-semibold text-[#0b2da0]">{una ? (faltan ? 'Propuesta, esperando respuesta' : 'Propuesta, han contestado todos') : votando ? 'Buscando hora' : pasada ? 'Ya ha pasado' : 'Reunión confirmada'}</p>
               <h2 className="mt-0.5 text-[22px] font-bold leading-tight text-[#0B1033]" style={POPPINS}>
                 {r.titulo}
               </h2>
-              <p className="mt-1.5 text-[15px] text-[#0B1033] first-letter:uppercase">{votando ? `${r.opciones.length} horas propuestas · dura ${r.duracion} min` : cuandoEs(r.inicio, r.duracion)}</p>
+              <p className="mt-1.5 text-[15px] text-[#0B1033] first-letter:uppercase">{una ? cuandoEs(una.inicio, r.duracion) : votando ? `${r.opciones.length} horas propuestas, de ${r.duracion} min` : cuandoEs(r.inicio, r.duracion)}</p>
               <p className="text-[13.5px] text-[#3B4262]">{r.mia ? 'La organizas tú' : `La organiza ${r.creado_por}`}</p>
             </div>
             <button onClick={onCerrar} aria-label="Cerrar" className="-mr-1.5 p-1.5 text-[#5B6382] hover:text-[#0B1033]">
@@ -114,9 +119,9 @@ export default function FichaReunion({
 
             {yo && !pasada ? (
               <section>
-                <h3 className={`${TITULO} mb-2.5`}>{votando ? '¿Qué horas te van?' : '¿Vienes?'}</h3>
+                <h3 className={`${TITULO} mb-2.5`}>{una ? '¿Te va bien?' : votando ? '¿Qué horas te van?' : '¿Vienes?'}</h3>
                 {votando ? (
-                  <HorasVoto key={r.opciones.map((o) => o.id).join()} opciones={r.opciones} duracion={r.duracion} votos={yo.votos} contestado={yo.contestado} onMandar={(votos) => hacer('voto', () => contestarReunion(orgId, r.id, { votos }, token), 'Respuesta mandada')} />
+                  <ContestarPropuesta key={r.opciones.map((o) => o.id).join() + yo.propone} opciones={r.opciones} duracion={r.duracion} votos={yo.votos} propone={yo.propone} contestado={yo.contestado} onMandar={(x) => hacer('voto', () => contestarReunion(orgId, r.id, x, token), 'Respuesta mandada')} />
                 ) : (
                   <div className="flex gap-2">
                     {(['si', 'no'] as const).map((v) => (
@@ -130,7 +135,36 @@ export default function FichaReunion({
               </section>
             ) : null}
 
-            {votando ? (
+            {otras.length ? (
+              <section>
+                <h3 className={`${TITULO} mb-1`}>{otras.length === 1 ? 'Proponen otra hora' : 'Proponen otras horas'}</h3>
+                <ul className="divide-y divide-[#EEF1F7] border-y border-[#EEF1F7]">
+                  {otras.map((p) => (
+                    <li key={p.clave} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5">
+                      <span className="min-w-[190px] flex-1">
+                        <span className="block text-[15px] font-semibold leading-snug text-[#0B1033] first-letter:uppercase">{cuandoEs(p.propone, r.duracion)}</span>
+                        <span className="block text-[13.5px] text-[#3B4262]">{p.clave === r.mi_clave ? 'La propones tú' : p.nombre}</span>
+                      </span>
+                      {r.puedo ? (
+                        <button
+                          disabled={!!ocupado}
+                          onClick={async () => {
+                            const sola = r.personas.length === 1
+                            if (await confirmar(`¿Pasarla al ${cuandoEs(p.propone, r.duracion)}? ${sola ? `A ${p.nombre} le llega la confirmación.` : 'A los demás les llega como propuesta nueva.'}`, { boton: 'Pasar a esa hora', peligro: false }))
+                              hacer(`o${p.clave}`, () => cambiarReunion(orgId, r.id, { opciones: [p.propone] }, token), sola ? 'Reunión confirmada' : 'Les llega la hora nueva')
+                          }}
+                          className={PRINCIPAL}
+                        >
+                          {ocupado === `o${p.clave}` ? <Loader2 size={15} className="animate-spin" /> : null} Pasar a esa hora
+                        </button>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            {votando && !una ? (
               <section>
                 <h3 className={TITULO}>Cómo va cada hora</h3>
                 <p className="mb-2.5 text-[13.5px] text-[#3B4262]">{faltan ? `Han contestado ${r.personas.length - faltan} de ${r.personas.length}` : 'Ya han contestado todos'}</p>
@@ -177,7 +211,7 @@ export default function FichaReunion({
             ) : null}
 
             <section>
-              <h3 className={`${TITULO} mb-1`}>Quién va</h3>
+              <h3 className={`${TITULO} mb-1`}>{votando ? 'Qué ha dicho cada uno' : 'Quién va'}</h3>
               <ul>
                 {r.personas.map((p) => {
                   const e = estadoDe(p)
@@ -196,6 +230,20 @@ export default function FichaReunion({
                 <button disabled={!!ocupado} onClick={() => hacer('recordar', async () => void (await recordarReunion(orgId, r.id, token)), 'Les llega otro correo')} className={`${SECUNDARIO} mt-2`}>
                   {ocupado === 'recordar' ? <Loader2 size={15} className="animate-spin" /> : null} Recordárselo a quien falta
                 </button>
+              ) : null}
+              {una && r.puedo ? (
+                <div className="mt-4">
+                  <button
+                    disabled={!!ocupado}
+                    onClick={async () => {
+                      if (await confirmar(`¿Confirmarla para el ${cuandoEs(una.inicio, r.duracion)}${faltan ? ', aunque falte gente por contestar' : ''}? Les llega a todos.`, { boton: 'Confirmar ya', peligro: false })) hacer('ya', () => elegirHora(orgId, r.id, una.id, token), 'Reunión confirmada')
+                    }}
+                    className={faltan || otras.length ? SECUNDARIO : PRINCIPAL}
+                  >
+                    {ocupado === 'ya' ? <Loader2 size={15} className="animate-spin" /> : null} Confirmar ya
+                  </button>
+                  {faltan ? <p className="mt-2 text-[13.5px] text-[#3B4262]">Si aceptan todos, se confirma sola.</p> : null}
+                </div>
               ) : null}
             </section>
 

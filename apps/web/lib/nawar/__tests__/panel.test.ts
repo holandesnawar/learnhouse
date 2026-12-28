@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { CURSO_FORMACION_UUID } from '../cursos'
-import { barraAdmin, buscarPaginas, dondeEstoy, hojas, seccionDeRuta, seccionesDe } from '../panel'
+import { barraAdmin, buscarPaginas, dondeEstoy, hojas, seccionDeRuta, seccionesDe, seccionesNuevas } from '../panel'
 
 const ADMIN = seccionesDe({ admin: true, tareas: true, retos: true })
 const PROFE = seccionesDe({ admin: false, tareas: true })
@@ -26,7 +26,8 @@ describe('un solo Panel', () => {
     const src = readFileSync(new URL('../../../components/Dashboard/Pages/Estadisticas/EstadisticasPage.tsx', import.meta.url), 'utf8')
     const tabs = Array.from(src.matchAll(/^ {2}'?([a-z-]+)'?: \{ titulo/gm)).map((m) => m[1])
     expect(tabs.length).toBeGreaterThan(30)
-    for (const t of tabs) {
+    // Las tres de Dinero nuevas solo salen en el Panel nuevo (abajo).
+    for (const t of tabs.filter((x) => !['dinero', 'cobros', 'gastos-mes'].includes(x))) {
       const d = estoy(ADMIN, `/dash/estadisticas?tab=${t}`)
       expect(d).not.toBeNull()
       if (t !== 'numeros') expect(`${t}: ${d}`).not.toBe(`${t}: inicio/numeros`)
@@ -85,5 +86,29 @@ describe('un solo Panel', () => {
     expect(buscarPaginas(ADMIN, 'sop')[0].pagina.id).toBe('procesos')
     expect(buscarPaginas(PROFE, 'facturas')).toEqual([])
     expect(buscarPaginas(ADMIN, '  ')).toEqual([])
+  })
+})
+
+describe('el Panel nuevo (en pruebas)', () => {
+  const NUEVO = seccionesNuevas({ admin: true, tareas: true, retos: true })
+  const DE_PROFE = seccionesNuevas({ admin: false, tareas: true })
+  test('ocho secciones arriba como mucho y pocas páginas al lado', () => {
+    expect(NUEVO.length).toBeLessThanOrEqual(8)
+    expect(DE_PROFE.map((s) => s.id)).toEqual(['inicio', 'clases', 'alumnos', 'equipo'])
+    expect(DE_PROFE.flatMap(hojas).filter((h) => h.href.startsWith('/dash'))).toEqual([])
+  })
+  test('cada página se reconoce a sí misma y ninguna sale dos veces', () => {
+    for (const s of [NUEVO, DE_PROFE]) {
+      const todas = s.flatMap((x) => hojas(x).map((h) => ({ x, h })))
+      for (const { x, h } of todas) expect(estoy(s, h.href)).toBe(`${x.id}/${h.id}`)
+      expect(new Set(todas.map((t) => t.h.href)).size).toBe(todas.length)
+    }
+  })
+  test('ninguna página del Panel de antes se queda sin sitio', () => {
+    for (const h of ADMIN.flatMap(hojas)) expect(`${h.id}: ${estoy(NUEVO, h.href)}`).not.toBe(`${h.id}: null`)
+  })
+  test('lo viejo de Dinero enciende lo nuevo', () => {
+    for (const t of ['clientes', 'plazos', 'facturas']) expect(estoy(NUEVO, `/dash/estadisticas?tab=${t}`)).toBe('dinero/cobros')
+    expect(estoy(NUEVO, '/dash/estadisticas?tab=gastos')).toBe('dinero/gastos-mes')
   })
 })

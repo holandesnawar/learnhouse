@@ -184,6 +184,19 @@ async def api_gastos(
     return await panel_gastos(org_id, db_session)
 
 
+@router.get("/org/{org_id}/dinero", summary="Cada mes: vendido, cobrado, gastado y lo que queda (administradores).")
+async def api_dinero(
+    request: Request,
+    org_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.stats.dinero import resumen_dinero
+
+    await _admin_org(request, org_id, current_user, db_session)
+    return await resumen_dinero(org_id, db_session)
+
+
 def _validar_gasto(data: SchoolExpenseWrite) -> None:
     try:
         datetime.strptime(data.fecha, "%Y-%m-%d")

@@ -36,6 +36,8 @@ import {
   type CanalEquipo,
   type Miembro,
 } from '@services/equipo/equipo'
+import EnLateral from '@components/Objects/Menus/EnLateral'
+import { useHuecoLateral } from '@/lib/nawar/lateral'
 import { POPPINS } from './estilo'
 
 /** Lo que contesta el servidor a quien no le toca (un alumno con el enlace). */
@@ -51,6 +53,7 @@ export default function ChatEquipo({ canal }: { canal: string }) {
   const router = useRouter()
   const cliente = useQueryClient()
   const [nuevo, setNuevo] = useState(false)
+  const hueco = useHuecoLateral()
   const [abriendo, setAbriendo] = useState(0)
   const clave = ['equipo', 'chat', org?.id]
   const { data, error, refetch } = useQuery({
@@ -189,8 +192,13 @@ export default function ChatEquipo({ canal }: { canal: string }) {
 
   return (
     <div className="flex h-[calc(100dvh-3.5rem)] bg-white">
-      <aside className={`${canal ? 'hidden lg:block' : ''} w-full lg:w-[290px] shrink-0 lg:border-r border-[#E6EAF3]`}>{lista}</aside>
-      <section className={`${canal ? '' : 'hidden lg:block'} flex-1 min-w-0`}>
+      <EnLateral
+        titulo="Chat del equipo"
+        fuera={<aside className={`${canal ? 'hidden lg:block' : ''} w-full lg:w-[290px] shrink-0 lg:border-r border-[#E6EAF3]`}>{lista}</aside>}
+      >
+        {lista}
+      </EnLateral>
+      <section className={`${canal || hueco ? '' : 'hidden lg:block'} flex-1 min-w-0`}>
         {abierto ? (
           <CommunityClient
             key={abierto.uuid}

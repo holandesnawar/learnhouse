@@ -12,12 +12,13 @@ import { useSearchParams } from 'next/navigation'
 import { CalendarPlus, Check, Loader2, Video } from 'lucide-react'
 import toast from 'react-hot-toast'
 import MarcoAcceso, { AvisoAcceso } from '@components/Auth/MarcoAcceso'
-import HorasVoto from '@components/Pages/Equipo/Reuniones/HorasVoto'
+import ContestarPropuesta from '@components/Pages/Equipo/Reuniones/ContestarPropuesta'
 import { cuandoEs } from '@/lib/nawar/reuniones'
 import { contestarEnlaceReunion, icsDeEnlace, verEnlaceReunion, type ReunionEnlace } from '@services/reuniones/reuniones'
 
 export default function ReunionPorEnlace() {
-  const enlace = useSearchParams().get('r') || ''
+  const params = useSearchParams()
+  const enlace = params.get('r') || ''
   const [d, setD] = useState<ReunionEnlace | null>(null)
   const [fallo, setFallo] = useState(false)
   const [mandando, setMandando] = useState('')
@@ -29,7 +30,7 @@ export default function ReunionPorEnlace() {
   }, [enlace])
   useEffect(mirar, [mirar])
 
-  async function mandar(x: { votos?: any; va?: string }) {
+  async function mandar(x: { votos?: any; va?: string; propone?: string }) {
     setMandando(x.va || 'votos')
     try {
       setD(await contestarEnlaceReunion(enlace, x))
@@ -71,18 +72,20 @@ export default function ReunionPorEnlace() {
     )
 
   const votando = d.estado === 'propuesta'
+  const una = votando && d.opciones?.length === 1 ? d.opciones[0] : null
+  const dijoQueNo = una && d.votos?.[una.id] === 'no'
   return (
     <MarcoAcceso>
       <div aria-live="polite">
-        <AvisoAcceso key={d.estado} icono={hecho ? <Check strokeWidth={2.6} /> : undefined} titulo={hecho ? ['Respuesta mandada.', votando ? 'Te avisamos con la hora.' : d.va === 'si' ? 'Nos vemos ahí.' : 'Se lo decimos.'] : votando ? [`${d.nombre ? `${d.nombre}, ¿qué` : '¿Qué'} horas`, 'te van?'] : [`${d.nombre ? `${d.nombre}, ¿vienes` : '¿Vienes'}`, 'a la reunión?']}>
+        <AvisoAcceso key={d.estado} icono={hecho ? <Check strokeWidth={2.6} /> : undefined} titulo={hecho ? ['Respuesta mandada.', votando ? (d.propone || dijoQueNo ? 'Se lo decimos.' : una ? 'Te llega la confirmación.' : 'Te avisamos con la hora.') : d.va === 'si' ? 'Nos vemos ahí.' : 'Se lo decimos.'] : una ? [`${d.nombre ? `${d.nombre}, ¿te` : '¿Te'} va bien`, 'esta hora?'] : votando ? [`${d.nombre ? `${d.nombre}, ¿qué` : '¿Qué'} horas`, 'te van?'] : [`${d.nombre ? `${d.nombre}, ¿vienes` : '¿Vienes'}`, 'a la reunión?']}>
           <p className="ac-texto">
-            <strong>{d.titulo}</strong>, con {d.de}.{!votando && d.inicio ? <span className="mt-1 block first-letter:uppercase">{cuandoEs(d.inicio, d.duracion || 30)}</span> : null}
+            <strong>{d.titulo}</strong>, con {d.de}.{d.inicio || una ? <span className="mt-1 block first-letter:uppercase">{cuandoEs(d.inicio || una!.inicio, d.duracion || 30)}</span> : null}
           </p>
           {d.notas ? <p className="ac-texto whitespace-pre-wrap">{d.notas}</p> : null}
           {votando ? (
             <div className="mt-5 text-left">
-              <HorasVoto key={hecho ? 'h' : 'v'} opciones={d.opciones || []} duracion={d.duracion || 30} votos={d.votos || {}} contestado={!!d.contestado} onMandar={(votos) => mandar({ votos })} />
-              <p className="mt-3 text-[13px] text-[#3B4262]">Las horas son de Países Bajos.</p>
+              <ContestarPropuesta key={hecho ? 'h' : 'v'} opciones={d.opciones || []} duracion={d.duracion || 30} votos={d.votos || {}} propone={d.propone} contestado={!!d.contestado} abrir={params.get('a') || ''} onMandar={mandar} />
+              <p className="mt-3 text-[13px] text-[#3B4262]">{una ? 'La hora es' : 'Las horas son'} de Países Bajos.</p>
             </div>
           ) : (
             <>

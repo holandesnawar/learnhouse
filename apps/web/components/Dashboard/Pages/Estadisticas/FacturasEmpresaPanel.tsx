@@ -49,7 +49,7 @@ function enPeriodo(fecha: string, p: Periodo): boolean {
   return fecha.slice(0, 7) === d.toISOString().slice(0, 7)
 }
 
-function csv(filas: Gasto[], cat: Record<string, string>): string {
+export function csv(filas: Gasto[], cat: Record<string, string>): string {
   const esc = (v: string) => `"${String(v ?? '').replace(/"/g, '""')}"`
   const cab = ['Fecha', 'Proveedor', 'Concepto', 'Categoría', 'Nº factura', 'Importe (€)', 'Factura adjunta', 'Nota']
   const lineas = filas.map((g) =>

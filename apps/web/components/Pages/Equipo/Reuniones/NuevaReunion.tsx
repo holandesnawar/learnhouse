@@ -1,7 +1,7 @@
 'use client'
 /**
  * Crear o cambiar una reunión (28/12/2026). Una sola ventana para las dos cosas:
- * con UNA hora sale confirmada; con varias, cada uno dice cuáles le van.
+ * siempre sale como propuesta; con varias horas, cada uno dice cuáles le van.
  */
 import React, { useState } from 'react'
 import { Check, Loader2, Plus, X } from 'lucide-react'
@@ -74,7 +74,7 @@ export default function NuevaReunion({
     const d = { titulo, notas, lugar, duracion, personas: gente, invitados, opciones: completas.map((h) => `${h.fecha}T${h.hora}`) }
     try {
       const r = editar ? await cambiarReunion(orgId, editar.id, d, token) : await crearReunion(orgId, d, token)
-      toast.success(editar ? 'Guardado' : r.estado === 'confirmada' ? 'Reunión creada. Les llega por correo.' : 'Horas propuestas. Les llega por correo.')
+      toast.success(editar ? 'Guardado' : 'Propuesta mandada. Les llega por correo.')
       onHecho(r)
     } catch (e: any) {
       setError(e?.message || 'No se ha podido guardar')
@@ -144,7 +144,7 @@ export default function NuevaReunion({
                   ? 'Si cambias el día o la hora, les llega un correo y vuelven a decir si van.'
                   : completas.length > 1
                     ? 'Cada uno dirá qué horas le van y tú eliges la definitiva.'
-                    : 'Con una sola hora queda ya confirmada. Con varias, cada uno dice cuáles le van.'}
+                    : 'Les llega como propuesta. Cuando acepten todos, se confirma sola.'}
               </p>
             </div>
 
@@ -208,7 +208,7 @@ export default function NuevaReunion({
             )}
             <button onClick={guardar} disabled={guardando} className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#0b2da0] px-5 text-[14.5px] font-semibold text-white disabled:opacity-60">
               {guardando ? <Loader2 size={15} className="animate-spin" /> : null}
-              {editar ? 'Guardar' : completas.length > 1 ? 'Proponer estas horas' : 'Crear la reunión'}
+              {editar ? 'Guardar' : 'Mandar la propuesta'}
             </button>
           </div>
         </div>

@@ -6,14 +6,19 @@ calendario estilo meetings internos, propuestas de reuniones, llegando por mail
 la hora propuesta, estilo Nextcloud".
 
 Cómo va:
-1. Alguien del equipo crea una reunión con VARIAS horas posibles y elige a
+1. Alguien del equipo propone una reunión, con una hora o con varias, y elige a
    quién invita (gente del equipo y, si hace falta, un correo de fuera).
-2. A cada uno le llega un correo con las horas y un botón. Contesta «Sí»,
-   «Si hace falta» o «No» a cada una **sin entrar en la escuela**: el enlace va
-   firmado y es suyo. También puede contestar desde Reuniones.
-3. Cuando han contestado todos, a quien la creó le llega un correo. Elige la hora
-   y sale la reunión confirmada, con el evento para su calendario (.ics).
-4. Con UNA sola hora no se vota: la reunión sale ya confirmada.
+   ⚠️ **SIEMPRE nace como propuesta, también con una sola hora** (el usuario, el
+   mismo 28/12: "primera invitación propuesta, no confirmación").
+2. A cada uno le llega «Rida te propone una reunión: jueves 7 de enero, 18:00» y
+   contesta **sin entrar en la escuela** (el enlace va firmado y es suyo): con una
+   hora, «Acepto», «No puedo» o «Propongo otra hora»; con varias, «Sí», «Si hace
+   falta» o «No» a cada una. También desde Reuniones.
+3. Si alguien propone otra hora, a quien la creó le llega al momento y la pasa a
+   esa hora con un botón: vuelve a salir como propuesta.
+4. **Se confirma cuando todos aceptan la única hora** (sola) o cuando quien la creó
+   elige la hora o pulsa «Confirmar ya». Entonces sale la confirmación, con el
+   evento para el calendario (.ics).
 
 Reglas:
 - ⚠️ Mirar el enlace no contesta nada: hay que pulsar. Los antivirus del correo
@@ -149,6 +154,15 @@ def ha_contestado(r: Reunion, clave: str) -> bool:
         votos = mia.get("votos") or {}
         return all(o["id"] in votos for o in _cargar(r.opciones, list))
     return mia.get("va") in ("si", "no")
+
+
+def han_aceptado_todos(r: Reunion) -> bool:
+    """Una sola hora y todos han dicho que sí: no hay nada que elegir."""
+    opciones, personas, resp = _cargar(r.opciones, list), _cargar(r.personas, list), _cargar(r.respuestas, dict)
+    return (
+        r.estado == "propuesta" and len(opciones) == 1 and bool(personas)
+        and all(((resp.get(p["clave"]) or {}).get("votos") or {}).get(opciones[0]["id"]) == "si" for p in personas)
+    )
 
 
 def faltan_por_contestar(r: Reunion) -> list[dict]:
@@ -288,6 +302,7 @@ def a_dict(r: Reunion, user_id: int = 0, admin: bool = False) -> dict:
                 "email": p["email"] if puede else "",
                 "votos": (respuestas.get(p["clave"]) or {}).get("votos") or {},
                 "va": (respuestas.get(p["clave"]) or {}).get("va") or "",
+                "propone": ((respuestas.get(p["clave"]) or {}).get("propone") or "") if r.estado == "propuesta" else "",
                 "contestado": ha_contestado(r, p["clave"]),
                 "correo": (avisados.get(p["clave"]) or None) if puede else None,
             }
@@ -395,17 +410,16 @@ async def crear(org_id: int, datos: dict, autor: Any, db: AsyncSession) -> Reuni
         raise EquipoError("Pon al menos un día y una hora")
     personas = await _gente(org_id, datos.get("personas") or [], datos.get("invitados") or [], autor.id, [], db)
     ahora = ahora_utc().isoformat()
-    fija = len(opciones) == 1
     r = Reunion(
         org_id=org_id, titulo=titulo, notas=str(datos.get("notas") or "").strip()[:4000], lugar=str(datos.get("lugar") or "").strip()[:400],
-        duracion=_duracion(datos.get("duracion") or 30), estado="confirmada" if fija else "propuesta",
-        inicio=opciones[0]["inicio"] if fija else "", opciones=json.dumps(opciones), personas=json.dumps(personas, ensure_ascii=False),
+        duracion=_duracion(datos.get("duracion") or 30), estado="propuesta",
+        inicio="", opciones=json.dumps(opciones), personas=json.dumps(personas, ensure_ascii=False),
         respuestas="{}", avisados="{}", creado_por_id=autor.id, creado_por=nombre_de(autor)[:120], created_at=ahora, updated_at=ahora, cambiado_at=ahora,
     )
     db.add(r)
     await db.commit()
     await db.refresh(r)
-    avisar(r, "confirmada" if fija else "propuesta")
+    avisar(r, "propuesta")
     return r
 
 
@@ -448,6 +462,16 @@ async def cambiar(org_id: int, r_id: int, datos: dict, user_id: int, admin: bool
                 resp = _cargar(r.respuestas, dict)
                 r.respuestas = json.dumps({k: {**v, "va": ""} for k, v in resp.items()})
         nuevas_horas = {o["id"] for o in opciones} - {o["id"] for o in viejas} != set()
+        if nuevas_horas and r.estado == "propuesta":
+            # Quien propuso una de estas horas ya ha dicho que le va; las demás
+            # horas que propusieron eran para la de antes.
+            resp = _cargar(r.respuestas, dict)
+            por_hora = {o["inicio"]: o["id"] for o in opciones}
+            for v in resp.values():
+                suya = por_hora.get(v.pop("propone", ""))
+                if suya:
+                    v["votos"] = {**{o["id"]: "no" for o in opciones}, suya: "si"}
+            r.respuestas = json.dumps(resp)
         r.opciones = json.dumps(opciones)
     ahora = ahora_utc().isoformat()
     r.updated_at = ahora
@@ -462,6 +486,9 @@ async def cambiar(org_id: int, r_id: int, datos: dict, user_id: int, admin: bool
     resto = [p["clave"] for p in _cargar(r.personas, list) if p["clave"] in de_antes]
     if nuevos:
         avisar(r, r.estado, nuevos)
+    # Pasarla a la hora que propuso la única persona invitada: ya está hablado.
+    if nuevas_horas and han_aceptado_todos(r):
+        return await _cerrar(r, _cargar(r.opciones, list)[0], db)
     if resto and r.estado == "confirmada" and movida:
         avisar(r, "cambio", resto)
     elif resto and r.estado == "propuesta" and nuevas_horas:
@@ -477,6 +504,11 @@ async def confirmar(org_id: int, r_id: int, opcion: str, user_id: int, admin: bo
     elegida = next((o for o in _cargar(r.opciones, list) if o["id"] == str(opcion)), None)
     if not elegida:
         raise EquipoError("Esa hora ya no está entre las propuestas")
+    return await _cerrar(r, elegida, db)
+
+
+async def _cerrar(r: Reunion, elegida: dict, db: AsyncSession) -> Reunion:
+    """Queda confirmada a esa hora y sale la confirmación con su evento."""
     resp = _cargar(r.respuestas, dict)
     for v in resp.values():
         v["va"] = {"si": "si", "no": "no"}.get((v.get("votos") or {}).get(elegida["id"]), "")
@@ -521,8 +553,9 @@ async def recordar(org_id: int, r_id: int, user_id: int, admin: bool, db: AsyncS
 # ── Contestar ────────────────────────────────────────────────────────────────
 
 
-async def contestar(r_id: int, clave: str, votos: Optional[dict], va: str, db: AsyncSession, org_id: int = 0) -> Reunion:
-    """Sus votos (o si va), por el enlace del correo o desde la escuela."""
+async def contestar(r_id: int, clave: str, votos: Optional[dict], va: str, db: AsyncSession, org_id: int = 0, propone: str = "") -> Reunion:
+    """Sus votos (o si va), por el enlace del correo o desde la escuela. `propone`:
+    ninguna le va y dice otra hora."""
     q = select(Reunion).where(Reunion.id == r_id).with_for_update().execution_options(populate_existing=True)
     r = (await db.execute(q)).scalars().first()
     if r is None or (org_id and r.org_id != org_id):
@@ -537,6 +570,16 @@ async def contestar(r_id: int, clave: str, votos: Optional[dict], va: str, db: A
     if r.estado == "propuesta":
         validas = {o["id"] for o in _cargar(r.opciones, list)}
         nuevos = {str(k): v for k, v in (votos or {}).items() if str(k) in validas and v in VOTOS}
+        mia.pop("propone", None)
+        if propone:
+            otra = hora_ok(propone)
+            if not otra:
+                raise EquipoError("Pon el día y la hora que te van")
+            if momento(otra) <= ahora_utc():  # type: ignore[operator]
+                raise EquipoError(f"El {dia_y_hora(otra)} ya ha pasado")
+            if otra in {o["inicio"] for o in _cargar(r.opciones, list)}:
+                raise EquipoError("Esa hora ya está propuesta: acéptala")
+            mia["propone"], nuevos = otra, {i: "no" for i in validas}
         if not nuevos:
             raise EquipoError("Marca al menos una hora")
         # Lo que no ha marcado cuenta como «No»: así se sabe que ya ha contestado.
@@ -551,8 +594,15 @@ async def contestar(r_id: int, clave: str, votos: Optional[dict], va: str, db: A
     db.add(r)
     await db.commit()
     await db.refresh(r)
-    if r.estado == "propuesta" and faltaban and not faltan_por_contestar(r):
-        avisar(r, "listos")
+    if r.estado == "propuesta":
+        if han_aceptado_todos(r):
+            r = await _cerrar(r, _cargar(r.opciones, list)[0], db)
+            avisar(r, "aceptada")
+            return r
+        if mia.get("propone"):
+            avisar(r, "otra-hora", [clave])
+        elif faltaban and not faltan_por_contestar(r):
+            avisar(r, "listos")
     return r
 
 
@@ -579,16 +629,17 @@ async def ver_por_enlace(token: str, db: AsyncSession) -> dict:
         "opciones": [{"id": o["id"], "inicio": o["inicio"], "si": o["si"]} for o in resumen_votos(_cargar(r.opciones, list), _cargar(r.respuestas, dict), [p["clave"] for p in _cargar(r.personas, list) if p["clave"] != clave])],
         "votos": mia.get("votos") or {},
         "va": mia.get("va") or "",
+        "propone": mia.get("propone") or "",
         "contestado": ha_contestado(r, clave),
         "google": google_de(r) if r.estado == "confirmada" else "",
     }
 
 
-async def contestar_por_enlace(token: str, votos: Optional[dict], va: str, db: AsyncSession) -> dict:
+async def contestar_por_enlace(token: str, votos: Optional[dict], va: str, db: AsyncSession, propone: str = "") -> dict:
     r_id, clave = del_token(token, _secreto())
     if not r_id:
         return {"estado": "no-vale"}
-    await contestar(r_id, clave, votos, va, db)
+    await contestar(r_id, clave, votos, va, db, propone=propone)
     return await ver_por_enlace(token, db)
 
 
@@ -607,12 +658,18 @@ _EN_CURSO: set = set()
 _ENTRE_CORREOS = 0.6
 
 
-def datos_del_correo(r: Reunion, que: str, clave: str, ruta: str = RUTA) -> dict:
+def datos_del_correo(r: Reunion, que: str, clave: str, ruta: str = RUTA, quien: str = "") -> dict:
     """Lo que necesita `send_reunion_email`. Pura salvo el enlace."""
     from src.services.users.emails import _school_url
 
+    personas, resp = _cargar(r.personas, list), _cargar(r.respuestas, dict)
+    el = next((p for p in personas if p["clave"] == quien), None)
     return {
         "que": que,
+        # Quien propone otra hora, y cuál; y a cuántos no les va la única que hay.
+        "quien": el["nombre"] if el else "",
+        "otra": dia_y_hora((resp.get(quien) or {}).get("propone") or "", r.duracion) if el else "",
+        "no_pueden": [p["nombre"] for p in personas if "no" in ((resp.get(p["clave"]) or {}).get("votos") or {}).values()] if len(_cargar(r.opciones, list)) == 1 else [],
         "titulo": r.titulo,
         "de": r.creado_por,
         "notas": r.notas or "",
@@ -626,18 +683,21 @@ def datos_del_correo(r: Reunion, que: str, clave: str, ruta: str = RUTA) -> dict
 
 
 _MOVIL = {
-    "propuesta": "{de} propone una reunión",
+    "propuesta": "{de} te propone una reunión",
+    "otra-hora": "{de} propone otra hora",
     "mas-horas": "{de} ha cambiado las horas propuestas",
     "recordatorio": "Falta que digas qué horas te van",
     "confirmada": "Reunión confirmada",
+    "aceptada": "Han aceptado todos",
     "cambio": "Ha cambiado una reunión",
     "cancelada": "Reunión cancelada",
 }
 
 
 def avisar(r: Reunion, que: str, claves: Optional[list[str]] = None) -> None:
-    """Manda los correos y los avisos al móvil en segundo plano. `listos` va a
-    quien la creó; los demás, a los invitados (o solo a `claves`)."""
+    """Manda los correos y los avisos al móvil en segundo plano. `listos`,
+    `aceptada` y `otra-hora` (con quién la propone en `claves`) van a quien la creó; los demás, a
+    los invitados (o solo a `claves`)."""
     try:
         tarea = asyncio.get_running_loop().create_task(_mandar(r.id or 0, que, claves))
     except RuntimeError:
@@ -657,7 +717,8 @@ async def _mandar(r_id: int, que: str, claves: Optional[list[str]]) -> None:
             r = await db.get(Reunion, r_id)
             if r is None:
                 return
-            if que == "listos":
+            quien = claves[0] if que == "otra-hora" and claves else ""
+            if que in ("listos", "otra-hora", "aceptada"):
                 autor = await db.get(User, r.creado_por_id)
                 para = [{"clave": "", "user_id": r.creado_por_id, "email": str(autor.email or "")}] if autor else []
             else:
@@ -665,14 +726,14 @@ async def _mandar(r_id: int, que: str, claves: Optional[list[str]]) -> None:
             closers = await _closers(r.org_id, db)
             para = [{**p, "ruta": RUTA_CLOSER if p.get("user_id") in closers else RUTA} for p in para]
             db.expunge(r)
-        adjunto = ics_de(r) if que in ("confirmada", "cambio") or (que == "cancelada" and r.inicio) else ""
+        adjunto = ics_de(r) if que in ("confirmada", "aceptada", "cambio") or (que == "cancelada" and r.inicio) else ""
         salio: dict[str, dict] = {}
         for i, p in enumerate(para):
             if i:
                 await asyncio.sleep(_ENTRE_CORREOS)
-            _al_movil(r, que, p)
+            _al_movil(r, que, p, quien)
             try:
-                await en_hilo(send_reunion_email, p["email"], datos_del_correo(r, que, p["clave"], p["ruta"]), adjunto)
+                await en_hilo(send_reunion_email, p["email"], datos_del_correo(r, que, p["clave"], p["ruta"], quien), adjunto)
                 ok = True
             except Exception as e:  # noqa: BLE001
                 logger.warning("Reuniones: un correo no ha salido (%s)", type(e).__name__)
@@ -699,17 +760,18 @@ async def _closers(org_id: int, db: AsyncSession) -> set[int]:
     return {int(x) for x in (await db.execute(q)).scalars().all()}
 
 
-def _al_movil(r: Reunion, que: str, persona: dict) -> None:
+def _al_movil(r: Reunion, que: str, persona: dict, quien: str = "") -> None:
     if not persona.get("user_id") or que not in _MOVIL:
         return
     try:
         from src.services.avisos_movil.avisos_movil import avisar_usuario_sin_esperar
 
-        cuando = dia_y_hora(r.inicio)
+        d = datos_del_correo(r, que, "", quien=quien)
+        cuando = d["otra"] or dia_y_hora(r.inicio) or (d["opciones"][0] if len(d["opciones"]) == 1 else "")
         avisar_usuario_sin_esperar(
-            int(persona["user_id"]), "reunion", _MOVIL[que].format(de=(r.creado_por or "Alguien").split(" ")[0]),
-            f"{r.titulo}{f' · {cuando}' if cuando else ''}", f"{persona['ruta']}&r={r.id}",
-            f"reunion:{r.id}:{que}:{persona['clave']}:{ahora_utc().isoformat()[:16]}",
+            int(persona["user_id"]), "reunion", _MOVIL[que].format(de=(d["quien"] or r.creado_por or "Alguien").split(" ")[0]),
+            f"{r.titulo}{f', {cuando}' if cuando else ''}", f"{persona['ruta']}&r={r.id}",
+            f"reunion:{r.id}:{que}:{persona['clave']}{quien}:{ahora_utc().isoformat()[:16]}",
         )
     except Exception:  # noqa: BLE001
         pass
@@ -753,17 +815,24 @@ def avisos_de(filas: Iterable[Reunion], user_id: int, url: str, ahora: Optional[
         yo = invitado(r, user_id)
         titulo = texto = fecha = ""
         if es_suya(r, user_id):
-            if r.estado == "propuesta" and _cargar(r.personas, list) and not faltan_por_contestar(r):
+            resp = _cargar(r.respuestas, dict)
+            otras = [(p["nombre"], resp[p["clave"]]) for p in _cargar(r.personas, list) if (resp.get(p["clave"]) or {}).get("propone")]
+            if r.estado == "propuesta" and otras:
+                nombre, suya = max(otras, key=lambda x: str(x[1].get("at") or ""))
+                titulo, texto, fecha = f"{nombre} propone otra hora", f"{r.titulo}: {dia_y_hora(suya['propone'])}", str(suya.get("at") or "")
+            elif r.estado == "propuesta" and _cargar(r.personas, list) and not faltan_por_contestar(r):
                 titulo, texto = "Ya han contestado todos", f"{r.titulo}: elige la hora"
                 fecha = max(str(v.get("at") or "") for v in _cargar(r.respuestas, dict).values())
         elif yo:
             if r.estado == "propuesta":
                 if not ha_contestado(r, yo["clave"]):
-                    titulo, texto, fecha = f"{r.creado_por} propone una reunión", f"{r.titulo}: di qué horas te van", r.created_at
+                    horas = _cargar(r.opciones, list)
+                    texto = f"{r.titulo}, {dia_y_hora(horas[0]['inicio'])}" if len(horas) == 1 else f"{r.titulo}: di qué horas te van"
+                    titulo, fecha = f"{r.creado_por} te propone una reunión", r.created_at
             elif (r.cambiado_at or "") >= corte:
                 nombre = "Reunión cancelada" if r.estado == "cancelada" else "Ha cambiado una reunión" if r.secuencia else "Reunión confirmada"
                 cuando = dia_y_hora(r.inicio)
-                titulo, texto, fecha = nombre, f"{r.titulo}{f' · {cuando}' if cuando else ''}", r.cambiado_at
+                titulo, texto, fecha = nombre, f"{r.titulo}{f', {cuando}' if cuando else ''}", r.cambiado_at
         if titulo:
             out.append({"id": f"reunion:{r.id}:{r.estado}:{fecha}", "kind": "reunion", "title": titulo, "excerpt": texto, "url": f"{url}&r={r.id}", "date": fecha})
     return out

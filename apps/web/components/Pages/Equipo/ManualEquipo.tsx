@@ -46,6 +46,8 @@ import {
   type DocManual,
   type Miembro,
 } from '@services/equipo/equipo'
+import EnLateral from '@components/Objects/Menus/EnLateral'
+import { useHuecoLateral } from '@/lib/nawar/lateral'
 import { POPPINS } from './estilo'
 import dynamic from 'next/dynamic'
 import { esJson, minutosDe, paraElEditor, textoPlano, titulosDe } from '@/lib/nawar/textoProceso'
@@ -1089,6 +1091,7 @@ export default function ManualEquipo({
   }, [manual, buscar])
   const actual = cuaderno === null ? undefined : todos.find((c) => normal(c.nombre) === normal(cuaderno))
   const tapa = tapaDe(cuaderno || '')
+  const hueco = useHuecoLateral()
   const paginas = useMemo(() => (actual ? paginasDe(actual) : []), [actual])
   const donde = paginas.findIndex((d) => d.id === elegida)
   const elegir = (id: number) => ir(cuadernoDe(manual.find((d) => d.id === id)?.seccion), id)
@@ -1349,6 +1352,44 @@ export default function ManualEquipo({
     ) : null
   const menuDe = admin ? (c: Carpeta<DocManual>) => (esOtros(c) ? null : <MenuCarpeta c={c} acciones={acciones} aLaVista />) : undefined
 
+  // El índice del cuaderno: a la izquierda de la página o, en el Panel nuevo, en
+  // su lateral (28/12/2026, lib/nawar/lateral.ts).
+  const indiceCuaderno = (
+    <>
+      <button onClick={() => ir(null)} className="mb-4 inline-flex items-center gap-1 text-[14px] font-semibold text-[#0b2da0]">
+        <ChevronLeft size={16} /> Cuadernos
+      </button>
+      {buscador}
+      {buscar.trim() ? (
+        <div className="mt-3">
+          {encontrados.map((d) => (
+            <FilaProceso key={d.id} d={d} activo={d.id === elegida} nivel={0} onElegir={elegir} />
+          ))}
+          {encontrados.length ? null : <p className="px-2.5 py-2 text-[14px] text-[#3B4262]">Ningún proceso con «{buscar.trim()}».</p>}
+        </div>
+      ) : (
+        <>
+          <button onClick={() => ir(cuaderno)} aria-current={doc ? undefined : 'page'} className="mb-1.5 mt-5 flex w-full items-center gap-2.5 text-left text-[17px] font-bold leading-tight text-[#0B1033]" style={POPPINS}>
+            <tapa.Icono size={22} weight="duotone" color={tapa.color} className="shrink-0" /> {cuaderno}
+          </button>
+          {actual ? (
+            <>
+              {actual.docs.map((d) => (
+                <FilaProceso key={d.id} d={d} activo={d.id === elegida} nivel={0} onElegir={elegir} acciones={admin ? acciones : undefined} indice={indice} />
+              ))}
+              <ArbolCarpetas carpetas={actual.carpetas} cerradas={cerradas} onAlternar={alternar} elegida={elegida} onElegir={elegir} acciones={admin ? acciones : undefined} indice={indice} />
+              {admin ? (
+                <button onClick={() => nuevo(esOtros(actual) ? '' : actual.ruta)} className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-2 text-[14px] font-semibold text-[#0b2da0]">
+                  <Plus size={15} /> Nuevo proceso
+                </button>
+              ) : null}
+            </>
+          ) : null}
+        </>
+      )}
+    </>
+  )
+
   return (
     <div ref={arriba} className="scroll-mt-28">
       {editando !== null ? (
@@ -1400,40 +1441,13 @@ export default function ManualEquipo({
           )}
         </>
       ) : (
-        <div className="grid items-start gap-x-12 lg:grid-cols-[270px_minmax(0,1fr)]">
-          <aside className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:pr-1">
-            <button onClick={() => ir(null)} className="mb-4 inline-flex items-center gap-1 text-[14px] font-semibold text-[#0b2da0]">
-              <ChevronLeft size={16} /> Cuadernos
-            </button>
-            {buscador}
-            {buscar.trim() ? (
-              <div className="mt-3">
-                {encontrados.map((d) => (
-                  <FilaProceso key={d.id} d={d} activo={d.id === elegida} nivel={0} onElegir={elegir} />
-                ))}
-                {encontrados.length ? null : <p className="px-2.5 py-2 text-[14px] text-[#3B4262]">Ningún proceso con «{buscar.trim()}».</p>}
-              </div>
-            ) : (
-              <>
-                <button onClick={() => ir(cuaderno)} aria-current={doc ? undefined : 'page'} className="mb-1.5 mt-5 flex w-full items-center gap-2.5 text-left text-[17px] font-bold leading-tight text-[#0B1033]" style={POPPINS}>
-                  <tapa.Icono size={22} weight="duotone" color={tapa.color} className="shrink-0" /> {cuaderno}
-                </button>
-                {actual ? (
-                  <>
-                    {actual.docs.map((d) => (
-                      <FilaProceso key={d.id} d={d} activo={d.id === elegida} nivel={0} onElegir={elegir} acciones={admin ? acciones : undefined} indice={indice} />
-                    ))}
-                    <ArbolCarpetas carpetas={actual.carpetas} cerradas={cerradas} onAlternar={alternar} elegida={elegida} onElegir={elegir} acciones={admin ? acciones : undefined} indice={indice} />
-                    {admin ? (
-                      <button onClick={() => nuevo(esOtros(actual) ? '' : actual.ruta)} className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-2 text-[14px] font-semibold text-[#0b2da0]">
-                        <Plus size={15} /> Nuevo proceso
-                      </button>
-                    ) : null}
-                  </>
-                ) : null}
-              </>
-            )}
-          </aside>
+        <div className={`grid items-start gap-x-12 ${hueco ? '' : 'lg:grid-cols-[270px_minmax(0,1fr)]'}`}>
+          <EnLateral
+            titulo="Procesos"
+            fuera={<aside className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:pr-1">{indiceCuaderno}</aside>}
+          >
+            <div className="px-4 pb-6 pt-1">{indiceCuaderno}</div>
+          </EnLateral>
 
           {doc ? (
             <article ref={hoja} className="min-w-0 max-w-[780px]">

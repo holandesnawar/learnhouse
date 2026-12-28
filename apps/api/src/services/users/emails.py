@@ -1794,18 +1794,28 @@ _NEWS_TAG_STYLES = {
 def send_reunion_email(email: EmailStr, datos: dict, ics: str = "", preview: bool = False):
     """Las reuniones del equipo (28/12/2026, `services/equipo/reuniones.py`).
     `datos["que"]`: propuesta · mas-horas · recordatorio · confirmada · cambio ·
-    cancelada · listos (a quien la creó: ya han contestado todos)."""
+    cancelada · listos, aceptada y otra-hora (a quien la creó). Una propuesta de UNA hora se
+    contesta con tres botones; ninguno contesta solo: abren la página."""
     que = datos.get("que") or ""
     titulo = html.escape(datos.get("titulo") or "Reunión")
     de = html.escape((datos.get("de") or "").strip()) or "El equipo"
     cuando = html.escape(datos.get("cuando") or "")
     lugar = (datos.get("lugar") or "").strip()
     url = html.escape(datos.get("url") or f"{ACADEMY_URL}/equipo?vista=reuniones")
-    votar = que in ("propuesta", "mas-horas", "recordatorio") and bool(datos.get("opciones"))
+    opciones = datos.get("opciones") or []
+    votar = que in ("propuesta", "mas-horas", "recordatorio") and bool(opciones)
+    # Una sola hora: se acepta o no, no se vota.
+    una = opciones[0] if votar and len(opciones) == 1 else ""
+    quien = html.escape(datos.get("quien") or "")
     cabecera, asunto = {
-        "propuesta": (f"{de} propone una reunión", f"¿Qué horas te van? {datos.get('titulo')}"),
-        "mas-horas": ("Han cambiado las horas propuestas", f"Horas nuevas: {datos.get('titulo')}"),
+        "propuesta": (f"{de} te propone una reunión", f"{datos.get('de') or 'El equipo'} te propone una reunión: {una}" if una else f"¿Qué horas te van? {datos.get('titulo')}"),
+        "mas-horas": (
+            (f"{de} propone otra hora", f"{datos.get('de') or 'El equipo'} propone otra hora: {una}") if una
+            else ("Han cambiado las horas propuestas", f"Horas nuevas: {datos.get('titulo')}")
+        ),
+        "otra-hora": (f"{quien} propone otra hora", f"{datos.get('quien')} propone otra hora: {datos.get('otra')}"),
         "confirmada": ("Reunión confirmada", f"Confirmada: {datos.get('titulo')} · {datos.get('cuando')}"),
+        "aceptada": ("Han aceptado todos", f"Confirmada: {datos.get('titulo')} · {datos.get('cuando')}"),
         "cambio": ("Ha cambiado una reunión", f"Ha cambiado: {datos.get('titulo')} · {datos.get('cuando')}"),
         "cancelada": ("Reunión cancelada", f"Cancelada: {datos.get('titulo')}"),
         "listos": ("Ya han contestado todos", f"Elige la hora: {datos.get('titulo')}"),
@@ -1818,16 +1828,35 @@ def send_reunion_email(email: EmailStr, datos: dict, ics: str = "", preview: boo
     trozos = [f'<h1 style="{STYLES["h1"]}">{cabecera}</h1>', f'<p style="{p}"><strong>{titulo}</strong>']
     if cuando and que != "listos":
         trozos.append(f"<br>{cuando}")
+    elif una:
+        trozos.append(f'<br><span style="display: inline-block; text-transform: none;">{html.escape(una[:1].upper() + una[1:])}</span>')
     if lugar and que != "cancelada":
         corto = html.escape(lugar.replace("https://", "").replace("http://", ""))
         trozos.append(f'<br><a href="{html.escape(lugar)}" style="color: #025dc7;">{corto}</a>' if lugar.startswith("http") else f"<br>{html.escape(lugar)}")
     trozos.append("</p>")
     if datos.get("notas") and que in ("propuesta", "confirmada"):
         trozos.append(f'<p style="{p}">{html.escape(datos["notas"]).replace(chr(10), "<br>")}</p>')
-    if votar:
+    if una:
+        boton = ""
+        borde = "display: inline-block; margin: 0 8px 10px 0; padding: 11px 20px; border: 1px solid #C9CFE4; border-radius: 10px; font-size: 14px; font-weight: 600; color: #1d0084; text-decoration: none;"
+        trozos.append(
+            f'<p style="margin: 0 0 6px 0;"><a href="{url}&amp;a=si" class="brand-btn" style="{STYLES["button"]}">Acepto</a></p>'
+            f'<p style="margin: 14px 0 0 0;"><a href="{url}&amp;a=no" style="{borde}">No puedo</a><a href="{url}&amp;a=otra" style="{borde}">Propongo otra hora</a></p>'
+            f'<p style="margin: 8px 0 0 0; font-size: 13px; line-height: 1.6; color: #4b5563;">Es una propuesta: la confirmación llega cuando hayáis aceptado todos. La hora es de Países Bajos.</p>'
+        )
+    elif votar:
         horas = "".join(f'<li style="margin: 0 0 6px 0;">{html.escape(o)}</li>' for o in datos["opciones"])
         trozos.append(f'<p style="{p} margin-bottom: 8px;">Horas propuestas (de Países Bajos):</p><ul style="margin: 0 0 22px 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: #1f2430;">{horas}</ul>')
         boton = "Decir qué horas me van"
+    elif que == "otra-hora":
+        trozos.append(f'<p style="{p}">A {quien} no le va la hora propuesta. Le va: <strong>{html.escape(datos.get("otra") or "")}</strong>.</p>')
+        boton = "Ver la reunión"
+    elif que == "aceptada":
+        trozos.append(f'<p style="{p}">La reunión queda confirmada. A todos les llega la confirmación.</p>')
+        boton = "Ver la reunión"
+    elif que == "listos" and datos.get("no_pueden"):
+        trozos.append(f'<p style="{p}">No puede: {html.escape(", ".join(datos["no_pueden"]))}. Confírmala igual o propón otra hora.</p>')
+        boton = "Ver la reunión"
     elif que == "listos":
         mejor = html.escape(datos.get("mejor") or "")
         trozos.append(f'<p style="{p}">{f"La hora que mejor les va: <strong>{mejor}</strong>. " if mejor else ""}Elígela y les llega a todos la confirmación.</p>')
@@ -1839,7 +1868,7 @@ def send_reunion_email(email: EmailStr, datos: dict, ics: str = "", preview: boo
         boton = "Decir si voy"
     if boton:
         trozos.append(f'<a href="{url}" class="brand-btn" style="{STYLES["button"]}">{boton}</a>')
-    if datos.get("google") and que in ("confirmada", "cambio"):
+    if datos.get("google") and que in ("confirmada", "aceptada", "cambio"):
         trozos.append(f'<p style="margin: 18px 0 0 0; font-size: 13px;"><a href="{html.escape(datos["google"])}" style="color: #025dc7; font-weight: 600;">Añadir a Google Calendar</a></p>')
     return send_email(
         to=email,

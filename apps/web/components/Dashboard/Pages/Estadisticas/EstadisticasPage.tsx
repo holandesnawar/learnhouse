@@ -8,6 +8,9 @@ import LlamadasPanel from './LlamadasPanel'
 import GrabacionesLlamadas from './GrabacionesLlamadas'
 import CampanasPanel from '../Panel/CampanasPanel'
 import GastosPanel from './GastosPanel'
+import ResumenDinero from '../Dinero/ResumenDinero'
+import Cobros from '../Dinero/Cobros'
+import GastosMes from '../Dinero/GastosMes'
 import GuionPanel from './GuionPanel'
 import EstudioPanel from '../Panel/EstudioPanel'
 import PlanificadorPanel from '../Panel/Planificador/PlanificadorPanel'
@@ -144,6 +147,10 @@ const SECCIONES: Record<string, { titulo: string; icono: React.ReactNode; que: s
   enfoque: { titulo: 'Enfoque', icono: <Compass {...ICONO} />, que: 'El programa contado para vender.' },
   recursos: { titulo: 'Recursos', icono: <FolderOpen {...ICONO} />, que: 'Los documentos para el equipo de ventas.' },
   clientes: { titulo: 'Clientes', icono: <UserCheck {...ICONO} />, que: 'Quién ha pagado, cuánto, si sigue entrando y la comisión del closer.' },
+  // Las tres del Panel nuevo (28/12/2026): el Resumen, Cobros y Gastos.
+  dinero: { titulo: 'Resumen', icono: <Wallet {...ICONO} />, que: 'Lo que ha entrado, lo que ha salido y lo que queda, mes a mes.' },
+  cobros: { titulo: 'Cobros', icono: <UserCheck {...ICONO} />, que: 'Quién ha pagado, qué le falta por pagar y la comisión de cada venta.' },
+  'gastos-mes': { titulo: 'Gastos', icono: <Receipt {...ICONO} />, que: 'Lo que gastas cada mes, con su factura.' },
   plazos: { titulo: 'Pagos a plazos', icono: <CalendarClock {...ICONO} />, que: 'Quién paga a plazos, en qué pago va y los cobros que fallan.' },
   facturas: { titulo: 'Facturas', icono: <Receipt {...ICONO} />, que: 'Las facturas de los alumnos (Stripe) y las de la empresa.' },
   gastos: { titulo: 'Gastos', icono: <Wallet {...ICONO} />, que: 'Lo que gastas cada mes, el margen y el coste por matrícula.' },
@@ -308,7 +315,7 @@ export default function EstadisticasPage() {
   // ?tab= va a Matrículas, no a Números, o saltaría de una a otra sin parar.
   const esCloserRef = React.useRef(false)
   esCloserRef.current = isCloser
-  const [tab, setTab] = useState<'numeros' | 'contactos' | 'llamadas' | 'grabaciones' | 'facturas' | 'gastos' | 'guion' | 'paginas' | 'utm' | 'matriculas' | 'tareas' | 'clientes' | 'anuncios' | 'para-hoy' | 'tareas-semana' | 'progreso' | 'recursos' | 'vision' | 'kpis' | 'plazos' | 'tandas' | 'fallos' | 'enfoque' | 'camino' | 'notas' | 'seguimiento' | 'correos' | 'profes' | 'planificador' | 'estudio' | 'procesos' | 'reuniones' | 'resenas' | 'puntos' | 'reto' | 'estado' | 'campanas' | 'auditoria' | 'actualizaciones' | 'soporte' | 'reportes'>('numeros')
+  const [tab, setTab] = useState<'numeros' | 'contactos' | 'llamadas' | 'grabaciones' | 'facturas' | 'gastos' | 'guion' | 'paginas' | 'utm' | 'matriculas' | 'tareas' | 'clientes' | 'anuncios' | 'para-hoy' | 'tareas-semana' | 'progreso' | 'recursos' | 'vision' | 'kpis' | 'plazos' | 'tandas' | 'fallos' | 'enfoque' | 'camino' | 'notas' | 'seguimiento' | 'correos' | 'profes' | 'planificador' | 'estudio' | 'procesos' | 'reuniones' | 'resenas' | 'puntos' | 'reto' | 'estado' | 'campanas' | 'dinero' | 'cobros' | 'gastos-mes' | 'auditoria' | 'actualizaciones' | 'soporte' | 'reportes'>('numeros')
   // El closer arranca en Matrículas, que es lo suyo. Contactos también lo ve
   // desde el 03/11 (del 08/10 al 03/11 era solo del administrador).
   useEffect(() => {
@@ -320,7 +327,7 @@ export default function EstadisticasPage() {
   useEffect(() => {
     const leer = () => {
       const pedida = new URLSearchParams(window.location.search).get('tab')
-      if (pedida === 'numeros' || pedida === 'contactos' || pedida === 'llamadas' || pedida === 'grabaciones' || pedida === 'facturas' || pedida === 'gastos' || pedida === 'guion' || pedida === 'paginas' || pedida === 'utm' || pedida === 'matriculas' || pedida === 'tareas' || pedida === 'clientes' || pedida === 'anuncios' || pedida === 'progreso' || pedida === 'para-hoy' || pedida === 'tareas-semana' || pedida === 'recursos' || pedida === 'vision' || pedida === 'kpis' || pedida === 'plazos' || pedida === 'tandas' || pedida === 'fallos' || pedida === 'enfoque' || pedida === 'camino' || pedida === 'notas' || pedida === 'seguimiento' || pedida === 'correos' || pedida === 'profes' || pedida === 'planificador' || pedida === 'estudio' || pedida === 'procesos' || pedida === 'reuniones' || pedida === 'resenas' || pedida === 'puntos' || pedida === 'reto' || pedida === 'estado' || pedida === 'campanas' || pedida === 'auditoria' || pedida === 'actualizaciones' || pedida === 'soporte' || pedida === 'reportes') setTab(pedida)
+      if (pedida === 'numeros' || pedida === 'contactos' || pedida === 'llamadas' || pedida === 'grabaciones' || pedida === 'facturas' || pedida === 'gastos' || pedida === 'guion' || pedida === 'paginas' || pedida === 'utm' || pedida === 'matriculas' || pedida === 'tareas' || pedida === 'clientes' || pedida === 'anuncios' || pedida === 'progreso' || pedida === 'para-hoy' || pedida === 'tareas-semana' || pedida === 'recursos' || pedida === 'vision' || pedida === 'kpis' || pedida === 'plazos' || pedida === 'tandas' || pedida === 'fallos' || pedida === 'enfoque' || pedida === 'camino' || pedida === 'notas' || pedida === 'seguimiento' || pedida === 'correos' || pedida === 'profes' || pedida === 'planificador' || pedida === 'estudio' || pedida === 'procesos' || pedida === 'reuniones' || pedida === 'resenas' || pedida === 'puntos' || pedida === 'reto' || pedida === 'estado' || pedida === 'campanas' || pedida === 'dinero' || pedida === 'cobros' || pedida === 'gastos-mes' || pedida === 'auditoria' || pedida === 'actualizaciones' || pedida === 'soporte' || pedida === 'reportes') setTab(pedida)
       // Sin ?tab= (el enlace «Estadísticas» de la barra) = los números.
       else if (!pedida) setTab(esCloserRef.current ? 'matriculas' : 'numeros')
     }
@@ -444,6 +451,12 @@ export default function EstadisticasPage() {
         <FacturasDosPartes key={vuelta} />
       ) : tab === 'gastos' ? (
         <GastosPanel key={vuelta} />
+      ) : tab === 'dinero' ? (
+        <ResumenDinero key={vuelta} />
+      ) : tab === 'cobros' ? (
+        <Cobros key={vuelta} />
+      ) : tab === 'gastos-mes' ? (
+        <GastosMes key={vuelta} />
       ) : tab === 'campanas' ? (
         <CampanasPanel key={vuelta} />
       ) : tab === 'guion' ? (
