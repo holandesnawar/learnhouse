@@ -272,7 +272,7 @@ async def panel_ads(org_id: int, db_session: AsyncSession) -> dict:
     from src.services.stats import meta_ads as MA
 
     datos = metricas(
-        [{k: v for k, v in c.items() if k != "dias"} for c in await MA.campanas(org_id, db_session)],
+        [{k: v for k, v in c.items() if k not in ("dias", "partes")} for c in await MA.campanas(org_id, db_session)],
         fichas,
         {e: d["vendido_cents"] for e, d in dinero.items()},
         {e: d["cobrado_cents"] for e, d in dinero.items()},

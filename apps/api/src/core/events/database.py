@@ -464,6 +464,7 @@ _ADDED_COLUMNS = [
     "ALTER TABLE IF EXISTS school_expense ADD COLUMN IF NOT EXISTS fijo_id INTEGER DEFAULT 0",
     # El gasto es de una campaña (02/12/2026, Panel → Dinero → Campañas).
     "ALTER TABLE IF EXISTS school_expense ADD COLUMN IF NOT EXISTS campana_id INTEGER DEFAULT 0",
+    "ALTER TABLE IF EXISTS campana ADD COLUMN IF NOT EXISTS meta TEXT DEFAULT ''",
     "ALTER TABLE IF EXISTS lead_pipeline ADD COLUMN IF NOT EXISTS oculto BOOLEAN DEFAULT FALSE",
     # Quién ve cada carpeta de Recursos (06/10): grupos de usuarios / "alumnos".
     "ALTER TABLE IF EXISTS resource_folder ADD COLUMN IF NOT EXISTS grupos VARCHAR(400) DEFAULT ''",

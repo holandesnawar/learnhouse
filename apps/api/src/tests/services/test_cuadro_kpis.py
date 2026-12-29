@@ -128,6 +128,24 @@ def test_meta_no_cuenta_doble():
     assert MA.sin_repetir(a_mano, [], "") == (a_mano, [])
 
 
+def test_una_campana_nuestra_trae_lo_de_antes_de_conectar():
+    bf = {"clave": "black-friday", "ids": ["8", "9"], "inicio": "2026-10-29", "fin": "2026-11-30"}
+    crudas = [_f("2026-10-20", "8", ""), _f("2026-11-02", "8", ""), _f("2026-11-27", "9", "bf-ads", 2500), _f("2026-11-28", "1", "vsl"), _f("2026-12-02", "9", "bf-ads")]
+    filas = MA.con_campana(crudas, [bf])
+    assert [(f["utm"], bool(f.get("elegida"))) for f in filas] == [("", False), ("black-friday", True), ("black-friday", True), ("vsl", False), ("bf-ads", False)]
+    # Cuenta en Gastos y KPIs aunque Meta se conectara en diciembre; lo no elegido, no.
+    _, cuentan = MA.sin_repetir([], filas, "2026-12-01")
+    assert [f["dia"] for f in cuentan] == ["2026-11-02", "2026-11-27", "2026-12-02"]
+    # Lo apuntado a mano en Anuncios con ese utm deja de contar.
+    assert MA.sin_repetir([{"utm_campaign": "Black-Friday", "plataforma": "meta", "inicio": "2026-10-29", "gasto_cents": 9}], filas, "2026-12-01")[0] == []
+    g = next(x for x in MA.juntar([], filas, "2026-12-01") if x["utm_campaign"] == "black-friday")
+    assert g["gasto_cents"] == 3500 and [p["gasto_cents"] for p in g["partes"]] == [1000, 2500]
+    from src.services.stats.analitica import campana_de
+
+    p = MA.posibles(crudas, "black-friday", "2026-10-29", "2026-11-30", ["8"], campana_de)
+    assert [(x["id"], x["gasto_cents"], x["elegida"], x["sugerida"]) for x in p] == [("8", 1000, True, False), ("9", 2500, False, True), ("1", 1000, False, False)]
+
+
 def test_campanas_juntas_y_gastos():
     todas = MA.juntar([{"id": 7, "nombre": "Mía", "utm_campaign": "VSL", "gasto_cents": 1, "plataforma": "meta", "inicio": "2026-10-10"}], [_f("2026-10-11"), _f("2026-12-02"), _f("2026-12-03", "2", "")], "2026-12-01")
     assert todas[0]["id"] == 7 and todas[0]["gasto_cents"] == 2000 and todas[0]["de_meta"]

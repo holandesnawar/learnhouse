@@ -86,6 +86,14 @@ def test_cierre_completo():
     assert r["fuentes"][0]["fuente"] == "Meta · anuncios"
 
 
+def test_publicidad_a_mano_que_parece_de_meta():
+    from src.services.stats.campanas_cierre import _ids, meta_a_mano
+
+    g = lambda concepto, cat="publicidad", prov="": {"concepto": concepto, "categoria": cat, "proveedor": prov, "importe_cents": 100}  # noqa: E731
+    assert [x["concepto"] for x in meta_a_mano([g("Anuncios BF"), g("Campaña", prov="Meta"), g("TikTok"), g("Vídeo para Instagram", "contenido")])] == ["Anuncios BF", "Campaña"]
+    assert _ids('["12", 7, "x"]') == ["12", "7"] and _ids("") == [] and _ids(None) == []
+
+
 def test_llamada_pasada_sin_apuntar():
     personas = [persona("a@x.com", reservo="2026-11-06T12:00:00+00:00", reservo_inicio="2026-11-10T18:00:00+00:00")]
     r = cierre(BF, personas, {"a@x.com": {"eventos": []}}, [], [], [], {}, {}, AHORA)

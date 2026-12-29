@@ -9399,6 +9399,13 @@ queda (`mitad` y `barraEquipo` en `OrgSidebar.tsx`). Al ir a una página que es 
 - «Quién entra al Panel» es ahora «Quién tiene el chat del equipo»: es lo único que sigue abriendo `espacios.py`.
 - El monitor ve también «Tableros» (los de todo el equipo y los que le compartan).
 
+## Campañas: «Traer de Meta» (29/12/2026)
+En el cierre de cada campaña (`Panel/CampanaMeta.tsx`) se marcan las campañas de Meta que son de ella y cuentan los días de
+esa campaña, también lo de antes de conectar Meta (Black Friday). Se guardan en `campana.meta`; `meta_ads.con_campana` les pone
+su utm y así salen en Gastos, KPIs, Analítica, Anuncios y Visión sin repetirse. Lo de antes de conectar que no se marque no
+sale en Gastos. Son dos claves distintas: `LEARNHOUSE_META_ADS_TOKEN` lee el gasto (`ads_read`) y
+`LEARNHOUSE_META_CAPI_TOKEN` avisa de las ventas; una no hace lo de la otra.
+
 ## Meta se entera de quién compra (29/12/2026)
 `services/stats/meta_compras.py` (cabecera: LEERLA; tablas `meta_permiso` y `meta_compra`; test `test_meta_compras.py`). Al
 pagar no hay píxel, así que la escuela manda `Purchase` desde el servidor, una vez por matrícula, con lo vendido y solo huellas.

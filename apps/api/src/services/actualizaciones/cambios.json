@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    {"id": "2026-12-29b", "titulo": "Lo gastado en Meta, en cada campaña", "fecha": "2026-12-29"},
     { "id": "2026-12-29", "titulo": "Panel y Escuela en la barra del equipo, y Meta sabe quién compra", "fecha": "2026-12-29" },
     { "id": "2026-12-28q", "titulo": "Fin de curso, listo y apagado", "fecha": "2026-12-28" },
     { "id": "2026-12-28p", "titulo": "Fin de curso", "fecha": "2026-12-28" },
@@ -42,6 +43,7 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    {"id": "campanas-traer-meta", "titulo": "Campañas: «Traer de Meta» lo que se gastó", "que": "En el cierre de una campaña, como Black Friday, salen las campañas de Meta de esos días con lo que gastaron: marcas cuáles son y cuentan también en Gastos, KPIs y Analítica. Avisa si ya lo tenías apuntado a mano.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-29b", "dia": "2026-12-29"},
     { "id": "interruptor-equipo", "titulo": "Profes y monitor: Panel y Escuela en la misma barra", "que": "Arriba del lateral, un interruptor. En Panel, su trabajo dividido en Clases, Alumnos y Equipo; en Escuela, lo que ve un alumno. Al cambiar no se sale de la página donde está.", "donde": ["escuela", "app"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-29", "dia": "2026-12-29" },
     { "id": "compras-meta", "titulo": "Meta se entera de las ventas", "que": "Al pagar, la escuela avisa a Meta de quien aceptó la publicidad en la web, con sus datos cifrados. Sirve para no enseñar anuncios a tus alumnos y ver qué anuncio trae ventas. No hace nada hasta poner la clave: KPIs → «Meta aún no sabe quién compra».", "donde": ["escuela", "web"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-29", "dia": "2026-12-29" },
     { "id": "fin-de-curso-apagado", "titulo": "Fin de curso queda apagado hasta que tú lo enciendas", "que": "Puedes mirarlo y mandarte los correos a ti. A los alumnos no les llega nada ni se les cierra nada. Y el título del diploma ya está elegido: «Diploma taalniveau A1».", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-28q", "dia": "2026-12-28" },
