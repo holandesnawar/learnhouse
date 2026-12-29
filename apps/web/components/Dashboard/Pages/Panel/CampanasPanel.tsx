@@ -26,6 +26,7 @@ import {
   type Cierre,
   type ListaCampanas,
 } from '@services/stats/campanas'
+import CampanaMeta from './CampanaMeta'
 import FichaCliente from './Ficha'
 import {
   AMBAR,
@@ -298,7 +299,7 @@ function CierreCampana({
       gasto: true,
     },
     {
-      texto: $.lineas.some((l) => l.categoria === 'publicidad') ? 'Gasto en anuncios apuntado' : 'Falta lo gastado en anuncios (Meta no está conectado: tecléalo)',
+      texto: $.lineas.some((l) => l.categoria === 'publicidad') ? 'Gasto en anuncios apuntado' : 'Falta lo gastado en anuncios: tráelo de Meta o apúntalo',
       ok: $.lineas.some((l) => l.categoria === 'publicidad'),
       gasto: true,
     },
@@ -726,6 +727,8 @@ function DondeSeFue({
           </div>
         </div>
       ) : null}
+
+      {d.meta ? <CampanaMeta c={c} meta={d.meta} onCambio={onCambio} /> : null}
 
       {$.por_categoria.length ? (
         <div className="space-y-2.5">

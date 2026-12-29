@@ -689,6 +689,7 @@ class CampanaWrite(BaseModel):
     ventas_hasta: str | None = None
     objetivo: str | None = None
     conclusiones: str | None = None
+    meta: list[str] | None = None
     cerrada: bool | None = None
 
 

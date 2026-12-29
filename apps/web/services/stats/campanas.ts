@@ -19,6 +19,8 @@ export type Campana = {
   objetivo: string
   conclusiones: string
   cerrada_at: string
+  /** Las campañas de Meta que son de esta (sus ids). */
+  meta: string[]
 }
 
 export type ListaCampanas = {
@@ -66,6 +68,15 @@ export type Cierre = {
     resultado_hoy_cents: number
   }
   kpis: Record<string, number | null>
+  meta: {
+    configurado: boolean
+    leido_at: string
+    error: string
+    /** Lo que gastó cada campaña de Meta en los días de esta. `cuenta`: ya está en los gastos. */
+    posibles: { id: string; nombre: string; gasto_cents: number; sugerida: boolean; elegida: boolean; cuenta: boolean }[]
+    /** Publicidad apuntada a mano que parece de Meta: contaría dos veces. */
+    a_mano: { concepto: string; importe_cents: number }[]
+  }
   grupos: GrupoCierre[]
   motivos_no_encaja: { motivo: string; n: number }[]
   fuentes: { fuente: string; canal: string; personas: number; ebook: number; reservaron: number; vinieron: number; pagaron: number; vendido_cents: number; pct_venta: number | null }[]

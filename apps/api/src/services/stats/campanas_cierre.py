@@ -30,6 +30,8 @@ datos. No escribe nada.
 
 from __future__ import annotations
 
+import json
+import re
 from datetime import date, datetime, timedelta, timezone
 from statistics import median
 from typing import Any, Optional
@@ -580,7 +582,39 @@ def _fila(c: Any) -> dict:
         "objetivo": c.objetivo,
         "conclusiones": c.conclusiones,
         "cerrada_at": c.cerrada_at,
+        "meta": _ids(c.meta),
     }
+
+
+def _ids(texto: Any) -> list[str]:
+    try:
+        v = json.loads(texto or "[]")
+    except (TypeError, ValueError):
+        return []
+    return [str(x) for x in v if str(x).isdigit()] if isinstance(v, list) else []
+
+
+def clave_de(c: dict) -> str:
+    """Con qué se unen sus anuncios: su utm o, si no tiene, su número."""
+    return c["utm"] or f"campana-{c['id']}"
+
+
+_DE_META = re.compile(r"\b(meta|facebook|instagram|fb|ig|ads|anuncios?)\b", re.I)
+
+
+def meta_a_mano(gastos: list[dict]) -> list[dict]:
+    """Los gastos de publicidad apuntados a mano que parecen de Meta: si además se trae
+    lo leído, contarían dos veces."""
+    return [
+        {"concepto": g["concepto"], "importe_cents": g["importe_cents"]}
+        for g in gastos
+        if g["categoria"] == "publicidad" and _DE_META.search(f"{g['concepto']} {g.get('proveedor') or ''}")
+    ]
+
+
+async def con_meta(org_id: int, db_session) -> list[dict]:
+    """Las campañas con sus campañas de Meta elegidas (`meta_ads.con_campana`)."""
+    return [{"clave": clave_de(c), "ids": c["meta"], "inicio": c["inicio"], "fin": c["fin"]} for c in await listar(org_id, db_session) if c["meta"]]
 
 
 async def listar(org_id: int, db_session) -> list[dict]:
@@ -625,6 +659,8 @@ async def guardar(org_id: int, datos: dict, db_session, campana_id: Optional[int
         c.objetivo = str(datos.get("objetivo") or "").strip()[:500]
     if "conclusiones" in datos:
         c.conclusiones = str(datos.get("conclusiones") or "")[:20000]
+    if "meta" in datos:
+        c.meta = json.dumps(_ids(json.dumps(datos.get("meta") or []))[:60])
     if "cerrada" in datos:
         c.cerrada_at = datetime.now(timezone.utc).isoformat() if datos.get("cerrada") else ""
     db_session.add(c)
@@ -716,13 +752,15 @@ async def cierre_de(org_id: int, campana_id: int, db_session, todas: bool = Fals
         for g in (await db_session.execute(select(SchoolExpense).where(SchoolExpense.org_id == org_id, SchoolExpense.campana_id == campana_id))).scalars().all()
         if not g.fijo_id
     ]
-    anuncios = []
-    if campana["utm"]:
-        from src.services.stats.meta_ads import campanas as campanas_de_anuncios
+    from src.services.stats import meta_ads as MA
 
-        for a in await campanas_de_anuncios(org_id, db_session):
-            if campana_de(a["utm_campaign"] or "") == campana["utm"]:
-                anuncios.append({k: a[k] for k in ("nombre", "gasto_cents", "inicio", "plataforma", "de_meta")})
+    anuncios = []
+    clave = clave_de(campana)
+    for a in await MA.campanas(org_id, db_session):
+        if campana_de(a["utm_campaign"] or "") == clave:
+            # Varias campañas de Meta en una nuestra: una línea cada una.
+            for p in a.get("partes") or [{}]:
+                anuncios.append({**{k: a[k] for k in ("nombre", "gasto_cents", "inicio", "plataforma", "de_meta")}, **p})
 
     # La comisión de cada venta, como en Clientes.
     comisiones: dict[str, dict] = {}
@@ -755,5 +793,15 @@ async def cierre_de(org_id: int, campana_id: int, db_session, todas: bool = Fals
 
     datos = cierre(campana, personas, {f["email"]: f for f in fichas}, ventas, gastos, anuncios, comisiones, resultados, datetime.now(timezone.utc), precio, todas)
     datos["campana"] = campana
+    estado_meta = await MA.estado(org_id, db_session)
+    cuentan = {a.get("meta_id") for a in anuncios}
+    datos["meta"] = {
+        **{k: estado_meta[k] for k in ("configurado", "leido_at", "error")},
+        "posibles": [
+            {**p, "cuenta": p["id"] in cuentan}
+            for p in MA.posibles(await MA.filas_crudas(org_id, db_session), clave, campana["inicio"], campana["fin"], campana["meta"], campana_de)
+        ],
+        "a_mano": meta_a_mano(gastos),
+    }
     datos["calendly"] = bool(citas)
     return datos

@@ -16,6 +16,9 @@ el gasto». Hasta hoy lo gastado se tecleaba en Anuncios.
   Anuncios con el mismo utm deja de contar, manda lo de Meta. Una de Meta sin
   apuntar cuenta desde `desde` (el mes en que se conectó); lo de antes puede estar
   apuntado de otra forma en Gastos.
+- **Las campañas de Meta de una campaña nuestra** (29/12/2026; Dinero → Campañas, «Traer
+  de Meta»): las que se eligen allí cuentan en todas partes en los días de esa campaña,
+  aunque sean de antes de conectar Meta, y pasan a llevar su utm (`con_campana`, pura).
 - Toda página que quiera saber lo gastado en una campaña usa `campanas`, no
   `AdCampaign` a pelo.
 
@@ -87,7 +90,7 @@ def sin_repetir(apuntadas: list[dict], filas: list[dict], desde: str) -> tuple[l
     """(las apuntadas a mano que siguen contando, las filas de Meta que cuentan)."""
     de_meta = {_clave(f["utm"]) for f in filas if f.get("utm")}
     a_mano = {_clave(a.get("utm_campaign")) for a in apuntadas} - {""}
-    cuentan = [f for f in filas if f["dia"] >= desde or _clave(f.get("utm")) in a_mano]
+    cuentan = [f for f in filas if f["dia"] >= desde or f.get("elegida") or _clave(f.get("utm")) in a_mano]
     if not filas:
         return apuntadas, []
     quedan = [
@@ -98,16 +101,45 @@ def sin_repetir(apuntadas: list[dict], filas: list[dict], desde: str) -> tuple[l
     return quedan, cuentan
 
 
+def con_campana(filas: list[dict], nuestras: list[dict]) -> list[dict]:
+    """Las filas de Meta, con las que son de una campaña nuestra marcadas (`elegida`)
+    y con su utm. `nuestras`: [{clave, ids, inicio, fin}]; sin fin, hasta hoy."""
+    out = []
+    for f in filas:
+        c = next((c for c in nuestras if f["campana_id"] in c["ids"] and (c["inicio"] or "") <= f["dia"] <= (c["fin"] or "9999")), None)
+        out.append({**f, "utm": c["clave"], "elegida": True} if c else f)
+    return out
+
+
+def posibles(filas: list[dict], clave: str, inicio: str, fin: str, ids: Iterable[str], es: Any = None) -> list[dict]:
+    """Lo que gastó cada campaña de Meta en estos días, para elegir cuáles son de esta.
+    `sugerida`: su utm o su nombre dicen que lo es (`es` normaliza: analitica.campana_de)."""
+    es = es or _clave
+    ids = set(ids)
+    por: dict[str, dict] = {}
+    for f in filas:
+        if not ((inicio or "") <= f["dia"] <= (fin or "9999")):
+            continue
+        g = por.setdefault(f["campana_id"], {"id": f["campana_id"], "nombre": f["campana"], "gasto_cents": 0, "sugerida": False, "elegida": f["campana_id"] in ids})
+        g["gasto_cents"] += int(f["gasto_cents"] or 0)
+        g["sugerida"] = g["sugerida"] or bool(clave) and clave in (es(f.get("utm") or ""), es(f["campana"] or ""))
+    return sorted((g for g in por.values() if g["gasto_cents"] > 0 or g["elegida"]), key=lambda g: (not g["elegida"], not g["sugerida"], -g["gasto_cents"]))
+
+
 def juntar(apuntadas: list[dict], filas: list[dict], desde: str) -> list[dict]:
     """Las campañas de anuncios con su gasto de verdad: las apuntadas (con lo de
     Meta si se sabe) y las que solo están en Meta (`de_meta`, sin id)."""
     por: dict[str, dict] = {}
     for f in filas:
         k = _clave(f.get("utm")) or f"meta:{f['campana_id']}"
-        g = por.setdefault(k, {"gasto_cents": 0, "impresiones": 0, "clics": 0, "inicio": f["dia"], "fin": f["dia"], "nombre": f["campana"], "utm": f.get("utm") or "", "dias": {}})
+        g = por.setdefault(k, {"gasto_cents": 0, "impresiones": 0, "clics": 0, "inicio": f["dia"], "fin": f["dia"], "nombre": f["campana"], "utm": f.get("utm") or "", "dias": {}, "elegida": False, "partes": {}})
         for c in ("gasto_cents", "impresiones", "clics"):
             g[c] += int(f.get(c) or 0)
         g["inicio"], g["fin"] = min(g["inicio"], f["dia"]), max(g["fin"], f["dia"])
+        g["elegida"] = g["elegida"] or bool(f.get("elegida"))
+        p = g["partes"].setdefault(f["campana_id"], {"meta_id": f["campana_id"], "nombre": f["campana"], "gasto_cents": 0, "inicio": f["dia"]})
+        p["gasto_cents"] += int(f.get("gasto_cents") or 0)
+        p["inicio"] = min(p["inicio"], f["dia"])
         g["dias"][f["dia"]] = g["dias"].get(f["dia"], 0) + int(f.get("gasto_cents") or 0)
     out = []
     usadas: set[str] = set()
@@ -116,18 +148,18 @@ def juntar(apuntadas: list[dict], filas: list[dict], desde: str) -> list[dict]:
         g = por.get(k) if k else None
         if g and k not in usadas:
             usadas.add(k)
-            out.append({**a, "gasto_cents": g["gasto_cents"], "dias": g["dias"], "impresiones": g["impresiones"], "clics": g["clics"], "de_meta": True})
+            out.append({**a, "gasto_cents": g["gasto_cents"], "dias": g["dias"], "partes": list(g["partes"].values()), "impresiones": g["impresiones"], "clics": g["clics"], "de_meta": True})
         elif g:
             out.append({**a, "gasto_cents": 0, "de_meta": True})  # dos apuntadas con el mismo utm
         else:
             out.append({**a, "de_meta": False})
     for k, g in sorted(por.items(), key=lambda x: x[1]["inicio"], reverse=True):
-        if k in usadas or g["fin"] < desde or not g["gasto_cents"]:
+        if k in usadas or (g["fin"] < desde and not g["elegida"]) or not g["gasto_cents"]:
             continue
         out.append(
             {
                 "id": None, "nombre": g["nombre"] or "Campaña de Meta", "plataforma": "meta", "utm_campaign": g["utm"], "inicio": g["inicio"], "fin": "",
-                "gasto_cents": g["gasto_cents"], "notas": "", "dias": g["dias"], "impresiones": g["impresiones"], "clics": g["clics"], "de_meta": True,
+                "gasto_cents": g["gasto_cents"], "notas": "", "dias": g["dias"], "partes": list(g["partes"].values()), "impresiones": g["impresiones"], "clics": g["clics"], "de_meta": True,
             }
         )
     return out
@@ -275,11 +307,19 @@ async def sincronizar(org_id: int, db: AsyncSession, hoy: Optional[date] = None)
     return {"configurado": True, "ok": True, "filas": len(filas), "campanas": len({f["campana_id"] for f in filas}), "sin_utm": len({f["campana_id"] for f in filas if not f["utm"]})}
 
 
-async def filas_de(org_id: int, db: AsyncSession) -> tuple[list[dict], str]:
-    filas = [
+async def filas_crudas(org_id: int, db: AsyncSession) -> list[dict]:
+    return [
         {c: getattr(f, c) for c in ("dia", "campana_id", "campana", "utm", "gasto_cents", "impresiones", "clics")}
         for f in (await db.execute(select(MetaGasto).where(MetaGasto.org_id == org_id).order_by(MetaGasto.dia))).scalars().all()  # type: ignore[arg-type]
     ]
+
+
+async def filas_de(org_id: int, db: AsyncSession) -> tuple[list[dict], str]:
+    filas = await filas_crudas(org_id, db)
+    if filas:
+        from src.services.stats.campanas_cierre import con_meta
+
+        filas = con_campana(filas, await con_meta(org_id, db))
     return filas, ((await estado(org_id, db))["desde"] if filas else "")
 
 
