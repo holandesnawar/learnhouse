@@ -146,19 +146,32 @@ const PASOS: React.ReactNode[] = [
   <>Vuelve aquí y pulsa «Leer ahora». Desde ese día se lee solo cada mañana.</>,
 ]
 
-export function ConectarMeta({ onCerrar }: { onCerrar: () => void }) {
+/** Que Meta sepa quién compra (29/12/2026, services/stats/meta_compras.py). */
+const PASOS_VENTAS: React.ReactNode[] = [
+  <>
+    Entra en <b>Administrador de eventos</b> de Meta y elige el píxel <b>Hebben&amp;Zijn</b> (el que acaba en 8099).
+  </>,
+  <>
+    <b>Configuración</b> → API de conversiones → <b>Generar token de acceso</b>.
+  </>,
+  <>
+    Cópialo y pégalo en Railway → learnhouse → Variables, con el nombre <b>LEARNHOUSE_META_CAPI_TOKEN</b>.
+  </>,
+]
+
+export function ConectarMeta({ que = 'gasto', onCerrar }: { que?: 'gasto' | 'ventas'; onCerrar: () => void }) {
   return (
-    <Ventana titulo="Leer el gasto de Meta" onCerrar={onCerrar}>
+    <Ventana titulo={que === 'gasto' ? 'Leer el gasto de Meta' : 'Que Meta sepa quién compra'} onCerrar={onCerrar}>
       <div className="space-y-4 overflow-y-auto px-5 py-5">
         <ol className="space-y-3.5">
-          {PASOS.map((p, i) => (
+          {(que === 'gasto' ? PASOS : PASOS_VENTAS).map((p, i) => (
             <li key={i} className="flex gap-3 text-[14.5px] leading-relaxed text-[#2b3157] [&_b]:font-semibold [&_b]:text-[#0e1330]">
               <span className="w-4 shrink-0 font-semibold tabular-nums text-[#1546d6]">{i + 1}</span>
               <span>{p}</span>
             </li>
           ))}
         </ol>
-        <p className="text-[13.5px] leading-relaxed text-[#2b3157]">Es una clave solo para mirar: con ella no se puede gastar ni cambiar un anuncio. No la mandes por el chat.</p>
+        <p className="text-[13.5px] leading-relaxed text-[#2b3157]">{que === 'gasto' ? 'Es una clave solo para mirar: con ella no se puede gastar ni cambiar un anuncio. No la mandes por el chat.' : 'Solo se avisa de quien aceptó la publicidad en la web, con sus datos cifrados. No mandes la clave por el chat.'}</p>
       </div>
     </Ventana>
   )

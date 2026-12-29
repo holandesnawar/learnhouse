@@ -108,6 +108,11 @@ async def borrar_datos(user_id: int, db_session: AsyncSession) -> list[Path]:
                 archivos += [r for r in (_archivo(v or "") for v in fila) if r is not None]
         await db_session.execute(delete(t).where(suyo))
     usuarios = SQLModel.metadata.tables["user"]
+    # Su permiso de publicidad va por correo (services/stats/meta_compras.py).
+    from src.services.stats.meta_compras import borrar_permiso
+
+    correo = (await db_session.execute(select(usuarios.c.email).where(usuarios.c.id == user_id))).scalar()
+    await borrar_permiso(correo or "", db_session)
     await _vaciar(usuarios, usuarios.c.id == user_id, db_session)
     return archivos
 

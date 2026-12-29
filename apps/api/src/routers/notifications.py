@@ -246,6 +246,17 @@ async def tarea_diaria(org_id: int, db_session: AsyncSession) -> dict:
         await _soltar_transaccion(db_session)
         resultado["meta_ads"] = {"error": type(e).__name__}
 
+    # Las ventas de estos días que Meta aún no sepa (29/12/2026). Después de los planes
+    # y de Mollie no hace falta: lo que entre luego sale con su propio pago.
+    try:
+        from src.services.stats.meta_compras import repasar as _compras
+
+        resultado["meta_compras"] = await _compras(db_session)
+    except Exception as e:  # noqa: BLE001
+        logger.exception("El aviso de compras a Meta falló")
+        await _soltar_transaccion(db_session)
+        resultado["meta_compras"] = {"error": type(e).__name__}
+
     # Las grabaciones viejas del reto de 7 días (26/12/2026).
     try:
         from src.services.reto.voz import limpiar_viejas

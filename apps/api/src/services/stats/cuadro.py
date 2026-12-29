@@ -385,6 +385,9 @@ async def cuadro(org_id: int, periodo: str, db: AsyncSession) -> dict:
         previas = [v for v in todas if entre(v["fecha"], a, b)]
         antes = {"desde": a, "hasta": b, "ventas": len(previas), "vendido_cents": sum(v["vendido_cents"] for v in previas)}
     meta = await MA.estado(org_id, db)
+    from src.services.stats.meta_compras import estado as compras_en_meta
+
+    meta["compras"] = await compras_en_meta(db, desde, hasta)
     return {
         "periodo": periodo if periodo in PERIODOS else "mes",
         "desde": desde,

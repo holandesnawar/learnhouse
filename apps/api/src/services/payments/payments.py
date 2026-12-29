@@ -1855,6 +1855,14 @@ async def _provision_after_payment(
     except Exception:  # noqa: BLE001
         pass
 
+    # Y a Meta, si la persona aceptó la publicidad (29/12/2026).
+    try:
+        from src.services.stats.meta_compras import avisar_sin_esperar
+
+        avisar_sin_esperar()
+    except Exception:  # noqa: BLE001
+        logger.warning("No se pudo avisar a Meta de la compra", exc_info=True)
+
     return {"detail": "ok", "created": created, "atendida_ahora": True, **who}
 
 

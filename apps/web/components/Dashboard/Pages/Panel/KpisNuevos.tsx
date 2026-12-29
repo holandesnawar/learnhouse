@@ -181,7 +181,7 @@ function Palanca({ d }: { d: Cuadro }) {
   )
 }
 
-function Falta({ d, onMeta, onLeer, leyendo }: { d: Cuadro; onMeta: () => void; onLeer: () => void; leyendo: boolean }) {
+function Falta({ d, onMeta, onLeer, leyendo }: { d: Cuadro; onMeta: (que: 'gasto' | 'ventas') => void; onLeer: () => void; leyendo: boolean }) {
   const f = d.falta
   const filas: { que: string; accion: React.ReactNode }[] = []
   if (f.sin_apuntar)
@@ -197,7 +197,7 @@ function Falta({ d, onMeta, onLeer, leyendo }: { d: Cuadro; onMeta: () => void; 
     filas.push({
       que: 'El gasto de Meta aún no se lee solo',
       accion: (
-        <button type="button" onClick={onMeta} className={BOTON}>
+        <button type="button" onClick={() => onMeta('gasto')} className={BOTON}>
           Conectar
         </button>
       ),
@@ -211,6 +211,16 @@ function Falta({ d, onMeta, onLeer, leyendo }: { d: Cuadro; onMeta: () => void; 
         </button>
       ),
     })
+  if (!d.meta.compras.configurado)
+    filas.push({
+      que: 'Meta aún no sabe quién compra',
+      accion: (
+        <button type="button" onClick={() => onMeta('ventas')} className={BOTON}>
+          Conectar
+        </button>
+      ),
+    })
+  else if (d.meta.compras.error) filas.push({ que: `Meta no aceptó el aviso de una venta: ${d.meta.compras.error}`, accion: null })
   if (f.publicidad_doble)
     filas.push({
       que: 'Hay anuncios apuntados a mano además de lo que lee Meta: mira que no sean los mismos',
@@ -241,6 +251,11 @@ function Falta({ d, onMeta, onLeer, leyendo }: { d: Cuadro; onMeta: () => void; 
           <button type="button" onClick={onLeer} disabled={leyendo} className={ENLACE}>
             {leyendo ? 'Leyendo…' : 'Leer ahora'}
           </button>
+        </p>
+      ) : null}
+      {d.meta.compras.configurado ? (
+        <p className="text-[13px] text-[#4a5178]">
+          Ventas avisadas a Meta: {d.meta.compras.avisadas} de {d.ventas}. De las demás no hay permiso de publicidad.
         </p>
       ) : null}
     </Seccion>
@@ -293,7 +308,7 @@ export default function KpisNuevos() {
   const [vistos, setVistos] = useRecordado<Partial<Record<PeriodoKpis, Cuadro>>>('cuadro-kpis', {})
   const [error, setError] = useState('')
   const [ajustes, setAjustes] = useState(false)
-  const [conectar, setConectar] = useState(false)
+  const [conectar, setConectar] = useState<'' | 'gasto' | 'ventas'>('')
   const [leyendo, setLeyendo] = useState(false)
 
   const cargar = useCallback(async () => {
@@ -391,7 +406,7 @@ export default function KpisNuevos() {
         <UnaVenta d={d} />
         <div className="space-y-5">
           <Palanca d={d} />
-          <Falta d={d} onMeta={() => setConectar(true)} onLeer={leer} leyendo={leyendo} />
+          <Falta d={d} onMeta={setConectar} onLeer={leer} leyendo={leyendo} />
         </div>
       </div>
       <Canales d={d} />
@@ -406,7 +421,7 @@ export default function KpisNuevos() {
           }}
         />
       ) : null}
-      {conectar ? <ConectarMeta onCerrar={() => setConectar(false)} /> : null}
+      {conectar ? <ConectarMeta que={conectar} onCerrar={() => setConectar('')} /> : null}
     </div>
   )
 }

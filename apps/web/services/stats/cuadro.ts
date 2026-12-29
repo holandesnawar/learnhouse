@@ -37,7 +37,7 @@ export type CanalKpis = {
   cac_cents: number | null
   roas: number | null
 }
-export type EstadoMeta = { configurado: boolean; desde: string; leido_at: string; error: string; moneda: string }
+export type EstadoMeta = { configurado: boolean; desde: string; leido_at: string; error: string; moneda: string; compras: { configurado: boolean; avisadas: number; error: string } }
 export type Cuadro = {
   periodo: PeriodoKpis
   desde: string

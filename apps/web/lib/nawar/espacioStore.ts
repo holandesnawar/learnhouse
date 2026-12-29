@@ -5,7 +5,8 @@ import { useSyncExternalStore } from 'react'
 import type { Espacio } from './espacios'
 
 /** `activo`: las páginas del Panel están en su barra (todo el equipo). `dos`:
- *  además cambia entre Panel y Escuela con el botón (solo administradores). */
+ *  además cambia de sitio entre Panel y Escuela (solo administradores; el botón del
+ *  equipo solo cambia lo que enseña su barra, ver OrgSidebar). */
 type Estado = { activo: boolean; dos: boolean; espacio: Espacio }
 const NADA: Estado = { activo: false, dos: false, espacio: 'escuela' }
 let estado: Estado = NADA
