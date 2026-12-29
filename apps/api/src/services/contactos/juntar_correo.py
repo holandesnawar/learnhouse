@@ -55,6 +55,7 @@ TABLAS = (
     "vision_payment",
     "metric_exclusion",
     "llamada_templada",
+    "meta_permiso",
 )
 
 

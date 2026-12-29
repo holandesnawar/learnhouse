@@ -202,7 +202,15 @@ async def api_evento(
 ):
     _candado_web(request)
     fila = await registrar_evento(data, db_session)
-    return {"ok": True, "id": fila.id}
+    respuesta = {"ok": True, "id": fila.id}
+    try:
+        from src.services.stats.meta_compras import guardar_permiso
+
+        await guardar_permiso(str(data.email), data.permiso, db_session)
+    except Exception:  # noqa: BLE001
+        # El lead ya está guardado: esto es solo para medir los anuncios.
+        logger.warning("No se pudo guardar el permiso de publicidad", exc_info=True)
+    return respuesta
 
 
 class PedidoAsesor(BaseModel):

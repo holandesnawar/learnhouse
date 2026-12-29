@@ -921,6 +921,10 @@ async def borrar_contacto(email: str, db_session: AsyncSession) -> dict:
     from src.services.reto.voz import borrar_de as borrar_reto_de
 
     await borrar_reto_de(clave, db_session)
+    # Y su permiso de publicidad.
+    from src.services.stats.meta_compras import borrar_permiso
+
+    await borrar_permiso(clave, db_session)
 
     await db_session.commit()
     tiene_cuenta = clave in await _emails_con_cuenta(db_session, clave)

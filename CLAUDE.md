@@ -9387,15 +9387,26 @@ Panel → Alumnos → Fin de curso (`?tab=fin-curso`, solo administradores; `Pan
 - **Acceso indefinido a la plataforma**: la web lo dice SOLO en la página de los anuncios (`PaginaFormacion.astro`, `anuncio`).
   A quien entró desde `INDEFINIDO_DESDE` no se le cierra nunca, aunque termine.
 
-## El equipo, en una sola barra (28/12/2026)
-Usuario: «para panel de equipo, no el mío, que siga ahí en la parte izquierda, sin cambiar de pestaña ni panel». Los
-profes y el monitor llevan TODO en la barra lateral (`barraEquipo` en `OrgSidebar.tsx`): Inicio, Clases, Alumnos y
-Equipo, cada página en su fila (salen de `seccionesDe`, `lib/nawar/panel.ts`), y debajo la escuela. Sin botón ni pestañas
-en el ordenador; en el móvil, además, las pestañas de siempre. El botón «Panel / Escuela» es solo del administrador y va
-en cristal (`.cristal-espacios`): un blanco translúcido sobre el azul de la marca sale lila, el tinte tiene que ser frío.
-- `useEspacio()`: `activo` = las páginas están en su barra (todo el equipo); `dos` = además cambia de espacio (admin).
+## El equipo, Panel y Escuela en su barra (29/12/2026)
+Usuario: «el interruptor ese, que no sea irse a otra página, que esté ahí dividido… en clases, alumnos y tal». Los profes y
+el monitor llevan arriba del lateral un botón **Panel / Escuela** que SOLO cambia lo que enseña la barra: la página abierta se
+queda (`mitad` y `barraEquipo` en `OrgSidebar.tsx`). Al ir a una página que es claramente de un lado, la barra la sigue.
+- Panel: Inicio, Clases, Alumnos y Equipo, cada página en su fila (salen de `seccionesDe`, `lib/nawar/panel.ts`). Escuela: lo
+  del alumno, sin lo suyo personal. Sin pestañas en el ordenador; en el móvil, además, las de siempre.
+- El del administrador es otro: cambia de sitio y de página. Los dos van en cristal (`.cristal-espacios`): un blanco
+  translúcido sobre el azul de la marca sale lila, el tinte tiene que ser frío.
+- `useEspacio()`: `activo` = las páginas están en su barra (todo el equipo); `dos` = además cambia de sitio (admin).
 - «Quién entra al Panel» es ahora «Quién tiene el chat del equipo»: es lo único que sigue abriendo `espacios.py`.
 - El monitor ve también «Tableros» (los de todo el equipo y los que le compartan).
+
+## Meta se entera de quién compra (29/12/2026)
+`services/stats/meta_compras.py` (cabecera: LEERLA; tablas `meta_permiso` y `meta_compra`; test `test_meta_compras.py`). Al
+pagar no hay píxel, así que la escuela manda `Purchase` desde el servidor, una vez por matrícula, con lo vendido y solo huellas.
+- **Solo a quien aceptó la publicidad en el aviso de cookies de la web**: la web lo manda con el formulario de admisión
+  (`permiso`, `permisoDe` en nawar-web). Las ventas de gente anterior al 29/12, o que no pasó por ese formulario, no salen.
+- Apagado hasta poner `LEARNHOUSE_META_CAPI_TOKEN` en Railway. KPIs dice cuántas se han avisado. Para probar,
+  `LEARNHOUSE_META_CAPI_TEST` (quitarla después).
+- Tras reservar una llamada no hay página de gracias: para el retargeting se usa el evento `Schedule`, no una URL.
 
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con

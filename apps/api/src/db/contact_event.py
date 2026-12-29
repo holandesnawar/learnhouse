@@ -75,3 +75,5 @@ class ContactEventCreate(BaseModel):
     utm_term: str = ""
     utm_placement: str = ""
     extra: dict = {}
+    # Lo que eligió en el aviso de cookies (services/stats/meta_compras.py).
+    permiso: dict = {}

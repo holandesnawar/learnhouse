@@ -130,7 +130,7 @@ type Item = {
  * a otro se vuelve a montar: sin esto parpadeaba (barra azul → blanca, un
  * monitor con la barra de profe…). Solo se escribe en el navegador.
  */
-const memoria: { estilo?: 'azul' | 'blanca'; cerrada?: boolean; monitor?: boolean; tableros?: number; espacio?: Espacio; chat?: boolean; desliza?: number; nuevo?: boolean } = {}
+const memoria: { estilo?: 'azul' | 'blanca'; cerrada?: boolean; monitor?: boolean; tableros?: number; espacio?: Espacio; chat?: boolean; desliza?: number; nuevo?: boolean; mitad?: Espacio } = {}
 
 // `fallo`: la lista de ese bloque no se pudo cargar (16/11/2026). En vez de
 // esconder el bloque entero (parecía que la persona no tenía clases ni
@@ -197,9 +197,9 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     }
   }, [autenticado, isStaff, org?.id, tokenSesion])
   const isAdmin = autenticado && !!puedeEntrarAlPanel
-  // Dos espacios, Panel y Escuela con su botón, solo el administrador. Los
-  // profes y el monitor (28/12/2026: «que siga ahí en la parte izquierda, sin
-  // cambiar de pestaña ni panel») llevan TODO en una sola barra.
+  // Panel y Escuela, con su botón. El administrador cambia de sitio (y de
+  // página). Los profes y el monitor, no (29/12/2026: «que no sea irse a otra
+  // página, que esté ahí dividido»): el botón solo cambia lo que enseña su barra.
   const { espacio: espacioGuardado } = useEspacio()
   const conEspacios = isAdmin
   const enEquipo = autenticado && isStaff && !isAdmin
@@ -350,6 +350,20 @@ export const OrgSidebar = (props: { orgslug: string }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conEspacios, enEquipo, actual])
   const enTrabajo = conEspacios && espacio === 'trabajo'
+  // La mitad de la barra que ve el equipo: la de la página abierta, o la que
+  // elija con el botón sin moverse de donde está.
+  const deEstaPagina: Espacio | null = actual === '/' ? 'trabajo' : espacioDeRuta(actual)
+  const [mitad, setMitad] = useState<Espacio>(memoria.mitad || deEstaPagina || 'trabajo')
+  const verMitad = (e: Espacio) => {
+    memoria.mitad = e
+    setMitad(e)
+  }
+  const paginaDeMitad = React.useRef('')
+  useEffect(() => {
+    if (!enEquipo || paginaDeMitad.current === actual) return
+    paginaDeMitad.current = actual
+    if (deEstaPagina) verMitad(deEstaPagina)
+  }, [enEquipo, actual, deEstaPagina])
   // Las páginas del Panel están en la barra (la del administrador o la del equipo).
   const conPaginas = enTrabajo || enEquipo
   // Las pestañas del Panel solo cambian el `?tab=` / `?vista=` de la misma
@@ -587,9 +601,9 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       ]
     : []
   /**
-   * La barra de los profes y el monitor (28/12/2026): su trabajo entero (cada
-   * página en su fila, sin pestañas ni botón de Panel) y, debajo, la escuela.
-   * Las páginas salen de `seccionesDe` (lib/nawar/panel.ts).
+   * La barra de los profes y el monitor. Con el botón en Panel, su trabajo: cada
+   * página en su fila, dividido en Clases, Alumnos y Equipo (salen de
+   * `seccionesDe`, lib/nawar/panel.ts). En Escuela, lo que ve un alumno.
    */
   const barraEquipo = (): Bloque[] => {
     const de = (id: string, titulo?: string): Bloque => ({
@@ -601,26 +615,16 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         return { key: `pg-${pg.id}`, href: pg.href, label: pg.label, icon: <Icono size={18} weight="fill" />, badge: pg.id === 'chat' ? sinLeerChat : 0, on, favorita: id === 'inicio' ? undefined : pg, compacta: true }
       }),
     })
-    const baja = (it: Item): Item => ({ ...it, compacta: true })
-    return [
-      de('inicio'),
-      ...marcados,
-      de('clases', 'Clases'),
-      de('alumnos', 'Alumnos'),
-      de('equipo', 'Equipo'),
-      {
-        titulo: 'Escuela',
-        fallo: falloClases,
-        items: [
-          { key: 'bienvenida', href: '/empieza-aqui', label: 'Bienvenida', icon: <Compass size={18} weight="fill" /> },
-          { ...verFormacion, label: 'Lecciones', icon: <Books size={18} weight="fill" /> },
-          ...itemsClases,
-          { key: 'recursos', href: '/recursos', label: 'Recursos', icon: <FolderSimple size={18} weight="fill" /> },
-          ...(verLogros ? [{ key: 'logros', href: '/logros', label: loNuevo ? 'Mis puntos' : 'Logros', icon: <Trophy size={18} weight="fill" /> }, ...itemClasificacion] : []),
-        ].map(baja),
-      },
-      { titulo: 'Comunidad', items: [...canalesInicio, ...canalesComunidad].map(itemCanal).map(baja), fallo: falloCanales },
-    ].filter((b) => b.items.length || b.fallo)
+    if (mitad === 'escuela') {
+      const escuela: Bloque[] = [
+        empiezaNuevo,
+        formacionNueva,
+        ...comunidad,
+        { titulo: 'Mi espacio', items: verLogros ? [{ key: 'logros', href: '/logros', label: loNuevo ? 'Mis puntos' : 'Logros', icon: <Trophy size={20} weight="fill" /> }, ...itemClasificacion] : [] },
+      ]
+      return escuela.filter((b) => b.items.length || b.fallo)
+    }
+    return [de('inicio'), ...marcados, de('clases', 'Clases'), de('alumnos', 'Alumnos'), de('equipo', 'Equipo')].filter((b) => b.items.length)
   }
   const bloquesPanel = (): Bloque[] => {
     // En el móvil, el menú del Panel nuevo son las secciones; sus páginas, arriba.
@@ -1090,11 +1094,39 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   // avisos nuevos hay allí.
   const nuevosEn = (e: Espacio) => (avisosQ.data?.items || []).filter((n) => n.is_new && !!n.trabajo === (e === 'trabajo')).length
   const CambiarEspacio = ({ sobreAzul = false }: { sobreAzul?: boolean }) =>
-    conEspacios ? (
+    conEspacios || enEquipo ? (
       <div role="group" aria-label="Panel o Escuela" className={`cristal-espacios${sobreAzul ? ' sobre-azul' : ''} grid grid-cols-2 gap-1 p-1 rounded-[14px]`}>
         {(['trabajo', 'escuela'] as const).map((e) => {
-          const on = espacio === e
+          const on = (enEquipo ? mitad : espacio) === e
           const n = on ? 0 : nuevosEn(e)
+          const clase = `h-9 px-3 rounded-[10px] flex items-center justify-center gap-1.5 text-[14px] font-semibold transition-colors ${
+            on ? `elegido ${sobreAzul ? 'text-white' : 'text-[#0b2da0]'}` : sobreAzul ? 'text-white/85 hover:text-white' : 'text-[#5B6382] hover:text-[#0B1033]'
+          }`
+          const dentro = (
+            <>
+              {e === 'trabajo' ? 'Panel' : 'Escuela'}
+              {n ? (
+                <span className={`min-w-[18px] h-[18px] px-1 rounded-full text-[10.5px] font-bold flex items-center justify-center ${sobreAzul ? 'bg-[#4da3ff] text-[#0a1656]' : 'bg-[#0b2da0] text-white'}`}>
+                  <i className="cifra-centrada">{n > 9 ? '9+' : n}</i>
+                </span>
+              ) : null}
+            </>
+          )
+          if (enEquipo)
+            return (
+              <button
+                key={e}
+                type="button"
+                aria-pressed={on}
+                onClick={() => {
+                  vibrar()
+                  verMitad(e)
+                }}
+                className={clase}
+              >
+                {dentro}
+              </button>
+            )
           return (
             <Link
               key={e}
@@ -1106,16 +1138,9 @@ export const OrgSidebar = (props: { orgslug: string }) => {
                 ponerEspacios({ espacio: e })
               }}
               aria-current={on ? 'true' : undefined}
-              className={`h-9 px-3 rounded-[10px] flex items-center justify-center gap-1.5 text-[14px] font-semibold transition-colors ${
-                on ? `elegido ${sobreAzul ? 'text-white' : 'text-[#0b2da0]'}` : sobreAzul ? 'text-white/85 hover:text-white' : 'text-[#5B6382] hover:text-[#0B1033]'
-              }`}
+              className={clase}
             >
-              {e === 'trabajo' ? 'Panel' : 'Escuela'}
-              {n ? (
-                <span className={`min-w-[18px] h-[18px] px-1 rounded-full text-[10.5px] font-bold flex items-center justify-center ${sobreAzul ? 'bg-[#4da3ff] text-[#0a1656]' : 'bg-[#0b2da0] text-white'}`}>
-                  <i className="cifra-centrada">{n > 9 ? '9+' : n}</i>
-                </span>
-              ) : null}
+              {dentro}
             </Link>
           )
         })}
@@ -1132,12 +1157,12 @@ export const OrgSidebar = (props: { orgslug: string }) => {
           <BotonBarra claro={false} />
         </div>
       ) : null}
-      {conEspacios ? <div className={`shrink-0 px-3 ${conLogo ? 'pt-1' : 'pt-4'}`}>{CambiarEspacio({ sobreAzul: azul })}</div> : null}
+      {conEspacios || enEquipo ? <div className={`shrink-0 px-3 ${conLogo ? 'pt-1' : 'pt-4'}`}>{CambiarEspacio({ sobreAzul: azul })}</div> : null}
       {enTrabajo && !conLogo ? <div className="md:hidden shrink-0 px-3 pt-3"><BuscadorPanel secciones={secciones} dir={dir} enMenu sobreAzul={azul} /></div> : null}
       <nav
         data-barra={conPaginas ? '' : undefined}
         onScroll={barraLarga ? (e) => (memoria.desliza = e.currentTarget.scrollTop) : undefined}
-        className={`${azul ? 'lh-scroll-light' : ''} flex-1 overflow-y-auto px-3 ${conLogo && !conEspacios ? 'pt-2' : 'pt-5'} pb-5 ${barraLarga ? 'space-y-5' : 'space-y-6'}`}
+        className={`${azul ? 'lh-scroll-light' : ''} flex-1 overflow-y-auto px-3 ${conLogo && !conEspacios && !enEquipo ? 'pt-2' : 'pt-5'} pb-5 ${barraLarga ? 'space-y-5' : 'space-y-6'}`}
         // Al bajar, lo que pasa por debajo de «Panel / Escuela» se desvanece en vez
         // de quedar cortado por la mitad.
         style={{ maskImage: 'linear-gradient(to bottom, transparent, #000 18px)', WebkitMaskImage: 'linear-gradient(to bottom, transparent, #000 18px)' }}
