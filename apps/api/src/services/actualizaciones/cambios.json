@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    {"id": "2026-12-30f", "titulo": "Los procesos de ventas, en una pantalla", "fecha": "2026-12-30"},
     {"id": "2026-12-30e", "titulo": "Anuncios por campaña, Grupos y Clases dadas nuevas, y Miguel ve la escuela como un alumno", "fecha": "2026-12-30"},
     {"id": "2026-12-30d", "titulo": "La rueda de 16 temas, en pruebas", "fecha": "2026-12-30"},
     {"id": "2026-12-30c", "titulo": "400 € de adelanto y la llamada en el lateral", "fecha": "2026-12-30"},
@@ -48,6 +49,9 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    {"id": "procesos-ficha", "titulo": "Los procesos de ventas se abren en una ficha", "que": "Quién lo hace, cuándo y cinco pasos, con un botón a la página exacta. El texto entero queda plegado debajo. De momento, los tres de ventas y el de cobros. La ficha se cambia en «Editar», y a cualquier otro proceso se le puede poner la suya.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-30f", "dia": "2026-12-30"},
+    {"id": "procesos-preguntar", "titulo": "En Procesos se busca preguntando", "que": "Se escribe «¿qué hago si no paga?» y sale la respuesta, con su proceso. Vale para todos los procesos.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-30f", "dia": "2026-12-30"},
+    {"id": "procesos-borrador", "titulo": "Un proceso en borrador ya se puede guardar", "que": "Al editar uno sin nadie asignado, pedía asignarlo antes de guardar. Ahora se guarda y sigue en borrador.", "donde": ["escuela"], "tipo": "arreglo", "estado": "publicado", "version": "2026-12-30f", "dia": "2026-12-30"},
     {"id": "anuncios-campanas", "titulo": "Lo gastado en anuncios, el ROAS y el CAC de cada campaña", "que": "En Marketing → Anuncios: una fila por campaña con lo gastado, los leads, las ventas, el CAC y el ROAS, y abajo el total. Lo gastado se lee solo de Meta. Al abrir una campaña se ve quién llegó por ella.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-30e", "dia": "2026-12-30"},
     {"id": "grupos-nueva", "titulo": "La página de Grupos, rehecha", "que": "Los grupos a la izquierda y, de cada alumno, qué clases ve. Todo en una tabla, con «Cambiar» en cada uno.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-30e", "dia": "2026-12-30"},
     {"id": "clases-dadas-nueva", "titulo": "La página de Clases dadas, rehecha", "que": "Un mes cada vez: cuántas dio cada persona y una línea por clase. Las que no se sabe si se dieron salen como «Sin confirmar» y no se cuentan.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-30e", "dia": "2026-12-30"},

@@ -38,6 +38,7 @@ from src.db.equipo import EquipoDocumento
 from src.db.user_organizations import UserOrganization
 from src.db.users import User
 from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS, CLOSER_ROLE_ID, PROFE_ROLE_ID, STAFF_ROLE_IDS
+from src.services.equipo import procesos_fichas as F
 from src.services.equipo.equipo import EquipoError, _avatar, nombre_de
 
 #: Quién es «del equipo» para los procesos: el equipo de clases y los closers.
@@ -172,6 +173,7 @@ def proceso_a_dict(d, user_id: int, admin: bool, nombres: dict[int, str]) -> dic
         "seccion": d.seccion,
         "resumen": getattr(d, "resumen", "") or "",
         "texto": d.texto or "",
+        "ficha": F.ficha_de(d) or None,
         "orden": d.orden,
         "visible": getattr(d, "visible", "") or "",
         "creado_por": d.creado_por,
@@ -253,6 +255,7 @@ async def guardar(org_id: int, doc_id: int | None, datos: dict, autor, db_sessio
     else:
         d = await _uno(org_id, doc_id, db_session)
     cambio = doc_id is None
+    antes = F.ficha_de(d)
     if "titulo" in datos and doc_id is not None:
         titulo = str(datos.get("titulo") or "").strip()[:200]
         if not titulo:
@@ -269,6 +272,13 @@ async def guardar(org_id: int, doc_id: int | None, datos: dict, autor, db_sessio
         if texto != (d.texto or ""):
             cambio = True
         d.texto = texto
+    # La ficha: la que llega o, si solo se cambia el nombre, la que ya enseñaba (la de
+    # serie se reconoce por el título).
+    ficha = F.limpiar(datos["ficha"]) if "ficha" in datos else antes
+    if ficha != antes:
+        cambio = True
+    if "ficha" in datos or "titulo" in datos:
+        d.ficha = F.para_guardar(ficha, F.de_serie(d))
     if "visible" in datos:
         d.visible = visible_ok(str(datos.get("visible") or ""))
     if "orden" in datos:

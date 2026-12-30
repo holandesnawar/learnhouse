@@ -221,6 +221,8 @@ class DocIn(BaseModel):
     resumen: Optional[str] = None
     visible: Optional[str] = None
     asignados: Optional[list[int]] = None
+    # Su ficha de una pantalla (30/12/2026).
+    ficha: Optional[dict] = None
 
 
 @router.get("/org/{org_id}", summary="La sala de profes: el equipo, sus tareas y el manual.")

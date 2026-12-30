@@ -12652,3 +12652,12 @@ uno acaba en una tarea. Lo que explica la Masterclass es lo que hace falta para 
 - **El monitor** (en pantalla, «instructor»): «Ver como» un alumno (`services/panel/ver_como.py`: sin mensajes, solicitudes privadas ni pagos),
   Grupos solo para mirar y el mismo Seguimiento que la dirección, con su ficha sin dinero (`FichaInstructor.tsx`). **Nada de dinero ahí, ni en
   lo que manda el servidor.**
+
+## Los procesos, en una ficha de una pantalla (30/12/2026)
+Usuario: «el tema de procesos, no me convence». Un proceso con ficha se abre por ella: quién, cuándo, unos cinco pasos con un botón a la
+página exacta y «Si pasa esto»; el texto entero, plegado debajo. `services/equipo/procesos_fichas.py` (cabecera: LEERLA; columna
+`equipo_documento.ficha`, test `test_procesos_fichas.py`), `Pages/Equipo/FichaProceso.tsx` y `lib/nawar/fichaProceso.ts`.
+- De serie la tienen los tres de ventas y «Cobros a plazos»; el resto sigue abriéndose por su texto. **Falta que diga si se hacen los demás.**
+- Las dudas NO se escriben aparte: salen de los puntos en negrita de «## Si pasa esto» y de los apartados «Si …» del texto. El buscador
+  contesta con ellas y se busca como se pregunta («¿qué hago si no paga?»).
+- Al cambiar el nombre de un apartado del texto, cambiarlo también en `ver` de su ficha (lo mira el test).

@@ -55,6 +55,8 @@ export interface DocManual {
   created_at: string
   updated_at: string
   resumen?: string
+  /** Su ficha de una pantalla (30/12/2026). Sin ella, se abre el texto. */
+  ficha?: import('@/lib/nawar/fichaProceso').FichaProceso | null
   /** '' = todo el equipo · 'asignados' = solo las personas asignadas. */
   visible?: '' | 'asignados'
   cambiado_at?: string
@@ -124,7 +126,7 @@ export const cambiarTareaEquipo = (orgId: number, id: number, datos: CambioTarea
 export const borrarTareaEquipo = (orgId: number, id: number, token: string) =>
   pedir<{ ok: boolean }>(`${base()}/org/${orgId}/tareas/${id}`, token, 'DELETE')
 
-export type CambioDoc = Partial<Pick<DocManual, 'titulo' | 'seccion' | 'texto' | 'orden' | 'resumen' | 'visible'>> & { asignados?: number[] }
+export type CambioDoc = Partial<Pick<DocManual, 'titulo' | 'seccion' | 'texto' | 'orden' | 'resumen' | 'visible' | 'ficha'>> & { asignados?: number[] }
 
 export const crearDoc = (orgId: number, datos: CambioDoc, token: string) => pedir<DocManual>(`${base()}/org/${orgId}/manual`, token, 'POST', datos)
 export const cambiarDoc = (orgId: number, id: number, datos: CambioDoc, token: string) =>
