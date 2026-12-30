@@ -425,6 +425,38 @@ async def api_cuadro_ajustes(
     return {"ajustes": await guardar_ajustes(org_id, datos.model_dump(exclude_none=True), db_session)}
 
 
+@router.get("/org/{org_id}/anuncios", summary="Lo gastado, el ROAS y el CAC de cada campaña de anuncios y del total (administradores).")
+async def api_anuncios(
+    request: Request,
+    org_id: int,
+    periodo: str = "mes",
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.stats.anuncios import pagina
+
+    await _admin_org(request, org_id, current_user, db_session)
+    return await pagina(org_id, periodo, db_session)
+
+
+class MetaDesde(BaseModel):
+    todo: bool = False
+
+
+@router.put("/org/{org_id}/meta-ads/desde", summary="Contar también lo gastado en Meta antes de conectarla, o dejar de contarlo (administradores).")
+async def api_meta_desde(
+    request: Request,
+    org_id: int,
+    datos: MetaDesde,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.services.stats import meta_ads
+
+    await _admin_org(request, org_id, current_user, db_session)
+    return await meta_ads.contar_desde(org_id, datos.todo, db_session)
+
+
 @router.post("/org/{org_id}/meta-ads/leer", summary="Leer ahora el gasto de Meta (administradores).")
 async def api_meta_leer(
     request: Request,

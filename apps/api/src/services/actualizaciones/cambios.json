@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    {"id": "2026-12-30e", "titulo": "Anuncios por campaña, Grupos y Clases dadas nuevas, y Miguel ve la escuela como un alumno", "fecha": "2026-12-30"},
     {"id": "2026-12-30d", "titulo": "La rueda de 16 temas, en pruebas", "fecha": "2026-12-30"},
     {"id": "2026-12-30c", "titulo": "400 € de adelanto y la llamada en el lateral", "fecha": "2026-12-30"},
     {"id": "2026-12-30b", "titulo": "Pago adelantado y el resto a plazos", "fecha": "2026-12-30"},
@@ -47,6 +48,11 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    {"id": "anuncios-campanas", "titulo": "Lo gastado en anuncios, el ROAS y el CAC de cada campaña", "que": "En Marketing → Anuncios: una fila por campaña con lo gastado, los leads, las ventas, el CAC y el ROAS, y abajo el total. Lo gastado se lee solo de Meta. Al abrir una campaña se ve quién llegó por ella.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-30e", "dia": "2026-12-30"},
+    {"id": "grupos-nueva", "titulo": "La página de Grupos, rehecha", "que": "Los grupos a la izquierda y, de cada alumno, qué clases ve. Todo en una tabla, con «Cambiar» en cada uno.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-30e", "dia": "2026-12-30"},
+    {"id": "clases-dadas-nueva", "titulo": "La página de Clases dadas, rehecha", "que": "Un mes cada vez: cuántas dio cada persona y una línea por clase. Las que no se sabe si se dieron salen como «Sin confirmar» y no se cuentan.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-30e", "dia": "2026-12-30"},
+    {"id": "instructor-ver-como", "titulo": "El instructor ve la escuela como la ve un alumno", "que": "Con «Ver como» en Grupos, Seguimiento y Progreso. Solo mira: no puede cambiar nada, ni ve mensajes privados ni pagos.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-30e", "dia": "2026-12-30"},
+    {"id": "instructor-sin-dinero", "titulo": "El seguimiento del instructor, completo y sin dinero", "que": "La misma página que la dirección, con los botones de WhatsApp y la actividad de cada alumno, pero sin precios ni cobros. Y la página de Grupos, solo para mirar.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-30e", "dia": "2026-12-30"},
     {"id": "rueda-temas", "titulo": "La rueda de 16 temas, con su tarea (en pruebas)", "que": "En Clases → Temas de clase → «La rueda»: qué se ve cada semana en cada clase, las lecciones que lo explican y la tarea como la ve el alumno. Se repite cada 16 semanas. Solo se mira: aún no cambia nada en las clases.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-30d", "dia": "2026-12-30"},
     {"id": "tarea-hasta-lunes", "titulo": "La tarea con rúbrica se entrega hasta el lunes", "que": "Al poner una tarea en la página Tareas, el plazo es el lunes siguiente. Se puede cambiar. Hay una tarea nueva en el banco: «Apúntate al gimnasio» (rellenar un formulario).", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-30d", "dia": "2026-12-30"},
     {"id": "adelanto-400", "titulo": "El pago adelantado es siempre de 400 €", "que": "Con nosotros, hoy 400 € y el resto en 3 meses. El closer ya no puede cambiar los 400 €; la dirección sí. Está en los procesos «Cómo cobrar» y «La llamada de venta», en el Guion y en el Enfoque.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-30c", "dia": "2026-12-30"},

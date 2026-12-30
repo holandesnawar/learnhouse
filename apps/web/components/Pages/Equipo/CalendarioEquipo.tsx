@@ -105,7 +105,7 @@ export default function CalendarioEquipo({
               {' '}
               Quien da siempre una clase se pone en{' '}
               <Link href={ruta('/organizar')} className="font-semibold text-[#0b2da0] hover:underline">
-                Organizar clases
+                Grupos
               </Link>
               .
             </>

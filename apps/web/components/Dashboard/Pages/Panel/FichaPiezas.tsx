@@ -168,7 +168,7 @@ export function Marco({
             )}
           </div>
         ) : (
-          <div className={`flex-1 min-h-0 overflow-y-auto lg:overflow-hidden lg:grid ${ancha ? 'lg:grid-cols-[minmax(0,1fr)_400px]' : 'lg:grid-cols-[minmax(0,1fr)_300px]'}`}>
+          <div className={`flex-1 min-h-0 overflow-y-auto lg:overflow-hidden lg:grid ${!lateral ? 'lg:grid-cols-1' : ancha ? 'lg:grid-cols-[minmax(0,1fr)_400px]' : 'lg:grid-cols-[minmax(0,1fr)_300px]'}`}>
             <div className="lg:overflow-y-auto px-4 sm:px-8 py-5 sm:py-[26px]">{children}</div>
             {lateral ? (
               <aside className="lg:overflow-y-auto border-t lg:border-t-0 lg:border-l border-[#E6E8EE] bg-[#F7F8FA] px-4 sm:px-6 py-5 sm:py-[26px] max-lg:pb-24">{lateral}</aside>

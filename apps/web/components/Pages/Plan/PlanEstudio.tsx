@@ -20,6 +20,7 @@ import { DIAS_CORTOS, diasEnTexto, getPlan, guardarPlan, type MiPlan } from '@se
 import { useAvisosMovil } from '@components/Objects/AvisosMovil/useAvisosMovil'
 import { tocaExplicarAvisos } from '@components/Objects/AvisosMovil/PasosAvisos'
 import { useOrg } from '@components/Contexts/OrgContext'
+import { nombreVerComo } from '@components/Objects/VerComo/VerComo'
 import BloqueAvisos from '@components/Objects/AvisosMovil/BloqueAvisos'
 import { cerrarConCuidado, fondoConCuidado } from '@/lib/nawar/cerrarConCuidado'
 
@@ -321,7 +322,8 @@ export function PlanEnInicio({ soloAlumno = true }: { soloAlumno?: boolean }) {
   // Desde el 01/12/2026 se abre la PRIMERA vez que entra (ya no hay visita
   // guiada delante, y el vídeo de bienvenida es una tarjeta, no una ventana).
   useEffect(() => {
-    if (!PLAN_SE_ABRE_SOLO) return
+    // Mirando la escuela como un alumno (30/12/2026), no: es una pregunta para él.
+    if (!PLAN_SE_ABRE_SOLO || nombreVerComo()) return
     if (!data || data.rellenado || !soloAlumno) return
     let visto = false
     try {

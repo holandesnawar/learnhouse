@@ -21,7 +21,7 @@ from src.services.equipo.procesos_auditoria import CLAVE
 
 logger = logging.getLogger(__name__)
 
-MARCA = "rutas-panel-v6"
+MARCA = "rutas-panel-v7"
 
 #: En orden: lo más largo, antes. Ninguno deja nada que otro vuelva a cambiar.
 CAMBIOS = [
@@ -41,7 +41,7 @@ CAMBIOS = [
     ("en la Sala de profesores, todo está", "en el Panel → Clases, todo está"),
     ("(arriba de la Sala de profesores)", "(Panel → Clases → Calendario, arriba)"),
     ("Sala de profesores → «Poner el tema de la semana»", "Panel → Clases → Calendario → «Poner el tema de la semana»"),
-    ("Sala de profesores → abajo, «Clases y grupos»", "Panel → Clases → «Clases y grupos»"),
+    ("Sala de profesores → abajo, «Clases y grupos»", "Panel → Clases → «Grupos»"),
     ("Sala de profesores → Calendario", "Panel → Clases → Calendario"),
     ("Sala de profesores → Presentaciones", "Panel → Clases → Presentaciones"),
     ("Sala de profesores → Clases dadas", "Panel → Clases → Clases dadas"),
@@ -68,6 +68,9 @@ CAMBIOS = [
     ("Hoy lo máximo que pueda, de 300 a 400 €, y el resto", "Hoy 400 €, siempre, y el resto"),
     ("entre 300 y 400 €", "400 €, siempre"),
     ("hoy de 300 a 400 €", "hoy 400 €"),
+    # La página «Grupos», rehecha (30/12).
+    ("«Clases y grupos» → Alumnos → «Cambiar una semana»", "«Grupos» → Alumnos → «Cambiar» → «Mandar una semana al otro grupo»"),
+    ("«Clases y grupos»", "«Grupos»"),
 ]
 
 

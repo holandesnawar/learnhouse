@@ -1542,7 +1542,7 @@ class VerComo(BaseModel):
     user_id: int
 
 
-@router.post("/org/{org_id}/ver-como", summary="Sesión de solo lectura para ver la escuela como un alumno (solo administradores).")
+@router.post("/org/{org_id}/ver-como", summary="Sesión de solo lectura para ver la escuela como un alumno (administradores y monitor).")
 async def api_ver_como(
     request: Request,
     org_id: int,
@@ -1550,10 +1550,14 @@ async def api_ver_como(
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ):
+    from src.services.equipo.monitores import es_monitor
     from src.services.panel.ver_como import entrada
 
-    await _solo_admin(request, org_id, current_user, db_session)
-    r = await entrada(org_id, current_user.id, data.user_id, db_session)
+    # El monitor también (30/12/2026), sin dinero ni conversaciones privadas.
+    monitor = not await _es_admin(current_user, org_id, db_session) and await es_monitor(current_user.id, org_id, db_session)
+    if not monitor:
+        await _solo_admin(request, org_id, current_user, db_session)
+    r = await entrada(org_id, current_user.id, data.user_id, db_session, monitor=monitor)
     if not r.get("ok"):
         raise HTTPException(status_code=400, detail=r.get("motivo"))
     return r
@@ -1773,8 +1777,13 @@ async def api_organizar(
     from src.routers.tareas import _equipo
     from src.services.panel import organizar
 
-    admin = await _equipo(current_user, org_id, db_session)
-    return {**await organizar.panel(org_id, db_session), "admin": bool(admin)}
+    from src.services.equipo.monitores import es_monitor
+
+    admin = bool(await _equipo(current_user, org_id, db_session))
+    datos = await organizar.panel(org_id, db_session)
+    if not admin:  # quien solo mira no necesita sus correos
+        datos["alumnos"] = [{k: v for k, v in a.items() if k != "email"} for a in datos["alumnos"]]
+    return {**datos, "admin": admin, "ver_como": admin or await es_monitor(current_user.id, org_id, db_session)}
 
 
 @router.put("/org/{org_id}/organizar/clase/{uuid}/grupos", summary="Qué grupos ven esta clase.")

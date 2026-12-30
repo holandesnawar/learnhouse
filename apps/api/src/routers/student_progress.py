@@ -288,6 +288,7 @@ async def api_insignias(
     summary="Si mi acceso a la formación y a las clases está en pausa por un pago a plazos, y cómo pagarlo.",
 )
 async def api_acceso(
+    request: Request,
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ):
@@ -300,6 +301,9 @@ async def api_acceso(
     if not getattr(current_user, "id", None):
         raise HTTPException(status_code=401, detail="Authentication required")
     acceso = await acceso_de(current_user, db_session)
+    if getattr(request.state, "ver_como_monitor", False) is True and acceso.get("pausado"):
+        # El monitor mirando su pantalla: que está en pausa, sin decir por qué dinero.
+        acceso = {"pausado": True, "cerrado": True}
     # La pausa de la formación (03/12/2026, services/panel/pausa_formacion.py):
     # la pantalla de las clases en directo enseña el aviso con el WhatsApp.
     pausa = await mi_pausa(current_user, db_session)

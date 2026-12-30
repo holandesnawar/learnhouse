@@ -92,3 +92,41 @@ async function pedir<T>(ruta: string, token: string, metodo = 'GET', cuerpo?: un
 export const getCuadro = (orgId: number, periodo: PeriodoKpis, token: string) => pedir<Cuadro>(`${orgId}/cuadro?periodo=${periodo}`, token)
 export const guardarAjustesKpis = (orgId: number, datos: Partial<AjustesKpis>, token: string) => pedir<{ ajustes: AjustesKpis }>(`${orgId}/cuadro/ajustes`, token, 'PUT', datos)
 export const leerMeta = (orgId: number, token: string) => pedir<{ ok: boolean; campanas: number; sin_utm: number }>(`${orgId}/meta-ads/leer`, token, 'POST')
+
+// ── Anuncios por campaña (30/12/2026): apps/api/src/services/stats/anuncios.py ──
+export type FilaAnuncios = {
+  clave: string
+  utm: string
+  nombre: string
+  id?: number | null
+  plataforma?: string
+  de_meta?: boolean
+  gastado_cents: number
+  leads: number
+  agendan: number
+  vienen: number
+  compran: number
+  vendido_cents: number
+  por_lead_cents: number | null
+  cac_cents: number | null
+  roas: number | null
+  /** Las campañas de Meta que hay dentro, si comparten enlace. */
+  partes?: { nombre: string; gastado_cents: number }[]
+  personas?: { email: string; nombre: string; etapa: string; when: string }[]
+}
+export type PaginaAnuncios = {
+  periodo: PeriodoKpis
+  desde: string
+  hasta: string
+  filas: FilaAnuncios[]
+  total: Omit<FilaAnuncios, 'clave' | 'utm' | 'nombre'> & { publicidad_cents: number; contenido_cents: number }
+  roas_minimo: number | null
+  meta: Omit<EstadoMeta, 'compras'>
+  /** Lo gastado en Meta antes de conectarla, que no cuenta hasta que se diga. */
+  antes: { cents: number; campanas: string[]; desde: string; hasta: string } | null
+  todo_contado: boolean
+  a_mano: string[]
+  gastos_a_mano: boolean
+}
+export const getAnuncios = (orgId: number, periodo: PeriodoKpis, token: string) => pedir<PaginaAnuncios>(`${orgId}/anuncios?periodo=${periodo}`, token)
+export const contarLoDeAntes = (orgId: number, todo: boolean, token: string) => pedir<Omit<EstadoMeta, 'compras'>>(`${orgId}/meta-ads/desde`, token, 'PUT', { todo })

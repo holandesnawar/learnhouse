@@ -138,7 +138,7 @@ const SECCIONES: Record<string, { titulo: string; icono: React.ReactNode; que: s
   numeros: { titulo: 'Estadísticas', icono: <BarChart3 {...ICONO} />, que: 'Lo vendido y lo cobrado, el embudo del pago y la asistencia a la clase en vivo.' },
   kpis: { titulo: 'KPIs', icono: <Gauge {...ICONO} />, que: 'Cuánto vendes, cuánto cuesta traer a cada alumno y dónde se pierden las ventas.' },
   vision: { titulo: 'Visión', icono: <Telescope {...ICONO} />, que: 'El mapa del negocio, el tablero de trabajo y las cuentas de cada campaña.' },
-  anuncios: { titulo: 'Anuncios', icono: <Megaphone {...ICONO} />, que: 'Qué trae cada campaña y cuánto cuesta cada lead y cada venta.' },
+  anuncios: { titulo: 'Anuncios', icono: <Megaphone {...ICONO} />, que: 'Lo que gastas, lo que vendes y lo que cuesta traer a cada alumno, campaña a campaña.' },
   matriculas: { titulo: 'Matrículas', icono: <KanbanSquare {...ICONO} />, que: 'Cada persona interesada, de Nuevo a Alumno. Arrastra la tarjeta para moverla.' },
   llamadas: { titulo: 'Llamadas', icono: <PhoneCall {...ICONO} />, que: 'La agenda de Calendly, los WhatsApp de cada llamada y a quién toca llamar.' },
   grabaciones: { titulo: 'Grabaciones', icono: <Video {...ICONO} />, que: 'Todas las llamadas hechas, con su grabación: la tiene todo el equipo.' },

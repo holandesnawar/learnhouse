@@ -22,9 +22,13 @@ Lo que protege:
   `get_current_user` (security/auth.py) rechaza todo lo que no sea leer: no
   se publica, no se marca nada como hecho, no cuentan visitas. El alumno no
   se entera de nada.
-- **Solo de administrador a alumno.** Quien pide tiene que ser administrador
-  de esta escuela, y la cuenta a mirar, alumno de ella (rol 4) y nada más:
-  nunca otro administrador, un profe ni un closer.
+- **Solo a cuentas de alumno.** Pide un administrador de esta escuela o, desde
+  el 30/12/2026, el monitor («que Miguel vea lo que ve el alumno»). La cuenta a
+  mirar, alumno (rol 4) y nada más: nunca otro administrador, un profe ni un closer.
+- **El monitor no ve ni dinero ni lo privado** (`PRIVADO`): los mensajes del
+  alumno con el equipo, sus solicitudes privadas y todo lo de pagos le dan 403
+  (`security/auth.py`), y `/student/acceso` no le dice cuánto debe. La sesión lo
+  lleva escrito (`ver_como_monitor`): no depende de la pantalla.
 - **Dura 2 horas** y no se puede alargar (no hay refresco).
 - **Salir no cierra las sesiones del alumno de verdad** (routers/auth.py,
   logout).
@@ -42,8 +46,18 @@ from src.security.rbac.constants import STUDENT_ROLE_ID
 
 DURACION = timedelta(hours=2)
 
+#: Lo que el monitor no puede leer mientras mira como un alumno.
+PRIVADO = ("/api/v1/messages", "/api/v1/soporte", "/api/v1/payments")
 
-async def entrada(org_id: int, admin_id: int, user_id: int, db_session: AsyncSession) -> dict:
+
+def es_privado(ruta: str) -> bool:
+    """Pura. Vale la ruta y todo lo que cuelga de ella."""
+    limpia = (ruta or "").rstrip("/")
+    return any(limpia == p or limpia.startswith(p + "/") for p in PRIVADO)
+
+
+async def entrada(org_id: int, admin_id: int, user_id: int, db_session: AsyncSession, monitor: bool = False) -> dict:
+    """La sesión de solo mirar. `admin_id`: quien mira (`monitor` si no es administrador)."""
     if user_id == admin_id:
         return {"ok": False, "motivo": "Esa es tu propia cuenta."}
     filas = (
@@ -59,6 +73,9 @@ async def entrada(org_id: int, admin_id: int, user_id: int, db_session: AsyncSes
     user = (await db_session.execute(select(User).where(User.id == user_id))).scalars().first()
     if not user or not user.email:
         return {"ok": False, "motivo": "No se encuentra la cuenta."}
-    token = create_access_token({"sub": user.email, "ver_como": admin_id}, expires_delta=DURACION)
+    datos = {"sub": user.email, "ver_como": admin_id}
+    if monitor:
+        datos["ver_como_monitor"] = True
+    token = create_access_token(datos, expires_delta=DURACION)
     nombre = " ".join(x for x in [user.first_name or "", user.last_name or ""] if x).strip() or user.username or user.email
     return {"ok": True, "access_token": token, "nombre": nombre, "segundos": int(DURACION.total_seconds())}

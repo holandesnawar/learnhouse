@@ -71,7 +71,7 @@ const PAGINAS: [RegExp, string][] = [
   [/^\/recursos/, 'Recursos'],
   [/^\/empieza-aqui/, 'Empieza aquí'],
   [/^\/equipo|^\/mis-clases/, 'La sala de profesores'],
-  [/^\/organizar/, 'Organizar clases'],
+  [/^\/organizar/, 'Grupos'],
   [/^\/seguimiento/, 'Seguimiento semanal'],
   [/^\/dash/, 'El panel'],
   [/^\/login/, 'La pantalla de entrar'],

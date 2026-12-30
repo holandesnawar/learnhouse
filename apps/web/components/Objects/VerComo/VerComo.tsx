@@ -3,7 +3,8 @@
  * «Ver como» un alumno (08/11/2026). Lo explica entero
  * apps/api/src/services/panel/ver_como.py.
  *
- * - `BotonVerComo`: en Organizar → Alumnos (solo administradores).
+ * - `BotonVerComo`: administradores y, desde el 30/12/2026, el monitor (Seguimiento,
+ *   Progreso y Grupos). Al volver, a la página en la que se pulsó.
  * - `FranjaVerComo`: abajo, mientras se mira como otra persona, con «Volver
  *   a mi cuenta». Lee la cookie `LH_ver_como` (solo el nombre).
  * - `volverDeVerComo`: lo usa también «Cerrar sesión» del perfil.
@@ -11,6 +12,9 @@
 import React, { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Eye, ArrowLeft } from 'lucide-react'
+
+/** Dónde se pulsó «Ver como», para volver ahí. */
+const VUELTA = 'nawar.vercomo.vuelta'
 
 export function nombreVerComo(): string {
   if (typeof document === 'undefined') return ''
@@ -27,10 +31,15 @@ export async function volverDeVerComo() {
   try {
     await fetch('/api/auth/ver-como/salir', { method: 'POST', credentials: 'include' })
   } catch {}
-  window.location.href = '/organizar'
+  let vuelta = '/organizar'
+  try {
+    vuelta = sessionStorage.getItem(VUELTA) || vuelta
+    sessionStorage.removeItem(VUELTA)
+  } catch {}
+  window.location.href = vuelta
 }
 
-export function BotonVerComo({ orgId, userId, nombre }: { orgId: number; userId: number; nombre: string }) {
+export function BotonVerComo({ orgId, userId, nombre, corto = false }: { orgId: number; userId: number; nombre: string; corto?: boolean }) {
   const [ocupado, setOcupado] = useState(false)
   const pila = (nombre || '').split(' ')[0] || 'este alumno'
   return (
@@ -49,6 +58,9 @@ export function BotonVerComo({ orgId, userId, nombre }: { orgId: number; userId:
           })
           const d = await r.json().catch(() => ({}))
           if (!r.ok) throw new Error(d?.detail || 'No se ha podido')
+          try {
+            sessionStorage.setItem(VUELTA, window.location.pathname + window.location.search)
+          } catch {}
           window.location.href = '/'
         } catch (e: any) {
           toast.error(e?.message || 'No se ha podido')
@@ -57,7 +69,7 @@ export function BotonVerComo({ orgId, userId, nombre }: { orgId: number; userId:
       }}
       className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#DDE3F0] bg-white text-[13px] font-semibold text-[#0b2da0] hover:border-[#0b2da0] disabled:opacity-60"
     >
-      <Eye size={14} /> Ver como {pila}
+      <Eye size={14} /> {corto ? 'Ver como' : `Ver como ${pila}`}
     </button>
   )
 }

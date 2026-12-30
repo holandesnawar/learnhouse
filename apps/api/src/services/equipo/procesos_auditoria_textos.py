@@ -310,7 +310,7 @@ Cada check-in está en «Hecho» con su nota, y cada trimestre hay en «Calidad�
 
 ## Si pasa esto
 - **La sala no grabó**: si la grabaste por otro lado, en la ficha → Grabación → «Pegar enlace».
-- **Un alumno va esa semana a la clase del otro grupo**: Panel → Clases → «Clases y grupos» → Alumnos → «Cambiar una semana».
+- **Un alumno va esa semana a la clase del otro grupo**: Panel → Clases → «Grupos» → Alumnos → «Cambiar» → «Mandar una semana al otro grupo».
 - **Se cancela la clase**: en la página de la clase, «Avisar a la clase» (campana y correo) lo antes posible.
 - **Vacaciones**: Calendario → «Añadir vacaciones», y esos días no se crean clases.
 

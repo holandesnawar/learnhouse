@@ -80,7 +80,7 @@ function OrgUserGroups() {
             <div className="space-y-3">
                 <p className="text-[13.5px] text-[#4B5565] max-w-3xl">
                     Un grupo decide qué clases, canales y recursos ve cada persona. Para ver quién ve qué,{' '}
-                    <Link href="/organizar" className="font-medium text-[#1F3FD0] hover:underline">Clases y grupos</Link>.
+                    <Link href="/organizar" className="font-medium text-[#1F3FD0] hover:underline">Grupos</Link>.
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                     <div className="relative w-full sm:w-[260px]">

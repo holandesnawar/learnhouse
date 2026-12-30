@@ -309,23 +309,14 @@ async def _gasto(org_id: int, desde: str, hasta: str, db: AsyncSession) -> tuple
     return gasto, a_mano and any(desde <= f["dia"] <= hasta for f in filas)
 
 
-async def cuadro(org_id: int, periodo: str, db: AsyncSession) -> dict:
+async def personas(db: AsyncSession, desde: str, hasta: str) -> dict:
+    """Quién hay y en qué quedó su llamada en estas fechas. Lo usan los KPIs y la página
+    de Anuncios (`anuncios.py`): así las dos dicen lo mismo."""
     from src.db.archivo_llamadas import LlamadaArchivo
     from src.db.contact_seguimiento import CallOutcome
     from src.services.contactos.agenda import agenda
     from src.services.contactos.contactos import _emails_con_cuenta, _todos_los_eventos, emails_que_pagaron, fusionar_contactos
     from src.services.contactos.metricas import emails_excluidos
-    from src.services.payments.payments import _desde_cuando, precio_panel_cents
-    from src.services.stats import meta_ads as MA
-    from src.services.stats.dinero import cobros_de
-    from src.services.stats.gastos import fijo_activo, leer_gastos
-    from src.services.stats.ventas import leer_ventas
-    from src.services.vision.calculo import pct_closer
-    from src.services.vision.campanas import leer_ajustes as ajustes_vision
-
-    hoy = datetime.now(ZONA).date()
-    f = fechas(periodo if periodo in PERIODOS else "mes", hoy, (_desde_cuando() or "")[:10])
-    desde, hasta = f["desde"], f["hasta"]
 
     fuera = await emails_excluidos(db)
     fichas = {x["email"]: x for x in fusionar_contactos(await _todos_los_eventos(db), await _emails_con_cuenta(db)) if x["email"] not in fuera}
@@ -349,6 +340,24 @@ async def cuadro(org_id: int, periodo: str, db: AsyncSession) -> dict:
     resultados = [{"cita_id": r.cita_id, "email": r.email, "resultado": r.resultado, "inicio": r.inicio} for r in (await db.execute(select(CallOutcome))).scalars().all()]
     e = embudo(citas, resultados, pagaron, fuera, desde, hasta, datetime.now(timezone.utc))
     estados = e.pop("estados")
+    return {"fichas": fichas, "citas": citas, "datos": datos, "embudo": e, "estados": estados}
+
+
+async def cuadro(org_id: int, periodo: str, db: AsyncSession) -> dict:
+    from src.services.payments.payments import _desde_cuando, precio_panel_cents
+    from src.services.stats import meta_ads as MA
+    from src.services.stats.dinero import cobros_de
+    from src.services.stats.gastos import fijo_activo, leer_gastos
+    from src.services.stats.ventas import leer_ventas
+    from src.services.vision.calculo import pct_closer
+    from src.services.vision.campanas import leer_ajustes as ajustes_vision
+
+    hoy = datetime.now(ZONA).date()
+    f = fechas(periodo if periodo in PERIODOS else "mes", hoy, (_desde_cuando() or "")[:10])
+    desde, hasta = f["desde"], f["hasta"]
+
+    p = await personas(db, desde, hasta)
+    fichas, citas, datos, e, estados = p["fichas"], p["citas"], p["datos"], p["embudo"], p["estados"]
     # «Al mes» se cuenta desde la primera llamada que se conoce, no desde el inicio de los tiempos.
     primera = min((d for c in citas if desde <= (d := dia_nl(c["inicio"] or "")) <= hasta), default=desde)
     # Con menos de dos semanas no se estira a un mes: saldría una cifra inflada.

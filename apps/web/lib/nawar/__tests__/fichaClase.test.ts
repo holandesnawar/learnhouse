@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { clasesDadasPorProfe, clasesSinDatos, estadoDeClase, huboClase, queVioLaSala, quienLaDio, textoAsistencia, tieneDocumento, tituloDeClase, type SemanaEquipo } from '../salaProfes'
+import { clasesPasadas, estadoDeClase, huboClase, nombreDelMes, queVioLaSala, quienDioQue, quienLaDio, textoAsistencia, tieneDocumento, tituloDeClase, unirNombres, type SemanaEquipo } from '../salaProfes'
 import { diaQueToca } from '../../../components/Pages/Equipo/NuevaClase'
 
 const s = (o: Partial<SemanaEquipo>): SemanaEquipo => ({
@@ -32,36 +32,47 @@ describe('la ficha de la clase', () => {
   })
 
   test('quién ha dado qué, por mes', () => {
-    const r = clasesDadasPorProfe(
+    const todas = clasesPasadas(
       [
-        s({ key: '1', courseUuid: 'rood', curso: 'Clase semanal · Groep rood', fecha: '2026-11-03', lista: { pasada: true, vinieron: 5 } }),
-        s({ key: '2', courseUuid: 'rood', curso: 'Clase semanal · Groep rood', fecha: '2026-11-10', grabacionSala: true }),
+        s({ key: '1', courseUuid: 'rood', curso: 'Groep rood', fecha: '2026-11-03', lista: { pasada: true, vinieron: 5 } }),
+        s({ key: '2', courseUuid: 'rood', curso: 'Groep rood', fecha: '2026-11-10', grabacionSala: true }),
         s({ key: '3', courseUuid: 'mc', curso: 'Masterclass', fecha: '2026-11-06', material: { notas: '', archivos: [], profe: 'Luna', despues: { texto: 'Bien', por: 'Luna', at: '' } } }),
         s({ key: '4', courseUuid: 'mc', curso: 'Masterclass', fecha: '2026-10-30', grabaciones: [{ activity_uuid: 'g', nombre: 'Grabación' }] }),
-        // Sin ningún dato de que se diera: no cuenta (16/11/2026).
-        s({ key: '8', courseUuid: 'rood', curso: 'Clase semanal · Groep rood', fecha: '2026-11-11', lista: { pasada: true, vinieron: 0 } }),
-        s({ key: '5', courseUuid: 'rood', curso: 'Clase semanal · Groep rood', fecha: HOY }), // hoy: aún no cuenta
-        s({ key: '6', courseUuid: 'rood', curso: 'Clase semanal · Groep rood', fecha: '2026-11-19' }),
-        s({ key: '7', courseUuid: 'rood', curso: 'x', fecha: '2026-11-01', suelta: true }),
+        // Sin ningún dato de que se diera: sale, pero no cuenta (16/11/2026).
+        s({ key: '8', courseUuid: 'rood', curso: 'Groep rood', fecha: '2026-11-11', lista: { pasada: true, vinieron: 0 } }),
+        s({ key: '5', courseUuid: 'rood', curso: 'Groep rood', fecha: HOY }), // hoy: aún no
+        s({ key: '6', courseUuid: 'rood', curso: 'Groep rood', fecha: '2026-11-19' }),
+        // Una grabación de antes de que hubiera semanas: se dio, y la dio quien dice su nombre.
+        s({ key: '7', courseUuid: 'rood', curso: 'Groep rood', fecha: '2026-11-01', suelta: true, profe: 'Paul Plaat', grabaciones: [{ activity_uuid: 'h', nombre: 'x' }] }),
       ],
       { rood: 'Paul', mc: '' },
       HOY
     )
-    expect(r.map((m) => [m.mes, m.total])).toEqual([['2026-11', 3], ['2026-10', 1]])
-    expect(r[0].titulo).toBe('noviembre 2026')
-    expect(r[0].profes).toEqual([
-      { nombre: 'Paul', clases: 2, porClase: [{ curso: 'Clase semanal · Groep rood', clases: 2 }] },
-      { nombre: 'Luna', clases: 1, porClase: [{ curso: 'Masterclass', clases: 1 }] },
+    expect(todas.map((c) => [c.semana.key, c.persona, c.dada])).toEqual([
+      ['8', 'Paul Plaat', false],
+      ['2', 'Paul Plaat', true],
+      ['3', 'Luna', true],
+      ['1', 'Paul Plaat', true],
+      ['7', 'Paul Plaat', true],
+      ['4', '', true],
     ])
-    expect(r[1].profes[0].nombre).toBe('Sin profe')
+    expect(quienDioQue(todas)).toEqual([
+      { nombre: 'Paul Plaat', clases: 3, porClase: [{ curso: 'Groep rood', clases: 3 }] },
+      { nombre: 'Luna', clases: 1, porClase: [{ curso: 'Masterclass', clases: 1 }] },
+      { nombre: '', clases: 1, porClase: [{ curso: 'Masterclass', clases: 1 }] },
+    ])
+    expect(nombreDelMes('2026-11')).toBe('noviembre 2026')
+  })
+
+  test('«Miguel» y «Miguel Ángel Pabón» son la misma persona', () => {
+    const u = unirNombres(['Miguel', 'Miguel Ángel Pabón', 'Paul y Luna', 'Paul', 'Ana Ruiz', 'Ana Gil', 'Ana'])
+    expect([u('miguel'), u('Paul'), u('Ana'), u('Ana Gil'), u('')]).toEqual(['Miguel Ángel Pabón', 'Paul', 'Ana', 'Ana Gil', ''])
   })
 
   test('solo cuenta como dada la clase de la que hay algún dato', () => {
     expect(huboClase(s({ fecha: '2026-11-03' }))).toBe(false)
     expect(huboClase(s({ fecha: '2026-11-03', presentaciones: [{ activity_uuid: 'p', nombre: 'P' }] }))).toBe(false)
     expect(huboClase(s({ fecha: '2026-11-03', material: { notas: '', archivos: [], pizarra: { guardada_at: 'x', publicada_at: '', paginas: 3 } } }))).toBe(true)
-    const sin = clasesSinDatos([s({ key: 'a', fecha: '2026-11-03' }), s({ key: 'b', fecha: '2026-11-04', grabacionSala: true }), s({ key: 'c', fecha: '2026-11-20' })], HOY)
-    expect(sin.map((x) => x.key)).toEqual(['a'])
   })
 
   test('la sala cuenta sola quién vino y quién la dio (19/11/2026)', () => {
@@ -79,8 +90,8 @@ describe('la ficha de la clase', () => {
     // Sin datos de la sala, quien figura.
     expect(quienLaDio(s({ fecha: '2026-11-18' }), 'Paul')).toBe('Paul')
     // La de hoy cuenta en cuanto hay datos.
-    const r = clasesDadasPorProfe([s({ courseUuid: 'rood', curso: 'C', fecha: HOY, lista: { pasada: false, vinieron: 3, equipo: [luna] } })], { rood: 'Paul' }, HOY)
-    expect(r[0].profes[0].nombre).toBe('Luna Zegers')
+    const r = clasesPasadas([s({ courseUuid: 'rood', curso: 'C', fecha: HOY, lista: { pasada: false, vinieron: 3, equipo: [luna] } })], { rood: 'Paul' }, HOY)
+    expect(r[0].persona).toBe('Luna Zegers')
     expect(textoAsistencia({ pasada: false, vinieron: 3 })).toBe('Asistencia: vinieron 3 alumnos (según la sala)')
     expect(textoAsistencia(null)).toBe('Asistencia: la cuenta la sala sola')
     expect(queVioLaSala({ pasada: false, vinieron: 6, en_sala: 6, equipo: [luna] })).toBe('En la sala: Luna 50 min · 6 alumnos 10 min o más')

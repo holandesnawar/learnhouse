@@ -1,4 +1,5 @@
 'use client'
+import { nombreVerComo } from '@components/Objects/VerComo/VerComo'
 import CajaNegrita from '@components/Objects/Communities/CajaNegrita'
 import ConNegrita from '@components/Objects/Communities/ConNegrita'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
@@ -578,6 +579,8 @@ export default function MessagesPage() {
       <div className={claude ? 'flex-1 min-h-0 overflow-y-auto overflow-x-hidden pb-4' : 'flex-1 min-h-0 overflow-y-auto overflow-x-hidden lh-thin-scroll px-3 py-3 space-y-1.5'}>
         {bandejaCargando ? (
           <EsqueletoBandeja />
+        ) : threads.length === 0 && fallo && nombreVerComo() ? (
+          <p className="px-1 py-3 text-sm text-[#0B1033]">Los mensajes de un alumno son privados: no se ven mirando su pantalla.</p>
         ) : threads.length === 0 && fallo ? (
           <NoCargo texto="No se han podido cargar tus mensajes" onReintentar={reintentar} className="py-6" />
         ) : threads.length === 0 ? (
