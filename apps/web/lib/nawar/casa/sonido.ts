@@ -359,7 +359,7 @@ export class SonidoCasa {
     return p
   }
   private urlVoz(id: IdVoz) {
-    return `/api/voz-casa?id=${encodeURIComponent(id)}&v=${this.voz}&t=2`
+    return `/api/voz-casa?id=${encodeURIComponent(id)}&v=${this.voz}&t=3`
   }
   private urlNl(texto: string, otra = false) {
     return `/api/tts?text=${encodeURIComponent(texto)}${otra ? '&voice=5zhopMftSdRGaPYVcwKK' : ''}`

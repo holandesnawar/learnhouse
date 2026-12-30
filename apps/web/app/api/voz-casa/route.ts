@@ -30,11 +30,20 @@ const MODELOS = [
 async function pedir(voz: string, texto: string): Promise<{ audio: Buffer; modelo: string }> {
   let fallo = ''
   for (const [modelo, ajustes] of MODELOS) {
-    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voz}?output_format=mp3_44100_128`, {
-      method: 'POST',
-      headers: { 'xi-api-key': API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: texto, model_id: modelo, voice_settings: ajustes }),
-    })
+    const una = () =>
+      fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voz}?output_format=mp3_44100_128`, {
+        method: 'POST',
+        headers: { 'xi-api-key': API_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: texto, model_id: modelo, voice_settings: ajustes }),
+      })
+    let r = await una()
+    // Demasiadas a la vez: se espera. Si se pasara al modelo siguiente, una misma voz
+    // sonaría distinta de una frase a otra.
+    for (let i = 0; i < 8 && (r.status === 429 || r.status >= 500); i++) {
+      await new Promise((ok) => setTimeout(ok, 1200 + i * 600 + Math.random() * 600))
+      r = await una()
+    }
+    if (r.status === 429 || r.status >= 500) throw new Error(`${modelo} ${r.status}`)
     if (r.ok) return { audio: Buffer.from(await r.arrayBuffer()), modelo }
     fallo += `${modelo} ${r.status}: ${(await r.text().catch(() => '')).slice(0, 160)} · `
   }
@@ -48,7 +57,7 @@ export async function GET(req: NextRequest) {
   if (!API_KEY) return new Response('voz sin configurar', { status: 503 })
   const n = Math.min(VOCES_POSIBLES.length, Math.max(1, Number(req.nextUrl.searchParams.get('v')) || 1))
   const voz = (n === 1 && process.env.RETO_VOZ_ID) || VOCES_POSIBLES[n - 1].id
-  const clave = `casa-${createHash('sha256').update(`${voz}:2:${texto}`).digest('hex').slice(0, 40)}`
+  const clave = `casa-${createHash('sha256').update(`${voz}:3:${texto}`).digest('hex').slice(0, 40)}`
   const archivo = DIR ? path.join(DIR, `${clave}.mp3`) : ''
   let audio = memoria.get(clave)
   let modelo = ''
