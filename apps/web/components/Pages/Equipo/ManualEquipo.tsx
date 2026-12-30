@@ -8,6 +8,8 @@
  * El administrador los escribe, los asigna a personas y ve quién los ha
  * leído; cada asignado marca «Lo he leído» y, si el proceso cambia, le vuelve
  * a tocar. Sale en el panel (Procesos) y en la sala de profesores.
+ * Desde el 30/12/2026, el que tiene ficha se abre por ella (`FichaProceso.tsx`), con el
+ * texto entero plegado debajo, y se busca como se pregunta.
  * Servidor: apps/api/src/services/equipo/procesos.py.
  */
 import EnElCuerpo from '@components/Objects/EnElCuerpo'
@@ -29,10 +31,10 @@ import {
   MoreHorizontal,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { coincide } from '@/lib/nawar/buscar'
+import { buscarEnProcesos, type FichaProceso, type Respuesta } from '@/lib/nawar/fichaProceso'
 import { Esqueleto } from '@components/Objects/Esqueleto'
 import { confirmar, preguntarTexto } from '@/lib/nawar/confirmar'
-import { bloquesDeTexto, trozosNegrita } from '@/lib/nawar/salaProfes'
+import { bloquesDeTexto } from '@/lib/nawar/salaProfes'
 import {
   borrarDoc,
   borrarCarpetaProceso,
@@ -57,6 +59,8 @@ import { subirImagenNovedad } from '@services/novedades/novedades'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import BotonPdfProceso from './BotonPdfProceso'
+import { Linea } from './LineaTexto'
+import { EditorFicha, FichaDeProceso, RespuestasBuscadas } from './FichaProceso'
 import { AntesYDespues, diaDe, LineaProceso, paginasDe, PortadaCuaderno, tapaDe, TodosLosCuadernos } from './Cuadernos'
 import {
   arbol,
@@ -93,46 +97,6 @@ const EditorTexto = dynamic(
   { ssr: false }
 )
 const CLASE_PROCESO = 'proceso-texto text-[16px] leading-[1.7] text-[#1F2440]'
-
-/** Los enlaces pegados en el texto (Google Docs, Loom…) se pueden pulsar (09/11/2026). */
-function ConEnlaces({ t }: { t: string }) {
-  const trozos = t.split(/(https?:\/\/[^\s<>()]+[^\s<>().,;:!?])/g)
-  return (
-    <>
-      {trozos.map((x, i) =>
-        i % 2 === 1 ? (
-          <a
-            key={i}
-            href={x}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-[#0b2da0] underline break-all"
-          >
-            {x.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)}
-          </a>
-        ) : (
-          <React.Fragment key={i}>{x}</React.Fragment>
-        )
-      )}
-    </>
-  )
-}
-
-function Linea({ texto }: { texto: string }) {
-  return (
-    <>
-      {trozosNegrita(texto).map((t, i) =>
-        t.negrita ? (
-          <strong key={i} className="font-semibold text-[#0B1033]">
-            <ConEnlaces t={t.t} />
-          </strong>
-        ) : (
-          <ConEnlaces key={i} t={t.t} />
-        )
-      )}
-    </>
-  )
-}
 
 export function TextoManual({ texto }: { texto: string }) {
   // Lo escrito con el editor se pinta con el mismo editor, sin poder tocarlo:
@@ -298,12 +262,15 @@ function ElegirPersonas({
 function Editor({
   doc,
   secciones,
+  otros,
   miembros,
   onCancelar,
   onGuardar,
 }: {
   doc: Partial<DocManual>
   secciones: string[]
+  /** Los títulos de los demás procesos: un paso puede llevar a uno. */
+  otros: string[]
   miembros: Miembro[]
   onCancelar: () => void
   onGuardar: (d: Parameters<typeof crearDoc>[1]) => Promise<void>
@@ -322,6 +289,7 @@ function Editor({
   const [seccion, setSeccion] = useState(doc.seccion || '')
   const [resumen, setResumen] = useState(doc.resumen || '')
   const [texto, setTexto] = useState(doc.texto || '')
+  const [ficha, setFicha] = useState<FichaProceso | null>(doc.ficha || null)
   // Un proceso nuevo empieza con las cinco preguntas (05/12/2026).
   const [inicial, setInicial] = useState(() =>
     doc.id ? paraElEditor(doc.texto || '') : PLANTILLA_PROCESO
@@ -378,9 +346,10 @@ function Editor({
           placeholder="Qué consigue este proceso y cuándo se usa"
         />
       </div>
+      <EditorFicha ficha={ficha} texto={texto} otros={otros} onCambio={setFicha} />
       <div>
         <div className="flex items-end justify-between gap-3 mb-1">
-          <label className={etiqueta + ' !mb-0'}>El proceso</label>
+          <label className={etiqueta + ' !mb-0'}>El proceso entero</label>
           <button
             type="button"
             onClick={async () => {
@@ -452,6 +421,9 @@ function Editor({
               </button>
             ))}
           </div>
+          {visible === 'asignados' && !asignados.length ? (
+            <p className="mt-2 text-[13px] text-[#3B4262]">Sin nadie asignado queda en borrador: solo lo ve la dirección.</p>
+          ) : null}
         </div>
       </div>
       {error ? <p className="text-[13px] text-red-700">{error}</p> : null}
@@ -466,10 +438,6 @@ function Editor({
           disabled={guardando}
           onClick={async () => {
             if (!titulo.trim()) return setError('Ponle un nombre al proceso')
-            if (visible === 'asignados' && !asignados.length)
-              return setError(
-                'Si solo lo ven las personas asignadas, asígnaselo a alguien'
-              )
             setGuardando(true)
             setError('')
             try {
@@ -478,6 +446,7 @@ function Editor({
                 seccion: limpiarCarpeta(seccion),
                 resumen,
                 texto,
+                ficha: ficha || undefined,
                 visible,
                 asignados,
               })
@@ -959,13 +928,25 @@ function escribirSitio(x: Sitio) {
   if (u.href !== window.location.href) window.history.pushState(null, '', u)
 }
 
-/** Baja hasta un título de la página (el texto lo pinta el editor, sin anclas). */
-function irAlTitulo(hoja: HTMLElement | null, titulo: string) {
+/** Baja hasta un título del texto (lo pinta el editor, sin anclas). Dice si estaba. */
+function irAlTitulo(hoja: HTMLElement | null, titulo: string): boolean {
   const limpio = (t: string) => t.replace(/\s+/g, ' ').trim()
-  const h = Array.from(hoja?.querySelectorAll<HTMLElement>('h2, h3') || []).find((x) => limpio(x.textContent || '') === limpio(titulo))
-  if (!h) return
+  const h = Array.from(hoja?.querySelectorAll<HTMLElement>('[data-texto] :is(h2, h3, h4)') || []).find((x) => limpio(x.textContent || '') === limpio(titulo))
+  if (!h) return false
+  // Las fotos de encima llegan después y lo empujan: se mantiene en su sitio hasta que
+  // la persona mueve la página (o 4 segundos).
   h.style.scrollMarginTop = '120px'
-  h.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const colocar = () => h.isConnected && Math.abs(h.getBoundingClientRect().top - 120) > 2 && h.scrollIntoView({ block: 'start' })
+  colocar()
+  const reloj = setInterval(colocar, 80)
+  const gestos = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
+  const soltar = () => {
+    clearInterval(reloj)
+    gestos.forEach((g) => window.removeEventListener(g, soltar))
+  }
+  gestos.forEach((g) => window.addEventListener(g, soltar, { passive: true }))
+  setTimeout(soltar, 4000)
+  return true
 }
 
 const BOTON = 'inline-flex h-10 items-center gap-2 rounded-lg border border-[#DDE3EF] bg-white px-4 text-[14px] font-semibold text-[#0B1033] transition-colors hover:border-[#0b2da0] hover:text-[#0b2da0]'
@@ -1009,9 +990,14 @@ export default function ManualEquipo({
   const cuaderno = doc ? cuadernoDe(doc.seccion) : sitio.cuaderno
   const arriba = useRef<HTMLDivElement>(null)
   const hoja = useRef<HTMLElement>(null)
-  const ir = (cuaderno: string | null, pagina: number | null = null) => {
+  // El texto entero, plegado bajo la ficha; `duda`, la que se abre desde el buscador.
+  const [entero, setEntero] = useState(false)
+  const [duda, setDuda] = useState('')
+  useEffect(() => setEntero(false), [elegida])
+  const ir = (cuaderno: string | null, pagina: number | null = null, conDuda = '') => {
     setEditando(null)
     setBuscar('')
+    setDuda(conDuda)
     setSitio({ cuaderno, pagina })
     escribirSitio({ cuaderno, pagina })
   }
@@ -1107,16 +1093,26 @@ export default function ManualEquipo({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc?.id, doc?.seccion])
   const todos = useMemo(() => arbol(manual, vacias), [manual, vacias])
-  const encontrados = useMemo(() => {
-    const t = buscar.trim()
-    return t ? manual.filter((d) => coincide(t, d.titulo, d.seccion, d.resumen, textoPlano(d.texto))) : []
-  }, [manual, buscar])
+  const { respuestas, docs: encontrados } = useMemo(() => buscarEnProcesos(buscar.trim(), manual), [manual, buscar])
   const actual = cuaderno === null ? undefined : todos.find((c) => normal(c.nombre) === normal(cuaderno))
   const tapa = tapaDe(cuaderno || '')
   const hueco = useHuecoLateral()
   const paginas = useMemo(() => (actual ? paginasDe(actual) : []), [actual])
   const donde = paginas.findIndex((d) => d.id === elegida)
-  const elegir = (id: number) => ir(cuadernoDe(manual.find((d) => d.id === id)?.seccion), id)
+  const elegir = (id: number, conDuda = '') => ir(cuadernoDe(manual.find((d) => d.id === id)?.seccion), id, conDuda)
+  const abrirRespuesta = (r: Respuesta) => {
+    elegir(r.doc.id, r.pregunta)
+    if (r.ver) verEntero(r.ver)
+  }
+  /** Despliega el texto y baja a ese apartado (el editor tarda un momento en pintarlo). */
+  const verEntero = (apartado = '') => {
+    setTimeout(() => setEntero(true))
+    const hasta = Date.now() + 4000
+    const mirar = () => {
+      if (!irAlTitulo(hoja.current, apartado) && Date.now() < hasta) setTimeout(mirar, 60)
+    }
+    if (apartado) setTimeout(mirar, 60)
+  }
 
   const poner = (c: DocManual) =>
     setManual((m) => m.map((x) => (x.id === c.id ? c : x)))
@@ -1230,7 +1226,7 @@ export default function ManualEquipo({
       <input
         value={buscar}
         onChange={(e) => setBuscar(e.target.value)}
-        placeholder="Buscar en los procesos"
+        placeholder={cuaderno === null ? '¿Qué necesitas saber? Por ejemplo: no paga' : 'Buscar o preguntar'}
         aria-label="Buscar en los procesos"
         className="h-10 w-full rounded-lg border border-[#DDE3EF] bg-white pl-9 pr-3 text-[14.5px] text-[#0B1033] outline-none placeholder:text-[#5B6382] focus:border-[#0b2da0]"
       />
@@ -1238,7 +1234,7 @@ export default function ManualEquipo({
   )
   const barra = (
     <div className="mb-7 flex flex-wrap items-center gap-2.5">
-      {vista === 'lista' ? <div className="w-full sm:w-[320px]">{buscador}</div> : null}
+      {vista === 'lista' ? <div className="w-full sm:w-[380px]">{buscador}</div> : null}
       <button onClick={() => cambiarVista(vista === 'mapa' ? 'lista' : 'mapa')} className={BOTON}>
         {vista === 'mapa' ? <ChevronLeft size={16} /> : <Network size={16} />} {vista === 'mapa' ? 'Cuadernos' : 'Ver el mapa'}
       </button>
@@ -1372,132 +1368,11 @@ export default function ManualEquipo({
         ))}
       </ul>
     ) : null
-  const menuDe = admin ? (c: Carpeta<DocManual>) => (esOtros(c) ? null : <MenuCarpeta c={c} acciones={acciones} aLaVista />) : undefined
-
-  // El índice del cuaderno: a la izquierda de la página o, en el Panel nuevo, en
-  // su lateral (28/12/2026, lib/nawar/lateral.ts).
-  const indiceCuaderno = (
+  // Quién lo escribió, los botones y quién lo ha leído. Con ficha van al final: arriba, los pasos.
+  const pieDoc = doc ? (
     <>
-      {hueco ? null : (
-        <button onClick={() => ir(null)} className="mb-4 inline-flex items-center gap-1 text-[14px] font-semibold text-[#0b2da0]">
-          <ChevronLeft size={16} /> Cuadernos
-        </button>
-      )}
-      {buscador}
-      {buscar.trim() ? (
-        <div className="mt-3">
-          {encontrados.map((d) => (
-            <FilaProceso key={d.id} d={d} activo={d.id === elegida} nivel={0} onElegir={elegir} />
-          ))}
-          {encontrados.length ? null : <p className="px-2.5 py-2 text-[14px] text-[#3B4262]">Ningún proceso con «{buscar.trim()}».</p>}
-        </div>
-      ) : (
-        <>
-          <button onClick={() => ir(cuaderno)} aria-current={doc ? undefined : 'page'} className="mb-1.5 mt-5 flex w-full items-center gap-2.5 text-left text-[17px] font-bold leading-tight text-[#0B1033]" style={POPPINS}>
-            <tapa.Icono size={22} weight="duotone" color={tapa.color} className="shrink-0" /> {cuaderno}
-          </button>
-          {actual ? (
-            <>
-              {actual.docs.map((d) => (
-                <FilaProceso key={d.id} d={d} activo={d.id === elegida} nivel={0} onElegir={elegir} acciones={admin ? acciones : undefined} />
-              ))}
-              <ArbolCarpetas carpetas={actual.carpetas} cerradas={cerradas} onAlternar={alternar} elegida={elegida} onElegir={elegir} acciones={admin ? acciones : undefined} />
-              {admin ? (
-                <button onClick={() => nuevo(esOtros(actual) ? '' : actual.ruta)} className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-2 text-[14px] font-semibold text-[#0b2da0]">
-                  <Plus size={15} /> Nuevo proceso
-                </button>
-              ) : null}
-            </>
-          ) : null}
-        </>
-      )}
-    </>
-  )
-
-  return (
-    <div ref={arriba} className="scroll-mt-28">
-      {editando !== null ? (
-        <article className="mx-auto max-w-[920px]">
-            <Editor
-              key={
-                editando === 'nueva'
-                  ? `nueva-${nuevoDe?.titulo || ''}`
-                  : editando
-              }
-              doc={
-                editando === 'nueva'
-                  ? nuevoDe
-                    ? { titulo: nuevoDe.titulo, seccion: nuevoDe.seccion }
-                    : {}
-                  : doc || {}
-              }
-              secciones={secciones}
-              miembros={miembros}
-              onCancelar={() => setEditando(null)}
-              onGuardar={async (d) => {
-                if (editando === 'nueva') {
-                  const creado = await crearDoc(orgId, d, token)
-                  setManual((m) => [...m, creado])
-                  ir(cuadernoDe(creado.seccion), creado.id)
-                } else {
-                  poner(await cambiarDoc(orgId, editando, d, token))
-                }
-                setEditando(null)
-                toast.success('Proceso guardado')
-              }}
-            />
-        </article>
-      ) : cuaderno === null ? (
-        <>
-          {barra}
-          {buscar.trim() ? (
-            encontrados.length ? (
-              <ul className="divide-y divide-[#EEF1F7] border-y border-[#EEF1F7]">
-                {encontrados.map((d) => (
-                  <LineaProceso key={d.id} d={d} donde={rutaDe(d.seccion).join(' › ') || 'Otros'} onAbrir={() => elegir(d.id)} />
-                ))}
-              </ul>
-            ) : (
-              <p className="text-[15px] text-[#1F2440]">Ningún proceso con «{buscar.trim()}».</p>
-            )
-          ) : (
-            <TodosLosCuadernos cuadernos={todos} procesos={manual} admin={admin} onCuaderno={(c) => ir(c.nombre)} onProceso={elegir} />
-          )}
-        </>
-      ) : (
-        <div className={`grid items-start gap-x-12 ${hueco ? '' : 'lg:grid-cols-[270px_minmax(0,1fr)]'}`}>
-          <EnLateral
-            titulo="Procesos"
-            atras={{ label: 'Cuadernos', volver: () => ir(null) }}
-            fuera={<aside className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:pr-1">{indiceCuaderno}</aside>}
-          >
-            <div className="px-3 pb-6 pt-1">{indiceCuaderno}</div>
-          </EnLateral>
-
-          {doc ? (
-            <article ref={hoja} className="min-w-0 max-w-[780px]">
-              <button onClick={() => ir(cuaderno)} className="mb-4 inline-flex items-center gap-1 text-[14px] font-semibold text-[#0b2da0] lg:hidden">
-                <ChevronLeft size={16} /> {cuaderno}
-              </button>
-              <p className="hidden flex-wrap items-center gap-1 text-[13.5px] font-semibold lg:flex" style={{ color: tapa.color }}>
-                <button onClick={() => ir(null)} className="hover:underline">
-                  Cuadernos
-                </button>
-                {(rutaDe(doc.seccion).length ? rutaDe(doc.seccion) : ['Otros']).map((p, i) => (
-                  <React.Fragment key={i}>
-                    <ChevronRight size={13} />
-                    <button onClick={() => ir(cuaderno)} className="hover:underline">
-                      {p}
-                    </button>
-                  </React.Fragment>
-                ))}
-              </p>
-              <h1 className="mt-1 text-[26px] font-bold leading-[1.18] text-[#0B1033] sm:text-[32px]" style={POPPINS}>
-                {doc.titulo}
-              </h1>
-              {doc.resumen ? <p className="mt-2 text-[17px] leading-snug text-[#1F2440]">{doc.resumen}</p> : null}
               <p className="mt-2.5 text-[13.5px] text-[#3B4262]">
-                {[`${minutosDe(doc.texto)} min de lectura`, diaDe(doc) ? `Cambiado el ${diaDe(doc)}${doc.actualizado_por ? ` por ${doc.actualizado_por}` : ''}` : ''].filter(Boolean).join(' · ')}
+                {[doc.ficha ? '' : `${minutosDe(doc.texto)} min de lectura`, diaDe(doc) ? `Cambiado el ${diaDe(doc)}${doc.actualizado_por ? ` por ${doc.actualizado_por}` : ''}` : ''].filter(Boolean).join(' · ')}
               </p>
               {doc.visible === 'asignados' ? (
                 <p className="mt-1.5 inline-flex items-center gap-1.5 text-[13.5px] text-[#3B4262]">
@@ -1554,6 +1429,146 @@ export default function ManualEquipo({
                   Asignado a {doc.asignados.map((a) => a.nombre).join(', ')}
                 </p>
               ) : null}
+    </>
+  ) : null
+  const menuDe = admin ? (c: Carpeta<DocManual>) => (esOtros(c) ? null : <MenuCarpeta c={c} acciones={acciones} aLaVista />) : undefined
+
+  // El índice del cuaderno: a la izquierda de la página o, en el Panel nuevo, en
+  // su lateral (28/12/2026, lib/nawar/lateral.ts).
+  const indiceCuaderno = (
+    <>
+      {hueco ? null : (
+        <button onClick={() => ir(null)} className="mb-4 inline-flex items-center gap-1 text-[14px] font-semibold text-[#0b2da0]">
+          <ChevronLeft size={16} /> Cuadernos
+        </button>
+      )}
+      {buscador}
+      {buscar.trim() ? (
+        <div className="mt-3">
+          {respuestas.slice(0, 5).map((r) => (
+            <button key={`${r.doc.id}-${r.pregunta}`} onClick={() => abrirRespuesta(r)} className="block w-full px-2.5 py-2 text-left text-[14.5px] leading-snug text-[#1F2440] transition-colors hover:text-[#0b2da0]">
+              <span className="font-semibold">{r.pregunta}</span>
+              <span className="block text-[13px] text-[#3B4262]">{r.doc.titulo.split(':')[0]}</span>
+            </button>
+          ))}
+          {respuestas.length && encontrados.length ? <p className="mt-2 border-t border-[#EEF1F7] px-2.5 pt-3 text-[13px] text-[#3B4262]">Procesos</p> : null}
+          {encontrados.map((d) => (
+            <FilaProceso key={d.id} d={d} activo={d.id === elegida} nivel={0} onElegir={elegir} />
+          ))}
+          {encontrados.length || respuestas.length ? null : <p className="px-2.5 py-2 text-[14px] text-[#3B4262]">Ningún proceso con «{buscar.trim()}».</p>}
+        </div>
+      ) : (
+        <>
+          <button onClick={() => ir(cuaderno)} aria-current={doc ? undefined : 'page'} className="mb-1.5 mt-5 flex w-full items-center gap-2.5 text-left text-[17px] font-bold leading-tight text-[#0B1033]" style={POPPINS}>
+            <tapa.Icono size={22} weight="duotone" color={tapa.color} className="shrink-0" /> {cuaderno}
+          </button>
+          {actual ? (
+            <>
+              {actual.docs.map((d) => (
+                <FilaProceso key={d.id} d={d} activo={d.id === elegida} nivel={0} onElegir={elegir} acciones={admin ? acciones : undefined} />
+              ))}
+              <ArbolCarpetas carpetas={actual.carpetas} cerradas={cerradas} onAlternar={alternar} elegida={elegida} onElegir={elegir} acciones={admin ? acciones : undefined} />
+              {admin ? (
+                <button onClick={() => nuevo(esOtros(actual) ? '' : actual.ruta)} className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-2 text-[14px] font-semibold text-[#0b2da0]">
+                  <Plus size={15} /> Nuevo proceso
+                </button>
+              ) : null}
+            </>
+          ) : null}
+        </>
+      )}
+    </>
+  )
+
+  return (
+    <div ref={arriba} className="scroll-mt-28">
+      {editando !== null ? (
+        <article className="mx-auto max-w-[920px]">
+            <Editor
+              key={
+                editando === 'nueva'
+                  ? `nueva-${nuevoDe?.titulo || ''}`
+                  : editando
+              }
+              doc={
+                editando === 'nueva'
+                  ? nuevoDe
+                    ? { titulo: nuevoDe.titulo, seccion: nuevoDe.seccion }
+                    : {}
+                  : doc || {}
+              }
+              secciones={secciones}
+              otros={manual.filter((d) => d.id !== editando).map((d) => d.titulo)}
+              miembros={miembros}
+              onCancelar={() => setEditando(null)}
+              onGuardar={async (d) => {
+                if (editando === 'nueva') {
+                  const creado = await crearDoc(orgId, d, token)
+                  setManual((m) => [...m, creado])
+                  ir(cuadernoDe(creado.seccion), creado.id)
+                } else {
+                  poner(await cambiarDoc(orgId, editando, d, token))
+                }
+                setEditando(null)
+                toast.success('Proceso guardado')
+              }}
+            />
+        </article>
+      ) : cuaderno === null ? (
+        <>
+          {barra}
+          {buscar.trim() ? (
+            respuestas.length || encontrados.length ? (
+              <>
+              <RespuestasBuscadas respuestas={respuestas} onAbrir={abrirRespuesta} />
+              {encontrados.length ? <p className="text-[15px] font-semibold text-[#0B1033]">{encontrados.length === 1 ? 'Sale en este proceso' : 'Procesos donde sale'}</p> : null}
+              <ul className="divide-y divide-[#EEF1F7] border-b border-[#EEF1F7]">
+                {encontrados.map((d) => (
+                  <LineaProceso key={d.id} d={d} donde={rutaDe(d.seccion).join(' › ') || 'Otros'} onAbrir={() => elegir(d.id)} />
+                ))}
+              </ul>
+              </>
+            ) : (
+              <p className="text-[15px] text-[#1F2440]">Ningún proceso con «{buscar.trim()}».</p>
+            )
+          ) : (
+            <TodosLosCuadernos cuadernos={todos} procesos={manual} admin={admin} onCuaderno={(c) => ir(c.nombre)} onProceso={elegir} />
+          )}
+        </>
+      ) : (
+        <div className={`grid items-start gap-x-12 ${hueco ? '' : 'lg:grid-cols-[270px_minmax(0,1fr)]'}`}>
+          <EnLateral
+            titulo="Procesos"
+            atras={{ label: 'Cuadernos', volver: () => ir(null) }}
+            fuera={<aside className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto lg:pr-1">{indiceCuaderno}</aside>}
+          >
+            <div className="px-3 pb-6 pt-1">{indiceCuaderno}</div>
+          </EnLateral>
+
+          {doc ? (
+            <article ref={hoja} className="min-w-0 max-w-[780px]">
+              <button onClick={() => ir(cuaderno)} className="mb-4 inline-flex items-center gap-1 text-[14px] font-semibold text-[#0b2da0] lg:hidden">
+                <ChevronLeft size={16} /> {cuaderno}
+              </button>
+              <p className="hidden flex-wrap items-center gap-1 text-[13.5px] font-semibold lg:flex" style={{ color: tapa.color }}>
+                <button onClick={() => ir(null)} className="hover:underline">
+                  Cuadernos
+                </button>
+                {(rutaDe(doc.seccion).length ? rutaDe(doc.seccion) : ['Otros']).map((p, i) => (
+                  <React.Fragment key={i}>
+                    <ChevronRight size={13} />
+                    <button onClick={() => ir(cuaderno)} className="hover:underline">
+                      {p}
+                    </button>
+                  </React.Fragment>
+                ))}
+              </p>
+              <h1 className="mt-1 text-[26px] font-bold leading-[1.18] text-[#0B1033] sm:text-[32px]" style={POPPINS}>
+                {/* En la ficha, el nombre corto: lo que sigue a los dos puntos ya lo dice el resumen. */}
+                {doc.ficha ? doc.titulo.split(':')[0] : doc.titulo}
+              </h1>
+              {doc.resumen ? <p className="mt-2 text-[17px] leading-snug text-[#1F2440]">{doc.resumen}</p> : null}
+              {doc.ficha ? null : pieDoc}
               {doc.mio ? (
                 <ParaTi
                   doc={doc}
@@ -1566,15 +1581,28 @@ export default function ManualEquipo({
                   }}
                 />
               ) : null}
-              {indice ? (
+              {doc.ficha ? (
+                <div className="mt-6">
+                  <FichaDeProceso doc={doc} docs={manual} duda={duda} onVer={verEntero} onProceso={(id) => elegir(id)} />
+                  <button onClick={() => setEntero((v) => !v)} aria-expanded={entero} className="mt-9 flex w-full items-center gap-3 border-y border-[#E1E6F1] py-4 text-left">
+                    <span className="flex-1 text-[16.5px] font-semibold text-[#0B1033]">El proceso entero</span>
+                    <span className="text-[14px] text-[#3B4262]">{minutosDe(doc.texto)} min de lectura</span>
+                    <ChevronRight size={18} className={`shrink-0 text-[#0b2da0] transition-transform ${entero ? 'rotate-90' : ''}`} />
+                  </button>
+                </div>
+              ) : null}
+              {indice && (!doc.ficha || entero) ? (
                 <details className="mt-5 rounded-xl border border-[#E4E8F2] px-4 py-3 lg:hidden">
                   <summary className="cursor-pointer text-[14.5px] font-semibold text-[#0B1033]">En esta página</summary>
                   <div className="-ml-4 mt-2">{indice}</div>
                 </details>
               ) : null}
-              <div className="mt-7 border-t border-[#EEF1F7] pt-7">
-                <TextoManual texto={doc.texto} />
-              </div>
+              {!doc.ficha || entero ? (
+                <div data-texto="" className={doc.ficha ? 'mt-7' : 'mt-7 border-t border-[#EEF1F7] pt-7'}>
+                  <TextoManual texto={doc.texto} />
+                </div>
+              ) : null}
+              {doc.ficha ? <div className="mt-8">{pieDoc}</div> : null}
               <AntesYDespues antes={paginas[donde - 1]} despues={donde < 0 ? undefined : paginas[donde + 1]} onProceso={elegir} />
               {error ? <p className="mt-2 text-[13px] text-red-700">{error}</p> : null}
             </article>

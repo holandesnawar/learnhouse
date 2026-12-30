@@ -73,3 +73,6 @@ class EquipoDocumento(SQLModel, table=True):
     # Cuándo cambió el contenido (título o texto) por última vez: si cambia,
     # a los asignados les vuelve a tocar leerlo. Vacío = `created_at`.
     cambiado_at: str = Field(default="", max_length=40)
+    # Su ficha de una pantalla, JSON (30/12/2026, `services/equipo/procesos_fichas.py`).
+    # "" = la de serie, si la tiene; "{}" = sin ficha.
+    ficha: str = Field(default="", sa_column=Column(Text, default=""))
