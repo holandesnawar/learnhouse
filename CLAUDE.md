@@ -9415,6 +9415,22 @@ pagar no hay píxel, así que la escuela manda `Purchase` desde el servidor, una
   `LEARNHOUSE_META_CAPI_TEST` (quitarla después).
 - Tras reservar una llamada no hay página de gracias: para el retargeting se usa el evento `Schedule`, no una URL.
 
+## La casa del reto: `/auth/reto` (30/12/2026, EN PRUEBAS)
+La entrada nueva del reto de 7 días, inspirada en el formulario de escala.io (la idea, no sus textos ni su edificio). Usuario:
+«voz con IA, cálida, sigilosa… títulos en una línea… día 1 aprendes esto… el que entren y vean todo bloqueado no me convence…
+efectos de sonido para cada botón y la ruleta… música de tensión». Aquí SÍ hay sonido: lo pidió él, solo para esto.
+- **Cabecera de `components/Pages/RetoCasa/RetoCasa.tsx`: LEERLA.** Preguntas y títulos (UNA línea, 29 letras) en
+  `lib/nawar/casa/preguntas.ts`; la casa, `escena.ts` (imágenes propias, `scripts/reto-casa.py`); el sonido, `sonido.ts`, hecho
+  en el navegador; lo que dice la voz, `voces.ts` (lista fija: `/api/voz-casa` es público). `RETO_VOZ_ID` cambia la voz.
+- **La ve solo quien está en pruebas, aunque el reto se abra**: org_config `reto.casa`, sin botón todavía. `/auth/primera-semana`
+  sigue con su formulario por si no convence. Es el mismo reto (`reto_semana`, mismo enlace personal).
+- **Cuenta sin ser de la escuela** (`services/reto/cuenta.py`, cabecera: LEERLA): usuario sin `user_organization`, así que no es
+  alumno ni cuenta en nada; al entrar va a su reto (`AlReto` en el Inicio). Confirma el correo para abrir el día 2.
+- **Su semana antes de los datos**: `POST /reto/previa`, con el mismo `armar` que hará los días.
+- **Contenido**: cada situación tiene dos días, el 4 y el 6 (`services/reto/situaciones.py`); «familia» y «amigos» son nuevas.
+- **El puente con la formación**: al acabar un día, diez tarjetas de una lección de verdad (`LeccionDeVerdad`). Sin candados.
+- Sin hacer: el aviso al móvil a su hora, el botón para abrirla a todos y medirla en Meta. Sin probar en un iPhone.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.

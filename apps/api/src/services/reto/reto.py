@@ -59,6 +59,9 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.reto import RetoSemana
 from src.services.reto import contenido as C
+from src.services.reto.cuenta import PENDIENTE, fallo_clave, firma_de
+from src.services.reto.cuenta import crear as crear_cuenta
+from src.services.reto import situaciones as S
 
 logger = logging.getLogger(__name__)
 
@@ -110,6 +113,9 @@ MOTIVOS = [
     {"id": "colegio", "nombre": "El colegio de mis hijos", "detalle": "Hablar con los profes y otros padres"},
     {"id": "pareja", "nombre": "Mi pareja y su familia", "detalle": "Dejar de quedarme fuera de la conversación"},
     {"id": "dia", "nombre": "El día a día", "detalle": "El súper, los vecinos, la calle"},
+    # Desde la casa (30/12/2026): «familia a secas», y la gente.
+    {"id": "familia", "nombre": "La familia", "detalle": "Hablar de los tuyos y con los suyos"},
+    {"id": "amigos", "nombre": "La gente", "detalle": "Conocer a alguien y hablar en grupo"},
 ]
 _MOTIVOS = {m["id"]: m["nombre"] for m in MOTIVOS}
 
@@ -154,7 +160,7 @@ def opciones() -> dict:
     return {
         "vive": VIVE,
         "origenes": [{"id": i, "nombre": es, "nl": nl} for i, es, nl in ORIGENES],
-        "motivos": MOTIVOS,
+        "motivos": [m for m in MOTIVOS if m["id"] not in ("familia", "amigos")],
         "trabajos": [{"id": i, "nombre": es} for i, es, _nl, _tr in TRABAJOS],
         "niveles": NIVELES,
         "tiempos": C.TIEMPOS,
@@ -162,6 +168,10 @@ def opciones() -> dict:
         "metas": C.METAS,
         "reacciones": C.REACCIONES,
     }
+
+
+def _texto(v: Any, n: int) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[<>{}]", "", str(v or ""))).strip()[:n]
 
 
 def limpiar_respuestas(r: Any) -> dict:
@@ -180,6 +190,14 @@ def limpiar_respuestas(r: Any) -> dict:
         "tiempo": r.get("tiempo") if r.get("tiempo") in _TIEMPOS else "",
         "bloqueo": r.get("bloqueo") if r.get("bloqueo") in _BLOQUEOS else "",
         "meta": re.sub(r"\s+", " ", re.sub(r"[<>{}]", "", str(r.get("meta") or ""))).strip()[:140],
+        # Desde la casa (30/12): qué querría decir, qué hace ahora, por qué ahora,
+        # cuántos años lleva, a qué hora lo hace y si se comprometió.
+        "decir": r.get("decir") if r.get("decir") in {x["id"] for x in S.DECIR.get(str(r.get("motivo")), [])} else "",
+        "escena": _texto(r.get("escena"), 90),
+        "ahora": _texto(r.get("ahora"), 90),
+        "anos": max(0, min(60, int(r["anos"]))) if str(r.get("anos", "")).isdigit() else None,
+        "hora": max(0, min(23, int(r["hora"]))) if str(r.get("hora", "")).isdigit() else None,
+        "pacto": r.get("pacto") is True,
     }
 
 
@@ -325,6 +343,45 @@ def presentacion(nombre: str, r: dict) -> dict:
     return {"nl": " ".join(nl), "es": " ".join(es), "frases": [_f(a, b) for a, b in zip(nl, es)]}
 
 
+#: Lo que se lleva el día 2, según lo que le frena.
+_APRENDES_2 = {
+    "blanco": "Tu frase para cuando te quedas en blanco: «Even denken…».",
+    "rapido": "Cómo hacer que te hablen más despacio, y en neerlandés.",
+    "ingles": "La frase para que no te cambien al inglés.",
+    "verguenza": "Una frase que te quita la presión de encima: «Ik ben nog aan het leren».",
+}
+
+
+def previa(respuestas: Any) -> dict:
+    """La semana de esa persona ANTES de dejar sus datos: qué aprende cada día y
+    una frase de muestra. Con lo que falta (nombre, ciudad) de ejemplo. Pura."""
+    respuestas = respuestas if isinstance(respuestas, dict) else {}
+    dias = armar("Ana", {**respuestas, "ciudad": ""})
+    if not respuestas.get("trabajo"):  # se le pregunta dentro
+        dias[2]["aprendes"] = "Cuentas a qué te dedicas, con dos frases de tu oficio."
+    muestra = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}
+    r = limpiar_respuestas(respuestas)
+    trabajo_nl, trabajo_es = _TRABAJO[r["trabajo"]][1:]
+    if not respuestas.get("trabajo"):
+        trabajo_nl, trabajo_es = "Ik spreek Spaans en ik leer Nederlands.", "Hablo español y estoy aprendiendo neerlandés."
+    final_nl = f"Hoi, ik ben … Ik woon in Nederland. {trabajo_nl} Ik spreek nog niet zo goed Nederlands, maar ik oefen elke dag."
+    final_es = f"Hola, soy … Vivo en Países Bajos. {trabajo_es} Todavía no hablo muy bien neerlandés, pero practico cada día."
+    return {
+        "dias": [
+            {
+                "n": d["n"],
+                "titulo": d["titulo"],
+                "aprendes": d["aprendes"],
+                "frases": len(d["frases"]),
+                "muestra": {k: d["frases"][muestra[d["n"]]][k] for k in ("nl", "es")} if d["n"] in muestra and d["n"] != 1 and not (d["n"] == 3 and not respuestas.get("trabajo")) else None,
+            }
+            for d in dias
+        ],
+        "total": len({f["nl"] for d in dias for f in d["frases"]}),
+        "final": {"nl": final_nl, "es": final_es},
+    }
+
+
 def armar(nombre: str, respuestas: dict) -> list[dict]:
     """Los siete días de esa persona. Pura: mismas respuestas, mismo plan."""
     r = limpiar_respuestas(respuestas)
@@ -343,6 +400,7 @@ def armar(nombre: str, respuestas: dict) -> list[dict]:
         _f("En jij?", "¿Y tú?"),
     ]
 
+    salva = S.SALVAVIDAS.get(r["bloqueo"])
     d2 = [
         _f("Sorry, ik begrijp het niet.", "Perdona, no lo entiendo."),
         _f("Kunt u dat herhalen, alstublieft?", "¿Puede repetirlo, por favor?"),
@@ -351,6 +409,8 @@ def armar(nombre: str, respuestas: dict) -> list[dict]:
         _f("Hoe zeg je dat in het Nederlands?", "¿Cómo se dice eso en neerlandés?"),
         _f("Ik spreek nog niet zo goed Nederlands.", "Todavía no hablo muy bien neerlandés."),
     ]
+    if salva and all(f["nl"] != salva[0] for f in d2):
+        d2.insert(0, _f(*salva))
     if r["nivel"] == "algo":
         d2.append(_f("Zeg ik dat goed?", "¿Lo digo bien?"))
 
@@ -359,12 +419,16 @@ def armar(nombre: str, respuestas: dict) -> list[dict]:
         d3 += [_f("Ik ben overdag thuis.", "Durante el día estoy en casa."), _f("Ik heb het druk.", "Tengo mucho que hacer.")]
     else:
         d3 += [_f("Ik werk van maandag tot en met vrijdag.", "Trabajo de lunes a viernes."), _f("Ik heb vandaag vrij.", "Hoy tengo el día libre.")]
+    d3 += [_f(*x) for x in S.OFICIOS[r["trabajo"]]]
     d3 += [_f("Tot morgen!", "¡Hasta mañana!"), _f("Fijn weekend!", "¡Buen fin de semana!"), _f("Dank je, jij ook!", "¡Gracias, igualmente!")]
 
-    principal = _SITUACIONES[r["motivo"]]
-    # La segunda situación: el súper le sirve a todo el mundo; a quien ya lo
-    # eligió, el médico.
-    segunda = _SITUACIONES["medico" if r["motivo"] == "dia" else "dia"]
+    # Su situación, dos días: el 4 y, un paso más difícil, el 6.
+    principal = {"aprendes": S.APRENDES_4.get(r["motivo"], ""), **(S.PRIMERAS.get(r["motivo"]) or _SITUACIONES[r["motivo"]])}
+    segunda = S.SEGUNDAS[r["motivo"]]
+    quiere = next((x for x in S.DECIR.get(r["motivo"], []) if x["id"] == r["decir"]), None)
+    d4 = list(principal["frases"])
+    if quiere and all(f["nl"] != quiere["nl"] for f in d4 + segunda["frases"]):
+        d4.insert(0, _f(quiere["nl"], quiere["es"] + ("" if quiere["es"][-1] in "?!." else ".")))
 
     d5 = [
         _f("Kan het op dinsdag?", "¿Puede ser el martes?"),
@@ -382,6 +446,7 @@ def armar(nombre: str, respuestas: dict) -> list[dict]:
             "n": 1,
             "nl": "Wie ben ik?",
             "titulo": "Preséntate",
+            "aprendes": "Dices quién eres, de dónde vienes y dónde vives, de corrido.",
             "intro": f"Empezamos por ti, {nombre}. Estas frases son las tuyas: ya llevan tu nombre y tu sitio. Son las primeras que te van a pedir en cualquier parte.",
             "frases": d1,
             "ojo": "Para decir de dónde eres se usa «Ik kom uit…». Traducir «soy de» palabra por palabra («Ik ben van…») es un fallo muy típico de quien habla español.",
@@ -391,6 +456,7 @@ def armar(nombre: str, respuestas: dict) -> list[dict]:
             "n": 2,
             "nl": "Sorry, wat zegt u?",
             "titulo": "Las frases salvavidas",
+            "aprendes": _APRENDES_2.get(r["bloqueo"], "Qué decir cuando no entiendes, sin pasarte al inglés."),
             "intro": "Lo que hace que cambies al inglés no es que no sepas: es que te hablan rápido y te quedas en blanco. Con estas frases, la conversación sigue en neerlandés.",
             "frases": d2,
             "ojo": "«Kunt u…?» es de usted y «Kun je…?» es de tú. Con desconocidos, en tiendas y en trámites, empieza siempre por «u».",
@@ -400,16 +466,18 @@ def armar(nombre: str, respuestas: dict) -> list[dict]:
             "n": 3,
             "nl": "Wat doe je?",
             "titulo": "Tu día",
+            "aprendes": f"Cuentas a qué te dedicas: «{trabajo_nl}» Y dos frases de las tuyas.",
             "intro": f"Después de tu nombre, lo siguiente que te preguntan es a qué te dedicas. Elegiste «{trabajo_es}»: así se dice lo tuyo.",
             "frases": d3,
             "ojo": "La profesión va sin artículo: «Ik ben kok» (soy cocinero), no «Ik ben een kok».",
             "reto": "Hoy despídete en neerlandés de una persona: «Tot morgen!» o «Fijn weekend!».",
         },
-        {"n": 4, **{k: principal[k] for k in ("nl", "titulo", "intro", "frases", "ojo", "reto")}},
+        {"n": 4, **{k: principal[k] for k in ("nl", "titulo", "aprendes", "intro", "ojo", "reto", "extra") if k in principal}, "frases": d4},
         {
             "n": 5,
             "nl": "Wanneer?",
             "titulo": "Quedar: días y horas",
+            "aprendes": "Pones día y hora sin liarte con «half drie», que son las dos y media.",
             "intro": "Una cita en el médico, una entrega, un café: todo acaba en un día y una hora. Con seis frases lo resuelves.",
             "frases": d5,
             "ojo": "La hora lleva siempre «om» (om tien uur). Y cuidado: «half drie» son las dos y media, no las tres y media.",
@@ -419,11 +487,12 @@ def armar(nombre: str, respuestas: dict) -> list[dict]:
             },
             "reto": "Mira tu agenda de esta semana y di en voz alta el día y la hora de una cosa que tengas: «Op vrijdag, om negen uur».",
         },
-        {"n": 6, **{k: segunda[k] for k in ("nl", "titulo", "intro", "frases", "ojo", "reto")}},
+        {"n": 6, **{k: segunda[k] for k in ("nl", "titulo", "aprendes", "intro", "frases", "ojo", "reto")}},
         {
             "n": 7,
             "nl": "Dit ben ik",
             "titulo": "Tu presentación entera",
+            "aprendes": "Lo dices todo seguido, te grabas y lo comparas con el primer día.",
             "intro": "Todo lo de la semana, en una sola presentación. Escúchala, repítela y, cuando te salga, grábala.",
             "frases": p["frases"],
             "presentacion": {"nl": p["nl"], "es": p["es"]},
@@ -565,8 +634,10 @@ def vista(fila: RetoSemana, todo: bool = False, hoy: Optional[str] = None, video
         respuestas = {}
     hechos = leer_hechos(fila.hechos)
     dias = []
+    # Con cuenta, el día 2 espera a que confirme su correo.
+    falta_correo = fila.confirmado == PENDIENTE and not todo
     for d in armar(fila.nombre, respuestas):
-        abierto = esta_abierto(fila.inicio, d["n"], hoy, todo)
+        abierto = esta_abierto(fila.inicio, d["n"], hoy, todo) and not (falta_correo and d["n"] > 1)
         base = {"n": d["n"], "nl": d["nl"], "titulo": d["titulo"], "abierto": abierto, "hecho": d["n"] in hechos, "se_abre": se_abre(fila.inicio, d["n"])}
         dias.append({**d, **base, "video": videos.get(str(d["n"]), "")} if abierto else base)
     return {
@@ -581,6 +652,13 @@ def vista(fila: RetoSemana, todo: bool = False, hoy: Optional[str] = None, video
         # Se apuntó antes de la salida: aún no ha empezado.
         "empieza": fila.inicio if fila.inicio > hoy and not todo else "",
         "meta": limpiar_respuestas(respuestas)["meta"],
+        "motivo": limpiar_respuestas(respuestas)["motivo"],
+        "trabajo": limpiar_respuestas(respuestas)["trabajo"],
+        "bloqueo": limpiar_respuestas(respuestas)["bloqueo"],
+        # Viene de la casa y aún no ha dicho de dónde es ni dónde vive.
+        "sin_origen": bool(respuestas) and not respuestas.get("origen") and not hechos,
+        "por_confirmar": falta_correo,
+        "email": fila.email,
         # Se apuntó en la web y aún no ha contestado las preguntas.
         "sin_preguntas": not respuestas,
         "voz": para_la_vista(fila, respuestas),
@@ -603,7 +681,10 @@ async def empezar(datos: dict, db: AsyncSession, prueba: bool = False, salida: s
     if len(re.sub(r"\D", "", telefono)) < 6:
         raise RetoError("Escribe tu WhatsApp con el prefijo del país")
     # Sin contestar aún (viene de la web) se guarda vacío, no con lo de serie.
-    respuestas = limpiar_respuestas(datos["respuestas"]) if datos.get("respuestas") else {}
+    respuestas = _guardables(datos["respuestas"]) if datos.get("respuestas") else {}
+    clave = str(datos.get("clave") or "")
+    if clave and (fallo := fallo_clave(clave)):
+        raise RetoError(fallo)
 
     fila = await _la_fila(email, db)
     nuevo = fila is None
@@ -624,6 +705,15 @@ async def empezar(datos: dict, db: AsyncSession, prueba: bool = False, salida: s
     await db.refresh(fila)
 
     token = token_de(email)
+    con_cuenta = False
+    if clave:
+        con_cuenta = await crear_cuenta(email, nombre, clave, db)
+        if con_cuenta and not fila.confirmado:
+            fila.confirmado = PENDIENTE
+            db.add(fila)
+            await db.commit()
+            await db.refresh(fila)
+        await en_hilo(_mandar_casa, email, nombre, con_cuenta)
     if nuevo:
         if not prueba:
             await _a_la_ficha(TIPO, email, nombre, telefono, datos, respuestas, db)
@@ -631,7 +721,7 @@ async def empezar(datos: dict, db: AsyncSession, prueba: bool = False, salida: s
 
             etiquetar_sin_esperar(email, nombre, ETIQUETA)
         # Con los correos en systeme.io, el suyo ya lleva el botón para entrar.
-        if prueba or not correos_systeme:
+        if not clave and (prueba or not correos_systeme):
             await en_hilo(_mandar_enlace, email, nombre, token)
     return {"ok": True, "nuevo": nuevo, "token": token}
 
@@ -643,12 +733,35 @@ async def contestar(token: str, respuestas: Any, db: AsyncSession, todo: bool = 
     if fila is None:
         raise RetoError("Este enlace ya no vale.", 404)
     if fila.respuestas in ("", "{}") or not leer_hechos(fila.hechos):
-        fila.respuestas = json.dumps(limpiar_respuestas(respuestas), ensure_ascii=False)
+        antes = json.loads(fila.respuestas or "{}")
+        fila.respuestas = json.dumps(_guardables({**antes, **(respuestas if isinstance(respuestas, dict) else {})}), ensure_ascii=False)
         fila.updated_at = _ahora()
         db.add(fila)
         await db.commit()
         await db.refresh(fila)
     return vista(fila, todo, videos=await _videos(db))
+
+
+def _guardables(r: Any) -> dict:
+    """Lo que se guarda: limpio, y sin «origen» si aún no lo ha dicho (se le
+    pregunta dentro, al hacer su primera frase)."""
+    limpias = limpiar_respuestas(r)
+    if isinstance(r, dict) and r.get("casa") and r.get("origen") not in _ORIGEN_NL:
+        limpias["origen"] = ""
+    return limpias
+
+
+async def mio(email: str, db: AsyncSession) -> str:
+    """El enlace de quien ha entrado con su cuenta. Vacío si no hace el reto."""
+    fila = await _la_fila((email or "").strip().lower(), db)
+    return token_de(fila.email) if fila is not None else ""
+
+
+async def reenviar(token: str, db: AsyncSession) -> None:
+    email = email_de(token)
+    fila = await _la_fila(email, db) if email else None
+    if fila is not None and fila.confirmado == PENDIENTE:
+        await en_hilo(_mandar_casa, email, fila.nombre, True)
 
 
 async def recuperar(email: str, final: str, db: AsyncSession) -> str:
@@ -689,6 +802,30 @@ async def _a_la_ficha(tipo: str, email: str, nombre: str, telefono: str, datos: 
     except Exception as exc:  # pragma: no cover - en blando
         logger.warning("Reto: no se pudo apuntar en la ficha: %s", exc)
         await db.rollback()
+
+
+def _mandar_casa(email: str, nombre: str, nueva: bool) -> None:
+    """El correo de quien se apunta en la casa: confirmar que el correo es suyo.
+    `nueva` False = ese correo ya tenía cuenta en la escuela."""
+    try:
+        from src.services.users.emails import _school_url, send_carta_ebook_email
+
+        pila = (nombre or "").split(" ")[0]
+        if nueva:
+            asunto, boton, url = "Confirma tu correo y enciende el día 2", "Confirmar mi correo", f"{_school_url()}/auth/reto?ok={firma_de(email)}"
+            medio = "Tu semana está guardada. Confirma tu correo con este botón: sin eso, el día 2 no se abre.\n\n[boton]\n\nPara entrar otro día, ve a app.holandesnawar.com con tu correo y la contraseña que acabas de crear."
+        else:
+            asunto, boton, url = "Tu semana está guardada", "Abrir mi reto", f"{_school_url()}/auth/reto?t={token_de(email)}"
+            medio = "Tu semana está guardada. Ya tenías cuenta en la escuela con este correo, así que tu contraseña es la de siempre.\n\n[boton]"
+        send_carta_ebook_email(
+            email,
+            asunto,
+            f"Hola {pila}:\n\n{medio}\n\nSiete días, diez minutos al día. Hoy, solo una cosa: grábate como te salga. El día 7 lo escuchas otra vez.\n\nRida",
+            botones=[("boton", boton, url)],
+            por_que="Te escribimos porque te apuntaste al reto de 7 días para hablar holandés.",
+        )
+    except Exception as exc:  # pragma: no cover - en blando
+        logger.warning("Reto: no se pudo mandar el correo de la casa: %s", exc)
 
 
 def _mandar_enlace(email: str, nombre: str, token: str) -> None:
@@ -759,6 +896,8 @@ async def terminar_dia(token: str, n: int, db: AsyncSession, todo: bool = False)
         raise RetoError("Este enlace ya no vale.", 404)
     if not 1 <= n <= DIAS:
         raise RetoError("Ese día no existe")
+    if n > 1 and fila.confirmado == PENDIENTE and not todo:
+        raise RetoError("Confirma antes tu correo: te mandamos un enlace.", 409)
     if not esta_abierto(fila.inicio, n, hoy_nl(), todo):
         raise RetoError("Ese día todavía no está abierto", 409)
     hechos = leer_hechos(fila.hechos)
@@ -821,6 +960,11 @@ def resumen(fila: RetoSemana, hoy: Optional[str] = None) -> dict:
         "bloqueo": _BLOQUEOS.get(r["bloqueo"], ""),
         "tiempo": _TIEMPOS.get(r["tiempo"], ""),
         "meta": r["meta"],
+        # De la casa (30/12): por qué ahora, qué hace en ese momento, a qué hora.
+        "ahora": r["ahora"],
+        "escena": r["escena"],
+        "hora": r["hora"],
+        "pacto": r["pacto"],
         "se_grabo": [c for c in ("inicio", "fin") if isinstance(leer_voces(fila.voces).get(c), dict)],
         "prueba": bool(fila.prueba),
     }

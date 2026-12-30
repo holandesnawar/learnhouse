@@ -41,6 +41,7 @@ export type Dia = {
   abierto: boolean
   hecho: boolean
   se_abre: string
+  aprendes?: string
   rida?: string
   video?: string
   intro?: string
@@ -76,6 +77,12 @@ export type Plan = {
   empieza: string
   meta: string
   sin_preguntas?: boolean
+  // De la casa (`RetoCasa`): su sitio, si falta decir de dónde es y si ha confirmado el correo.
+  motivo?: string
+  trabajo?: string
+  sin_origen?: boolean
+  por_confirmar?: boolean
+  email?: string
   voz: Voz
 }
 export type Correccion = {

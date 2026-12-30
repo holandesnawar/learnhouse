@@ -1014,6 +1014,9 @@ export interface RetoFicha {
   caliente: boolean
   /** Desde el 26/12/2026: qué le pasa al hablar, cuánto lleva allí y qué haría si ya hablara. */
   bloqueo?: string
+  // De la casa del reto (30/12/2026).
+  ahora?: string
+  escena?: string
   tiempo?: string
   meta?: string
 }

@@ -103,6 +103,8 @@ export function BloqueReto({ reto }: { reto: NonNullable<Ficha['reto']> }) {
     { t: 'A qué se dedica', v: reto.trabajo },
     { t: 'Cuánto sabe', v: reto.nivel },
     ...(reto.bloqueo ? [{ t: 'Qué le pasa al hablar', v: reto.bloqueo }] : []),
+    ...(reto.escena ? [{ t: 'Qué hace en ese momento', v: reto.escena }] : []),
+    ...(reto.ahora ? [{ t: 'Por qué ahora', v: reto.ahora }] : []),
     ...(reto.meta ? [{ t: 'Qué haría si ya hablara', v: reto.meta }] : []),
     { t: 'Dónde vive', v: [reto.vive, reto.tiempo?.toLowerCase(), reto.origen ? `de ${reto.origen}` : ''].filter(Boolean).join(' · ') },
     { t: 'Empezó', v: fechaCorta(reto.empezo) + (reto.ultimo ? ` · último día hecho el ${fechaCorta(reto.ultimo)}` : '') },

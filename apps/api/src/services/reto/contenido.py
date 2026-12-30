@@ -8,6 +8,7 @@ añade a cada día, también fijo y sin IA:
 
 - `rida`: el mensaje de Rida para ESE día, según lo que la persona contó (para
   qué lo necesita, qué le pasa al hablar, qué haría si ya hablara).
+- Las situaciones de la casa y el segundo día de todas, en `situaciones.py`.
 - `ejercicios`: escritos a mano, seis por día. Tipos:
   `oido` (suena y se elige qué significa: la frase no se ve hasta contestar),
   `hueco` (falta una palabra), `responde` (te dicen algo, o te pasa algo, y
@@ -76,6 +77,8 @@ REACCIONES: dict[str, dict[str, str]] = {
         "colegio": "Eso toca por dentro. Vas a poder hablar tú con la profe.",
         "pareja": "Sé cómo es sonreír en la mesa sin enterarte. Vamos a cambiarlo.",
         "dia": "Es lo que más vas a usar: cada día, en cada tienda.",
+        "familia": "La familia se cuela en todas las conversaciones. Vas a poder hablar de la tuya.",
+        "amigos": "Empezar una conversación es lo más difícil. Vas a llevar las frases puestas.",
     },
     "bloqueo": {
         "blanco": "Pasa muchísimo. Se quita diciendo las mismas frases en voz alta, y eso haremos.",
@@ -392,7 +395,7 @@ def _mensajes(nombre: str, r: dict) -> dict[int, str]:
         3: "Después del nombre, siempre llega la misma pregunta: ¿a qué te dedicas? Hoy la contestas tú, sin traducir en la cabeza.",
         4: f"Este día lo he puesto por ti, {nombre}. Es lo que me dijiste que más te pesa. Hazlo despacio y repite la conversación las veces que quieras.",
         5: "Hoy quedas con alguien. Días, horas y un café. Cuidado con «half drie», que nos engaña a todos los que hablamos español.",
-        6: "Penúltimo día. Hoy no hay nada difícil: es otra situación de cada semana. Mira cómo ya reconoces palabras de los días de antes.",
+        6: "Hoy volvemos al sitio que más te pesa, pero un paso más. Ya no llegas de cero: mira cuántas palabras reconoces.",
         7: dia7,
     }
 
@@ -421,7 +424,7 @@ GUIONES: dict[int, dict[str, str]] = {
     },
     6: {
         "titulo": "Un día más",
-        "texto": "Ya casi estás. Hoy otra situación de cada semana. Fíjate en una cosa: ya reconoces palabras sin pensar. Eso es aprender un idioma. Mañana te grabas otra vez.",
+        "texto": "Ya casi estás. Hoy volvemos a tu situación, un poco más difícil. Fíjate en una cosa: ya reconoces palabras sin pensar. Eso es aprender un idioma. Mañana te grabas otra vez.",
     },
     7: {
         "titulo": "Cierre",
@@ -433,8 +436,10 @@ GUIONES: dict[int, dict[str, str]] = {
 def enriquecer(dias: list[dict], nombre: str, r: dict, datos: dict[str, Any]) -> list[dict]:
     """A cada día que arma `reto.armar`, su mensaje, sus ejercicios, lo que se
     dice en voz alta y su conversación. Pura."""
-    principal = SITUACIONES[r["motivo"]]
-    segunda = SITUACIONES["medico" if r["motivo"] == "dia" else "dia"]
+    from src.services.reto.situaciones import PRIMERAS, SEGUNDAS
+
+    principal = PRIMERAS.get(r["motivo"]) or SITUACIONES[r["motivo"]]
+    segunda = SEGUNDAS[r["motivo"]]
     partes = {
         1: _dia_1(nombre, datos["origen"], datos["origen_es"], r["vive"], datos["sitio"], datos["sitio_es"]),
         2: _DIA_2,

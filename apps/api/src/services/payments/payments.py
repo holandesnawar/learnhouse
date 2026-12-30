@@ -1482,6 +1482,11 @@ async def _create_paid_user(
         await db_session.execute(select(User).where(User.email == email))
     ).scalars().first()
     if existing:
+        from src.services.reto.cuenta import al_pagar
+
+        if al_pagar(existing):  # venía del reto sin confirmar el correo
+            db_session.add(existing)
+            await db_session.commit()
         # Make sure they're linked to the org. Re-issuing the welcome email is fine.
         link = (
             await db_session.execute(

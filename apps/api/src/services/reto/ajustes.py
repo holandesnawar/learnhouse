@@ -10,6 +10,10 @@ Reto de 7 días).
 `correos_systeme`: True = los correos del reto los manda systeme.io (su flujo «Reto
 7 días») y la escuela deja de mandar el suyo. Encenderlo A LA VEZ que ese flujo.
 
+`casa`: la entrada nueva (`/auth/reto`, 30/12/2026) para todo el mundo. **Nace
+cerrada y va aparte de `abierto`**: abrir el reto con el formulario de siempre no
+la abre. Todavía sin botón en el Panel: solo la ve quien está en pruebas.
+
 `salida`: el día en que empieza para todos los que se apunten antes. Pasado ese
 día, cada uno empieza cuando se apunta. A quien está en pruebas no le afecta.
 """
@@ -53,7 +57,7 @@ def leer(cfg: Any) -> dict:
         salida = ""
     v = d.get("videos") if isinstance(d.get("videos"), dict) else {}
     videos = {str(n): str(v[str(n)]).strip()[:400] for n in range(1, 8) if reproductor(v.get(str(n)))}
-    return {"abierto": d.get("abierto") is True, "salida": salida, "videos": videos, "correos_systeme": d.get("correos_systeme") is True}
+    return {"abierto": d.get("abierto") is True, "salida": salida, "videos": videos, "correos_systeme": d.get("correos_systeme") is True, "casa": d.get("casa") is True}
 
 
 async def _fila(db: AsyncSession, org_id: int = 0):

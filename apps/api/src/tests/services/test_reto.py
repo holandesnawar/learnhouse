@@ -17,8 +17,10 @@ def test_el_plan_lleva_sus_datos():
     d1 = [f["nl"] for f in dias[0]["frases"]]
     assert d1[:3] == ["Hoi, ik ben Ana.", "Ik kom uit Colombia.", "Ik woon in Utrecht."]
     assert dias[2]["frases"][0]["nl"] == "Ik werk in de zorg."
-    # El día 4 es su motivo; el 6, el súper (que le sirve a todo el mundo).
-    assert dias[3]["nl"] == "Bij de huisarts" and dias[5]["nl"] == "In de supermarkt"
+    # Su motivo, dos días: el 4 y, un paso más, el 6.
+    assert dias[3]["nl"] == "Bij de huisarts" and dias[5]["nl"] == "In de spreekkamer"
+    # Dos frases de su oficio, el día 3.
+    assert "Ik kom zo bij u." in [f["nl"] for f in dias[2]["frases"]]
     assert dias[6]["presentacion"]["nl"].startswith("Hoi, ik ben Ana. Ik kom uit Colombia en ik woon in Utrecht. Ik werk in de zorg.")
     # Cada frase con su traducción, y ninguna vacía.
     for d in dias:
@@ -27,9 +29,9 @@ def test_el_plan_lleva_sus_datos():
 
 
 def test_cada_respuesta_cambia_el_plan():
-    # Quien eligió el día a día: el 4 es el súper y el 6, el médico.
+    # Quien eligió el día a día: el 4 es el súper y el 6, los vecinos.
     dias = R.armar("Luis", {**ANA, "motivo": "dia"})
-    assert dias[3]["nl"] == "In de supermarkt" and dias[5]["nl"] == "Bij de huisarts"
+    assert dias[3]["nl"] == "In de supermarkt" and dias[5]["nl"] == "De buren"
     # Quien aún no vive allí, sin ciudad ni país de la lista.
     fuera = R.armar("Marta", {"vive": "fuera", "origen": "otro", "trabajo": "zoek", "motivo": "trabajo"})
     d1 = [f["nl"] for f in fuera[0]["frases"]]
@@ -49,7 +51,8 @@ def test_cada_respuesta_cambia_el_plan():
 
 def test_respuestas_raras_no_rompen_nada():
     r = R.limpiar_respuestas({"vive": "marte", "ciudad": "<b>Den Haag</b>;", "origen": 3, "motivo": None})
-    assert r == {"vive": "nl", "ciudad": "bDen Haagb", "origen": "otro", "motivo": "dia", "trabajo": "anders", "nivel": "nada", "tiempo": "", "bloqueo": "", "meta": ""}
+    nuevo = {"decir": "", "escena": "", "ahora": "", "anos": None, "hora": None, "pacto": False}
+    assert r == {"vive": "nl", "ciudad": "bDen Haagb", "origen": "otro", "motivo": "dia", "trabajo": "anders", "nivel": "nada", "tiempo": "", "bloqueo": "", "meta": "", **nuevo}
     assert len(R.armar("", None)) == 7
 
 

@@ -8,6 +8,7 @@ import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { JsonLd } from '@components/SEO/JsonLd'
 import { getSchoolUrl, getUriWithOrg } from '@services/config/config'
 import { BRAND } from '@/lib/brand'
+import AlReto from '@components/Pages/RetoCasa/AlReto'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 
 export default function HomeClient({ orgslug }: { orgslug: string }) {
@@ -60,6 +61,7 @@ export default function HomeClient({ orgslug }: { orgslug: string }) {
 
   return (
     <div className="w-full">
+      <AlReto />
       {orgJsonLd && <JsonLd data={orgJsonLd} />}
       {hasCustomLanding ? (
         <LandingCustom landing={landingConfig} orgslug={orgslug} />
