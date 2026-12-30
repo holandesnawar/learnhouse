@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test'
-import { ESCENA, LUGARES, OFICIOS, RESPETO, TRAJO, eco, retrato } from '../casa/preguntas'
+import { calle } from '../casa/efectos'
+import { ESCENA, LUGARES, OFICIOS, RESPETO, TRAJO, cuenta, eco, retrato } from '../casa/preguntas'
 
 const r = { trajo: 'amor', anos: 4, motivo: 'medico', escena: 'Habló otra persona por mí', probado: 'app' }
 
@@ -21,5 +22,19 @@ describe('las preguntas de la casa', () => {
     }
     expect(new Set(RESPETO.map((o) => o[1])).size).toBe(4)
     expect(TRAJO.length + OFICIOS.length).toBe(18)
+  })
+  it('la calle de los años cabe siempre en su caja, sin pisarse', () => {
+    for (const n of [0, 1, 2, 5, 11, 30]) {
+      const l = calle(n, 349, 260)
+      expect(l.length).toBe(Math.max(1, n))
+      for (const c of l) {
+        expect(c.x).toBeGreaterThanOrEqual(-0.5)
+        expect(c.x + c.s).toBeLessThanOrEqual(349.5)
+        expect(c.y).toBeGreaterThanOrEqual(-0.5)
+        expect(c.y + c.s * 1.5).toBeLessThanOrEqual(260.5)
+      }
+      expect(new Set(l.map((c) => `${Math.round(c.x)},${Math.round(c.y)}`)).size).toBe(l.length)
+    }
+    expect(cuenta(4)).toContain('48 meses')
   })
 })

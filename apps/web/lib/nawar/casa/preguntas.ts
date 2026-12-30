@@ -119,6 +119,9 @@ export const AHORAS_FUERA: [string, string][] = [
 const cuantos = (a: number) => (a < 1 ? 'menos de un año' : a === 1 ? 'un año' : `${a} años`)
 const POR: Record<string, string> = { amor: 'Viniste por amor.', trabajo: 'Viniste por trabajo.', familia: 'Viniste por tu familia.', cero: 'Viniste a empezar de cero.', estudios: 'Viniste a estudiar.' }
 
+/** La cuenta debajo de la rueda. Pura. */
+export const cuenta = (a: number) => (a < 1 ? 'Buen momento para empezar bien.' : `Son ${a * 12} meses con el holandés alrededor.`)
+
 /** Lo que se le devuelve de la pregunta anterior, debajo del título. Pura. */
 export function eco(paso: string, r: Dichas): string {
   const fuera = r.trajo === 'fuera'

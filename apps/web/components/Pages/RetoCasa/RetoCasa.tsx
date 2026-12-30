@@ -23,6 +23,7 @@ import { useAuth } from '@components/Contexts/AuthContext'
 import { pedir, type Plan } from '@components/Pages/RetoVoz/comun'
 import { BRAND } from '@/lib/brand'
 import { EscenaCasa } from '@/lib/nawar/casa/escena'
+import { EfectosCasa } from '@/lib/nawar/casa/efectos'
 import { SonidoCasa } from '@/lib/nawar/casa/sonido'
 import Preguntas from './Preguntas'
 import MiCasa, { type Velo } from './MiCasa'
@@ -38,6 +39,7 @@ export default function RetoCasa() {
   const sesion: string = session?.data?.tokens?.access_token || ''
   const cargandoSesion = session?.status === 'loading'
   const marco = useRef<HTMLDivElement>(null)
+  const lienzo = useRef<HTMLCanvasElement>(null)
   const toque = useRef<((c: string) => void) | null>(null)
   const [escena, setEscena] = useState<EscenaCasa | null>(null)
   const [sonido] = useState(() => new SonidoCasa())
@@ -54,12 +56,19 @@ export default function RetoCasa() {
     if (!marco.current) return
     const e = new EscenaCasa(marco.current, (c) => toque.current?.(c))
     e.alEncender = () => sonido.interruptor()
+    const ef = lienzo.current ? new EfectosCasa(lienzo.current) : null
+    if (ef) {
+      ef.alEstallar = () => sonido.cohete()
+      e.efectos = ef
+      ef.nieve(true)
+    }
     setEscena(e)
     let vivo = true
     void e.lista().then(() => vivo && setLista(true))
     return () => {
       vivo = false
       e.quitar()
+      ef?.quitar()
       sonido.cerrar()
     }
   }, [sonido])
@@ -136,6 +145,7 @@ export default function RetoCasa() {
       <div className="cs-marco">
         <div ref={marco} style={{ position: 'absolute', inset: 0 }} />
         <div className={`cs-velo ${velo}`} />
+        <canvas ref={lienzo} className="cs-efectos" aria-hidden />
         {listo && escena ? (
           <>
             <header className="cs-cab">

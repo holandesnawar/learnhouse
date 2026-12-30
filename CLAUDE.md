@@ -9427,6 +9427,8 @@ efectos de sonido para cada botón y la ruleta… música de tensión». Aquí S
   (usuario: «en todas partes, y así no segmentamos»). Cada pantalla contesta a lo anterior (`eco`, `retrato`, voz por
   respuesta). Al closer le llega en una frase y con por quién empezar (`en_una_frase`, `prioridad` en `reto.py`).
 - **La voz, normal y ágil** («no de película de miedo, sin silencios ni tensión»): Eleven v4 y voces de España.
+- **Efectos** (`efectos.ts` y `Calle.tsx`): la imagen reacciona a lo que se toca y debajo sale la cuenta. Una calle con una casa
+  por año, la chispa que enciende el cuarto (`escena.prender`), la onda de la voz, nieve y fuegos. La idea es de escala.io; los dibujos, nuestros.
 - **La ve solo quien está en pruebas, aunque el reto se abra**: org_config `reto.casa`, sin botón todavía. `/auth/primera-semana`
   sigue con su formulario por si no convence. Es el mismo reto (`reto_semana`, mismo enlace personal).
 - **Cuenta sin ser de la escuela** (`services/reto/cuenta.py`, cabecera: LEERLA): usuario sin `user_organization`, así que no es

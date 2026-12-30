@@ -21,6 +21,8 @@ export class SonidoCasa {
   private musica!: GainNode
   private efectos!: GainNode
   private habla!: GainNode
+  private oye: AnalyserNode | null = null
+  private medida = new Uint8Array(64)
   private eco!: ConvolverNode
   private filtro!: BiquadFilterNode
   private pulso = 0
@@ -61,6 +63,10 @@ export class SonidoCasa {
     this.efectos = this.gana(0.9, this.maestro)
     this.efectos.connect(this.gana(0.12, this.eco))
     this.habla = this.gana(1.25, this.maestro)
+    this.oye = ac.createAnalyser()
+    this.oye.fftSize = 128
+    this.oye.smoothingTimeConstant = 0.7
+    this.habla.connect(this.oye)
     this.fondo()
     document.addEventListener('visibilitychange', this.visible)
   }
@@ -81,6 +87,13 @@ export class SonidoCasa {
     if (!ac) return
     this.maestro.gain.setTargetAtTime(0, ac.currentTime, 0.25)
     window.setTimeout(() => void ac.close().catch(() => {}), 1200)
+  }
+
+  /** Lo que está sonando ahora mismo (voz o frase), por frecuencias; `null` en silencio. */
+  niveles(): Uint8Array | null {
+    if (!this.oye || !this.sonando) return null
+    this.oye.getByteFrequencyData(this.medida)
+    return this.medida
   }
 
   /** Mientras hace un día (otra pantalla, con su propio audio), la casa se calla. */
@@ -254,8 +267,18 @@ export class SonidoCasa {
   }
   /** Un diente de la rueda. */
   carraca() {
+    try {
+      navigator.vibrate?.(5)
+    } catch {}
     this.chasquido(3100 + Math.random() * 700, 3, 0.0022, 1.15)
     this.chasquido(900, 4, 0.004, 0.5)
+  }
+  /** Un cohete que estalla lejos: golpe sordo y chisporroteo. */
+  cohete() {
+    if (!this.ac) return
+    this.golpe(0, 0.55)
+    this.chasquido(700, 0.7, 0.09, 0.5)
+    for (let i = 0; i < 9; i++) this.chasquido(2400 + Math.random() * 2600, 2, 0.003, 0.35, 0.16 + Math.random() * 0.6)
   }
   /** Una luz: el interruptor y el zumbido de la bombilla. */
   interruptor(encender = true) {

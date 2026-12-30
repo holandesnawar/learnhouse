@@ -47,7 +47,7 @@ export default function MiCasa({ token, sesion, plan, escena, sonido, onPlan, on
     if (!nuevos.length) return
     const t = setTimeout(() => {
       nuevos.forEach((n) => escena.encender(cuartos[n - 1], 1))
-      if (hechos.length >= 7) setTimeout(() => sonido.resolver(), 500)
+      if (hechos.length >= 7) setTimeout(() => (sonido.resolver(), escena.efectos?.fuegos(10)), 500)
       void sonido.dice(hechos.length >= 7 ? 'fin' : hechos.length === 1 ? 'primera' : 'otra', 900)
     }, 900)
     return () => clearTimeout(t)

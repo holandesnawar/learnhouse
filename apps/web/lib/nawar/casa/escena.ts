@@ -43,6 +43,8 @@ const caja = (c: Cuarto) => {
   return { x: a, y: 1 - e, w: d - a, h: e - b }
 }
 
+import type { EfectosCasa } from './efectos'
+
 export type Foco = Cuarto | 'casa' | 'lejos' | 'alto' | 'arriba'
 
 export class EscenaCasa {
@@ -52,6 +54,8 @@ export class EscenaCasa {
   private relojes = new Set<number>()
   /** Se llama con cada chispazo, para que suene. */
   alEncender: (() => void) | null = null
+  /** Lo que vuela por delante: nieve, chispas y fuegos. */
+  efectos: EfectosCasa | null = null
 
   constructor(private marco: HTMLElement, alTocar?: (c: Cuarto) => void) {
     this.esc = document.createElement('div')
@@ -116,6 +120,11 @@ export class EscenaCasa {
     ].forEach(([v, t]) => this.luego(() => this.luz(c, v, 40), t))
     this.luego(() => this.luz(c, fin, 700), 420)
   }
+  /** Una chispa va de donde ha tocado al cuarto, y lo enciende. */
+  prender(c: Cuarto, fin = 1) {
+    if (!this.efectos) return this.encender(c, fin)
+    this.efectos.chispa(this.esc.querySelector(`[data-t="${c}"]`), () => this.encender(c, fin))
+  }
   /** Baja las fotos en grande de un cuarto (pesan poco, pero no todas de golpe). */
   grande(c: Cuarto) {
     this.esc.querySelectorAll<HTMLImageElement>(`[data-g="${c}"]`).forEach((i) => {
@@ -125,6 +134,7 @@ export class EscenaCasa {
   private recolocar = () => this.camara(this.foco)
   camara(n: Foco) {
     this.foco = n
+    this.efectos?.nieve(n === 'casa' || n === 'lejos' || n === 'alto' || n === 'arriba')
     const W = this.marco.clientWidth
     const H = this.marco.clientHeight
     const w = this.esc.offsetWidth

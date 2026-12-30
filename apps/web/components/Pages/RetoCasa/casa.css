@@ -17,6 +17,11 @@
 .cs-velo.si{opacity:1}
 .cs-velo.casa{background:linear-gradient(#060b1a00 34%,#060b1af0 60%);opacity:1}
 .cs-velo.todo{background:#060b1ae8;opacity:1}
+.cs-efectos{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.cs-calle{flex:1;min-height:0;width:100%;pointer-events:none!important}
+.cs-cuenta{text-align:center;color:#fff;font-size:16px;line-height:1.4;margin:10px 0 16px;min-height:23px}
+.cs-onda{display:flex;align-items:center;justify-content:center;gap:5px;height:110px;pointer-events:none!important}
+.cs-onda i{width:5px;height:100%;border-radius:4px;background:#ffca7d;transform:scaleY(.05);box-shadow:0 0 14px #ffb14d80}
 .cs-cab{position:absolute;inset:0 0 auto;z-index:3;padding:calc(env(safe-area-inset-top) + 14px) 22px 0}
 .cs-bar{height:3px;border-radius:3px;background:#ffffff2e;overflow:hidden}.cs-bar i{display:block;height:100%;background:#fff;transition:width .8s}
 .cs-fila{display:flex;align-items:center;justify-content:space-between;margin-top:8px;height:44px}.cs-fila img{height:27px;display:block}
