@@ -45,7 +45,6 @@ export default function RetoCasa() {
   const [lista, setLista] = useState(false)
   const [velo, setVelo] = useState<Velo>('')
   const [cab, setCab] = useState<{ v: number; atras: (() => void) | null }>({ v: 0, atras: null })
-  const [hora, setHora] = useState<[string, number]>(['#0b1230', 0])
   const [estado, setEstado] = useState<{ casa: boolean; prueba: boolean } | null>(null)
   const [token, setToken] = useState<string | null>(null)
   const [plan, setPlan] = useState<Plan | null>(null)
@@ -110,7 +109,6 @@ export default function RetoCasa() {
     setCab({ v, atras })
     setVelo(x)
   }, [])
-  const onHora = useCallback((c: string, v: number) => setHora([c, v]), [])
   const onListo = useCallback(
     (t: string, entrar?: { email: string; clave: string }) => {
       try {
@@ -137,7 +135,6 @@ export default function RetoCasa() {
     <main className="cs">
       <div className="cs-marco">
         <div ref={marco} style={{ position: 'absolute', inset: 0 }} />
-        <div className="cs-hora" style={{ backgroundColor: hora[0], opacity: hora[1] }} />
         <div className={`cs-velo ${velo}`} />
         {listo && escena ? (
           <>
@@ -174,7 +171,7 @@ export default function RetoCasa() {
                 </div>
               </div>
             ) : puede ? (
-              <Preguntas escena={escena} sonido={sonido} utm={params as unknown as URLSearchParams} sesion={sesion} yo={session?.data?.user} prueba={estado.prueba} toque={toque} onAvance={onAvance} onHora={onHora} onListo={onListo} />
+              <Preguntas escena={escena} sonido={sonido} utm={params as unknown as URLSearchParams} sesion={sesion} yo={session?.data?.user} prueba={estado.prueba} toque={toque} onAvance={onAvance} onListo={onListo} />
             ) : (
               <div className="cs-ui">
                 <div>

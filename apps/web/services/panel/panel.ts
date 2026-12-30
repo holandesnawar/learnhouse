@@ -1017,6 +1017,10 @@ export interface RetoFicha {
   // De la casa del reto (30/12/2026).
   ahora?: string
   escena?: string
+  trajo?: string
+  probado?: string
+  anos?: string
+  prioridad?: string
   tiempo?: string
   meta?: string
 }

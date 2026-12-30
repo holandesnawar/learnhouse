@@ -79,6 +79,7 @@ export type Plan = {
   sin_preguntas?: boolean
   // De la casa (`RetoCasa`): su sitio, si falta decir de dónde es y si ha confirmado el correo.
   motivo?: string
+  vive?: string
   trabajo?: string
   sin_origen?: boolean
   por_confirmar?: boolean

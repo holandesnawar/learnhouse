@@ -148,6 +148,13 @@ _TIEMPOS = {x["id"]: x["nombre"] for x in C.TIEMPOS}
 _BLOQUEOS = {x["id"]: x["nombre"] for x in C.BLOQUEOS}
 
 
+#: Lo que se pregunta en la casa (30/12): qué le trajo, qué fue lo último que probó
+#: y por qué ahora. Los ids, los de `lib/nawar/casa/preguntas.ts`.
+TRAJO = {"amor": "El amor", "trabajo": "El trabajo", "familia": "Su familia", "cero": "Empezar de cero", "estudios": "Los estudios", "fuera": "Aún no se ha mudado"}
+PROBADO = {"app": "Una app", "curso": "Un curso en grupo", "particular": "Clases particulares", "videos": "Vídeos por su cuenta", "oido": "Aprender de oído", "nada": "Todavía nada"}
+AHORA = {"depender": "No quiere depender de nadie", "trabajo": "Quiere un trabajo mejor", "quedo": "Se queda a vivir aquí", "fecha": "Tiene una fecha por delante", "curiosidad": "Por curiosidad"}
+
+
 class RetoError(Exception):
     def __init__(self, mensaje: str, status: int = 400):
         super().__init__(mensaje)
@@ -198,6 +205,8 @@ def limpiar_respuestas(r: Any) -> dict:
         "anos": max(0, min(60, int(r["anos"]))) if str(r.get("anos", "")).isdigit() else None,
         "hora": max(0, min(23, int(r["hora"]))) if str(r.get("hora", "")).isdigit() else None,
         "pacto": r.get("pacto") is True,
+        "trajo": r.get("trajo") if r.get("trajo") in TRAJO else "",
+        "probado": r.get("probado") if r.get("probado") in PROBADO else "",
     }
 
 
@@ -364,8 +373,9 @@ def previa(respuestas: Any) -> dict:
     trabajo_nl, trabajo_es = _TRABAJO[r["trabajo"]][1:]
     if not respuestas.get("trabajo"):
         trabajo_nl, trabajo_es = "Ik spreek Spaans en ik leer Nederlands.", "Hablo español y estoy aprendiendo neerlandés."
-    final_nl = f"Hoi, ik ben … Ik woon in Nederland. {trabajo_nl} Ik spreek nog niet zo goed Nederlands, maar ik oefen elke dag."
-    final_es = f"Hola, soy … Vivo en Países Bajos. {trabajo_es} Todavía no hablo muy bien neerlandés, pero practico cada día."
+    vive = _donde_vive({**r, "ciudad": ""})[0]
+    final_nl = f"Hoi, ik ben … {vive['nl']} {trabajo_nl} Ik spreek nog niet zo goed Nederlands, maar ik oefen elke dag."
+    final_es = f"Hola, soy … {vive['es']} {trabajo_es} Todavía no hablo muy bien neerlandés, pero practico cada día."
     return {
         "dias": [
             {
@@ -653,6 +663,7 @@ def vista(fila: RetoSemana, todo: bool = False, hoy: Optional[str] = None, video
         "empieza": fila.inicio if fila.inicio > hoy and not todo else "",
         "meta": limpiar_respuestas(respuestas)["meta"],
         "motivo": limpiar_respuestas(respuestas)["motivo"],
+        "vive": limpiar_respuestas(respuestas)["vive"],
         "trabajo": limpiar_respuestas(respuestas)["trabajo"],
         "bloqueo": limpiar_respuestas(respuestas)["bloqueo"],
         # Viene de la casa y aún no ha dicho de dónde es ni dónde vive.
@@ -927,6 +938,41 @@ async def pulso_la_llamada(token: str, db: AsyncSession) -> None:
 # ── Para el closer ───────────────────────────────────────────────────────
 
 
+def _anos(r: dict) -> str:
+    a = r["anos"]
+    return "" if a is None or r["trajo"] in ("", "fuera") else "menos de un año aquí" if a < 1 else "1 año aquí" if a == 1 else f"{a} años aquí"
+
+
+def en_una_frase(r: dict) -> str:
+    """Todo lo que contó en la casa, en una línea, para quien llama. Pura."""
+    if not r["trajo"]:
+        return ""
+    fuera = r["trajo"] == "fuera"
+    trozos = [
+        "Aún no se ha mudado" if fuera else f"Vino por: {TRAJO[r['trajo']].lower()}",
+        _anos(r),
+        _TRABAJO[r["trabajo"]][0],
+        f"{'Lo usará primero en' if fuera else 'La última vez'}: {_MOTIVOS[r['motivo']].lower()}" + (f" («{r['escena']}»)" if r["escena"] else ""),
+        f"Probó: {PROBADO[r['probado']].lower()}" if r["probado"] and r["probado"] != "nada" else "No ha probado nada" if r["probado"] else "",
+        AHORA.get(r["ahora"], r["ahora"]),
+    ]
+    return " · ".join(t for t in trozos if t)
+
+
+def prioridad(r: dict) -> str:
+    """Por quién empezar ANTES de que haga ningún día, solo con lo que contó:
+    "alta" si vive aquí, tiene un motivo de verdad y además lleva tiempo o ya pagó
+    por aprender; "baja" si es por curiosidad. Vacío si no pasó por la casa. Pura."""
+    if not r["trajo"]:
+        return ""
+    if r["ahora"] == "curiosidad":
+        return "baja"
+    pago = r["probado"] in ("curso", "particular")
+    if r["trajo"] != "fuera" and r["ahora"] and (pago or (r["anos"] or 0) >= 2):
+        return "alta"
+    return "media"
+
+
 def resumen(fila: RetoSemana, hoy: Optional[str] = None) -> dict:
     """Lo que ve el closer en la ficha. Pura sobre la fila."""
     from src.services.reto.voz import leer_voces
@@ -961,7 +1007,12 @@ def resumen(fila: RetoSemana, hoy: Optional[str] = None) -> dict:
         "tiempo": _TIEMPOS.get(r["tiempo"], ""),
         "meta": r["meta"],
         # De la casa (30/12): por qué ahora, qué hace en ese momento, a qué hora.
-        "ahora": r["ahora"],
+        "ahora": AHORA.get(r["ahora"], r["ahora"]),
+        "trajo": TRAJO.get(r["trajo"], ""),
+        "probado": PROBADO.get(r["probado"], ""),
+        "anos": _anos(r),
+        "frase": en_una_frase(r),
+        "prioridad": prioridad(r),
         "escena": r["escena"],
         "hora": r["hora"],
         "pacto": r["pacto"],
