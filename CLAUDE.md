@@ -12633,6 +12633,7 @@ Un closer cobró 300 € como señal a quien iba a pagar el resto a plazos: ni e
   después de lo que ya pagó. Hasta que la guarde, el plan lleva `pendiente:<reserva>` en vez de la suscripción (`plazos.sin_tarjeta`) y sale en
   Pagos a plazos, «Falta su tarjeta». **Código nuevo que hable con Stripe por la suscripción de un plan: mirar antes `sin_tarjeta`.**
 - La caja de Stripe con 0 € hoy, sin probar contra Stripe de verdad desde aquí.
+- Cada señal avisa al móvil de los administradores («Señal recibida», `reservas._avisar_senal`), una vez por cobro. El pago que completa la plaza no pasa por ahí: ese lo avisa el alta.
 - **El pago adelantado es SIEMPRE de 400 €** («no a elegir»): `PLAZOS_PANEL` y `adelanto_fijo` en `plazos.py`. Solo un administrador
   pone otro; los meses sí se eligen. Una señal de menos de 400 € no la financia un closer: cobra antes lo que falta. Donde ponga 300 € o «de 300 a 400», es de antes.
 - **Ventas → Llamadas**: la cita se abre en el lateral, con el mismo `Marco` que las fichas de Matrículas (`pie` = la barra de abajo). No volver a la ventana del centro.

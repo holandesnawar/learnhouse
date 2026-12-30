@@ -619,6 +619,30 @@ async def _recalcular(reserva: ReservaPlaza, db_session: AsyncSession) -> int:
     return pagado
 
 
+def _euros(cents: int) -> str:
+    return (f"{cents // 100}" if cents % 100 == 0 else f"{cents / 100:.2f}".replace(".", ",")) + " €"
+
+
+def _avisar_senal(reserva: ReservaPlaza, importe: int, pagado: int, pago_id: int) -> None:
+    """Al móvil de los administradores: pagó una parte y aún no entra (31/12/2026).
+    Uno por cobro (`atender_pago` solo llama si lo ha apuntado ahora). El pago que
+    completa la plaza ya avisa solo («Pago recibido»), así que ese no pasa por aquí."""
+    try:
+        from src.services.avisos_movil.avisos_movil import avisar_admins_sin_esperar
+
+        quien = f"{reserva.first_name} {reserva.last_name}".strip() or reserva.email
+        falta = max(0, int(reserva.total_cents or 0) - pagado)
+        primera = pagado <= importe
+        avisar_admins_sin_esperar(
+            "💶 Señal recibida" if primera else "💶 Otro pago de su plaza",
+            f"{quien} ha pagado {_euros(importe)}" + (f". Le faltan {_euros(falta)}" if falta else ""),
+            "/dash/estadisticas?tab=clientes",
+            clave=f"pago:senal:{pago_id}",
+        )
+    except Exception:  # noqa: BLE001 — un aviso nunca para un cobro
+        logger.exception("No se pudo avisar de la señal %s", pago_id)
+
+
 async def atender_pago(pago_id: int, importe_cobrado: int, db_session: AsyncSession) -> dict:
     """Lo llaman los dos avisos de Stripe de un mismo cobro. Apunta el pago una
     sola vez; si completa la reserva, da el alta igual que un pago normal."""
@@ -698,6 +722,8 @@ async def atender_pago(pago_id: int, importe_cobrado: int, db_session: AsyncSess
 
     if reserva.estado != "completada" or not reserva.enrollment_id:
         # Plaza reservada, sin acceso. Stripe ya manda recibo y factura.
+        if apuntado:
+            _avisar_senal(reserva, int(importe_cobrado or pago.importe_cents or 0), pagado, pago_id)
         return {"detail": "pago de reserva apuntado" if apuntado else "pago de reserva ya apuntado", "pagado_cents": pagado}
 
     # 3. Completada: el alta de siempre, una sola vez (marca en la matrícula).
