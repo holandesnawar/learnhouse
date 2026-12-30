@@ -1,7 +1,7 @@
 'use client'
 /**
  * Las preguntas de la casa, una por pantalla: la cámara entra en el cuarto que
- * eligió, la luz sube o baja con lo que contesta y una voz se lo pregunta al oído.
+ * eligió, la luz sube o baja con lo que contesta y una voz se lo pregunta.
  * Al final, su semana día a día (`Semana`) y solo entonces sus datos (`Datos`).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react'
@@ -9,7 +9,7 @@ import { SpeakerHigh } from '@phosphor-icons/react'
 import { pedir } from '@components/Pages/RetoVoz/comun'
 import { CUARTOS, CUARTO_DE, cuartosDeLaSemana, type EscenaCasa } from '@/lib/nawar/casa/escena'
 import type { SonidoCasa } from '@/lib/nawar/casa/sonido'
-import type { IdVoz } from '@/lib/nawar/casa/voces'
+import { VOCES_POSIBLES, type IdVoz } from '@/lib/nawar/casa/voces'
 import { AHORAS, ESCENA, FRENOS, HORAS, LUGARES, OFICIOS, OIDO, barajadas, luzDeHora, notaAnos, notaHora, type Motivo } from '@/lib/nawar/casa/preguntas'
 import { Opciones, Pacto, Rueda, Titulo } from './piezas'
 import { Dias, Semana, type Previa } from './Semana'
@@ -106,7 +106,7 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
         const x = LUGARES.find((y) => y.cuarto === c)
         if (x) document.querySelector<HTMLButtonElement>(`[data-lugar] .cs-op:nth-child(${LUGARES.indexOf(x) + 1})`)?.click()
       }
-      dice('entra', 250)
+      dice('entra')
       sonido.preparar('oficio', 'decir', 'freno')
     } else if (paso === 'oficio' || paso === 'escena' || paso === 'decir') {
       escena.solo({ [cuarto]: paso === 'escena' ? 0.34 : 0.62 })
@@ -200,11 +200,11 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
             >
               Entrar
             </button>
-            <p className="cs-pie">Mejor con sonido y a solas.</p>
+            <p className="cs-pie">Mejor con sonido.</p>
             {prueba ? (
               <p className="cs-pie">
                 Prueba de voz:{' '}
-                {[1, 2, 3].map((x) => (
+                {VOCES_POSIBLES.map((_, i) => i + 1).map((x) => (
                   <button key={x} type="button" onClick={() => setVoz(x)} style={{ padding: '6px 10px', textDecoration: voz === x ? 'underline' : 'none', color: voz === x ? '#ffca7d' : undefined }}>
                     {x}
                   </button>
@@ -215,7 +215,7 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
         </>
       ) : paso === 'lugar' ? (
         <>
-          <Titulo>¿Dónde te falta el holandés?</Titulo>
+          <Titulo>¿Dónde te hace más falta?</Titulo>
           <div data-lugar="">
             <Opciones
               dos
@@ -395,7 +395,7 @@ function Oido({ motivo, sonido, onLuz, onSeguir }: { motivo: Motivo; sonido: Son
     <>
       <div>
         <Titulo key={ya === null ? 'a' : 'b'}>{ya === null ? '¿Qué te han dicho?' : ya ? 'Lo has entendido' : 'Es normal'}</Titulo>
-        {ya === null ? <p className="cs-sub">{visto ? <span lang="nl">«{nl}»</span> : 'Escucha. Nadie te ve.'}</p> : null}
+        {ya === null ? <p className="cs-sub">{visto ? <span lang="nl">«{nl}»</span> : 'Escucha la frase.'}</p> : null}
       </div>
       {ya === null ? (
         <div>
