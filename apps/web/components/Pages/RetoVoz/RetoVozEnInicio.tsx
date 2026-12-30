@@ -7,7 +7,7 @@ import { useEnPruebas } from '@services/novedades/novedades'
 export default function RetoVozEnInicio() {
   if (!useEnPruebas()) return null
   return (
-    <a href="/auth/primera-semana" className="group flex items-center gap-4 rounded-2xl border border-[#E4E8F2] bg-white px-5 py-4">
+    <a href="/auth/reto" className="group flex items-center gap-4 rounded-2xl border border-[#E4E8F2] bg-white px-5 py-4">
       <Microphone size={28} weight="fill" className="shrink-0 text-[#0b2da0]" />
       <span className="min-w-0 flex-1">
         <span className="block text-[16px] font-semibold text-[#0B1020] group-hover:text-[#0b2da0]">7 días para hablar holandés</span>

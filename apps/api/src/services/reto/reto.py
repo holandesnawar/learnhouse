@@ -35,10 +35,10 @@ cambiar una frase, pasarla por la skill `dutch-content-checker` o por un profe.
 Las frases con barra («de moeder / de vader») llevan `practica: False`: no
 entran en los ejercicios.
 
-Desde el 28/12/2026 (campaña de año nuevo) la gente se apunta en la web,
-holandesnawar.com/reto, solo con nombre, correo y WhatsApp: así Meta puede medirlo
-y no se pierde a quien se va a media pregunta. Llega aquí con su enlace y contesta
-las preguntas después (`contestar`; mientras, `sin_preguntas`).
+Desde el 30/12/2026 la página de la campaña, holandesnawar.com/reto, ya no pide los
+datos: lleva a la casa (`/auth/reto`), que pregunta primero y los pide al final.
+Quien llegue sin `respuestas` (la entrada de antes) las contesta dentro
+(`contestar`; mientras, `sin_preguntas`).
 - Al apuntarse, etiqueta «Reto 7 días» en systeme.io, que es quien manda los correos.
 - systeme.io no puede llevar el enlace personal: sus botones traen el correo
   (`?correo=…`) y, si ese navegador no recuerda el reto, se pide el final del
@@ -597,7 +597,7 @@ def email_de(token: str) -> str:
 def url_del_reto(token: str) -> str:
     from src.services.users.emails import _school_url
 
-    return f"{_school_url()}/auth/primera-semana?t={token}"
+    return f"{_school_url()}/auth/reto?t={token}"
 
 
 def url_de_la_llamada(nombre: str, email: str, hoy: Optional[str] = None) -> str:

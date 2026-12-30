@@ -97,7 +97,7 @@ async def api_opciones():
 async def api_estado(current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
     a = await A.ajustes(db_session)
     prueba = await _en_pruebas(current_user, db_session)
-    return {"casa": a["casa"] or prueba, "abierto": a["abierto"], "salida": a["salida"] if a["salida"] > R.hoy_nl() else "", "prueba": prueba}
+    return {"casa": a["abierto"] or prueba, "abierto": a["abierto"], "salida": a["salida"] if a["salida"] > R.hoy_nl() else "", "prueba": prueba}
 
 
 @router.get("/escuela", summary="La escuela por dentro (nombres y cifras) para enseñarla con candado a los invitados (público).")
@@ -127,7 +127,7 @@ async def api_empezar(
         cuerpo["recorrido"] = ",".join(str(x) for x in cuerpo["recorrido"])
     ajuste = await A.ajustes(db_session)
     prueba = False
-    if not ajuste["abierto"] or (datos.clave and not ajuste["casa"]):
+    if not ajuste["abierto"]:
         prueba = await _en_pruebas(current_user, db_session)
         if not prueba:
             raise HTTPException(status_code=403, detail="El reto todavía no está abierto. Vuelve pronto.")

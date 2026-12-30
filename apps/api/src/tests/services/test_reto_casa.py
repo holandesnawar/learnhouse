@@ -95,11 +95,30 @@ def test_al_pagar_sin_confirmar_la_contrasena_deja_de_valer():
     assert not K.al_pagar(b) and b.password == "suya"
 
 
-def test_la_casa_no_se_abre_con_el_reto():
-    from src.services.reto.ajustes import leer
+@pytest.mark.asyncio
+async def test_la_casa_se_abre_con_el_boton_del_reto(monkeypatch):
+    """Un solo botón: abierto el reto, se abre la casa. Cerrado, solo quien está en pruebas."""
+    from src.routers import reto as ruta
 
-    assert leer({"reto": {"abierto": True}})["casa"] is False
-    assert leer({"reto": {"casa": True}})["casa"] is True and leer(None)["casa"] is False
+    abierto, prueba = {"v": False}, {"v": False}
+
+    async def ajustes(_db):
+        return {"abierto": abierto["v"], "salida": "", "videos": {}, "correos_systeme": False}
+
+    async def en_pruebas(_u, _db):
+        return prueba["v"]
+
+    monkeypatch.setattr(ruta.A, "ajustes", ajustes)
+    monkeypatch.setattr(ruta, "_en_pruebas", en_pruebas)
+    assert (await ruta.api_estado(None, None))["casa"] is False
+    prueba["v"] = True
+    assert (await ruta.api_estado(None, None))["casa"] is True
+    abierto["v"], prueba["v"] = True, False
+    assert (await ruta.api_estado(None, None))["casa"] is True
+
+
+def test_el_enlace_personal_lleva_a_la_casa():
+    assert "/auth/reto?t=" in R.url_del_reto("abc")
 
 
 def test_lo_que_conto_en_una_frase_y_por_quien_empezar():
