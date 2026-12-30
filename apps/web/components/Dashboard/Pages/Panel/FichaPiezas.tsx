@@ -84,6 +84,7 @@ export function Marco({
   error = '',
   aviso = '',
   lateral,
+  pie,
   children,
 }: {
   nombre: string
@@ -107,6 +108,8 @@ export function Marco({
   /** Algo que explicar en lugar de la ficha y que no es un fallo (en gris). */
   aviso?: string
   lateral?: React.ReactNode
+  /** Una barra fija abajo del todo (la de la llamada). */
+  pie?: React.ReactNode
   children?: React.ReactNode
 }) {
   useEffect(() => {
@@ -172,6 +175,7 @@ export function Marco({
             ) : null}
           </div>
         )}
+        {pie ? <div className="shrink-0 border-t border-[#E6E8EE] bg-white px-4 sm:px-8 py-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))]">{pie}</div> : null}
       </div>
     </div>
   )

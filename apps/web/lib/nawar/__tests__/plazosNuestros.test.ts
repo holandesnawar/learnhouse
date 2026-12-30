@@ -5,6 +5,8 @@ describe('los plazos con nosotros', () => {
   it('el primero más alto y los demás iguales', () => {
     expect(repartir(79700, 4, 30000)).toEqual([30000, 16567, 16567, 16566])
     expect(textoPlan(repartir(79700, 4, 30000))).toBe('300 € hoy y 3 pagos de 165,67 € (797 €)')
+    // El de serie: siempre 400 € hoy.
+    expect(textoPlan(repartir(79700, 4, 40000))).toBe('400 € hoy y 3 pagos de 132,34 € (797 €)')
     expect(textoPlan(repartir(79700, 2, 40000))).toBe('400 € hoy y 1 pago de 397 € (797 €)')
   })
   it('sin primero, todos iguales, y nunca se pierde un céntimo', () => {

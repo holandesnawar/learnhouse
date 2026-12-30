@@ -44,7 +44,7 @@ HUELLAS_LLAMADA = {
     "28e85ad497162482", "44fe99304e870b47", "6383a2d38a615f22", "6a149187e91923b7", "75626350b3de7570", "76dc71912ccf5ba6",
     "83fcba58f304b5c0", "85ddb9aed500b19f", "890d9c7ed9077d2b", "924a35fea13e69ce", "93e464574cfc1748", "a2fcbb0b088427b2",
     "b222657ef78fad42", "b855c1671618d2db", "c84c07ca3147618e", "e97214b1f6bd8f93", "f264f89150244b44", "f516fbabf902b860",
-    "f9ac967e460c874f", "fe517d646084b483", "1237c80c2edb5f23", "d29f461203a89146",
+    "f9ac967e460c874f", "fe517d646084b483", "1237c80c2edb5f23", "d29f461203a89146", "4f11f000a95576c9", "e05d1dcd199841bd",
 }
 
 #: Lo mismo, de «Alta de un alumno nuevo» (`procesos_auditoria_textos.py`).
@@ -148,7 +148,7 @@ Que pague en la llamada, contigo al lado. **Aquí termina este proceso y empieza
 ### 5. Antes de colgar, si ha pagado
 1. **Que entre contigo**: abre el correo, crea su contraseña y ve la escuela por dentro.
 2. **Qué espera ella de nosotros y nosotros de ella**: «Nosotros te acompañamos cada semana. Lo que te pedimos es que le dediques 20 o 30 minutos al día y que vengas a las clases en directo».
-3. **Si paga a plazos con nosotros**: repite cuánto y qué día se le cobra cada mes.
+3. **Si paga a plazos con nosotros** (400 € hoy y el resto en 3 meses): repite cuánto y qué día se le cobra cada mes. Se cobra solo, no tiene que volver a poner la tarjeta.
 4. **La reunión de bienvenida**: «Lo siguiente es tu reunión de bienvenida con Miguel, el monitor de la formación. Te enseña la escuela y te explica cómo funciona todo. Nos ponemos en contacto contigo para planearla, así que estate pendiente del WhatsApp». Pregúntale ya qué días y a qué horas le va bien.
 5. **Que empiece hoy**: que haga la primera lección antes de acostarse.
 

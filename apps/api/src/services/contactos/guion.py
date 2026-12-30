@@ -56,7 +56,7 @@ GUION_DE_FABRICA = """## Antes de llamar
 
 ## 4. Precio
 - "La inversión es de 797 €, IVA incluido. Lo puedes pagar de una vez con iDEAL o tarjeta, o repartirlo en varios pagos sin recargo."
-- En varias veces, por este orden: in3 (con un banco holandés), Scalapay y Klarna. Si no se lo aprueba nadie, con nosotros: hoy de 300 a 400 € y el resto en 3 meses. Todo está en el proceso «Cómo cobrar».
+- En varias veces, por este orden: in3 (con un banco holandés), Scalapay y Klarna. Si no se lo aprueba nadie, con nosotros: hoy 400 € y el resto en 3 meses. Todo está en el proceso «Cómo cobrar».
 - Garantía de 15 días: si no es para él, escribe a soporte@holandesnawar.com y se le devuelve el 100 %.
 - Después del precio, calla y deja que conteste.
 
@@ -109,7 +109,7 @@ ENFOQUE_DE_FABRICA = """## Qué ha cambiado (desde el 26/10/2026)
 
 ## Precio
 - 797 €, IVA incluido. De una vez con iDEAL o tarjeta, o repartido con in3, Scalapay o Klarna, sin recargo.
-- Si no se lo aprueban: con nosotros, hoy de 300 a 400 € y el resto en 3 meses, 797 € en total. Entra con el primer pago. En su ficha, «Cobrar» → «Pago adelantado y el resto a plazos».
+- Si no se lo aprueban: con nosotros, hoy 400 € y el resto en 3 meses, 797 € en total. Entra con el primer pago. En su ficha, «Cobrar» → «Pago adelantado y el resto a plazos».
 - Si en la llamada no le funciona el pago, puede reservar su plaza con una señal de 50 € («Cobrar una señal (sin acceso)» en su ficha). Con la señal no entra todavía: entra al pagar el resto.
 - Garantía de 15 días: si no es para él, escribe a soporte@holandesnawar.com y se le devuelve el 100 %.
 
@@ -151,7 +151,7 @@ El mismo día que paga: le llega un correo para crear su contraseña y entra en 
 16 semanas y 10 módulos, con 6 meses de acceso. Con 20-30 minutos al día va a buen ritmo.
 
 ### ¿Cuánto cuesta? ¿Se puede pagar a plazos?
-797 €, IVA incluido, de una vez o repartido con in3, Scalapay o Klarna, sin recargo. Si no se lo aprueban, con nosotros: hoy de 300 a 400 € y el resto en 3 meses.
+797 €, IVA incluido, de una vez o repartido con in3, Scalapay o Klarna, sin recargo. Si no se lo aprueban, con nosotros: hoy 400 € y el resto en 3 meses.
 
 ### ¿Sale más caro a plazos?
 No. Son 797 € de cualquier forma. Con nosotros, el primer pago es más alto que los demás.

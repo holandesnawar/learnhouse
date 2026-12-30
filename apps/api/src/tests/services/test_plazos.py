@@ -768,7 +768,7 @@ def test_el_primer_pago_mas_alto_y_lo_demas_igual():
     assert Z.a_medida(79700, 4, 30000) == (4, 79700, 30000) and Z.a_medida(79700, 4) == (4, 79700)
     # Lo de hoy no puede llegar al total ni ser menos que el mínimo de Stripe.
     assert Z.a_medida(79700, 2, 79700) is None and Z.a_medida(79700, 3, 10) is None and Z.a_medida(79700, 2, "x") is None
-    assert Z.condiciones_de(*Z.PLAZOS_PANEL)["pagos"] == [30000, 16567, 16567, 16566]
+    assert Z.condiciones_de(*Z.PLAZOS_PANEL)["pagos"] == [40000, 13234, 13233, 13233]
 
 
 @pytest.mark.asyncio

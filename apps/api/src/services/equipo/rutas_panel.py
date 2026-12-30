@@ -21,7 +21,7 @@ from src.services.equipo.procesos_auditoria import CLAVE
 
 logger = logging.getLogger(__name__)
 
-MARCA = "rutas-panel-v5"
+MARCA = "rutas-panel-v6"
 
 #: En orden: lo más largo, antes. Ninguno deja nada que otro vuelva a cambiar.
 CAMBIOS = [
@@ -64,6 +64,10 @@ CAMBIOS = [
     ("«¿No se lo aprueban? Plazos con nosotros»", "«¿No se lo aprueban? Pago adelantado y el resto a plazos»"),
     ("«Plazos con nosotros»", "«Pago adelantado y el resto a plazos»"),
     ("«Cobrar una señal»", "«Cobrar una señal (sin acceso)»"),
+    # El pago adelantado es siempre de 400 € (30/12).
+    ("Hoy lo máximo que pueda, de 300 a 400 €, y el resto", "Hoy 400 €, siempre, y el resto"),
+    ("entre 300 y 400 €", "400 €, siempre"),
+    ("hoy de 300 a 400 €", "hoy 400 €"),
 ]
 
 
