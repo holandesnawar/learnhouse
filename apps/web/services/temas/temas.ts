@@ -3,6 +3,7 @@
  * y qué se ha visto. Servidor: apps/api/src/services/temas/temas.py.
  */
 import { getAPIUrl } from '@services/config/config'
+import type { TareaBanco } from '@services/tareas/tareas'
 
 export type TipoClaseTema = 'masterclass' | 'spreek' | 'conversacion'
 
@@ -84,3 +85,29 @@ export const proponerTemas = (orgId: number, semanas: number, token: string) => 
 export const ponerSemanas = (orgId: number, semanas: { semana: string; tema_id?: number; tema?: string; nota?: string }[], token: string) =>
   pedir<{ puestas: number }>(`/org/${orgId}/semanas`, token, 'PUT', { semanas })
 export const ponerEnLasClases = (orgId: number, semana: string, token: string) => pedir<{ clases: number }>(`/org/${orgId}/semanas/${semana}/clases`, token, 'POST')
+
+// ── La rueda de 16 temas, en pruebas (30/12/2026, services/temas/rueda.py) ──
+
+export interface SemanaRueda {
+  n: number
+  tema: string
+  nl: string
+  lecciones: { id: string; modulo: number; titulo: string }[]
+  lunes: string
+  masterclass: string
+  conversatieles: string
+  viernes: string
+  niveles: string[]
+  tarea: TareaBanco | null
+}
+
+export interface PaginaRueda {
+  hoy: string
+  niveles: string[]
+  semanas: SemanaRueda[]
+  /** En qué semanas se trabaja cada estándar. */
+  cobertura: Record<string, number[]>
+  vacaciones: string[]
+}
+
+export const getRueda = (orgId: number, token: string) => pedir<PaginaRueda>(`/org/${orgId}/rueda`, token)

@@ -131,7 +131,7 @@ async def test_de_principio_a_fin(db, org, monkeypatch, contenido):  # noqa: F81
     t.enunciado = R.texto_de(uno)
     await R.poner_activo(org.id, True, "", db)
     tarjeta = (await PG.para_el_alumno(org.id, 7, db))["tarea"]
-    assert tarjeta["tarea_id"] == s["id"] and tarjeta["estado"] == "pendiente" and tarjeta["limite"] == "2026-11-08"
+    assert tarjeta["tarea_id"] == s["id"] and tarjeta["estado"] == "pendiente" and tarjeta["limite"] == "2026-11-09"  # hasta el lunes
     assert (await PG.avisos_de_tarea(org.id, 7, db))[0]["url"] == f"/tarea/{s['id']}"
     assert (await PG.para_el_alumno(org.id, 9, db))["tarea"] is None  # no ve esa clase
 

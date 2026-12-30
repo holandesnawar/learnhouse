@@ -145,6 +145,16 @@ def limite_de(fecha: str, fecha_limite: str = "") -> str:
     return (d + timedelta(days=dias)).isoformat()
 
 
+def lunes_siguiente(fecha: str) -> str:
+    """El lunes de después de la clase: hasta ese día se entrega la tarea con
+    rúbrica (30/12/2026). Vacío si la fecha no vale. Pura."""
+    try:
+        d = date.fromisoformat(str(fecha or "")[:10])
+    except (TypeError, ValueError):
+        return ""
+    return (d + timedelta(days=7 - d.weekday())).isoformat()
+
+
 def semana_actual(semanas: Iterable[dict], hoy: str) -> tuple[Optional[int], Optional[int]]:
     """(la semana en curso, la próxima clase), por id.
 
@@ -1461,6 +1471,10 @@ async def guardar_rubrica_tarea(t: TareaSemana, datos: dict, db_session: AsyncSe
     # «tiene tarea» y la ven también las pantallas de antes).
     if limpia and not (t.enunciado or "").strip():
         t.enunciado = R.texto_de(limpia)
+    # La tarea nueva se entrega hasta el lunes, no el domingo como las de antes.
+    # Un plazo puesto a mano no se toca.
+    if limpia and not (t.fecha_limite or "").strip():
+        t.fecha_limite = lunes_siguiente(t.fecha)
     t.updated_at = _ahora()
     db_session.add(t)
     await db_session.commit()

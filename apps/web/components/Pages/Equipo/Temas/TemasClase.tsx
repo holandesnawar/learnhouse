@@ -8,6 +8,8 @@
  *   ha visto; no se guarda hasta aceptarlo.
  * - **Banco**: cada tema con la última vez que se dio en cada clase.
  * - **Lo que se ha visto**: las clases dadas; si una no se reconoce, «Es este tema».
+ * - **La rueda** (30/12/2026, en pruebas, `Rueda.tsx`): 16 semanas que se repiten,
+ *   cada una con su tarea. Solo la ve quien está en pruebas.
  *
  * Lo ve todo el equipo; el plan lo lleva la dirección. Servidor:
  * apps/api/src/services/temas/temas.py.
@@ -21,9 +23,11 @@ import { crearTema, getTemas, ponerEnLasClases, ponerSemanas, proponerTemas, uni
 import { POPPINS } from '../estilo'
 import { rangoSemana } from '../TemaSemana'
 import FichaTema from './FichaTema'
+import Rueda from './Rueda'
+import { useEnPruebas } from '@services/novedades/novedades'
 import { useRecordado } from '@/lib/nawar/recordado'
 
-type Parte = 'plan' | 'banco' | 'visto'
+type Parte = 'plan' | 'banco' | 'visto' | 'rueda'
 const AZUL = 'inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#0b2da0] text-white text-[13.5px] font-semibold hover:bg-[#0a2690] disabled:opacity-60'
 const BLANCO = 'inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#DDE3EF] bg-white text-[13.5px] font-semibold text-[#0b2da0] hover:border-[#0b2da0] disabled:opacity-60'
 const nl = (t: Tema) => t.titulo_nl || t.titulo
@@ -62,6 +66,7 @@ export default function TemasClase({ orgId, token, yo, abrir, ruta }: { orgId: n
   const [ocupado, setOcupado] = useState(false)
   const [filtro, setFiltro] = useState<'todos' | 'sin-ver' | 'vistos' | 'por-preparar' | 'propuestos' | 'archivados'>('todos')
   const [cambiando, setCambiando] = useState('')
+  const enPruebas = useEnPruebas()
 
   const cargar = useCallback(async () => {
     if (!orgId || !token) return
@@ -143,6 +148,7 @@ export default function TemasClase({ orgId, token, yo, abrir, ruta }: { orgId: n
             ['plan', 'Próximas semanas'],
             ['banco', `Banco de temas · ${activos.length}`],
             ['visto', 'Lo que se ha visto'],
+            ...(enPruebas ? [['rueda', 'La rueda · en pruebas']] : []),
           ] as [Parte, string][]
         ).map(([id, nombre]) => (
           <button key={id} onClick={() => setParte(id)} className={`h-10 -mb-px border-b-2 text-[14.5px] font-semibold ${parte === id ? 'border-[#0b2da0] text-[#0b2da0]' : 'border-transparent text-[#5B6382] hover:text-[#0B1033]'}`}>
@@ -284,6 +290,8 @@ export default function TemasClase({ orgId, token, yo, abrir, ruta }: { orgId: n
           )}
         </div>
       ) : null}
+
+      {parte === 'rueda' ? <Rueda orgId={orgId} token={token} ruta={ruta} /> : null}
 
       {abierto === 'nuevo' || tema ? (
         <FichaTema

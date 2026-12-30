@@ -1,7 +1,8 @@
 """
-El banco de retos (23/12/2026): 15 situaciones de la vida real, una por
+El banco de retos (23/12/2026): 16 situaciones de la vida real, una por
 semana, siguiendo los temas de los 10 módulos. Salen del documento «Banco de
-tareas» que se hizo con la rúbrica; la semana 16 es el examen y no es un reto.
+tareas» que se hizo con la rúbrica. La 16, «formulario», es del 30/12/2026: el
+estándar de rellenar un formulario casi no salía (ver `services/temas/rueda.py`).
 
 Cada reto:
 - `tipo`: «conversacion» (la otra persona habla y el alumno contesta turno a
@@ -231,5 +232,16 @@ BANCO: list[dict] = [
         ],
         "ejemplo": "Hoi, ik ben Laura en ik kom uit Spanje. Ik woon nu twee jaar in Nederland. Ik ben getrouwd en ik heb twee kinderen. Ik werk als kok bij een restaurant in Utrecht. Overdag werk ik en 's avonds eet ik met mijn gezin. Dit weekend gaan we samen naar de markt.",
         "duracion": {"facil": "30-45 segundos", "completa": "60-90 segundos"}, "estandares": [7, 8, 11, 12], "datos_inventados": False,
+    },
+    {
+        "clave": "formulario", "titulo": "Apúntate al gimnasio", "nl": "Inschrijven", "modulo": 10, "tipo": "escrito",
+        "situacion": "Quieres apuntarte al gimnasio de tu barrio y te mandan su formulario. Escribe cada dato con su palabra en neerlandés y, al final, por qué te apuntas. Después léelo en voz alta.",
+        "puntos": [_p("Nombre y apellido (voornaam, achternaam)"), _p("Fecha de nacimiento (geboortedatum)"), _p("Dirección y código postal (adres, postcode)"), _p("Teléfono (telefoonnummer)", False), _p("Qué días puedes ir"), _p("Por qué te apuntas", False)],
+        "frases": [
+            _f("Voornaam: … Achternaam: …", "Nombre: … Apellido: …"), _f("Geboortedatum: 12 mei 1990", "Fecha de nacimiento: 12 de mayo de 1990"), _f("Ik kan op maandag en donderdag.", "Puedo los lunes y los jueves."),
+            _f("Ik wil me graag inschrijven.", "Me quiero apuntar."), _f("Ik wil graag meer bewegen.", "Quiero moverme más."),
+        ],
+        "ejemplo": "Voornaam: Laura\nAchternaam: Gómez\nGeboortedatum: 12 mei 1990\nAdres: Kerkstraat 12, Utrecht\nPostcode: 3511 AB\nTelefoonnummer: 06 12 34 56 78\nIk wil me graag inschrijven, want ik wil meer bewegen. Ik kan op maandag en donderdag na zes uur.",
+        "duracion": {"facil": "4 datos y una frase", "completa": "6 datos y 15-25 palabras"}, "estandares": [6, 11, 12], "datos_inventados": True,
     },
 ]
