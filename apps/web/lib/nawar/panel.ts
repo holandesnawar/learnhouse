@@ -111,6 +111,8 @@ export function seccionesDe(q: QuienEntra): SeccionPanel[] {
           p('presentaciones', 'Presentaciones', '/equipo?vista=presentaciones', 'pdf pizarra notas'),
           ...si(!monitor, p('grabaciones', 'Grabaciones', '/grabaciones', 'recortar publicar video sala')),
           p('dadas', 'Clases dadas', '/equipo?vista=archivo', 'archivo anteriores'),
+          // Solo el monitor (30/12/2026): la ve entera, sin poder cambiar nada.
+          ...si(monitor, p('organizar', 'Grupos', '/organizar', 'quien ve que acceso clases alumnos ver como')),
         ],
       },
       {
@@ -191,7 +193,7 @@ export function seccionesDe(q: QuienEntra): SeccionPanel[] {
         p('presentaciones', 'Presentaciones', '/equipo?vista=presentaciones', 'pdf pizarra notas'),
         p('grabaciones', 'Grabaciones', '/grabaciones', 'recortar publicar video sala'),
         p('dadas', 'Clases dadas', '/equipo?vista=archivo', 'archivo anteriores quien ha dado que pagar'),
-        p('organizar', 'Clases y grupos', '/organizar', 'organizar rood blauw mover alumno ver como'),
+        p('organizar', 'Grupos', '/organizar', 'organizar clases rood blauw mover alumno ver como quien ve que acceso'),
         p('cursos', 'Cursos', '/dash/courses', 'formacion modulos lecciones editor contenido goteo'),
         p('fallos', 'Fallos avisados', dash('fallos'), 'errores ejercicios avisan'),
       ],
@@ -313,7 +315,7 @@ const PANEL_NUEVO: { id: SeccionId; label: string; grupos: [titulo: string, pagi
     id: 'clases',
     label: 'Clases',
     grupos: [
-      ['Preparar', ['calendario', 'temas', 'presentaciones', ['organizar', 'Grupos']]],
+      ['Preparar', ['calendario', 'temas', 'presentaciones', 'organizar']],
       ['Ya dadas', ['grabaciones', 'dadas']],
       ['Formación', ['cursos', 'fallos']],
     ],

@@ -442,6 +442,16 @@ async def get_current_user(
             # Y las rutas de leer que de paso apuntan algo («leído», «visto»)
             # lo miran con `solo_mira(request)`.
             request.state.ver_como = bool(payload.get("ver_como"))
+            # Si quien mira es el monitor, ni dinero ni conversaciones privadas.
+            request.state.ver_como_monitor = bool(payload.get("ver_como_monitor"))
+            if request.state.ver_como_monitor:
+                from src.services.panel.ver_como import es_privado
+
+                if es_privado(request.url.path):
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail="Esto es privado del alumno: no se ve al mirar su pantalla.",
+                    )
             username = payload.get("sub")
         elif auth_lower.startswith("bearer "):
             # Mandó un permiso, pero ya no vale (caducado). Se le contesta como

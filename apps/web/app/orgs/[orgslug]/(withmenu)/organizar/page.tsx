@@ -4,9 +4,9 @@ import OrganizarPage from '@components/Pages/Organizar/OrganizarPage'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = { title: 'Organizar clases' }
+export const metadata = { title: 'Grupos' }
 
-/** `/organizar`: la parte académica en un sitio (rediseño, rama diseno). */
+/** `/organizar`: qué clases ve cada alumno y por qué grupo. */
 export default async function Pagina() {
   const session = await getServerSession()
   if (!session?.tokens?.access_token) {

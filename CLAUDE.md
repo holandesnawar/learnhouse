@@ -12640,3 +12640,15 @@ uno acaba en una tarea. Lo que explica la Masterclass es lo que hace falta para 
 - Con las 16, cada estándar del 5 al 12 sale dos veces o más (lo exige `test_rueda.py`). Tarea nueva: «formulario» (estándar 6).
 - **La tarea con rúbrica se entrega hasta el lunes siguiente** (`T.lunes_siguiente`, al ponerla, si no había plazo); las de antes, el domingo.
 - Sin decidir: quién corrige y qué pasa con las Conversatieles.
+
+## Anuncios por campaña, Grupos, Clases dadas y lo que ve el instructor (30/12/2026)
+- **Anuncios** (`services/stats/anuncios.py`, cabecera: LEERLA; test `test_anuncios_campanas.py`): gastado, CAC y ROAS de cada campaña y del
+  total, que es la fila «Anuncios» de los KPIs (mismas personas, `cuadro.personas`, y mismo gasto). Meta se lee sola al abrir si tiene más de
+  tres horas. Lo gastado antes de conectar Meta no cuenta hasta pulsar «Contarlo también» (`meta_ads.contar_desde`; se deshace).
+- **Grupos** (`/organizar`, `OrganizarPage.tsx`): una tabla de alumnos con un ✓ por clase. Cambiar, solo administradores. Donde esta ficha diga
+  «Organizar clases» o «Clases y grupos», es esta.
+- **Clases dadas** (`ArchivoClases.tsx`; cuentas en `salaProfes.ts`: `clasesPasadas`, `quienDioQue`): un mes cada vez. Lo que no tiene ni lista,
+  ni sala, ni grabación sale «Sin confirmar» y no se cuenta. «Miguel» y su nombre entero son una persona (`unirNombres`).
+- **El monitor** (en pantalla, «instructor»): «Ver como» un alumno (`services/panel/ver_como.py`: sin mensajes, solicitudes privadas ni pagos),
+  Grupos solo para mirar y el mismo Seguimiento que la dirección, con su ficha sin dinero (`FichaInstructor.tsx`). **Nada de dinero ahí, ni en
+  lo que manda el servidor.**

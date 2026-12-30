@@ -3,8 +3,9 @@
  * Seguimiento en el Panel nuevo (28/12/2026). Usuario: «está guay pero simple, me
  * faltan opciones». Cómo va cada alumno lo dice la escuela; cada uno tiene su
  * próximo paso (qué, quién y qué día), sus tres tutorías y toda su historia junta.
- * Lo calcula el servidor (apps/api/src/services/equipo/pasos.py). Quien no ve el
- * Panel nuevo sigue con la lista de `SeguimientoAlumnos`.
+ * Lo calcula el servidor (apps/api/src/services/equipo/pasos.py). La ven los
+ * administradores y, desde el 30/12/2026, también el monitor: sin dinero, con su
+ * propia ficha (`FichaInstructor`) y «Ver como».
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -28,6 +29,8 @@ import { diaCorto, Editor, esMia, type CamposNota } from './SeguimientoAlumnos'
 import { rangoSemana } from './TemaSemana'
 import WhatsAppAlumno from './WhatsAppAlumno'
 import { FormHecho, FormPaso } from './PasoAlumno'
+import FichaInstructor from './FichaInstructor'
+import { BotonVerComo } from '@components/Objects/VerComo/VerComo'
 
 const ESTADO: Record<EstadoComoVa, { nombre: string; color: string }> = {
   atencion: { nombre: 'Necesita atención', color: '#c8322b' },
@@ -149,11 +152,10 @@ function Lado({ a, d, semana, orgId, token, onCambio, onCerrar }: { a: AlumnoMes
             Tutoría
           </button>
         ) : null}
-        {d.soy.admin ? (
-          <button type="button" onClick={() => setFicha(true)} className={BOTON}>
-            Ficha
-          </button>
-        ) : null}
+        <button type="button" onClick={() => setFicha(true)} className={BOTON}>
+          Ficha
+        </button>
+        <BotonVerComo orgId={orgId} userId={a.user_id} nombre={a.nombre} />
       </div>
 
       {abierto === 'nota' ? (
@@ -288,7 +290,15 @@ function Lado({ a, d, semana, orgId, token, onCambio, onCerrar }: { a: AlumnoMes
           </button>
         ) : null}
       </div>
-      {ficha ? <FichaDeAlumno userId={a.user_id} nombre={a.nombre} onClose={() => setFicha(false)} /> : null}
+      {ficha ? (
+        d.soy.admin ? (
+          <FichaDeAlumno userId={a.user_id} nombre={a.nombre} onClose={() => setFicha(false)} />
+        ) : (
+          <EnElCuerpo>
+            <FichaInstructor orgId={orgId} token={token} userId={a.user_id} nombre={a.nombre} whatsapp={<WhatsAppAlumno alumno={a} yo={d.soy.nombre || ''} />} onClose={() => setFicha(false)} />
+          </EnElCuerpo>
+        )
+      ) : null}
     </>
   )
 }
@@ -351,14 +361,14 @@ export default function SeguimientoNuevo({ orgId, token }: { orgId: number; toke
       <div className="grid grid-cols-1 items-start gap-4 min-[1100px]:grid-cols-[minmax(0,1fr)_336px] min-[1500px]:grid-cols-[minmax(0,1fr)_380px]">
         <div className={`${TARJETA} overflow-hidden`}>
           <div className="flex flex-wrap items-center gap-2 border-b border-[#e3e6f0] p-3">
-            <div className="pz-seg flex max-w-full overflow-x-auto p-[3px]">
+            <div className="pz-seg flex max-w-full overflow-x-auto rounded-[10px] bg-[#e8ebf5] p-[3px]">
               {FILTROS.map((f) => (
                 <button
                   key={f.id}
                   type="button"
                   aria-pressed={filtro === f.id}
                   onClick={() => setFiltro(f.id)}
-                  className={`h-[30px] whitespace-nowrap rounded-[7px] px-3 text-[13px] ${filtro === f.id ? 'pz-on font-semibold' : 'font-medium text-[#5a6184] hover:text-[#0e1330]'}`}
+                  className={`h-[30px] whitespace-nowrap rounded-[7px] px-3 text-[13px] ${filtro === f.id ? 'pz-on bg-white font-semibold text-[#0e1330]' : 'font-medium text-[#5a6184] hover:text-[#0e1330]'}`}
                 >
                   {f.nombre} <span className="ml-0.5 text-[12px] font-medium tabular-nums opacity-75">{cuenta(f.id)}</span>
                 </button>
@@ -451,7 +461,7 @@ export default function SeguimientoNuevo({ orgId, token }: { orgId: number; toke
             <p className="px-4 py-10 text-center text-[14px] text-[#2b3157]">Ningún alumno con ese filtro.</p>
           )}
         </div>
-        {ancho && lado ? <aside className={`${TARJETA} sticky top-[calc(var(--cab)+16px)] max-h-[calc(100dvh-var(--cab)-32px)] overflow-y-auto`}>{lado}</aside> : null}
+        {ancho && lado ? <aside className={`${TARJETA} sticky top-[calc(var(--cab,3.5rem)+16px)] max-h-[calc(100dvh-var(--cab,3.5rem)-32px)] overflow-y-auto`}>{lado}</aside> : null}
       </div>
       {!ancho && lado ? (
         <EnElCuerpo>

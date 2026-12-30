@@ -18,7 +18,7 @@ import { getCuadro, leerMeta, type Cuadro, type PeriodoKpis } from '@services/st
 import { useRecordado } from '@/lib/nawar/recordado'
 import { haceCuanto } from '@/lib/nawar/haceCuanto'
 import KpisAjustes, { ConectarMeta } from './KpisAjustes'
-import { BOTON, Cambio, Cifra, ENLACE, ROJO, Seccion, Segmentado, TABLA, TD, TD_NUM, TH, TH_NUM, Tira } from './ui'
+import { BOTON, Cambio, Cifra, ENLACE, EnlaceSeccion, ROJO, Seccion, Segmentado, TABLA, TD, TD_NUM, TH, TH_NUM, Tira } from './ui'
 
 const PERIODOS: { id: PeriodoKpis; label: string }[] = [
   { id: '7', label: '7 días' },
@@ -270,7 +270,7 @@ function Canales({ d }: { d: Cuadro }) {
     </td>
   )
   return (
-    <Seccion titulo="De dónde vienen">
+    <Seccion titulo="De dónde vienen" extra={<EnlaceSeccion href="/dash/estadisticas?tab=anuncios">Ver los anuncios por campaña</EnlaceSeccion>}>
       <div className="-mx-5 overflow-x-auto px-5">
         <table className={`${TABLA} min-w-[760px]`}>
           <thead>

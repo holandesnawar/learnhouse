@@ -70,7 +70,7 @@ const QUE_ES: Record<Vista, string> = {
   calendario: 'Todas las clases de las próximas semanas y quién da cada una.',
   temas: 'Un tema por semana para todas las clases: los que vienen, los que se han visto y los que faltan.',
   presentaciones: 'Qué presentación tiene cada clase y qué ven los alumnos.',
-  archivo: 'Las clases que ya se han dado, mes a mes.',
+  archivo: 'Las clases que ya se han dado, mes a mes, y quién dio cada una.',
   manual: 'Cómo hacemos cada cosa, paso a paso.',
   alumnos: 'Cómo va cada alumno y qué necesita.',
 }
@@ -309,7 +309,7 @@ export default function SalaProfes() {
             Responder consultas
           </Link>
           <Link href={ruta('/organizar')} className="font-semibold text-[#0b2da0] hover:underline">
-            Clases y grupos
+            Grupos
           </Link>
           <Link href={ruta('/tableros')} className="font-semibold text-[#0b2da0] hover:underline">
             Tableros de la formación

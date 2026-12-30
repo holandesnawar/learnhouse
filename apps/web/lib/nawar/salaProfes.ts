@@ -567,55 +567,55 @@ export function huboClase(s: SemanaEquipo): boolean {
 }
 
 /**
- * Las clases pasadas sin ningún dato de que se dieran (de los `meses`
- * últimos): no cuentan en «Quién ha dado qué» y el administrador decide.
+ * Un nombre por persona (30/12/2026): «Miguel» en una clase y «Miguel Ángel Pabón» en
+ * otra salían como dos personas y sus clases, partidas. Un nombre de una sola palabra
+ * es la persona que se llama así, si solo hay una. «Paul y Luna» son dos: no se toca.
  */
-export function clasesSinDatos(semanas: SemanaEquipo[], hoy: string, meses = 3): SemanaEquipo[] {
-  const dadas = semanas.filter((s) => !s.suelta && s.fecha && s.fecha < hoy)
-  const ultimos = Array.from(new Set(dadas.map((s) => s.fecha.slice(0, 7)))).sort().reverse().slice(0, meses)
-  return dadas
-    .filter((s) => ultimos.includes(s.fecha.slice(0, 7)) && !huboClase(s))
-    .sort((a, b) => b.fecha.localeCompare(a.fecha))
+export function unirNombres(nombres: string[]): (n: string) => string {
+  const largos = Array.from(new Set(nombres.map((n) => (n || '').trim()).filter((n) => /\s/.test(n) && !/\s(y|e|en|and|&)\s|[,/+&]/i.test(n))))
+  return (n) => {
+    const t = (n || '').trim()
+    if (!t || /\s/.test(t)) return t
+    const suyos = largos.filter((l) => sinTildes(l.split(/\s+/)[0]) === sinTildes(t))
+    return suyos.length === 1 ? suyos[0] : t
+  }
 }
 
-/**
- * «Quién ha dado qué»: las clases ya dadas de cada persona, por mes (los
- * `meses` últimos, el de hoy incluido). Quien no tiene nombre puesto sale como
- * «Sin profe». Lo más reciente primero; dentro, quien más clases dio.
- * Solo cuenta la clase de la que hay algún dato (`huboClase`, 16/11/2026):
- * una clase creada en el calendario que no se dio no se paga.
- */
-export function clasesDadasPorProfe(
-  semanas: SemanaEquipo[],
-  profeDeClase: Record<string, string>,
-  hoy: string,
-  meses = 3
-): { mes: string; titulo: string; total: number; profes: { nombre: string; clases: number; porClase: { curso: string; clases: number }[] }[] }[] {
-  const por: Record<string, Record<string, Record<string, number>>> = {}
-  for (const s of semanas) {
-    // La de hoy cuenta en cuanto hay datos de que se dio (19/11/2026).
-    if (s.suelta || !s.fecha || s.fecha > hoy || !huboClase(s)) continue
-    const mes = s.fecha.slice(0, 7)
-    const nombre = quienLaDio(s, profeDeClase[s.courseUuid] || '') || 'Sin profe'
-    por[mes] = por[mes] || {}
-    por[mes][nombre] = por[mes][nombre] || {}
-    por[mes][nombre][s.curso] = (por[mes][nombre][s.curso] || 0) + 1
-  }
-  return Object.keys(por)
-    .sort()
-    .reverse()
-    .slice(0, meses)
-    .map((mes) => {
-      const [y, m] = mes.split('-').map(Number)
-      const profes = Object.entries(por[mes])
-        .map(([nombre, cursos]) => ({
-          nombre,
-          clases: Object.values(cursos).reduce((a, b) => a + b, 0),
-          porClase: Object.entries(cursos)
-            .map(([curso, clases]) => ({ curso, clases }))
-            .sort((a, b) => b.clases - a.clases || a.curso.localeCompare(b.curso)),
-        }))
-        .sort((a, b) => b.clases - a.clases || a.nombre.localeCompare(b.nombre))
-      return { mes, titulo: `${MESES[m - 1]} ${y}`, total: profes.reduce((a, p) => a + p.clases, 0), profes }
-    })
+export type ClaseDada = {
+  semana: SemanaEquipo
+  /** Quién la dio, con su nombre entero. Vacío = no lo sabe nadie. */
+  persona: string
+  /** Hay algo que diga que se dio (`huboClase`). Si no, no se cuenta. */
+  dada: boolean
 }
+
+/** Todas las clases ya pasadas (y la de hoy, en cuanto hay datos), la más nueva arriba. */
+export function clasesPasadas(semanas: SemanaEquipo[], profeDeClase: Record<string, string>, hoy: string): ClaseDada[] {
+  const quien = (s: SemanaEquipo) => (s.suelta ? s.profe : quienLaDio(s, profeDeClase[s.courseUuid] || ''))
+  const unir = unirNombres([...Object.values(profeDeClase), ...semanas.flatMap((s) => [quien(s), ...(s.lista?.equipo || []).map((e) => e.nombre)])])
+  return semanas
+    .filter((s) => s.fecha && (s.fecha < hoy || (s.fecha === hoy && huboClase(s))))
+    .map((s) => ({ semana: s, persona: unir(quien(s)), dada: huboClase(s) }))
+    .sort((a, b) => b.semana.fecha.localeCompare(a.semana.fecha) || a.semana.curso.localeCompare(b.semana.curso))
+}
+
+export type ResumenPersona = { nombre: string; clases: number; porClase: { curso: string; clases: number }[] }
+
+/** Cuántas dio cada persona, quien más primero. Las que no se sabe si se dieron no cuentan. */
+export function quienDioQue(clases: ClaseDada[]): ResumenPersona[] {
+  const por = new Map<string, Map<string, number>>()
+  for (const c of clases) {
+    if (!c.dada) continue
+    const suyas = por.get(c.persona) || new Map<string, number>()
+    suyas.set(c.semana.curso, (suyas.get(c.semana.curso) || 0) + 1)
+    por.set(c.persona, suyas)
+  }
+  return Array.from(por, ([nombre, cursos]) => ({
+    nombre,
+    clases: Array.from(cursos.values()).reduce((a, b) => a + b, 0),
+    porClase: Array.from(cursos, ([curso, clases]) => ({ curso, clases })).sort((a, b) => b.clases - a.clases || a.curso.localeCompare(b.curso)),
+  })).sort((a, b) => Number(!a.nombre) - Number(!b.nombre) || b.clases - a.clases || a.nombre.localeCompare(b.nombre))
+}
+
+/** «diciembre 2026» de «2026-12». */
+export const nombreDelMes = (mes: string) => `${MESES[Number(mes.slice(5, 7)) - 1] || ''} ${mes.slice(0, 4)}`

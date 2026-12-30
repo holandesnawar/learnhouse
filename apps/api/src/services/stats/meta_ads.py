@@ -30,6 +30,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Iterable, Optional
 from urllib.parse import parse_qs
@@ -84,6 +85,17 @@ def utm_de(parametros: str, campana: str = "") -> str:
     if "{{campaign.name}}" in valor:
         valor = valor.replace("{{campaign.name}}", campana)
     return "" if "{{" in valor else valor[:120]
+
+
+def utm_del_anuncio(creative: Any, campana: str = "") -> str:
+    """El utm_campaign de un anuncio: de sus parámetros de URL y, si no los tiene, del
+    propio enlace del anuncio (hay quien pega ahí los utm)."""
+    c = creative if isinstance(creative, dict) else {}
+    propio = utm_de(c.get("url_tags") or "", campana)
+    if propio:
+        return propio
+    hallado = re.search(r"utm_campaign=([^&\"'\\\s]+)", json.dumps({k: v for k, v in c.items() if k != "url_tags"}, ensure_ascii=False))
+    return utm_de(f"utm_campaign={hallado.group(1)}", campana) if hallado else ""
 
 
 def sin_repetir(apuntadas: list[dict], filas: list[dict], desde: str) -> tuple[list[dict], list[dict]]:
@@ -225,9 +237,13 @@ async def leer_de_meta(desde: str, hasta: str) -> tuple[list[dict], dict]:
         utms: dict[str, str] = {}
         nombres = {f.get("campaign_id"): f.get("campaign_name") or "" for f in filas}
         try:
-            for a in await _pedir(cliente, f"{cuenta}/ads", fields="campaign_id,creative{url_tags}", limit=200):
+            try:
+                anuncios = await _pedir(cliente, f"{cuenta}/ads", fields="campaign_id,creative{url_tags,object_story_spec,asset_feed_spec}", limit=100)
+            except MetaError:  # si no deja leer el enlace, al menos los parámetros
+                anuncios = await _pedir(cliente, f"{cuenta}/ads", fields="campaign_id,creative{url_tags}", limit=200)
+            for a in anuncios:
                 cid = a.get("campaign_id")
-                utm = utm_de((a.get("creative") or {}).get("url_tags") or "", nombres.get(cid, ""))
+                utm = utm_del_anuncio(a.get("creative"), nombres.get(cid, ""))
                 if cid and utm:
                     utms.setdefault(cid, utm)
         except (MetaError, httpx.HTTPError) as exc:
@@ -259,7 +275,7 @@ async def estado(org_id: int, db: AsyncSession) -> dict:
     fila = await _config(org_id, db)
     v = (fila.config or {}).get(CLAVE) if fila and isinstance(fila.config, dict) else None
     v = v if isinstance(v, dict) else {}
-    return {"configurado": configurado(), "desde": v.get("desde") or "", "leido_at": v.get("leido_at") or "", "error": v.get("error") or "", "moneda": v.get("moneda") or ""}
+    return {"configurado": configurado(), "desde": v.get("desde") or "", "conectado": v.get("conectado") or v.get("desde") or "", "leido_at": v.get("leido_at") or "", "error": v.get("error") or "", "moneda": v.get("moneda") or ""}
 
 
 async def _apuntar(org_id: int, db: AsyncSession, **cambios) -> dict:
@@ -302,9 +318,18 @@ async def sincronizar(org_id: int, db: AsyncSession, hoy: Optional[date] = None)
             db.add(v)
     await db.commit()
     await _apuntar(
-        org_id, db, error="", leido_at=datetime.now(timezone.utc).isoformat(), desde=antes["desde"] or hoy.replace(day=1).isoformat(), moneda=info["moneda"],
+        org_id, db, error="", leido_at=datetime.now(timezone.utc).isoformat(), desde=antes["desde"] or hoy.replace(day=1).isoformat(), conectado=antes["conectado"] or hoy.replace(day=1).isoformat(), moneda=info["moneda"],
     )
     return {"configurado": True, "ok": True, "filas": len(filas), "campanas": len({f["campana_id"] for f in filas}), "sin_utm": len({f["campana_id"] for f in filas if not f["utm"]})}
+
+
+async def contar_desde(org_id: int, todo: bool, db: AsyncSession) -> dict:
+    """Desde qué día cuenta lo de Meta (30/12/2026): `todo`, desde lo primero que se leyó;
+    si no, desde el mes en que se conectó. Solo si ya se ha leído."""
+    e = await estado(org_id, db)
+    if e["leido_at"]:
+        await _apuntar(org_id, db, desde=PRIMER_DIA if todo else e["conectado"], conectado=e["conectado"])
+    return await estado(org_id, db)
 
 
 async def filas_crudas(org_id: int, db: AsyncSession) -> list[dict]:
