@@ -61,7 +61,6 @@ export class SonidoCasa {
     this.efectos = this.gana(0.9, this.maestro)
     this.efectos.connect(this.gana(0.12, this.eco))
     this.habla = this.gana(1.25, this.maestro)
-    this.habla.connect(this.gana(0.16, this.eco))
     this.fondo()
     document.addEventListener('visibilitychange', this.visible)
   }
@@ -360,7 +359,7 @@ export class SonidoCasa {
     return p
   }
   private urlVoz(id: IdVoz) {
-    return `/api/voz-casa?id=${encodeURIComponent(id)}&v=${this.voz}`
+    return `/api/voz-casa?id=${encodeURIComponent(id)}&v=${this.voz}&t=2`
   }
   private urlNl(texto: string, otra = false) {
     return `/api/tts?text=${encodeURIComponent(texto)}${otra ? '&voice=5zhopMftSdRGaPYVcwKK' : ''}`
@@ -392,7 +391,7 @@ export class SonidoCasa {
     s.connect(this.habla)
     this.sonando = s
     this.musica.gain.cancelScheduledValues(ac.currentTime)
-    this.musica.gain.setTargetAtTime(0.24, ac.currentTime, 0.15)
+    this.musica.gain.setTargetAtTime(0.15, ac.currentTime, 0.15)
     return new Promise((ok) => {
       s.onended = () => {
         if (this.sonando === s) {
@@ -405,7 +404,7 @@ export class SonidoCasa {
     })
   }
   /** Lo que dice la casa. Falso si se ha cortado o no hay voz. */
-  dice(id: IdVoz, espera = 350) {
+  dice(id: IdVoz, espera = 120) {
     return this.sonar(this.urlVoz(id), espera)
   }
   /** Una frase en neerlandés. */
