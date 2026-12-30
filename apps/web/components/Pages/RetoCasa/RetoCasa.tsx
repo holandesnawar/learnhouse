@@ -1,0 +1,194 @@
+'use client'
+/**
+ * El reto de 7 días, en una casa (30/12/2026). Dirección: `/auth/reto`.
+ *
+ * Una casa de canal de noche, abierta por la mitad: cada cuarto es un sitio donde a la
+ * persona le falta el holandés. Contesta (`Preguntas`), ve su semana día a día, crea
+ * su cuenta y, desde entonces, cada día hecho enciende un cuarto (`MiCasa`).
+ *
+ * - `?t=` su enlace personal · `?ok=` el de confirmar el correo · `?nuevo=1` empezar
+ *   otra vez aunque el navegador recuerde un reto. Con la sesión abierta, el suyo.
+ * - ⚠️ Solo entran administradores, la lista de pruebas y Testers, AUNQUE el reto se abra
+ *   (org_config `reto.casa`, `services/reto/ajustes.py`). `/auth/primera-semana` sigue ahí
+ *   con su formulario de siempre por si esto no convence. Es el mismo reto por dentro.
+ * - El sonido, en `lib/nawar/casa/sonido.ts`; la casa, en `escena.ts`; lo que se
+ *   pregunta, en `preguntas.ts`; lo que dice la voz, en `voces.ts`. Los siete días los
+ *   arma la API (`services/reto/`).
+ */
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { ArrowLeft, SpeakerHigh, SpeakerSlash } from '@phosphor-icons/react'
+import { useLHSession } from '@components/Contexts/LHSessionContext'
+import { useAuth } from '@components/Contexts/AuthContext'
+import { pedir, type Plan } from '@components/Pages/RetoVoz/comun'
+import { BRAND } from '@/lib/brand'
+import { EscenaCasa } from '@/lib/nawar/casa/escena'
+import { SonidoCasa } from '@/lib/nawar/casa/sonido'
+import Preguntas from './Preguntas'
+import MiCasa, { type Velo } from './MiCasa'
+import { Titulo } from './piezas'
+import './casa.css'
+
+const CLAVE = 'nawar.reto.token'
+
+export default function RetoCasa() {
+  const params = useSearchParams()
+  const session = useLHSession() as any
+  const { signIn } = useAuth() as any
+  const sesion: string = session?.data?.tokens?.access_token || ''
+  const cargandoSesion = session?.status === 'loading'
+  const marco = useRef<HTMLDivElement>(null)
+  const toque = useRef<((c: string) => void) | null>(null)
+  const [escena, setEscena] = useState<EscenaCasa | null>(null)
+  const [sonido] = useState(() => new SonidoCasa())
+  const [mudo, setMudo] = useState(false)
+  const [lista, setLista] = useState(false)
+  const [velo, setVelo] = useState<Velo>('')
+  const [cab, setCab] = useState<{ v: number; atras: (() => void) | null }>({ v: 0, atras: null })
+  const [hora, setHora] = useState<[string, number]>(['#0b1230', 0])
+  const [estado, setEstado] = useState<{ casa: boolean; prueba: boolean } | null>(null)
+  const [token, setToken] = useState<string | null>(null)
+  const [plan, setPlan] = useState<Plan | null>(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (!marco.current) return
+    const e = new EscenaCasa(marco.current, (c) => toque.current?.(c))
+    e.alEncender = () => sonido.interruptor()
+    setEscena(e)
+    let vivo = true
+    void e.lista().then(() => vivo && setLista(true))
+    return () => {
+      vivo = false
+      e.quitar()
+      sonido.cerrar()
+    }
+  }, [sonido])
+
+  // Quién es: su enlace, el del correo, lo que recuerda el navegador o su sesión.
+  useEffect(() => {
+    if (cargandoSesion) return
+    let vivo = true
+    void (async () => {
+      const e = await pedir<{ casa: boolean; prueba: boolean }>('/estado', { sesion }).catch(() => ({ casa: false, prueba: false }))
+      if (!vivo) return
+      let t = params.get('t') || ''
+      if (params.get('ok')) t = (await pedir<{ token: string }>('/confirmar', { metodo: 'POST', cuerpo: { firma: params.get('ok') } }).catch((x) => (setError(x.message), { token: '' }))).token
+      if (!t && !params.get('nuevo')) {
+        try {
+          t = localStorage.getItem(CLAVE) || ''
+        } catch {}
+        if (!t && sesion) t = (await pedir<{ token: string }>('/mio', { sesion }).catch(() => ({ token: '' }))).token
+      }
+      if (!vivo) return
+      setEstado(e)
+      setToken((ya) => ya || t || null)
+      if (t) {
+        try {
+          localStorage.setItem(CLAVE, t)
+          if (params.get('ok')) window.history.replaceState(null, '', window.location.pathname)
+        } catch {}
+      }
+    })()
+    return () => {
+      vivo = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cargandoSesion, sesion])
+  useEffect(() => {
+    if (!token) return
+    let vivo = true
+    pedir<Plan>(`/plan/${encodeURIComponent(token)}`, { sesion })
+      .then((p) => vivo && (setPlan(p), setError('')))
+      .catch((e) => vivo && setError(e?.message || 'No se ha podido abrir tu reto.'))
+    return () => {
+      vivo = false
+    }
+  }, [token, sesion])
+
+  const onAvance = useCallback((v: number, atras: (() => void) | null, x: Velo) => {
+    setCab({ v, atras })
+    setVelo(x)
+  }, [])
+  const onHora = useCallback((c: string, v: number) => setHora([c, v]), [])
+  const onListo = useCallback(
+    (t: string, entrar?: { email: string; clave: string }) => {
+      try {
+        localStorage.setItem(CLAVE, t)
+        window.history.replaceState(null, '', window.location.pathname)
+      } catch {}
+      setCab({ v: 1, atras: null })
+      setToken(t)
+      // Entra también con su cuenta, para que otro día le baste el correo.
+      if (entrar && signIn) void signIn('credentials', { redirect: false, email: entrar.email, password: entrar.clave }).catch(() => {})
+    },
+    [signIn]
+  )
+  const otraVez = () => {
+    try {
+      localStorage.removeItem(CLAVE)
+    } catch {}
+    window.location.href = window.location.pathname
+  }
+
+  const listo = lista && !!escena && !!estado && (!token || !!plan || !!error)
+  const puede = !!estado?.casa
+  return (
+    <main className="cs">
+      <div className="cs-marco">
+        <div ref={marco} style={{ position: 'absolute', inset: 0 }} />
+        <div className="cs-hora" style={{ backgroundColor: hora[0], opacity: hora[1] }} />
+        <div className={`cs-velo ${velo}`} />
+        {listo && escena ? (
+          <>
+            <header className="cs-cab">
+              {!token && puede ? (
+                <div className="cs-bar">
+                  <i style={{ width: `${cab.v * 100}%` }} />
+                </div>
+              ) : null}
+              <div className="cs-fila">
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  {cab.atras && !token ? (
+                    <button type="button" className="cs-ic" style={{ marginLeft: -13 }} aria-label="Atrás" onClick={() => { sonido.clic(); cab.atras?.() }}>
+                      <ArrowLeft size={22} weight="bold" />
+                    </button>
+                  ) : null}
+                  <img src={BRAND.logo.oscuro} alt="Holandés Nawar" />
+                </div>
+                <button type="button" className="cs-ic" style={{ marginRight: -10 }} aria-label={mudo ? 'Poner el sonido' : 'Quitar el sonido'} onClick={() => { sonido.silencio(!mudo); setMudo(!mudo) }}>
+                  {mudo ? <SpeakerSlash size={23} /> : <SpeakerHigh size={23} />}
+                </button>
+              </div>
+            </header>
+            {token && plan ? (
+              <MiCasa token={token} sesion={sesion} plan={plan} escena={escena} sonido={sonido} onPlan={setPlan} onVelo={setVelo} />
+            ) : error ? (
+              <div className="cs-ui" style={{ justifyContent: 'flex-end' }}>
+                <div>
+                  <Titulo>No hemos podido entrar</Titulo>
+                  <p className="cs-sub">{error}</p>
+                  <button type="button" className="cs-go" style={{ marginTop: 20 }} onClick={otraVez}>
+                    Empezar de nuevo
+                  </button>
+                </div>
+              </div>
+            ) : puede ? (
+              <Preguntas escena={escena} sonido={sonido} utm={params as unknown as URLSearchParams} sesion={sesion} yo={session?.data?.user} prueba={estado.prueba} toque={toque} onAvance={onAvance} onHora={onHora} onListo={onListo} />
+            ) : (
+              <div className="cs-ui">
+                <div>
+                  <Titulo>Abrimos muy pronto</Titulo>
+                  <p className="cs-sub">El reto de 7 días para hablar holandés empieza en enero. Síguenos en Instagram y te avisamos.</p>
+                </div>
+              </div>
+            )}
+          </>
+        ) : null}
+        <div className={`cs-carga${listo ? ' f' : ''}`} data-cargando={listo ? undefined : ''}>
+          <img src={BRAND.n.oscuro} alt="" width={64} />
+        </div>
+      </div>
+    </main>
+  )
+}

@@ -56,6 +56,7 @@ class EmpezarIn(BaseModel):
     email: str = ""
     telefono: str = ""
     respuestas: dict = {}
+    clave: str = ""
     recorrido: Any = ""
     referrer: str = ""
     utm_source: str = ""
@@ -89,7 +90,8 @@ async def api_opciones():
 @router.get("/estado", summary="Si está abierto, y si quien mira lo está probando (público).")
 async def api_estado(current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
     a = await A.ajustes(db_session)
-    return {"abierto": a["abierto"], "salida": a["salida"] if a["salida"] > R.hoy_nl() else "", "prueba": await _en_pruebas(current_user, db_session)}
+    prueba = await _en_pruebas(current_user, db_session)
+    return {"casa": a["casa"] or prueba, "abierto": a["abierto"], "salida": a["salida"] if a["salida"] > R.hoy_nl() else "", "prueba": prueba}
 
 
 @router.get("/escuela", summary="La escuela por dentro (nombres y cifras) para enseñarla con candado a los invitados (público).")
@@ -119,7 +121,7 @@ async def api_empezar(
         cuerpo["recorrido"] = ",".join(str(x) for x in cuerpo["recorrido"])
     ajuste = await A.ajustes(db_session)
     prueba = False
-    if not ajuste["abierto"]:
+    if not ajuste["abierto"] or (datos.clave and not ajuste["casa"]):
         prueba = await _en_pruebas(current_user, db_session)
         if not prueba:
             raise HTTPException(status_code=403, detail="El reto todavía no está abierto. Vuelve pronto.")
@@ -127,6 +129,53 @@ async def api_empezar(
         return await R.empezar(cuerpo, db_session, prueba=prueba, salida=ajuste["salida"], correos_systeme=ajuste["correos_systeme"])
     except R.RetoError as exc:
         raise _error(exc)
+
+
+class PreviaIn(BaseModel):
+    respuestas: dict = {}
+
+
+class FirmaIn(BaseModel):
+    firma: str = ""
+
+
+@router.post("/previa", summary="Su semana, antes de dejar los datos (público).")
+async def api_previa(request: Request, body: PreviaIn):
+    permitido, _n, _espera = check_rate_limit(key=f"reto-previa:{get_client_ip(request)}", max_attempts=120, window_seconds=3600)
+    if not permitido:
+        raise HTTPException(status_code=429, detail="Demasiadas peticiones. Prueba en un rato.")
+    return R.previa(body.respuestas)
+
+
+@router.get("/casa", summary="Lo que querría decir en cada sitio, con su neerlandés, y los países (público).")
+async def api_casa():
+    from src.services.reto.situaciones import DECIR
+
+    return {"decir": DECIR, "origenes": [{"id": i, "nombre": es, "nl": nl} for i, es, nl in R.ORIGENES]}
+
+
+@router.get("/mio", summary="El reto de quien ha entrado con su cuenta.")
+async def api_mio(current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
+    if isinstance(current_user, AnonymousUser):
+        return {"token": ""}
+    return {"token": await R.mio(str(getattr(current_user, "email", "") or ""), db_session)}
+
+
+@router.post("/confirmar", summary="Abrió el enlace de su correo (público).")
+async def api_confirmar(body: FirmaIn, db_session: AsyncSession = Depends(get_db_session)):
+    from src.services.reto.cuenta import confirmar
+
+    try:
+        return {"token": await confirmar(body.firma, db_session)}
+    except R.RetoError as exc:
+        raise _error(exc)
+
+
+@router.post("/plan/{token}/reenviar", summary="Otra vez el correo para confirmar.")
+async def api_reenviar(request: Request, token: str, db_session: AsyncSession = Depends(get_db_session)):
+    _tope_ip(request, "reenviar", 5)
+    await R.reenviar(token, db_session)
+    return {"ok": True}
 
 
 @router.get("/plan/{token}", summary="El plan de esa persona: sus siete días (con el enlace personal).")

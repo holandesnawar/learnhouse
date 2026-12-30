@@ -37,5 +37,8 @@ class RetoSemana(SQLModel, table=True):
     voces: str = Field(default="{}", sa_column=Column(Text, default="{}"))
     # Se apuntó probándolo con el reto cerrado: ni Contactos ni Matrículas.
     prueba: bool = Field(default=False)
+    # Con cuenta (`services/reto/cuenta.py`): "no" hasta que abre el enlace de su
+    # correo, y luego cuándo. Vacío = se apuntó sin contraseña, no hace falta.
+    confirmado: str = Field(default="", max_length=40)
     created_at: str = ""
     updated_at: str = ""

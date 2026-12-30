@@ -13,7 +13,7 @@ import { Comparacion, GrabarTexto } from './AntesDespues'
 
 type Paso = { id: string; peso: number }
 
-export default function DiaPasos({ token, sesion, dia, plan, onPlan, onCerrar, onTerminar, onLlamada }: { token: string; sesion: string; dia: Dia; plan: Plan; onPlan: (p: Plan) => void; onCerrar: () => void; onTerminar: () => Promise<boolean>; onLlamada: () => void }) {
+export default function DiaPasos({ token, sesion, dia, plan, foto, onPlan, onCerrar, onTerminar, onLlamada }: { token: string; sesion: string; dia: Dia; plan: Plan; foto?: string; onPlan: (p: Plan) => void; onCerrar: () => void; onTerminar: () => Promise<boolean>; onLlamada: () => void }) {
   const pasos = useMemo<Paso[]>(() => {
     const l: Paso[] = [{ id: 'rida', peso: 1 }, { id: 'frases', peso: 2 }, { id: 'ejercicios', peso: 5 }]
     ;(dia.decir || []).forEach((_, k) => l.push({ id: `decir${k}`, peso: 1 }))
@@ -80,9 +80,9 @@ export default function DiaPasos({ token, sesion, dia, plan, onPlan, onCerrar, o
         <div className="mx-auto min-h-full w-full max-w-[640px] px-5 pt-4 sm:px-6" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 20px)', height: 'fit-content' }}>
           <div key={paso.id + (hecho ? 'x' : '')} className="flex flex-col [&>*]:flex-1" style={{ minHeight: 'calc(100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom))' }}>
             {hecho ? (
-              <Hecho dia={dia} plan={plan} token={token} sesion={sesion} onPlan={onPlan} onCerrar={onCerrar} onLlamada={onLlamada} />
+              <Hecho dia={dia} plan={plan} casa={!!foto} token={token} sesion={sesion} onPlan={onPlan} onCerrar={onCerrar} onLlamada={onLlamada} />
             ) : paso.id === 'rida' ? (
-              <Inicio dia={dia} onSeguir={seguir} />
+              <Inicio dia={dia} foto={foto} onSeguir={seguir} />
             ) : paso.id === 'frases' ? (
               <Frases dia={dia} onSeguir={seguir} />
             ) : paso.id === 'ejercicios' ? (
@@ -146,7 +146,7 @@ export default function DiaPasos({ token, sesion, dia, plan, onPlan, onCerrar, o
   )
 }
 
-function Inicio({ dia, onSeguir }: { dia: Dia; onSeguir: () => void }) {
+function Inicio({ dia, foto, onSeguir }: { dia: Dia; foto?: string; onSeguir: () => void }) {
   return (
     <div className="flex flex-col">
       <div className="flex-1">
@@ -154,6 +154,7 @@ function Inicio({ dia, onSeguir }: { dia: Dia; onSeguir: () => void }) {
         <h2 className={`mt-1.5 ${TITULO}`} style={POPPINS}>
           {dia.titulo}
         </h2>
+        {foto && !dia.video ? <img src={foto} alt="" className="mt-5 aspect-[16/11] w-full rounded-2xl object-cover" /> : null}
         {dia.video ? (
           <div className="mt-5 aspect-video overflow-hidden rounded-2xl bg-[#0B1020]">
             <iframe src={dia.video} title={`Vídeo del día ${dia.n}`} allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen className="h-full w-full border-0" />
@@ -220,7 +221,7 @@ function Frases({ dia, onSeguir }: { dia: Dia; onSeguir: () => void }) {
   )
 }
 
-function Hecho({ dia, plan, token, sesion, onPlan, onCerrar, onLlamada }: { dia: Dia; plan: Plan; token: string; sesion: string; onPlan: (p: Plan) => void; onCerrar: () => void; onLlamada: () => void }) {
+function Hecho({ dia, plan, casa, token, sesion, onPlan, onCerrar, onLlamada }: { dia: Dia; plan: Plan; casa?: boolean; token: string; sesion: string; onPlan: (p: Plan) => void; onCerrar: () => void; onLlamada: () => void }) {
   const siguiente = plan.dias.find((d) => d.n === dia.n + 1)
   const ultimo = dia.n === 7
   return (
@@ -245,7 +246,7 @@ function Hecho({ dia, plan, token, sesion, onPlan, onCerrar, onLlamada }: { dia:
         ) : null}
       </div>
       <button type="button" onClick={onCerrar} className={`${ultimo ? BOTON_2 + ' w-full rounded-2xl py-4' : BOTON} mt-8`}>
-        {ultimo ? 'Volver a mi reto' : 'Listo por hoy'}
+        {casa ? 'Encender la luz' : ultimo ? 'Volver a mi reto' : 'Listo por hoy'}
       </button>
     </div>
   )

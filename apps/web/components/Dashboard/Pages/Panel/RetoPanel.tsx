@@ -15,7 +15,7 @@ import { pedir } from '@components/Pages/RetoVoz/comun'
 import { useTramos } from './useTramos'
 import { BOTON, BOTON_PRINCIPAL, Cifra, Estado, Seccion, SUB, TABLA, TD, TH, Tira } from './ui'
 
-type Persona = { email: string; nombre: string; telefono: string; empezo: string; hechos: number; de: number; ultimo: string; motivo: string; bloqueo: string; meta: string; caliente: boolean; pulso_llamada: boolean; se_grabo: string[]; prueba: boolean; sin_preguntas: boolean }
+type Persona = { email: string; nombre: string; telefono: string; empezo: string; hechos: number; de: number; ultimo: string; motivo: string; bloqueo: string; meta: string; ahora?: string; caliente: boolean; pulso_llamada: boolean; se_grabo: string[]; prueba: boolean; sin_preguntas: boolean }
 type Datos = { ajustes: { abierto: boolean; salida: string; correos_systeme: boolean; videos: Record<string, string> }; guiones: Record<string, { titulo: string; texto: string }>; personas: Persona[] }
 const CAMPO = 'h-9 w-full rounded-lg border border-[#E6E8EE] bg-white px-3 text-[14px] outline-none focus:border-[#1D0084]'
 const RUTA = '/auth/primera-semana'
@@ -70,8 +70,12 @@ export default function RetoPanel() {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <Estado tono={a.abierto ? 'verde' : 'ambar'}>{a.abierto ? 'Abierto: se apunta quien tenga el enlace' : 'En pruebas: solo administradores y cuentas de prueba'}</Estado>
         <div className="flex flex-wrap gap-2 sm:ml-auto">
+          {/* La entrada nueva (30/12/2026): solo la ve quien está en pruebas, aunque el reto se abra. */}
+          <a href="/auth/reto?nuevo=1" target="_blank" rel="noreferrer" className={BOTON}>
+            <ExternalLink size={15} /> Probar la casa
+          </a>
           <a href={`${RUTA}?nuevo=1`} target="_blank" rel="noreferrer" className={BOTON}>
-            <ExternalLink size={15} /> Probarlo
+            <ExternalLink size={15} /> Probar el de siempre
           </a>
           <button
             type="button"
@@ -180,7 +184,7 @@ export default function RetoPanel() {
                     </td>
                     <td className={TD}>{p.motivo || (p.sin_preguntas ? 'Aún no ha contestado' : '—')}</td>
                     <td className={TD}>{p.bloqueo || '—'}</td>
-                    <td className={`${TD} max-w-[280px]`}>{p.meta || '—'}</td>
+                    <td className={`${TD} max-w-[280px]`}>{p.meta || p.ahora || '—'}</td>
                   </tr>
                 ))}
               </tbody>
