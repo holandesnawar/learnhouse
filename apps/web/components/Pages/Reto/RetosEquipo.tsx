@@ -6,7 +6,7 @@
  * - Por corregir: lo más antiguo primero, y a quien ha contestado.
  * - Quién falta: quién lo ha entregado cada semana (lo mira el monitor).
  * - Semanas: qué reto toca cada lunes (administradores).
- * - Banco: los 15 retos; un nativo los marca como revisados.
+ * - Banco: los 16 retos; un nativo los marca como revisados.
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'

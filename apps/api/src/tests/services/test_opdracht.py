@@ -17,7 +17,7 @@ def _jsonb_en_sqlite(tipo, compilador, **kw):
 
 
 def test_el_banco_esta_entero():
-    assert len(BANCO) == 15 and len({r["clave"] for r in BANCO}) == 15
+    assert len(BANCO) == 16 and len({r["clave"] for r in BANCO}) == 16
     for r in BANCO:
         d = O.limpiar_datos(r)
         assert d["duracion"]["facil"] and d["duracion"]["completa"] and d["frases"] and 12 in d["estandares"], d["titulo"]
@@ -179,7 +179,7 @@ async def test_de_grabar_a_la_correccion(db):
     with pytest.raises(O.RetoError, match="no se puede cambiar"):
         await O.programar(1, "2026-12-21", 1, db)
     p = await O.panel_equipo(1, db, await O.acceso(ADMIN, 1, db))
-    assert [a["nombre"] for a in p["alumnos"]] == ["Ana X"] and p["alumnos"][0]["semanas"][str(s.id)] == "corregida" and len(p["banco"]) == 15
+    assert [a["nombre"] for a in p["alumnos"]] == ["Ana X"] and p["alumnos"][0]["semanas"][str(s.id)] == "corregida" and len(p["banco"]) == 16
     # Al borrar la cuenta: sus 5 grabaciones, la palabra y la nota de voz.
     assert len(await O.archivos_de(ANA, db)) == len(facil) + 2
 

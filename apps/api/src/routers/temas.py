@@ -147,3 +147,14 @@ async def api_en_las_clases(org_id: int, semana: str, current_user: PublicUser =
         return {"clases": await T.poner_en_las_clases(org_id, semana, db_session)}
     except T.TemaError as exc:
         raise _error(exc)
+
+
+@router.get("/org/{org_id}/rueda", summary="La rueda de 16 temas con su tarea, en pruebas (solo se mira: no pone nada).")
+async def api_rueda(org_id: int, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
+    from src.services.novedades.novedades import en_pruebas
+    from src.services.temas import rueda
+
+    await _equipo(current_user, org_id, db_session)
+    if not await en_pruebas(current_user.id, org_id, db_session):
+        raise HTTPException(status_code=403, detail="Todavía está en pruebas")
+    return await rueda.pagina(org_id, db_session)

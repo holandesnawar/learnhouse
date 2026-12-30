@@ -13,7 +13,7 @@ junto con el progreso de cada alumno». Panel → Alumnos → Tareas y
   administradores, org_config `rubrica.clase`), que es la que tienen todos los
   alumnos nuevos. Una semana del calendario = la sesión de esa clase de lunes a
   domingo.
-- **El banco**: los 15 retos escritos en `services/opdracht/banco.py` (con lo
+- **El banco**: los 16 retos escritos en `services/opdracht/banco.py` (con lo
   que se haya cambiado y revisado en Retos), pasados a las cinco partes de una
   tarea (`tarea_de_reto`). No se toca el reto de la semana, que sigue en pruebas.
 - **Quién**: pone la tarea un administrador, o un profe con la rúbrica
@@ -27,6 +27,8 @@ junto con el progreso de cada alumno». Panel → Alumnos → Tareas y
 - **El alumno** la ve en su Inicio y en la campana (`para_el_alumno`,
   `avisos_de_tarea`) desde el día de la clase. Con la rúbrica apagada, solo los
   administradores y la lista de pruebas (`rubrica.la_ve_como_alumno`).
+- **Se entrega hasta el lunes siguiente** (30/12/2026, el usuario): lo pone
+  `T.guardar_rubrica_tarea` si la semana no tenía plazo. Se puede cambiar.
 
 Todo se calcula al preguntar: no se guarda ningún estado.
 """

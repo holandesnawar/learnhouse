@@ -10,7 +10,7 @@ y sepa lo que se espera de él cada semana, valorando su progreso y corrigiendo
 la pronunciación».
 
 Cómo funciona:
-- Un banco de 15 retos (`banco.py`), cada uno una situación real. Cada semana
+- Un banco de 16 retos (`banco.py`), cada uno una situación real. Cada semana
   (su lunes) tiene UN reto para todos, así la Masterclass y el Spreek Club van
   del mismo tema. Como entra gente cada semana con otro nivel, cada reto tiene
   dos versiones, `facil` y `completa`, y la elige el alumno.

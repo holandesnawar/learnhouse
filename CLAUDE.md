@@ -12630,3 +12630,13 @@ Un closer cobró 300 € como señal a quien iba a pagar el resto a plazos: ni e
 - **El pago adelantado es SIEMPRE de 400 €** («no a elegir»): `PLAZOS_PANEL` y `adelanto_fijo` en `plazos.py`. Solo un administrador
   pone otro; los meses sí se eligen. Una señal de menos de 400 € no la financia un closer: cobra antes lo que falta. Donde ponga 300 € o «de 300 a 400», es de antes.
 - **Ventas → Llamadas**: la cita se abre en el lateral, con el mismo `Marco` que las fichas de Matrículas (`pie` = la barra de abajo). No volver a la ventana del centro.
+
+## La rueda de 16 temas y su tarea (30/12/2026, EN PRUEBAS)
+Usuario: «no hay correlación real entre lo que enseñamos y las 16 semanas… igual la solución es la tarea… entregarla siempre para máximo
+lunes». Las lecciones grabadas son el camino; las clases en directo **giran**: 16 temas que se repiten, ninguno necesita el anterior y cada
+uno acaba en una tarea. Lo que explica la Masterclass es lo que hace falta para esa tarea.
+- `services/temas/rueda.py` (cabecera: LEERLA) y Panel → Clases → Temas de clase → «La rueda» (`Temas/Rueda.tsx`). La ve quien está en
+  pruebas y es del equipo. **Solo se mira**: no escribe en el plan ni pone tareas. Ponerla en marcha, sin hacer, espera su visto bueno.
+- Con las 16, cada estándar del 5 al 12 sale dos veces o más (lo exige `test_rueda.py`). Tarea nueva: «formulario» (estándar 6).
+- **La tarea con rúbrica se entrega hasta el lunes siguiente** (`T.lunes_siguiente`, al ponerla, si no había plazo); las de antes, el domingo.
+- Sin decidir: quién corrige y qué pasa con las Conversatieles.
