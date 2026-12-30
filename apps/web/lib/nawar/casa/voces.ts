@@ -45,5 +45,4 @@ export const VOCES_POSIBLES = [
   { id: 'UOIqAnmS11Reiei1Ytkc', nombre: 'Carolina' },
   { id: 'h2cd3gvcqTp3m65Dysk7', nombre: 'Carolina Ruiz' },
   { id: 'ERYLdjEaddaiN9sDjaMX', nombre: 'Gabriela' },
-  { id: '1eHrpOW5I9BcxjSRjbzJ', nombre: 'Raquel' },
 ] as const
