@@ -310,6 +310,9 @@ async def ficha_cliente(
     for plan in planes:
         datos_plan = resumen_plan(plan)
         for p in datos_plan["pagos"]:
+            # El pago adelantado de una reserva ya sale abajo, con los suyos.
+            if str(p["factura"]).startswith("reserva:"):
+                continue
             pagos.append(
                 {
                     "fecha": p["fecha"],
@@ -335,7 +338,7 @@ async def ficha_cliente(
                 "fecha": pago.paid_at or pago.created_at,
                 "importe_cents": pago.importe_cents or 0,
                 "moneda": pago.currency or "eur",
-                "producto": NOMBRE_TIPO.get(pago.tipo, "Pago"),
+                "producto": "Pago adelantado" if _reserva.estado == "financiada" else NOMBRE_TIPO.get(pago.tipo, "Pago"),
             }
         )
     pagos.sort(key=lambda p: str(p["fecha"] or ""), reverse=True)

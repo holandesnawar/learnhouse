@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { repartir, textoPlan } from '../plazosNuestros'
+import { masMeses, repartir, textoPlan } from '../plazosNuestros'
 
 describe('los plazos con nosotros', () => {
   it('el primero más alto y los demás iguales', () => {
@@ -11,4 +11,10 @@ describe('los plazos con nosotros', () => {
     expect(textoPlan(repartir(79700, 3))).toBe('3 pagos de 265,67 € (797 €)')
     for (const [t, n, p] of [[79700, 5, 30000], [49700, 3, 0], [79700, 5, 40000]]) expect(repartir(t, n, p).reduce((a, b) => a + b, 0)).toBe(t)
   })
+})
+
+it('las fechas de los pagos, como las cuenta Stripe', () => {
+  const t = (iso: string) => Date.parse(iso) / 1000
+  const enero = t('2027-01-30T21:00:00Z')
+  expect([1, 2, 3].map((n) => masMeses(enero, n))).toEqual([t('2027-02-28T21:00:00Z'), t('2027-03-30T21:00:00Z'), t('2027-04-30T21:00:00Z')])
 })

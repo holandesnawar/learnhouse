@@ -13,7 +13,7 @@ import {
 } from '@stripe/react-stripe-js'
 import { Check, ChevronDown, ShieldCheck } from 'lucide-react'
 import { getSchoolUrl } from '@services/config/config'
-import { repartir } from '@/lib/nawar/plazosNuestros'
+import { masMeses, repartir } from '@/lib/nawar/plazosNuestros'
 import { BRAND } from '@/lib/brand'
 import { AvisoAcceso, BotonEnviar, BotonIr } from '@components/Auth/MarcoAcceso'
 import '@components/Auth/acceso.css'
@@ -139,8 +139,10 @@ function MissingParams() {
 }
 
 /** El título. Con un pago por partes (señal o lo que falta, ver `TipoPago`) dice qué se está pagando. */
-export function CabeceraPago({ tipo = '', cuotas = 0 }: { tipo?: TipoPago; cuotas?: number }) {
-  const [a, b] = cuotas
+export function CabeceraPago({ tipo = '', cuotas = 0, resto = 0 }: { tipo?: TipoPago; cuotas?: number; resto?: number }) {
+  const [a, b] = resto
+    ? ['Guarda', 'cómo pagas el resto.']
+    : cuotas
     ? ['Tu matrícula,', `en ${cuotas} pagos.`]
     : tipo === 'resto'
       ? ['Completa', 'tu matrícula.']
@@ -238,6 +240,7 @@ function CajaDeStripe({
   fullName,
   tipo = '',
   cuotas = 0,
+  resto = 0,
 }: {
   clientSecret: string
   stripePromise: Promise<StripeJS | null>
@@ -245,14 +248,15 @@ function CajaDeStripe({
   fullName: string
   tipo?: TipoPago
   cuotas?: number
+  resto?: number
 }) {
   return (
     <>
-      <CabeceraPago tipo={tipo} cuotas={cuotas} />
-      <PagandoComo email={email} fullName={fullName} corregir={!tipo && !cuotas} />
+      <CabeceraPago tipo={tipo} cuotas={cuotas} resto={resto} />
+      <PagandoComo email={email} fullName={fullName} corregir={!tipo && !cuotas && !resto} />
       {/* En una señal (50 €) hablar de pagar a plazos confunde; y en el plan
           propio de plazos, Klarna es justo lo que no ha funcionado. */}
-      {tipo === 'senal' || cuotas ? null : <AvisoPlazos />}
+      {tipo === 'senal' || cuotas || resto ? null : <AvisoPlazos />}
       {/* Los colores de DENTRO de este recuadro (botón, campos) no se cambian
           aquí: salen de la marca puesta en Stripe (Configuración → Marca). */}
       <div className="pg-stripe">
@@ -422,7 +426,8 @@ function DesglosePlazos({
   return (
     <div className="pg-dinero">
       <div className="pg-fila total">
-        <span>Hoy pagas</span>
+        {/* Más alto que los demás: es el pago adelantado (30/12/2026). */}
+        <span>{cuotaCents > siguientes[0] + 1 ? 'Pago adelantado, hoy' : 'Hoy pagas'}</span>
         <span className="cifra">{money(cuotaCents / 100)}</span>
       </div>
       <div className="pg-fila">
@@ -452,6 +457,50 @@ function DesglosePlazos({
   )
 }
 
+/**
+ * Ya pagó por adelantado y está dentro: aquí solo guarda con qué paga el resto
+ * (30/12/2026, apps/api/src/services/payments/pago_adelantado.py). Hoy, 0 €, salvo
+ * que la fecha del primer cobro ya haya pasado (`dia` a 0).
+ */
+function DesgloseResto({ resto, cuotaCents, totalCents, prevCents, dia, money }: {
+  resto: number
+  cuotaCents: number
+  totalCents: number
+  prevCents: number
+  dia: number
+  money: (v: number) => string
+}) {
+  const pagos = repartir(totalCents - prevCents, resto)
+  const fechaDe = (i: number) =>
+    new Date(masMeses(dia || Date.now() / 1000, i) * 1000).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'Europe/Amsterdam' })
+  return (
+    <div className="pg-dinero">
+      <div className="pg-fila total">
+        <span>Hoy pagas</span>
+        <span className="cifra">{money(dia ? 0 : cuotaCents / 100)}</span>
+      </div>
+      <div className="pg-fila">
+        <span>Ya has pagado</span>
+        <span>{money(prevCents / 100)}</span>
+      </div>
+      {pagos.map((c, i) => (
+        <div key={i} className="pg-fila">
+          <span>{i === 0 && !dia ? 'Hoy' : `El ${fechaDe(i)}`}</span>
+          <span>{money(c / 100)}</span>
+        </div>
+      ))}
+      <div className="pg-fila">
+        <span>Total</span>
+        <span>{money(totalCents / 100)}</span>
+      </div>
+      <p className="pg-nota">IVA incluido</p>
+      <p className="pg-nota">
+        <b>Ya estás dentro de la escuela.</b> Los pagos se cobran solos y, al terminar, se acaba: no hay nada que cancelar.
+      </p>
+    </div>
+  )
+}
+
 export function CourseSummary({
   amountCents,
   currency,
@@ -459,6 +508,8 @@ export function CourseSummary({
   totalCents = 0,
   prevCents = 0,
   cuotas = 0,
+  resto = 0,
+  dia = 0,
   pagos = null,
 }: {
   amountCents: number
@@ -467,6 +518,9 @@ export function CourseSummary({
   totalCents?: number
   prevCents?: number
   cuotas?: number
+  /** Tras un pago adelantado: cuántos pagos quedan y el día del primero (segundos). */
+  resto?: number
+  dia?: number
   /** Financiando por Mollie: qué paga y cuándo, según lo que elija. El primero va en grande. */
   pagos?: { cuando: string; cents: number }[] | null
 }) {
@@ -485,7 +539,9 @@ export function CourseSummary({
 
   return (
     <PanelCurso>
-      {cuotas && amountCents > 0 ? (
+      {resto && totalCents > 0 ? (
+        <DesgloseResto resto={resto} cuotaCents={amountCents} totalCents={totalCents} prevCents={prevCents} dia={dia} money={money} />
+      ) : cuotas && amountCents > 0 ? (
         <DesglosePlazos cuotas={cuotas} cuotaCents={amountCents} totalCents={totalCents} money={money} />
       ) : tipo && totalCents > 0 ? (
         <DesglosePorPartes tipo={tipo} amountCents={amountCents} totalCents={totalCents} prevCents={prevCents} money={money} />
@@ -567,6 +623,11 @@ function CheckoutPageBody() {
   const cuotasCrudo = parseInt(sp.get('cuotas') || '0', 10) || 0
   const cuotas = cuotasCrudo >= 2 && cuotasCrudo <= 12 ? cuotasCrudo : 0
 
+  // El resto tras un pago adelantado: ver `DesgloseResto`.
+  const restoCrudo = parseInt(sp.get('resto') || '0', 10) || 0
+  const resto = restoCrudo >= 1 && restoCrudo <= 6 ? restoCrudo : 0
+  const dia = parseInt(sp.get('dia') || '0', 10) || 0
+
   const stripePromise = React.useMemo<Promise<StripeJS | null> | null>(() => {
     if (!publishableKey) return null
     return loadStripe(publishableKey)
@@ -592,6 +653,8 @@ function CheckoutPageBody() {
           totalCents={totalCents}
           prevCents={prevCents}
           cuotas={cuotas}
+          resto={resto}
+          dia={dia}
         />
       }
     >
@@ -608,6 +671,7 @@ function CheckoutPageBody() {
           fullName={fullName}
           tipo={tipo}
           cuotas={cuotas}
+          resto={resto}
         />
       ) : (
         <Elements stripe={stripePromise} options={{ clientSecret, appearance: NAWAR_APPEARANCE, locale: 'es' }}>

@@ -80,10 +80,11 @@ export default function ResumenDinero() {
   const fin = moverMes(mes, 5) < ultimo ? moverMes(mes, 5) : ultimo
   const seis = Array.from({ length: 6 }, (_, i) => fila(moverMes(fin, i - 5)))
   const cats = Object.entries(f.por_categoria).sort((a, b) => b[1] - a[1])
-  const deben = planes.filter(necesitaAlgo)
+  const deben = planes.filter((p) => necesitaAlgo(p) && !p.sin_tarjeta)
   const comisiones = clientes.filter((c) => c.comision && !c.comision.pagada && c.comision.con_llamada)
   const pendiente = [
     { n: deben.length, que: deben.length === 1 ? '1 persona debe un pago' : `${deben.length} personas deben un pago`, detalle: deben.slice(0, 3).map((p) => p.nombre || p.email).join(', '), href: '/dash/estadisticas?tab=cobros&ver=debe' },
+    ...[planes.filter((p) => p.sin_tarjeta && !p.cerrado)].map((l) => ({ n: l.length, que: l.length === 1 ? 'A 1 persona le falta guardar su tarjeta' : `A ${l.length} personas les falta guardar su tarjeta`, detalle: l.slice(0, 3).map((p) => p.nombre || p.email).join(', '), href: '/dash/estadisticas?tab=plazos' })),
     { n: datos.por_cobrar_cents, que: `${euros(datos.por_cobrar_cents)} por cobrar`, detalle: 'De los pagos a plazos que faltan', href: '/dash/estadisticas?tab=cobros&ver=plazos' },
     {
       n: comisiones.length,

@@ -294,6 +294,14 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
         detalle={`Ha pagado ${euros(ficha.reserva.pagado_cents)} de ${euros(ficha.reserva.total_cents)}. Entra en la escuela cuando lo complete.`}
       />
     )
+  } else if (ficha.reserva?.estado === 'financiada') {
+    paso = (
+      <Paso
+        color="#C28A1A"
+        titulo="Ya tiene acceso: falta que guarde su tarjeta"
+        detalle="Mándale su enlace, en «Cobrar». Luego lo tienes en su ficha de alumno, en Pagos."
+      />
+    )
   } else if (t.etapa === 'nuevo' || t.etapa === 'llamar' || t.etapa === 'no-contesta') {
     paso = (
       <Paso
@@ -498,7 +506,8 @@ export default function FichaLead({ ficha, setFicha, cargar, onClose, onCambio, 
           </p>
         ) : (
           <>
-            <EnlacePago email={ficha.email} nombre={ficha.nombre} telefono={ficha.telefono} />
+            {/* Ya entró con un pago adelantado: el resto va solo, no hay nada más que cobrar. */}
+            {ficha.reserva?.estado === 'financiada' ? null : <EnlacePago email={ficha.email} nombre={ficha.nombre} telefono={ficha.telefono} />}
             <div className="mt-3 pt-3 border-t border-[#F0F1F5]">{plaza}</div>
           </>
         )}

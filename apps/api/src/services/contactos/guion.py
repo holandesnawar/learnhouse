@@ -109,8 +109,8 @@ ENFOQUE_DE_FABRICA = """## Qué ha cambiado (desde el 26/10/2026)
 
 ## Precio
 - 797 €, IVA incluido. De una vez con iDEAL o tarjeta, o repartido con in3, Scalapay o Klarna, sin recargo.
-- Si no se lo aprueban: con nosotros, hoy de 300 a 400 € y el resto en 3 meses, 797 € en total. Entra con el primer pago. En su ficha, «Cobrar» → «Plazos con nosotros».
-- Si en la llamada no le funciona el pago, puede reservar su plaza con una señal de 50 € («Cobrar una señal» en su ficha). Con la señal no entra todavía: entra al pagar el resto.
+- Si no se lo aprueban: con nosotros, hoy de 300 a 400 € y el resto en 3 meses, 797 € en total. Entra con el primer pago. En su ficha, «Cobrar» → «Pago adelantado y el resto a plazos».
+- Si en la llamada no le funciona el pago, puede reservar su plaza con una señal de 50 € («Cobrar una señal (sin acceso)» en su ficha). Con la señal no entra todavía: entra al pagar el resto.
 - Garantía de 15 días: si no es para él, escribe a soporte@holandesnawar.com y se le devuelve el 100 %.
 
 ## Cómo contarlo en la llamada

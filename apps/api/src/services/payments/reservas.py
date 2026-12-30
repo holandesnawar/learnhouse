@@ -119,9 +119,16 @@ def importe_a_cobrar(pedido: int, total_cents: int, pagado_cents: int) -> int:
     return importe
 
 
+def _primer_cobro(cuando: str) -> str:
+    from src.services.payments.pago_adelantado import primer_cobro
+
+    return primer_cobro(cuando)
+
+
 def resumen(reserva: ReservaPlaza, pagos: list[ReservaPago]) -> dict:
     total = int(reserva.total_cents or 0)
     pagado = int(reserva.pagado_cents or 0)
+    cuando = max((str(p.paid_at or "") for p in pagos if p.estado == "pagado"), default="")
     return {
         "id": reserva.id,
         "email": reserva.email,
@@ -136,6 +143,8 @@ def resumen(reserva: ReservaPlaza, pagos: list[ReservaPago]) -> dict:
         "created_at": reserva.created_at,
         "completada_at": reserva.completada_at,
         "cancelada_at": reserva.cancelada_at,
+        # Si el resto se financia (pago_adelantado.py), el día del primer cobro.
+        "primer_cobro": _primer_cobro(cuando) if reserva.estado == "abierta" and pagado > 0 else "",
         "pagos": [
             {
                 "id": p.id,
@@ -403,6 +412,8 @@ async def comprobar_enlace(token: str, db_session: AsyncSession) -> tuple[dict, 
     ).scalars().first()
     if reserva is None or reserva.estado == "cancelada":
         raise HTTPException(status_code=410, detail="Esta reserva ya no está activa")
+    if reserva.estado == "financiada":
+        raise HTTPException(status_code=409, detail="El resto lo pagas a plazos, con otro enlace. Pídenoslo si no lo tienes")
     if reserva.estado == "completada":
         raise HTTPException(status_code=409, detail="Ya está todo pagado. ¡Revisa tu correo para entrar en la escuela!")
     # Pagó la formación por otro camino mientras tenía la reserva abierta: no

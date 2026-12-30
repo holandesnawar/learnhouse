@@ -71,6 +71,7 @@ import asyncio
 from src.services.payments.nombre import NOMBRE_FORMACION, producto_al_dia
 from src.services.email.utils import en_hilo
 
+import calendar
 import json
 import logging
 import os
@@ -339,6 +340,25 @@ def _fecha_corta(ts: Any) -> str:
         return ""
 
 
+def mas_meses(ts: int, n: int) -> int:
+    """El mismo día y hora, `n` meses después; si ese mes no llega (31), su último
+    día. Igual que cuenta los meses Stripe."""
+    d = datetime.fromtimestamp(int(ts), tz=timezone.utc)
+    y, m = divmod(d.month - 1 + n, 12)
+    y, m = d.year + y, m + 1
+    return int(d.replace(year=y, month=m, day=min(d.day, calendar.monthrange(y, m)[1])).timestamp())
+
+
+#: Un plan con el pago adelantado ya cobrado y sin tarjeta todavía: en lugar de la
+#: suscripción lleva «pendiente:<reserva>» (la columna es única). 30/12/2026,
+#: pago_adelantado.py.
+SIN_TARJETA = "pendiente:"
+
+
+def sin_tarjeta(plan: PlanPagos) -> bool:
+    return (plan.stripe_subscription_id or "").startswith(SIN_TARJETA)
+
+
 def _iso(ts: Any) -> str:
     try:
         return datetime.fromtimestamp(int(ts), tz=timezone.utc).isoformat()
@@ -412,6 +432,8 @@ def resumen(plan: PlanPagos) -> dict:
             if v.get("estado") != "anulada"
         ],
         "sin_enlace": pagos_sin_factura(plan) if plan.estado == "cancelado" else [],
+        # Pagó por adelantado y aún no ha guardado la tarjeta para el resto.
+        "sin_tarjeta": sin_tarjeta(plan) and plan.estado != "completado",
         # «Cerrar el plan» (17/12/2026): {at, por, motivo} o None.
         "cerrado": leer_cerrado(getattr(plan, "cerrado", "") or ""),
     }
@@ -827,7 +849,7 @@ def asegurar_final(plan: PlanPagos) -> str:
     Devuelve el id del calendario. Hay que haber llamado a `_usar_stripe()`."""
     import stripe
 
-    if plan.stripe_schedule_id or not plan.stripe_subscription_id:
+    if plan.stripe_schedule_id or not plan.stripe_subscription_id or sin_tarjeta(plan):
         return plan.stripe_schedule_id
     sub = stripe.Subscription.retrieve(plan.stripe_subscription_id)
     ya = _id(_v(sub, "schedule"))
@@ -845,7 +867,29 @@ def asegurar_final(plan: PlanPagos) -> str:
     ]
     # Un tramo por importe: con 497 € en 3, dos meses a 165,67 (el precio con
     # el que se pagó el primero) y uno a 165,66. Con cuotas iguales, uno solo.
-    partes = tramos(partes_de(plan))
+    desde = int(getattr(plan, "sub_desde", 0) or 0)
+    partes = tramos(partes_de(plan)[desde:])
+    if desde:
+        # El pago adelantado se cobró aparte y la suscripción empieza sin cobrar
+        # nada: los meses cuentan desde el primer cobro, no desde hoy.
+        inicio = int(_v(fase, "start_date", 0) or 0)
+        ancla = int(_v(sub, "trial_end", 0) or _v(sub, "billing_cycle_anchor", 0) or 0)
+        ancla = max(ancla, inicio)
+        fases_nuevas, hechos = [], 0
+        for i, (importe, meses) in enumerate(partes):
+            hechos += meses
+            fases_nuevas.append(
+                {
+                    "items": items if i == 0 else [{"price": precio_plazos(importe), "quantity": 1}],
+                    "end_date": mas_meses(ancla, hechos),
+                    "proration_behavior": "none",
+                    **({"start_date": inicio} if i == 0 else {}),
+                    **({"trial_end": ancla} if i == 0 and _v(sub, "trial_end") else {}),
+                }
+            )
+        stripe.SubscriptionSchedule.modify(_id(calendario), end_behavior="cancel", phases=fases_nuevas)
+        plan.stripe_schedule_id = _id(calendario)
+        return plan.stripe_schedule_id
     nuevas = [
         {
             "items": items,
@@ -1092,6 +1136,14 @@ async def sincronizar(plan: PlanPagos, db_session: AsyncSession, avisar: bool = 
     eso sigue siendo cosa de la tarea diaria y del panel, como siempre."""
     import stripe
 
+    if sin_tarjeta(plan):
+        # Aún no hay suscripción: ¿ha guardado ya su tarjeta y se perdió el aviso?
+        from src.services.payments.pago_adelantado import mirar_sesion
+
+        if not await mirar_sesion(plan, db_session):
+            plan.sincronizado_at = _ahora()
+            await _guardar(plan, db_session)
+            return resumen(plan)
     sub = await asyncio.to_thread(stripe.Subscription.retrieve, plan.stripe_subscription_id)
     facturas = leer_facturas(plan.facturas)
     fallidas = []
@@ -1238,6 +1290,12 @@ async def apuntar_pago_fuera(plan_id: int, nota: str, por: str, db_session: Asyn
         pagadas=len(facturas), cuotas=plan.cuotas,
         estado_stripe="canceled" if plan.estado == "cancelado" else "",
     )
+    if sin_tarjeta(plan):
+        # Sin suscripción nadie mueve la fecha: el siguiente, un mes después.
+        plan.proximo_cobro = (
+            "" if plan.estado == "completado" or not plan.proximo_cobro
+            else _iso(mas_meses(int(datetime.fromisoformat(plan.proximo_cobro).timestamp()), 1))
+        )
     await _guardar(plan, db_session)
     return {**resumen(plan), "aviso": aviso}
 
@@ -1269,7 +1327,7 @@ def extras_abiertos(plan: PlanPagos) -> dict:
     return {k: v for k, v in leer_extra(getattr(plan, "cobros_extra", "") or "{}").items() if v.get("estado") == "abierta"}
 
 
-def facturas_repetidas(facturas_sub: list, cobradas: dict, extras: dict) -> tuple[list[str], list[str]]:
+def facturas_repetidas(facturas_sub: list, cobradas: dict, extras: dict, desde: int = 0) -> tuple[list[str], list[str]]:
     """Dos facturas para el MISMO pago (04/12/2026, caso Andrés): la de la
     suscripción que Stripe dejó sin cobrar y el enlace suelto de «Cobrar lo que
     falta». Cuando una de las dos se paga, la otra sobra y hay que anularla, o
@@ -1277,7 +1335,8 @@ def facturas_repetidas(facturas_sub: list, cobradas: dict, extras: dict) -> tupl
 
     El número de pago de cada factura de la suscripción es su orden (por fecha)
     entre las que cuentan (pagadas, abiertas o incobrables): la suscripción
-    factura un pago al mes. Los enlaces sueltos llevan sus números.
+    factura un pago al mes. Los enlaces sueltos llevan sus números. `desde`: los
+    pagos que se hicieron antes de que empezara la suscripción (`sub_desde`).
 
     Devuelve (facturas de la suscripción que anular, enlaces sueltos que anular).
     """
@@ -1290,7 +1349,7 @@ def facturas_repetidas(facturas_sub: list, cobradas: dict, extras: dict) -> tupl
             continue
         validas.append(inv)
     validas.sort(key=lambda i: int(_v(i, "created", 0) or 0))
-    por_numero = {n: inv for n, inv in enumerate(validas, start=1)}
+    por_numero = {n: inv for n, inv in enumerate(validas, start=1 + int(desde or 0))}
     pagados_suelto = set()
     for clave in (cobradas or {}):
         if "#" in str(clave):
@@ -1319,7 +1378,9 @@ async def _anular_repetidas(plan: PlanPagos, facturas_sub: list) -> set[str]:
     extras = leer_extra(plan.cobros_extra or "{}")
     if not extras:
         return set()
-    anular_sub, anular_extra = facturas_repetidas(facturas_sub, leer_facturas(plan.facturas), extras)
+    anular_sub, anular_extra = facturas_repetidas(
+        facturas_sub, leer_facturas(plan.facturas), extras, int(getattr(plan, "sub_desde", 0) or 0)
+    )
     hechas: set[str] = set()
     for fid in anular_sub + anular_extra:
         try:
@@ -1621,7 +1682,7 @@ async def cerrar_plan(plan_id: int, motivo: str, por: str, en_stripe: bool, db_s
         from src.services.payments.payments import _usar_stripe
 
         _usar_stripe()
-        sub_id = plan.stripe_subscription_id or ""
+        sub_id = "" if sin_tarjeta(plan) else plan.stripe_subscription_id or ""
         if sub_id:
             try:
                 sub = await asyncio.to_thread(stripe.Subscription.retrieve, sub_id)

@@ -12,6 +12,10 @@
  * El servidor recorta el importe a lo pendiente al abrirlo y solo da acceso
  * cuando lo pagado llega al total (services/payments/reservas.py).
  *
+ * ⚠️ Una señal NO es un pago adelantado (30/12/2026): con el pago adelantado entra
+ * hoy y el resto se cobra solo cada mes (en `EnlacePago`). Si ya se cobró como
+ * señal, «Financiar lo que falta» la convierte (services/payments/pago_adelantado.py).
+ *
  * El total distinto del precio, cambiarlo y cancelar: solo administradores.
  */
 
@@ -24,7 +28,9 @@ import {
   cambiarTotalReserva,
   cancelarReserva,
   crearEnlaceReserva,
+  financiarResto,
   getPrecioReserva,
+  type PlanPagos,
   type Reserva,
 } from '@services/stats/contactos'
 import { Copy, Loader2, Lock, X } from 'lucide-react'
@@ -33,6 +39,8 @@ import { BOTON, BOTON_PELIGRO, BOTON_PRINCIPAL, META } from './ui'
 import { numeroWhatsApp } from '@/lib/nawar/telefono'
 import { confirmar } from '@lib/nawar/confirmar'
 import { euros } from '@services/panel/panel'
+import { repartir, textoPlan } from '@/lib/nawar/plazosNuestros'
+import EnlaceTarjeta from './EnlaceTarjeta'
 
 function fecha(iso: string): string {
   if (!iso) return ''
@@ -104,6 +112,10 @@ export default function ReservaPlaza({
   const [ocupado, setOcupado] = useState(false)
   const [enlace, setEnlace] = useState<{ url: string; texto: string; mensaje: string } | null>(null)
   const [editandoTotal, setEditandoTotal] = useState(false)
+
+  const [financiando, setFinanciando] = useState(false)
+  const [meses, setMeses] = useState(3)
+  const [financiado, setFinanciado] = useState<{ url: string; correo: boolean; plan: PlanPagos } | null>(null)
 
   const partes = (nombre || '').trim().split(/\s+/).filter(Boolean)
   const primerNombre = partes[0] || ''
@@ -180,6 +192,22 @@ export default function ReservaPlaza({
     toast.success('Total cambiado')
   }
 
+  async function financiar() {
+    if (!abierta) return
+    const ok = await confirmar(
+      `¿Dar acceso a ${primerNombre || email} y cobrar el resto a plazos? Le llega ahora el correo para crear su contraseña. Los ${euros(abierta.pagado_cents)} que ya pagó pasan a ser su pago adelantado.`,
+      { boton: 'Dar acceso y financiar' }
+    )
+    if (!ok) return
+    setOcupado(true)
+    const r = await financiarResto(org?.id, abierta.id, meses, accessToken)
+    setOcupado(false)
+    if (!r.ok || !r.datos) return toast.error(r.error || 'No se ha podido hacer')
+    setFinanciado({ url: r.datos.url, correo: r.datos.correo, plan: r.datos.plan })
+    setEnlace(null)
+    onCambio(r.datos.reserva)
+  }
+
   async function cancelar() {
     if (!abierta) return
     const ok = await confirmar(
@@ -195,6 +223,21 @@ export default function ReservaPlaza({
     onCambio(r.datos)
   }
 
+  // ── recién financiado: falta mandarle el enlace para guardar su tarjeta ──
+  if (financiado) {
+    return (
+      <div className="w-full rounded-md border border-[#E5E7EB] px-3 py-3 space-y-2.5">
+        <p className="text-[13.5px] font-semibold text-gray-900">Ya tiene acceso. Mándale este enlace</p>
+        {financiado.correo ? null : (
+          <p className="text-[13px] text-[#B91C1C]">
+            Su cuenta está creada, pero el correo para la contraseña no ha salido. Dale el enlace desde su ficha de alumno, en Acceso.
+          </p>
+        )}
+        <EnlaceTarjeta plan={financiado.plan} url={financiado.url} nombre={nombre} telefono={telefono} />
+      </div>
+    )
+  }
+
   // ── sin reserva abierta ──
   if (!abierta) {
     if (esAlumno) return null
@@ -203,8 +246,11 @@ export default function ReservaPlaza({
         {formulario ? (
           <div className="rounded-md border border-[#E5E7EB] px-3 py-3 space-y-2.5">
             <p className="text-[12.5px] text-gray-800">
-              <strong className="font-semibold">Señal para reservar su plaza.</strong> Paga esto ahora y la plaza queda
-              guardada; <strong className="font-semibold">no entra a la escuela</strong> hasta que complete el total.
+              <strong className="font-semibold">Solo guarda la plaza.</strong> Paga esto ahora y{' '}
+              <strong className="font-semibold">no entra en la escuela</strong> hasta que complete el total.
+            </p>
+            <p className="text-[12.5px] text-[#8A6A2A]">
+              ¿Paga una parte hoy y el resto cada mes? Eso no es una señal: usa arriba «Pago adelantado y el resto a plazos» y entra hoy.
             </p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] text-gray-700">
               <label className="inline-flex items-center gap-1.5">
@@ -231,7 +277,7 @@ export default function ReservaPlaza({
           </div>
         ) : (
           <button onClick={() => setFormulario(true)} className={BOTON}>
-            <Lock size={13} /> Cobrar una señal
+            <Lock size={13} /> Cobrar una señal (sin acceso)
           </button>
         )}
         {enlace ? <EnlaceListo url={enlace.url} texto={enlace.texto} mensaje={enlace.mensaje} telefono={telefono} /> : null}
@@ -289,7 +335,41 @@ export default function ReservaPlaza({
         </ul>
       ) : null}
 
-      {formulario ? (
+      {financiando ? (
+        <div className="space-y-2.5 border-t border-[#F3F4F6] pt-3">
+          <p className="text-[13px] text-gray-800">
+            Lo que ya pagó pasa a ser su <strong className="font-semibold">pago adelantado</strong>:{' '}
+            <strong className="font-semibold">entra hoy</strong> y el resto se le cobra solo cada mes.
+          </p>
+          <label className="flex flex-wrap items-center gap-2 text-[13px] text-gray-800">
+            Los {euros(abierta.pendiente_cents)} que faltan,
+            <select
+              value={meses}
+              onChange={(e) => setMeses(Number(e.target.value))}
+              aria-label="En cuántos meses paga lo que falta"
+              className="h-8 rounded-md border border-[#E5E7EB] bg-white px-2 text-[13px] text-gray-900"
+            >
+              {[1, 2, 3, 4, 5].map((n) => (
+                <option key={n} value={n}>
+                  {n === 1 ? 'en 1 mes' : `en ${n} meses`}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className={META}>
+            {textoPlan(repartir(abierta.pendiente_cents, meses))}
+            {abierta.primer_cobro ? `. ${meses === 1 ? 'Se cobra' : 'El primero se cobra'} el ${fecha(abierta.primer_cobro)}` : ''}.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={financiar} disabled={ocupado} className={BOTON_PRINCIPAL}>
+              {ocupado ? <Loader2 size={13} className="animate-spin" /> : null} Dar acceso y crear su enlace
+            </button>
+            <button onClick={() => setFinanciando(false)} className={BOTON}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      ) : formulario ? (
         <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-gray-700">
           <label className="inline-flex items-center gap-1.5">
             Cobrar
@@ -318,12 +398,17 @@ export default function ReservaPlaza({
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => setFormulario(true)} className={conPago ? BOTON_PRINCIPAL : BOTON}>
+          {conPago && !esAlumno ? (
+            <button onClick={() => setFinanciando(true)} className={BOTON_PRINCIPAL}>
+              Financiar lo que falta
+            </button>
+          ) : null}
+          <button onClick={() => setFormulario(true)} className={BOTON}>
             {conPago ? (
               'Enlace por lo que falta'
             ) : (
               <>
-                <Lock size={13} /> Cobrar una señal
+                <Lock size={13} /> Cobrar una señal (sin acceso)
               </>
             )}
           </button>

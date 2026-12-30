@@ -10,6 +10,14 @@ export function repartir(total: number, n: number, primero = 0): number[] {
   return Array.from({ length: n }, (_, i) => (i < resto ? base + 1 : base))
 }
 
+/** El mismo día, `n` meses después (segundos); si ese mes no llega, su último día. Como `mas_meses` en plazos.py. */
+export function masMeses(ts: number, n: number): number {
+  const d = new Date(ts * 1000)
+  const fin = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n + 1, 0)).getUTCDate()
+  const dia = Math.min(d.getUTCDate(), fin)
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, dia, d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()) / 1000
+}
+
 export const euros = (c: number) => `${(c / 100).toLocaleString('es-ES', { maximumFractionDigits: 2 })} €`
 
 /** «300 € hoy y 3 pagos de 165,67 € (797 €)», o «3 pagos de 199 € (597 €)» si son iguales. */
