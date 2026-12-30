@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    {"id": "2026-12-30g", "titulo": "holandesnawar.com/reto lleva al reto nuevo", "fecha": "2026-12-30"},
     {"id": "2026-12-30f", "titulo": "Los procesos de ventas, en una pantalla", "fecha": "2026-12-30"},
     {"id": "2026-12-30e", "titulo": "Anuncios por campaña, Grupos y Clases dadas nuevas, y Miguel ve la escuela como un alumno", "fecha": "2026-12-30"},
     {"id": "2026-12-30d", "titulo": "La rueda de 16 temas, en pruebas", "fecha": "2026-12-30"},
@@ -49,6 +50,8 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    {"id": "reto-web", "titulo": "holandesnawar.com/reto lleva al reto nuevo", "que": "La página explica el reto y el botón abre la casa, donde se contestan las preguntas y se dejan los datos al final. Se sabe de qué anuncio viene cada persona. Sigue cerrado: se abre con «Abrir a todos», en Reto de 7 días.", "donde": ["web", "escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-30g", "dia": "2026-12-30"},
+    {"id": "reto-volver", "titulo": "Volver al reto desde otro móvil", "que": "«Ya lo he empezado»: con el correo y las cuatro últimas cifras del WhatsApp.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-30g", "dia": "2026-12-30"},
     {"id": "procesos-ficha", "titulo": "Los procesos de ventas se abren en una ficha", "que": "Quién lo hace, cuándo y cinco pasos, con un botón a la página exacta. El texto entero queda plegado debajo. De momento, los tres de ventas y el de cobros. La ficha se cambia en «Editar», y a cualquier otro proceso se le puede poner la suya.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-30f", "dia": "2026-12-30"},
     {"id": "procesos-preguntar", "titulo": "En Procesos se busca preguntando", "que": "Se escribe «¿qué hago si no paga?» y sale la respuesta, con su proceso. Vale para todos los procesos.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-30f", "dia": "2026-12-30"},
     {"id": "procesos-borrador", "titulo": "Un proceso en borrador ya se puede guardar", "que": "Al editar uno sin nadie asignado, pedía asignarlo antes de guardar. Ahora se guarda y sigue en borrador.", "donde": ["escuela"], "tipo": "arreglo", "estado": "publicado", "version": "2026-12-30f", "dia": "2026-12-30"},

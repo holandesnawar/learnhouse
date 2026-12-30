@@ -8,9 +8,12 @@
  *
  * - `?t=` su enlace personal · `?ok=` el de confirmar el correo · `?nuevo=1` empezar
  *   otra vez aunque el navegador recuerde un reto. Con la sesión abierta, el suyo.
- * - ⚠️ Solo entran administradores, la lista de pruebas y Testers, AUNQUE el reto se abra
- *   (org_config `reto.casa`, `services/reto/ajustes.py`). `/auth/primera-semana` sigue ahí
- *   con su formulario de siempre por si esto no convence. Es el mismo reto por dentro.
+ * - `?correo=` (los botones de los correos de systeme.io) o «Ya lo he empezado»: entra con
+ *   el final de su WhatsApp (`Volver`). `?r=&de=&v=&m=`: lo que manda la página de la web,
+ *   holandesnawar.com/reto (`lib/nawar/casa/desdeLaWeb.ts`).
+ * - ⚠️ Cerrado, solo entran administradores, la lista de pruebas y Testers. Se abre en Panel
+ *   → Ventas → Reto de 7 días. `/auth/primera-semana` trae aquí; el reto de antes se guarda
+ *   en `/auth/primera-semana?antes=1`.
  * - El sonido, en `lib/nawar/casa/sonido.ts`; la casa, en `escena.ts`; lo que se
  *   pregunta, en `preguntas.ts`; lo que dice la voz, en `voces.ts`. Los siete días los
  *   arma la API (`services/reto/`).
@@ -28,6 +31,7 @@ import { SonidoCasa } from '@/lib/nawar/casa/sonido'
 import Preguntas from './Preguntas'
 import MiCasa, { type Velo } from './MiCasa'
 import { Titulo } from './piezas'
+import Volver from './Volver'
 import './casa.css'
 
 const CLAVE = 'nawar.reto.token'
@@ -47,10 +51,11 @@ export default function RetoCasa() {
   const [lista, setLista] = useState(false)
   const [velo, setVelo] = useState<Velo>('')
   const [cab, setCab] = useState<{ v: number; atras: (() => void) | null }>({ v: 0, atras: null })
-  const [estado, setEstado] = useState<{ casa: boolean; prueba: boolean } | null>(null)
+  const [estado, setEstado] = useState<{ casa: boolean; prueba: boolean; salida: string } | null>(null)
   const [token, setToken] = useState<string | null>(null)
   const [plan, setPlan] = useState<Plan | null>(null)
   const [error, setError] = useState('')
+  const [volver, setVolver] = useState(params.has('correo'))
 
   useEffect(() => {
     if (!marco.current) return
@@ -78,7 +83,7 @@ export default function RetoCasa() {
     if (cargandoSesion) return
     let vivo = true
     void (async () => {
-      const e = await pedir<{ casa: boolean; prueba: boolean }>('/estado', { sesion }).catch(() => ({ casa: false, prueba: false }))
+      const e = await pedir<{ casa: boolean; prueba: boolean; salida: string }>('/estado', { sesion }).catch(() => ({ casa: false, prueba: false, salida: '' }))
       if (!vivo) return
       let t = params.get('t') || ''
       if (params.get('ok')) t = (await pedir<{ token: string }>('/confirmar', { metodo: 'POST', cuerpo: { firma: params.get('ok') } }).catch((x) => (setError(x.message), { token: '' }))).token
@@ -144,12 +149,12 @@ export default function RetoCasa() {
     <main className="cs">
       <div className="cs-marco">
         <div ref={marco} style={{ position: 'absolute', inset: 0 }} />
-        <div className={`cs-velo ${velo}`} />
+        <div className={`cs-velo ${volver && !token ? 'todo' : velo}`} />
         <canvas ref={lienzo} className="cs-efectos" aria-hidden />
         {listo && escena ? (
           <>
             <header className="cs-cab">
-              {!token && puede ? (
+              {!token && puede && !volver ? (
                 <div className="cs-bar">
                   <i style={{ width: `${cab.v * 100}%` }} />
                 </div>
@@ -180,8 +185,10 @@ export default function RetoCasa() {
                   </button>
                 </div>
               </div>
+            ) : volver ? (
+              <Volver correo={params.get('correo') || ''} onListo={(t) => onListo(t)} onNuevo={puede ? () => setVolver(false) : undefined} />
             ) : puede ? (
-              <Preguntas escena={escena} sonido={sonido} utm={params as unknown as URLSearchParams} sesion={sesion} yo={session?.data?.user} prueba={estado.prueba} toque={toque} onAvance={onAvance} onListo={onListo} />
+              <Preguntas escena={escena} sonido={sonido} utm={params as unknown as URLSearchParams} sesion={sesion} yo={session?.data?.user} prueba={estado.prueba} salida={estado.prueba ? '' : estado.salida} toque={toque} onAvance={onAvance} onListo={onListo} onVolver={() => (sonido.clic(), setVolver(true))} />
             ) : (
               <div className="cs-ui">
                 <div>

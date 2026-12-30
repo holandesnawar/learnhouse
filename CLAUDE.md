@@ -9429,8 +9429,11 @@ efectos de sonido para cada botón y la ruleta… música de tensión». Aquí S
 - **La voz, normal y ágil** («no de película de miedo, sin silencios ni tensión»): Eleven v4 y voces de España.
 - **Efectos** (`efectos.ts` y `Calle.tsx`): la imagen reacciona a lo que se toca y debajo sale la cuenta. Una calle con una casa
   por año, la chispa que enciende el cuarto (`escena.prender`), la onda de la voz, nieve y fuegos. La idea es de escala.io; los dibujos, nuestros.
-- **La ve solo quien está en pruebas, aunque el reto se abra**: org_config `reto.casa`, sin botón todavía. `/auth/primera-semana`
-  sigue con su formulario por si no convence. Es el mismo reto (`reto_semana`, mismo enlace personal).
+- **Es EL reto, y holandesnawar.com/reto lleva aquí** (30/12, más tarde): esa página ya no pide datos, solo explica y manda a la casa con
+  el anuncio, las páginas vistas y el permiso de publicidad (`lib/nawar/casa/desdeLaWeb.ts`, cabecera: LEERLA). Al apuntarse, `LeadReto`
+  vuelve a Meta por `/api/embudo` de la web, solo con permiso y con huellas; una prueba no cuenta.
+- **Un solo botón lo abre** (Panel → Reto de 7 días → «Abrir a todos»); ya no existe `reto.casa`. Cerrado, la web enseña la casa a oscuras
+  y sin botón. `/auth/primera-semana` redirige aquí con lo que traiga (`?correo=` de systeme.io → `RetoCasa/Volver`); el de antes, en `?antes=1`.
 - **Cuenta sin ser de la escuela** (`services/reto/cuenta.py`, cabecera: LEERLA): usuario sin `user_organization`, así que no es
   alumno ni cuenta en nada; al entrar va a su reto (`AlReto` en el Inicio). Confirma el correo para abrir el día 2.
 - **Su semana antes de los datos**: `POST /reto/previa`, con el mismo `armar` que hará los días.
@@ -9444,7 +9447,7 @@ efectos de sonido para cada botón y la ruleta… música de tensión». Aquí S
   `events.py`): al móvil si lo activó con su cuenta (tipo `reto7`), si no por correo. Con «correos en systeme.io» encendido, de aquí
   solo sale el del móvil. Tres seguidos sin volver y se calla.
 - `.cs` va con `overflow: clip`: con `hidden`, al escribir en un campo la casa entera se desplazaba y quedaba torcida.
-- Sin hacer: el botón para abrirla a todos, que holandesnawar.com/reto lleve aquí y medirla en Meta. Sin probar en un iPhone.
+- Sin hacer: que un nativo revise el neerlandés. Sin probar en un iPhone.
 
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
@@ -12543,7 +12546,7 @@ con IA al enviar el audio… solo para testers y admin».
 - Con 5 días hechos, o si pide la llamada, entra sola en Matrículas (`reto-caliente`). La
   llamada no se ofrece hasta el día 3.
 - `/auth/primera-semana?nuevo=1` empieza de cero. Tests `test_reto.py`, `test_reto_voz.py`.
-- **La campaña (28/12/2026)**: la gente se apunta en **holandesnawar.com/reto** (nawar-web, `src/pages/reto.astro`), solo
+- **La campaña (28/12/2026)**: (desde el 30/12 se apunta en la casa, ver «La casa del reto») la gente se apunta en **holandesnawar.com/reto** (nawar-web, `src/pages/reto.astro`), solo
   con nombre, correo y WhatsApp, y contesta las preguntas ya dentro (`sin_preguntas`, `contestar`). Meta: `LeadReto`, no
   «Lead». Al apuntarse, etiqueta «Reto 7 días» en systeme.io. Sus correos no pueden llevar el enlace personal: el botón
   trae `?correo=…` y, si ese navegador no lo recuerda, se piden 4 cifras del WhatsApp (`recuperar`, `RetoVoz/Volver.tsx`).

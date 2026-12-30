@@ -33,12 +33,15 @@ type Props = {
   sesion: string
   yo?: { first_name?: string; last_name?: string; email?: string }
   prueba: boolean
+  /** El día en que empieza, si aún no ha llegado (a quien está en pruebas no le afecta). */
+  salida: string
   toque: React.MutableRefObject<((c: string) => void) | null>
   onAvance: (v: number, atras: (() => void) | null, velo: '' | 'si' | 'todo') => void
   onListo: (token: string, entrar?: { email: string; clave: string }) => void
+  onVolver: () => void
 }
 
-export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toque, onAvance, onListo }: Props) {
+export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, salida, toque, onAvance, onListo, onVolver }: Props) {
   const [r, setR] = useState<Respuestas>(VACIAS)
   const [paso, setPaso] = useState<Paso>('intro')
   const [fuera, setFuera] = useState(false)
@@ -216,6 +219,7 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
               Entrar
             </button>
             <p className="cs-pie">Mejor con sonido.</p>
+            <button type="button" className="cs-suelto" onClick={onVolver}>Ya lo he empezado</button>
             {prueba ? (
               <p className="cs-pie">
                 Prueba de voz:{' '}
@@ -336,7 +340,7 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
       ) : paso === 'semana' && previa ? (
         <Semana previa={previa} sonido={sonido} onSeguir={() => { sonido.clic(); ir('datos') }} />
       ) : paso === 'datos' ? (
-        <Datos respuestas={r} utm={utm} sesion={sesion} yo={yo} sonido={sonido} onListo={onListo} />
+        <Datos respuestas={r} utm={utm} sesion={sesion} prueba={prueba} salida={salida} yo={yo} sonido={sonido} onListo={onListo} />
       ) : null}
     </div>
   )

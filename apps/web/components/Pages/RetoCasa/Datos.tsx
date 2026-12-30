@@ -3,14 +3,15 @@
 import React, { useState } from 'react'
 import { Eye, EyeSlash } from '@phosphor-icons/react'
 import { REGLAS_CLAVE, claveVale, falloCorreo } from '@/lib/nawar/clave'
-import { pedir } from '@components/Pages/RetoVoz/comun'
+import { base, diaLargo, pedir } from '@components/Pages/RetoVoz/comun'
+import { avisarALaWeb, origenDe } from '@/lib/nawar/casa/desdeLaWeb'
 import type { SonidoCasa } from '@/lib/nawar/casa/sonido'
 import { Titulo } from './piezas'
 import type { Respuestas } from './Preguntas'
 
-type Props = { respuestas: Respuestas; utm: URLSearchParams; sesion: string; yo?: { first_name?: string; last_name?: string; email?: string }; sonido: SonidoCasa; onListo: (token: string, entrar?: { email: string; clave: string }) => void }
+type Props = { respuestas: Respuestas; utm: URLSearchParams; sesion: string; prueba: boolean; salida: string; yo?: { first_name?: string; last_name?: string; email?: string }; sonido: SonidoCasa; onListo: (token: string, entrar?: { email: string; clave: string }) => void }
 
-export default function Datos({ respuestas, utm, sesion, yo, sonido, onListo }: Props) {
+export default function Datos({ respuestas, utm, sesion, prueba, salida, yo, sonido, onListo }: Props) {
   const [nombre, setNombre] = useState([yo?.first_name, yo?.last_name].filter(Boolean).join(' '))
   const [email, setEmail] = useState(yo?.email || '')
   const [telefono, setTelefono] = useState(() => {
@@ -36,7 +37,7 @@ export default function Datos({ respuestas, utm, sesion, yo, sonido, onListo }: 
     setEnviando(true)
     setError('')
     try {
-      const res = await pedir<{ token: string }>('/empezar', {
+      const res = await pedir<{ token: string; nuevo: boolean }>('/empezar', {
         metodo: 'POST',
         sesion,
         cuerpo: {
@@ -46,10 +47,11 @@ export default function Datos({ respuestas, utm, sesion, yo, sonido, onListo }: 
           clave,
           respuestas,
           website: trampa,
-          referrer: document.referrer.slice(0, 120),
-          ...Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_placement'].map((k) => [k, utm.get(k) || ''])),
+          ...origenDe(utm, document.referrer),
         },
       })
+      // Una prueba no cuenta para nadie; quien ya estaba apuntado, tampoco otra vez.
+      if (res.token && res.nuevo && !prueba) void avisarALaWeb(new URLSearchParams(utm.toString()), base().replace(/reto$/, ''), { email, telefono, nombre })
       if (res.token) return onListo(res.token, sesion ? undefined : { email: email.trim().toLowerCase(), clave })
       setError('No se ha podido guardar. Prueba otra vez.')
     } catch (x: any) {
@@ -62,7 +64,7 @@ export default function Datos({ respuestas, utm, sesion, yo, sonido, onListo }: 
     <>
       <div>
         <Titulo>Guarda tu semana</Titulo>
-        <p className="cs-sub">Con esto entras cada día. Hoy mismo haces el primero.</p>
+        <p className="cs-sub">{salida ? `Con esto entras cada día. Empezamos el ${diaLargo(salida)}.` : 'Con esto entras cada día. Hoy mismo haces el primero.'}</p>
       </div>
       <form className="cs-form" onSubmit={enviar} noValidate>
         <input className="cs-campo" value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Tu nombre" aria-label="Tu nombre" autoComplete="name" maxLength={80} />
@@ -82,7 +84,7 @@ export default function Datos({ respuestas, utm, sesion, yo, sonido, onListo }: 
         </button>
         <p className="cs-legal">
           Al seguir aceptas la{' '}
-          <a href="/auth/privacidad" target="_blank" rel="noreferrer">política de privacidad</a>. La voz que oyes está creada con IA.
+          <a href="/auth/privacidad" target="_blank" rel="noreferrer">política de privacidad</a>. Te escribimos durante el reto y, después, de vez en cuando con consejos y novedades. Te das de baja cuando quieras. La voz que oyes está creada con IA.
         </p>
       </form>
     </>
