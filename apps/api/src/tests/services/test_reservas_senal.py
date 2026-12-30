@@ -150,6 +150,43 @@ async def test_la_senal_guarda_plaza_pero_no_da_acceso(db, org):
 
 
 @pytest.mark.asyncio
+async def test_cada_senal_avisa_una_vez_y_la_que_completa_no(db, org):
+    """31/12/2026: «¿no se duplica nada?». Stripe avisa dos veces de cada cobro;
+    al móvil llega uno por señal, y el que completa la plaza lo manda el alta."""
+    from src.services.avisos_movil import avisos_movil as AM
+
+    r, senal = await _reserva_con_pago(db, 5000)
+    avisos = []
+
+    async def provision(email, name, db_session, ya_atendida=False):
+        return {"atendida_ahora": not ya_atendida}
+
+    async def cobrar(pago, cents):
+        sesion, intento = _avisos(pago.id, cents)
+        await P._handle_checkout_session(sesion, db)
+        await P._handle_payment_intent(intento, db)
+        await P._handle_checkout_session(sesion, db)  # Stripe lo repite
+
+    with patch.object(P, "_provision_after_payment", provision), patch.object(
+        AM, "avisar_admins_sin_esperar", lambda *a, **k: avisos.append((a, k))
+    ):
+        await cobrar(senal, 5000)
+        assert [a[:2] for a, _ in avisos] == [("💶 Señal recibida", "Manuel Ruiz ha pagado 50 €. Le faltan 347 €")]
+        assert AM._tipo_de_clave(avisos[0][1]["clave"]) == "pago"  # se apaga con los demás pagos
+        for tipo, cents, esperados in (("parcial", 10050, 2), ("resto", 24650, 2)):
+            p = ReservaPago(reserva_id=r.id, tipo=tipo, importe_cents=cents, estado="pendiente", created_at="x")
+            db.add(p)
+            await db.commit()
+            await db.refresh(p)
+            await cobrar(p, cents)
+            assert len(avisos) == esperados
+        assert avisos[1][0][1] == "Manuel Ruiz ha pagado 100,50 €. Le faltan 246,50 €"
+
+    await db.refresh(r)
+    assert r.estado == "completada" and r.pagado_cents == 39700
+
+
+@pytest.mark.asyncio
 async def test_al_completar_se_da_el_acceso_una_sola_vez(db, org):
     r, senal = await _reserva_con_pago(db, 5000)
     altas = []

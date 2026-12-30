@@ -38,7 +38,8 @@ QUÉ SE AVISA (solo a los administradores que lo han activado)
 ──────────────────────────────────────────────────────────────────────────────
 - Llamada reservada (`reparto.avisar_llamada_nueva` y `avisar_llamada_con_closer`).
 - Matrícula nueva: una solicitud nueva (`solicitudes.crear_solicitud`).
-- Pago de la formación (`payments._provision_after_payment`).
+- Pago de la formación (`payments._provision_after_payment`) y cada señal
+  (`reservas._avisar_senal`).
 
 Todo en blando y en segundo plano: si falla un aviso, la escuela no se entera.
 La misma cosa no se avisa dos veces en un día (Redis). `LEARNHOUSE_AVISOS_MOVIL=off`
@@ -545,7 +546,7 @@ TIPOS: dict[str, dict] = {
     },
     "pago": {
         "para": "admin", "personal": True, "nombre": "Pago recibido",
-        "descripcion": "Cada pago de la formación.",
+        "descripcion": "Cada pago de la formación, también las señales.",
         "ejemplo": ("💶 Pago recibido", "Ana López ha pagado la formación", "/dash/estadisticas?tab=clientes"),
     },
 }
