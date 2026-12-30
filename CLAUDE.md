@@ -9398,6 +9398,9 @@ queda (`mitad` y `barraEquipo` en `OrgSidebar.tsx`). Al ir a una página que es 
 - `useEspacio()`: `activo` = las páginas están en su barra (todo el equipo); `dos` = además cambia de sitio (admin).
 - «Quién entra al Panel» es ahora «Quién tiene el chat del equipo»: es lo único que sigue abriendo `espacios.py`.
 - El monitor ve también «Tableros» (los de todo el equipo y los que le compartan).
+- **El Inicio (`/`) es el de los alumnos para todos** (30/12/2026): el equipo lo tiene en Escuela y arriba. Su sala es `/equipo`
+  («Inicio» en Panel, «Sala» en la app); ahí empieza al entrar, solo en la primera página de la visita (`equipoSinEntrar`,
+  `espacioStore.ts`, y `home-client.tsx`). Donde esta ficha diga que el Inicio de los profes es la sala, es de antes.
 
 ## Campañas: «Traer de Meta» (29/12/2026)
 En el cierre de cada campaña (`Panel/CampanaMeta.tsx`) se marcan las campañas de Meta que son de ella y cuentan los días de

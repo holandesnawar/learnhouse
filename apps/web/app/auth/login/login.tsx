@@ -16,6 +16,7 @@ import AuthShell from '@components/Auth/AuthShell'
 import MarcoAcceso, { Ayuda, BotonEnviar, Campo, CampoClave } from '@components/Auth/MarcoAcceso'
 import InstallAppPrompt from '@components/PWA/InstallAppPrompt'
 import { useEsApp, barraEstado } from '@/lib/nawar/app'
+import { olvidarEntrada } from '@/lib/nawar/espacioStore'
 import { rutaParaVolver } from '@/lib/auth/volver'
 import { CuentaApp, cuentasGuardadas, nombreDePila, olvidarCuenta } from '@/lib/nawar/cuentasApp'
 import CuentasGuardadas, { Avatar } from './CuentasGuardadas'
@@ -56,6 +57,8 @@ const LoginClient = (props: LoginClientProps) => {
   useEffect(() => {
     if (enApp) barraEstado(true)
   }, [enApp])
+  // Entrar otra vez = empezar por lo de cada uno (el equipo, en su sala).
+  useEffect(() => olvidarEntrada(), [])
   // Las cuentas de este móvil (18/12/2026, como Duolingo): si hay, primero se
   // elige la cuenta y luego solo se pone la contraseña.
   const [cuentas, setCuentas] = useState<CuentaApp[]>([])
