@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    {"id": "2026-12-30b", "titulo": "Pago adelantado y el resto a plazos", "fecha": "2026-12-30"},
     {"id": "2026-12-30", "titulo": "La casa del reto, en pruebas", "fecha": "2026-12-30"},
     {"id": "2026-12-29b", "titulo": "Lo gastado en Meta, en cada campaña", "fecha": "2026-12-29"},
     { "id": "2026-12-29", "titulo": "Panel y Escuela en la barra del equipo, y Meta sabe quién compra", "fecha": "2026-12-29" },
@@ -44,6 +45,7 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    {"id": "pago-adelantado", "titulo": "Pago adelantado, separado de la señal", "que": "Paga una parte hoy, entra hoy y el resto se cobra solo en los meses que elijas. Y si ya pagó una señal, «Financiar lo que falta» le da acceso y crea el enlace para el resto, con el primer cobro un mes después.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-30b", "dia": "2026-12-30"},
     {"id": "reto-diagnostico", "titulo": "Reto de 7 días: tu diagnóstico (en pruebas)", "que": "Al acabar las preguntas sale qué le frena, qué tiene ya y por dónde empieza, con lo que ha contado. Después viene el compromiso y su semana.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-30", "dia": "2026-12-30"},
     {"id": "reto-pdf", "titulo": "Reto de 7 días: el PDF del final (en pruebas)", "que": "Al terminar los siete días se baja un PDF con la casa encendida en la portada, de dónde partía, lo que ha avanzado su voz, todas sus frases con la traducción, su presentación, cómo seguir y el botón de la llamada.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-30", "dia": "2026-12-30"},
     {"id": "reto-recordatorio", "titulo": "Reto de 7 días: aviso a su hora (en pruebas)", "que": "Elige la hora y, si ese día aún no lo ha hecho, le llega un aviso al móvil o un correo. Uno al día como mucho, se calla tras tres seguidos sin volver y se quita con un toque.", "donde": ["escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-30", "dia": "2026-12-30"},

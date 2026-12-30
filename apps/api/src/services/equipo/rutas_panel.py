@@ -21,7 +21,7 @@ from src.services.equipo.procesos_auditoria import CLAVE
 
 logger = logging.getLogger(__name__)
 
-MARCA = "rutas-panel-v4"
+MARCA = "rutas-panel-v5"
 
 #: En orden: lo más largo, antes. Ninguno deja nada que otro vuelva a cambiar.
 CAMBIOS = [
@@ -50,7 +50,7 @@ CAMBIOS = [
     # trozos van sueltos porque un proceso retocado parte el texto en la negrita.
     ("«Crear enlace de pago»", "«Cobrar»"),
     ("«Pago único, Klarna o Scalapay · 597 €» o «A plazos · 3 meses»", "pon cuánto paga y crea el enlace de «Pago único, Klarna o Scalapay» o el de «in3 o Riverty»"),
-    ("prueba Klarna o los plazos.", "prueba Klarna, Scalapay o in3 y, si no se lo aprueban, «Plazos con nosotros»."),
+    ("prueba Klarna o los plazos.", "prueba Klarna, Scalapay o in3 y, si no se lo aprueban, «Pago adelantado y el resto a plazos»."),
     ("«Otro importe»", "«Cuánto paga»"),
     (" (en 1 pago o a plazos)", ": cambia ahí la cifra antes de crear el enlace"),
     # Cobrar se cuenta entero en un solo proceso, «Cómo cobrar» (28/12).
@@ -60,6 +60,10 @@ CAMBIOS = [
     ("**597 €**, en un pago o repartido con in3, Scalapay o Klarna. Nuestros plazos (3 pagos de 230 €), solo si no se lo aprueban.", "**797 €, IVA incluido**. Lo dices y te callas."),
     (", en un pago o repartido con in3, Scalapay o Klarna. Nuestros plazos (3 pagos de 230 €), solo si no se lo aprueban.", ", IVA incluido. Cómo lo paga está en «Cómo cobrar»."),
     ("597 €", "797 €"),
+    # Los plazos propios son un pago adelantado, y una señal no lo es (30/12).
+    ("«¿No se lo aprueban? Plazos con nosotros»", "«¿No se lo aprueban? Pago adelantado y el resto a plazos»"),
+    ("«Plazos con nosotros»", "«Pago adelantado y el resto a plazos»"),
+    ("«Cobrar una señal»", "«Cobrar una señal (sin acceso)»"),
 ]
 
 

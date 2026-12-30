@@ -53,6 +53,26 @@ function PlazaReservada({ pagado, pendiente, moneda }: { pagado: number; pendien
   )
 }
 
+/** Pagó por adelantado, ya está dentro y acaba de guardar con qué paga el resto (30/12/2026). */
+function RestoGuardado({ pagos, cuota, dia }: { pagos: number; cuota: number; dia: number }) {
+  const cuando = dia
+    ? new Date(dia * 1000).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'Europe/Amsterdam' })
+    : ''
+  return (
+    <MarcoAcceso>
+      <AvisoAcceso icono={<Check strokeWidth={2.6} />} titulo={['Todo', 'listo.']}>
+        <p className="ac-texto">
+          {cuando
+            ? `Hoy no has pagado nada. ${pagos === 1 ? 'El pago que falta' : 'El primer pago'}, de ${euros(cuota, 'eur')}, se cobra solo el ${cuando}.`
+            : `Hemos cobrado ${euros(cuota, 'eur')}.`}
+          {pagos > 1 ? ' Los demás, cada mes, hasta completar tu matrícula.' : ''}
+        </p>
+        <BotonIr href="/login">Entrar en la escuela</BotonIr>
+      </AvisoAcceso>
+    </MarcoAcceso>
+  )
+}
+
 /**
  * Landing the buyer sees right after Stripe Checkout succeeds.
  * Account provisioning happens server-side via the webhook (seconds), and a
@@ -62,12 +82,16 @@ function PlazaReservada({ pagado, pendiente, moneda }: { pagado: number; pendien
 export default async function BienvenidoPage({
   searchParams,
 }: {
-  searchParams: Promise<{ reserva?: string; pag?: string; pend?: string; cur?: string }>
+  searchParams: Promise<{ reserva?: string; pag?: string; pend?: string; cur?: string; resto?: string; cuota?: string; dia?: string }>
 }) {
   const sp = await searchParams
   const pendiente = parseInt(sp.pend || '0', 10) || 0
   if (sp.reserva === '1' && pendiente > 0) {
     return <PlazaReservada pagado={parseInt(sp.pag || '0', 10) || 0} pendiente={pendiente} moneda={sp.cur || 'eur'} />
+  }
+  const resto = parseInt(sp.resto || '0', 10) || 0
+  if (resto > 0) {
+    return <RestoGuardado pagos={resto} cuota={parseInt(sp.cuota || '0', 10) || 0} dia={parseInt(sp.dia || '0', 10) || 0} />
   }
   return (
     <MarcoAcceso>

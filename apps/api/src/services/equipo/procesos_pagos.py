@@ -47,7 +47,7 @@ TITULO = "Cómo cobrar: qué forma de pago usar y qué ve la persona"
 RESUMEN = "Del «sí» al primer día: qué forma de pago ofrecer y en qué orden, qué ve en su móvil, qué hacer si no se lo aprueban o si no paga ese día."
 
 #: Lo que se ha publicado antes: un proceso con esta letra no lo ha retocado nadie.
-HUELLAS = {"8c19a1d8c8019424", "2d62d0597760c094", "f81e6adcee0912db", "27747031bd4f3a90", "c88983c9c9a0107b", "d4b033199ed99617"}
+HUELLAS = {"8c19a1d8c8019424", "2d62d0597760c094", "f81e6adcee0912db", "27747031bd4f3a90", "c88983c9c9a0107b", "d4b033199ed99617", "638c3dfe0af083cc"}
 
 TEXTO = """## En corto
 - **Quién**: el closer que lleva la llamada.
@@ -112,13 +112,15 @@ Pregúntaselo así: «No pasa nada, lo podemos hacer directamente con nosotros, 
 
 El total es siempre **797 €**: con nosotros no paga más.
 
-En su ficha: **«Cobrar»** → **«¿No se lo aprueban? Plazos con nosotros»**. Pon lo que paga hoy, en cuántos meses el resto y pulsa **«Crear enlace»**. Entra en la escuela con el primer pago y los demás se cobran solos cada mes.
+En su ficha: **«Cobrar»** → **«¿No se lo aprueban? Pago adelantado y el resto a plazos»**. Pon el **pago adelantado** de hoy, en cuántos meses el resto y pulsa **«Crear enlace»**. Entra en la escuela con el primer pago y los demás se cobran solos cada mes.
 
 Antes de que pague, que quede claro: «Hoy pagas 300 €. Después se te cobran 165,67 € al mes durante 3 meses, el mismo día que hoy».
 
 ## Otros dos casos
 - **«Este mes no puedo nada, el que viene sí»**: **Riverty**, en el enlace de «in3 o Riverty». Hoy paga 0 € y tiene 30 días para pagar los 797 €.
-- **«Hoy solo puedo dejar algo pequeño»**: **«Cobrar una señal»**. Guarda su plaza, pero no entra hasta pagar el resto. Está explicado más abajo.
+- **«Hoy solo puedo dejar algo pequeño»**: **«Cobrar una señal (sin acceso)»**. Guarda su plaza, pero no entra hasta pagar el resto. Está explicado más abajo.
+
+> **Una señal no es un pago adelantado.** Si paga una parte hoy y el resto cada mes, es un pago adelantado: entra hoy y lo demás se cobra solo. Con la señal no entra, y nadie le cobra el resto.
 
 ## Paso a paso, en la llamada
 
@@ -127,7 +129,7 @@ En su ficha, en **«Cobrar»**, pon **cuánto paga** (sale 797 € puesto; cámb
 - **«Pago único, Klarna o Scalapay»**: tarjeta, iDEAL, Bancontact, Klarna y Scalapay, todo en la misma página.
 - **«in3 o Riverty»**: salen solo las que están activas y valen para esa cifra.
 
-Los plazos con nosotros están debajo, en **«¿No se lo aprueban? Plazos con nosotros»**.
+El pago adelantado con nosotros está debajo, en **«¿No se lo aprueban? Pago adelantado y el resto a plazos»**.
 
 ![1-crear-enlace]
 
@@ -237,12 +239,18 @@ No le digas que con Riverty se paga en 3 veces: su web lo anuncia, pero con noso
 
 ## Si hoy solo puede dejar algo
 Es la señal: guarda su plaza, pero **todavía no entra en la escuela**.
-1. En **«Cobrar»**, pulsa **«Cobrar una señal»**. Salen 50 € puestos.
+1. En **«Cobrar»**, pulsa **«Cobrar una señal (sin acceso)»**. Salen 50 € puestos.
 2. Mándale el enlace y que la pague contigo en la llamada.
 3. Quedad en un día para el resto y ponlo en **«Volver a llamar»**.
 4. Ese día, pulsa **«Enlace por lo que falta»**. Al completarlo entra en la escuela.
 
 > **El resto se cobra siempre con «Enlace por lo que falta».** El enlace de 797 € no descuenta la señal: pagaría de más.
+
+### Si ya pagó y quiere el resto a plazos
+También vale si lo cobraste como señal por error:
+1. En su ficha, pulsa **«Financiar lo que falta»**, elige en cuántos meses y **«Dar acceso y crear su enlace»**. Entra en la escuela en ese momento.
+2. Mándale el enlace que sale. Ahí guarda su tarjeta y **hoy no paga nada**: el primer cobro es un mes después de lo que ya pagó.
+3. Hasta que lo haga no se le cobra el resto. Su plan sale en ámbar, «Falta su tarjeta».
 
 ## Si no paga en la llamada
 Un «sí» sin pagar se enfría en un día. Antes de colgar, pregúntale qué falta y qué día lo hace. Luego:
@@ -284,6 +292,7 @@ El enlace vale 14 días. Si ha caducado, crea otro: el viejo no cobra nada.
 - Rellenar la financiación con los datos de otra persona. Tiene que ser quien vaya a pagar.
 - Decirle «seguro que te lo aprueban». No lo sabemos.
 - Mandar el enlace y colgar. La mayoría de los fallos se arreglan en dos minutos si estás ahí.
+- Cobrar una señal a quien va a pagar el resto a plazos: no entra. Es un pago adelantado.
 - Ofrecer los plazos con nosotros antes de probar las otras tres.
 - Preguntar «¿en 3 o en 4 meses?». Primero 3; si no puede, 4.
 - Decir que es gratis sin más. Es sin intereses **si paga a tiempo**.

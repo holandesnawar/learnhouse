@@ -20,9 +20,10 @@
  *  2. «in3 o Riverty», por Mollie: sale lo que esté activo allí para esa cifra
  *     (services/payments/mollie.py). Con una clave de pruebas, solo a los
  *     administradores.
- *  3. «Plazos con nosotros», plegado y en gris: el plan propio. El closer pone
- *     cuánto paga hoy y en cuántos pagos lo demás. De serie, 300 € hoy y tres
- *     pagos más (`PLAZOS_PANEL`): si un mes no paga, el riesgo es de la escuela;
+ *  3. «Pago adelantado y el resto a plazos», plegado y en gris: el plan propio
+ *     (30/12/2026: se llamaba «Plazos con nosotros» y un closer cobró el adelanto
+ *     como señal, que no da acceso). El closer pone cuánto paga hoy y en cuántos
+ *     meses lo demás. De serie, 300 € hoy y tres pagos más (`PLAZOS_PANEL`): si un mes no paga, el riesgo es de la escuela;
  *     por eso va el último y con un primer pago más alto.
  */
 
@@ -191,25 +192,25 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
           type="button"
           onClick={abrirNuestro}
           aria-expanded={nuestroAbierto}
-          className="mt-2.5 inline-flex items-center gap-1 text-[12.5px] text-[#6B7384] hover:text-[#0B1020]"
+          className="mt-2.5 inline-flex items-center gap-1 text-left text-[12.5px] text-[#6B7384] hover:text-[#0B1020]"
         >
-          ¿No se lo aprueban? Plazos con nosotros
+          ¿No se lo aprueban? Pago adelantado y el resto a plazos
           <ChevronDown size={13} className={nuestroAbierto ? 'rotate-180' : ''} />
         </button>
         {nuestroAbierto ? (
           <div className="mt-2 rounded-[10px] border border-[#E6E8EE] bg-white px-3.5 py-3">
             <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-              <Campo titulo="Total">
+              <Campo titulo="Precio total">
                 <CajaEuros valor={cifraNuestra} cambiar={setCifraNuestra} etiqueta="Total a plazos con nosotros, en euros" />
               </Campo>
-              <Campo titulo="Paga hoy">
-                <CajaEuros valor={cifraHoy} cambiar={setCifraHoy} etiqueta="Lo que paga hoy, en euros" foco />
+              <Campo titulo="Pago adelantado, hoy">
+                <CajaEuros valor={cifraHoy} cambiar={setCifraHoy} etiqueta="Pago adelantado de hoy, en euros" foco />
               </Campo>
-              <Campo titulo="Lo demás">
+              <Campo titulo="El resto">
                 <select
                   value={despues}
                   onChange={(e) => setDespues(Number(e.target.value))}
-                  aria-label="En cuántos pagos lo demás"
+                  aria-label="En cuántos meses el resto"
                   className="h-9 rounded-md border border-[#D3D8E2] bg-white px-2 text-[14px] text-[#0B1020]"
                 >
                   {DESPUES.map((n) => (
@@ -226,7 +227,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
             </div>
             <p className={`${META} mt-2.5`}>
               {nuestraVale ? `${textoPlan(planNuestro)}, uno cada mes. ` : 'Lo de hoy tiene que ser menos que el total. '}
-              Que hoy pague lo máximo que pueda y lo demás en los menos meses posibles: si un mes no paga, lo reclamamos nosotros.
+              Entra en la escuela hoy y el resto se cobra solo. Que hoy pague lo máximo que pueda y lo demás en los menos meses posibles: si un mes no paga, lo reclamamos nosotros.
             </p>
           </div>
         ) : null}
@@ -237,7 +238,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
   const { url, dias, tipo, importe, opciones, yaAlumna } = hecho
   const queEs =
     tipo === 'plazos'
-      ? `a plazos: ${textoPlan(planDe(opciones))}`
+      ? `con pago adelantado: ${textoPlan(planDe(opciones))}`
       : tipo === 'mollie'
         ? `de ${euros(importe)} para financiar: en la página se elige cómo y, si lo aprueban, entra hoy`
         : `de ${euros(importe)}: de una vez o en varias con Klarna o Scalapay`
@@ -291,7 +292,7 @@ function planDe(opciones: CondicionesPlazos[]): number[] {
 
 function Campo({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <label className="flex flex-col gap-1">
+    <label className="flex flex-col items-start gap-1">
       <span className="text-[13px] font-medium text-[#0B1020]">{titulo}</span>
       {children}
     </label>

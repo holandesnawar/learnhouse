@@ -73,6 +73,7 @@ def verificar(token: str, secreto: str, ahora: Optional[float] = None) -> Option
 # `t: "reserva"`; los de ebook, baja y reto ya llevaban el suyo.
 TIPO_PAGAR = "pagar"
 TIPO_RESERVA = "reserva"
+TIPO_RESTO = "resto"
 
 
 def tipo_vale(datos: dict, tipo: str) -> bool:

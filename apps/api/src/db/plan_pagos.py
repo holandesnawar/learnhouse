@@ -46,6 +46,10 @@ class PlanPagos(SQLModel, table=True):
     # Con un primer pago más alto que los demás (28/12/2026), ese primero; 0 =
     # todas las cuotas iguales. Ver `partes_de` en plazos.py.
     primero_cents: int = 0
+    # Cuántos pagos se hicieron ANTES de que empezara la suscripción (30/12/2026,
+    # pago_adelantado.py): con un pago adelantado cobrado aparte, 1. Los números
+    # de pago de sus facturas de Stripe empiezan después.
+    sub_desde: int = 0
     currency: str = Field(default="eur", max_length=8)
     cuotas_pagadas: int = 0
     pagado_cents: int = 0

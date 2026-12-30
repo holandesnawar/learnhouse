@@ -1238,6 +1238,44 @@ async def api_reserva_enlace(
     )
 
 
+class PedidoFinanciar(BaseModel):
+    # En cuántos meses paga lo que falta (de 1 a 5).
+    meses: int
+
+
+@router.post(
+    "/org/{org_id}/reserva/{reserva_id}/financiar",
+    summary="Lo que ya pagó pasa a ser un pago adelantado: entra hoy y el resto se cobra cada mes.",
+)
+async def api_reserva_financiar(
+    request: Request,
+    org_id: int,
+    reserva_id: int,
+    data: PedidoFinanciar,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    """30/12/2026, services/payments/pago_adelantado.py. Closer y administradores."""
+    await exigir_acceso(request, org_id, current_user, "contactos", db_session)
+    from src.services.payments.pago_adelantado import financiar
+
+    return await financiar(reserva_id, data.meses, _nombre(current_user), await _es_admin(current_user, org_id, db_session), db_session)
+
+
+@router.get("/org/{org_id}/plazos/{plan_id}/enlace-tarjeta", summary="Su enlace para guardar la tarjeta del resto.")
+async def api_enlace_tarjeta(
+    request: Request,
+    org_id: int,
+    plan_id: int,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    await exigir_acceso(request, org_id, current_user, "contactos", db_session)
+    from src.services.payments.pago_adelantado import enlace_de
+
+    return await enlace_de(plan_id, db_session)
+
+
 @router.get("/org/{org_id}/reservas", summary="Plazas reservadas con señal, pendientes de completar.")
 async def api_reservas(
     request: Request,

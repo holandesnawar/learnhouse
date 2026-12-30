@@ -39,10 +39,11 @@ class ReservaPlaza(SQLModel, table=True):
     total_cents: int = 0
     pagado_cents: int = 0
     currency: str = Field(default="eur", max_length=8)
-    # abierta → completada (pagó todo: ya es alumno) | cancelada
+    # abierta → completada (pagó todo: ya es alumno) | cancelada | financiada (lo
+    # pagado pasó a ser el pago adelantado de un plan: payments/pago_adelantado.py)
     estado: str = Field(default="abierta", index=True, max_length=20)
     stripe_customer_id: str = Field(default="", max_length=80)
-    # La matrícula `paid` que se crea al completarse.
+    # La matrícula `paid` que se crea al completarse (o al financiar el resto).
     enrollment_id: Optional[int] = Field(default=None)
     creado_por: str = Field(default="", max_length=120)
     created_at: str = Field(default="")

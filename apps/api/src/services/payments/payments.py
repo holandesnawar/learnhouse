@@ -1879,6 +1879,13 @@ async def _handle_checkout_session(obj: dict, db_session: AsyncSession) -> dict:
     porque la sesión se abre con `invoice_creation`. Lo único que hace falta de
     nuestra parte es dar de alta al alumno.
     """
+    # El resto tras un pago adelantado (30/12/2026, pago_adelantado.py): aquí solo
+    # guarda su tarjeta, así que la sesión acaba SIN cobrar nada.
+    if str((obj.get("metadata") or {}).get("resto_plan_id") or "").isdigit():
+        from src.services.payments.pago_adelantado import enlazar
+
+        return await enlazar(obj, db_session)
+
     if obj.get("payment_status") != "paid":
         return {"detail": "session not paid"}
 

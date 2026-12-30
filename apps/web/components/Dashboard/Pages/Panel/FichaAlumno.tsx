@@ -932,7 +932,7 @@ export default function FichaAlumno({
               ) : null}
               {plan ? (
                 <Sec titulo="Su plan de pagos">
-                  <PlanPagosFicha key={plan.id} plan={plan} />
+                  <PlanPagosFicha key={plan.id} plan={plan} nombre={ficha.nombre} telefono={ficha.telefono} />
                 </Sec>
               ) : null}
               {ficha.reserva?.estado === 'abierta' ? (

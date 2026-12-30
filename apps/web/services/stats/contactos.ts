@@ -519,6 +519,8 @@ export interface PlanPagos {
   cobros?: { factura: string; pagos: number[]; importe_cents: number; url: string; at: string; por: string; estado: string }[]
   /** Pagos de un plan cortado que aún no tienen ningún enlace para pagar. */
   sin_enlace?: number[]
+  /** Pagó por adelantado y falta que guarde su tarjeta para el resto. */
+  sin_tarjeta?: boolean
   /** «Cerrar el plan» (17/12/2026): devolución, baja… Ya no se le cobra ni se le avisa. */
   cerrado?: { at: string; por: string; motivo: string } | null
   /** Si debe una cuota: desde cuándo y el enlace de Stripe para pagarla. */
@@ -888,7 +890,8 @@ export type Reserva = {
   email: string
   nombre: string
   telefono: string
-  estado: 'abierta' | 'completada' | 'cancelada'
+  /** financiada: lo pagado pasó a ser un pago adelantado y el resto va a plazos. */
+  estado: 'abierta' | 'completada' | 'cancelada' | 'financiada'
   total_cents: number
   pagado_cents: number
   pendiente_cents: number
@@ -897,6 +900,8 @@ export type Reserva = {
   created_at: string
   completada_at: string
   cancelada_at: string
+  /** Si el resto se financia, el día del primer cobro. */
+  primer_cobro?: string
   pagos: PagoReserva[]
 }
 
@@ -924,6 +929,19 @@ export const getReservas = (orgId: number, accessToken: string) =>
 
 export const cambiarTotalReserva = (orgId: number, id: number, total_cents: number, accessToken: string) =>
   pedir<Reserva>(`contactos/org/${orgId}/reserva/${id}`, 'PUT', { total_cents }, accessToken)
+
+/** La señal pasa a ser un pago adelantado: entra hoy y el resto, cada mes (30/12/2026). */
+export const financiarResto = (orgId: number, id: number, meses: number, accessToken: string) =>
+  pedir<{ url: string; dias: number; correo: boolean; plan: PlanPagos; reserva: Reserva }>(
+    `contactos/org/${orgId}/reserva/${id}/financiar`,
+    'POST',
+    { meses },
+    accessToken
+  )
+
+/** El enlace para que guarde su tarjeta, si aún no lo ha hecho. */
+export const getEnlaceTarjeta = (orgId: number, planId: number, accessToken: string) =>
+  pedir<{ url: string; dias: number }>(`contactos/org/${orgId}/plazos/${planId}/enlace-tarjeta`, 'GET', null, accessToken)
 
 export const cancelarReserva = (orgId: number, id: number, accessToken: string) =>
   pedir<Reserva>(`contactos/org/${orgId}/reserva/${id}`, 'DELETE', null, accessToken)

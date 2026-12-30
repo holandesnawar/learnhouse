@@ -16,6 +16,7 @@ import { Loader2, RefreshCw } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { BOTON, Estado, Meta, type Tono } from './ui'
 import EnlaceCuota from './EnlaceCuota'
+import EnlaceTarjeta from './EnlaceTarjeta'
 
 const TONO: Record<string, Tono> = { activo: 'verde', completado: 'verde', fallido: 'rojo', cancelado: 'rojo' }
 
@@ -23,7 +24,7 @@ const euros = (c: number) => `${(c / 100).toLocaleString('es-ES', { maximumFract
 const dia = (iso: string) =>
   iso ? new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'Europe/Amsterdam' }) : ''
 
-export default function PlanPagosFicha({ plan: inicial }: { plan: PlanPagos }) {
+export default function PlanPagosFicha({ plan: inicial, nombre, telefono }: { plan: PlanPagos; nombre?: string; telefono?: string }) {
   const org = useOrg() as any
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
@@ -45,7 +46,7 @@ export default function PlanPagosFicha({ plan: inicial }: { plan: PlanPagos }) {
         <p className="text-[13px] font-semibold text-gray-900">
           Paga en {plan.cuotas} plazos · {plan.cuotas_pagadas} de {plan.cuotas} pagados
         </p>
-        <Estado tono={TONO[plan.estado] || 'gris'}>{plan.estado_nombre}</Estado>
+        {plan.sin_tarjeta ? <Estado tono="ambar">Falta su tarjeta</Estado> : <Estado tono={TONO[plan.estado] || 'gris'}>{plan.estado_nombre}</Estado>}
       </div>
       <Meta
         partes={[
@@ -54,6 +55,7 @@ export default function PlanPagosFicha({ plan: inicial }: { plan: PlanPagos }) {
           plan.creado_por ? `Enlace de ${plan.creado_por}` : '',
         ]}
       />
+      {plan.sin_tarjeta && !plan.cerrado ? <EnlaceTarjeta plan={plan} nombre={nombre} telefono={telefono} /> : null}
       {plan.fallo ? <p className="text-[12.5px] text-[#B91C1C] leading-snug">{plan.fallo}</p> : null}
       {plan.estado === 'fallido' || plan.estado === 'cancelado' ? (
         <p className="text-[12px] text-[#6B7280] leading-snug">

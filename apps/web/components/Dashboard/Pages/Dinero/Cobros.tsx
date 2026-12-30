@@ -30,10 +30,10 @@ type Ver = 'todos' | 'debe' | 'plazos' | 'pagado' | 'comision'
 type FilaCobro = { c: Cliente; plan: PlanEnLista | null }
 
 const sinComision = (c: Cliente) => !!c.comision && !c.comision.pagada && c.comision.con_llamada
-const alPlazo = (f: FilaCobro) => !!f.plan && !f.plan.cerrado && !necesitaAlgo(f.plan) && f.plan.estado !== 'completado' && f.plan.estado !== 'cancelado'
+const alPlazo = (f: FilaCobro) => !!f.plan && !f.plan.cerrado && (!necesitaAlgo(f.plan) || !!f.plan.sin_tarjeta) && f.plan.estado !== 'completado' && f.plan.estado !== 'cancelado'
 const FILTROS: { id: Ver; nombre: string; va: (f: FilaCobro) => boolean }[] = [
   { id: 'todos', nombre: 'Todos', va: () => true },
-  { id: 'debe', nombre: 'Deben un pago', va: (f) => !!f.plan && necesitaAlgo(f.plan) },
+  { id: 'debe', nombre: 'Deben un pago', va: (f) => !!f.plan && necesitaAlgo(f.plan) && !f.plan.sin_tarjeta },
   { id: 'plazos', nombre: 'A plazos, al día', va: alPlazo },
   { id: 'pagado', nombre: 'Pagado entero', va: (f) => !f.plan || f.plan.estado === 'completado' },
   { id: 'comision', nombre: 'Comisión pendiente', va: (f) => sinComision(f.c) },

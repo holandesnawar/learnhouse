@@ -12617,3 +12617,13 @@ no sale en ningún sitio: `CON_VIDEO = false` en `nawar-web/src/lib/admision.ts`
 `/proceso-de-admision` pide los datos y pasa a las preguntas. En la escuela, un evento de admisión **sin `video`** es de
 alguien que nunca lo tuvo: no se dice «no terminó el vídeo», y los KPIs se saltan esos pasos si nadie lo vio. Donde esta
 ficha cuente el camino con vídeo, es de antes.
+
+## Pago adelantado ≠ señal (30/12/2026)
+Un closer cobró 300 € como señal a quien iba a pagar el resto a plazos: ni entró ni quedó nada para cobrarle lo demás.
+- **Señal**: guarda la plaza, sin acceso. **Pago adelantado**: paga una parte hoy, entra hoy y el resto se cobra solo. En «Cobrar»
+  los plazos con nosotros se llaman ahora «Pago adelantado y el resto a plazos» (siguen los últimos y plegados).
+- **«Financiar lo que falta»** en la ficha de quien ya pagó una señal (`services/payments/pago_adelantado.py`, cabecera: LEERLA; test
+  `test_pago_adelantado.py`): le da acceso, crea el plan y un enlace para guardar su tarjeta, sin pagar nada hoy; el primer cobro, un mes
+  después de lo que ya pagó. Hasta que la guarde, el plan lleva `pendiente:<reserva>` en vez de la suscripción (`plazos.sin_tarjeta`) y sale en
+  Pagos a plazos, «Falta su tarjeta». **Código nuevo que hable con Stripe por la suscripción de un plan: mirar antes `sin_tarjeta`.**
+- La caja de Stripe con 0 € hoy, sin probar contra Stripe de verdad desde aquí.

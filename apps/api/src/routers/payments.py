@@ -290,6 +290,34 @@ async def api_pagar_enlace(
     return RedirectResponse(url=resultado["payment_url"], status_code=303)
 
 
+@router.get("/resto/{token}", summary="El resto tras un pago adelantado: guarda la tarjeta, hoy no cobra nada.")
+async def api_pagar_resto(
+    token: str,
+    db_session: AsyncSession = Depends(get_db_session),
+    user_agent: Annotated[Optional[str], Header()] = None,
+):
+    """Público (30/12/2026, services/payments/pago_adelantado.py)."""
+    from fastapi.responses import HTMLResponse
+
+    if es_robot_de_vista_previa(user_agent):
+        return HTMLResponse(_PAGINA_VISTA_PREVIA, headers={"X-Robots-Tag": "noindex"})
+
+    from src.services.payments.pago_adelantado import abrir
+
+    try:
+        url = await abrir(token, db_session)
+    except HTTPException as exc:
+        titulo = "Ya está|todo listo." if exc.status_code == 409 else (
+            "Este enlace|ya no vale." if exc.status_code == 410 else "Ahora mismo|no se puede guardar."
+        )
+        return pagina_aviso(
+            titulo=titulo,
+            texto=f"{str(exc.detail).rstrip('. ')}. Si tienes cualquier duda, escríbenos por WhatsApp.",
+            status_code=exc.status_code,
+        )
+    return RedirectResponse(url=url, status_code=303)
+
+
 @router.get(
     "/reserva/{token}",
     summary="Abre un enlace de señal o de pago a cuenta: crea la sesión y lleva al checkout.",

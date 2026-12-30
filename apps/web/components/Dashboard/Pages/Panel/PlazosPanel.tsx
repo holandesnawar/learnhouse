@@ -33,6 +33,7 @@ import { cerrarPlan, reabrirPlan } from '@services/stats/kpis'
 import { euros } from '@services/stats/school'
 import { numeroWhatsApp } from '@/lib/nawar/telefono'
 import EnlaceCuota from './EnlaceCuota'
+import EnlaceTarjeta from './EnlaceTarjeta'
 import { Loader2, RefreshCw } from 'lucide-react'
 import toast from 'react-hot-toast'
 import FichaCliente from './Ficha'
@@ -72,7 +73,7 @@ function masDias(d: string, n: number): string {
 /** ¿Tiene este plan algo que hacer? Debe una cuota, Stripe lo cortó o el cobro falló. */
 export function necesitaAlgo(p: PlanEnLista): boolean {
   if (p.cerrado) return false
-  return !!p.pausa?.debe || !!p.cortado || p.estado === 'fallido'
+  return !!p.pausa?.debe || !!p.cortado || p.estado === 'fallido' || !!p.sin_tarjeta
 }
 
 /** Una frase con lo que pasa ahora con este plan. */
@@ -82,6 +83,7 @@ export function queLePasa(p: PlanEnLista): { texto: string; tono: Tono } {
   if (p.pausa?.debe) return { texto: `Debe el pago ${p.cuotas_pagadas + 1} de ${p.cuotas}`, tono: 'rojo' }
   if (p.cortado) return { texto: `Cortado en Stripe: faltan ${falta} ${falta === 1 ? 'pago' : 'pagos'}`, tono: 'rojo' }
   if (p.estado === 'fallido') return { texto: 'Cobro fallido', tono: 'rojo' }
+  if (p.sin_tarjeta) return { texto: 'Falta su tarjeta para el resto', tono: 'ambar' }
   if (p.en_camino) return { texto: 'Cobro en camino', tono: 'ambar' }
   return { texto: 'Al día', tono: 'azul' }
 }
@@ -109,7 +111,7 @@ function Cuotas({ plan }: { plan: PlanEnLista }) {
         } else if (plan.cortado) {
           texto = 'no se cobra solo'
         } else if (n === plan.cuotas_pagadas + 1 && plan.proximo_cobro) {
-          texto = `se cobra el ${diaCorreo(plan.proximo_cobro)}`
+          texto = `${plan.sin_tarjeta ? 'toca' : 'se cobra'} el ${diaCorreo(plan.proximo_cobro)}`
         } else {
           texto = 'más adelante'
         }
@@ -367,6 +369,27 @@ function QueHacer({
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
   const [haciendo, setHaciendo] = useState(false)
+  if (plan.sin_tarjeta) {
+    // Pagó por adelantado y ya está dentro: lo único que falta es su tarjeta (30/12/2026).
+    return (
+      <div className="rounded-xl border border-[#E6E8EE] divide-y divide-[#EEF0F4]">
+        <div className="px-4 py-2.5 bg-[#F7F8FA] rounded-t-xl text-[12.5px] font-semibold text-[#4B5565]">Qué hacer</div>
+        <Paso n={1} titulo="Pásale el enlace para guardar su tarjeta">
+          <EnlaceTarjeta plan={plan as any} nombre={plan.nombre} telefono={plan.telefono} />
+        </Paso>
+        <Paso n={2} titulo="Cuando te diga que ya lo ha hecho">
+          <p className="text-[13px] text-gray-700">
+            Aquí se apunta solo. Si no sale, pulsa{' '}
+            <button onClick={comprobar} disabled={comprobando} className={`${ENLACE} disabled:opacity-50`}>
+              {comprobando ? 'Preguntando a Stripe…' : 'Comprobar con Stripe'}
+            </button>
+            . Si prefiere pagar por transferencia o Tikkie:
+          </p>
+          <PagadoFuera plan={plan} onHecho={onHecho} />
+        </Paso>
+      </div>
+    )
+  }
   const siguiente = plan.cuotas_pagadas + 1
   const abiertos = (plan.cobros || []).filter((c) => c.estado === 'abierta')
   const sueltoSiguiente = abiertos.find((c) => (c.pagos || []).includes(siguiente))
@@ -736,7 +759,8 @@ export function FilaPlan({
     frase = `${frase ? `${frase} ` : ''}Stripe ha cortado la suscripción: ${falta === 1 ? 'el pago que falta ya no se cobra solo' : `los ${falta} pagos que faltan (${euros(plan.pendiente_cents)}) ya no se cobran solos`}.`
     fraseRoja = true
   }
-  if (!frase && plan.proximo_cobro)
+  if (plan.sin_tarjeta) frase = 'Pagó por adelantado y ya está dentro. Aún no ha guardado con qué paga el resto.'
+  else if (!frase && plan.proximo_cobro)
     frase = `Próximo cobro el ${fecha(plan.proximo_cobro)}: ${euros(cuotaDel(plan, plan.cuotas_pagadas + 1))}.`
 
   return (
@@ -759,7 +783,7 @@ export function FilaPlan({
         <Correos plan={plan} recordatorios={recordatorios} />
       )}
       <LineaPausa plan={plan} activa={activa} onCambio={onCambio} />
-      {plan.estado !== 'completado' && plan.estado !== 'cancelado' && !plan.calendario ? (
+      {plan.estado !== 'completado' && plan.estado !== 'cancelado' && !plan.calendario && !plan.sin_tarjeta ? (
         <p className="text-[12.5px] text-[#8A6A2A]">
           Stripe aún no tiene el calendario que corta los cobros en el pago {plan.cuotas}. La escuela lo vuelve a poner cada día.
         </p>
@@ -918,7 +942,9 @@ export default function PlazosPanel() {
 
   const t = datos.totales
   const recordatorios = datos.regla?.recordatorios ?? true
-  const deben = datos.planes.filter(necesitaAlgo)
+  // Quien aún no ha guardado su tarjeta no debe nada: va en su propia sección.
+  const sinTarjeta = datos.planes.filter((p) => !p.cerrado && !!p.sin_tarjeta)
+  const deben = datos.planes.filter((p) => necesitaAlgo(p) && !p.sin_tarjeta)
   const alDia = datos.planes.filter((p) => !p.cerrado && !necesitaAlgo(p) && (p.estado === 'activo' || p.estado === 'fallido'))
   const acabados = datos.planes.filter((p) => !p.cerrado && !necesitaAlgo(p) && !(p.estado === 'activo' || p.estado === 'fallido'))
   const cerrados = datos.planes.filter((p) => !!p.cerrado)
@@ -948,6 +974,12 @@ export default function PlazosPanel() {
         <Cifra rotulo="Falta por cobrar" valor={euros(t.pendiente_cents)} nota="de los planes en marcha" />
         <Cifra rotulo="Pagados enteros" valor={String(t.completados)} nota={`${euros(t.cobrado_cents)} cobrado a plazos`} />
       </Tira>
+
+      {sinTarjeta.length ? (
+        <Seccion titulo="Falta su tarjeta para el resto">
+          <div className={`${TARJETA} divide-y divide-[#F3F4F6]`}>{sinTarjeta.map(fila)}</div>
+        </Seccion>
+      ) : null}
 
       <Seccion
         titulo="Deben un pago"
