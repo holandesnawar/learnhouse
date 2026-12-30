@@ -1,9 +1,8 @@
 'use client'
 /**
- * El Inicio del equipo (rediseño, rama diseno): los profes, monitores y
- * administradores no ven el Inicio del alumno sino la sala de profes
- * (08/11/2026): lo que toca hoy, las tareas del equipo, las clases, el
- * archivo y el manual. Ver components/Pages/Equipo/SalaProfes.tsx.
+ * La sala de profes (`/equipo`) con lo que va encima: una novedad sin leer y la
+ * ventana de avisos. Es donde empieza el equipo al entrar; su «Inicio» es el
+ * mismo que el de los alumnos (30/12/2026, home-client.tsx).
  */
 import React from 'react'
 import SalaProfes from '@components/Pages/Equipo/SalaProfes'

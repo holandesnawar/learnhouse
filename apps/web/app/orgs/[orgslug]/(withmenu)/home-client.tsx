@@ -1,9 +1,10 @@
 'use client'
-import React from 'react'
+import React, { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { equipoSinEntrar } from '@/lib/nawar/espacioStore'
 import { useOrg } from '@components/Contexts/OrgContext'
 import LandingCustom from '@components/Landings/LandingCustom'
 import StudentHome from '@components/Pages/Home/StudentHome'
-import InicioEquipo from '@components/Pages/Home/InicioEquipo'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { JsonLd } from '@components/SEO/JsonLd'
 import { getSchoolUrl, getUriWithOrg } from '@services/config/config'
@@ -13,11 +14,18 @@ import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/Ge
 
 export default function HomeClient({ orgslug }: { orgslug: string }) {
   const org = useOrg() as any
-  // Los profes y monitores tienen la sala de profesores como Inicio
-  // (08/11/2026). El administrador, desde el 06/12/2026, el Inicio de todos
-  // ("me molesta que mi Inicio sea la sala de profesores, debe ser otro
-  // apartado"): la sala la tiene en su barra, en Gestión (/equipo).
+  // Un solo Inicio, el de los alumnos, para todos: el administrador desde el
+  // 06/12/2026 y los profes y el monitor desde el 30/12/2026 («¿por qué el
+  // equipo no ve el Inicio de alumnos también?»). Su sala es /equipo («Hoy» en
+  // el Panel), y ahí empiezan al entrar en la escuela: solo la primera página
+  // de la visita les lleva allí.
   const { isStaff, isAdmin } = useAdminStatus() as any
+  const enrutador = useRouter()
+  const aSuSala = !!org && isStaff && !isAdmin && equipoSinEntrar()
+  useEffect(() => {
+    if (aSuSala) enrutador.replace(getUriWithOrg(orgslug, '/equipo'))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aSuSala, orgslug])
 
   const landingConfig = org?.config?.config?.customization?.landing || org?.config?.config?.landing
   const hasCustomLanding = landingConfig?.enabled
@@ -40,7 +48,7 @@ export default function HomeClient({ orgslug }: { orgslug: string }) {
   // espera a la organización (hace falta para saber qué portada toca) y el
   // hueco reservado tiene ya la forma del Inicio de verdad; cada sección
   // resuelve su propia carga por dentro.
-  if (!org) {
+  if (!org || aSuSala) {
     return (
       <GeneralWrapperStyled>
         <div className="animate-pulse pt-2">
@@ -65,8 +73,6 @@ export default function HomeClient({ orgslug }: { orgslug: string }) {
       {orgJsonLd && <JsonLd data={orgJsonLd} />}
       {hasCustomLanding ? (
         <LandingCustom landing={landingConfig} orgslug={orgslug} />
-      ) : isStaff && !isAdmin ? (
-        <InicioEquipo orgslug={orgslug} />
       ) : (
         <StudentHome orgslug={orgslug} />
       )}

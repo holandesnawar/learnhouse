@@ -92,7 +92,7 @@ import { barraAdmin, dondeEstoy, hojas, seccionDeRuta, seccionesDe, seccionesNue
 import { BuscadorPanel, ICONO_PAGINA, ICONO_SECCION, nombreConSeccion, TiraPanel, useFavoritos } from '@components/Objects/Menus/PanelPiezas'
 import { BarraFina, Carril, LateralPanel, useConLateral } from '@components/Objects/Menus/PanelNuevo'
 import { ponerPanelNuevo } from '@/lib/nawar/panelNuevo'
-import { ponerEspacios, useEspacio } from '@/lib/nawar/espacioStore'
+import { equipoSinEntrar, marcarEntrada, ponerEspacios, useEspacio } from '@/lib/nawar/espacioStore'
 
 import { FONDO_MARCA, ACTIVO_SOBRE_MARCA } from '@/lib/nawar/marca'
 import { esRaiz, padre, tituloLimpio } from '@/lib/nawar/cabeceraApp'
@@ -322,10 +322,17 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const enrutador = useRouter()
   // Lo que dice la página gana a lo recordado (y así no parpadea al entrar).
   const espacio: Espacio = espacioDeRuta(actual) || espacioGuardado
+  // De qué mitad es la página para el equipo. El Inicio es de la Escuela, salvo
+  // el instante de entrar, en el que va camino de su sala.
+  const deEstaPagina: Espacio | null = actual === '/' && enEquipo && equipoSinEntrar() ? 'trabajo' : espacioDeRuta(actual)
   useEffect(() => {
     // Con una sola barra, el espacio solo dice si la página es de trabajo (el
-    // fondo blanco). El Inicio del equipo es la sala de profesores.
-    if (enEquipo) ponerEspacios({ espacio: actual === '/' ? 'trabajo' : espacioDeRuta(actual) || 'escuela' })
+    // fondo blanco). El Inicio es el de los alumnos, también para el equipo
+    // (30/12/2026); al entrar, home-client.tsx le lleva antes a su sala.
+    if (enEquipo) {
+      ponerEspacios({ espacio: deEstaPagina || 'escuela' })
+      if (actual !== '/') marcarEntrada()
+    }
     if (!conEspacios) return
     let guardado: string | null = null
     let primera = false
@@ -352,7 +359,6 @@ export const OrgSidebar = (props: { orgslug: string }) => {
   const enTrabajo = conEspacios && espacio === 'trabajo'
   // La mitad de la barra que ve el equipo: la de la página abierta, o la que
   // elija con el botón sin moverse de donde está.
-  const deEstaPagina: Espacio | null = actual === '/' ? 'trabajo' : espacioDeRuta(actual)
   const [mitad, setMitad] = useState<Espacio>(memoria.mitad || deEstaPagina || 'trabajo')
   const verMitad = (e: Espacio) => {
     memoria.mitad = e
@@ -611,12 +617,13 @@ export const OrgSidebar = (props: { orgslug: string }) => {
       clave: titulo ? `panel:${titulo}` : undefined,
       items: (secciones.find((x) => x.id === id)?.paginas || []).map((pg) => {
         const Icono = ICONO_PAGINA[pg.id] || CaretRight
-        const on = donde ? donde.hoja.id === pg.id : pg.id === 'hoy' && actual === '/'
+        const on = donde ? donde.hoja.id === pg.id : false
         return { key: `pg-${pg.id}`, href: pg.href, label: pg.label, icon: <Icono size={18} weight="fill" />, badge: pg.id === 'chat' ? sinLeerChat : 0, on, favorita: id === 'inicio' ? undefined : pg, compacta: true }
       }),
     })
     if (mitad === 'escuela') {
       const escuela: Bloque[] = [
+        inicio,
         empiezaNuevo,
         formacionNueva,
         ...comunidad,
@@ -746,10 +753,10 @@ export const OrgSidebar = (props: { orgslug: string }) => {
         // elegir (19/12/2026); con una, va directa a ella.
         // Siempre la lista salvo con UNA sola clase ya cargada (19/12/2026:
         // «a veces me deja elegir y otras me abre la de conversación»).
-        href: it.key === 'clases' && itemsClases.length !== 1 ? '/clases' : it.href,
+        href: enEquipo && it.key === 'inicio' ? '/equipo' : it.key === 'clases' && itemsClases.length !== 1 ? '/clases' : it.href,
         label: enEquipo && it.key === 'inicio' ? 'Sala' : it.label,
         Icono: ICONO_PESTANA[it.key],
-        on: !abierta && arribaActivo(it),
+        on: !abierta && (enEquipo && it.key === 'inicio' ? actual === '/equipo' : arribaActivo(it)),
         punto: it.key === 'comunidad' ? hayComunidadNueva : it.key === 'clases' ? hayClaseNueva : it.key === 'panel-equipo' ? sinLeerChat > 0 : false,
       })),
     { key: 'mas', label: 'Más', Icono: List, on: abierta },
