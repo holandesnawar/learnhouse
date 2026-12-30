@@ -100,3 +100,40 @@ def test_la_casa_no_se_abre_con_el_reto():
 
     assert leer({"reto": {"abierto": True}})["casa"] is False
     assert leer({"reto": {"casa": True}})["casa"] is True and leer(None)["casa"] is False
+
+
+def test_lo_que_conto_en_una_frase_y_por_quien_empezar():
+    base = {**CASA, "trajo": "amor", "vive": "nl", "anos": 4, "trabajo": "zorg", "motivo": "medico", "escena": "Habló otra persona por mí", "probado": "app", "ahora": "trabajo"}
+    r = R.limpiar_respuestas(base)
+    assert R.en_una_frase(r) == "Vino por: el amor · 4 años aquí · Sanidad o cuidados · La última vez: el médico y la farmacia («Habló otra persona por mí») · Probó: una app · Quiere un trabajo mejor"
+    assert R.prioridad(r) == "alta"
+    assert R.prioridad(R.limpiar_respuestas({**base, "ahora": "curiosidad"})) == "baja"
+    assert R.prioridad(R.limpiar_respuestas({**base, "anos": 0})) == "media"
+    assert R.prioridad(R.limpiar_respuestas({**base, "anos": 0, "probado": "curso"})) == "alta"
+    # Quien aún no se ha mudado: ni años, ni «vivo en Países Bajos».
+    fuera = {**base, "trajo": "fuera", "vive": "fuera", "ahora": "fecha"}
+    f = R.limpiar_respuestas(fuera)
+    assert R.prioridad(f) == "media" and "4 años" not in R.en_una_frase(f) and R.en_una_frase(f).startswith("Aún no se ha mudado")
+    assert "Ik woon nog niet in Nederland." in R.previa(fuera)["final"]["nl"]
+    # Los de antes de este cambio, y lo que no se conoce, sin inventar nada.
+    assert R.en_una_frase(R.limpiar_respuestas(CASA)) == "" and R.prioridad(R.limpiar_respuestas(CASA)) == ""
+    assert R.limpiar_respuestas({"trajo": "x", "probado": "y"})["trajo"] == ""
+
+
+def test_la_pantalla_y_el_servidor_hablan_de_lo_mismo():
+    import re
+    from pathlib import Path
+
+    ts = (Path(__file__).parents[4] / "web/lib/nawar/casa/preguntas.ts").read_text()
+    voces = (Path(__file__).parents[4] / "web/lib/nawar/casa/voces.ts").read_text()
+
+    def ids(nombre: str) -> set:
+        return set(re.findall(r"^  \['(\w+)'", ts.split(f"export const {nombre}:")[1].split("\n]")[0], re.M))
+
+    assert ids("TRAJO") == set(R.TRAJO) and ids("PROBADO") == set(R.PROBADO)
+    assert ids("AHORAS") == set(R.AHORA) and ids("AHORAS_FUERA") <= set(R.AHORA)
+    assert ids("OFICIOS") == {t[0] for t in R.TRABAJOS}
+    for i in ids("TRAJO") - {"fuera"}:
+        assert f"'anos.{i}':" in voces
+    for i in ids("PROBADO"):
+        assert f"'oido.{i}':" in voces

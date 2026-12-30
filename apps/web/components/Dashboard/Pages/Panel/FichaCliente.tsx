@@ -99,11 +99,13 @@ function Bloque({ icono, titulo, children, derecha }: { icono: React.ReactNode; 
  *  pulsó el botón de la llamada, es a quien se llama primero. */
 export function BloqueReto({ reto }: { reto: NonNullable<Ficha['reto']> }) {
   const filas: { t: string; v: string }[] = [
-    { t: 'Para qué lo necesita', v: reto.motivo },
+    ...(reto.trajo ? [{ t: 'Qué le trajo', v: [reto.trajo, reto.anos].filter(Boolean).join(' · ') }] : []),
+    { t: reto.trajo ? 'Dónde le pasó la última vez' : 'Para qué lo necesita', v: reto.motivo },
     { t: 'A qué se dedica', v: reto.trabajo },
     { t: 'Cuánto sabe', v: reto.nivel },
     ...(reto.bloqueo ? [{ t: 'Qué le pasa al hablar', v: reto.bloqueo }] : []),
-    ...(reto.escena ? [{ t: 'Qué hace en ese momento', v: reto.escena }] : []),
+    ...(reto.escena ? [{ t: reto.trajo ? 'Qué hizo' : 'Qué hace en ese momento', v: reto.escena }] : []),
+    ...(reto.probado ? [{ t: 'Lo último que probó', v: reto.probado }] : []),
     ...(reto.ahora ? [{ t: 'Por qué ahora', v: reto.ahora }] : []),
     ...(reto.meta ? [{ t: 'Qué haría si ya hablara', v: reto.meta }] : []),
     { t: 'Dónde vive', v: [reto.vive, reto.tiempo?.toLowerCase(), reto.origen ? `de ${reto.origen}` : ''].filter(Boolean).join(' · ') },
@@ -114,7 +116,7 @@ export function BloqueReto({ reto }: { reto: NonNullable<Ficha['reto']> }) {
       <Estado tono={reto.caliente ? 'verde' : reto.hechos ? 'azul' : 'gris'} className="!text-[13px] !text-gray-900">
         {reto.hechos} de {reto.de} días hechos
         {reto.pulso_llamada ? ' · pulsó el botón de la llamada' : ''}
-        {reto.caliente ? ' · llamar primero' : ''}
+        {reto.caliente || reto.prioridad === 'alta' ? ' · llamar primero' : ''}
       </Estado>
       <dl className="mt-2.5 divide-y divide-[#F3F4F6] border-t border-[#F3F4F6]">
         {filas.map((f) => (

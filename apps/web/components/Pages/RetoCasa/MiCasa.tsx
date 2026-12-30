@@ -11,7 +11,7 @@ import { Comparacion, GrabarTexto } from '@components/Pages/RetoVoz/AntesDespues
 import { base, callar, diaLargo, pedir, sonar, useSuena, type Plan } from '@components/Pages/RetoVoz/comun'
 import { CUARTOS, cuartosDeLaSemana, type EscenaCasa } from '@/lib/nawar/casa/escena'
 import type { SonidoCasa } from '@/lib/nawar/casa/sonido'
-import { OFICIOS, OFICIOS_DE_MAS } from '@/lib/nawar/casa/preguntas'
+import { HORAS } from '@/lib/nawar/casa/preguntas'
 import LeccionDeVerdad, { leccionDelDia } from './LeccionDeVerdad'
 import { Titulo } from './piezas'
 
@@ -47,7 +47,7 @@ export default function MiCasa({ token, sesion, plan, escena, sonido, onPlan, on
     if (!nuevos.length) return
     const t = setTimeout(() => {
       nuevos.forEach((n) => escena.encender(cuartos[n - 1], 1))
-      if (hechos.length >= 7) setTimeout(() => sonido.resolver(), 500)
+      if (hechos.length >= 7) setTimeout(() => (sonido.resolver(), escena.efectos?.fuegos(10)), 500)
       void sonido.dice(hechos.length >= 7 ? 'fin' : hechos.length === 1 ? 'primera' : 'otra', 900)
     }, 900)
     return () => clearTimeout(t)
@@ -203,12 +203,11 @@ function Hoja({ children, onCerrar }: { children: React.ReactNode; onCerrar?: ()
 function PrimeraFrase({ token, sesion, plan, escena, sonido, onPlan, onVelo }: Props) {
   const [paises, setPaises] = useState<{ id: string; nombre: string; nl: string }[]>([])
   const [origen, setOrigen] = useState('')
-  const [vive, setVive] = useState('nl')
+  const [vive, setVive] = useState(plan.vive || 'nl')
   const [ciudad, setCiudad] = useState('')
-  const [trabajo, setTrabajo] = useState(plan.trabajo === 'anders' ? '' : plan.trabajo || '')
+  const [hora, setHora] = useState('')
   const [mal, setMal] = useState('')
   const [va, setVa] = useState(false)
-  const conOficio = plan.motivo === 'trabajo'
   useEffect(() => {
     onVelo('todo')
     escena.camara('casa')
@@ -226,7 +225,7 @@ function PrimeraFrase({ token, sesion, plan, escena, sonido, onPlan, onVelo }: P
     if (!origen) return setMal('Elige de dónde eres.')
     setVa(true)
     try {
-      onPlan(await pedir<Plan>(`/plan/${encodeURIComponent(token)}/respuestas`, { metodo: 'POST', sesion, cuerpo: { respuestas: { casa: true, origen, vive, ciudad: vive === 'fuera' ? '' : ciudad.trim(), ...(conOficio ? {} : { trabajo: trabajo || 'anders' }) } } }))
+      onPlan(await pedir<Plan>(`/plan/${encodeURIComponent(token)}/respuestas`, { metodo: 'POST', sesion, cuerpo: { respuestas: { casa: true, origen, vive, ciudad: vive === 'fuera' ? '' : ciudad.trim(), ...(hora ? { hora: Number(hora) } : {}) } } }))
       sonido.callar()
     } catch (x: any) {
       setMal(x?.message || 'No se ha podido guardar.')
@@ -257,14 +256,12 @@ function PrimeraFrase({ token, sesion, plan, escena, sonido, onPlan, onVelo }: P
           <option value="fuera">Todavía no, me mudo pronto</option>
         </select>
         {vive !== 'fuera' ? <input className="cs-campo" value={ciudad} onChange={(e) => setCiudad(e.target.value)} placeholder={vive === 'be' ? 'Tu ciudad: Gent, Antwerpen…' : 'Tu ciudad: Utrecht, Den Haag…'} aria-label="Tu ciudad" maxLength={40} /> : null}
-        {!conOficio ? (
-          <select className="cs-campo" value={trabajo} aria-label="A qué te dedicas" onChange={(e) => { sonido.carraca(); setTrabajo(e.target.value) }}>
-            <option value="">A qué te dedicas</option>
-            {[...OFICIOS, ...OFICIOS_DE_MAS].map(([id, t]) => (
-              <option key={id} value={id}>{t}</option>
-            ))}
-          </select>
-        ) : null}
+        <select className="cs-campo" value={hora} aria-label="A qué hora lo harás cada día" onChange={(e) => { sonido.carraca(); setHora(e.target.value) }}>
+          <option value="">A qué hora lo harás cada día</option>
+          {HORAS.map((h) => (
+            <option key={h} value={h}>A las {h}:00</option>
+          ))}
+        </select>
         {mal ? <p className="cs-error" role="alert" style={{ fontSize: 15 }}>{mal}</p> : null}
         <button type="submit" className="cs-go" disabled={va}>
           {va ? 'Guardando…' : 'Es mía'}

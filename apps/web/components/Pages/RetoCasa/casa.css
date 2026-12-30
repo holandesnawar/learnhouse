@@ -13,11 +13,15 @@
 .cs-esc .cs-cielo{inset:0 auto auto -75%;width:250%;height:100%;filter:blur(18px)}
 .cs-on{opacity:0;transition:opacity .9s ease}
 .cs-cu{position:absolute}
-.cs-hora{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s,background-color .3s;mix-blend-mode:screen}
 .cs-velo{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#060b1ae6 0,#060b1ab0 19%,#060b1a00 38%,#060b1a00 52%,#060b1ad9 72%,#060b1af7 100%);opacity:0;transition:opacity .7s}
 .cs-velo.si{opacity:1}
 .cs-velo.casa{background:linear-gradient(#060b1a00 34%,#060b1af0 60%);opacity:1}
 .cs-velo.todo{background:#060b1ae8;opacity:1}
+.cs-efectos{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.cs-calle{flex:1;min-height:0;width:100%;pointer-events:none!important}
+.cs-cuenta{text-align:center;color:#fff;font-size:16px;line-height:1.4;margin:10px 0 16px;min-height:23px}
+.cs-onda{display:flex;align-items:center;justify-content:center;gap:5px;height:110px;pointer-events:none!important}
+.cs-onda i{width:5px;height:100%;border-radius:4px;background:#ffca7d;transform:scaleY(.05);box-shadow:0 0 14px #ffb14d80}
 .cs-cab{position:absolute;inset:0 0 auto;z-index:3;padding:calc(env(safe-area-inset-top) + 14px) 22px 0}
 .cs-bar{height:3px;border-radius:3px;background:#ffffff2e;overflow:hidden}.cs-bar i{display:block;height:100%;background:#fff;transition:width .8s}
 .cs-fila{display:flex;align-items:center;justify-content:space-between;margin-top:8px;height:44px}.cs-fila img{height:27px;display:block}
@@ -40,7 +44,6 @@
 .cs-go2{min-height:46px;padding:0 18px;border-radius:24px;border:1px solid #ffffff40;font-size:15.5px;font-weight:500;color:#fff}
 .cs-pie{margin-top:14px;font-size:15px;line-height:1.4;color:#d5e0f5;text-align:center}
 .cs-num{text-align:center;font-weight:600;font-size:66px;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}.cs-num small{font-size:26px;letter-spacing:-.02em;margin-left:8px;font-weight:600}
-.cs-nota{text-align:center;color:#dce6f8;font-size:15.5px;margin:6px 0 16px;min-height:23px}
 .cs-dw{position:relative}.cs-dw::after{content:'';position:absolute;left:50%;top:22px;width:3px;height:48px;margin-left:-1.5px;border-radius:3px;background:#ffca7d;box-shadow:0 0 18px #ffb14d;pointer-events:none}
 .cs-dial{position:relative;height:76px;margin:14px -22px 0;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;-webkit-mask:linear-gradient(90deg,#0000,#000 30%,#000 70%,#0000);mask:linear-gradient(90deg,#0000,#000 30%,#000 70%,#0000);cursor:grab}
 .cs-dial::-webkit-scrollbar{display:none}
@@ -50,7 +53,7 @@
 .cs-frase{animation:cs-sube .6s both}
 .cs-frase .nl{font-size:27px;font-weight:600;letter-spacing:-.03em;line-height:1.15;color:#ffe0b0;text-wrap:balance}
 .cs-frase .es{margin-top:6px;font-size:16.5px;color:#fff}
-.cs-pacto{position:relative;width:150px;height:150px;margin:0 auto;border-radius:50%;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-weight:600;font-size:16px;line-height:1.2;color:#0b1230;background:#fff;transition:background .3s,transform .2s;animation:cs-sube .6s both}
+.cs-pacto{position:relative;width:150px;height:150px;margin:0 auto;border-radius:50%;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:0 22px;text-align:center;font-weight:600;font-size:16px;line-height:1.2;color:#0b1230;background:#fff;transition:background .3s,transform .2s;animation:cs-sube .6s both}
 .cs-pacto.ya{background:#ffe0ae;transform:scale(.96)}
 .cs-pacto svg{position:absolute;inset:-14px;width:178px;height:178px;transform:rotate(-90deg)}
 .cs-pacto circle{fill:none;stroke-width:4}.cs-pacto .p{stroke:#ffca7d;stroke-linecap:round}

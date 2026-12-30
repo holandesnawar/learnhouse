@@ -9422,6 +9422,13 @@ efectos de sonido para cada botón y la ruleta… música de tensión». Aquí S
 - **Cabecera de `components/Pages/RetoCasa/RetoCasa.tsx`: LEERLA.** Preguntas y títulos (UNA línea, 29 letras) en
   `lib/nawar/casa/preguntas.ts`; la casa, `escena.ts` (imágenes propias, `scripts/reto-casa.py`); el sonido, `sonido.ts`, hecho
   en el navegador; lo que dice la voz, `voces.ts` (lista fija: `/api/voz-casa` es público). `RETO_VOZ_ID` cambia la voz.
+- **Las preguntas** (cabecera de `preguntas.ts`: LEERLA). Cada una da UN dato y solo admite una respuesta: se empieza por
+  hechos (qué te trajo, cuánto llevas, a qué te dedicas) y lo que duele va por «la última vez», no por «dónde te hace falta»
+  (usuario: «en todas partes, y así no segmentamos»). Cada pantalla contesta a lo anterior (`eco`, `retrato`, voz por
+  respuesta). Al closer le llega en una frase y con por quién empezar (`en_una_frase`, `prioridad` en `reto.py`).
+- **La voz, normal y ágil** («no de película de miedo, sin silencios ni tensión»): Eleven v4 y voces de España.
+- **Efectos** (`efectos.ts` y `Calle.tsx`): la imagen reacciona a lo que se toca y debajo sale la cuenta. Una calle con una casa
+  por año, la chispa que enciende el cuarto (`escena.prender`), la onda de la voz, nieve y fuegos. La idea es de escala.io; los dibujos, nuestros.
 - **La ve solo quien está en pruebas, aunque el reto se abra**: org_config `reto.casa`, sin botón todavía. `/auth/primera-semana`
   sigue con su formulario por si no convence. Es el mismo reto (`reto_semana`, mismo enlace personal).
 - **Cuenta sin ser de la escuela** (`services/reto/cuenta.py`, cabecera: LEERLA): usuario sin `user_organization`, así que no es

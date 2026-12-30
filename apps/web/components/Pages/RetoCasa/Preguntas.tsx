@@ -7,19 +7,24 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { SpeakerHigh } from '@phosphor-icons/react'
 import { pedir } from '@components/Pages/RetoVoz/comun'
-import { CUARTOS, CUARTO_DE, cuartosDeLaSemana, type EscenaCasa } from '@/lib/nawar/casa/escena'
+import { CUARTOS, CUARTO_DE, cuartosDeLaSemana, type Cuarto, type EscenaCasa } from '@/lib/nawar/casa/escena'
 import type { SonidoCasa } from '@/lib/nawar/casa/sonido'
 import { VOCES_POSIBLES, type IdVoz } from '@/lib/nawar/casa/voces'
-import { AHORAS, ESCENA, FRENOS, HORAS, LUGARES, OFICIOS, OIDO, barajadas, luzDeHora, notaAnos, notaHora, type Motivo } from '@/lib/nawar/casa/preguntas'
+import { AHORAS, AHORAS_FUERA, ESCENA, LUGARES, OFICIOS, OIDO, PROBADO, RESPETO, TRAJO, barajadas, cuenta, eco, retrato, type Motivo } from '@/lib/nawar/casa/preguntas'
+import { CalleAnos, Onda } from './Calle'
 import { Opciones, Pacto, Rueda, Titulo } from './piezas'
 import { Dias, Semana, type Previa } from './Semana'
 import Datos from './Datos'
 
-export type Respuestas = { casa: true; motivo: Motivo | ''; trabajo: string; escena: string; decir: string; bloqueo: string; anos: number; tiempo: string; nivel: string; ahora: string; hora: number; pacto: boolean }
-const VACIAS: Respuestas = { casa: true, motivo: '', trabajo: '', escena: '', decir: '', bloqueo: '', anos: 2, tiempo: '', nivel: '', ahora: '', hora: 21, pacto: false }
-type Paso = 'intro' | 'lugar' | 'oficio' | 'escena' | 'decir' | 'freno' | 'anos' | 'oido' | 'ahora' | 'hora' | 'pacto' | 'dias' | 'semana' | 'datos'
+export type Respuestas = { casa: true; trajo: string; vive: string; anos: number; tiempo: string; trabajo: string; motivo: Motivo | ''; escena: string; bloqueo: string; decir: string; probado: string; nivel: string; ahora: string; pacto: boolean }
+const VACIAS: Respuestas = { casa: true, trajo: '', vive: '', anos: 2, tiempo: '', trabajo: '', motivo: '', escena: '', bloqueo: '', decir: '', probado: '', nivel: '', ahora: '', pacto: false }
+type Paso = 'intro' | 'trajo' | 'anos' | 'oficio' | 'lugar' | 'escena' | 'decir' | 'probado' | 'oido' | 'ahora' | 'pacto' | 'dias' | 'semana' | 'datos'
 type Decir = Record<string, { id: string; es: string; nl: string }[]>
-const pasosDe = (r: Respuestas): Paso[] => ['intro', 'lugar', ...(r.motivo === 'trabajo' ? (['oficio'] as Paso[]) : []), 'escena', 'decir', 'freno', 'anos', 'oido', 'ahora', 'hora', 'pacto', 'dias', 'semana', 'datos']
+// Quien aún no se ha mudado no contesta cuánto lleva aquí.
+const pasosDe = (r: Respuestas): Paso[] => ['intro', 'trajo', ...(r.trajo === 'fuera' ? [] : (['anos'] as Paso[])), 'oficio', 'lugar', 'escena', 'decir', 'probado', 'oido', 'ahora', 'pacto', 'dias', 'semana', 'datos']
+
+/** Qué cuarto se enciende según lo que le trajo. */
+const LUZ_DE: Record<string, Cuarto> = { amor: 'familia', trabajo: 'trabajo', familia: 'familia', cero: 'amigos', estudios: 'colegio', fuera: 'cartas' }
 
 type Props = {
   escena: EscenaCasa
@@ -30,11 +35,10 @@ type Props = {
   prueba: boolean
   toque: React.MutableRefObject<((c: string) => void) | null>
   onAvance: (v: number, atras: (() => void) | null, velo: '' | 'si' | 'todo') => void
-  onHora: (color: string, v: number) => void
   onListo: (token: string, entrar?: { email: string; clave: string }) => void
 }
 
-export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toque, onAvance, onHora, onListo }: Props) {
+export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toque, onAvance, onListo }: Props) {
   const [r, setR] = useState<Respuestas>(VACIAS)
   const [paso, setPaso] = useState<Paso>('intro')
   const [fuera, setFuera] = useState(false)
@@ -46,6 +50,7 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
   const n = pasos.indexOf(paso)
   const motivo = (r.motivo || 'dia') as Motivo
   const cuarto = CUARTO_DE[motivo]
+  const lejos = r.trajo === 'fuera'
 
   useEffect(() => {
     pedir<{ decir: Decir }>('/casa').then((x) => setDecir(x.decir)).catch(() => {})
@@ -76,11 +81,10 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
     const nuevo = { ...r, ...cambio }
     setR(nuevo)
     sonido.clic()
-    if (paso !== 'ahora') {
-      const c = CUARTO_DE[nuevo.motivo || 'dia']
-      setTimeout(() => escena.encender(c, luzFinal), 130)
-    }
-    siguiente(nuevo, 760)
+    // La respuesta enciende un cuarto: el suyo, o el que pega con lo que ha dicho.
+    const c = paso === 'trajo' ? LUZ_DE[nuevo.trajo] : paso === 'oficio' ? 'trabajo' : paso === 'anos' ? null : CUARTO_DE[nuevo.motivo || 'dia']
+    if (c) escena.prender(c, luzFinal)
+    siguiente(nuevo, c ? 1050 : 300)
   }
 
   // Lo que pasa al entrar en cada pantalla: cámara, luces, voz y tensión.
@@ -91,13 +95,27 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
     const i = l.indexOf(paso)
     const atras: Record<string, Paso | undefined> = { semana: 'pacto', dias: undefined }
     const previo = paso in atras ? atras[paso] : l[i - 1]
-    onAvance(i / (l.length - 1), i > 1 && previo ? () => ir(previo) : null, paso === 'intro' || paso === 'pacto' ? '' : paso === 'semana' || paso === 'datos' ? 'todo' : 'si')
-    onHora('#0b1230', 0)
+    onAvance(i / (l.length - 1), i > 1 && previo ? () => ir(previo) : null, paso === 'intro' ? '' : paso === 'semana' || paso === 'anos' || paso === 'datos' ? 'todo' : 'si')
     toque.current = null
     sonido.callar()
     if (paso === 'intro') {
       escena.solo({})
       escena.camara('casa')
+    } else if (paso === 'trajo') {
+      escena.camara('casa')
+      escena.solo({}, 300)
+      dice('entra')
+      sonido.preparar('anos.amor', 'anos.trabajo', 'anos.familia')
+    } else if (paso === 'anos') {
+      escena.solo({ familia: 0.5 })
+      escena.camara('alto')
+      dice(`anos.${r.trajo}` as IdVoz)
+      sonido.preparar('oficio', 'lugar')
+    } else if (paso === 'oficio') {
+      escena.solo({ trabajo: 0.7 })
+      escena.camara('trabajo')
+      dice(lejos ? 'oficio.fuera' : 'oficio')
+      sonido.preparar(lejos ? 'lugar.fuera' : 'lugar')
     } else if (paso === 'lugar') {
       escena.camara('alto')
       escena.solo({}, 300)
@@ -106,49 +124,35 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
         const x = LUGARES.find((y) => y.cuarto === c)
         if (x) document.querySelector<HTMLButtonElement>(`[data-lugar] .cs-op:nth-child(${LUGARES.indexOf(x) + 1})`)?.click()
       }
-      dice('entra')
-      sonido.preparar('oficio', 'decir', 'freno')
-    } else if (paso === 'oficio' || paso === 'escena' || paso === 'decir') {
+      dice(lejos ? 'lugar.fuera' : 'lugar')
+      sonido.preparar(lejos ? 'decir.fuera' : 'decir')
+    } else if (paso === 'escena' || paso === 'decir') {
       escena.solo({ [cuarto]: paso === 'escena' ? 0.34 : 0.62 })
       escena.camara(cuarto)
       sonido.tension(paso === 'escena' ? 0.65 : 0.4)
-      dice(paso === 'escena' ? (`escena.${motivo}` as IdVoz) : paso)
-      if (paso === 'oficio') sonido.preparar('escena.trabajo')
-      if (paso === 'escena') sonido.preparar('decir', 'dicho')
+      dice(lejos ? (`${paso}.fuera` as IdVoz) : paso === 'escena' ? (`escena.${motivo}` as IdVoz) : paso)
+      if (paso === 'escena') sonido.preparar(lejos ? 'decir.fuera' : 'decir', 'dicho')
       if (paso === 'decir') {
         ;(decir[motivo] || []).forEach((x) => sonido.prepararNl(x.nl))
-        sonido.preparar('freno', 'anos')
+        sonido.preparar('probado')
       }
-    } else if (paso === 'freno') {
-      escena.solo({ [cuarto]: 0.3 })
-      escena.camara(cuarto)
-      sonido.tension(0.75)
-      dice('freno')
-      sonido.preparar('anos', 'oido')
-    } else if (paso === 'anos') {
-      escena.solo({ [cuarto]: 0.9 })
+    } else if (paso === 'probado') {
+      escena.solo({ [cuarto]: 0.8 })
       escena.camara('alto')
-      sonido.tension(0.5)
-      dice('anos')
-      sonido.preparar('oido', 'oido.si', 'oido.no')
+      sonido.tension(0.45)
+      dice('probado')
+      sonido.preparar('oido.si', 'oido.no', 'oido.app', 'oido.curso')
       sonido.prepararNl(OIDO[motivo].nl, true)
     } else if (paso === 'oido') {
       escena.solo({ [cuarto]: 0.18 })
       escena.camara(cuarto)
       sonido.tension(0.3)
-      sonido.preparar('ahora', 'hora')
+      sonido.preparar('ahora', 'pacto')
     } else if (paso === 'ahora') {
       escena.solo({ [cuarto]: 0.7 })
       escena.camara('lejos')
-      sonido.tension(0.8)
+      sonido.tension(0.7)
       dice('ahora')
-      sonido.preparar('hora', 'pacto')
-    } else if (paso === 'hora') {
-      escena.solo({ [cuarto]: 0.8 })
-      escena.camara('alto')
-      onHora(...luzDeHora(r.hora))
-      sonido.tension(0.45)
-      dice('hora')
       sonido.preparar('pacto', 'semana')
     } else if (paso === 'pacto') {
       escena.solo({})
@@ -195,7 +199,7 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
                 sonido.empezar()
                 sonido.clic()
                 sonido.preparar('entra')
-                ir('lugar', 200)
+                ir('trajo', 200)
               }}
             >
               Entrar
@@ -213,9 +217,46 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
             ) : null}
           </div>
         </>
+      ) : paso === 'trajo' ? (
+        <>
+          <Titulo>¿Qué te trajo aquí?</Titulo>
+          <Opciones
+            dos
+            puesta={r.trajo}
+            ops={TRAJO.map(([id, t]) => ({ id, t }))}
+            onElegir={(id) => contestar(id === 'fuera' ? { trajo: id, vive: 'fuera', tiempo: '', escena: '', ahora: '' } : { trajo: id, vive: '', ...(lejos ? { escena: '', ahora: '' } : {}) })}
+          />
+        </>
+      ) : paso === 'anos' ? (
+        <>
+          <div>
+            <Titulo>¿Cuánto llevas aquí?</Titulo>
+            <p className="cs-sub">{eco('anos', r)}</p>
+          </div>
+          <CalleAnos anos={r.anos} />
+          <div>
+            <p className="cs-num">{r.anos ? <>{r.anos}<small>{r.anos === 1 ? 'año' : 'años'}</small></> : <>&lt; 1<small>año</small></>}</p>
+            <Rueda total={31} valor={r.anos} grande={(i) => i % 5 === 0} nombre="Años que llevas aquí" textoDe={(i) => (i ? `${i} años` : 'Menos de un año')} sonido={sonido} onCambio={(i) => setR((x) => ({ ...x, anos: i }))} />
+            <p className="cs-cuenta">{cuenta(r.anos)}</p>
+            <button type="button" className="cs-go" onClick={() => contestar({ tiempo: r.anos < 1 ? 'nuevo' : r.anos < 2 ? 'ano' : r.anos <= 3 ? 'tres' : 'mas' })}>
+              Seguir
+            </button>
+          </div>
+        </>
+      ) : paso === 'oficio' ? (
+        <>
+          <div>
+            <Titulo>¿A qué te dedicas?</Titulo>
+            <p className="cs-sub">{eco('oficio', r)}</p>
+          </div>
+          <Opciones dos puesta={r.trabajo} ops={OFICIOS.map(([id, t]) => ({ id, t }))} onElegir={(id) => contestar({ trabajo: id })} />
+        </>
       ) : paso === 'lugar' ? (
         <>
-          <Titulo>¿Dónde te hace más falta?</Titulo>
+          <div>
+            <Titulo>{lejos ? '¿Dónde lo usarás primero?' : '¿Dónde fue la última vez?'}</Titulo>
+            <p className="cs-sub">{eco('lugar', r)}</p>
+          </div>
           <div data-lugar="">
             <Opciones
               dos
@@ -224,67 +265,45 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
                 const m = id as Motivo
                 escena.grande(CUARTO_DE[m])
                 CUARTOS.forEach((c) => c !== CUARTO_DE[m] && escena.luz(c, 0, 500))
-                contestar({ motivo: m, decir: '', escena: '', trabajo: m === 'trabajo' ? r.trabajo : '' }, 1)
+                contestar({ motivo: m, decir: '', escena: '', bloqueo: '' }, 1)
               }}
             />
           </div>
         </>
-      ) : paso === 'oficio' ? (
-        <>
-          <Titulo>¿En qué trabajas?</Titulo>
-          <Opciones dos puesta={r.trabajo} ops={OFICIOS.map(([id, t]) => ({ id, t }))} onElegir={(id) => contestar({ trabajo: id })} />
-        </>
       ) : paso === 'escena' ? (
         <>
           <div>
-            <Titulo>{ESCENA[motivo].t}</Titulo>
-            <p className="cs-sub">{ESCENA[motivo].sub}</p>
+            <Titulo>{lejos ? '¿Qué te da más respeto?' : '¿Y qué hiciste?'}</Titulo>
+            <p className="cs-sub">{eco('escena', r)}</p>
           </div>
-          <Opciones ops={ESCENA[motivo].ops.map((t) => ({ id: t, t }))} onElegir={(t) => contestar({ escena: t }, 0.3)} />
+          <Opciones
+            ops={(lejos ? RESPETO : ESCENA[motivo].ops).map(([t]) => ({ id: t, t }))}
+            onElegir={(t) => contestar({ escena: t, bloqueo: (lejos ? RESPETO : ESCENA[motivo].ops).find((x) => x[0] === t)?.[1] || '' }, 0.3)}
+          />
         </>
       ) : paso === 'decir' ? (
-        <QueDirias lista={decir[motivo] || []} sonido={sonido} onElegida={() => escena.encender(cuarto, 1)} onSeguir={(id) => { const nuevo = { ...r, decir: id }; setR(nuevo); sonido.clic(); siguiente(nuevo) }} />
-      ) : paso === 'freno' ? (
+        <QueDirias titulo={lejos ? '¿Qué quieres poder decir?' : '¿Qué te habría gustado decir?'} sub={eco('decir', r)} lista={decir[motivo] || []} sonido={sonido} onElegida={() => escena.prender(cuarto, 1)} onSeguir={(id) => { const nuevo = { ...r, decir: id }; setR(nuevo); sonido.clic(); siguiente(nuevo) }} />
+      ) : paso === 'probado' ? (
         <>
           <div>
-            <Titulo>¿Qué te frena al hablar?</Titulo>
+            <Titulo>¿Qué has probado ya?</Titulo>
+            <p className="cs-sub">{eco('probado', r)}</p>
           </div>
-          <Opciones ops={FRENOS.map(([id, t]) => ({ id, t }))} onElegir={(id) => contestar({ bloqueo: id })} />
-        </>
-      ) : paso === 'anos' ? (
-        <>
-          <Titulo>¿Cuánto llevas aquí?</Titulo>
-          <div>
-            <p className="cs-num">{r.anos ? <>{r.anos}<small>{r.anos === 1 ? 'año' : 'años'}</small></> : <>&lt; 1<small>año</small></>}</p>
-            <Rueda total={31} valor={r.anos} grande={(i) => i % 5 === 0} nombre="Años que llevas aquí" textoDe={(i) => (i ? `${i} años` : 'Menos de un año')} sonido={sonido} onCambio={(i) => setR((x) => ({ ...x, anos: i }))} />
-            <p className="cs-nota">{notaAnos(r.anos)}</p>
-            <button type="button" className="cs-go" onClick={() => contestar({ tiempo: r.anos < 1 ? 'nuevo' : r.anos < 2 ? 'ano' : r.anos <= 3 ? 'tres' : 'mas' })}>
-              Seguir
-            </button>
-          </div>
+          <Opciones dos puesta={r.probado} ops={PROBADO.map(([id, t]) => ({ id, t }))} onElegir={(id) => contestar({ probado: id })} />
         </>
       ) : paso === 'oido' ? (
-        <Oido motivo={motivo} sonido={sonido} onLuz={(v) => escena.encender(cuarto, v)} onSeguir={(bien) => { const nuevo = { ...r, nivel: bien ? 'palabras' : 'nada' }; setR(nuevo); sonido.clic(); siguiente(nuevo) }} />
+        <Oido motivo={motivo} voz={`oido.${r.probado || 'nada'}` as IdVoz} dicho={eco('oido', r)} sonido={sonido} onLuz={(v) => escena.prender(cuarto, v)} onSeguir={(bien) => { const nuevo = { ...r, nivel: bien ? 'palabras' : 'nada' }; setR(nuevo); sonido.clic(); siguiente(nuevo) }} />
       ) : paso === 'ahora' ? (
         <>
           <Titulo>¿Por qué justo ahora?</Titulo>
-          <Opciones ops={AHORAS.map((t) => ({ id: t, t }))} onElegir={(t) => contestar({ ahora: t })} />
-        </>
-      ) : paso === 'hora' ? (
-        <>
-          <Titulo>¿A qué hora lo harás?</Titulo>
-          <div>
-            <p className="cs-num">{r.hora}:00</p>
-            <Rueda total={HORAS.length} valor={HORAS.indexOf(r.hora)} grande={(i) => HORAS[i] % 3 === 0} nombre="La hora de tus diez minutos" textoDe={(i) => `A las ${HORAS[i]}`} sonido={sonido} onCambio={(i) => { setR((x) => ({ ...x, hora: HORAS[i] })); onHora(...luzDeHora(HORAS[i])) }} />
-            <p className="cs-nota">{notaHora(r.hora)}</p>
-            <button type="button" className="cs-go" onClick={() => contestar({ hora: r.hora })}>
-              Esa es mi hora
-            </button>
-          </div>
+          <Opciones puesta={r.ahora} ops={(lejos ? AHORAS_FUERA : AHORAS).map(([id, t]) => ({ id, t }))} onElegir={(id) => contestar({ ahora: id })} />
         </>
       ) : paso === 'pacto' ? (
         <>
-          <Titulo>{r.pacto ? 'Empezamos' : '¿Vas en serio?'}</Titulo>
+          <div>
+            <Titulo key={r.pacto ? 'b' : 'a'}>{r.pacto ? 'Empezamos' : '¿Vas en serio?'}</Titulo>
+            {r.pacto ? null : <p className="cs-sub">{retrato(r)}</p>}
+          </div>
           <Pacto
             sonido={sonido}
             onAvance={(v) => {
@@ -294,8 +313,9 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
               const nuevo = { ...r, pacto: true }
               setR(nuevo)
               sonido.resolver()
+              escena.efectos?.fuegos()
               CUARTOS.forEach((c) => escena.encender(c, 1))
-              siguiente(nuevo, 2300)
+              siguiente(nuevo, 3000)
             }}
           />
           <p className="cs-pie" style={{ marginTop: 0 }}>{r.pacto ? 'Ahora mira lo que vas a aprender.' : 'Siete días. Diez minutos al día. Una luz cada día.'}</p>
@@ -328,7 +348,7 @@ function Espera({ pedirOtra }: { pedirOtra: () => Promise<void> }) {
 }
 
 /** «¿Qué querrías decir ahí?»: lo elige en español y se lo lleva en holandés. */
-function QueDirias({ lista, sonido, onElegida, onSeguir }: { lista: Decir[string]; sonido: SonidoCasa; onElegida: () => void; onSeguir: (id: string) => void }) {
+function QueDirias({ titulo, sub, lista, sonido, onElegida, onSeguir }: { titulo: string; sub: string; lista: Decir[string]; sonido: SonidoCasa; onElegida: () => void; onSeguir: (id: string) => void }) {
   const [e, setE] = useState<Decir[string][number] | null>(null)
   const oir = async (x: { nl: string }, primera = false) => {
     if ((await sonido.nl(x.nl)) && primera) void sonido.dice('dicho', 300)
@@ -336,7 +356,8 @@ function QueDirias({ lista, sonido, onElegida, onSeguir }: { lista: Decir[string
   return (
     <>
       <div>
-        <Titulo key={e ? 'b' : 'a'}>{e ? 'Así se dice en holandés' : '¿Qué querrías decir ahí?'}</Titulo>
+        <Titulo key={e ? 'b' : 'a'}>{e ? 'Así se dice en holandés' : titulo}</Titulo>
+        {e ? null : <p className="cs-sub">{sub}</p>}
       </div>
       {e ? (
         <div>
@@ -372,14 +393,14 @@ function QueDirias({ lista, sonido, onElegida, onSeguir }: { lista: Decir[string
 }
 
 /** Una prueba de oído, a oscuras: qué le acaban de decir. */
-function Oido({ motivo, sonido, onLuz, onSeguir }: { motivo: Motivo; sonido: SonidoCasa; onLuz: (v: number) => void; onSeguir: (bien: boolean) => void }) {
+function Oido({ motivo, voz, dicho, sonido, onLuz, onSeguir }: { motivo: Motivo; voz: IdVoz; dicho: string; sonido: SonidoCasa; onLuz: (v: number) => void; onSeguir: (bien: boolean) => void }) {
   const { nl, ops } = OIDO[motivo]
   const [ya, setYa] = useState<null | boolean>(null)
   const [visto, setVisto] = useState(false)
   useEffect(() => {
     let vivo = true
     void (async () => {
-      await sonido.dice('oido', 400)
+      await sonido.dice(voz, 200)
       if (!vivo) return
       const sono = await sonido.nl(nl, true)
       // Sin sonido (o si no llega), se lee.
@@ -389,14 +410,15 @@ function Oido({ motivo, sonido, onLuz, onSeguir }: { motivo: Motivo; sonido: Son
     return () => {
       vivo = false
     }
-  }, [nl, sonido])
+  }, [nl, sonido, voz])
   const lista = useRef(barajadas(ops, `${motivo}${new Date().getMinutes()}`)).current
   return (
     <>
       <div>
         <Titulo key={ya === null ? 'a' : 'b'}>{ya === null ? '¿Qué te han dicho?' : ya ? 'Lo has entendido' : 'Es normal'}</Titulo>
-        {ya === null ? <p className="cs-sub">{visto ? <span lang="nl">«{nl}»</span> : 'Escucha la frase.'}</p> : null}
+        {ya === null ? <p className="cs-sub">{visto ? <span lang="nl">«{nl}»</span> : `${dicho} Escucha.`}</p> : null}
       </div>
+      {ya === null ? <Onda sonido={sonido} /> : null}
       {ya === null ? (
         <div>
           <button type="button" className="cs-go2" style={{ margin: '0 auto 14px', display: 'flex', alignItems: 'center', gap: 8 }} onClick={() => { sonido.clic(); void sonido.nl(nl, true).then((x) => !x && setVisto(true)) }}>

@@ -15,7 +15,9 @@ import { pedir } from '@components/Pages/RetoVoz/comun'
 import { useTramos } from './useTramos'
 import { BOTON, BOTON_PRINCIPAL, Cifra, Estado, Seccion, SUB, TABLA, TD, TH, Tira } from './ui'
 
-type Persona = { email: string; nombre: string; telefono: string; empezo: string; hechos: number; de: number; ultimo: string; motivo: string; bloqueo: string; meta: string; ahora?: string; caliente: boolean; pulso_llamada: boolean; se_grabo: string[]; prueba: boolean; sin_preguntas: boolean }
+/** Por quién empezar, solo con lo que contó al entrar (`reto.prioridad`). */
+const PRIORIDAD: Record<string, string> = { alta: 'Llamar primero', media: 'Normal', baja: 'Sin prisa' }
+type Persona = { email: string; nombre: string; telefono: string; empezo: string; hechos: number; de: number; ultimo: string; motivo: string; bloqueo: string; meta: string; ahora?: string; frase?: string; prioridad?: string; caliente: boolean; pulso_llamada: boolean; se_grabo: string[]; prueba: boolean; sin_preguntas: boolean }
 type Datos = { ajustes: { abierto: boolean; salida: string; correos_systeme: boolean; videos: Record<string, string> }; guiones: Record<string, { titulo: string; texto: string }>; personas: Persona[] }
 const CAMPO = 'h-9 w-full rounded-lg border border-[#E6E8EE] bg-white px-3 text-[14px] outline-none focus:border-[#1D0084]'
 const RUTA = '/auth/primera-semana'
@@ -162,7 +164,7 @@ export default function RetoPanel() {
                 <tr>
                   <th className={TH}>Persona</th>
                   <th className={TH}>Días</th>
-                  <th className={TH}>Para qué</th>
+                  <th className={TH}>Lo que contó</th>
                   <th className={TH}>Qué le pasa al hablar</th>
                   <th className={TH}>Qué haría si ya hablara</th>
                 </tr>
@@ -182,9 +184,18 @@ export default function RetoPanel() {
                       </Estado>
                       {p.pulso_llamada ? <span className={SUB}>pidió la llamada</span> : null}
                     </td>
+                    {p.frase ? (
+                      <td className={`${TD} max-w-[560px]`} colSpan={3}>
+                        {p.prioridad ? <Estado tono={p.prioridad === 'alta' ? 'verde' : p.prioridad === 'media' ? 'azul' : 'gris'}>{PRIORIDAD[p.prioridad]}</Estado> : null}
+                        <p className="mt-0.5">{p.frase}</p>
+                      </td>
+                    ) : (
+                      <>
                     <td className={TD}>{p.motivo || (p.sin_preguntas ? 'Aún no ha contestado' : '—')}</td>
                     <td className={TD}>{p.bloqueo || '—'}</td>
                     <td className={`${TD} max-w-[280px]`}>{p.meta || p.ahora || '—'}</td>
+                      </>
+                    )}
                   </tr>
                 ))}
               </tbody>
