@@ -42,6 +42,7 @@ export const VOCES = {
   'oido.si': '¡Muy bien, la has entendido! Sabes más de lo que crees.',
   'oido.no': 'No pasa nada, es normal. Nadie te lo había explicado en tu idioma.',
   ahora: '¿Y por qué quieres aprenderlo justo ahora?',
+  diagnostico: 'Vale, ya lo veo claro. Mira, esto es lo que te frena y por dónde vas a empezar.',
   pacto: 'Son siete días, diez minutos cada uno. Si vas en serio, mantén pulsado.',
   semana: 'Mira, esto es lo que vas a aprender cada día.',
   datos: 'Esta es tu semana, y es gratis. Dime dónde te la guardo.',

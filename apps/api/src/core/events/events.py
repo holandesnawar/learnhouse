@@ -33,6 +33,17 @@ async def _avisos_en_el_movil_cada_5_min():
                 logger.info("Avisos en el móvil: %s", resultado)
         except Exception as e:  # noqa: BLE001
             logger.warning("Avisos en el móvil (vuelta): %s", e)
+        try:
+            # El reto de 7 días: a la hora que eligió cada persona.
+            from src.core.events.database import _async_session_factory
+            from src.services.reto import recordatorio
+
+            async with _async_session_factory() as db_session:
+                hechos = await recordatorio.vuelta(db_session)
+            if any(hechos.values()):
+                logger.info("Recordatorios del reto: %s", hechos)
+        except Exception as e:  # noqa: BLE001
+            logger.warning("Recordatorios del reto: %s", type(e).__name__)
         await asyncio.sleep(300)
 
 

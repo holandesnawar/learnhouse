@@ -1088,6 +1088,7 @@ def send_carta_ebook_email(
     baja_url: str = "",
     preview: bool = False,
     por_que: str = "Te escribimos porque compraste el ebook de Holandés Nawar.",
+    baja_texto: str = "No quiero recibir más correos de esta campaña",
 ):
     """Los correos del ebook de Black Friday (28/10/2026): la entrega del PDF
     y la campaña que le sigue (`services/ebook/ebook.py`). Cartas de Rida,
@@ -1106,7 +1107,7 @@ def send_carta_ebook_email(
             '<p style="margin: 8px 0 0 0; font-size: 12px; line-height: 1.6; color: #8a90a0;">'
             f"{html.escape(por_que)} "
             f'<a href="{html.escape(baja_url)}" style="color: #8a90a0; text-decoration: underline;">'
-            "No quiero recibir más correos de esta campaña</a>.</p>"
+            f"{html.escape(baja_texto)}</a>.</p>"
         )
     return send_email(
         dry_run=preview,

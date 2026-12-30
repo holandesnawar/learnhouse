@@ -9436,7 +9436,15 @@ efectos de sonido para cada botón y la ruleta… música de tensión». Aquí S
 - **Su semana antes de los datos**: `POST /reto/previa`, con el mismo `armar` que hará los días.
 - **Contenido**: cada situación tiene dos días, el 4 y el 6 (`services/reto/situaciones.py`); «familia» y «amigos» son nuevas.
 - **El puente con la formación**: al acabar un día, diez tarjetas de una lección de verdad (`LeccionDeVerdad`). Sin candados.
-- Sin hacer: el aviso al móvil a su hora, el botón para abrirla a todos y medirla en Meta. Sin probar en un iPhone.
+- **Diagnóstico** (`services/reto/diagnostico.py`), tras las preguntas: qué le frena, qué tiene ya y por dónde empieza. Solo con lo
+  que ha contado o demostrado; nunca un nivel ni una cifra inventada.
+- **PDF del final** (`services/reto/cuaderno.py`, cabecera: LEERLA; librería `fpdf2`, letra y casa en `reto/pdf/`): lo hace el
+  servidor al pedirlo y no se guarda. Con los siete días hechos; quien lo prueba, siempre.
+- **Recordatorio** a la hora que elige (`services/reto/recordatorio.py`, cabecera: LEERLA; `reto_semana.avisos`; cada 5 min desde
+  `events.py`): al móvil si lo activó con su cuenta (tipo `reto7`), si no por correo. Con «correos en systeme.io» encendido, de aquí
+  solo sale el del móvil. Tres seguidos sin volver y se calla.
+- `.cs` va con `overflow: clip`: con `hidden`, al escribir en un campo la casa entera se desplazaba y quedaba torcida.
+- Sin hacer: el botón para abrirla a todos, que holandesnawar.com/reto lleve aquí y medirla en Meta. Sin probar en un iPhone.
 
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con

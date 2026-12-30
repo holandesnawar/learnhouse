@@ -451,6 +451,13 @@ TIPOS: dict[str, dict] = {
         "descripcion": "El lunes, tu reto nuevo; el domingo, solo si aún no lo has entregado.",
         "ejemplo": ("Tu reto de la semana", "Llama al médico. Grábalo cuando te venga bien.", "/reto"),
     },
+    "reto7": {
+        # 30/12/2026: el reto gratis de 7 días (services/reto/recordatorio.py). Quien
+        # lo hace no es alumno: a los alumnos no se les enseña en Mi cuenta.
+        "para": "alumno", "personal": True, "a_su_hora": True, "en_pruebas": True, "nombre": "Reto gratis: tu día de hoy",
+        "descripcion": "A quien hace el reto de 7 días, a la hora que eligió y si ese día aún no lo ha hecho.",
+        "ejemplo": ("Día 3: tu día", "Cuentas a qué te dedicas. Diez minutos.", "/auth/reto"),
+    },
     "modulo": {
         "para": "alumno", "personal": True, "nombre": "Módulo nuevo abierto",
         "descripcion": "Cuando se te abre el siguiente módulo de la formación.",

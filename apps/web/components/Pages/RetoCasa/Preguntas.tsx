@@ -10,18 +10,18 @@ import { pedir } from '@components/Pages/RetoVoz/comun'
 import { CUARTOS, CUARTO_DE, cuartosDeLaSemana, type Cuarto, type EscenaCasa } from '@/lib/nawar/casa/escena'
 import type { SonidoCasa } from '@/lib/nawar/casa/sonido'
 import { VOCES_POSIBLES, type IdVoz } from '@/lib/nawar/casa/voces'
-import { AHORAS, AHORAS_FUERA, ESCENA, LUGARES, OFICIOS, OIDO, PROBADO, RESPETO, TRAJO, barajadas, cuenta, eco, retrato, type Motivo } from '@/lib/nawar/casa/preguntas'
+import { AHORAS, AHORAS_FUERA, ESCENA, LUGARES, OFICIOS, OIDO, PROBADO, RESPETO, TRAJO, barajadas, cuenta, eco, promesa, retrato, type Motivo } from '@/lib/nawar/casa/preguntas'
 import { CalleAnos, Onda } from './Calle'
 import { Opciones, Pacto, Rueda, Titulo } from './piezas'
-import { Dias, Semana, type Previa } from './Semana'
+import { Diagnostico, Dias, Semana, type Previa } from './Semana'
 import Datos from './Datos'
 
 export type Respuestas = { casa: true; trajo: string; vive: string; anos: number; tiempo: string; trabajo: string; motivo: Motivo | ''; escena: string; bloqueo: string; decir: string; probado: string; nivel: string; ahora: string; pacto: boolean }
 const VACIAS: Respuestas = { casa: true, trajo: '', vive: '', anos: 2, tiempo: '', trabajo: '', motivo: '', escena: '', bloqueo: '', decir: '', probado: '', nivel: '', ahora: '', pacto: false }
-type Paso = 'intro' | 'trajo' | 'anos' | 'oficio' | 'lugar' | 'escena' | 'decir' | 'probado' | 'oido' | 'ahora' | 'pacto' | 'dias' | 'semana' | 'datos'
+type Paso = 'intro' | 'trajo' | 'anos' | 'oficio' | 'lugar' | 'escena' | 'decir' | 'probado' | 'oido' | 'ahora' | 'diagnostico' | 'pacto' | 'dias' | 'semana' | 'datos'
 type Decir = Record<string, { id: string; es: string; nl: string }[]>
 // Quien aún no se ha mudado no contesta cuánto lleva aquí.
-const pasosDe = (r: Respuestas): Paso[] => ['intro', 'trajo', ...(r.trajo === 'fuera' ? [] : (['anos'] as Paso[])), 'oficio', 'lugar', 'escena', 'decir', 'probado', 'oido', 'ahora', 'pacto', 'dias', 'semana', 'datos']
+const pasosDe = (r: Respuestas): Paso[] => ['intro', 'trajo', ...(r.trajo === 'fuera' ? [] : (['anos'] as Paso[])), 'oficio', 'lugar', 'escena', 'decir', 'probado', 'oido', 'ahora', 'diagnostico', 'pacto', 'dias', 'semana', 'datos']
 
 /** Qué cuarto se enciende según lo que le trajo. */
 const LUZ_DE: Record<string, Cuarto> = { amor: 'familia', trabajo: 'trabajo', familia: 'familia', cero: 'amigos', estudios: 'colegio', fuera: 'cartas' }
@@ -72,6 +72,11 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
     },
     [sonido]
   )
+  // Su diagnóstico y su semana. Se piden al contestar la última, para no esperar.
+  const traer = (de: Respuestas) => {
+    setPrevia(null)
+    return pedir<Previa>('/previa', { metodo: 'POST', cuerpo: { respuestas: de } }).then(setPrevia)
+  }
   const siguiente = (nuevo: Respuestas, espera = 0) => {
     const l = pasosDe(nuevo)
     ir(l[l.indexOf(paso) + 1], espera)
@@ -95,7 +100,7 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
     const i = l.indexOf(paso)
     const atras: Record<string, Paso | undefined> = { semana: 'pacto', dias: undefined }
     const previo = paso in atras ? atras[paso] : l[i - 1]
-    onAvance(i / (l.length - 1), i > 1 && previo ? () => ir(previo) : null, paso === 'intro' ? '' : paso === 'semana' || paso === 'anos' || paso === 'datos' ? 'todo' : 'si')
+    onAvance(i / (l.length - 1), i > 1 && previo ? () => ir(previo) : null, paso === 'intro' ? '' : paso === 'semana' || paso === 'anos' || paso === 'datos' || paso === 'diagnostico' ? 'todo' : 'si')
     toque.current = null
     sonido.callar()
     if (paso === 'intro') {
@@ -153,6 +158,12 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
       escena.camara('lejos')
       sonido.tension(0.7)
       dice('ahora')
+      sonido.preparar('diagnostico', 'pacto')
+    } else if (paso === 'diagnostico') {
+      escena.solo({})
+      escena.camara('casa')
+      sonido.tension(0.3)
+      dice('diagnostico')
       sonido.preparar('pacto', 'semana')
     } else if (paso === 'pacto') {
       escena.solo({})
@@ -160,7 +171,6 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
       sonido.tension(0.95)
       dice('pacto')
       sonido.preparar('semana', 'datos')
-      pedir<Previa>('/previa', { metodo: 'POST', cuerpo: { respuestas: r } }).then((p) => vivo && setPrevia(p)).catch(() => {})
       CUARTOS.forEach((c) => escena.grande(c))
     } else if (paso === 'semana') {
       escena.camara('casa')
@@ -181,8 +191,9 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
     return previa ? (
       <Dias previa={previa} cuartos={cuartosDeLaSemana(motivo)} escena={escena} sonido={sonido} onFin={() => ir('semana')} />
     ) : (
-      <Espera pedirOtra={() => pedir<Previa>('/previa', { metodo: 'POST', cuerpo: { respuestas: r } }).then(setPrevia)} />
+      <Espera pedirOtra={() => traer(r)} />
     )
+  if (paso === 'diagnostico' && !previa) return <Espera pedirOtra={() => traer(r)} />
 
   return (
     <div key={paso} className={`cs-ui${fuera ? ' fuera' : ''}`}>
@@ -296,13 +307,15 @@ export default function Preguntas({ escena, sonido, utm, sesion, yo, prueba, toq
       ) : paso === 'ahora' ? (
         <>
           <Titulo>¿Por qué justo ahora?</Titulo>
-          <Opciones puesta={r.ahora} ops={(lejos ? AHORAS_FUERA : AHORAS).map(([id, t]) => ({ id, t }))} onElegir={(id) => contestar({ ahora: id })} />
+          <Opciones puesta={r.ahora} ops={(lejos ? AHORAS_FUERA : AHORAS).map(([id, t]) => ({ id, t }))} onElegir={(id) => { void traer({ ...r, ahora: id }).catch(() => {}); contestar({ ahora: id }) }} />
         </>
+      ) : paso === 'diagnostico' && previa ? (
+        <Diagnostico previa={previa} historia={retrato(r)} escena={escena} cuartos={cuartosDeLaSemana(motivo)} onSeguir={() => { sonido.clic(); ir('pacto') }} />
       ) : paso === 'pacto' ? (
         <>
           <div>
             <Titulo key={r.pacto ? 'b' : 'a'}>{r.pacto ? 'Empezamos' : '¿Vas en serio?'}</Titulo>
-            {r.pacto ? null : <p className="cs-sub">{retrato(r)}</p>}
+            {r.pacto ? null : <p className="cs-sub">{promesa(r)}</p>}
           </div>
           <Pacto
             sonido={sonido}

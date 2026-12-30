@@ -1,11 +1,12 @@
 /* La casa del reto de 7 días (30/12/2026). Todo bajo .cs */
-.cs{position:fixed;inset:0;z-index:40;overflow:hidden;background:#05070f;color:#fff;color-scheme:dark;font-family:var(--font-inter),Inter,system-ui,sans-serif;font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+/* `clip` y no `hidden`: al escribir en un campo, el navegador desplazaba la casa entera y se quedaba torcida. */
+.cs{position:fixed;inset:0;z-index:40;overflow:hidden;overflow:clip;background:#05070f;color:#fff;color-scheme:dark;font-family:var(--font-inter),Inter,system-ui,sans-serif;font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent}
 /* En el ordenador, a los lados, la misma noche borrosa. */
 .cs::before{content:'';position:absolute;inset:-60px;background:url(/reto-casa-off.webp) 50% 30%/cover;filter:blur(38px) brightness(.55)}
 .cs-marco{box-shadow:0 0 90px 30px #04060c}
 .cs *{box-sizing:border-box}
 .cs button:focus-visible,.cs a:focus-visible{outline:2px solid #ffd9a0;outline-offset:3px}
-.cs-marco{position:absolute;inset:0;max-width:max(calc(100dvh*.64),320px);margin:auto;overflow:hidden;background:linear-gradient(#12233f,#0e1c36 45%,#070b14 78%,#04060c)}
+.cs-marco{position:absolute;inset:0;max-width:max(calc(100dvh*.64),320px);margin:auto;overflow:hidden;overflow:clip;background:linear-gradient(#12233f,#0e1c36 45%,#070b14 78%,#04060c)}
 .cs-esc{position:absolute;left:0;top:0;width:max(100%,56.25dvh);aspect-ratio:9/16;transform-origin:0 0;will-change:transform;transition:transform 1.5s cubic-bezier(.62,.02,.18,1)}
 .cs-mas{position:absolute;inset:0;-webkit-mask:linear-gradient(90deg,#0000,#000 13%,#000 87%,#0000);mask:linear-gradient(90deg,#0000,#000 13%,#000 87%,#0000)}
 .cs-esc img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;user-select:none;pointer-events:none}
@@ -65,6 +66,9 @@
 .cs-lista::-webkit-scrollbar{display:none}
 .cs-lista li{list-style:none;display:grid;grid-template-columns:28px 1fr;gap:2px 8px;padding:12px 0;border-top:1px solid #ffffff24}.cs-lista li:first-child{border:0}
 .cs-lista b{font-weight:600;font-size:18px;color:#ffca7d;line-height:1.3}.cs-lista strong{font-weight:600;font-size:16.5px;line-height:1.35;color:#fff}.cs-lista p{grid-column:2;font-size:15.5px;line-height:1.42;color:#e3ebf9}
+.cs-diag{margin:0}.cs-diag>div{padding:15px 0;border-top:1px solid #ffffff24;animation:cs-sube .7s both}.cs-diag>div:first-child{border:0}
+.cs-diag dt{font-size:14.5px;font-weight:500;color:#ffca7d}.cs-diag dd{margin:3px 0 0;font-size:16px;line-height:1.42;color:#fff;text-wrap:pretty}.cs-diag strong{display:block;margin-bottom:3px;font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-.02em}
+.cs-suelto{display:flex;align-items:center;gap:7px;margin:8px auto 0;min-height:40px;padding:0 12px;font-size:15px;color:#fff}
 .cs-final{margin-top:10px;padding-top:16px;border-top:1px solid #ffffff24}
 .cs-final .nl{margin-top:8px;font-size:18.5px;line-height:1.4;font-weight:600;color:#ffe0b0}
 .cs-form{display:grid;gap:10px}
@@ -79,4 +83,4 @@
 .cs-semana button{min-height:52px;border-radius:14px;border:1px solid #ffffff2e;background:#0c1630b8;font-size:17px;font-weight:600;color:#aebddb;line-height:1}
 .cs-semana button.hecho{background:#ffe0ae;border-color:#ffe0ae;color:#1a1204}.cs-semana button.toca{border-color:#ffca7d;color:#fff;box-shadow:0 0 0 3px #ffca7d33}
 @media(prefers-reduced-motion:reduce){.cs *{animation-duration:.01s!important;transition-duration:.01s!important}}
-@media(max-height:680px){.cs-op{min-height:44px;padding:7px 12px;font-size:15px}.cs-ops{gap:7px}.cs-num{font-size:52px}.cs-pacto{width:124px;height:124px}.cs-pacto svg{width:152px;height:152px}.cs-ui{padding-top:calc(env(safe-area-inset-top) + 70px)}}
+@media(max-height:680px){.cs-diag>div{padding:10px 0}.cs-diag dd{font-size:15px}.cs-diag strong{font-size:17px}.cs-op{min-height:44px;padding:7px 12px;font-size:15px}.cs-ops{gap:7px}.cs-num{font-size:52px}.cs-pacto{width:124px;height:124px}.cs-pacto svg{width:152px;height:152px}.cs-ui{padding-top:calc(env(safe-area-inset-top) + 70px)}}

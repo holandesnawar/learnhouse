@@ -10,8 +10,8 @@ describe('las preguntas de la casa', () => {
     expect(eco('oficio', r)).toBe('Llevas 4 años aquí.')
     expect(eco('oficio', { ...r, anos: 1 })).toBe('Llevas un año aquí.')
     expect(eco('oido', r)).toContain('app')
-    expect(retrato(r)).toBe('Llevas 4 años aquí y la última vez, en el médico, habló otra persona por ti. En siete días, contestas tú.')
-    expect(retrato({ ...r, anos: 0, escena: '' })).toBe('Llevas menos de un año aquí. En siete días, contestas tú.')
+    expect(retrato(r)).toBe('Llevas 4 años aquí y la última vez, en el médico, habló otra persona por ti.')
+    expect(retrato({ ...r, anos: 0, escena: '' })).toBe('Llevas menos de un año aquí.')
     expect(retrato({ ...r, trajo: 'fuera' })).toStartWith('Aún no te has mudado')
   })
   it('cada sitio tiene los cuatro frenos, sin repetir', () => {

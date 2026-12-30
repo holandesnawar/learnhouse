@@ -152,7 +152,7 @@ function Barras({ titulo, antes, ahora, total }: { titulo: string; antes: number
       <span className="h-3 flex-1 overflow-hidden rounded-full bg-[#EDF0F6]">
         <span className="block h-full rounded-full transition-[width] duration-1000 ease-out" style={{ width: lleno ? `${(n / total) * 100}%` : '0%', background: color }} />
       </span>
-      <span className="w-[62px] shrink-0 text-right text-[15px] font-semibold tabular-nums text-[#0B1020]">
+      <span className="min-w-[62px] shrink-0 whitespace-nowrap text-right text-[15px] font-semibold tabular-nums text-[#0B1020]">
         {n} de {total}
       </span>
     </div>

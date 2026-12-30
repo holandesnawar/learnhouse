@@ -59,6 +59,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.reto import RetoSemana
 from src.services.reto import contenido as C
+from src.services.reto.diagnostico import diagnostico
 from src.services.reto.cuenta import PENDIENTE, fallo_clave, firma_de
 from src.services.reto.cuenta import crear as crear_cuenta
 from src.services.reto import situaciones as S
@@ -389,6 +390,7 @@ def previa(respuestas: Any) -> dict:
         ],
         "total": len({f["nl"] for d in dias for f in d["frases"]}),
         "final": {"nl": final_nl, "es": final_es},
+        "diagnostico": diagnostico(r),
     }
 
 
@@ -634,6 +636,7 @@ async def _la_fila(email: str, db: AsyncSession) -> Optional[RetoSemana]:
 def vista(fila: RetoSemana, todo: bool = False, hoy: Optional[str] = None, videos: Optional[dict] = None) -> dict:
     """Lo que ve la persona: sus siete días, cuáles están abiertos y hechos.
     De un día cerrado solo salen el título y cuándo se abre: las frases, no."""
+    from src.services.reto.recordatorio import leer as leer_avisos
     from src.services.reto.voz import para_la_vista
 
     hoy = hoy or hoy_nl()
@@ -643,6 +646,7 @@ def vista(fila: RetoSemana, todo: bool = False, hoy: Optional[str] = None, video
     except (ValueError, TypeError):
         respuestas = {}
     hechos = leer_hechos(fila.hechos)
+    avisos = leer_avisos(fila.avisos, limpiar_respuestas(respuestas))
     dias = []
     # Con cuenta, el día 2 espera a que confirme su correo.
     falta_correo = fila.confirmado == PENDIENTE and not todo
@@ -655,7 +659,8 @@ def vista(fila: RetoSemana, todo: bool = False, hoy: Optional[str] = None, video
         "dias": dias,
         "hechos": len(hechos),
         "toca": siguiente(hechos, fila.inicio, hoy, todo),
-        "frases": sum(len(d.get("frases") or []) for d in dias if d["hecho"]),
+        # Sin contar dos veces la que sale en dos días: el mismo número que en su PDF.
+        "frases": len({f["nl"] for d in dias if d["hecho"] for f in d.get("frases") or []}),
         "llamada": url_de_la_llamada(fila.nombre, fila.email, hoy),
         "todo_abierto": todo,
         "hoy": hoy,
@@ -673,6 +678,9 @@ def vista(fila: RetoSemana, todo: bool = False, hoy: Optional[str] = None, video
         # Se apuntó en la web y aún no ha contestado las preguntas.
         "sin_preguntas": not respuestas,
         "voz": para_la_vista(fila, respuestas),
+        # A qué hora se le recuerda (None = nunca) y si ya puede bajarse su PDF.
+        "recuerda": None if avisos["no"] else avisos["hora"],
+        "pdf": len(hechos) >= DIAS or bool(fila.prueba),
     }
 
 
@@ -745,7 +753,12 @@ async def contestar(token: str, respuestas: Any, db: AsyncSession, todo: bool = 
         raise RetoError("Este enlace ya no vale.", 404)
     if fila.respuestas in ("", "{}") or not leer_hechos(fila.hechos):
         antes = json.loads(fila.respuestas or "{}")
-        fila.respuestas = json.dumps(_guardables({**antes, **(respuestas if isinstance(respuestas, dict) else {})}), ensure_ascii=False)
+        nuevas = respuestas if isinstance(respuestas, dict) else {}
+        fila.respuestas = json.dumps(_guardables({**antes, **nuevas}), ensure_ascii=False)
+        if nuevas.get("zona"):  # para recordárselo a la hora de su casa
+            from src.services.reto.recordatorio import zona_valida
+
+            fila.avisos = json.dumps({**json.loads(fila.avisos or "{}"), "zona": zona_valida(nuevas["zona"])})
         fila.updated_at = _ahora()
         db.add(fila)
         await db.commit()

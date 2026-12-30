@@ -40,5 +40,7 @@ class RetoSemana(SQLModel, table=True):
     # Con cuenta (`services/reto/cuenta.py`): "no" hasta que abre el enlace de su
     # correo, y luego cuándo. Vacío = se apuntó sin contraseña, no hace falta.
     confirmado: str = Field(default="", max_length=40)
+    # El recordatorio de cada día (30/12/2026, `services/reto/recordatorio.py`).
+    avisos: str = Field(default="{}", sa_column=Column(Text, default="{}"))
     created_at: str = ""
     updated_at: str = ""
