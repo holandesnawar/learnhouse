@@ -47,10 +47,10 @@ def test_fotos_y_precios():
     precio = precio_panel_cents()
     assert f"**{eur(precio)} €, IVA incluido**" in P.TEXTO and "597" not in P.TEXTO and "690" not in P.TEXTO
     assert f"{eur(reparto(precio, 3)[0])} € hoy" in P.TEXTO and f"4 de {eur(reparto(precio, 4)[0])} €" in P.TEXTO
-    # Con nosotros: la tabla es la que cobra el plan, y el de serie es la primera fila.
-    assert PLAZOS_PANEL == (4, precio, 30000)
-    for hoy in (30000, 35000, 40000):
-        fila = " | ".join([f"{eur(hoy)} €"] + [f"{eur(round((precio - hoy) / n))} € al mes" for n in (3, 4)])
+    # Con nosotros: siempre 400 € hoy, y la tabla es la que cobra el plan.
+    assert PLAZOS_PANEL == (4, precio, 40000)
+    for hoy in (40000,):
+        fila = " | ".join([f"{eur(hoy)} €"] + [f"{eur(reparto(precio, n + 1, hoy)[1])} € al mes" for n in (3, 4)])
         assert f"| {fila} |" in P.TEXTO
     # El orden que pidió la dirección.
     sitios = [P.TEXTO.index(f"| **{i}** | **{x}** |") for i, x in enumerate(("in3", "Scalapay", "Klarna", "Con nosotros"), 1)]

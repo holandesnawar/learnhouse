@@ -26,6 +26,8 @@
  * formulario y la gente que el equipo apunta a mano (`LlamadasTempladas`).
  * Los «No terminó» ya no salen en Solicitudes: viven allí.
  *
+ * Una cita se abre en el lateral, con el marco de las fichas de Matrículas (30/12).
+ *
  * Estilo: el de `Panel/ui.tsx` (29/09, "que parezca un software, como
  * Calendly"): blanco y gris, sin cajitas de color.
  */
@@ -36,6 +38,7 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import PorDia from './PorDia'
 import Seguimiento from './Seguimiento'
 import FichaCliente from '../Panel/Ficha'
+import { LadoTitulo, Marco } from '../Panel/FichaPiezas'
 import EnlacePago from '../Panel/EnlacePago'
 import ReservaPlaza from '../Panel/ReservaPlaza'
 import LlamadasTempladas from './LlamadasTempladas'
@@ -72,7 +75,7 @@ import {
 import { marcarSolicitud } from '@services/stats/school'
 import { asignarCloser, getFichaCliente, type FichaCliente as FichaPersona } from '@services/panel/panel'
 import { EtiquetaCloser, useReparto } from '../Panel/Reparto'
-import { CalendarClock, CalendarPlus, CalendarX2, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Loader2, MessageCircle, NotebookPen, Phone, Plus, RotateCcw, Trash2, Video, X } from 'lucide-react'
+import { CalendarClock, CalendarPlus, CalendarX2, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Loader2, MessageCircle, NotebookPen, Phone, Plus, RotateCcw, Trash2, Video } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { confirmar } from '@lib/nawar/confirmar'
 import { BOTON, BOTON_PELIGRO, BOTON_PRINCIPAL, ENLACE, Estado, META, Meta, Plegable, Seccion, TARJETA, filtro, type Tono } from '../Panel/ui'
@@ -1131,260 +1134,122 @@ function CitaDialogo({
   const resultadoTexto = cita.resultado?.nombre || (pasada && !cancelada ? 'Sin rellenar' : 'Aún no')
   const verResultado = !!(sinVenir || (pasada && !cancelada && (mostrarResultado || !cita.resultado)))
 
+  const cuando = `${new Date(cita.inicio).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}, ${hora(cita.inicio)}${cita.fin ? `–${hora(cita.fin)}` : ''}`
+
+  // En el lateral, con el mismo marco que las fichas de Matrículas (30/12/2026, lo pidió el usuario).
   return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/30 p-3 pb-24 sm:pb-3" onClick={cerrar} role="dialog" aria-modal="true">
-      <div
-        className="w-full max-w-4xl rounded-xl bg-white border border-[#E5E7EB] max-h-[calc(100vh-7.5rem)] sm:max-h-[92vh] flex flex-col overflow-hidden"
-        onClick={(ev) => ev.stopPropagation()}
-      >
-        {/* Cabecera */}
-        <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-[#EEF0F4] shrink-0">
-          <div className="flex items-start gap-3">
-            <div className="flex-1 min-w-0">
-              <p className="text-[17px] font-semibold text-gray-900">Detalle de la llamada</p>
-              <p className={`${META} mt-0.5`}>Registro de la sesión y datos del lead</p>
-            </div>
-            <button onClick={cerrar} aria-label="Cerrar" className="p-1 -m-1 text-gray-400 hover:text-gray-900">
-              <X size={18} />
-            </button>
-          </div>
-          <div className="mt-3.5 flex flex-wrap items-center gap-2">
-            {!cancelada ? <MenuWhatsApp cita={cita} onCambio={onWhatsApp} /> : null}
-            {cita.enlace && !cancelada ? (
-              <a href={cita.enlace} target="_blank" rel="noreferrer" className={pasada ? BOTON : BOTON_PRINCIPAL}>
-                <Video size={14} /> {cita.plataforma || 'Entrar a la llamada'}
-              </a>
-            ) : null}
-            <button onClick={() => verFicha(cita.email)} className={BOTON}>
-              Ver ficha
-            </button>
-          </div>
-        </div>
-
-        {/* Cuerpo */}
-        <div className="flex-1 overflow-y-auto">
-          {(cita.closer_id && cita.calendly_closer_id && cita.calendly_closer_id !== cita.closer_id) || cita.choca_con ? (
-            <div className="px-5 sm:px-6 pt-4 space-y-2">
-              {cita.closer_id && cita.calendly_closer_id && cita.calendly_closer_id !== cita.closer_id ? (
-                <p className="rounded-md bg-[#FFFBF2] px-3 py-2 text-[12.5px] leading-snug text-[#92400E]">
-                  La lleva {(cita.closer || '').split(/\s+/)[0]}, pero en Calendly está en el calendario de {deCalendly}: el enlace de la llamada
-                  es el suyo.
-                  {isAdmin || miId === cita.closer_id ? (
-                    <button onClick={pasarAlDeCalendly} disabled={pasando} className="ml-1.5 font-semibold text-[#025dc7] hover:underline disabled:opacity-60">
-                      {pasando ? '…' : `Que la lleve ${deCalendly}`}
-                    </button>
-                  ) : null}
-                </p>
-              ) : null}
-              {cita.choca_con ? (
-                <p className="rounded-md bg-[#FEF2F2] px-3 py-2 text-[12.5px] leading-snug text-[#B91C1C]">
-                  {(cita.closer || 'Este closer').split(/\s+/)[0]} tiene otra llamada a la misma hora, con {cita.choca_con}. Cambia una de las dos de
-                  hora.
-                </p>
-              ) : null}
-            </div>
+    <Marco
+      nombre={cita.nombre || cita.email}
+      estado={`${e.texto} · ${cuando}`}
+      onClose={cerrar}
+      ancha
+      acciones={
+        <>
+          {!cancelada ? <MenuWhatsApp cita={cita} onCambio={onWhatsApp} /> : null}
+          {cita.enlace && !cancelada ? (
+            <a href={cita.enlace} target="_blank" rel="noreferrer" className={pasada ? BOTON : BOTON_PRINCIPAL}>
+              <Video size={14} /> {cita.plataforma || 'Entrar a la llamada'}
+            </a>
           ) : null}
-
-          <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-0 md:divide-x divide-[#EEF0F4]">
-            {/* Datos de la sesión */}
-            <section className="px-5 sm:px-6 py-5">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-gray-400">Datos de la sesión</p>
-              <dl className="mt-3 grid grid-cols-2 gap-x-5 gap-y-4">
-                <Dato titulo="Lead">{cita.nombre || '—'}</Dato>
-                <Dato titulo="Teléfono">
-                  {cita.telefono ? (
-                    whatsapp(cita.telefono) ? (
-                      <a href={whatsapp(cita.telefono)} target="_blank" rel="noreferrer" className="hover:text-[#025dc7] break-all">
-                        {cita.telefono}
-                      </a>
-                    ) : (
-                      cita.telefono
-                    )
+          <button onClick={() => verFicha(cita.email)} className={BOTON}>
+            Ver ficha
+          </button>
+        </>
+      }
+      lateral={
+        <>
+          <section>
+            <LadoTitulo>Datos de la llamada</LadoTitulo>
+            <dl className="mt-3 grid grid-cols-2 gap-x-5 gap-y-4">
+              <Dato titulo="Teléfono" ancho>
+                {cita.telefono ? (
+                  whatsapp(cita.telefono) ? (
+                    <a href={whatsapp(cita.telefono)} target="_blank" rel="noreferrer" className="hover:text-[#025dc7] break-all">
+                      {cita.telefono}
+                    </a>
                   ) : (
-                    '—'
-                  )}
-                </Dato>
-                <Dato titulo="Correo" ancho>
-                  <span className="break-all">{cita.email || '—'}</span>
-                </Dato>
-                <Dato titulo="Fecha y hora">
-                  <span className="first-letter:uppercase block">
-                    {new Date(cita.inicio).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}, {hora(cita.inicio)}
-                    {cita.fin ? `–${hora(cita.fin)}` : ''}
+                    cita.telefono
+                  )
+                ) : (
+                  '—'
+                )}
+              </Dato>
+              <Dato titulo="Correo" ancho>
+                <span className="break-all">{cita.email || '—'}</span>
+              </Dato>
+              <Dato titulo="Fecha y hora">
+                <span className="first-letter:uppercase block">
+                  {new Date(cita.inicio).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}, {hora(cita.inicio)}
+                  {cita.fin ? `–${hora(cita.fin)}` : ''}
+                </span>
+              </Dato>
+              <Dato titulo="Closer asignado">
+                <EtiquetaCloser
+                  email={cita.email}
+                  closerId={closer.id}
+                  closer={closer.nombre}
+                  reparto={reparto}
+                  mesa="ventas"
+                  onHecho={(id, nombre) => {
+                    setCloser({ id, nombre })
+                    cambiado.current = true
+                  }}
+                />
+              </Dato>
+              <Dato titulo="Fuente del lead" ancho>
+                {ficha ? (
+                  <span className="inline-flex max-w-full items-center rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[12px] font-semibold text-[#1D0084] truncate" title={ficha.canal?.antes ? `Antes: ${ficha.canal.antes}` : undefined}>
+                    {fuente}
                   </span>
-                </Dato>
-                <Dato titulo="Closer asignado">
-                  <EtiquetaCloser
-                    email={cita.email}
-                    closerId={closer.id}
-                    closer={closer.nombre}
-                    reparto={reparto}
-                    mesa="ventas"
-                    onHecho={(id, nombre) => {
-                      setCloser({ id, nombre })
-                      cambiado.current = true
-                    }}
-                  />
-                </Dato>
-                <Dato titulo="Fuente del lead" ancho>
-                  {ficha ? (
-                    <span className="inline-flex max-w-full items-center rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[12px] font-semibold text-[#1D0084] truncate" title={ficha.canal?.antes ? `Antes: ${ficha.canal.antes}` : undefined}>
-                      {fuente}
-                    </span>
-                  ) : cargandoFicha ? (
-                    <span className="text-gray-400">Cargando…</span>
-                  ) : (
-                    '—'
-                  )}
-                </Dato>
-                <Dato titulo="Estado">
-                  <Estado tono={e.tono}>{e.texto}</Estado>
-                  {cita.confirmada && !pasada && !cancelada ? (
-                    <span className="block text-[11.5px] font-normal text-gray-400">
-                      {[cita.confirmada.como === 'enlace' ? 'Lo confirmó con su botón' : cita.confirmada.autor ? `Lo apuntó ${cita.confirmada.autor.split(/\s+/)[0]}` : '', haceCuanto(cita.confirmada.cuando)].filter(Boolean).join(' · ')}
-                    </span>
-                  ) : null}
-                </Dato>
-                <Dato titulo="Resultado">
-                  <span className={cita.resultado ? 'font-semibold' : 'text-gray-400'}>{resultadoTexto}</span>
-                  {cita.resultado?.autor ? <span className="block text-[11.5px] text-gray-400">{cita.resultado.autor.split(/\s+/)[0]}</span> : null}
-                </Dato>
-              </dl>
-              {cancelada && cita.motivo_cancelacion ? <p className={`${META} mt-3`}>Motivo de la cancelación: {cita.motivo_cancelacion}</p> : null}
-              <OrigenCita cita={cita} />
-            </section>
-
-            {/* Cualificación */}
-            <section className="px-5 sm:px-6 py-5 border-t md:border-t-0 border-[#EEF0F4]">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-gray-400">Cualificación</p>
-              {cargandoFicha ? (
-                <p className={`${META} mt-3`}>Cargando sus respuestas…</p>
-              ) : !admision ? (
-                <p className={`${META} mt-3`}>No rellenó las preguntas de admisión (reservó directamente o se la agendó el equipo).</p>
-              ) : (
-                <>
-                  {admision.resumen ? <p className="mt-2 text-[12.5px] text-gray-500">{admision.resumen}</p> : null}
-                  {admision.apto === false && admision.motivo_fuera ? (
-                    <p className="mt-2 rounded-md bg-[#FEF2F2] px-3 py-1.5 text-[12.5px] text-[#B91C1C]">No encaja: {admision.motivo_fuera}</p>
-                  ) : null}
-                  <dl className="mt-3 space-y-3">
-                    {respuestas.map((r, i) => (
-                      <div key={i}>
-                        <dt className="text-[12px] text-gray-500">{r.pregunta}</dt>
-                        <dd className="text-[13.5px] font-medium text-gray-900 whitespace-pre-wrap break-words">{r.respuesta || '—'}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </>
-              )}
-            </section>
-          </div>
-
-          {/* Cobrar: el enlace de pago, para mandarlo en la llamada */}
-          {cita.resultado?.resultado === 'pagado' || cancelada ? null : (
-            <section className="px-5 sm:px-6 py-5 border-t border-[#EEF0F4]">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-gray-400 mb-2.5">Cobrar</p>
-              <EnlacePago email={cita.email} nombre={cita.nombre} telefono={cita.telefono} />
-              {/* La señal, también aquí (24/12): es donde se cierra. */}
-              {ficha ? (
-                <div className="mt-3">
-                  <ReservaPlaza
-                    email={cita.email}
-                    nombre={cita.nombre}
-                    telefono={cita.telefono}
-                    reserva={ficha.reserva}
-                    esAlumno={ficha.etapa_contacto === 'alumno'}
-                    onCambio={(r) => setFicha({ ...ficha, reserva: r })}
-                  />
-                </div>
-              ) : null}
-            </section>
-          )}
-
-          {/* Precall: los recordatorios por WhatsApp, en orden */}
-          {!cancelada && !pasada && !aCancelar ? (
-            <section className="px-5 sm:px-6 py-5 border-t border-[#EEF0F4]">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-gray-400 mb-2.5">Precall</p>
-              <SecuenciaWhatsApp cita={cita} onCambio={onWhatsApp} sinTitulo />
-            </section>
-          ) : null}
-
-          {aCancelar && !cancelada && !pasada ? (
-            <section className="px-5 sm:px-6 py-5 border-t border-[#EEF0F4]">
-              <p className="text-[14px] font-semibold text-gray-900">¿Cancelar la llamada{primerNombre ? ` con ${primerNombre}` : ''}?</p>
-              <p className={`${META} mt-0.5 !whitespace-normal`}>
-                Se cancela en Calendly y le llega su correo de cancelación. Si lo que quieres es otra hora, usa «Cambiar hora».
-              </p>
-              <textarea
-                value={mensaje}
-                onChange={(ev) => setMensaje(ev.target.value)}
-                rows={2}
-                maxLength={500}
-                placeholder="Mensaje para la persona (opcional): sale en el correo de Calendly"
-                className="mt-2.5 w-full rounded-md border border-[#D1D5DB] px-3 py-2 text-[13.5px] text-gray-900 outline-none focus:border-gray-900"
-              />
-              <div className="mt-2 flex gap-2">
-                <button onClick={cancelar} disabled={cancelando} className={`${BOTON_PELIGRO} h-9`}>
-                  {cancelando ? <Loader2 size={13} className="animate-spin" /> : <CalendarX2 size={13} />} Sí, cancelarla
-                </button>
-                <button onClick={() => setACancelar(false)} className={`${BOTON} h-9`}>
-                  No
-                </button>
-              </div>
-            </section>
-          ) : null}
-
-          {sinVenir ? (
-            <section className="px-5 sm:px-6 py-5 border-t border-[#EEF0F4]">
-              <p className={META}>Apuntado: no vino. Pasa a No show.</p>
-              <p className="text-[14px] font-semibold text-gray-900 mt-1">¿Quieres agendar otra llamada{primerNombre ? ` con ${primerNombre}` : ''}?</p>
-              <div className="mt-2.5 flex gap-2">
-                <button onClick={() => onReagendar(sinVenir)} className={`${BOTON_PRINCIPAL} h-9`}>
-                  <CalendarPlus size={14} /> Sí, agendar otra
-                </button>
-                <button onClick={() => onGuardado(sinVenir)} className={`${BOTON} h-9`}>
-                  No, ya está
-                </button>
-              </div>
-            </section>
-          ) : verResultado ? (
-            <section ref={cajaResultado} className="px-5 sm:px-6 py-5 border-t border-[#EEF0F4]">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-gray-400">Resultado de la llamada</p>
-              <div className="mt-2.5 grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {RESULTADOS.map((r) => (
-                  <button
-                    key={r.id}
-                    onClick={() => setResultado(r.id)}
-                    className={`text-left rounded-md border px-3 py-2 transition-colors ${
-                      resultado === r.id ? 'border-gray-900 bg-gray-900 text-white' : 'border-[#E5E7EB] hover:border-gray-400 text-gray-900'
-                    }`}
-                  >
-                    <span className="block text-[13.5px] font-medium">{r.nombre}</span>
-                    <span className={`block text-[11px] leading-tight mt-0.5 ${resultado === r.id ? 'text-white/70' : 'text-gray-500'}`}>{r.que}</span>
-                  </button>
-                ))}
-              </div>
-              {resultado === 'mas-adelante' ? (
-                <div className="mt-3.5">
-                  <CamposMasAdelante datos={adelante} onChange={setAdelante} sinNota />
-                </div>
-              ) : null}
-              <textarea
-                value={nota}
-                onChange={(ev) => setNota(ev.target.value)}
-                rows={2}
-                placeholder="Nota (opcional): qué le frena, qué quedasteis…"
-                className="mt-2.5 w-full rounded-md border border-[#D1D5DB] px-3 py-2 text-[13.5px] text-gray-900 outline-none focus:border-gray-900"
-              />
-              <button onClick={guardar} disabled={!resultado || guardando || (resultado === 'mas-adelante' && !adelante.fecha)} className={`${BOTON_PRINCIPAL} mt-2 h-9`}>
-                {guardando ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} Guardar el resultado
-              </button>
-            </section>
-          ) : null}
-        </div>
-
-        {/* Barra de abajo */}
-        <div className="px-5 sm:px-6 py-3 border-t border-[#EEF0F4] bg-[#FAFBFC] shrink-0 flex flex-wrap items-center gap-2">
+                ) : cargandoFicha ? (
+                  <span className="text-gray-400">Cargando…</span>
+                ) : (
+                  '—'
+                )}
+              </Dato>
+              <Dato titulo="Estado">
+                <Estado tono={e.tono}>{e.texto}</Estado>
+                {cita.confirmada && !pasada && !cancelada ? (
+                  <span className="block text-[11.5px] font-normal text-gray-400">
+                    {[cita.confirmada.como === 'enlace' ? 'Lo confirmó con su botón' : cita.confirmada.autor ? `Lo apuntó ${cita.confirmada.autor.split(/\s+/)[0]}` : '', haceCuanto(cita.confirmada.cuando)].filter(Boolean).join(' · ')}
+                  </span>
+                ) : null}
+              </Dato>
+              <Dato titulo="Resultado">
+                <span className={cita.resultado ? 'font-semibold' : 'text-gray-400'}>{resultadoTexto}</span>
+                {cita.resultado?.autor ? <span className="block text-[11.5px] text-gray-400">{cita.resultado.autor.split(/\s+/)[0]}</span> : null}
+              </Dato>
+            </dl>
+            {cancelada && cita.motivo_cancelacion ? <p className={`${META} mt-3`}>Motivo de la cancelación: {cita.motivo_cancelacion}</p> : null}
+            <OrigenCita cita={cita} />
+          </section>
+          <section className="mt-6 border-t border-[#E6E8EE] pt-5">
+            <LadoTitulo>Lo que nos contó</LadoTitulo>
+            {cargandoFicha ? (
+              <p className={`${META} mt-3`}>Cargando sus respuestas…</p>
+            ) : !admision ? (
+              <p className={`${META} mt-3`}>No rellenó las preguntas de admisión (reservó directamente o se la agendó el equipo).</p>
+            ) : (
+              <>
+                {admision.resumen ? <p className="mt-2 text-[12.5px] text-gray-500">{admision.resumen}</p> : null}
+                {admision.apto === false && admision.motivo_fuera ? (
+                  <p className="mt-2 rounded-md bg-[#FEF2F2] px-3 py-1.5 text-[12.5px] text-[#B91C1C]">No encaja: {admision.motivo_fuera}</p>
+                ) : null}
+                <dl className="mt-3 space-y-3">
+                  {respuestas.map((r, i) => (
+                    <div key={i}>
+                      <dt className="text-[12px] text-gray-500">{r.pregunta}</dt>
+                      <dd className="text-[13.5px] font-medium text-gray-900 whitespace-pre-wrap break-words">{r.respuesta || '—'}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            )}
+          </section>
+        </>
+      }
+      pie={
+        <div className="flex flex-wrap items-center gap-2">
           <div className="relative" ref={cajaEditar}>
             <button onClick={() => setMenuEditar((v) => !v)} className={BOTON} aria-expanded={menuEditar}>
               <CalendarClock size={14} /> Editar / Reasignar <ChevronDown size={13} />
@@ -1438,12 +1303,133 @@ function CitaDialogo({
               {quitando ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />} Borrar llamada
             </button>
           ) : null}
-          <button onClick={cerrar} className={`${BOTON} hidden sm:inline-flex`}>
-            Cerrar
-          </button>
         </div>
-      </div>
-    </div>
+      }
+    >
+      {(cita.closer_id && cita.calendly_closer_id && cita.calendly_closer_id !== cita.closer_id) || cita.choca_con ? (
+        <div className="mb-6 space-y-2">
+          {cita.closer_id && cita.calendly_closer_id && cita.calendly_closer_id !== cita.closer_id ? (
+            <p className="rounded-md bg-[#FFFBF2] px-3 py-2 text-[12.5px] leading-snug text-[#92400E]">
+              La lleva {(cita.closer || '').split(/\s+/)[0]}, pero en Calendly está en el calendario de {deCalendly}: el enlace de la llamada
+              es el suyo.
+              {isAdmin || miId === cita.closer_id ? (
+                <button onClick={pasarAlDeCalendly} disabled={pasando} className="ml-1.5 font-semibold text-[#025dc7] hover:underline disabled:opacity-60">
+                  {pasando ? '…' : `Que la lleve ${deCalendly}`}
+                </button>
+              ) : null}
+            </p>
+          ) : null}
+          {cita.choca_con ? (
+            <p className="rounded-md bg-[#FEF2F2] px-3 py-2 text-[12.5px] leading-snug text-[#B91C1C]">
+              {(cita.closer || 'Este closer').split(/\s+/)[0]} tiene otra llamada a la misma hora, con {cita.choca_con}. Cambia una de las dos de
+              hora.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* Cobrar: el enlace de pago, para mandarlo en la llamada */}
+      {cita.resultado?.resultado === 'pagado' || cancelada ? null : (
+        <section className="mt-7 first:mt-0">
+          <h4 className="text-[15px] font-semibold text-[#0B1020] mb-2.5">Cobrar</h4>
+          <EnlacePago email={cita.email} nombre={cita.nombre} telefono={cita.telefono} />
+          {/* La señal, también aquí (24/12): es donde se cierra. */}
+          {ficha ? (
+            <div className="mt-3">
+              <ReservaPlaza
+                email={cita.email}
+                nombre={cita.nombre}
+                telefono={cita.telefono}
+                reserva={ficha.reserva}
+                esAlumno={ficha.etapa_contacto === 'alumno'}
+                onCambio={(r) => setFicha({ ...ficha, reserva: r })}
+              />
+            </div>
+          ) : null}
+        </section>
+      )}
+
+      {/* Precall: los recordatorios por WhatsApp, en orden */}
+      {!cancelada && !pasada && !aCancelar ? (
+        <section className="mt-7 first:mt-0">
+          <h4 className="text-[15px] font-semibold text-[#0B1020] mb-2.5">Antes de la llamada</h4>
+          <SecuenciaWhatsApp cita={cita} onCambio={onWhatsApp} sinTitulo />
+        </section>
+      ) : null}
+
+      {aCancelar && !cancelada && !pasada ? (
+        <section className="mt-7 first:mt-0">
+          <p className="text-[14px] font-semibold text-gray-900">¿Cancelar la llamada{primerNombre ? ` con ${primerNombre}` : ''}?</p>
+          <p className={`${META} mt-0.5 !whitespace-normal`}>
+            Se cancela en Calendly y le llega su correo de cancelación. Si lo que quieres es otra hora, usa «Cambiar hora».
+          </p>
+          <textarea
+            value={mensaje}
+            onChange={(ev) => setMensaje(ev.target.value)}
+            rows={2}
+            maxLength={500}
+            placeholder="Mensaje para la persona (opcional): sale en el correo de Calendly"
+            className="mt-2.5 w-full rounded-md border border-[#D1D5DB] px-3 py-2 text-[13.5px] text-gray-900 outline-none focus:border-gray-900"
+          />
+          <div className="mt-2 flex gap-2">
+            <button onClick={cancelar} disabled={cancelando} className={`${BOTON_PELIGRO} h-9`}>
+              {cancelando ? <Loader2 size={13} className="animate-spin" /> : <CalendarX2 size={13} />} Sí, cancelarla
+            </button>
+            <button onClick={() => setACancelar(false)} className={`${BOTON} h-9`}>
+              No
+            </button>
+          </div>
+        </section>
+      ) : null}
+
+      {sinVenir ? (
+        <section className="mt-7 first:mt-0">
+          <p className={META}>Apuntado: no vino. Pasa a No show.</p>
+          <p className="text-[14px] font-semibold text-gray-900 mt-1">¿Quieres agendar otra llamada{primerNombre ? ` con ${primerNombre}` : ''}?</p>
+          <div className="mt-2.5 flex gap-2">
+            <button onClick={() => onReagendar(sinVenir)} className={`${BOTON_PRINCIPAL} h-9`}>
+              <CalendarPlus size={14} /> Sí, agendar otra
+            </button>
+            <button onClick={() => onGuardado(sinVenir)} className={`${BOTON} h-9`}>
+              No, ya está
+            </button>
+          </div>
+        </section>
+      ) : verResultado ? (
+        <section ref={cajaResultado} className="mt-7 first:mt-0">
+          <h4 className="text-[15px] font-semibold text-[#0B1020]">Resultado de la llamada</h4>
+          <div className="mt-2.5 grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {RESULTADOS.map((r) => (
+              <button
+                key={r.id}
+                onClick={() => setResultado(r.id)}
+                className={`text-left rounded-md border px-3 py-2 transition-colors ${
+                  resultado === r.id ? 'border-gray-900 bg-gray-900 text-white' : 'border-[#E5E7EB] hover:border-gray-400 text-gray-900'
+                }`}
+              >
+                <span className="block text-[13.5px] font-medium">{r.nombre}</span>
+                <span className={`block text-[11px] leading-tight mt-0.5 ${resultado === r.id ? 'text-white/70' : 'text-gray-500'}`}>{r.que}</span>
+              </button>
+            ))}
+          </div>
+          {resultado === 'mas-adelante' ? (
+            <div className="mt-3.5">
+              <CamposMasAdelante datos={adelante} onChange={setAdelante} sinNota />
+            </div>
+          ) : null}
+          <textarea
+            value={nota}
+            onChange={(ev) => setNota(ev.target.value)}
+            rows={2}
+            placeholder="Nota (opcional): qué le frena, qué quedasteis…"
+            className="mt-2.5 w-full rounded-md border border-[#D1D5DB] px-3 py-2 text-[13.5px] text-gray-900 outline-none focus:border-gray-900"
+          />
+          <button onClick={guardar} disabled={!resultado || guardando || (resultado === 'mas-adelante' && !adelante.fecha)} className={`${BOTON_PRINCIPAL} mt-2 h-9`}>
+            {guardando ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} Guardar el resultado
+          </button>
+        </section>
+      ) : null}
+    </Marco>
   )
 }
 

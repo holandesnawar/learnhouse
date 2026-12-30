@@ -48,6 +48,9 @@ logger = logging.getLogger(__name__)
 
 #: El enlace vale hasta después del primer cobro.
 DIAS_ENLACE = 40
+#: El pago adelantado es siempre de 400 € (`PLAZOS_PANEL`): desde este día, un closer no
+#: financia una señal más pequeña. Las cobradas antes siguen valiendo tal cual.
+ADELANTO_FIJO_DESDE = "2026-12-31"
 #: Si el mes ya casi ha pasado, el primer cobro se va a un mes desde hoy.
 MARGEN_DIAS = 7
 
@@ -84,6 +87,15 @@ async def financiar(reserva_id: int, meses: int, autor: str, es_admin: bool, db:
         raise HTTPException(
             status_code=400,
             detail=f"Con menos de {R.MINIMO_CLOSER_CENTS // 100} € pagados, pídeselo a un administrador",
+        )
+    adelanto = Z.PLAZOS_PANEL[2]
+    if not es_admin and pagado < adelanto and str(reserva.created_at or "") >= ADELANTO_FIJO_DESDE:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"El pago adelantado es siempre de {adelanto // 100} €. Cóbrale antes {Z.euros_txt(adelanto - pagado)} más "
+                "con «Enlace por lo que falta» y después financia el resto."
+            ),
         )
     if Z.a_medida(total, int(meses or 0) + 1, pagado) is None:
         raise HTTPException(status_code=400, detail="El resto se puede repartir en 1 a 5 meses")

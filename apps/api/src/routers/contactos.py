@@ -1085,14 +1085,16 @@ async def api_enlace_pago(
 
         medida = PLAZOS_PANEL
     elif data.plan == "plazos" and data.total_cents:
-        from src.services.payments.plazos import TOTAL_A_MEDIDA_MAX, a_medida
+        from src.services.payments.plazos import TOTAL_A_MEDIDA_MAX, a_medida, adelanto_fijo
 
         medida = a_medida(data.total_cents, data.cuotas or 3, data.primero_cents)
         if medida is not None:
             # Un closer no baja de 100 € en total (16/11; ver reservas.py).
             from src.services.payments.reservas import minimo_para_closer
 
-            minimo_para_closer(medida[1], await _es_admin(current_user, org_id, db_session))
+            es_admin = await _es_admin(current_user, org_id, db_session)
+            minimo_para_closer(medida[1], es_admin)
+            adelanto_fijo(data.primero_cents, es_admin)
         if medida is None:
             raise HTTPException(
                 status_code=400,

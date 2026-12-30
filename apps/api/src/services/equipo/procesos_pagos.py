@@ -47,7 +47,7 @@ TITULO = "Cómo cobrar: qué forma de pago usar y qué ve la persona"
 RESUMEN = "Del «sí» al primer día: qué forma de pago ofrecer y en qué orden, qué ve en su móvil, qué hacer si no se lo aprueban o si no paga ese día."
 
 #: Lo que se ha publicado antes: un proceso con esta letra no lo ha retocado nadie.
-HUELLAS = {"8c19a1d8c8019424", "2d62d0597760c094", "f81e6adcee0912db", "27747031bd4f3a90", "c88983c9c9a0107b", "d4b033199ed99617", "638c3dfe0af083cc"}
+HUELLAS = {"8c19a1d8c8019424", "2d62d0597760c094", "f81e6adcee0912db", "27747031bd4f3a90", "c88983c9c9a0107b", "d4b033199ed99617", "638c3dfe0af083cc", "b81bde928296fbe8", "d803e40038b63fd9"}
 
 TEXTO = """## En corto
 - **Quién**: el closer que lleva la llamada.
@@ -81,7 +81,7 @@ Si lo paga de una vez, no le des más vueltas: enlace de **«Pago único, Klarna
 | **1** | **in3** | Vive en Países Bajos y tiene un banco holandés de toda la vida | 265,67 € hoy y lo mismo a los 30 y a los 60 días |
 | **2** | **Scalapay** | No tiene banco holandés, o in3 le ha dicho que no | 3 pagos de 265,67 € o 4 de 199,25 € |
 | **3** | **Klarna** | Scalapay tampoco le ha funcionado | En 30 días o en 3 pagos, según lo que le ofrezca |
-| **4** | **Con nosotros** | No se lo ha aprobado nadie | Hoy lo máximo que pueda, de 300 a 400 €, y el resto en 3 meses |
+| **4** | **Con nosotros** | No se lo ha aprobado nadie | Hoy 400 €, siempre, y el resto en 3 meses |
 
 > **No te saltes el orden.** Con in3, Scalapay y Klarna la escuela cobra todo y, si un mes no paga, es cosa de ellos. Con nosotros, el riesgo es nuestro: por eso va siempre al final.
 
@@ -96,25 +96,26 @@ Enlace de **«Pago único, Klarna o Scalapay»**. Solo pide una tarjeta, y elige
 ### 3. Klarna
 Está en el mismo enlace que Scalapay, no hace falta crear otro. Que vuelva atrás y elija Klarna.
 
-### 4. Con nosotros: primero, cuánto puede pagar hoy
-Aquí nadie comprueba si podrá pagar: si un mes falla, lo tenemos que reclamar nosotros. Por eso **el primer pago va más alto que los demás**, y cuánto lo decides tú en la llamada.
+### 4. Con nosotros: 400 € hoy y el resto en 3 meses
+Es el **pago adelantado**. Aquí nadie comprueba si podrá pagar: si un mes falla, lo tenemos que reclamar nosotros. Por eso **hoy se pagan siempre 400 €**. No se elige ni se negocia.
 
-Pregúntaselo así: «No pasa nada, lo podemos hacer directamente con nosotros, sin ninguna financiera. Como no hay ninguna de por medio, el primer pago es un poco más alto y el resto te queda más cómodo. ¿Cuánto es lo máximo que puedes pagar hoy sin ir justo?».
+Díselo así: «No pasa nada, lo podemos hacer directamente con nosotros, sin ninguna financiera. Hoy pagas 400 € y entras ya. El resto lo dejamos en 3 meses, a 132,34 € al mes».
 
-- Busca que hoy pague **entre 300 y 400 €**.
-- **Si no tiene trabajo o está pasando un momento difícil, sube el primer pago**: hay más riesgo de que los siguientes no lleguen.
-- Lo demás, **en los menos meses posibles**. No le preguntes «¿en 3 o en 4 meses?». Dile: «El resto lo dejamos en 3 meses». Solo si te dice que no puede, le ofreces 4.
+- **No le preguntes cuánto puede pagar hoy.** Son 400 €, los mismos para todo el mundo, y en la escuela salen ya puestos.
+- **Tampoco le preguntes «¿en 3 o en 4 meses?».** Primero 3. Solo si te dice que no puede, le ofreces 4.
+- **Si hoy no llega a 400 €**, no bajes la cifra. Quedad en el día en que pueda y ponlo en «Volver a llamar». Si quiere guardar su plaza mientras tanto, cóbrale una señal.
 
 | Paga hoy | El resto en 3 meses | Si no puede, en 4 meses |
-| 300 € | 165,67 € al mes | 124,25 € al mes |
-| 350 € | 149 € al mes | 111,75 € al mes |
-| 400 € | 132,33 € al mes | 99,25 € al mes |
+| 400 € | 132,34 € al mes | 99,25 € al mes |
 
 El total es siempre **797 €**: con nosotros no paga más.
 
-En su ficha: **«Cobrar»** → **«¿No se lo aprueban? Pago adelantado y el resto a plazos»**. Pon el **pago adelantado** de hoy, en cuántos meses el resto y pulsa **«Crear enlace»**. Entra en la escuela con el primer pago y los demás se cobran solos cada mes.
+En su ficha: **«Cobrar»** → **«¿No se lo aprueban? Pago adelantado y el resto a plazos»**. Los 400 € de hoy salen fijos. Mira que ponga **«En 3 meses»** y pulsa **«Crear enlace»**.
 
-Antes de que pague, que quede claro: «Hoy pagas 300 €. Después se te cobran 165,67 € al mes durante 3 meses, el mismo día que hoy».
+- **Pone su método de pago una sola vez.** Al pagar los 400 € queda guardado y los demás pagos se cobran solos cada mes. Vale con tarjeta, iDEAL y Bancontact.
+- **Entra en la escuela hoy**, en cuanto paga los 400 €.
+
+Antes de que pague, que quede claro: «Hoy pagas 400 €. Después se te cobran solos 132,34 € al mes durante 3 meses, el mismo día que hoy».
 
 ## Otros dos casos
 - **«Este mes no puedo nada, el que viene sí»**: **Riverty**, en el enlace de «in3 o Riverty». Hoy paga 0 € y tiene 30 días para pagar los 797 €.
@@ -246,11 +247,12 @@ Es la señal: guarda su plaza, pero **todavía no entra en la escuela**.
 
 > **El resto se cobra siempre con «Enlace por lo que falta».** El enlace de 797 € no descuenta la señal: pagaría de más.
 
-### Si ya pagó y quiere el resto a plazos
+### Si dejó una señal y quiere el resto a plazos
 También vale si lo cobraste como señal por error:
-1. En su ficha, pulsa **«Financiar lo que falta»**, elige en cuántos meses y **«Dar acceso y crear su enlace»**. Entra en la escuela en ese momento.
-2. Mándale el enlace que sale. Ahí guarda su tarjeta y **hoy no paga nada**: el primer cobro es un mes después de lo que ya pagó.
-3. Hasta que lo haga no se le cobra el resto. Su plan sale en ámbar, «Falta su tarjeta».
+1. **Tiene que haber pagado 400 € en total.** Si dejó 50 €, cóbrale antes los 350 € que faltan con **«Enlace por lo que falta»**: cambia ahí la cifra.
+2. En su ficha, pulsa **«Financiar lo que falta»**, elige en cuántos meses y **«Dar acceso y crear su enlace»**. Entra en la escuela en ese momento.
+3. Mándale el enlace que sale. Ahí guarda su tarjeta y **hoy no paga nada**: el primer cobro es un mes después de lo que ya pagó.
+4. Hasta que lo haga no se le cobra el resto. Su plan sale en ámbar, «Falta su tarjeta».
 
 ## Si no paga en la llamada
 Un «sí» sin pagar se enfría en un día. Antes de colgar, pregúntale qué falta y qué día lo hace. Luego:
@@ -273,7 +275,7 @@ El enlace vale 14 días. Si ha caducado, crea otro: el viejo no cobra nada.
 ## Si pasa esto
 - **No se lo aprueban**: con in3 o Riverty vuelve a nuestra página y ve el aviso de abajo. Lo deciden ellos y nosotros no podemos cambiarlo. Dile: «No pasa nada, es una comprobación automática. Probamos con otra».
 - **Pasar de in3 a Scalapay**: en la misma página pulsa «Prefiero pagar con tarjeta, iDEAL, Klarna o Scalapay». No hace falta otro enlace.
-- **Le dicen que no en las tres**: pasa a **«Con nosotros»** y pregúntale cuánto puede pagar hoy.
+- **Le dicen que no en las tres**: pasa a **«Con nosotros»**: 400 € hoy y el resto en 3 meses.
 - **Quiere saber por qué no**: solo se lo pueden decir ellos. El servicio de atención de in3 (payin3.eu) se lo explica por teléfono, WhatsApp o correo.
 - **No le sale in3 en la lista**: mira que haya elegido Países Bajos y que el importe esté entre 50 € y 5.000 €.
 - **Su banco no sale al confirmar quién es**: no puede usar in3. Que vuelva atrás y pague con Scalapay.
@@ -294,6 +296,7 @@ El enlace vale 14 días. Si ha caducado, crea otro: el viejo no cobra nada.
 - Mandar el enlace y colgar. La mayoría de los fallos se arreglan en dos minutos si estás ahí.
 - Cobrar una señal a quien va a pagar el resto a plazos: no entra. Es un pago adelantado.
 - Ofrecer los plazos con nosotros antes de probar las otras tres.
+- Bajar los 400 € de hoy en los plazos con nosotros, o preguntar cuánto puede pagar.
 - Preguntar «¿en 3 o en 4 meses?». Primero 3; si no puede, 4.
 - Decir que es gratis sin más. Es sin intereses **si paga a tiempo**.
 

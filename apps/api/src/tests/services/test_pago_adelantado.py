@@ -108,6 +108,12 @@ async def test_los_limites(db, org):
         with pytest.raises(HTTPException) as e:
             await A.financiar(rid, meses, "X", admin, db)
         assert e.value.status_code == 400
+    # El pago adelantado es de 400 €: con 300 € de señal, un closer cobra antes los 100 € que
+    # faltan (las señales de antes del 31/12 valen como estaban).
+    rid = await _con_senal(db, cuando="2027-01-05T10:00:00+00:00")
+    with pytest.raises(HTTPException) as e:
+        await A.financiar(rid, 3, "X", False, db)
+    assert "siempre de 400 €. Cóbrale antes 100 € más" in e.value.detail
     assert (await db.execute(select(PlanPagos))).scalars().first() is None
 
 

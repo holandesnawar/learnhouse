@@ -15,6 +15,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+from fastapi import HTTPException
 
 from src.routers import payments as R
 from src.services.payments import enlace as E
@@ -164,15 +165,19 @@ async def test_el_pago_unico_del_panel_firma_797():
 
 
 @pytest.mark.asyncio
-async def test_los_plazos_de_serie_son_300_hoy_y_tres_pagos():
+async def test_los_plazos_de_serie_son_400_hoy_y_tres_pagos():
     r, firmado = await _crear_enlace({"plan": "plazos"})
-    assert (firmado["pl"], firmado["pv"], firmado["pn"], firmado["pt"], firmado["p1"]) == ("plazos", 3, 4, 79700, 30000)
-    assert r["opciones"][0]["pagos"] == [30000, 16567, 16567, 16566]
-    # El closer pone lo que paga hoy.
-    r, firmado = await _crear_enlace({"plan": "plazos", "total_cents": 79700, "cuotas": 5, "primero_cents": 40000})
+    assert (firmado["pl"], firmado["pv"], firmado["pn"], firmado["pt"], firmado["p1"]) == ("plazos", 3, 4, 79700, 40000)
+    assert r["opciones"][0]["pagos"] == [40000, 13234, 13233, 13233]
+    # Los meses se eligen; los 400 € de hoy, no (30/12).
+    r, firmado = await _crear_enlace({"plan": "plazos", "total_cents": 79700, "cuotas": 5, "primero_cents": 40000}, admin=False)
     assert (firmado["pn"], firmado["p1"]) == (5, 40000)
-    # «Otro importe» a plazos sigue mandando lo que pone el equipo.
-    r, firmado = await _crear_enlace({"plan": "plazos", "total_cents": 43500, "cuotas": 3})
+    for otro in (30000, 0):
+        with pytest.raises(HTTPException) as e:
+            await _crear_enlace({"plan": "plazos", "total_cents": 79700, "cuotas": 4, "primero_cents": otro}, admin=False)
+        assert "siempre de 400 €" in e.value.detail
+    # Un administrador pone lo que quiera.
+    r, firmado = await _crear_enlace({"plan": "plazos", "total_cents": 43500, "cuotas": 3}, admin=True)
     assert (firmado["pn"], firmado["pt"]) == (3, 43500) and "p1" not in firmado and r["a_medida"] is True
 
 
@@ -257,13 +262,11 @@ async def test_ya_pago_la_formacion_solo_cuenta_lo_pagado(db):
 
 @pytest.mark.asyncio
 async def test_un_closer_no_baja_de_100_euros_a_plazos_a_medida():
-    from fastapi import HTTPException
-
     with pytest.raises(HTTPException) as e:
         await _crear_enlace({"plan": "plazos", "total_cents": 100, "cuotas": 2}, admin=False)
     assert e.value.status_code == 400 and "100 €" in e.value.detail
-    r, firmado = await _crear_enlace({"plan": "plazos", "total_cents": 10000, "cuotas": 2}, admin=False)
-    assert firmado["pt"] == 10000
+    r, firmado = await _crear_enlace({"plan": "plazos", "total_cents": 50000, "cuotas": 2, "primero_cents": 40000}, admin=False)
+    assert firmado["pt"] == 50000
     # El administrador, sin límite.
     r, firmado = await _crear_enlace({"plan": "plazos", "total_cents": 100, "cuotas": 2}, admin=True)
     assert firmado["pt"] == 100

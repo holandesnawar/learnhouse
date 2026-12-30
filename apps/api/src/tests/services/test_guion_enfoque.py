@@ -25,7 +25,7 @@ def test_los_precios_de_los_textos_son_los_del_cobro():
         # caja de la web (01/11/2026).
         assert _euros(PRECIO_PANEL_CENTS) in texto
         assert "597" not in texto and "690" not in texto
-        assert PLAZOS_PANEL[1] == PRECIO_PANEL_CENTS and f"hoy de {PLAZOS_PANEL[2] // 100} a 400 €" in texto
+        assert PLAZOS_PANEL[1] == PRECIO_PANEL_CENTS and f"hoy {PLAZOS_PANEL[2] // 100} €" in texto
         assert "15 días" in texto
 
 

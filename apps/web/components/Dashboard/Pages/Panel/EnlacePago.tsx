@@ -22,15 +22,16 @@
  *     administradores.
  *  3. «Pago adelantado y el resto a plazos», plegado y en gris: el plan propio
  *     (30/12/2026: se llamaba «Plazos con nosotros» y un closer cobró el adelanto
- *     como señal, que no da acceso). El closer pone cuánto paga hoy y en cuántos
- *     meses lo demás. De serie, 300 € hoy y tres pagos más (`PLAZOS_PANEL`): si un mes no paga, el riesgo es de la escuela;
- *     por eso va el último y con un primer pago más alto.
+ *     como señal, que no da acceso). Hoy se pagan SIEMPRE 400 € («no a elegir», 30/12;
+ *     solo un administrador lo cambia) y el resto, en tres pagos (`PLAZOS_PANEL`): si un
+ *     mes no paga, el riesgo es de la escuela; por eso va el último.
  */
 
 import { aCentimos } from '@/lib/nawar/importe'
 import React, { useState } from 'react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
+import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { useQuery } from '@tanstack/react-query'
 import { crearEnlacePago, crearEnlaceReserva, getPrecioReserva, type CondicionesPlazos } from '@services/stats/contactos'
 import { ChevronDown, Copy, Loader2 } from 'lucide-react'
@@ -43,9 +44,9 @@ import { numeroWhatsApp } from '@/lib/nawar/telefono'
  *  `precio_panel_cents` en apps/api/src/services/payments/payments.py, y
  *  después de crear el enlace se enseña el que devuelve el servidor. */
 const PRECIO_UNICO_CENTS = 79700
-/** El plan propio de serie, `PLAZOS_PANEL` en plazos.py: hoy 300 € y tres pagos más. */
+/** El plan propio de serie, `PLAZOS_PANEL` en plazos.py: hoy 400 € y tres pagos más. */
 const PLAZOS_CENTS = 79700
-const PLAZOS_HOY_CENTS = 30000
+const PLAZOS_HOY_CENTS = 40000
 const PLAZOS_DESPUES = 3
 
 /** Los pagos que quedan después del de hoy (`CUOTAS_A_MEDIDA` en plazos.py: de 2 a 6 en total). */
@@ -65,6 +66,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
   const org = useOrg() as any
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
+  const { isAdmin } = useAdminStatus()
   const [hecho, setHecho] = useState<Hecho | null>(null)
   const [creando, setCreando] = useState<'' | 'unico' | 'plazos' | 'mollie'>('')
   const [cifra, setCifra] = useState(String(PRECIO_UNICO_CENTS / 100))
@@ -89,7 +91,8 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
   const cents = aCentimos(cifra)
   const cifraVale = Number.isFinite(cents) && cents >= 50
   const centsNuestros = aCentimos(cifraNuestra)
-  const centsHoy = aCentimos(cifraHoy)
+  // Un closer no lo elige (el servidor tampoco lo deja).
+  const centsHoy = isAdmin ? aCentimos(cifraHoy) : PLAZOS_HOY_CENTS
   const nuestraVale =
     Number.isFinite(centsNuestros) && Number.isFinite(centsHoy) && centsHoy >= 50 && centsNuestros - centsHoy >= 50 * despues
   const planNuestro = nuestraVale ? repartir(centsNuestros, despues + 1, centsHoy) : []
@@ -204,7 +207,11 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
                 <CajaEuros valor={cifraNuestra} cambiar={setCifraNuestra} etiqueta="Total a plazos con nosotros, en euros" />
               </Campo>
               <Campo titulo="Pago adelantado, hoy">
-                <CajaEuros valor={cifraHoy} cambiar={setCifraHoy} etiqueta="Pago adelantado de hoy, en euros" foco />
+                {isAdmin ? (
+                  <CajaEuros valor={cifraHoy} cambiar={setCifraHoy} etiqueta="Pago adelantado de hoy, en euros" />
+                ) : (
+                  <span className="inline-flex h-9 items-center text-[15px] font-semibold tabular-nums text-[#0B1020]">{euros(PLAZOS_HOY_CENTS)}</span>
+                )}
               </Campo>
               <Campo titulo="El resto">
                 <select
@@ -227,7 +234,7 @@ export default function EnlacePago({ email, nombre: nombreCompleto, telefono }: 
             </div>
             <p className={`${META} mt-2.5`}>
               {nuestraVale ? `${textoPlan(planNuestro)}, uno cada mes. ` : 'Lo de hoy tiene que ser menos que el total. '}
-              Entra en la escuela hoy y el resto se cobra solo. Que hoy pague lo máximo que pueda y lo demás en los menos meses posibles: si un mes no paga, lo reclamamos nosotros.
+              Entra en la escuela hoy, pone su método de pago una sola vez y el resto se cobra solo. Lo de hoy son siempre 400 €, y lo demás en los menos meses posibles: si un mes no paga, lo reclamamos nosotros.
             </p>
           </div>
         ) : null}
@@ -312,7 +319,7 @@ function Opcion({ titulo, texto, children }: { titulo: string; texto: string; ch
   )
 }
 
-function CajaEuros({ valor, cambiar, etiqueta, foco }: { valor: string; cambiar: (v: string) => void; etiqueta: string; foco?: boolean }) {
+function CajaEuros({ valor, cambiar, etiqueta }: { valor: string; cambiar: (v: string) => void; etiqueta: string }) {
   return (
     <span className="inline-flex h-9 items-center gap-1 rounded-md border border-[#D3D8E2] bg-white px-2.5 focus-within:border-[#0B1020]">
       <input
@@ -321,7 +328,6 @@ function CajaEuros({ valor, cambiar, etiqueta, foco }: { valor: string; cambiar:
         onFocus={(e) => e.currentTarget.select()}
         inputMode="decimal"
         aria-label={etiqueta}
-        autoFocus={foco}
         className="w-16 bg-transparent text-[15px] font-semibold tabular-nums text-[#0B1020] outline-none"
       />
       <span className="text-[13.5px] text-[#6B7384]">€</span>

@@ -122,12 +122,13 @@ def cuota_cents() -> int:
 #: (20/10/2026). 4 × 135 € justos; 497 en 3, con los céntimos en las primeras.
 OPCIONES: dict[int, int] = {3: 49700, 4: 54000}
 
-#: Los plazos con nosotros, de serie, desde el 28/12/2026: hoy 300 € y 3 pagos
-#: más, 797 € en total (pagos, total, primer pago). El usuario: "la última opción
+#: Los plazos con nosotros: hoy 400 € y 3 pagos más, 797 € en total (pagos, total,
+#: primer pago). ⚠️ El pago adelantado es SIEMPRE de 400 € («no a elegir», 30/12/2026):
+#: solo un administrador puede poner otro (`adelanto_fijo`). Del 28 al 30/12 eran 300. El usuario: "la última opción
 #: es financiar con nosotros… lo mejor es hacer el primer plazo un poco más alto".
 #: Va como un plan a medida (`pv: 3`). Del 01/11 al 28/12 eran 3 de 230 € (690 €).
 #: `OPCIONES` se queda para los enlaces de antes, que siguen ofreciendo 3 o 4.
-PLAZOS_PANEL: tuple[int, int, int] = (4, 79700, 30000)
+PLAZOS_PANEL: tuple[int, int, int] = (4, 79700, 40000)
 
 #: A medida: cuántos pagos se pueden poner y el total más alto, en céntimos.
 CUOTAS_A_MEDIDA = range(2, 7)
@@ -149,6 +150,19 @@ def a_medida(total: Any, n: Any, primero: Any = 0) -> Optional[tuple[int, ...]]:
             return None
         return n, total, primero
     return n, total
+
+
+def euros_txt(cents: int) -> str:
+    return f"{int(cents) / 100:.2f}".replace(".", ",").replace(",00", "") + " €"
+
+
+def adelanto_fijo(primero: Any, es_admin: bool) -> None:
+    """Un closer no elige cuánto se paga hoy: siempre el de `PLAZOS_PANEL`."""
+    if not es_admin and int(primero or 0) != PLAZOS_PANEL[2]:
+        raise HTTPException(
+            status_code=400,
+            detail=f"El pago adelantado es siempre de {PLAZOS_PANEL[2] // 100} €. Recarga la página y vuelve a crear el enlace.",
+        )
 
 
 #: El otro total que se podía elegir al crear el enlace (19/10). Solo para los
