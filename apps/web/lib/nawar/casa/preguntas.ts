@@ -135,18 +135,16 @@ export function eco(paso: string, r: Dichas): string {
   return ''
 }
 
-/** Antes de comprometerse, su historia en dos frases. Pura. */
+/** Encima de su diagnóstico, su historia en una frase. Pura. */
 export function retrato(r: Dichas): string {
-  if (r.trajo === 'fuera') return 'Aún no te has mudado. En siete días ya tienes tus primeras frases.'
+  if (r.trajo === 'fuera') return 'Aún no te has mudado.'
   const en = LUGARES.find((x) => x.id === r.motivo)?.en
   const tu = ESCENA[r.motivo as Motivo]?.ops.find((x) => x[0] === r.escena)?.[2]
-  return `Llevas ${cuantos(r.anos)} aquí${en && tu ? ` y la última vez, ${en}, ${tu}` : ''}. En siete días, contestas tú.`
+  return `Llevas ${cuantos(r.anos)} aquí${en && tu ? ` y la última vez, ${en}, ${tu}` : ''}.`
 }
+/** Antes de comprometerse. Pura. */
+export const promesa = (r: Dichas) => (r.trajo === 'fuera' ? 'En siete días ya tienes tus primeras frases.' : 'En siete días, contestas tú.')
 
-/** Lo que dice la rueda de los años. */
-export function notaAnos(a: number): string {
-  return a ? `Unos ${(a * 365).toLocaleString('es-ES', { useGrouping: 'always' } as Intl.NumberFormatOptions)} días oyéndolo.` : 'Buen momento para empezar bien.'
-}
 export const HORAS = Array.from({ length: 18 }, (_, i) => i + 6)
 
 /** Un orden distinto para cada persona, pero que no baila al repintar. Pura. */

@@ -77,6 +77,12 @@ class RespuestasIn(BaseModel):
     respuestas: dict = {}
 
 
+class RecordatorioIn(BaseModel):
+    # Sin hora: no me lo recuerdes.
+    hora: Optional[int] = None
+    zona: str = ""
+
+
 class RecuperarIn(BaseModel):
     email: str = ""
     final: str = ""
@@ -214,6 +220,67 @@ async def api_respuestas(
         return await R.contestar(token, body.respuestas, db_session, todo=await _en_pruebas(current_user, db_session))
     except R.RetoError as exc:
         raise _error(exc)
+
+
+@router.put("/plan/{token}/recordatorio", summary="A qué hora se lo recordamos cada día (sin hora, nunca).")
+async def api_recordatorio(token: str, body: RecordatorioIn, current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
+    from src.services.reto import recordatorio
+
+    try:
+        return await recordatorio.guardar(token, db_session, body.hora, body.zona, todo=await _en_pruebas(current_user, db_session))
+    except R.RetoError as exc:
+        raise _error(exc)
+
+
+@router.get("/avisos", summary="Para activar los avisos en este móvil: hace falta haber entrado con la cuenta del reto.")
+async def api_avisos(current_user: PublicUser = Depends(get_current_user), db_session: AsyncSession = Depends(get_db_session)):
+    from src.services.avisos_movil import avisos_movil as AM
+
+    uid = 0 if isinstance(current_user, AnonymousUser) else int(getattr(current_user, "id", 0) or 0)
+    org_id = await AM._org_id(db_session) if uid else 0
+    # `correo`: a su hora, de la escuela. Si no, los de systeme.io, uno al día.
+    correo = not (await A.ajustes(db_session))["correos_systeme"]
+    if not uid or AM.apagado() or not org_id or not await AM.puede_activar(uid, org_id, db_session):
+        return {"puede": False, "correo": correo}
+    return {"puede": True, "correo": correo, "org": org_id, "email": str(getattr(current_user, "email", "") or ""), "clave": AM.clave_publica(), "moviles": [m["endpoint"] for m in await AM.mios(uid, db_session)]}
+
+
+@router.get("/plan/{token}/cuaderno.pdf", summary="Su PDF del final: de dónde partía, sus frases y cómo seguir.")
+async def api_cuaderno(token: str, db_session: AsyncSession = Depends(get_db_session)):
+    import asyncio
+
+    from fastapi import Response
+
+    from src.services.reto import cuaderno
+
+    email = R.email_de(token)
+    fila = await R._la_fila(email, db_session) if email else None
+    if fila is None:
+        raise HTTPException(status_code=404, detail="Este enlace ya no vale.")
+    if len(R.leer_hechos(fila.hechos)) < R.DIAS and not fila.prueba:
+        raise HTTPException(status_code=409, detail="Tu PDF se hace al terminar los siete días.")
+    datos = cuaderno.datos_de(fila)
+    pdf = await asyncio.to_thread(cuaderno.hacer, datos)
+    return Response(pdf, media_type="application/pdf", headers={"Content-Disposition": 'inline; filename="Mis-7-dias-de-holandes.pdf"', "Cache-Control": "private, no-store"})
+
+
+@router.get("/baja/{token}", summary="Pide confirmar que no quiere más recordatorios (enlace del correo).")
+async def api_baja(token: str):
+    from src.services.utils.pagina_aviso import pagina_aviso
+
+    if not R.email_de(token):
+        return pagina_aviso("Este enlace|ya no vale.", "Escríbenos a info@holandesnawar.com y te lo quitamos a mano.")
+    return pagina_aviso("¿Dejamos de|recordártelo?", "Tu reto sigue guardado y puedes entrar cuando quieras.", boton="No me lo recuerdes más", accion=f"/api/v1/reto/baja/{token}")
+
+
+@router.post("/baja/{token}", summary="No quiere más recordatorios.")
+async def api_baja_si(token: str, db_session: AsyncSession = Depends(get_db_session)):
+    from src.services.reto import recordatorio
+    from src.services.utils.pagina_aviso import pagina_aviso
+
+    if not await recordatorio.baja(token, db_session):
+        return pagina_aviso("Este enlace|ya no vale.", "Escríbenos a info@holandesnawar.com y te lo quitamos a mano.")
+    return pagina_aviso("Hecho.", "No te lo recordamos más. Tu reto sigue guardado.", boton="Abrir mi reto", enlace=f"/auth/reto?t={token}")
 
 
 @router.post("/recuperar", summary="Volver a entrar con el correo y el final del WhatsApp (público).")

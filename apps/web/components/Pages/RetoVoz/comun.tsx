@@ -84,6 +84,9 @@ export type Plan = {
   sin_origen?: boolean
   por_confirmar?: boolean
   email?: string
+  /** A qué hora se le recuerda cada día (null = nunca) y si ya tiene su PDF. */
+  recuerda?: number | null
+  pdf?: boolean
   voz: Voz
 }
 export type Correccion = {

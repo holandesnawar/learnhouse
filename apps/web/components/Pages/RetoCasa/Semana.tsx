@@ -14,6 +14,39 @@ export type Previa = {
   dias: { n: number; titulo: string; aprendes: string; frases: number; muestra: { nl: string; es: string } | null }[]
   total: number
   final: { nl: string; es: string }
+  diagnostico: { titulo: string; filas: { id: string; rotulo: string; t: string; x: string }[] }
+}
+
+/** Qué le frena, qué tiene ya y por dónde empieza (`services/reto/diagnostico.py`).
+ * Sale fila a fila, y con cada una se enciende un cuarto. */
+export function Diagnostico({ previa, historia, escena, cuartos, onSeguir }: { previa: Previa; historia: string; escena: EscenaCasa; cuartos: Cuarto[]; onSeguir: () => void }) {
+  const d = previa.diagnostico
+  useEffect(() => {
+    const t = d.filas.map((_, i) => setTimeout(() => escena.encender(cuartos[i], 0.8), 700 + i * 1100))
+    return () => t.forEach(clearTimeout)
+  }, [d, escena, cuartos])
+  return (
+    <>
+      <div>
+        <Titulo>{d.titulo}</Titulo>
+        <p className="cs-sub">{historia}</p>
+      </div>
+      <dl className="cs-diag">
+        {d.filas.map((f, i) => (
+          <div key={f.id} style={{ animationDelay: `${700 + i * 1100}ms` }}>
+            <dt>{f.rotulo}</dt>
+            <dd>
+              <strong>{f.t}</strong>
+              {f.x}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <button type="button" className="cs-go" onClick={onSeguir}>
+        Seguir
+      </button>
+    </>
+  )
 }
 
 export function Dias({ previa, cuartos, escena, sonido, onFin }: { previa: Previa; cuartos: Cuarto[]; escena: EscenaCasa; sonido: SonidoCasa; onFin: () => void }) {

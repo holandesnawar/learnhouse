@@ -6,13 +6,11 @@ import { esApp } from '@/lib/nawar/app'
 import { activarEnApp, estadoEnApp, quitarEnApp } from './avisosApp'
 import {
   avisoDePrueba,
-  claveComoBytes,
   estadoAvisos,
   guardarPreferencias,
-  guardarSuscripcion,
   motivoSinAvisos,
-  nombreDelDispositivo,
   quitarSuscripcion,
+  suscribirNavegador,
   type TipoAviso,
 } from '@services/avisosMovil/avisosMovil'
 
@@ -134,38 +132,16 @@ export function useAvisosMovil() {
       }
     }
     try {
-      const permiso = await Notification.requestPermission()
-      if (permiso !== 'granted') {
-        setPermisoBloqueado(permiso === 'denied')
-        setAviso(
-          permiso === 'denied'
-            ? 'Los avisos están bloqueados para la escuela. Actívalos en Ajustes del móvil → Notificaciones y vuelve a probar.'
-            : 'No se ha dado permiso para los avisos.'
-        )
-        return false
-      }
-      const reg = await navigator.serviceWorker.register('/sw-avisos.js', { scope: '/' })
-      await navigator.serviceWorker.ready
-      let sub = await reg.pushManager.getSubscription()
-      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: claveComoBytes(clave) as BufferSource })
-      const j = sub.toJSON() as any
-      const r = await guardarSuscripcion(
-        org.id,
-        { endpoint: sub.endpoint, p256dh: j?.keys?.p256dh || '', auth: j?.keys?.auth || '', dispositivo: nombreDelDispositivo() },
-        token
-      )
+      const r = await suscribirNavegador(org.id, clave, token)
       if (!r.ok) {
-        setAviso(r.error || 'No se ha podido guardar')
+        if (r.bloqueado !== undefined) setPermisoBloqueado(r.bloqueado)
+        setAviso(r.error || '')
         return false
       }
-      setMiEndpoint(sub.endpoint)
+      setMiEndpoint(r.endpoint)
       setActivo(true)
-      const p = await avisoDePrueba(org.id, sub.endpoint, token)
-      trasPrueba(p)
+      trasPrueba(await avisoDePrueba(org.id, r.endpoint, token))
       return true
-    } catch (e: any) {
-      setAviso('No se ha podido activar: ' + (e?.message || String(e)))
-      return false
     } finally {
       setOcupado(false)
     }

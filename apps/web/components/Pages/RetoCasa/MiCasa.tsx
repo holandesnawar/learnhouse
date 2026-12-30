@@ -4,14 +4,15 @@
  * que aún no toca solo dice cuándo llega. Los días se hacen en `RetoVoz/DiaPasos`.
  */
 import React, { useEffect, useRef, useState } from 'react'
-import { Play, SpeakerHigh } from '@phosphor-icons/react'
+import { Bell, FilePdf, Play, SpeakerHigh } from '@phosphor-icons/react'
 import { Cierre } from '@components/Pages/RetoVoz/DiaPasos'
 import DiaPasos from '@components/Pages/RetoVoz/DiaPasos'
 import { Comparacion, GrabarTexto } from '@components/Pages/RetoVoz/AntesDespues'
-import { base, callar, diaLargo, pedir, sonar, useSuena, type Plan } from '@components/Pages/RetoVoz/comun'
+import { BOTON_2, base, callar, diaLargo, pedir, sonar, useSuena, type Plan } from '@components/Pages/RetoVoz/comun'
 import { CUARTOS, cuartosDeLaSemana, type EscenaCasa } from '@/lib/nawar/casa/escena'
 import type { SonidoCasa } from '@/lib/nawar/casa/sonido'
 import { HORAS } from '@/lib/nawar/casa/preguntas'
+import Recordatorio from './Recordatorio'
 import LeccionDeVerdad, { leccionDelDia } from './LeccionDeVerdad'
 import { Titulo } from './piezas'
 
@@ -24,6 +25,15 @@ export default function MiCasa({ token, sesion, plan, escena, sonido, onPlan, on
   const [saltada, setSaltada] = useState(false)
   const [final, setFinal] = useState(false)
   const [aviso, setAviso] = useState('')
+  const [recordar, setRecordar] = useState(false)
+  // Se le ofrece una vez, al acabar el primer día (o mientras espera a que empiece).
+  const [ofrecido, setOfrecido] = useState(() => {
+    try {
+      return !!localStorage.getItem('nawar.reto.aviso')
+    } catch {
+      return true
+    }
+  })
   const cuartos = cuartosDeLaSemana(plan.motivo || 'dia')
   const antes = useRef<number[] | null>(null)
   const suena = useSuena()
@@ -66,6 +76,15 @@ export default function MiCasa({ token, sesion, plan, escena, sonido, onPlan, on
     setLeccion(0)
     sonido.dormir(false)
   }
+  const abrirRecordatorio = () => {
+    sonido.clic()
+    setRecordar(true)
+    setOfrecido(true)
+    try {
+      localStorage.setItem('nawar.reto.aviso', '1')
+    } catch {}
+  }
+  const pdf = `${base()}/plan/${encodeURIComponent(token)}/cuaderno.pdf`
   const llamar = () => {
     pedir(`/plan/${encodeURIComponent(token)}/llamada`, { metodo: 'POST' }).catch(() => {})
     window.open(plan.llamada, '_blank', 'noopener')
@@ -91,6 +110,8 @@ export default function MiCasa({ token, sesion, plan, escena, sonido, onPlan, on
   const siguiente = plan.dias.find((d) => !d.hecho)
   // Tras cada día, un trozo de la formación: la lección que sigue a lo que acaba de aprender.
   const extra = !completo && plan.hechos > 0 ? leccionDelDia(plan.hechos, plan.motivo || 'dia') : null
+  const ofrecer = !ofrecido && !completo && !plan.por_confirmar && (!!plan.empieza || (plan.hechos > 0 && !!toca?.hecho))
+  const hora = typeof plan.recuerda === 'number' ? `a las ${plan.recuerda}:00` : ''
   return (
     <>
       <div className="cs-ui" style={{ justifyContent: 'flex-end' }}>
@@ -130,8 +151,18 @@ export default function MiCasa({ token, sesion, plan, escena, sonido, onPlan, on
               Mandármelo otra vez
             </button>
           ) : null}
+          {completo ? (
+            <a href={pdf} target="_blank" rel="noreferrer" className="cs-go2" style={ENLACE}>
+              <FilePdf size={20} /> Descargar mi PDF
+            </a>
+          ) : null}
+          {ofrecer ? (
+            <button type="button" className="cs-go" style={{ marginTop: 10 }} onClick={abrirRecordatorio}>
+              {hora ? `Avísame ${hora}` : 'Que me avisen cada día'}
+            </button>
+          ) : null}
           {extra ? (
-            <button type="button" className={toca?.hecho && !plan.por_confirmar ? 'cs-go' : 'cs-go2'} style={{ marginTop: 14, width: '100%' }} onClick={() => { sonido.empezar(); sonido.clic(); sonido.dormir(true); setTimeout(() => setLeccion(plan.hechos), 160) }}>
+            <button type="button" className={toca?.hecho && !plan.por_confirmar && !ofrecer ? 'cs-go' : 'cs-go2'} style={{ marginTop: 14, width: '100%' }} onClick={() => { sonido.empezar(); sonido.clic(); sonido.dormir(true); setTimeout(() => setLeccion(plan.hechos), 160) }}>
               {extra.boton}
             </button>
           ) : null}
@@ -140,7 +171,17 @@ export default function MiCasa({ token, sesion, plan, escena, sonido, onPlan, on
               {suena === 'inicio' ? <SpeakerHigh size={18} weight="fill" /> : <Play size={16} weight="fill" />} Tu voz del primer día
             </button>
           ) : null}
-          {plan.todo_abierto ? <p className="cs-pie" style={{ fontSize: 13.5 }}>En pruebas: ves los siete días abiertos. Los demás verán uno nuevo cada día.</p> : null}
+          {!completo && !ofrecer ? (
+            <button type="button" className="cs-suelto" onClick={abrirRecordatorio}>
+              <Bell size={18} /> {hora ? `Te aviso ${hora}` : 'Sin avisos'}
+            </button>
+          ) : null}
+          {plan.todo_abierto ? (
+            <p className="cs-pie" style={{ fontSize: 13.5, marginTop: 6 }}>
+              En pruebas: ves los siete días abiertos{completo ? '' : ' y '}
+              {completo ? null : <a href={pdf} target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>el PDF del final</a>}.
+            </p>
+          ) : null}
         </div>
       </div>
       {dia ? (
@@ -166,16 +207,26 @@ export default function MiCasa({ token, sesion, plan, escena, sonido, onPlan, on
         />
       ) : null}
       {leccion ? <LeccionDeVerdad dia={leccion} motivo={plan.motivo || 'dia'} onCerrar={cerrar} /> : null}
+      {recordar ? (
+        <Hoja>
+          <Recordatorio token={token} sesion={sesion} plan={plan} onPlan={onPlan} onCerrar={() => setRecordar(false)} />
+        </Hoja>
+      ) : null}
       {final ? (
         <Hoja onCerrar={() => { callar(); setFinal(false) }}>
           <Comparacion token={token} sesion={sesion} voz={plan.voz} nombre={plan.nombre} onPlan={onPlan} />
           {!plan.voz.inicio || !plan.voz.fin ? <p className="text-[17px] leading-relaxed text-[#0B1020]">Te falta una de las dos grabaciones, así que no hay nada que comparar todavía.</p> : null}
+          <a href={pdf} target="_blank" rel="noreferrer" className={`${BOTON_2} mt-8 w-full rounded-2xl py-4`}>
+            <FilePdf size={20} /> Descargar mi PDF
+          </a>
           <Cierre plan={plan} onLlamada={llamar} />
         </Hoja>
       ) : null}
     </>
   )
 }
+
+const ENLACE = { marginTop: 14, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 } as const
 
 function manana(hoy: string): string {
   const d = new Date(`${hoy}T12:00:00Z`)
@@ -205,7 +256,7 @@ function PrimeraFrase({ token, sesion, plan, escena, sonido, onPlan, onVelo }: P
   const [origen, setOrigen] = useState('')
   const [vive, setVive] = useState(plan.vive || 'nl')
   const [ciudad, setCiudad] = useState('')
-  const [hora, setHora] = useState('')
+  const [hora, setHora] = useState('20')
   const [mal, setMal] = useState('')
   const [va, setVa] = useState(false)
   useEffect(() => {
@@ -225,7 +276,7 @@ function PrimeraFrase({ token, sesion, plan, escena, sonido, onPlan, onVelo }: P
     if (!origen) return setMal('Elige de dónde eres.')
     setVa(true)
     try {
-      onPlan(await pedir<Plan>(`/plan/${encodeURIComponent(token)}/respuestas`, { metodo: 'POST', sesion, cuerpo: { respuestas: { casa: true, origen, vive, ciudad: vive === 'fuera' ? '' : ciudad.trim(), ...(hora ? { hora: Number(hora) } : {}) } } }))
+      onPlan(await pedir<Plan>(`/plan/${encodeURIComponent(token)}/respuestas`, { metodo: 'POST', sesion, cuerpo: { respuestas: { casa: true, origen, vive, ciudad: vive === 'fuera' ? '' : ciudad.trim(), zona: Intl.DateTimeFormat().resolvedOptions().timeZone, ...(hora ? { hora: Number(hora) } : {}) } } }))
       sonido.callar()
     } catch (x: any) {
       setMal(x?.message || 'No se ha podido guardar.')
@@ -256,11 +307,11 @@ function PrimeraFrase({ token, sesion, plan, escena, sonido, onPlan, onVelo }: P
           <option value="fuera">Todavía no, me mudo pronto</option>
         </select>
         {vive !== 'fuera' ? <input className="cs-campo" value={ciudad} onChange={(e) => setCiudad(e.target.value)} placeholder={vive === 'be' ? 'Tu ciudad: Gent, Antwerpen…' : 'Tu ciudad: Utrecht, Den Haag…'} aria-label="Tu ciudad" maxLength={40} /> : null}
-        <select className="cs-campo" value={hora} aria-label="A qué hora lo harás cada día" onChange={(e) => { sonido.carraca(); setHora(e.target.value) }}>
-          <option value="">A qué hora lo harás cada día</option>
+        <select className="cs-campo" value={hora} aria-label="A qué hora te avisamos cada día" onChange={(e) => { sonido.carraca(); setHora(e.target.value) }}>
           {HORAS.map((h) => (
-            <option key={h} value={h}>A las {h}:00</option>
+            <option key={h} value={h}>Avísame cada día a las {h}:00</option>
           ))}
+          <option value="">Prefiero sin avisos</option>
         </select>
         {mal ? <p className="cs-error" role="alert" style={{ fontSize: 15 }}>{mal}</p> : null}
         <button type="submit" className="cs-go" disabled={va}>

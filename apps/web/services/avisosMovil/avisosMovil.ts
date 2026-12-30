@@ -64,6 +64,24 @@ export function claveComoBytes(b64: string): Uint8Array {
   return Uint8Array.from(crudo, (c) => c.charCodeAt(0))
 }
 
+/** Pide permiso y apunta este navegador. En el iPhone tiene que salir del toque de un botón. */
+export async function suscribirNavegador(org: number, clave: string, t: string): Promise<{ ok: boolean; endpoint: string; bloqueado?: boolean; error?: string }> {
+  const no = (error: string, bloqueado?: boolean) => ({ ok: false, endpoint: '', error, bloqueado })
+  try {
+    const permiso = await Notification.requestPermission()
+    if (permiso === 'denied') return no('Los avisos están bloqueados para la escuela. Actívalos en Ajustes del móvil → Notificaciones y vuelve a probar.', true)
+    if (permiso !== 'granted') return no('No se ha dado permiso para los avisos.', false)
+    const reg = await navigator.serviceWorker.register('/sw-avisos.js', { scope: '/' })
+    await navigator.serviceWorker.ready
+    const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: claveComoBytes(clave) as BufferSource }))
+    const j = sub.toJSON() as any
+    const r = await guardarSuscripcion(org, { endpoint: sub.endpoint, p256dh: j?.keys?.p256dh || '', auth: j?.keys?.auth || '', dispositivo: nombreDelDispositivo() }, t)
+    return r.ok ? { ok: true, endpoint: sub.endpoint } : no(r.error || 'No se ha podido guardar')
+  } catch (e: any) {
+    return no('No se ha podido activar: ' + (e?.message || String(e)))
+  }
+}
+
 /** Por qué este navegador no puede recibir avisos, o '' si puede. */
 export function motivoSinAvisos(): string {
   if (typeof window === 'undefined') return 'cargando'
