@@ -5,6 +5,8 @@
  * fuera y dónde, y los KPIs. Lo que se gastó se apunta AQUÍ (es un gasto
  * normal con su campaña: sale también en Gastos y en Facturas); lo demás lo
  * calcula la escuela. Servidor: services/stats/campanas_cierre.py.
+ * 31/12/2026: se abre con TODAS las campañas y lo gastado en cada una (`Resumen`), y las de
+ * Meta que aún no son de ninguna, para ponerlas donde tocan.
  */
 import { aNumero } from '@/lib/nawar/importe'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
@@ -23,6 +25,7 @@ import {
   listarCampanas,
   quitarGasto,
   type Campana,
+  type CampanaSuelta,
   type Cierre,
   type ListaCampanas,
 } from '@services/stats/campanas'
@@ -36,6 +39,7 @@ import {
   BOTON_TEXTO,
   Cifra,
   ENLACE,
+  Estado,
   filtro,
   MARCA,
   Plegable,
@@ -68,13 +72,14 @@ export default function CampanasPanel() {
   const [elegida, setElegida] = useState<number | null>(null)
   const [editando, setEditando] = useState<Partial<Campana> | null>(null)
   const [error, setError] = useState('')
+  const [vuelta, setVuelta] = useState(0)
 
   const cargar = useCallback(async () => {
     if (!org?.id || !token) return
     const r = await listarCampanas(org.id, token)
     if (!r.ok || !r.datos) return setError(r.error || 'No se han podido cargar las campañas')
     setLista(r.datos)
-    setElegida((e) => (e && r.datos!.campanas.some((c) => c.id === e) ? e : r.datos!.campanas[0]?.id ?? null))
+    setElegida((e) => (e && r.datos!.campanas.some((c) => c.id === e) ? e : laDeAhora(r.datos!.campanas)))
   }, [org?.id, token])
 
   useEffect(() => {
@@ -83,6 +88,9 @@ export default function CampanasPanel() {
 
   async function guardar(datos: Partial<Campana>) {
     if (!org?.id) return
+    const { meta, ...resto } = datos
+    // Las de Meta solo al crearla: cambiar el nombre no debe tocar las que cuentan.
+    datos = datos.id || !meta?.length ? resto : datos
     const r = datos.id ? await cambiarCampana(org.id, datos.id, datos, token) : await crearCampana(org.id, datos, token)
     if (!r.ok || !r.datos) return toast.error(r.error || 'No se ha podido guardar')
     setEditando(null)
@@ -99,9 +107,26 @@ export default function CampanasPanel() {
       </p>
     )
 
+  async function ponerEn(s: CampanaSuelta, id: number) {
+    const c = lista?.campanas.find((x) => x.id === id)
+    if (!c || !org?.id) return
+    const r = await cambiarCampana(org.id, id, { meta: [...(c.meta_ids || []), `*${s.id}`] }, token)
+    if (!r.ok) return toast.error(r.error || 'No se ha podido guardar')
+    toast.success(`Ahora cuenta en «${c.nombre}»`)
+    setVuelta((v) => v + 1)
+    cargar()
+  }
+
   const actual = lista.campanas.find((c) => c.id === elegida) || null
   return (
     <div className="space-y-8">
+      <Resumen
+        lista={lista}
+        elegida={elegida}
+        onElegir={setElegida}
+        onPoner={ponerEn}
+        onCrear={(s) => setEditando({ tipo: 'anuncios', nombre: s.nombre, utm: s.utm, inicio: s.inicio, fin: s.activa ? '' : s.ultimo, meta: [`*${s.id}`] })}
+      />
       <div className="flex flex-wrap items-center gap-2">
         {lista.campanas.map((c) => (
           <button key={c.id} onClick={() => setElegida(c.id)} className={filtro(c.id === elegida)}>
@@ -130,7 +155,7 @@ export default function CampanasPanel() {
 
       {actual ? (
         <CierreCampana
-          key={actual.id}
+          key={`${actual.id}-${vuelta}`}
           c={actual}
           categorias={lista.categorias}
           onEditar={() => setEditando(actual)}
@@ -142,6 +167,121 @@ export default function CampanasPanel() {
         />
       ) : lista.campanas.length ? null : !lista.sugerida ? (
         <p className="text-[14px] text-[#6B7384]">Aún no hay campañas. Crea una con «Nueva campaña».</p>
+      ) : null}
+    </div>
+  )
+}
+
+/** La que se abre: la que está en marcha o, si no hay, la última que empezó. */
+function laDeAhora(campanas: Campana[]): number | null {
+  const hoy = new Date().toISOString().slice(0, 10)
+  const empezadas = campanas.filter((c) => c.inicio <= hoy)
+  const ahora = empezadas.find((c) => !c.fin || c.fin >= hoy) || campanas.find((c) => c.anuncios?.activa)
+  return (ahora || empezadas[0] || campanas[0])?.id ?? null
+}
+
+/** Todas las campañas con lo gastado de principio a fin. Tocar una abre su cierre. */
+function Resumen({
+  lista,
+  elegida,
+  onElegir,
+  onPoner,
+  onCrear,
+}: {
+  lista: ListaCampanas
+  elegida: number | null
+  onElegir: (id: number) => void
+  onPoner: (s: CampanaSuelta, id: number) => void
+  onCrear: (s: CampanaSuelta) => void
+}) {
+  const hoy = new Date().toISOString().slice(0, 10)
+  const sueltas = lista.sueltas || []
+  if (!lista.campanas.length && !sueltas.length) return null
+  const fechas = (a: string, b: string) => (a ? (b ? `Del ${fechaCorta(a)} al ${fechaCorta(b)}` : `Desde el ${fechaCorta(a)}`) : '')
+  const suma = (f: (c: Campana) => number) => lista.campanas.reduce((s, c) => s + f(c), 0)
+  const enAnuncios = (c: Campana) => c.anuncios?.total_cents || 0
+  const enOtros = (c: Campana) => c.otros_cents || 0
+  return (
+    <div className="space-y-6">
+      {lista.campanas.length ? (
+        <div className="overflow-x-auto">
+          <table className={`${TABLA} sm:min-w-[620px]`}>
+            <thead>
+              <tr>
+                <th className={TH}>Campaña</th>
+                <th className={TH_NUM}>En anuncios</th>
+                <th className={`${TH_NUM} max-sm:hidden`}>Otros gastos</th>
+                <th className={TH_NUM}>
+                  <span className="sm:hidden">Total</span>
+                  <span className="max-sm:hidden">Gastado en total</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {lista.campanas.map((c) => {
+                const activa = !c.cerrada_at && (c.anuncios?.activa || (c.inicio <= hoy && (!c.fin || c.fin >= hoy)))
+                return (
+                  <tr key={c.id}>
+                    <td className={TD}>
+                      <button type="button" onClick={() => onElegir(c.id)} className="max-w-[360px] text-left hover:text-[#1F3FD0]">
+                        <span className={`block sm:truncate ${c.id === elegida ? 'font-semibold' : 'font-medium'}`}>{c.nombre}</span>
+                        <Estado tono={activa ? 'verde' : 'gris'} className="!text-[12.5px]">
+                          {[c.inicio > hoy && activa ? 'Anuncios en marcha' : activa ? 'En marcha' : c.inicio > hoy ? 'Aún no ha empezado' : 'Terminada', fechas(c.inicio, c.fin)].filter(Boolean).join(' · ')}
+                        </Estado>
+                      </button>
+                    </td>
+                    <td className={TD_NUM}>{enAnuncios(c) ? eur(enAnuncios(c)) : '—'}</td>
+                    <td className={`${TD_NUM} max-sm:hidden`}>{enOtros(c) ? eur(enOtros(c)) : '—'}</td>
+                    <td className={`${TD_NUM} font-semibold`}>{eur(enAnuncios(c) + enOtros(c))}</td>
+                  </tr>
+                )
+              })}
+              {lista.campanas.length > 1 ? (
+                <tr className="font-semibold">
+                  <td className={TD}>Todas</td>
+                  <td className={TD_NUM}>{eur(suma(enAnuncios))}</td>
+                  <td className={`${TD_NUM} max-sm:hidden`}>{eur(suma(enOtros))}</td>
+                  <td className={TD_NUM}>{eur(suma(enAnuncios) + suma(enOtros))}</td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+      {sueltas.length ? (
+        <Seccion titulo="En Meta, sin campaña aquí" nota="Gastan o han gastado y no son de ninguna de las de arriba. Dile de cuál es cada una y contará allí.">
+          <ul className="divide-y divide-[#F0F1F5] border-y border-[#E6E8EE]">
+            {sueltas.map((s) => (
+              <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+                <span className="min-w-0 flex-1 basis-[240px]">
+                  <span className="block truncate text-[14px] font-medium text-[#0B1020]" title={s.nombre}>
+                    {s.nombre}
+                  </span>
+                  <Estado tono={s.activa ? 'verde' : 'gris'} className="!text-[12.5px]">
+                    {s.activa ? `En marcha · Desde el ${fechaCorta(s.inicio)}` : `Terminada · ${fechas(s.inicio, s.ultimo)}`}
+                  </Estado>
+                </span>
+                <b className="w-20 shrink-0 text-right text-[14px] font-semibold tabular-nums">{eur(s.total_cents)}</b>
+                <select
+                  aria-label={`De qué campaña es ${s.nombre}`}
+                  value=""
+                  onChange={(e) => (e.target.value === 'nueva' ? onCrear(s) : onPoner(s, Number(e.target.value)))}
+                  className="h-9 w-[190px] shrink-0 rounded-lg border border-[#E6E8EE] bg-white px-2.5 text-[13.5px] text-[#0B1020] outline-none focus:border-[#1D0084]"
+                >
+                  <option value="" disabled>
+                    ¿De cuál es?
+                  </option>
+                  <option value="nueva">Crear una campaña nueva</option>
+                  {lista.campanas.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nombre}
+                    </option>
+                  ))}
+                </select>
+              </li>
+            ))}
+          </ul>
+        </Seccion>
       ) : null}
     </div>
   )
@@ -159,9 +299,14 @@ function EditarCampana({
   onCerrar: () => void
 }) {
   const [d, setD] = useState<Partial<Campana>>(c)
+  const caja = React.useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    setD(c)
+    caja.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [c])
   const pon = (k: keyof Campana, v: string) => setD((x) => ({ ...x, [k]: v }))
   return (
-    <div className="rounded-[10px] border border-[#E6E8EE] p-5">
+    <div ref={caja} className="rounded-[10px] border border-[#E6E8EE] p-5">
       <p className="text-[15px] font-semibold text-[#0B1020]">{c.id ? 'Cambiar la campaña' : 'Nueva campaña'}</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <label className="text-[13px] text-[#4B5565]">
@@ -317,7 +462,8 @@ function CierreCampana({
             {c.nombre}
           </h2>
           <p className="mt-1 text-[13.5px] text-[#4B5565]">
-            {c.tipo_nombre} · del {fechaCorta(c.inicio)} al {fechaCorta(c.fin)} · ventas hasta el {fechaCorta(d.ventas_hasta)}
+            {c.tipo_nombre} · {c.fin ? `del ${fechaCorta(c.inicio)} al ${fechaCorta(c.fin)}` : `desde el ${fechaCorta(c.inicio)}`}
+            {d.ventas_hasta ? ` · ventas hasta el ${fechaCorta(d.ventas_hasta)}` : ''}
             {c.utm ? <span className="text-[#8A93A3]"> · utm «{c.utm}»</span> : null}
           </p>
           {c.objetivo ? <p className="mt-1 text-[13.5px] text-[#4B5565]">{c.objetivo}</p> : null}
@@ -386,7 +532,8 @@ function CierreCampana({
       {/* El dinero en una tira */}
       <Tira>
         <Cifra rotulo="Ingresos (vendido)" valor={eur($.ingresos_vendidos_cents)} nota={`Cobrado hasta hoy ${eur($.ingresos_cobrados_cents)}`} />
-        <Cifra rotulo="Gastos" valor={eur($.gasto_total_cents)} nota={$.comisiones.total_cents ? `Con ${eur($.comisiones.total_cents)} de comisiones` : 'Lo apuntado + anuncios'} />
+        <Cifra rotulo="Gastado en anuncios" valor={eur($.por_categoria.find((x) => x.categoria === 'publicidad')?.cents || 0)} />
+        <Cifra rotulo="Todos los gastos" valor={eur($.gasto_total_cents)} nota={$.comisiones.total_cents ? `Con ${eur($.comisiones.total_cents)} de comisiones` : 'Lo apuntado + anuncios'} />
         <Cifra rotulo="Resultado" valor={eur($.resultado_final_cents)} color={resultadoColor} nota="Si se cobra todo y se paga todo" />
         <Cifra rotulo="En caja hoy" valor={eur($.en_caja_cents)} color={$.en_caja_cents < 0 ? ROJO : undefined} nota="Lo que entró menos lo que ya salió" />
         <Cifra rotulo="Por cobrar" valor={eur($.por_cobrar_cents)} nota={$.por_pagar_cents ? `Por pagar: ${eur($.por_pagar_cents)} de comisiones` : 'Plazos que faltan'} />

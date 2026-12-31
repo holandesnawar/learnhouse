@@ -12651,7 +12651,11 @@ uno acaba en una tarea. Lo que explica la Masterclass es lo que hace falta para 
 ## Anuncios por campaña, Grupos, Clases dadas y lo que ve el instructor (30/12/2026)
 - **Anuncios** (`services/stats/anuncios.py`, cabecera: LEERLA; test `test_anuncios_campanas.py`): gastado, CAC y ROAS de cada campaña y del
   total, que es la fila «Anuncios» de los KPIs (mismas personas, `cuadro.personas`, y mismo gasto). Meta se lee sola al abrir si tiene más de
-  tres horas. Lo gastado antes de conectar Meta no cuenta hasta pulsar «Contarlo también» (`meta_ads.contar_desde`; se deshace).
+  tres horas. ⚠️ Desde el 31/12 se abre con el **total de cada campaña** de principio a fin y una tabla mes a mes, con TODO lo leído de Meta; lo de
+  antes de conectarla, en KPIs y Gastos, solo cuenta con «Contarlos también» (`meta_ads.contar_desde`; se deshace). No volver a abrirla en «Este mes».
+- **Campañas** (31/12): arriba, todas con lo gastado en anuncios (`campanas_cierre.con_anuncios`). La escuela reconoce sola las de Meta que llevan su
+  utm o su nombre, salvo que haya anuncios apuntados a mano (`con_meta`); las demás salen en «En Meta, sin campaña aquí» para decir de cuál son, y cuentan
+  enteras aunque empezaran antes («*» en `campana.meta`) con su gente (`meta_ads.tambien`).
 - **Grupos** (`/organizar`, `OrganizarPage.tsx`): una tabla de alumnos con un ✓ por clase. Cambiar, solo administradores. Donde esta ficha diga
   «Organizar clases» o «Clases y grupos», es esta.
 - **Clases dadas** (`ArchivoClases.tsx`; cuentas en `salaProfes.ts`: `clasesPasadas`, `quienDioQue`): un mes cada vez. Lo que no tiene ni lista,

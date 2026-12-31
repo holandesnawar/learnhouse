@@ -5,7 +5,11 @@ El usuario: «la clave de anuncios ya está puesta, así que ahora debería sabe
 estamos gastando, el ROAS, el CAC y todo esto, dividido en cada campaña junto con el
 total de media». Panel → Marketing → Anuncios. Solo administradores.
 
-- **Dice lo mismo que los KPIs**: el total es su fila «Anuncios». Mismas personas
+- **Lo gastado en cada campaña, entero** (31/12/2026: «sale que este mes gasté 600 euros,
+  pero en Black Friday gasté unos 1000»). Se abre con el total de cada campaña desde que
+  empezó, si sigue en marcha y, debajo, cuánto fue cada mes (`meses`). Aquí se enseña TODO
+  lo leído de Meta, también lo de antes de conectarla; en los KPIs y en Gastos eso solo
+  cuenta si se dice (`antes`). Contado, las dos páginas dicen lo mismo: mismas personas
   (`cuadro.personas`, `cuadro.canal`), mismo gasto (`cuadro._gasto`) y las cuentas de
   `formulas.py`. Aquí solo se reparte por campaña.
 - Una persona es de una campaña si llegó por un anuncio y alguno de sus enlaces llevaba
@@ -13,8 +17,8 @@ total de media». Panel → Marketing → Anuncios. Solo administradores.
   el total**. Quien vino por anuncios sin que se sepa la campaña sale en su propia fila.
 - Leads: los que llegaron por primera vez en estas fechas. Llamadas: las de estas fechas.
   Ventas: las cobradas en estas fechas, aunque llegaran antes.
-- Lo gastado en Meta antes de conectarla no cuenta solo (podía estar apuntado en
-  Gastos): `antes` dice cuánto es y la página deja contarlo (`meta_ads.contar_desde`).
+- `antes`: lo de Meta que aún no cuenta en los KPIs ni en Gastos (podía estar apuntado a
+  mano) y que la página deja contar (`meta_ads.contar_desde`).
 
 `repartir` es pura, con test (`test_anuncios_campanas.py`).
 """
@@ -102,6 +106,8 @@ async def pagina(org_id: int, periodo: str, db: AsyncSession) -> dict:
     from src.services.stats import cuadro as C
     from src.services.stats import meta_ads as MA
     from src.services.stats.analitica import _gasto_en
+    from src.services.stats.campanas_cierre import clave_de, listar as nuestras, meta_a_mano
+    from src.services.stats.gastos import leer_gastos
     from src.services.stats.kpis import ZONA, dia_nl
     from src.services.stats.ventas import leer_ventas
     from src.services.vision.calculo import pct_closer
@@ -111,18 +117,33 @@ async def pagina(org_id: int, periodo: str, db: AsyncSession) -> dict:
     hoy = datetime.now(ZONA).date()
     f = C.fechas(periodo, hoy, (_desde_cuando() or "")[:10])
     desde, hasta = f["desde"], f["hasta"]
+    if periodo == "todo":
+        desde = min(desde, MA.PRIMER_DIA)
 
     p = await C.personas(db, desde, hasta)
     fichas = p["fichas"]
     de_anuncios = {m: claves_de(x) for m, x in fichas.items() if C.canal(x) == "anuncios"}
     leads = {m for m in de_anuncios if desde <= dia_nl((fichas[m].get("primer_contacto") or {}).get("when") or "") <= hasta}
     ventas = [v for v in await leer_ventas(db) if desde <= dia_nl(v["fecha"]) <= hasta]
-    gasto, a_mano_en_gastos = await C._gasto(org_id, desde, hasta, db)
+    gasto, a_mano_en_gastos = await C._gasto(org_id, desde, hasta, db, MA.PRIMER_DIA)
+
+    # Lo apuntado a mano que es de Meta ya está en lo leído: aquí se dice y no se suma.
+    apuntado = [
+        {"concepto": g["concepto"], "importe_cents": g["importe_cents"], "fecha": (g["fecha"] or "")[:10], "de_meta": bool(meta_a_mano([g]))}
+        for g in (await leer_gastos(org_id, db))[0]
+        if g["categoria"] == "publicidad" and not (g.get("fijo_id") or g.get("de_meta") or g.get("anuncio_id")) and desde <= (g["fecha"] or "")[:10] <= hasta
+    ]
+
+    filas_meta, corte = await MA.filas_de(org_id, db)
+    alias = MA.tambien(filas_meta, _clave)
+    de_anuncios = {m: {alias.get(k, k) for k in v} for m, v in de_anuncios.items()}
 
     # Las campañas: las de Meta que cuentan y las apuntadas a mano que siguen contando.
     apuntadas = await listar(org_id, db)
-    filas_meta, corte = await MA.filas_de(org_id, db)
-    quedan, cuentan = MA.sin_repetir(apuntadas, filas_meta, corte)
+    if filas_meta:
+        gasto["publicidad"] -= sum(g["importe_cents"] for g in apuntado if g["de_meta"])
+    quedan, cuentan = MA.sin_repetir(apuntadas, filas_meta, MA.PRIMER_DIA)
+    nombres = {clave_de(c): c["nombre"] for c in await nuestras(org_id, db)}
     siguen = {c["id"] for c in quedan}
     campanas: list[dict] = []
     vistas: set[str] = set()
@@ -138,11 +159,20 @@ async def pagina(org_id: int, periodo: str, db: AsyncSession) -> dict:
         vistas.add(clave)
         campanas.append(
             {
-                "clave": clave, "utm": utm, "nombre": c["nombre"], "id": c["id"], "plataforma": c["plataforma"], "de_meta": bool(c["de_meta"]),
+                "clave": clave, "utm": utm, "nombre": nombres.get(utm) or c["nombre"], "id": c["id"], "plataforma": c["plataforma"], "de_meta": bool(c["de_meta"]),
                 "gastado_cents": gastado, "partes": _partes(cuentan, utm, c, desde, hasta),
             }
         )
+    dia = hoy.isoformat()
+    for c in campanas:
+        vida = MA.recorrido([x for x in cuentan if (_clave(x.get("utm") or "") == c["utm"] if c["utm"] else f"meta:{x['campana_id']}" == c["clave"])], dia)
+        if not vida["total_cents"]:  # apuntada a mano: lo que se escribió
+            a = next((x for x in apuntadas if x["id"] == c["id"]), {})
+            ini = a.get("inicio") or a.get("creada") or ""
+            vida = {"inicio": ini, "ultimo": a.get("fin") or "", "activa": bool(ini) and (not a.get("fin") or a["fin"] >= dia), "total_cents": int(a.get("gasto_cents") or 0), "meses": {}}
+        c.update({"inicio": vida["inicio"], "ultimo": vida["ultimo"], "activa": vida["activa"], "total_cents": vida["total_cents"], "meses": vida["meses"]})
     r = repartir(campanas, de_anuncios, leads, p["estados"], ventas, gasto)
+    r["filas"].sort(key=lambda x: 2 if x["clave"] in (SIN, APUNTADA, CONTENIDO) else 0 if x.get("activa") else 1)  # primero las que gastan ahora
     pagaron = {v["email"] for v in ventas}
     for fila in r["filas"]:
         if fila["clave"] in (CONTENIDO, APUNTADA):
@@ -162,6 +192,8 @@ async def pagina(org_id: int, periodo: str, db: AsyncSession) -> dict:
         "desde": desde,
         "hasta": hasta,
         **r,
+        "meses": meses_de(campanas),
+        "apuntado": apuntado,
         # Por debajo de este ROAS, el anuncio cuesta más de lo que deja la venta.
         "roas_minimo": F.de_una_venta(precio_panel_cents(), aj["iva_pct"], comision, aj["cobro_pct"], 0)["roas_minimo"],
         "meta": estado,
@@ -169,6 +201,18 @@ async def pagina(org_id: int, periodo: str, db: AsyncSession) -> dict:
         "todo_contado": bool(corte) and corte <= MA.PRIMER_DIA and estado["conectado"] > MA.PRIMER_DIA,
         "a_mano": [c["nombre"] for c in apuntadas if c["id"] in siguen and c["plataforma"] == "meta" and c["gasto_cents"]] if filas_meta else [],
         "gastos_a_mano": a_mano_en_gastos,
+    }
+
+
+def meses_de(campanas: Iterable[dict]) -> dict:
+    """Cuánto gastó cada campaña cada mes, para ver de dónde sale lo de un mes."""
+    filas = [{"clave": c["clave"], "nombre": c["nombre"], "activa": c["activa"], "meses": c["meses"], "total_cents": sum(c["meses"].values())} for c in campanas if c["meses"]]
+    columnas = sorted({m for f in filas for m in f["meses"]})
+    return {
+        "columnas": columnas,
+        "filas": sorted(filas, key=lambda f: (not f["activa"], -f["total_cents"])),
+        "total": {m: sum(f["meses"].get(m, 0) for f in filas) for m in columnas},
+        "total_cents": sum(f["total_cents"] for f in filas),
     }
 
 

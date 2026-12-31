@@ -5,6 +5,10 @@
  * debería saber cuánto estamos gastando, el ROAS, el CAC y todo esto, dividido en cada
  * campaña junto con el total de media».
  *
+ * 31/12/2026: se abre con el TOTAL de cada campaña de principio a fin, si sigue en marcha,
+ * y debajo cuánto fue cada mes. Empezaba en «Este mes», que junta todas las campañas, y no
+ * se entendía («este mes gasté 600, pero en Black Friday gasté unos 1000»).
+ *
  * La tabla por campaña y el total salen de `GET /stats/org/{id}/anuncios`
  * (apps/api/src/services/stats/anuncios.py: LEER su cabecera) y dicen lo mismo que los
  * KPIs. Lo gastado en Meta se lee solo: cada mañana y, si está viejo, al abrir la página.
@@ -188,11 +192,10 @@ function FilaAnuncio({ a, onGuardado }: { a: AnuncioVisto; onGuardado: () => voi
 
 
 const PERIODOS: { id: PeriodoKpis; label: string }[] = [
-  { id: '7', label: '7 días' },
+  { id: 'todo', label: 'Total de cada campaña' },
   { id: 'mes', label: 'Este mes' },
   { id: 'mes-pasado', label: 'Mes pasado' },
-  { id: '90', label: '90 días' },
-  { id: 'todo', label: 'Desde el inicio' },
+  { id: '7', label: '7 días' },
 ]
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 const mes = (dia: string) => MESES[Number(dia.slice(5, 7)) - 1] || ''
@@ -204,10 +207,71 @@ const n = (v: number) => (v ? String(v) : '—')
 const VIEJO_MS = 3 * 3600_000
 const SIN_ABRIR = ['gastos', 'contenido']
 
+/** «En marcha, desde el 28 dic» o «Del 29 oct al 30 nov». */
+function Cuando({ f }: { f: FilaAnuncios }) {
+  if (!f.inicio) return null
+  return (
+    <Estado tono={f.activa ? 'verde' : 'gris'} className="mt-0.5 !text-[12.5px]">
+      {f.activa ? `En marcha, desde el ${fechaCorta(f.inicio)}` : f.ultimo ? `Terminada, del ${fechaCorta(f.inicio)} al ${fechaCorta(f.ultimo)}` : `Desde el ${fechaCorta(f.inicio)}`}
+    </Estado>
+  )
+}
+
+/** De dónde sale lo de cada mes: una fila por campaña y una columna por mes. */
+function PorMeses({ m }: { m: PaginaAnuncios['meses'] }) {
+  if (!m.filas.length) return null
+  return (
+    <section>
+      <h3 className="text-[16px] font-semibold text-[#0e1330]">Lo gastado, mes a mes</h3>
+      <div className="mt-2 overflow-x-auto">
+        <table className={TABLA} style={{ minWidth: 190 + m.columnas.length * 105 }}>
+          <thead>
+            <tr>
+              <th className={TH}>Campaña</th>
+              {m.columnas.map((c) => (
+                <th key={c} className={TH_NUM}>
+                  {mes(c)[0].toUpperCase() + mes(c).slice(1)}
+                </th>
+              ))}
+              <th className={TH_NUM}>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {m.filas.map((f) => (
+              <tr key={f.clave}>
+                <td className={TD}>
+                  <span className="block max-w-[190px] sm:max-w-[340px] truncate" title={f.nombre}>
+                    {f.nombre}
+                  </span>
+                </td>
+                {m.columnas.map((c) => (
+                  <td key={c} className={TD_NUM}>
+                    {f.meses[c] ? eur(f.meses[c]) : '—'}
+                  </td>
+                ))}
+                <td className={`${TD_NUM} font-semibold`}>{eur(f.total_cents)}</td>
+              </tr>
+            ))}
+            <tr className="font-semibold">
+              <td className={TD}>Todas</td>
+              {m.columnas.map((c) => (
+                <td key={c} className={TD_NUM}>
+                  {eur(m.total[c])}
+                </td>
+              ))}
+              <td className={TD_NUM}>{eur(m.total_cents)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
 /** El ROAS, en rojo si el anuncio cuesta más de lo que deja la venta. */
 function Roas({ v, minimo }: { v: number | null; minimo: number | null }) {
-  const malo = v !== null && minimo !== null && v < minimo
-  return <span style={malo ? { color: ROJO } : undefined}>{veces(v)}</span>
+  const malo = !!v && minimo !== null && v < minimo
+  return <span style={malo ? { color: ROJO } : undefined}>{v === 0 ? '—' : veces(v)}</span>
 }
 
 function Detalle({ f, onAbrir }: { f: FilaAnuncios; onAbrir: (email: string) => void }) {
@@ -300,19 +364,23 @@ function Tabla({ d, onAbrir }: { d: PaginaAnuncios; onAbrir: (email: string) => 
                 <tr>
                   <td className={TD}>
                     {se_abre ? (
-                      <button type="button" aria-expanded={on} onClick={() => setAbierta(on ? '' : f.clave)} className="flex max-w-[340px] items-center gap-2 text-left font-medium hover:text-[#1F3FD0]">
+                      <button type="button" aria-expanded={on} onClick={() => setAbierta(on ? '' : f.clave)} className="flex max-w-[190px] sm:max-w-[340px] items-center gap-2 text-left font-medium hover:text-[#1F3FD0]">
                         <ChevronRight size={15} className={`shrink-0 transition-transform ${on ? 'rotate-90' : ''}`} />
-                        <span className="truncate" title={f.nombre}>
-                          {f.nombre}
+                        <span className="min-w-0">
+                          <span className="block truncate" title={f.nombre}>
+                            {f.nombre}
+                          </span>
+                          <Cuando f={f} />
                         </span>
                       </button>
                     ) : (
-                      <span className="block max-w-[340px] truncate pl-[23px]">{f.nombre}</span>
+                      <span className="block max-w-[190px] sm:max-w-[340px] truncate pl-[23px]">{f.nombre}</span>
                     )}
                   </td>
                   {celdas(f).map((v, i) => (
                     <td key={i} className={TD_NUM}>
                       {v}
+                      {i === 0 && d.periodo !== 'todo' && f.total_cents && f.total_cents > f.gastado_cents ? <span className="block text-[12.5px] font-normal text-[#2b3157]">{eur(f.total_cents)} en total</span> : null}
                     </td>
                   ))}
                 </tr>
@@ -345,7 +413,7 @@ function Tabla({ d, onAbrir }: { d: PaginaAnuncios; onAbrir: (email: string) => 
 export default function AnunciosPanel() {
   const org = useOrg() as any
   const token = (useLHSession() as any)?.data?.tokens?.access_token as string | undefined
-  const [periodo, setPeriodo] = useState<PeriodoKpis>('mes')
+  const [periodo, setPeriodo] = useState<PeriodoKpis>('todo')
   const [vistos, setVistos] = useRecordado<Partial<Record<PeriodoKpis, PaginaAnuncios>>>('anuncios-campanas', {})
   const [datos, setDatos] = useRecordado<PanelAds | null>('anuncios', null)
   const [error, setError] = useState('')
@@ -439,7 +507,7 @@ export default function AnunciosPanel() {
     if (
       todo &&
       !(await confirmar(
-        `¿Contar también los ${eur(a?.cents)} que Meta gastó antes? Saldrán aquí, en KPIs y en Gastos. Si ya los tenías apuntados a mano en Gastos, bórralos allí para que no cuenten dos veces.`
+        `¿Contar también los ${eur(a?.cents)} que Meta gastó antes? Saldrán en KPIs y en Gastos. Si ya los tenías apuntados a mano en Gastos, bórralos allí para que no cuenten dos veces.`
       ))
     )
       return
@@ -510,29 +578,44 @@ export default function AnunciosPanel() {
             <Cifra rotulo="CAC, traer a un alumno" valor={eur(d.total.cac_cents)} nota={d.total.cac_cents === null ? 'Sin ventas de anuncios en estas fechas' : 'Lo gastado entre los que compraron'} />
           </Tira>
 
-          {d.antes ? (
-            <div className={`${TARJETA} flex flex-wrap items-center justify-between gap-3 px-5 py-4`}>
-              <p className="min-w-0 flex-1 basis-[320px] text-[14px] leading-relaxed text-[#2b3157]">
-                <b className="font-semibold text-[#0e1330]">Meta gastó además {eur(d.antes.cents)}</b> {mes(d.antes.desde) === mes(d.antes.hasta) ? `en ${mes(d.antes.desde)}` : `de ${mes(d.antes.desde)} a ${mes(d.antes.hasta)}`}, antes de
-                conectarla. No está contado, por si ya lo tenías apuntado a mano en Gastos.
-              </p>
-              <button type="button" onClick={() => contarAntes(true)} className={BOTON_PRINCIPAL}>
-                Contarlo también
-              </button>
-            </div>
-          ) : null}
-
+          <p className="text-[14.5px] leading-relaxed text-[#2b3157]">
+            {periodo === 'todo'
+              ? 'Cada campaña entera, desde que empezó hasta hoy, y arriba la suma de todas.'
+              : `Solo lo de ${periodo === '7' ? 'los últimos 7 días' : mes(d.desde)}, con todas las campañas juntas. Para ver una campaña entera, «Total de cada campaña».`}
+          </p>
           {d.filas.length ? (
             <Tabla d={d} onAbrir={setAbierta} />
           ) : (
             <p className={`${TARJETA} px-5 py-8 text-[14px] text-[#2b3157]`}>En estas fechas no hay nada gastado ni nadie que haya venido por un anuncio.</p>
           )}
+          <PorMeses m={d.meses} />
+          {d.antes ? (
+            <div className={`${TARJETA} flex flex-wrap items-center justify-between gap-3 px-5 py-4`}>
+              <p className="min-w-0 flex-1 basis-[320px] text-[14px] leading-relaxed text-[#2b3157]">
+                <b className="font-semibold text-[#0e1330]">En los KPIs y en Gastos aún no cuentan {eur(d.antes.cents)}</b> {mes(d.antes.desde) === mes(d.antes.hasta) ? `de ${mes(d.antes.desde)}` : `de ${mes(d.antes.desde)} a ${mes(d.antes.hasta)}`}, de antes de
+                conectar Meta. Aquí sí salen.
+              </p>
+              <button type="button" onClick={() => contarAntes(true)} className={BOTON}>
+                Contarlos también
+              </button>
+            </div>
+          ) : null}
+          {d.apuntado.some((g) => g.de_meta) && d.meta.leido_at ? (
+            <p className="text-[13.5px] leading-relaxed text-[#9A5B00]">
+              En Gastos tienes apuntado a mano{' '}
+              {d.apuntado
+                .filter((g) => g.de_meta)
+                .map((g) => `«${g.concepto}» (${eur(g.importe_cents)})`)
+                .join(', ')}
+              . Aquí no se suma, porque Meta ya lo lee.
+            </p>
+          ) : null}
           <p className="text-[13px] leading-relaxed text-[#2b3157]">
-            Las ventas son las de estas fechas, aunque la persona llegara antes. Quien pasó por dos campañas cuenta en las dos, y una sola vez en el total.
+            Lo gastado es lo que dice Meta, sin IVA. Las ventas son las de estas fechas, aunque la persona llegara antes. Quien pasó por dos campañas cuenta en las dos, y una sola vez en el total.
             {d.todo_contado ? (
               <>
                 {' '}
-                Cuenta también lo de antes de conectar Meta.{' '}
+                En los KPIs y en Gastos cuenta también lo de antes de conectar Meta.{' '}
                 <button type="button" onClick={() => contarAntes(false)} className={ENLACE}>
                   Dejar de contarlo
                 </button>

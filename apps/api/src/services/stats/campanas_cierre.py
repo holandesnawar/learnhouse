@@ -224,7 +224,7 @@ def cierre(
 
     gente: list[dict] = []
     por_persona = {(p.get("email") or ""): p for p in personas}
-    de_la_campana = {e for e, p in por_persona.items() if e and es_de(p, utm)}
+    de_la_campana = {e for e, p in por_persona.items() if e and any(es_de(p, u) for u in [utm, *(campana.get("utms") or [])])}
     # Ventas de esas fechas de gente que no pasó por la campaña.
     otras_emails = [e for e in ventas_por if e and e not in de_la_campana]
     elegidas = list(personas)
@@ -583,6 +583,7 @@ def _fila(c: Any) -> dict:
         "conclusiones": c.conclusiones,
         "cerrada_at": c.cerrada_at,
         "meta": _ids(c.meta),
+        "meta_enteras": _enteras(c.meta),
     }
 
 
@@ -591,7 +592,17 @@ def _ids(texto: Any) -> list[str]:
         v = json.loads(texto or "[]")
     except (TypeError, ValueError):
         return []
-    return [str(x) for x in v if str(x).isdigit()] if isinstance(v, list) else []
+    limpios = [str(x).removeprefix("*") for x in v] if isinstance(v, list) else []
+    return [x for x in limpios if x.isdigit()]
+
+
+def _enteras(texto: Any) -> list[str]:
+    """Las que cuentan de principio a fin, no solo en las fechas de la campaña: van con «*»."""
+    try:
+        v = json.loads(texto or "[]")
+    except (TypeError, ValueError):
+        return []
+    return [str(x)[1:] for x in v if str(x)[:1] == "*" and str(x)[1:].isdigit()] if isinstance(v, list) else []
 
 
 def clave_de(c: dict) -> str:
@@ -612,9 +623,80 @@ def meta_a_mano(gastos: list[dict]) -> list[dict]:
     ]
 
 
-async def con_meta(org_id: int, db_session) -> list[dict]:
-    """Las campañas con sus campañas de Meta elegidas (`meta_ads.con_campana`)."""
-    return [{"clave": clave_de(c), "ids": c["meta"], "inicio": c["inicio"], "fin": c["fin"]} for c in await listar(org_id, db_session) if c["meta"]]
+async def con_meta(org_id: int, db_session, filas: list[dict]) -> list[dict]:
+    """Las campañas con sus campañas de Meta (`meta_ads.con_campana`): las elegidas en su
+    cierre o, si nadie ha elegido, las que llevan su utm o su nombre."""
+    from src.services.stats.meta_ads import suyas
+
+    out = []
+    a_mano = None
+    for c in await listar(org_id, db_session):
+        clave, ids, enteras = clave_de(c), c["meta"], c["meta_enteras"]
+        if not ids:
+            ids = enteras = suyas(filas, clave, campana_de)
+            if ids:
+                a_mano = await _publicidad_a_mano(org_id, db_session) if a_mano is None else a_mano
+                if ya_apuntado(c, a_mano):
+                    ids = []
+        if ids:
+            out.append({"id": c["id"], "clave": clave, "ids": ids, "inicio": c["inicio"], "fin": c["fin"], "enteras": enteras})
+    return out
+
+
+def ya_apuntado(c: dict, a_mano: list[dict]) -> bool:
+    """¿Hay anuncios de esta campaña apuntados a mano? Los suyos o, sin campaña, los de sus fechas."""
+    return any(
+        g["campana_id"] == c["id"] or (not g["campana_id"] and (c["inicio"] or "")[: len(g["fecha"])] <= g["fecha"] <= (c["fin"] or "9999")[: len(g["fecha"])])
+        for g in a_mano
+    )
+
+
+async def _publicidad_a_mano(org_id: int, db_session) -> list[dict]:
+    from sqlmodel import select
+
+    from src.db.school_expense import SchoolExpense
+    from src.db.school_stats import ManualEntry
+
+    gastos = (await db_session.execute(select(SchoolExpense).where(SchoolExpense.org_id == org_id, SchoolExpense.categoria == "publicidad"))).scalars().all()
+    viejos = (await db_session.execute(select(ManualEntry).where(ManualEntry.org_id == org_id, ManualEntry.kind == "cost"))).scalars().all()
+    return [
+        {"campana_id": g.campana_id or 0, "fecha": (g.fecha or "")[:10]}
+        for g in gastos
+        if not g.fijo_id and g.fecha and _DE_META.search(f"{g.concepto} {g.proveedor or ''}")
+    ] + [{"campana_id": 0, "fecha": (m.period or "")[:7]} for m in viejos if (m.value or 0) > 0 and m.period]
+
+
+async def con_anuncios(org_id: int, db_session) -> dict:
+    """Todas las campañas con lo gastado en cada una de principio a fin, y las de Meta que
+    no son de ninguna (31/12/2026: «en la parte de campañas debe salir también lo que se ha
+    gastado en total en cada campaña en ads»)."""
+    from sqlmodel import select
+
+    from src.db.school_expense import SchoolExpense
+    from src.services.panel.ads import listar as anuncios_a_mano
+    from src.services.stats import meta_ads as MA
+
+    hoy = datetime.now(timezone.utc).date().isoformat()
+    lista = await listar(org_id, db_session)
+    filas, _ = await MA.filas_de(org_id, db_session)
+    nuestras = {n["id"]: n["ids"] for n in await con_meta(org_id, db_session, await MA.filas_crudas(org_id, db_session))}
+    otros: dict[int, int] = {}
+    for g in (await db_session.execute(select(SchoolExpense).where(SchoolExpense.org_id == org_id, SchoolExpense.campana_id > 0))).scalars().all():
+        if not g.fijo_id:
+            otros[g.campana_id] = otros.get(g.campana_id, 0) + int(g.importe_cents or 0)
+    quedan, _ = MA.sin_repetir(await anuncios_a_mano(org_id, db_session), filas, MA.PRIMER_DIA)
+    claves = {clave_de(c) for c in lista}
+    for c in lista:
+        r = MA.recorrido([f for f in filas if campana_de(f["utm"] or "") == clave_de(c)], hoy)
+        c["anuncios"] = {**r, "total_cents": r["total_cents"] + sum(int(a["gasto_cents"] or 0) for a in quedan if a["utm_campaign"] and campana_de(a["utm_campaign"]) == clave_de(c))}
+        c["otros_cents"] = otros.get(c["id"], 0)
+        c["meta_ids"] = nuestras.get(c["id"], c["meta"])
+    por: dict[str, list[dict]] = {}
+    for f in filas:
+        if campana_de(f["utm"] or "") not in claves:
+            por.setdefault(f["campana_id"], []).append(f)
+    sueltas = [{"id": k, "nombre": v[-1]["campana"] or "Campaña sin nombre", "utm": v[-1]["utm"] or "", **MA.recorrido(v, hoy)} for k, v in por.items()]
+    return {"campanas": lista, "sueltas": sorted((s for s in sueltas if s["total_cents"]), key=lambda s: s["ultimo"], reverse=True)}
 
 
 async def listar(org_id: int, db_session) -> list[dict]:
@@ -660,7 +742,9 @@ async def guardar(org_id: int, datos: dict, db_session, campana_id: Optional[int
     if "conclusiones" in datos:
         c.conclusiones = str(datos.get("conclusiones") or "")[:20000]
     if "meta" in datos:
-        c.meta = json.dumps(_ids(json.dumps(datos.get("meta") or []))[:60])
+        texto = json.dumps(datos.get("meta") or [])
+        enteras = {*_enteras(texto), *_enteras(c.meta)}
+        c.meta = json.dumps([f"*{x}" if x in enteras else x for x in _ids(texto)][:60])
     if "cerrada" in datos:
         c.cerrada_at = datetime.now(timezone.utc).isoformat() if datos.get("cerrada") else ""
     db_session.add(c)
@@ -789,17 +873,22 @@ async def cierre_de(org_id: int, campana_id: int, db_session, todas: bool = Fals
     except Exception:  # noqa: BLE001
         await db_session.rollback()
 
+    # La gente de sus anuncios de Meta, aunque el enlace llevara otro utm.
+    campana["utms"] = [u for u, k in MA.tambien((await MA.filas_de(org_id, db_session))[0], campana_de).items() if k == clave and u != campana["utm"]]
+
     precio = 100  # el ebook guarda lo que cobró Stripe; esto solo si faltara
 
     datos = cierre(campana, personas, {f["email"]: f for f in fichas}, ventas, gastos, anuncios, comisiones, resultados, datetime.now(timezone.utc), precio, todas)
     datos["campana"] = campana
     estado_meta = await MA.estado(org_id, db_session)
     cuentan = {a.get("meta_id") for a in anuncios}
+    crudas = await MA.filas_crudas(org_id, db_session)
+    suyas = next((n for n in await con_meta(org_id, db_session, crudas) if n["id"] == campana_id), {"ids": campana["meta"], "enteras": campana["meta_enteras"]})
     datos["meta"] = {
         **{k: estado_meta[k] for k in ("configurado", "leido_at", "error")},
         "posibles": [
             {**p, "cuenta": p["id"] in cuentan}
-            for p in MA.posibles(await MA.filas_crudas(org_id, db_session), clave, campana["inicio"], campana["fin"], campana["meta"], campana_de)
+            for p in MA.posibles(crudas, clave, campana["inicio"], campana["fin"], suyas["ids"], campana_de, suyas["enteras"])
         ],
         "a_mano": meta_a_mano(gastos),
     }

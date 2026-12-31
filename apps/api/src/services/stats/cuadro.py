@@ -280,10 +280,11 @@ async def guardar_ajustes(org_id: int, datos: dict, db: AsyncSession) -> dict:
     return limpios
 
 
-async def _gasto(org_id: int, desde: str, hasta: str, db: AsyncSession) -> tuple[dict[str, int], bool]:
+async def _gasto(org_id: int, desde: str, hasta: str, db: AsyncSession, corte: str = "") -> tuple[dict[str, int], bool]:
     """({publicidad, contenido} de estas fechas, si hay publicidad a mano además de
     la de Meta). Lo de Meta, día a día; un anuncio apuntado a mano, repartido entre
-    sus días; un gasto fijo, la parte que toca."""
+    sus días; un gasto fijo, la parte que toca. `corte`: desde qué día cuenta lo de Meta,
+    si no es el guardado (la página de Anuncios lo enseña todo)."""
     from src.services.panel.ads import listar
     from src.services.stats import meta_ads as MA
     from src.services.stats.analitica import _gasto_en
@@ -302,7 +303,7 @@ async def _gasto(org_id: int, desde: str, hasta: str, db: AsyncSession) -> tuple
         if cat in gasto:
             gasto[cat] += trozo_del_mes(cents, fecha[:7], desde, hasta)
     filas, meta_desde = await MA.filas_de(org_id, db)
-    apuntadas, filas = MA.sin_repetir(await listar(org_id, db), filas, meta_desde)
+    apuntadas, filas = MA.sin_repetir(await listar(org_id, db), filas, corte or meta_desde)
     for c in apuntadas:
         gasto["publicidad"] += _gasto_en({**c, "inicio": c["inicio"] or c["creada"]}, desde, hasta, hasta)
     gasto["publicidad"] += sum(f["gasto_cents"] for f in filas if desde <= f["dia"] <= hasta)
