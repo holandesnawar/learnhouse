@@ -40,7 +40,7 @@ export default function CampanaMeta({ c, meta, onCambio }: { c: Campana; meta: C
   }
   const guardar = async () => {
     setOcupado(true)
-    const r = await cambiarCampana(org.id, c.id, { meta: marcadas }, token)
+    const r = await cambiarCampana(org.id, c.id, { meta: marcadas.length ? marcadas : ['0'] }, token)
     setOcupado(false)
     if (!r.ok) return toast.error(r.error || 'No se ha podido guardar')
     toast.success(marcadas.length ? 'Contado. Sale también en Gastos y en KPIs.' : 'Ya no cuenta en esta campaña')
@@ -62,10 +62,10 @@ export default function CampanaMeta({ c, meta, onCambio }: { c: Campana; meta: C
     linea = meta.error ? `Meta no se ha podido leer: ${meta.error}` : 'Meta está conectada, pero aún no se ha leído lo gastado.'
     boton = <button onClick={leer} disabled={ocupado} className={BOTON}>{ocupado ? 'Leyendo…' : 'Leer ahora'}</button>
   } else if (elegidas.length) {
-    linea = `De Meta cuentan ${eur(total)} en estas fechas.`
+    linea = `De Meta cuentan ${eur(total)}.`
     boton = <button onClick={abrir} className={ENLACE}>Cambiar</button>
   } else if (sinContar.length) {
-    linea = `En estas fechas Meta gastó ${eur(sinContar.reduce((s, p) => s + p.gasto_cents, 0))} que no cuentan aquí.`
+    linea = `En estas fechas Meta gastó ${eur(sinContar.reduce((s, p) => s + p.gasto_cents, 0))} que no cuentan aquí${meta.a_mano.length ? ', porque ya lo tienes apuntado a mano' : ''}.`
     boton = <button onClick={abrir} className={BOTON_PRINCIPAL}>Traer de Meta</button>
   } else return null
 

@@ -736,10 +736,11 @@ async def api_campanas(
     from src.services.stats.gastos import CATEGORIAS
 
     await _admin_org(request, org_id, current_user, db_session)
-    lista = await CC.listar(org_id, db_session)
+    todo = await CC.con_anuncios(org_id, db_session)
+    lista = todo["campanas"]
     bf = CC.sugerida_black_friday()
     return {
-        "campanas": lista,
+        **todo,
         "tipos": CC.TIPOS,
         "categorias": CATEGORIAS,
         "sugerida": None if any(c["utm"] == bf["utm"] for c in lista) else bf,

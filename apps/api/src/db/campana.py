@@ -34,7 +34,9 @@ class Campana(SQLModel, table=True):
     # El cierre escrito: qué funcionó, qué no, qué repetir.
     conclusiones: str = ""
     # Las campañas de Meta que son de esta (JSON, sus ids), elegidas en su cierre:
-    # así cuenta lo gastado antes de conectar Meta (`meta_ads.con_campana`).
+    # así cuenta lo gastado antes de conectar Meta (`meta_ads.con_campana`). Vacío = las
+    # que la escuela reconoce sola por su utm o su nombre; ["0"] = ninguna, a propósito; con «*» delante, entera
+    # y no solo en las fechas de la campaña.
     meta: str = ""
     cerrada_at: str = Field(default="", max_length=40)
     created_at: str = Field(default="", max_length=40)

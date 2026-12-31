@@ -21,10 +21,20 @@ export type Campana = {
   cerrada_at: string
   /** Las campañas de Meta que son de esta (sus ids). */
   meta: string[]
+  /** Las que cuentan: las elegidas o, si nadie ha elegido, las que la escuela reconoce. */
+  meta_ids?: string[]
+  /** Lo gastado en anuncios de principio a fin. */
+  anuncios?: Recorrido
+  otros_cents?: number
 }
+
+export type Recorrido = { inicio: string; ultimo: string; activa: boolean; total_cents: number; meses: Record<string, number> }
+/** Una campaña de Meta que no es de ninguna de las nuestras. */
+export type CampanaSuelta = Recorrido & { id: string; nombre: string; utm: string }
 
 export type ListaCampanas = {
   campanas: Campana[]
+  sueltas: CampanaSuelta[]
   tipos: Record<string, string>
   categorias: Record<string, string>
   sugerida: Partial<Campana> | null
@@ -121,5 +131,5 @@ export const quitarGasto = (orgId: number, id: number, token?: string) => pedir<
 
 export function eur(cents: number | null | undefined, decimales = false): string {
   if (cents === null || cents === undefined) return '—'
-  return (cents / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: decimales ? 2 : 0, minimumFractionDigits: decimales ? 2 : 0 })
+  return (cents / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: decimales ? 2 : 0, minimumFractionDigits: decimales ? 2 : 0, useGrouping: 'always' } as Intl.NumberFormatOptions)
 }

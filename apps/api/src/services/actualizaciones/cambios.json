@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    {"id": "2026-12-31b", "titulo": "Lo gastado en cada campaña, entero", "fecha": "2026-12-31"},
     {"id": "2026-12-31", "titulo": "Aviso al móvil también con las señales", "fecha": "2026-12-31"},
     {"id": "2026-12-30h", "titulo": "El equipo ve también el Inicio de los alumnos", "fecha": "2026-12-30"},
     {"id": "2026-12-30g", "titulo": "holandesnawar.com/reto lleva al reto nuevo", "fecha": "2026-12-30"},
@@ -52,6 +53,8 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    {"id": "anuncios-total", "titulo": "Anuncios: el total de cada campaña y mes a mes", "que": "La página se abre con lo gastado en cada campaña desde que empezó, si sigue en marcha y cuánto fue cada mes. «Este mes» sigue al lado.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-31b", "dia": "2026-12-31"},
+    {"id": "campanas-anuncios", "titulo": "Campañas: lo gastado en anuncios en cada una", "que": "Una tabla con todas las campañas y lo que se ha gastado en cada una. Las de Meta que aún no son de ninguna salen debajo, para decir de cuál son.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-31b", "dia": "2026-12-31"},
     {"id": "aviso-senal", "titulo": "Aviso al móvil cuando pagan una señal", "que": "«Señal recibida», con quién ha pagado, cuánto y cuánto le falta. Uno por pago, y se apaga en Mi cuenta junto con los demás pagos.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-31", "dia": "2026-12-31"},
     {"id": "inicio-equipo", "titulo": "El equipo ve también el Inicio de los alumnos", "que": "En Escuela, los profes y el monitor tienen «Inicio», el mismo que ven los alumnos. Al entrar siguen empezando en su trabajo, que está en Panel.", "donde": ["escuela"], "tipo": "arreglo", "estado": "publicado", "version": "2026-12-30h", "dia": "2026-12-30"},
     {"id": "reto-web", "titulo": "holandesnawar.com/reto lleva al reto nuevo", "que": "La página explica el reto y el botón abre la casa, donde se contestan las preguntas y se dejan los datos al final. Se sabe de qué anuncio viene cada persona. Sigue cerrado: se abre con «Abrir a todos», en Reto de 7 días.", "donde": ["web", "escuela"], "tipo": "nuevo", "estado": "publicado", "version": "2026-12-30g", "dia": "2026-12-30"},

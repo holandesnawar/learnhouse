@@ -110,6 +110,11 @@ export type FilaAnuncios = {
   por_lead_cents: number | null
   cac_cents: number | null
   roas: number | null
+  /** De principio a fin, no solo en las fechas elegidas. */
+  inicio?: string
+  ultimo?: string
+  activa?: boolean
+  total_cents?: number
   /** Las campañas de Meta que hay dentro, si comparten enlace. */
   partes?: { nombre: string; gastado_cents: number }[]
   personas?: { email: string; nombre: string; etapa: string; when: string }[]
@@ -122,7 +127,11 @@ export type PaginaAnuncios = {
   total: Omit<FilaAnuncios, 'clave' | 'utm' | 'nombre'> & { publicidad_cents: number; contenido_cents: number }
   roas_minimo: number | null
   meta: Omit<EstadoMeta, 'compras'>
-  /** Lo gastado en Meta antes de conectarla, que no cuenta hasta que se diga. */
+  /** Cuánto gastó cada campaña cada mes. */
+  meses: { columnas: string[]; filas: { clave: string; nombre: string; activa: boolean; meses: Record<string, number>; total_cents: number }[]; total: Record<string, number>; total_cents: number }
+  /** Publicidad apuntada a mano en Gastos. `de_meta`: ya está en lo leído, aquí no se suma. */
+  apuntado: { concepto: string; importe_cents: number; fecha: string; de_meta: boolean }[]
+  /** Lo gastado en Meta que aún no cuenta en los KPIs ni en Gastos. */
   antes: { cents: number; campanas: string[]; desde: string; hasta: string } | null
   todo_contado: boolean
   a_mano: string[]

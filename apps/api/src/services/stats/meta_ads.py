@@ -19,6 +19,8 @@ el gasto». Hasta hoy lo gastado se tecleaba en Anuncios.
 - **Las campañas de Meta de una campaña nuestra** (29/12/2026; Dinero → Campañas, «Traer
   de Meta»): las que se eligen allí cuentan en todas partes en los días de esa campaña,
   aunque sean de antes de conectar Meta, y pasan a llevar su utm (`con_campana`, pura).
+  Si nadie ha elegido (31/12/2026), la escuela pone sola las que llevan su utm o su nombre
+  (`suyas`, pura), salvo que ya haya anuncios apuntados a mano: contarían dos veces.
 - Toda página que quiera saber lo gastado en una campaña usa `campanas`, no
   `AdCampaign` a pelo.
 
@@ -115,22 +117,58 @@ def sin_repetir(apuntadas: list[dict], filas: list[dict], desde: str) -> tuple[l
 
 def con_campana(filas: list[dict], nuestras: list[dict]) -> list[dict]:
     """Las filas de Meta, con las que son de una campaña nuestra marcadas (`elegida`)
-    y con su utm. `nuestras`: [{clave, ids, inicio, fin}]; sin fin, hasta hoy."""
+    y con su utm. `nuestras`: [{clave, ids, inicio, fin, enteras}]; sin fin, hasta hoy.
+    Las `enteras` cuentan de principio a fin: los anuncios suelen empezar antes."""
     out = []
     for f in filas:
-        c = next((c for c in nuestras if f["campana_id"] in c["ids"] and (c["inicio"] or "") <= f["dia"] <= (c["fin"] or "9999")), None)
-        out.append({**f, "utm": c["clave"], "elegida": True} if c else f)
+        c = next((c for c in nuestras if f["campana_id"] in c["ids"] and (f["campana_id"] in (c.get("enteras") or ()) or (c["inicio"] or "") <= f["dia"] <= (c["fin"] or "9999"))), None)
+        out.append({**f, "utm": c["clave"], "utm_meta": f.get("utm") or "", "elegida": True} if c else f)
     return out
 
 
-def posibles(filas: list[dict], clave: str, inicio: str, fin: str, ids: Iterable[str], es: Any = None) -> list[dict]:
+def tambien(filas: Iterable[dict], es: Any = None) -> dict[str, str]:
+    """{utm de sus anuncios: clave de nuestra campaña}: la gente que trae una campaña de Meta
+    puesta en una nuestra también es suya. Solo si TODO lo de ese utm es de la misma."""
+    es = es or _clave
+    por: dict[str, set[str]] = {}
+    for f in filas:
+        u = es(f.get("utm_meta") if f.get("elegida") else f.get("utm") or "")
+        if u:
+            por.setdefault(u, set()).add(es(f["utm"]) if f.get("elegida") else "")
+    return {u: next(iter(c)) for u, c in por.items() if len(c) == 1 and "" not in c}
+
+
+def suyas(filas: Iterable[dict], clave: str, es: Any = None) -> list[str]:
+    """Las campañas de Meta que son de esta sin que nadie lo diga: llevan su utm o su nombre."""
+    es = es or _clave
+    return sorted({f["campana_id"] for f in filas if clave and clave in (es(f.get("utm") or ""), es(f.get("campana") or ""))})
+
+
+def recorrido(filas: Iterable[dict], hoy: str) -> dict:
+    """Desde cuándo y hasta cuándo ha gastado, si sigue en marcha (gastó en los dos últimos
+    días) y cuánto cada mes. Lo gastado de principio a fin, no lo de unas fechas."""
+    con = [f for f in filas if int(f.get("gasto_cents") or 0) > 0]
+    meses: dict[str, int] = {}
+    for f in con:
+        meses[f["dia"][:7]] = meses.get(f["dia"][:7], 0) + int(f["gasto_cents"])
+    ultimo = max((f["dia"] for f in con), default="")
+    return {
+        "inicio": min((f["dia"] for f in con), default=""),
+        "ultimo": ultimo,
+        "activa": bool(ultimo) and ultimo >= (date.fromisoformat(hoy) - timedelta(days=2)).isoformat(),
+        "total_cents": sum(meses.values()),
+        "meses": meses,
+    }
+
+
+def posibles(filas: list[dict], clave: str, inicio: str, fin: str, ids: Iterable[str], es: Any = None, enteras: Iterable[str] = ()) -> list[dict]:
     """Lo que gastó cada campaña de Meta en estos días, para elegir cuáles son de esta.
     `sugerida`: su utm o su nombre dicen que lo es (`es` normaliza: analitica.campana_de)."""
     es = es or _clave
     ids = set(ids)
     por: dict[str, dict] = {}
     for f in filas:
-        if not ((inicio or "") <= f["dia"] <= (fin or "9999")):
+        if f["campana_id"] not in enteras and not ((inicio or "") <= f["dia"] <= (fin or "9999")):
             continue
         g = por.setdefault(f["campana_id"], {"id": f["campana_id"], "nombre": f["campana"], "gasto_cents": 0, "sugerida": False, "elegida": f["campana_id"] in ids})
         g["gasto_cents"] += int(f["gasto_cents"] or 0)
@@ -344,7 +382,7 @@ async def filas_de(org_id: int, db: AsyncSession) -> tuple[list[dict], str]:
     if filas:
         from src.services.stats.campanas_cierre import con_meta
 
-        filas = con_campana(filas, await con_meta(org_id, db))
+        filas = con_campana(filas, await con_meta(org_id, db, filas))
     return filas, ((await estado(org_id, db))["desde"] if filas else "")
 
 
