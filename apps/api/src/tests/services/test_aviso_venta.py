@@ -23,9 +23,9 @@ def test_los_textos():
     assert AV.textos({"vendido_cents": 79700, "cobrado_cents": 79700}, "Ana López", "Diego Sosa") == (
         "💶 Venta nueva · 797 €", "Ana López · con Diego")
     plan = {"vendido_cents": 79700, "cobrado_cents": 40000, "plazos": {"cuotas": 4, "pagadas": 1}}
-    assert AV.textos(plan, "Ana", "")[1] == "Ana · hoy 400 € y 3 pagos más"
+    assert AV.textos(plan, "Ana", "")[1] == "Ana · pagó 400 € y faltan 3 pagos"
     plan["plazos"]["pagadas"] = 3
-    assert AV.textos(plan, "Ana", "")[1].endswith("y 1 pago más")
+    assert AV.textos(plan, "Ana", "")[1].endswith("y falta 1 pago")
     # Sin cifras, el aviso sale igual.
     assert AV.textos(None, "", "") == ("💶 Venta nueva", "Alguien")
     assert AV.euros(123456) == "1.234,56 €"
@@ -68,7 +68,7 @@ def test_al_movil_y_en_la_campana():
             # Alguien sin matrícula a la vista: sale igual, sin cifra.
             await AV.avisar("nadie@x.com", "Nadie")
         assert mandados[0][0]["titulo"] == "💶 Venta nueva · 797 €"
-        assert mandados[0][0]["texto"] == "Ana López · hoy 400 € y 3 pagos más · con Diego"
+        assert mandados[0][0]["texto"] == "Ana López · pagó 400 € y faltan 3 pagos · con Diego"
         assert mandados[0][1] == "pago:ana@x.com" and AM._tipo_de_clave(mandados[0][1]) == "pago"
         assert mandados[1][0]["titulo"] == "💶 Venta nueva"
 

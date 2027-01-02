@@ -44,7 +44,7 @@ def textos(venta: Optional[dict], nombre: str, closer: str = "") -> tuple[str, s
         plazos = (venta or {}).get("plazos") or {}
         quedan = int(plazos.get("cuotas") or 0) - int(plazos.get("pagadas") or 0)
         if quedan > 0:
-            partes.append(f"hoy {euros((venta or {}).get('cobrado_cents') or 0)} y {quedan} {'pago' if quedan == 1 else 'pagos'} más")
+            partes.append(f"pagó {euros((venta or {}).get('cobrado_cents') or 0)} y {'falta' if quedan == 1 else 'faltan'} {quedan} {'pago' if quedan == 1 else 'pagos'}")
     if (closer or "").strip():
         partes.append(f"con {closer.strip().split()[0]}")
     return (f"💶 Venta nueva · {euros(vendido)}" if vendido else "💶 Venta nueva"), " · ".join(partes)

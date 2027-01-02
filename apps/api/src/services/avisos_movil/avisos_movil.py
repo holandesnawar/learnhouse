@@ -547,7 +547,7 @@ TIPOS: dict[str, dict] = {
     "pago": {
         "para": "admin", "personal": True, "nombre": "Ventas y señales",
         "descripcion": "Cada venta, con lo que vale, cómo la paga y quién la lleva, y cada señal.",
-        "ejemplo": ("💶 Venta nueva · 797 €", "Ana López · hoy 400 € y 3 pagos más · con Diego", "/dash/estadisticas?tab=cobros"),
+        "ejemplo": ("💶 Venta nueva · 797 €", "Ana López · pagó 400 € y faltan 3 pagos · con Diego", "/dash/estadisticas?tab=cobros"),
     },
 }
 
