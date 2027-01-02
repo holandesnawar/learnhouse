@@ -1791,6 +1791,15 @@ async def _provision_after_payment(
         logger.info("Matrícula de %s ya atendida — no se repite el correo", email)
         return {"detail": "already provisioned", "created": False, "atendida_ahora": False, **who}
 
+    # «Venta nueva · 797 €» al móvil de los administradores (aviso_venta.py). Antes del
+    # correo: si el correo falla y Stripe reintenta, no se repite (una vez al día).
+    try:
+        from src.services.payments.aviso_venta import avisar_sin_esperar
+
+        avisar_sin_esperar(email, name)
+    except Exception:  # noqa: BLE001
+        logger.exception("No se pudo avisar de la venta")
+
     # La escuela hace falta para la clave que lee la pantalla de crear cuenta.
     org_uuid = ""
     try:
@@ -1846,19 +1855,6 @@ async def _provision_after_payment(
         await mark_as_alumno(email)
     except Exception:
         logger.exception("Systeme tag update failed for %s", email)
-
-    # Aviso en el móvil del administrador (29/11/2026, en pruebas).
-    try:
-        from src.services.avisos_movil.avisos_movil import avisar_admins_sin_esperar
-
-        avisar_admins_sin_esperar(
-            "💶 Pago recibido",
-            f"{(name or '').strip() or email} ha pagado la formación",
-            "/dash/estadisticas?tab=clientes",
-            clave=f"pago:{email}",
-        )
-    except Exception:  # noqa: BLE001
-        pass
 
     # Y a Meta, si la persona aceptó la publicidad (29/12/2026).
     try:

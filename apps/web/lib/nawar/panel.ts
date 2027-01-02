@@ -324,8 +324,9 @@ const PANEL_NUEVO: { id: SeccionId; label: string; grupos: [titulo: string, pagi
     id: 'equipo',
     label: 'Equipo',
     grupos: [
-      ['Hablar', [['chat', 'Chat del equipo'], 'reuniones']],
+      // La primera página es la que se abre al tocar «Equipo»: quién tiene qué, no el chat.
       ['Trabajo', ['equipo-hoy', 'tareas-equipo', 'tableros']],
+      ['Hablar', [['chat', 'Chat del equipo'], 'reuniones']],
       ['Cómo se hace', ['procesos']],
     ],
   },

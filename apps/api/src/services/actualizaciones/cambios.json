@@ -1,6 +1,7 @@
 {
   "rama": "claude/nifty-allen-bPkds",
   "versiones": [
+    {"id": "2027-01-02", "titulo": "Aviso de cada venta y el botón Equipo", "fecha": "2027-01-02"},
     {"id": "2026-12-31b", "titulo": "Lo gastado en cada campaña, entero", "fecha": "2026-12-31"},
     {"id": "2026-12-31", "titulo": "Aviso al móvil también con las señales", "fecha": "2026-12-31"},
     {"id": "2026-12-30h", "titulo": "El equipo ve también el Inicio de los alumnos", "fecha": "2026-12-30"},
@@ -53,6 +54,8 @@
     { "id": "2026-12-20", "titulo": "Más app y «Mis palabras»", "fecha": "2026-12-20" }
   ],
   "cambios": [
+    {"id": "aviso-venta", "titulo": "Aviso de cada venta, en el móvil y en la campana", "que": "«Venta nueva» con lo que vale, cómo la paga y quién la lleva. Solo para la dirección. En la campana se quedan las de 14 días.", "donde": ["escuela", "app"], "tipo": "mejora", "estado": "publicado", "version": "2027-01-02", "dia": "2027-01-02"},
+    {"id": "equipo-abre", "titulo": "El botón Equipo ya no abre el chat", "que": "Abre «Quién tiene qué». El chat sigue al lado.", "donde": ["escuela"], "tipo": "arreglo", "estado": "publicado", "version": "2027-01-02", "dia": "2027-01-02"},
     {"id": "anuncios-total", "titulo": "Anuncios: el total de cada campaña y mes a mes", "que": "La página se abre con lo gastado en cada campaña desde que empezó, si sigue en marcha y cuánto fue cada mes. «Este mes» sigue al lado.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-31b", "dia": "2026-12-31"},
     {"id": "campanas-anuncios", "titulo": "Campañas: lo gastado en anuncios en cada una", "que": "Una tabla con todas las campañas y lo que se ha gastado en cada una. Las de Meta que aún no son de ninguna salen debajo, para decir de cuál son.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-31b", "dia": "2026-12-31"},
     {"id": "aviso-senal", "titulo": "Aviso al móvil cuando pagan una señal", "que": "«Señal recibida», con quién ha pagado, cuánto y cuánto le falta. Uno por pago, y se apaga en Mi cuenta junto con los demás pagos.", "donde": ["escuela"], "tipo": "mejora", "estado": "publicado", "version": "2026-12-31", "dia": "2026-12-31"},

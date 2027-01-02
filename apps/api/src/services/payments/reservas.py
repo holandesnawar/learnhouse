@@ -626,7 +626,7 @@ def _euros(cents: int) -> str:
 def _avisar_senal(reserva: ReservaPlaza, importe: int, pagado: int, pago_id: int) -> None:
     """Al móvil de los administradores: pagó una parte y aún no entra (31/12/2026).
     Uno por cobro (`atender_pago` solo llama si lo ha apuntado ahora). El pago que
-    completa la plaza ya avisa solo («Pago recibido»), así que ese no pasa por aquí."""
+    completa la plaza ya avisa solo («Venta nueva»), así que ese no pasa por aquí."""
     try:
         from src.services.avisos_movil.avisos_movil import avisar_admins_sin_esperar
 

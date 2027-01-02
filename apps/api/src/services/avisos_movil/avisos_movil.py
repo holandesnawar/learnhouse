@@ -38,7 +38,7 @@ QUÉ SE AVISA (solo a los administradores que lo han activado)
 ──────────────────────────────────────────────────────────────────────────────
 - Llamada reservada (`reparto.avisar_llamada_nueva` y `avisar_llamada_con_closer`).
 - Matrícula nueva: una solicitud nueva (`solicitudes.crear_solicitud`).
-- Pago de la formación (`payments._provision_after_payment`) y cada señal
+- Cada venta (`payments/aviso_venta.py`, desde el alta tras pagar) y cada señal
   (`reservas._avisar_senal`).
 
 Todo en blando y en segundo plano: si falla un aviso, la escuela no se entera.
@@ -545,9 +545,9 @@ TIPOS: dict[str, dict] = {
         "ejemplo": ("💬 Consulta nueva: ¿cuándo se usa het?", "Ana López · No entiendo la diferencia entre de y het…", "/dash/consultas"),
     },
     "pago": {
-        "para": "admin", "personal": True, "nombre": "Pago recibido",
-        "descripcion": "Cada pago de la formación, también las señales.",
-        "ejemplo": ("💶 Pago recibido", "Ana López ha pagado la formación", "/dash/estadisticas?tab=clientes"),
+        "para": "admin", "personal": True, "nombre": "Ventas y señales",
+        "descripcion": "Cada venta, con lo que vale, cómo la paga y quién la lleva, y cada señal.",
+        "ejemplo": ("💶 Venta nueva · 797 €", "Ana López · hoy 400 € y 3 pagos más · con Diego", "/dash/estadisticas?tab=cobros"),
     },
 }
 
