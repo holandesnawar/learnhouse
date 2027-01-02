@@ -1105,6 +1105,13 @@ async def _decidir_items(user_id: int, org_ids: List[int], db_session: AsyncSess
     return out
 
 
+async def _venta_items(user_id: int, org_ids: List[int], db_session: AsyncSession) -> List[dict]:
+    """«Venta nueva · 797 €», a los administradores (payments/aviso_venta.py)."""
+    from src.services.payments.aviso_venta import para_la_campana
+
+    return await para_la_campana(user_id, org_ids, db_session)
+
+
 async def _reto_items(user_id: int, org_ids: List[int], db_session: AsyncSession) -> List[dict]:
     """El reto de la semana (services/opdracht/opdracht.py, 23/12/2026)."""
     from src.services.opdracht.opdracht import avisos_alumno, avisos_equipo
@@ -1301,6 +1308,7 @@ async def list_notifications(
         # usuario: "quita eso de las notificaciones de todos"). `_module_items`
         # sigue aquí por si se quiere volver a encender.
         _decidir_items(user_id, org_ids, db_session),
+        _venta_items(user_id, org_ids, db_session),
         _tareas_items(user_id, org_ids, db_session),
         _reto_items(user_id, org_ids, db_session),
         _lectura_items(org_ids, db_session),

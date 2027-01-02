@@ -112,6 +112,9 @@ describe('el Panel nuevo (en pruebas)', () => {
     // Lo que el usuario echó en falta el 28/12.
     for (const id of ['canales', 'puntos', 'resenas', 'reportes', 'seguimiento', 'camino', 'grupos', 'plazos', 'facturas', 'guion', 'enfoque', 'recursos-venta']) expect(NUEVO.flatMap((s) => s.paginas).some((x) => x.id === id)).toBe(true)
   })
+  test('tocar «Equipo» abre quién tiene qué, no el chat', () => {
+    expect(NUEVO.find((s) => s.id === 'equipo')?.paginas[0].id).toBe('equipo-hoy')
+  })
   test('lo viejo de Dinero enciende lo nuevo', () => {
     expect(estoy(NUEVO, '/dash/estadisticas?tab=clientes')).toBe('dinero/cobros')
     for (const t of ['plazos', 'facturas']) expect(estoy(NUEVO, `/dash/estadisticas?tab=${t}`)).toBe(`dinero/${t}`)

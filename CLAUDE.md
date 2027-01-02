@@ -9452,6 +9452,11 @@ efectos de sonido para cada botón y la ruleta… música de tensión». Aquí S
 - `.cs` va con `overflow: clip`: con `hidden`, al escribir en un campo la casa entera se desplazaba y quedaba torcida.
 - Sin hacer: que un nativo revise el neerlandés. Sin probar en un iPhone.
 
+## El aviso de cada venta (02/01/2027)
+`services/payments/aviso_venta.py` (cabecera: LEERLA; test `test_aviso_venta.py`): «Venta nueva · 797 €» con cómo la paga y el closer, al móvil
+(tipo `pago`) y en la campana (kind `venta`, 14 días), solo administradores. Sale del alta tras pagar, así que vale para cualquier forma de pago.
+En el Panel nuevo, tocar una sección abre su PRIMERA página: la de Equipo es «Quién tiene qué», no el chat.
+
 ## Notas de flujo de trabajo
 - **La rama de desarrollo cambia por sesión.** Comprobar con
   `git branch --show-current` antes de dar por buena ninguna que ponga aquí.
